@@ -82,14 +82,14 @@ source location. The table below collects them for review.
 | `lkd` | 7.2 ng/mL | Table 3, model building dataset (SE 0.7) |
 | `lbmax` | 145.9 ng/mL | Table 3, model building dataset (SE 18.4) |
 | `lclint` | 11,535 L/h | Table 3, model building dataset (SE 506.3) |
-| `fg` | 0.2 | Methods 2.5 ("Fg was assumed to be constant (Fg = 0.2)") |
+| `fa` | 0.2 | Methods 2.5 ("Fg was assumed to be constant (Fg = 0.2)") |
 | `fup` | 0.013 | Table 1 |
 | `fm_cyp3a4` / `fm_cyp3a5` | 0.35 / 0.55 | Table 1 |
 | `fm_other` | 0.10 | Discussion ("fmCYP3A ... was 0.9") |
 | `fa_cyp3a5_em` / `fa_cyp3a5_pm` | 1.0 / 0.3 | Results 3.2 |
 | `fa_cyp3a4_em` / `fa_cyp3a4_pm` | 1.0 / 0.5 | Results 3.2 |
 | `hct_median` | 31.98 % | Table 2, HCT median |
-| `ki_vori` / `fub_vori` | 8.70 ng/mL / 0.42 | Table S6 |
+| `ki_vori` / `fu_blood_vori` | 8.70 ng/mL / 0.42 | Table S6 |
 | `kp_*` (12 tissues + Additional Organ) | 0.52-1.91 | Table S2 |
 | `kp_scale` | 9.15 | Methods 2.5 (11.9 mouse / 1.3 human); **not** the printed 350 - see Errata |
 | Organ weights and per-kg perfusions | see `model()` | Table S1 |
@@ -98,11 +98,11 @@ source location. The table below collects them for review.
 | `lka` | 0.30 1/h (fixed) | Table S4, "0.30(fixed)" |
 | `lcl` | 12.35 L/h | Table S4, CL/F |
 | `lvc` | 656.80 L | Table S4, Vd/F |
-| `e_tbili_cl` | -0.19 | Table S4, TBIL |
-| `e_vori_cl` | -0.64 | Table S4, Voriconazole |
-| `e_cyp3a5_het_cl` | 0.77 | Table S4, rs776746-TC |
-| `e_cyp3a5_hom_cl` | 1.18 | Table S4, rs776746-TT |
-| `e_il10_het_cl` | -0.35 | Table S4, rs1800896-TC |
+| `cov_tbili_cl` | -0.19 | Table S4, TBIL |
+| `cov_vori_cl` | -0.64 | Table S4, Voriconazole |
+| `cov_cyp3a5_het_cl` | 0.77 | Table S4, rs776746-TC |
+| `cov_cyp3a5_hom_cl` | 1.18 | Table S4, rs776746-TT |
+| `cov_il10_het_cl` | -0.35 | Table S4, rs1800896-TC |
 | `etalcl` / `etalvc` | 0.14 / 0.70 | Table S4, omega^2 CL/F and Vd/F |
 | `propSd` | 0.0148 | Table S4, Proportional (%) 1.48 |
 | IIV form `Pi = Pt * exp(eta)` | n/a | Supplement Eq S1 |
@@ -357,8 +357,8 @@ tibble::tibble(
                "Table S1 lung entry 0.54 kg * 629 L/h/kg (L/h)",
                "Total hepatic blood flow (L/h)",
                "Hepatic fraction of cardiac output"),
-  value = c(weights_sum, ref_row$q_lung, 0.54 * 629, ref_row$q_livertot,
-            ref_row$q_livertot / ref_row$q_lung)
+  value = c(weights_sum, ref_row$q_lung, 0.54 * 629, ref_row$q_liver_total,
+            ref_row$q_liver_total / ref_row$q_lung)
 ) |>
   dplyr::rename("Quantity" = quantity, "Value" = value) |>
   knitr::kable(digits = 3, caption = "Physiology consistency checks.")
@@ -367,7 +367,7 @@ stopifnot(abs(weights_sum - 70) < 1e-9)
 
 The weights sum to exactly 70.00 kg. The summed cardiac output agrees with the
 Table S1 lung row to within 1.4 %, confirming that the lung receives the whole
-venous return, and the hepatic fraction of `r round(100 * ref_row$q_livertot / ref_row$q_lung, 1)` %
+venous return, and the hepatic fraction of `r round(100 * ref_row$q_liver_total / ref_row$q_lung, 1)` %
 confirms that the Table S1 liver perfusion (15 L/h/kg = 27 L/h) is the hepatic
 artery rather than total liver flow, with the portal contribution arriving from
 gut, spleen and pancreas.
@@ -718,8 +718,10 @@ patients with high hematocrit than those with low hematocrit".
   states that "the exponential error model with the minimum AIC and BIC was
   selected as an error model" and the Table 3 caption promises "corresponding
   residual error", but the table lists only the four fitted parameters and
-  their standard errors. `propSd` is therefore fixed at 0 rather than invented;
-  the PBPK model is deterministic. The paper's own "mean +/- SD" PBPK
+  their standard errors. The log-normal SD `expSd` is therefore fixed at 0
+  rather than invented (`lnorm` is the form the source writes, while NONMEM's
+  first-order methods estimate it as if it were proportional); the PBPK model
+  is deterministic. The paper's own "mean +/- SD" PBPK
   predictions come from simulating covariate distributions across 1000 virtual
   subjects, not from a residual-error or IIV term.
 

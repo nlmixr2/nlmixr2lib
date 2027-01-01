@@ -74,9 +74,9 @@ et al. (2001). Per-parameter comments also appear inline inside
 |----------------------|-------|-----------------|
 | Structural model: 2-cmt IV (`ADVAN3, TRANS3`) | n/a | Methods, Pharmacokinetic Analysis (p. 928) |
 | `lcl` (weight-independent CL intercept) | `log(0.006)` L/h | Table IV (p. 930): `Cl(l/h) = WT * (...) + 0.006` |
-| `e_creat_cl` (inverse CR coefficient on CL) | `0.028` L*mg/dL/h/kg | Table IV (p. 930): `0.028/CR` |
-| `e_pna_cl` (PNA slope on CL when `CR < 0.7`) | `0.000127` L/h/kg/day | Table IV (p. 930): `0.000127 * AGE` |
-| `e_ga_cl` (GA > 28 wk increment on CL) | `0.0123` L/h/kg | Table IV (p. 930): `0.0123 * GA28` |
+| `cov_creat_cl` (inverse CR coefficient on CL) | `0.028` L*mg/dL/h/kg | Table IV (p. 930): `0.028/CR` |
+| `cov_pna_cl` (PNA slope on CL when `CR < 0.7`) | `0.000127` L/h/kg/day | Table IV (p. 930): `0.000127 * AGE` |
+| `cov_ga_cl` (GA > 28 wk increment on CL) | `0.0123` L/h/kg | Table IV (p. 930): `0.0123 * GA28` |
 | `lvc_wtslope` (weight-proportional Vc component) | `log(0.666 * 0.793)` L/kg | Table IV (p. 930): `Vss = 0.793 * WT + 0.010`, `Vc = 0.666 * Vss` |
 | `lvc` (weight-independent Vc intercept) | `log(0.666 * 0.010)` L | Table IV (p. 930): `Vss = 0.793 * WT + 0.010`, `Vc = 0.666 * Vss` |
 | `lvp_ratio` (ratio Vp / Vc) | `log((1 - 0.666) / 0.666)` | Table IV (p. 930): `Vc = 0.666 * Vss`, `Vp = Vss - Vc` |

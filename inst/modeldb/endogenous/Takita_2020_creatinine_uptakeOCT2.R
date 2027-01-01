@@ -166,6 +166,26 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_qr_g3",
+    "f_qr_g4",
+    "f_reab_water",
+    "rsyn_c0_male",
+    "rsyn_c1_male",
+    "rsyn_c0_female",
+    "rsyn_c1_female",
+    "fx_oat2_slope",
+    "fx_oat2_int",
+    "coeff_ckd_tp",
+    "mate_ic_filtrate",
+    "clr_slope_trimethoprim",
+    "clr_int_trimethoprim",
+    "clr_slope_cimetidine",
+    "clr_int_cimetidine",
+    "clr_slope_famotidine",
+    "clr_int_famotidine"
+  )
+
   ini({
     # ---------------------------------------------------------------
     # Creatinine system parameters, healthy reference values carried from the
@@ -193,8 +213,8 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     sa_dt <- fixed(2073.45115); label("Distal tubule surface area (cm^2)") # ReabIVIVE_Freab.m
     sa_cd <- fixed(453.48631793); label("Collecting duct surface area (cm^2)") # ReabIVIVE_Freab.m
     q_loh <- fixed(35); label("Filtrate flow in the loop of Henle, healthy (mL/min)") # ReabIVIVE_Freab.m
-    q_dt <- fixed(17.8); label("Filtrate flow in the distal tubule, healthy (mL/min)") # ReabIVIVE_Freab.m
-    q_cd <- fixed(6.3); label("Filtrate flow in the collecting duct, healthy (mL/min)") # ReabIVIVE_Freab.m
+    q_distal_tubule <- fixed(17.8); label("Filtrate flow in the distal tubule, healthy (mL/min)") # ReabIVIVE_Freab.m
+    q_collecting_duct <- fixed(6.3); label("Filtrate flow in the collecting duct, healthy (mL/min)") # ReabIVIVE_Freab.m
 
     # Creatinine synthesis rate regression (Bjornsson 1979): (C0 - C1 * Age) * WT / 24
     rsyn_c0_male <- fixed(27); label("Creatinine synthesis intercept, men (mg/kg/day)") # Eq S5 C0 = 27 for male
@@ -227,8 +247,8 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     lcl_trimethoprim <- log(5.07); label("Trimethoprim clearance at 70 kg (L/h)") # Table S7 CL 5.07 L/h; Text S1 THETA(1)
     lvc_trimethoprim <- log(105); label("Trimethoprim volume of distribution at 70 kg (L)") # Table S7 Vd 105 L; Text S1 THETA(2)
     lka_trimethoprim <- log(1.24); label("Trimethoprim absorption rate constant (1/h)") # Table S7 ka 1.24 1/h (Text S1 $THETA 1.23)
-    e_wt_cl_trimethoprim <- 0.822; label("Power exponent of WT/70 on trimethoprim CL (unitless)") # Table S7 'WT on CL' 0.822; Text S1 THETA(5)
-    e_wt_vc_trimethoprim <- 0.532; label("Power exponent of WT/70 on trimethoprim V (unitless)") # Table S7 'WT on Vd' 0.532; Text S1 THETA(4)
+    cov_wt_cl_trimethoprim <- 0.822; label("Power exponent of WT/70 on trimethoprim CL (unitless)") # Table S7 'WT on CL' 0.822; Text S1 THETA(5)
+    cov_wt_vc_trimethoprim <- 0.532; label("Power exponent of WT/70 on trimethoprim V (unitless)") # Table S7 'WT on Vd' 0.532; Text S1 THETA(4)
     fu_trimethoprim <- fixed(0.51); label("Trimethoprim fraction unbound in plasma (unitless)") # Table S6 f_u,p 0.51
     mw_trimethoprim <- fixed(290.32); label("Trimethoprim molecular weight (g/mol)") # Drug_info_S.mat 'Mr' 290.32
     ic50_oat2_trimethoprim <- fixed(1000); label("Trimethoprim IC50 on OAT2 (uM)") # Table S8 1000 (no inhibition observed; set to 1000 uM)
@@ -308,8 +328,8 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     clint_dt <- papp_creatinine / 1e6 * 60 * sa_dt
     clint_cd <- papp_creatinine / 1e6 * 60 * sa_cd
     f_reab_dt <- 1 - (1 - clint_loh / (clint_loh + q_loh)) *
-      (1 - clint_dt / (clint_dt + q_dt)) *
-      (1 - clint_cd / (clint_cd + q_cd))
+      (1 - clint_dt / (clint_dt + q_distal_tubule)) *
+      (1 - clint_cd / (clint_cd + q_collecting_duct))
 
     # --- Transporter clearances in CKD, non-INH scenario (Eqs S9-S11) ---
     clint_oat2 <- clint_oat2_healthy * gfr_rel * (fx_oat2_slope * gfr_rel + fx_oat2_int)
@@ -353,8 +373,8 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     css_creatinine <- rsyn / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
 
     # --- Inhibitor PK ---
-    cl_trimethoprim <- exp(lcl_trimethoprim + etalcl_trimethoprim) * (WT / 70)^e_wt_cl_trimethoprim
-    vc_trimethoprim <- exp(lvc_trimethoprim + etalvc_trimethoprim) * (WT / 70)^e_wt_vc_trimethoprim
+    cl_trimethoprim <- exp(lcl_trimethoprim + etalcl_trimethoprim) * (WT / 70)^cov_wt_cl_trimethoprim
+    vc_trimethoprim <- exp(lvc_trimethoprim + etalvc_trimethoprim) * (WT / 70)^cov_wt_vc_trimethoprim
     ka_trimethoprim <- exp(lka_trimethoprim + etalka_trimethoprim)
     cl_cimetidine <- exp(lcl_cimetidine)
     vc_cimetidine <- exp(lvc_cimetidine)
@@ -371,9 +391,9 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     Cc_cimetidine <- central_cimetidine / vc_cimetidine
     Cc_famotidine <- central_famotidine / vc_famotidine
     # Unbound plasma concentrations in uM (mg/L / g/mol * 1000)
-    cu_trimethoprim <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
-    cu_cimetidine <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
-    cu_famotidine <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
+    Cc_trimethoprim_unbound <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
+    Cc_cimetidine_unbound <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
+    Cc_famotidine_unbound <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
 
     # Unbound filtrate-to-plasma ratio Kp,uu,filtrate (Eqs S14-S16) for the
     # optional C_PT,filt inhibition of MATE1 / MATE2-K
@@ -389,16 +409,16 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     kmate_famotidine <- 1 + mate_ic_filtrate * (kpuu_famotidine - 1)
 
     # Fraction of transporter activity remaining (Eq S13)
-    finh_oat2 <- 1 / (1 + cu_trimethoprim / ic50_oat2_trimethoprim +
-      cu_cimetidine / ic50_oat2_cimetidine + cu_famotidine / ic50_oat2_famotidine)
-    finh_oct2 <- 1 / (1 + cu_trimethoprim / ic50_oct2_trimethoprim +
-      cu_cimetidine / ic50_oct2_cimetidine + cu_famotidine / ic50_oct2_famotidine)
-    finh_mate1 <- 1 / (1 + kmate_trimethoprim * cu_trimethoprim / ic50_mate1_trimethoprim +
-      kmate_cimetidine * cu_cimetidine / ic50_mate1_cimetidine +
-      kmate_famotidine * cu_famotidine / ic50_mate1_famotidine)
-    finh_mate2k <- 1 / (1 + kmate_trimethoprim * cu_trimethoprim / ic50_mate2k_trimethoprim +
-      kmate_cimetidine * cu_cimetidine / ic50_mate2k_cimetidine +
-      kmate_famotidine * cu_famotidine / ic50_mate2k_famotidine)
+    finh_oat2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oat2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oat2_cimetidine + Cc_famotidine_unbound / ic50_oat2_famotidine)
+    finh_oct2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oct2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oct2_cimetidine + Cc_famotidine_unbound / ic50_oct2_famotidine)
+    finh_mate1 <- 1 / (1 + kmate_trimethoprim * Cc_trimethoprim_unbound / ic50_mate1_trimethoprim +
+      kmate_cimetidine * Cc_cimetidine_unbound / ic50_mate1_cimetidine +
+      kmate_famotidine * Cc_famotidine_unbound / ic50_mate1_famotidine)
+    finh_mate2k <- 1 / (1 + kmate_trimethoprim * Cc_trimethoprim_unbound / ic50_mate2k_trimethoprim +
+      kmate_cimetidine * Cc_cimetidine_unbound / ic50_mate2k_cimetidine +
+      kmate_famotidine * Cc_famotidine_unbound / ic50_mate2k_famotidine)
 
     # --- Creatinine fluxes (mg/h), Creatinine_Inh_model_uptake.slx ---
     c_cent <- central_creatinine / vc_creatinine

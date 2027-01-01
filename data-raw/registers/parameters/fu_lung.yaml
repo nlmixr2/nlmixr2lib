@@ -46,5 +46,34 @@ notes: Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maint
   the token is an organ or a species. They cannot collapse onto `kp_<tissue>` partition
   coefficients, because `(1 - fu_<organ>)` drives the bound-fraction excretion terms,
   not a partition equilibrium.
+former_names:
+- name: fu_lu
+  now: fu_lung
+  models: 1
+  step: binding-state
+- name: fuk
+  now: fu_kidney
+  models: 4
+  step: binding-state
+- name: futk_deha
+  now: fu_kidney_homogenate_deha
+  models: 1
+  step: binding-state
+- name: futk_meha
+  now: fu_kidney_homogenate_meha
+  models: 1
+  step: binding-state
+- name: futlg_deha
+  now: fu_lung_homogenate_deha
+  models: 1
+  step: binding-state
+- name: futlg_meha
+  now: fu_lung_homogenate_meha
+  models: 1
+  step: binding-state
+- name: lfuk
+  now: lfu_kidney
+  models: 1
+  step: binding-state
 gloss: canonical per-organ unbound (freely circulating) fractions
 section: Paper-named mechanistic parameters

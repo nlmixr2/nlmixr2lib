@@ -83,7 +83,7 @@ Every model shares one structure; only the six estimated values differ.
 | Dialyzer clearance constant through the session | Methods, "Calculations and kinetic modeling" |
 | `lksyn` (G), `lcl_hemodialysis` (K), `lrbase` (Cpre) | Table 2 |
 | `lvc` (V1), `lvp` (Vtot - V1), `lq` (K21) | Table 3 |
-| `qpfr` (QUF = 0.41 L/h) | Methods, "Patients" |
+| `q_fluid_removal` (QUF = 0.41 L/h) | Methods, "Patients" |
 | `qgain` (interdialytic regain) | Not printed; derived so the weekly fluid balance is zero (see Assumptions) |
 | Strategy definitions (session count, length, blood flow, QUF, extraction ratio) | Table 1 and Methods, "Kinetic analysis to determine optimal removal" |
 | Validation targets TSR, TAC1, C1_pre | Table 4 |
@@ -240,7 +240,7 @@ strategy_params <- function(mod, s, is_urea) {
   quf <- 0.41 / 60 * 12 / (s$n * s$dur / 60)
   c(
     lcl_hemodialysis = lk + log(kfac),
-    qpfr = quf,
+    q_fluid_removal = quf,
     qgain = quf * s$n * s$dur / (week - s$n * s$dur)
   )
 }
@@ -473,7 +473,7 @@ cmp |>
   156 interdialytic hours. The paper keeps weekly weight loss the same across
   strategies, so the strategies above reset `qgain` for their own interdialytic
   time.
-* **Ultrafiltration at the cohort mean.** `qpfr` is fixed at the cohort mean
+* **Ultrafiltration at the cohort mean.** `q_fluid_removal` is fixed at the cohort mean
   of 0.41 L/h. Users with patient-specific ultrafiltration should override it
   (and `qgain`).
 * **Residual renal function** (median 2.6 mL/min) was not part of the paper's

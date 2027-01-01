@@ -52,9 +52,9 @@ collects them with the model equations.
 | `lvc` (Vc at SOFA <= 10) | log(16.2) L | Table 2, Central volume 16.2 (RSE 12.7%) |
 | `lq` (Q) | log(14.4) L/h | Table 2, Inter-compartmental clearance 14.4 (RSE 7.7%) |
 | `lvp` (Vp) | log(13.8) L | Table 2, Peripheral volume 13.8 (RSE 15.7%) |
-| `e_sofa_cl`: `CL x (1 + e_sofa_cl x (SOFA - 12))` | -0.024 per point | Results: 'linear decrease in clearance with a factor of 0.024 per score point'; centring on the Table 1 median 12 (see Assumptions) |
-| `e_sofa_vc`: `Vc x (1 + e_sofa_vc)` if SOFA > 10 | -0.308 | Results and Abstract: 30.8% lower Vc with SOFA > 10 |
-| `e_tbili_cl`: `CL x (1 + e_tbili_cl)` if bilirubin > 4 mg/dL | -0.211 | Results and Abstract: 21.1% lower CL with bilirubin > 4 mg/dL |
+| `cov_sofa_cl`: `CL x (1 + cov_sofa_cl x (SOFA - 12))` | -0.024 per point | Results: 'linear decrease in clearance with a factor of 0.024 per score point'; centring on the Table 1 median 12 (see Assumptions) |
+| `cov_sofa_vc`: `Vc x (1 + cov_sofa_vc)` if SOFA > 10 | -0.308 | Results and Abstract: 30.8% lower Vc with SOFA > 10 |
+| `cov_tbili_cl`: `CL x (1 + cov_tbili_cl)` if bilirubin > 4 mg/dL | -0.211 | Results and Abstract: 21.1% lower CL with bilirubin > 4 mg/dL |
 | `etalcl` | log(1 + 0.259^2) | Table 2, IIV clearance 25.9% |
 | `etalvc` | log(1 + 0.489^2) | Table 2, IIV central volume 48.9% |
 | `etalvp` | log(1 + 0.70^2) | Table 2, IIV peripheral volume 70% |
@@ -119,9 +119,9 @@ range (at SOFA 22 it is 0.76 times the SOFA-12 value).
 th <- rxode2::rxode2(mod)$theta
 cov_grid <- tidyr::expand_grid(SOFA = c(2, 6, 10, 11, 12, 16, 22), bili_mgdl = c(1, 5)) |>
   mutate(
-    CL = exp(th[["lcl"]]) * (1 + th[["e_sofa_cl"]] * (SOFA - 12)) *
-      (1 + th[["e_tbili_cl"]] * (bili_mgdl > 4)),
-    Vc = exp(th[["lvc"]]) * (1 + th[["e_sofa_vc"]] * (SOFA > 10))
+    CL = exp(th[["lcl"]]) * (1 + th[["cov_sofa_cl"]] * (SOFA - 12)) *
+      (1 + th[["cov_tbili_cl"]] * (bili_mgdl > 4)),
+    Vc = exp(th[["lvc"]]) * (1 + th[["cov_sofa_vc"]] * (SOFA > 10))
   )
 stopifnot(
   abs(cov_grid$CL[cov_grid$SOFA == 12 & cov_grid$bili_mgdl == 1] - 1.56) < 1e-12,

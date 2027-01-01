@@ -84,8 +84,8 @@ collects all equations and parameters evaluated in this article.
 | Uptake-OCT2 and bidirectional-OCT2 proximal-tubule ODEs and GHK flux | n/a | Main text Eqs 1-4; full system in companion paper (doi:10.1002/psp4.12509) |
 | Prediction error limits accounting for intra-individual variability (`CV_I = 4.7%`) | n/a | Supplementary Material Section 7, Eqs S4-S7 |
 | Luminal-to-plasma ratio `Kp,uu,filtrate = CL_R / (Q_PT,filt * fu,p)` | n/a | Supplementary Material Section 13, Eqs S8-S13 and Table S-10 |
-| `lvc_creatinine` (`V1`), `rsyn` (`R_syn`), `f_reab` (`F_Reab`) | 30.87 L, 53.2 mg/h, 0.339 | Supplementary Material Table S-5 (70 kg reference; footnotes a-c) |
-| `gfr`, `q_rp` (`Q_R,p`), `fu_creatinine` (`f_u,p`), `clint_rs` (`CL_int,rs`) | 5.803 L/h, 30.1 L/h, 1, 3.185 L/h | Supplementary Material Table S-5 (footnotes d-f) |
+| `lvc_creatinine` (`V1`), `ksyn_creatinine` (`R_syn`), `f_reab` (`F_Reab`) | 30.87 L, 53.2 mg/h, 0.339 | Supplementary Material Table S-5 (70 kg reference; footnotes a-c) |
+| `gfr`, `q_renal_plasma` (`Q_R,p`), `fu_creatinine` (`f_u,p`), `clint_rs` (`CL_int,rs`) | 5.803 L/h, 30.1 L/h, 1, 3.185 L/h | Supplementary Material Table S-5 (footnotes d-f) |
 | `ft_oat2`, `ft_oct2`, `ft_mate1`, `ft_mate2k` (`f_T,1..4`) | 0.887, 0.113, 0.186, 0.814 | Supplementary Material Table S-5 (footnote h: OCT2 0.093 + OCT3 0.02) |
 | Mechanistic kidney transporter and permeability clearances | see Table S-6 | Supplementary Material Table S-6 (identical to companion models) |
 | Perpetrator `fu_*` and `ic50_*` (11 drugs, 4 transporters) | see Table 1 | Main text Table 1 (no inhibition set to 1000 uM, footnote e) |
@@ -101,7 +101,7 @@ ODE right-hand side carries units of `mg/h`.
 |---|---|---|
 | `Cc_creatinine = central_creatinine / vc_creatinine` | `mg / L` | `mg/L` |
 | `clint_sec_eff = clint_rs * (r_oat2 + r_oct2) * (r_mate1 + r_mate2k)` | `(L/h) * unitless * unitless` | `L/h` |
-| `cl_sec = q_rp * fu_creatinine * clint_sec_eff / (q_rp + fu_creatinine * clint_sec_eff)` | `(L/h) * (L/h) / (L/h)` | `L/h` |
+| `cl_sec = q_renal_plasma * fu_creatinine * clint_sec_eff / (q_renal_plasma + fu_creatinine * clint_sec_eff)` | `(L/h) * (L/h) / (L/h)` | `L/h` |
 | `clr_creatinine = (1 - f_reab) * (fu_creatinine * gfr + cl_sec)` | `unitless * (L/h + L/h)` | `L/h` |
 | `d/dt(central_creatinine) = rsyn - clr_creatinine * Cc_creatinine` | `mg/h - (L/h) * (mg/L)` | `mg/h` |
 | `cu_<drug> = fu_<drug> * Cc_<drug> / mw_<drug> * 1000` | `unitless * (mg/L) / (g/mol) * 1000` | `uM` (`umol/L`) |

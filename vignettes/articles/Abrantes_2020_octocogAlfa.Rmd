@@ -163,7 +163,7 @@ one_row <- data.frame(id = 1, time = 0, amt = 0, cmt = NA_character_, evid = 0L,
 derived <- function(mod) {
   s <- rxode2::rxSolve(mod, one_row, returnType = "data.frame")
   c(
-    lam_haz = s$lam_haz, ic50 = s$ic50,
+    haz_rate = s$haz_rate, ic50 = s$ic50,
     mild = 100 * s$prob_bleedsev_mild,
     moderate = 100 * s$prob_bleedsev_moderate,
     severe = 100 * s$prob_bleedsev_severe
@@ -175,7 +175,7 @@ der <- rbind(
 )
 der_pub <- data.frame(
   model = der$model,
-  lam_haz = c(2.96, 1.80), ic50 = c(10.2, 5.45),
+  haz_rate = c(2.96, 1.80), ic50 = c(10.2, 5.45),
   mild = c(39.6, 30.3), moderate = c(55.7, 65.4), severe = c(4.72, 4.23)
 )
 der_cmp <- tidyr::pivot_longer(der, -model, values_to = "packaged") |>
@@ -183,7 +183,7 @@ der_cmp <- tidyr::pivot_longer(der, -model, values_to = "packaged") |>
   mutate(pct_diff = 100 * (packaged / published - 1))
 der_cmp |>
   mutate(name = dplyr::recode(name,
-    lam_haz = "lambda at 0 IU/dL, 1 year (1/year)", ic50 = "IF50 (IU/dL)",
+    haz_rate = "lambda at 0 IU/dL, 1 year (1/year)", ic50 = "IF50 (IU/dL)",
     mild = "P(mild) (%)", moderate = "P(moderate) (%)", severe = "P(severe) (%)"
   )) |>
   dplyr::rename(Model = model, Quantity = name, Packaged = packaged, Published = published, "% difference" = pct_diff) |>
@@ -330,10 +330,10 @@ and 5.0 per year at the start and 2.8 per year at the end of the study at
 ```{r hazard-constant}
 pars_all <- rxode2::rxSolve(mod_all_typ, one_row, returnType = "data.frame")
 haz_const <- function(fviii, t_year, p) {
-  p$lam_haz * exp(p$gomp_haz * (t_year - 1)) * (1 - fviii / (fviii + p$ic50))
+  p$haz_rate * exp(p$haz_gompertz * (t_year - 1)) * (1 - fviii / (fviii + p$ic50))
 }
-gam_all <- mod_all$iniDf$est[mod_all$iniDf$name == "gomp_haz"]
-p_all <- list(lam_haz = pars_all$lam_haz, ic50 = pars_all$ic50, gomp_haz = gam_all)
+gam_all <- mod_all$iniDf$est[mod_all$iniDf$name == "haz_gompertz"]
+p_all <- list(haz_rate = pars_all$haz_rate, ic50 = pars_all$ic50, haz_gompertz = gam_all)
 haz_tab <- data.frame(
   scenario = c("1 IU/dL, 1 year", "5 IU/dL, 1 year", "15 IU/dL, 1 year", "0.5 IU/dL, study start", "0.5 IU/dL, 1 year"),
   fviii = c(1, 5, 15, 0.5, 0.5),

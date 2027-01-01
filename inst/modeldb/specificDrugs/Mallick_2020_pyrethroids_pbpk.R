@@ -42,7 +42,14 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_vascular_tissue")
+  paper_specific_parameters <- c(
+    "f_vascular_tissue",
+    "cardiac_output",
+    "pa_fat_coef",
+    "pa_brain_coef",
+    "pa_slowly_perfused_coef",
+    "sf_restrictive_clearance"
+  )
 
   compartmentData <- list(
     gut_lumen = list(analyte = "Deltamethrin", units = "umol", specimen = "not applicable", verified = TRUE),
@@ -141,10 +148,10 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     pa_slowly_perfused_coef <- fixed(0.05) ; label("Slowly-perfused permeability-area coefficient (L/h/kg^0.75)") # Table 1S, PASPC
 
     # --- Absorption, binding and restrictive-clearance parameters ---------
-    k_uptake <- fixed(5) ; label("Oral uptake rate constant (1/h)") # Table 1S, KA
+    ka <- fixed(5) ; label("Oral uptake rate constant (1/h)") # Table 1S, KA
     flnode <- fixed(0.086) ; label("Fraction of the oral dose absorbed via lymph, bypassing hepatic first pass (unitless)") # Table 1S, LYMPHSWTCH
     fu_plasma <- fixed(0.1) ; label("Fraction unbound in plasma (unitless)") # Table 1S, FuPLS
-    kmf <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
+    sf_restrictive_clearance <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
 
     # --- Compound-specific hepatic clearance (deltamethrin, adult 25Y) ----
     clint_liver <- fixed(7418.58) ; label("Total hepatic intrinsic clearance, deltamethrin adult; per kg liver (L/h/kg)") # Supplementary 3, DLM total Clint at 25Y (= Table 1S VKM1C DLM)
@@ -177,7 +184,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
 
     # Liver, GI and rapidly-perfused tissues share the liver:plasma partition.
     # Table 1S footnote: scaled PLIV = 0.7524 * exp(log(4.451/0.7524) * exp(-0.1555 * kmf))
-    PLIV <- 0.7524 * exp(log(4.451 / 0.7524) * exp(-0.1555 * kmf))
+    PLIV <- 0.7524 * exp(log(4.451 / 0.7524) * exp(-0.1555 * sf_restrictive_clearance))
     PGI <- PLIV
     PRP <- PLIV
 
@@ -224,13 +231,13 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     # -------------------------------------------------------------------
     # 3. Absorption and metabolism.
     # -------------------------------------------------------------------
-    avlbl_dose <- k_uptake * gut_lumen # rate of oral absorption (umol/h)
-    LRAM <- VKM1 * (CLf / kmf) # first-order restrictive hepatic metabolism (umol/h)
+    avlbl_dose <- ka * gut_lumen # rate of oral absorption (umol/h)
+    LRAM <- VKM1 * (CLf / sf_restrictive_clearance) # first-order restrictive hepatic metabolism (umol/h)
 
     # -------------------------------------------------------------------
     # 4. Mass-balance ODE system (Supplementary 4, Model Equations).
     # -------------------------------------------------------------------
-    d/dt(gut_lumen) <- -k_uptake * gut_lumen
+    d/dt(gut_lumen) <- -ka * gut_lumen
     d/dt(a_gut) <- QLIVGI * (CPLSf - CGIf) + (1 - flnode) * avlbl_dose
     d/dt(a_liver) <- QLIVH * CPLSf + QLIVGI * CGIf - QLIV * CLf - LRAM
     d/dt(a_metabolized) <- LRAM

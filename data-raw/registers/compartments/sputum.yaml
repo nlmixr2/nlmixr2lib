@@ -1,0 +1,9 @@
+names:
+- sputum
+role: Sputum as a sampled matrix.
+example_models:
+- Back_2020_budesonide_formoterol.R
+- LlanosPaez_2021_danirixin.R
+- Wijk_2026_rifampicin.R
+gloss: 'place word: sputum'
+section: Body fluids, matrices and excreta

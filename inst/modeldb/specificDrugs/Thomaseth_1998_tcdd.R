@@ -16,7 +16,7 @@ Thomaseth_1998_tcdd <- function() {
     "veterans and used to estimate occupational exposure in a NIOSH cohort",
     "of chemical-plant workers. Deterministic structure with additive",
     "between-subject variability on the hepatic elimination constant and",
-    "proportional residual error on log-transformed concentrations."
+    "additive residual error on log-transformed concentrations (lognormal)."
   )
   reference <- paste(
     "Thomaseth K, Salvan A. Estimation of occupational exposure to",
@@ -111,12 +111,24 @@ Thomaseth_1998_tcdd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "input",
+    "coef_bmi_age_quadratic",
+    "coef_bmi_age_linear",
+    "kadipose1",
+    "kadipose0",
+    "fliverlean",
+    "flipadipose",
+    "flipliver",
+    "flipother"
+  )
+
   ini({
     # -------------------------------------------------------------------
     # Estimated kinetic parameters (nonlinear mixed-effects, log-transformed
     # data: Table 4, 'NCME and log transformation' row).
     # -------------------------------------------------------------------
-    kf <- 0.02199
+    kel_liver <- 0.02199
     label("Hepatic (liver-lipid) TCDD elimination rate constant kf (1/day)") # Table 4 NCME row = 0.02199 (95% CI 0.020-0.024)
 
     input <- 0.1251
@@ -129,10 +141,10 @@ Thomaseth_1998_tcdd <- function() {
     # Population BMI age-drift sub-model (Equation 20, dBMI/dt = alphaBMI*age
     # + betaBMI); estimates from the NIOSH subcohort (Figure 3 text / Fig 4).
     # -------------------------------------------------------------------
-    alpha_bmi <- -3.755e-3
+    coef_bmi_age_quadratic <- -3.755e-3
     label("BMI age-drift quadratic coefficient alpha (kg/m^2/year^2)") # Figure 3 text: alphaBMI = -3.755e-3 +/- 0.9e-3 (SE)
 
-    beta_bmi <- 0.26907
+    coef_bmi_age_linear <- 0.26907
     label("BMI age-drift linear coefficient beta (kg/m^2/year)") # Figure 3 text: betaBMI = 0.26907 +/- 0.04 (SE)
 
     # -------------------------------------------------------------------
@@ -156,28 +168,28 @@ Thomaseth_1998_tcdd <- function() {
     flipother <- fixed(0.022)
     label("Lipid fraction of other tissue (unitless)") # page 745: LV_other = 0.022 * V_other (2.2%)
 
-    ladj0 <- fixed(7)
+    rbase_tcdd_lipid_adjusted <- fixed(7)
     label("Assumed lipid-adjusted serum TCDD at the start of the simulation (1e-6 ppm)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
 
     # -------------------------------------------------------------------
     # Between-subject variability on kf: ADDITIVE normal (Equation 18,
     # kf(i) = kf + e_kf, e_kf ~ N(0, sigma2_kf)), NOT log-normal.
     # -------------------------------------------------------------------
-    etakf ~ 2.9e-5 # Table 4 footnote: 'sigma2_kf = 2.9e-5' (additive variance of kf; SD 0.00539, ~24% of kf)
+    etakel_liver ~ 2.9e-5 # Table 4 footnote: 'sigma2_kf = 2.9e-5' (additive variance of kf; SD 0.00539, ~24% of kf)
 
     # -------------------------------------------------------------------
     # Residual error: additive on the log-transformed concentration
-    # (Equation 19), equivalent to proportional in linear space.
+    # (Equation 19), i.e. lognormal.
     # -------------------------------------------------------------------
-    propSd <- 0.259
-    label("Proportional residual error (fraction)") # Table 4 footnote: 'sigma2_eps = 0.0671' on log scale; sqrt = 0.259 (25.9% CV, stated page 749)
+    expSd <- 0.259
+    label("Residual SD on the log scale (unitless)") # Table 4 footnote: 'sigma2_eps = 0.0671' on log scale; sqrt = 0.259 (25.9% CV, stated page 749)
   })
 
   model({
     # Current age (years) and the time-varying BMI (closed form of Eq 20-21,
     # integrated from AGE_BASE). t is the ODE time in days.
     age <- AGE_BASE + t / 365.25
-    bmi <- BMI + alpha_bmi / 2 * (age^2 - AGE_BASE^2) + beta_bmi * (age - AGE_BASE)
+    bmi <- BMI + coef_bmi_age_quadratic / 2 * (age^2 - AGE_BASE^2) + coef_bmi_age_linear * (age - AGE_BASE)
     bw <- bmi * (HT / 100)^2 # body weight (kg)
 
     # Lipid volumes per kg body weight (g lipid / kg bw). The elimination
@@ -188,7 +200,7 @@ Thomaseth_1998_tcdd <- function() {
     lvliver <- flipliver * vliver # g liver lipid / kg bw
     tlv <- flipadipose * vadipose + flipliver * vliver + flipother * vother # g total lipid / kg bw
 
-    kfi <- kf + etakf # additive BSV on kf (Eq 18)
+    kfi <- kel_liver + etakel_liver # additive BSV on kf (Eq 18)
 
     # Initial whole-body burden X(t0) = ladj(t0) * TLV(t0) (Eq 2), using BMI
     # at t0 (= the BMI covariate).
@@ -197,7 +209,7 @@ Thomaseth_1998_tcdd <- function() {
     voth0 <- 1000 - vadip0 - vliv0
     tlv0 <- flipadipose * vadip0 + flipliver * vliv0 + flipother * voth0
     bw0 <- BMI * (HT / 100)^2
-    tcdd(0) <- ladj0 * tlv0 * bw0
+    tcdd(0) <- rbase_tcdd_lipid_adjusted * tlv0 * bw0
 
     # Whole-body TCDD burden (pg), Equation 1. Elimination = kf * (liver
     # lipid / total lipid) * X; input = (background + occupational) * bw.
@@ -209,6 +221,6 @@ Thomaseth_1998_tcdd <- function() {
     TLV <- tlv * bw
     ladj <- tcdd / TLV
     Cc <- ladj
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

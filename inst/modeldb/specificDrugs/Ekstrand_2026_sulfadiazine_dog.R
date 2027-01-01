@@ -188,7 +188,7 @@ Ekstrand_2026_sulfadiazine_dog <- function() {
 
     # 5. Observations: central (mg/kg) / vc (L/kg) = mg/L = ug/mL; * 1000 -> ng/mL
     Cc <- central / vc * 1000
-    Cu <- fu_i * Cc
+    Cc_unbound <- fu_i * Cc
     Cc ~ prop(propSd)
   })
 }

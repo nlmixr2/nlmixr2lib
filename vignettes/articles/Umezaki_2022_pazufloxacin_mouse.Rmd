@@ -1,0 +1,326 @@
+---
+title: "Pazufloxacin against Pseudomonas aeruginosa in a neutropenic murine thigh infection model (Umezaki 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pazufloxacin against Pseudomonas aeruginosa in a neutropenic murine thigh infection model (Umezaki 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Umezaki 2022 gave neutropenic ddY mice single subcutaneous doses of
+pazufloxacin, measured serum concentrations, and then infected the thigh with
+*Pseudomonas aeruginosa* ATCC 27853 and counted thigh bacteria 24 h after the
+start of fractionated treatment. Three models come out of the paper:
+
+* a **one-compartment PK** model (first-order subcutaneous absorption and
+  first-order elimination) for the serum concentrations (Methods 4.7, Figure 1,
+  Results 2.2);
+* an **inhibitory sigmoid Emax** model relating the 24 h change in thigh burden
+  to the free-drug **fAUC24/MIC** (Table 2, R^2 = 0.72; Figure 2a);
+* the same Emax model driven by the free-drug **fCmax/MIC** (Table 2,
+  R^2 = 0.65; Figure 2b).
+
+The %fT>MIC index correlated poorly (R^2 = 0.28, Figure 2c) and the paper
+printed no parameters for it, so it is not packaged.
+
+```{r fits}
+fits <- tibble::tribble(
+  ~stem, ~role, ~index, ~r2, ~source,
+  "Umezaki_2022_pazufloxacin_mouse_pk", "serum PK", "-", NA, "Figure 1 / Results 2.2",
+  "Umezaki_2022_pazufloxacin_mouse_aucmic", "PK/PD", "fAUC24/MIC", 0.72, "Table 2 (printed)",
+  "Umezaki_2022_pazufloxacin_mouse_cmaxmic", "PK/PD", "fCmax/MIC", 0.65, "Table 2 (printed)"
+)
+fits |>
+  rename(
+    `Model file` = stem, Role = role, `PK/PD index` = index,
+    `R^2` = r2, `Parameters from` = source
+  ) |>
+  knitr::kable()
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Umezaki_2022_pazufloxacin_mouse_pk"))$reference`
+* Article: <https://doi.org/10.3390/antibiotics11070982> (PMCID: PMC9312304, open access)
+
+```{r description, results = "asis"}
+for (s in fits$stem) {
+  cat(
+    "**`", s, "`** -- ",
+    rxode2::rxode(readModelDb(s))$description, "\n\n",
+    sep = ""
+  )
+}
+```
+
+## How exposure enters the PK/PD models
+
+Umezaki 2022 analysed serum non-compartmentally and simulated the exposures of
+the fractionated regimens from the one-compartment model by superposition. The
+PK/PD-index models therefore have no PK component of their own; exposure enters
+as covariates.
+
+| Index | Covariates | Formed in `model()` as |
+|---|---|---|
+| fAUC24/MIC | `AUC_PAZUFLOXACIN` (total serum, ug*h/mL), `MIC` (mg/L) | `fu * AUC_PAZUFLOXACIN / MIC` |
+| fCmax/MIC | `CMAX` (total serum, ug/mL), `MIC` (mg/L) | `fu * CMAX / MIC` |
+
+`fu = 0.7975` is fixed from the measured serum protein binding of 20.25%. The
+output `dlog10cfu` is the 24 h change in thigh burden; `log_cfu` adds it to the
+burden at the start of therapy (4.43 log10 CFU/thigh) and is the observed
+variable.
+
+# Population
+
+```{r population}
+p <- readModelDb("Umezaki_2022_pazufloxacin_mouse_pk")()$population
+str(p[c("species", "disease_state", "organism", "dose_range", "regions")],
+  max.level = 1, width = 78
+)
+```
+
+The MIC of pazufloxacin for ATCC 27853 was 0.5 ug/mL (Results 2.1). The thigh
+burden at the start of therapy was 4.43 +/- 0.18 log10 CFU/thigh and grew to
+8.82 +/- 0.13 log10 CFU/thigh in untreated controls at 24 h; the highest doses
+reduced the burden to 2.50 +/- 0.53 log10 CFU/thigh (Results 2.3).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cp = D*ka*(exp(-ke t) - exp(-ka t)) / (Vd*(ka - ke))` | n/a | Methods 4.7 |
+| `lka`, `lkel`, `lvc` (PK) | ka 0.96, ke 2.40, Vd 0.84 | Results 2.2 and Figure 1 legend |
+| `E = E0 - Emax*X^gamma / (EC50^gamma + X^gamma)` | n/a | Methods 4.7 |
+| `e0`, `emax`, `lec50`, `lhill` (`aucmic`) | 3.64, 6.56, 41.4, 2.04 | Table 2, fAUC24/MIC row |
+| `e0`, `emax`, `lec50`, `lhill` (`cmaxmic`) | 3.60, 6.18, 5.54, 2.90 | Table 2, fCmax/MIC row |
+| `fu` | 0.7975 | Results 2.2: protein binding 20.25% |
+| `log10_cfu0` | 4.43 | Results 2.3: burden at start of therapy |
+| `addSd`, `propSd` | 0 (fixed) | Not reported; only R^2 is given |
+| `MIC` | 0.5 ug/mL | Results 2.1 |
+| Cmax and AUC0-inf by dose | Table 1 | Table 1 |
+| fAUC24/MIC and fCmax/MIC targets | 46.1/63.8/100.8, 5.5/7.1/10.8 | Table 3 |
+
+```{r solve-helper}
+# The models have no between-animal variability, so rxode2's "without 'omega'"
+# warning for a multi-subject solve is expected; muffle only it.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# PK model: serum concentration-time profiles
+
+Replicates Figure 1: the fitted serum concentration-time curves after single
+subcutaneous doses of 2.5, 10 and 40 mg/kg. The model's typical values
+(no IIV) reproduce the smooth curves the authors drew.
+
+```{r pk-sim}
+pkmod <- rxode2::rxode(readModelDb("Umezaki_2022_pazufloxacin_mouse_pk"))
+doses <- c(2.5, 10, 40)
+grid <- seq(0, 2.5, by = 0.02)
+
+events <- dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+  d <- doses[i]
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, evid = 1, amt = d, cmt = "depot"),
+    data.frame(id = i, time = grid, evid = 0, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(treatment = paste0(d, " mg/kg"))
+}))
+
+id_trt <- dplyr::distinct(events, id, treatment)
+# rxSolve returns one row per solved time point per subject (no evid column)
+# and does not carry input columns through, so attach treatment by id.
+sim <- rx_solve(pkmod, events) |>
+  dplyr::select(-dplyr::any_of("treatment")) |>
+  dplyr::left_join(id_trt, by = "id")
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+ggplot(sim, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Serum pazufloxacin (ug/mL)", colour = "Dose") +
+  theme_bw()
+```
+
+## PKNCA: simulated vs. Table 1
+
+Table 1 reports the observed Cmax and AUC0-inf per dose. Running PKNCA on the
+simulated profiles and comparing confirms the PK parameters. The simulated
+AUC0-inf is `dose / (Vd * ke)` and the simulated Cmax about `0.259 * dose`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(!anyNA(sim_nca$Cc))
+
+# Guarantee a time = 0 row (Cc = 0 pre-dose, extravascular).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~aucinf.obs,
+  "2.5 mg/kg", 0.63, 1.35,
+  "10 mg/kg", 2.51, 5.40,
+  "40 mg/kg", 10.03, 21.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. Table 1. * differs by >20%.")
+```
+
+The simulated AUC tracks Table 1 closely at every dose; the simulated Cmax is
+within about 3% at 2.5 and 40 mg/kg, and about 3% above the observed 2.51 at
+10 mg/kg. The paper notes nonlinearity across the full range (the 10 mg/kg
+observed Cmax is slightly below the dose-proportional line), which the
+single-set-of-parameters model does not carry.
+
+# PK/PD: the sigmoid Emax index curves
+
+Replicates Figure 2a and 2b: the change in thigh burden over 24 h as a function
+of the free-drug index. For a ratio index, setting `MIC = 1` and the total
+exposure to `x / fu` makes the model's free index equal `x`.
+
+```{r pd-curves}
+solve_index <- function(stem, x) {
+  mod <- rxode2::rxode(readModelDb(stem))
+  ev <- data.frame(id = seq_along(x), time = 24, evid = 0, amt = 0, MIC = 1)
+  if (grepl("cmaxmic", stem)) {
+    ev$CMAX <- x / 0.7975
+  } else {
+    ev$AUC_PAZUFLOXACIN <- x / 0.7975
+  }
+  out <- rx_solve(mod, ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  y <- out$dlog10cfu[order(out$id)]
+  stopifnot(length(y) == length(x), !anyNA(y))
+  y
+}
+
+xa <- seq(0, 100, by = 1)
+xc <- seq(0, 15, by = 0.1)
+curve_df <- dplyr::bind_rows(
+  data.frame(index = "fAUC24/MIC", x = xa, dlog10cfu = solve_index("Umezaki_2022_pazufloxacin_mouse_aucmic", xa)),
+  data.frame(index = "fCmax/MIC", x = xc, dlog10cfu = solve_index("Umezaki_2022_pazufloxacin_mouse_cmaxmic", xc))
+)
+
+ggplot(curve_df, aes(x, dlog10cfu)) +
+  geom_line() +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60") +
+  facet_wrap(~index, scales = "free_x") +
+  labs(x = "Free-drug PK/PD index", y = "Change in log10 CFU/thigh at 24 h") +
+  theme_bw()
+```
+
+# Reproducing the Table 3 targets
+
+Table 3 gives the index value required for a static effect (change = 0) and
+for 1-log10 and 2-log10 kill (change = -1, -2). Solving each packaged model's
+own equation for the index that produces those effect levels recovers the
+printed targets for fAUC24/MIC exactly, and the fCmax/MIC side carries the
+documented ~12% offset (see Errata).
+
+```{r targets}
+# Invert E = E0 - Emax * X^g / (EC50^g + X^g) for X at a target effect E.
+target_index <- function(stem, E) {
+  th <- rxode2::rxode(readModelDb(stem))$theta
+  e0 <- th[["e0"]]
+  emax <- th[["emax"]]
+  ec50 <- exp(th[["lec50"]])
+  g <- exp(th[["lhill"]])
+  frac <- (e0 - E) / emax
+  ec50 * (frac / (1 - frac))^(1 / g)
+}
+
+levels <- c("static (0)" = 0, "1-log10 kill (-1)" = -1, "2-log10 kill (-2)" = -2)
+targets <- tibble::tibble(
+  Level = names(levels),
+  `fAUC24/MIC (model)` = round(vapply(levels, target_index, 0, stem = "Umezaki_2022_pazufloxacin_mouse_aucmic"), 1),
+  `fAUC24/MIC (Table 3)` = c(46.1, 63.8, 100.8),
+  `fCmax/MIC (model)` = round(vapply(levels, target_index, 0, stem = "Umezaki_2022_pazufloxacin_mouse_cmaxmic"), 1),
+  `fCmax/MIC (Table 3)` = c(5.5, 7.1, 10.8)
+)
+knitr::kable(targets, caption = "Model-inverted targets vs. Umezaki 2022 Table 3.")
+
+# The fAUC24/MIC targets must match Table 3 to the printed precision.
+auc_model <- vapply(levels, target_index, 0, stem = "Umezaki_2022_pazufloxacin_mouse_aucmic")
+stopifnot(max(abs(auc_model - c(46.1, 63.8, 100.8))) < 0.2)
+
+# The fCmax/MIC targets reproduce Table 2's printed EC50 = 5.54, which sits
+# about 12% above Table 3 (see Errata); pin that offset so a future EC50 edit
+# is caught here.
+cmax_model <- vapply(levels, target_index, 0, stem = "Umezaki_2022_pazufloxacin_mouse_cmaxmic")
+stopifnot(
+  all(abs(cmax_model / c(5.5, 7.1, 10.8) - 1) > 0.11),
+  all(abs(cmax_model / c(5.5, 7.1, 10.8) - 1) < 0.14)
+)
+```
+
+# Assumptions and deviations
+
+* **PK is deterministic.** Umezaki 2022 fitted one set of PK parameters to each
+  dose level and reported the means (ka 0.96 1/h, ke 2.40 1/h, Vd 0.84 L/kg);
+  no between-animal variability or residual error was reported, so `propSd` is
+  fixed at 0 and the PK model simulates the typical-value curve only. The
+  authors note a mild nonlinearity across the full dose range that a
+  single-parameter-set model does not reproduce.
+* **No PK/PD variability or residual error.** The sigmoid Emax fits report only
+  R^2 (Table 2, Figure 2), so `addSd` is fixed at 0 in both PK/PD models and
+  they are deterministic in the index.
+* **Burden at the start of therapy** is fixed from Results 2.3
+  (4.43 log10 CFU/thigh); it is a design input, not an estimated parameter.
+* **Unbound fraction** `fu = 0.7975` comes from the measured serum protein
+  binding of 20.25% (Results 2.2); the authors' indices are free-drug
+  (fAUC24/MIC, fCmax/MIC), so the models multiply the supplied total exposure
+  by `fu`.
+
+## Errata: the fCmax/MIC EC50
+
+Table 2 prints the fCmax/MIC parameters as E0 = 3.60, Emax = 6.18, EC50 = 5.54,
+gamma = 2.90. With EC50 = 5.54 the static, 1-log10 and 2-log10 kill targets are
+fCmax/MIC = 6.21, 8.01 and 12.11 -- about 12% above the 5.5, 7.1 and 10.8 that
+Table 3, the Abstract and Figure 2b report. Holding E0, Emax and gamma fixed and
+solving from the Table 3 targets instead gives EC50 = 4.94 (which reproduces 5.5,
+7.1 and 10.8 and matches the digitised Figure 2b curve). The printed stasis
+target of 5.54 to two decimals is exactly Table 2's EC50 value, which suggests
+the stasis target was pasted into the EC50 cell of Table 2.
+
+Neither value is provably wrong from the paper alone, so the packaged model
+`Umezaki_2022_pazufloxacin_mouse_cmaxmic` encodes **Table 2 verbatim**
+(EC50 = 5.54), and this note records the disagreement and the EC50 = 4.94
+diagnosis. The fAUC24/MIC model is internally consistent: its Table 2
+parameters reproduce the Table 3 targets (46.1, 63.8, 100.8) exactly.
+```

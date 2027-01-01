@@ -1,0 +1,635 @@
+---
+title: "PF-03446962 (Magnard 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PF-03446962 (Magnard 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui_qe_human <- rxode2::rxode(readModelDb("Magnard_2021_PF03446962_qe_human"))
+ui_qe_cyno  <- rxode2::rxode(readModelDb("Magnard_2021_PF03446962_qe_cyno"))
+```
+
+* Citation: `r ui_qe_human$reference`
+* Abstract: [PAGE 29 (2021) Abstr 9613](https://www.page-meeting.org/?abstract=9613)
+* Poster PDF: [PAGE 29 Poster 9613 (Lixoft)](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/9799-poster_FIH_TMDD.pdf)
+* Description (selected translational model, `Magnard_2021_PF03446962_qe_human`): `r ui_qe_human$description`
+
+Magnard et al. (PAGE 29, 2021, Abstr 9613) compared three population PK model
+structures fitted to cynomolgus monkey data for PF-03446962 (a fully human
+IgG2 monoclonal antibody targeting the antiangiogenic ALK1 receptor) and
+scaled all three to humans to evaluate first-in-human PK prediction and
+minimal anticipated biological effect level (MABEL) selection. In line with
+the authors' comparative structure, six self-contained models are packaged in
+`nlmixr2lib`:
+
+| Model name | Structure | Species / role |
+|---|---|---|
+| `Magnard_2021_PF03446962_2cmt_cyno` | 2-compartment linear | Cynomolgus monkey fit (Monolix) |
+| `Magnard_2021_PF03446962_2cmt_human` | 2-compartment linear | Allometric human projection (Simulx) |
+| `Magnard_2021_PF03446962_mm_cyno` | 2-cmt + Michaelis-Menten TMDD | Cynomolgus monkey fit (Monolix) |
+| `Magnard_2021_PF03446962_mm_human` | 2-cmt + Michaelis-Menten TMDD | Allometric human projection (Simulx) |
+| `Magnard_2021_PF03446962_qe_cyno` | 2-cmt + quasi-equilibrium (QE) TMDD | Cynomolgus monkey fit (Monolix; selected) |
+| `Magnard_2021_PF03446962_qe_human` | 2-cmt + quasi-equilibrium (QE) TMDD | Human projection + MABEL (Simulx; selected) |
+
+# Population
+
+The preclinical fitting cohort comprised **14 cynomolgus monkeys** with dense
+serial PF-03446962 plasma concentration profiles after single IV infusion
+(5 mg/kg) or five weekly IV infusions (2, 10, and 50 mg/kg QW x 5), extracted
+from Luu et al. (2012, *J Pharmacol Exp Ther* 341(3):702-708; poster
+Introduction panel "Monkey preclinical PK"). A nominal monkey body weight of
+4 kg was used for allometric scaling.
+
+For human translation, all three models were projected to a nominal **70 kg
+human** in Simulx and overlaid against averaged Phase I serum PK profiles
+(8 dose levels: 0.5, 1, 2, 3, 4.5, 6.75, 10, and 15 mg/kg IV infusion,
+averaged n = 6 per dose level) from Goff et al. (2016, *Clin Cancer Res*
+22(9):2146-2154; poster Introduction panel "Human phase I PK"). No human PK
+data were fitted.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Magnard_2021_PF03446962_qe_cyno"))$population` and
+`rxode2::rxode(readModelDb("Magnard_2021_PF03446962_qe_human"))$population`.
+
+# Source trace
+
+Every parameter and equation carries an inline source-trace comment in its
+model file under `inst/modeldb/specificDrugs/`. The table below collects the
+provenance across all six models. All inter-individual variability values
+reported in the poster's `CV` column are encoded on the log-normal variance
+scale as `omega^2 = log(CV^2 + 1)`.
+
+| Model / quantity | Parameter | Value (CV%) | Source location |
+|---|---|---|---|
+| 2-cpt monkey | `lvc` (`V/F`) | `22.0 mL/kg` (`15.8%`) | Poster, Monkey 2-cpt table |
+| 2-cpt monkey | `lkel` (`k`) | `0.214 /day` (`27.4%`) | Poster, Monkey 2-cpt table |
+| 2-cpt monkey | `lk12` (`k12`) | `1.15 /day` (`49.1%`) | Poster, Monkey 2-cpt table |
+| 2-cpt monkey | `lk21` (`k21`) | `0.786 /day` (`23.0%`) | Poster, Monkey 2-cpt table |
+| 2-cpt human | `lvc` (`V/F`) | `fixed(40 mL/kg)` (`15.2%`) | Poster, Parameter scaling table (2-cpt) |
+| 2-cpt human | `lkel` (`k`) | `fixed(0.105 /day)` (`27.2%`) | Poster, Parameter scaling table (`k_m * (70/4)^(-0.25)`) |
+| 2-cpt human | `lk12` (`k12`) | `fixed(0.560 /day)` (`54.3%`) | Poster, Parameter scaling table (`k12_m * (70/4)^(-0.25)`) |
+| 2-cpt human | `lk21` (`k21`) | `fixed(0.384 /day)` (`20.0%`) | Poster, Parameter scaling table (`k21_m * (70/4)^(-0.25)`) |
+| TMDD-MM monkey | `lvc` (`V/F`) | `22.1 mL/kg` (`20.1%`) | Poster, Monkey TMDD-MM table |
+| TMDD-MM monkey | `lkel` (`k`) | `0.141 /day` (`9.2%`) | Poster, Monkey TMDD-MM table |
+| TMDD-MM monkey | `lk12` (`k12`) | `0.765 /day` (`10.8%`) | Poster, Monkey TMDD-MM table |
+| TMDD-MM monkey | `lk21` (`k21`) | `0.393 /day` (`12.6%`) | Poster, Monkey TMDD-MM table |
+| TMDD-MM monkey | `lvmax` (`Vm`) | `34.7 nM/day` (`31.9%`) | Poster, Monkey TMDD-MM table |
+| TMDD-MM monkey | `lkm` (`Km`) | `12.3 nM` (`79.6%`) | Poster, Monkey TMDD-MM table |
+| TMDD-MM human | `lvc` (`V/F`) | `fixed(40 mL/kg)` (`20.1%`) | Poster, Parameter scaling table (TMDD MM) |
+| TMDD-MM human | `lkel` (`k`) | `fixed(0.069 /day)` (`9.2%`) | Poster, Parameter scaling table (TMDD MM) |
+| TMDD-MM human | `lk12` (`k12`) | `fixed(0.374 /day)` (`10.8%`) | Poster, Parameter scaling table (TMDD MM) |
+| TMDD-MM human | `lk21` (`k21`) | `fixed(0.192 /day)` (`12.6%`) | Poster, Parameter scaling table (TMDD MM) |
+| TMDD-MM human | `lvmax` (`Vm`) | `fixed(34.7 nM/day)` (`31.9%`) | Poster, Parameter scaling table (assumed identical) |
+| TMDD-MM human | `lkm` (`Km`) | `fixed(12.3 nM)` (`79.6%`) | Poster, Parameter scaling table (assumed identical) |
+| TMDD-QE monkey | `lvc` (`V/F`) | `22.2 mL/kg` (`17.3%`) | Poster, Monkey TMDD-QE table |
+| TMDD-QE monkey | `lkel` (`k`) | `0.153 /day` (`14.7%`) | Poster, Monkey TMDD-QE table |
+| TMDD-QE monkey | `lk12` (`k12`) | `0.846 /day` (`20.4%`) | Poster, Monkey TMDD-QE table |
+| TMDD-QE monkey | `lk21` (`k21`) | `0.424 /day` (`15.6%`) | Poster, Monkey TMDD-QE table |
+| TMDD-QE monkey | `lrbase_target` (`R0`) | `1.27 nM` (`30.1%`) | Poster, Monkey TMDD-QE table |
+| TMDD-QE monkey | `lkint` (`kint`) | `fixed(14 /day)` (no IIV) | Poster, Monkey TMDD-QE table & Experimental values box (FACS) |
+| TMDD-QE monkey | `lkdeg` (`kdeg`) | `20.1 /day` (`37.3%`) | Poster, Monkey TMDD-QE table |
+| TMDD-QE monkey | `lkd` (`KD`) | `fixed(2.4 nM)` (no IIV) | Poster, Monkey TMDD-QE table & Experimental values box (SPR) |
+| TMDD-QE human | `lvc` (`V/F`) | `fixed(40 mL/kg)` (`17.3%`) | Poster, Parameter scaling table (TMDD QE) |
+| TMDD-QE human | `lkel` (`k`) | `fixed(0.075 /day)` (`14.7%`) | Poster, Parameter scaling table (TMDD QE) |
+| TMDD-QE human | `lk12` (`k12`) | `fixed(0.413 /day)` (`20.4%`) | Poster, Parameter scaling table (TMDD QE) |
+| TMDD-QE human | `lk21` (`k21`) | `fixed(0.207 /day)` (`15.6%`) | Poster, Parameter scaling table (TMDD QE) |
+| TMDD-QE human | `lrbase_target` (`R0`) | `fixed(1.27 nM)` (`30.1%`) | Poster, Parameter scaling table (assumed identical) |
+| TMDD-QE human | `lkint` (`kint`) | `fixed(18 /day)` (no IIV) | Poster, Parameter scaling table (human experimental value) |
+| TMDD-QE human | `lkdeg` (`kdeg`) | `fixed(5 /day)` (`37.3%`) | Poster, Parameter scaling table (human experimental value) |
+| TMDD-QE human | `lkd` (`KD`) | `fixed(2.9 nM)` (no IIV) | Poster, Parameter scaling table (human experimental value) |
+| All 6 models | `propSd` | `fixed(0)` | Not reported in abstract or poster |
+| All 6 models | ODE equations | 2-cmt, TMDD-MM, TMDD-QE | Poster model schemes (Monolix TMDD library) |
+
+# Virtual cohort
+
+Original individual monkey and Phase I patient datasets are not published
+with the abstract or poster. The virtual cohorts below use `n = 100`
+simulated subjects per dose arm (well below the 200-subject-per-arm ceiling)
+with a 1-hour IV infusion (`dur = 1/24` day) into `central`. Because the
+models accept molar doses in `nmol/kg`, `mg/kg` doses are converted using a
+standard IgG2 molecular weight of 150 kDa (`1 mg/kg = 1e6 / 150000 = 6.6667
+nmol/kg`).
+
+```{r cohort}
+set.seed(20219613)
+
+mw_igg2 <- 150000 # g/mol (standard IgG2 MW; 1 mg/kg = 6.6667 nmol/kg)
+mgkg_to_nmolkg <- function(dose_mgkg) dose_mgkg * 1e6 / mw_igg2
+fmt_dose <- function(x) {
+  paste0(vapply(x, format, character(1), trim = TRUE), " mg/kg")
+}
+
+make_iv_cohort <- function(n, dose_mgkg, times, treatment,
+                           dur_days = 1 / 24, ii = 0, addl = 0L,
+                           id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  amt_nmolkg <- mgkg_to_nmolkg(dose_mgkg)
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = amt_nmolkg,
+    rate = amt_nmolkg / dur_days,
+    evid = 1L,
+    cmt = "central",
+    ii = ii,
+    addl = addl,
+    dose_mgkg = dose_mgkg,
+    treatment = treatment
+  )
+
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      ii = 0,
+      addl = 0L,
+      dose_mgkg = dose_mgkg,
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Monkey regimens matching Luu et al. (2012) panels in the poster
+monkey_times_sd <- sort(unique(c(0, 1 / 24, 0.25, 0.5, seq(1, 30, by = 1))))
+monkey_times_md <- sort(unique(c(
+  0, 1 / 24, 0.5, 1, 3, 6.9,
+  7 + 1 / 24, 14 + 1 / 24, 21 + 1 / 24, 28 + 1 / 24,
+  seq(2, 84, by = 2)
+)))
+
+n_sub <- 100L
+events_monkey <- dplyr::bind_rows(
+  make_iv_cohort(n_sub, 2,  monkey_times_md, "2 mg/kg QW x 5",  ii = 7, addl = 4L, id_offset = 0L),
+  make_iv_cohort(n_sub, 5,  monkey_times_sd, "5 mg/kg single",  ii = 0, addl = 0L, id_offset = n_sub),
+  make_iv_cohort(n_sub, 10, monkey_times_md, "10 mg/kg QW x 5", ii = 7, addl = 4L, id_offset = 2L * n_sub),
+  make_iv_cohort(n_sub, 50, monkey_times_md, "50 mg/kg QW x 5", ii = 7, addl = 4L, id_offset = 3L * n_sub)
+)
+stopifnot(!anyDuplicated(unique(events_monkey[, c("id", "time", "evid")])))
+
+# 2. Human Phase I single-dose regimens matching Goff et al. (2016) (8 dose levels)
+human_doses <- c(15, 10, 6.75, 4.5, 3, 2, 1, 0.5)
+human_times <- sort(unique(c(0, 1 / 24, 0.25, 0.5, 1, 2, 3, 4, 5, 7, 10, 14, 17, 21, 24)))
+
+events_human_pk <- dplyr::bind_rows(lapply(seq_along(human_doses), function(i) {
+  d <- human_doses[i]
+  make_iv_cohort(
+    n = n_sub, dose_mgkg = d, times = human_times,
+    treatment = fmt_dose(d), id_offset = (i - 1L) * n_sub
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_human_pk[, c("id", "time", "evid")])))
+
+# 3. Human MABEL dose range matching the poster's bottom-right MABEL figure
+mabel_doses <- c(3, 2, 1, 0.5, 0.1, 0.05, 0.01, 0.005)
+mabel_times <- sort(unique(c(
+  0, 1 / 24, 0.08, 0.12, 0.16, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4,
+  seq(5, 24, by = 1)
+)))
+
+events_mabel <- dplyr::bind_rows(lapply(seq_along(mabel_doses), function(i) {
+  d <- mabel_doses[i]
+  make_iv_cohort(
+    n = n_sub, dose_mgkg = d, times = mabel_times,
+    treatment = fmt_dose(d), id_offset = (i - 1L) * n_sub
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_mabel[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All six models are solved on the numeric ODE path. We assert that every
+simulation returns finite concentrations with no negative undershoot beyond
+the relative solver tolerance (`-1e-6 * max(Cc)`).
+
+```{r simulate}
+mod_2cmt_cyno  <- readModelDb("Magnard_2021_PF03446962_2cmt_cyno")
+mod_mm_cyno    <- readModelDb("Magnard_2021_PF03446962_mm_cyno")
+mod_qe_cyno    <- readModelDb("Magnard_2021_PF03446962_qe_cyno")
+mod_2cmt_human <- readModelDb("Magnard_2021_PF03446962_2cmt_human")
+mod_mm_human   <- readModelDb("Magnard_2021_PF03446962_mm_human")
+mod_qe_human   <- readModelDb("Magnard_2021_PF03446962_qe_human")
+
+solve_checked <- function(mod, ev, keep_cols = c("treatment", "dose_mgkg")) {
+  out <- rxode2::rxSolve(mod, events = ev, keep = keep_cols) |>
+    as.data.frame()
+  stopifnot(
+    !anyNA(out$Cc),
+    all(out$Cc >= -1e-6 * max(out$Cc))
+  )
+  out
+}
+
+# Stochastic simulations (with poster IIV CVs)
+sim_monkey_qe <- solve_checked(mod_qe_cyno, events_monkey)
+sim_human_2cmt <- solve_checked(mod_2cmt_human, events_human_pk) |>
+  dplyr::mutate(model = "2-compartment")
+sim_human_mm   <- solve_checked(mod_mm_human, events_human_pk) |>
+  dplyr::mutate(model = "TMDD Michaelis-Menten")
+sim_human_qe   <- solve_checked(mod_qe_human, events_human_pk) |>
+  dplyr::mutate(model = "TMDD Quasi-equilibrium")
+sim_mabel      <- solve_checked(mod_qe_human, events_mabel)
+stopifnot(!anyNA(sim_mabel$frac_target_unbound))
+
+# Typical-value (zeroRe) deterministic simulations for structural assertions
+ev_monkey_typ <- events_monkey |> dplyr::filter(id %in% c(1L, n_sub + 1L, 2L * n_sub + 1L, 3L * n_sub + 1L))
+sim_monkey_typ_2cmt <- solve_checked(rxode2::zeroRe(mod_2cmt_cyno), ev_monkey_typ) |>
+  dplyr::mutate(model = "2-compartment")
+sim_monkey_typ_mm   <- solve_checked(rxode2::zeroRe(mod_mm_cyno), ev_monkey_typ) |>
+  dplyr::mutate(model = "TMDD Michaelis-Menten")
+sim_monkey_typ_qe   <- solve_checked(rxode2::zeroRe(mod_qe_cyno), ev_monkey_typ) |>
+  dplyr::mutate(model = "TMDD Quasi-equilibrium")
+
+ev_mabel_typ <- events_mabel |>
+  dplyr::filter(id %in% ((seq_along(mabel_doses) - 1L) * n_sub + 1L))
+sim_mabel_typ <- solve_checked(rxode2::zeroRe(mod_qe_human), ev_mabel_typ)
+
+# Deterministic structural checks (thread-count independent):
+# 1. Allometric scaling factor (70/4)^(-0.25) = 0.4889 matches TMDD-QE human k within 1%.
+scale_factor <- (70 / 4)^(-0.25)
+stopifnot(abs(0.075 / (0.153 * scale_factor) - 1) < 0.01)
+
+# 2. At 0.005 mg/kg typical-value nadir free_target_frac is ~0.77 (between 0.70 and 0.85),
+#    and returns above 0.99 by day 5.
+mabel_005 <- sim_mabel_typ |> dplyr::filter(dose_mgkg == 0.005)
+stopifnot(
+  min(mabel_005$frac_target_unbound) > 0.70,
+  min(mabel_005$frac_target_unbound) < 0.85,
+  mabel_005$frac_target_unbound[mabel_005$time == 5] > 0.99
+)
+
+# 3. At 0.5 mg/kg in humans (day 10 typical value), TMDD-MM < TMDD-QE < 2-compartment
+#    (reproducing the poster's qualitative separation of the three scaled models).
+ev_human_05_typ <- make_iv_cohort(1L, 0.5, c(0, 1 / 24, 1, 5, 10, 21), "0.5 mg/kg")
+c10_2cmt <- rxode2::rxSolve(rxode2::zeroRe(mod_2cmt_human), ev_human_05_typ)$Cc
+c10_mm   <- rxode2::rxSolve(rxode2::zeroRe(mod_mm_human),   ev_human_05_typ)$Cc
+c10_qe   <- rxode2::rxSolve(rxode2::zeroRe(mod_qe_human),   ev_human_05_typ)$Cc
+stopifnot(c10_mm[5] < c10_qe[5], c10_qe[5] < c10_2cmt[5])
+```
+
+# Replicate published figures
+
+## Monkey preclinical PK profiles (Luu 2012 regimens; poster left panel)
+
+The poster fits all three models to the 14 cynomolgus monkeys from Luu et al.
+(2012) across single (5 mg/kg) and multiple weekly (2, 10, 50 mg/kg QW x 5)
+doses. The linear 2-compartment model misses the steep low-concentration
+decay at 2 mg/kg and 5 mg/kg, whereas both TMDD models reproduce the
+nonlinear cliff.
+
+```{r figure-monkey-pk}
+monkey_levels <- c("2 mg/kg QW x 5", "5 mg/kg single", "10 mg/kg QW x 5", "50 mg/kg QW x 5")
+
+monkey_qe_pi <- sim_monkey_qe |>
+  dplyr::filter(time >= 1 / 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = monkey_levels))
+
+monkey_typ_all <- dplyr::bind_rows(
+  sim_monkey_typ_2cmt, sim_monkey_typ_mm, sim_monkey_typ_qe
+) |>
+  dplyr::filter(time >= 1 / 24) |>
+  dplyr::mutate(treatment = factor(treatment, levels = monkey_levels))
+
+ggplot() +
+  geom_ribbon(
+    data = monkey_qe_pi,
+    aes(x = time, ymin = pmax(Q05, 0.1), ymax = Q95),
+    fill = "#4c8cb5", alpha = 0.25
+  ) +
+  geom_line(
+    data = monkey_typ_all,
+    aes(x = time, y = pmax(Cc, 0.1), colour = model, linetype = model),
+    linewidth = 0.7
+  ) +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(limits = c(0.1, 1e5)) +
+  labs(
+    x = "Time (days)",
+    y = "PF-03446962 plasma concentration (nM)",
+    colour = "Typical-value model",
+    linetype = "Typical-value model",
+    title = "Cynomolgus monkey PK: TMDD-QE 90% PI vs. typical-value trajectories",
+    caption = "Replicates the monkey preclinical PK regimens (Luu 2012) and model comparison of Magnard 2021 PAGE 29 Abstr 9613."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Human Phase I PK predictions across 8 dose levels (poster right panels)
+
+The poster scales all three models to a 70 kg human and simulates 90%
+prediction intervals across the eight Phase I doses of Goff et al. (2016)
+(0.5 to 15 mg/kg). As shown on the poster, the linear 2-compartment model
+over-predicts concentrations at low doses (0.5-2 mg/kg), the Michaelis-Menten
+TMDD model produces overly wide bands and under-predicts intermediate and low
+doses, and only the mechanistic TMDD-QE model captures the nonlinear human PK
+across the entire dose range.
+
+```{r figure-human-pk, fig.height = 6}
+human_dose_levels <- fmt_dose(human_doses)
+
+human_pi <- dplyr::bind_rows(sim_human_2cmt, sim_human_mm, sim_human_qe) |>
+  dplyr::filter(time >= 1 / 24) |>
+  dplyr::group_by(model, treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = human_dose_levels),
+    model = factor(model, levels = c("2-compartment", "TMDD Michaelis-Menten", "TMDD Quasi-equilibrium"))
+  )
+
+ggplot(human_pi, aes(x = time, y = pmax(Q50, 0.5), colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.5), ymax = Q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.65) +
+  facet_wrap(~treatment, ncol = 4) +
+  scale_y_log10(breaks = c(1, 10, 100, 1000, 10000)) +
+  coord_cartesian(ylim = c(1, 15000), xlim = c(0, 25)) +
+  labs(
+    x = "Time (days)",
+    y = "PF-03446962 concentration (nM)",
+    colour = "Human-scaled model",
+    fill = "Human-scaled model",
+    title = "Predicted human Phase I PK (median and 5th-95th percentiles) across 8 doses",
+    caption = "Replicates the three 8-dose human Simulx prediction panels of Magnard 2021 PAGE 29 Abstr 9613."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Human MABEL prediction from free ALK1 receptor (poster bottom-right panel)
+
+Only the mechanistic TMDD-QE model includes the free ALK1 receptor (`R`) as a
+state variable and can therefore predict free receptor relative to baseline
+(`free_target_frac = rfree / rbase_target`) for MABEL determination. The
+8-panel plot below reproduces the poster's Simulx MABEL panel across 0.005 to
+3 mg/kg.
+
+```{r figure-mabel, fig.height = 5.5}
+mabel_dose_levels <- fmt_dose(mabel_doses)
+
+mabel_pi <- sim_mabel |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(frac_target_unbound, 0.05),
+    Q50 = quantile(frac_target_unbound, 0.50),
+    Q95 = quantile(frac_target_unbound, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = mabel_dose_levels))
+
+ggplot(mabel_pi, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#4c8cb5", alpha = 0.35) +
+  geom_line(colour = "#1f4e78", linewidth = 0.7) +
+  facet_wrap(~treatment, ncol = 4) +
+  coord_cartesian(ylim = c(0, 1.02), xlim = c(0, 25)) +
+  labs(
+    x = "Time (days)",
+    y = "Fraction free ALK1 receptor (R / R0)",
+    title = "Predicted human free receptor relative to baseline (TMDD-QE MABEL)",
+    caption = "Replicates the MABEL panel (0.005 to 3 mg/kg) of Magnard 2021 PAGE 29 Abstr 9613."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Neither the PAGE 29 abstract nor the poster tabulates numeric NCA parameters
+for PF-03446962. We therefore run `PKNCA` across the human Phase I single-dose
+simulations (`0.5, 1, 3, 15 mg/kg`) for all three human-scaled models to
+quantify exposure metrics (`Cmax`, `AUC0-24d`, `t1/2`, and dose-normalized
+exposure `AUC0-24d / Dose`) and verify the nonlinear TMDD signature against
+the linear 2-compartment comparator.
+
+```{r pknca}
+nca_doses <- c(0.5, 1, 3, 15)
+nca_labels <- fmt_dose(nca_doses)
+
+run_model_nca <- function(sim_df, ev_df, model_label) {
+  sub_sim <- sim_df |>
+    dplyr::filter(dose_mgkg %in% nca_doses) |>
+    dplyr::mutate(
+      Cc = pmax(Cc, 0),
+      treatment = factor(treatment, levels = nca_labels)
+    ) |>
+    dplyr::select(id, time, Cc, treatment, dose_mgkg)
+
+  stopifnot(
+    !anyNA(sub_sim$Cc),
+    !anyNA(sub_sim$treatment),
+    all(sub_sim$Cc >= 0)
+  )
+
+  # Trim only the post-peak tail that has decayed below 1e-6 of each subject's Cmax.
+  sim_nca <- sub_sim |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC0-24d cleanly.
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment, dose_mgkg) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L, dose_mgkg %in% nca_doses) |>
+    dplyr::mutate(treatment = factor(treatment, levels = nca_labels)) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "nM",
+    timeu = "day"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "nmol/kg"
+  )
+
+  intervals <- data.frame(
+    start     = 0,
+    end       = 24,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    auclast   = TRUE,
+    half.life = TRUE
+  )
+
+  nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(nca_res$result) |>
+    dplyr::mutate(model = model_label)
+}
+
+nca_all <- dplyr::bind_rows(
+  run_model_nca(sim_human_2cmt, events_human_pk, "2-compartment"),
+  run_model_nca(sim_human_mm,   events_human_pk, "TMDD Michaelis-Menten"),
+  run_model_nca(sim_human_qe,   events_human_pk, "TMDD Quasi-equilibrium")
+)
+
+nca_summary <- nca_all |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  dplyr::group_by(model, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(
+    dose_mgkg = as.numeric(sub(" mg/kg$", "", as.character(treatment))),
+    auclast_dn = auclast / dose_mgkg
+  ) |>
+  dplyr::select(model, treatment, cmax, auclast, auclast_dn, half.life)
+
+# Verify nonlinear TMDD exposure scaling vs. linear 2-compartment scaling:
+# - In 2-compartment, dose-normalized AUC0-24d is nearly constant across 0.5 to 15 mg/kg.
+# - In TMDD-QE and TMDD-MM, dose-normalized AUC0-24d increases markedly from 0.5 to 15 mg/kg.
+dn_2cmt <- nca_summary |> dplyr::filter(model == "2-compartment")
+dn_qe   <- nca_summary |> dplyr::filter(model == "TMDD Quasi-equilibrium")
+dn_mm   <- nca_summary |> dplyr::filter(model == "TMDD Michaelis-Menten")
+
+ratio_2cmt <- dn_2cmt$auclast_dn[dn_2cmt$treatment == "15 mg/kg"] /
+  dn_2cmt$auclast_dn[dn_2cmt$treatment == "0.5 mg/kg"]
+ratio_qe <- dn_qe$auclast_dn[dn_qe$treatment == "15 mg/kg"] /
+  dn_qe$auclast_dn[dn_qe$treatment == "0.5 mg/kg"]
+ratio_mm <- dn_mm$auclast_dn[dn_mm$treatment == "15 mg/kg"] /
+  dn_mm$auclast_dn[dn_mm$treatment == "0.5 mg/kg"]
+
+# Realised ratio_2cmt ~ 1.0 (0.85-1.15 across seeds/threads), ratio_qe > 2.5, ratio_mm > 3.5.
+stopifnot(
+  length(ratio_2cmt) == 1L,
+  length(ratio_qe) == 1L,
+  length(ratio_mm) == 1L,
+  ratio_2cmt > 0.80 && ratio_2cmt < 1.25,
+  ratio_qe > 2.0,
+  ratio_mm > 2.0
+)
+
+nca_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    auclast = round(auclast, 1),
+    auclast_dn = round(auclast_dn, 1),
+    half.life = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Model" = model,
+    "Dose" = treatment,
+    "Median Cmax (nM)" = cmax,
+    "Median AUC0-24d (nM*day)" = auclast,
+    "AUC0-24d / Dose (nM*day per mg/kg)" = auclast_dn,
+    "Median t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated human single-dose PKNCA summary across models (n = 100 per dose arm)."
+  )
+```
+
+In the linear 2-compartment model, median dose-normalized `AUC0-24d` is
+constant across doses (ratio 15 vs. 0.5 mg/kg near 1.0). In both TMDD models,
+target saturation causes greater-than-dose-proportional increases in exposure
+(ratio > 2-fold from 0.5 to 15 mg/kg), with `Magnard_2021_PF03446962_qe_human`
+exhibiting higher low-dose exposure and tighter variability than
+`Magnard_2021_PF03446962_mm_human` because `Km` carries a 79.6% CV in the
+empirical Michaelis-Menten fit.
+
+# Assumptions and deviations
+
+- **Unreported residual error (`propSd = fixed(0)`)**: Neither the PAGE 29
+  (2021) abstract nor the linked poster reports a residual unexplained
+  variability model or magnitude. Following `nlmixr2lib` conventions, all six
+  models encode `propSd <- fixed(0)` rather than substituting a class-typical
+  placeholder.
+- **Poster `CV` column encoded as log-normal IIV**: Each parameter table in
+  the poster reports a `CV` (%) column alongside the typical value, and the
+  human `Parameter scaling` table carries those exact CVs forward even for
+  parameters fixed to literature values (`V/F = 40 mL/kg`, `kdeg = 5 /day`),
+  while leaving experimental constants without random effects (`kint`, `KD`)
+  blank (`-`). Encoding these CVs as log-normal inter-individual variability
+  (`omega^2 = log(CV^2 + 1)`) reproduces the 90% prediction bands of all three
+  human Simulx PK panels and the human MABEL panel.
+- **Molecular weight for `mg/kg` to `nM` conversion**: The abstract and
+  poster report doses in `mg/kg`, distribution volumes in `mL/kg`, and
+  concentrations in `nM` without stating the molecular weight of PF-03446962.
+  To avoid embedding an unprinted constant inside the model ODEs, all six
+  models use `dosing = "nmol/kg"` so `central / (vc / 1000)` yields `nM`
+  directly. Simulations in this article convert `mg/kg` doses using a standard
+  IgG2 molecular weight of 150 kDa (`1 mg/kg = 6.6667 nmol/kg`), which matches
+  the initial concentrations plotted on the poster (~2500 nM at 15 mg/kg in
+  humans and ~1500 nM at 5 mg/kg in monkeys).
+- **Species-specific TMDD-QE constants**: The poster lists two sets of
+  experimental constants: cynomolgus monkey values in the "Experimental
+  values" box (`kint = 14 /day` via FACS, `KD = 2.4 nM` via SPR; with
+  `kdeg = 20.1 /day` estimated from monkey PK) and human experimental values
+  in the "Parameter scaling" table (`kint = 18 /day`, `kdeg = 5 /day`,
+  `KD = 2.9 nM`). Each species model uses its corresponding species-specific
+  set.
+- **Minor 2-compartment discrepancy between monkey and human scaling tables**:
+  In the monkey 2-compartment table, `k12 = 1.15 /day` and the CVs are
+  `15.8%, 27.4%, 49.1%, 23.0%`; in the human "Parameter scaling" table, the
+  2-cpt column lists `k12 = 0.560 /day` (compared with
+  `1.15 * (70/4)^(-0.25) = 0.562 /day`) and CVs of `15.2%, 27.2%, 54.3%,
+  20.0%`. Each model transcribes its own source table verbatim.
+- **Infusion duration**: The poster schemes specify IV infusion without
+  stating the duration; simulations here use a 1-hour IV infusion (`1/24` day,
+  consistent with standard clinical mAb administration in Goff et al. 2016).
+- **Observed species in TMDD-QE**: Because ALK1 is a membrane-bound
+  endothelial receptor and the poster QE scheme defines `L` as free ligand in
+  plasma, `Cc` is defined as free plasma drug concentration (`ligand_unbound`), and
+  `free_target_frac = rfree / rbase_target` is exposed as a derived output for
+  MABEL evaluation.
+- **Abstract vs. poster title and authorship**: The PAGE 29 (2021) abstract
+  lists Claude Magnard as first author (with Pauline Traynard, Monika
+  Twarogowska, and Geraldine Ayral) and includes `, using the MonolixSuite` in
+  the title, whereas the linked 2020 poster PDF lists Geraldine Ayral, Pauline
+  Traynard, and Monika Twarogowska and omits the trailing phrase. The model
+  names and `reference` field follow the PAGE 29 (2021) abstract citation.
+- **MABEL peak decrease at 0.005 mg/kg**: The poster prose defines MABEL as a
+  10% decrease of free receptor at peak and states "around 0.005 mg/kg". Both
+  the poster's plotted Simulx MABEL panel for 0.005 mg/kg and
+  `Magnard_2021_PF03446962_qe_human` show a median nadir `frac_target_unbound`
+  near `0.77` (~23% peak decrease, returning above 90% free receptor within
+  about 12 hours).
+- **Erratum check**: No published erratum or corrigendum for PAGE 29 (2021)
+  Abstr 9613 was identified as of 2026-12-29.

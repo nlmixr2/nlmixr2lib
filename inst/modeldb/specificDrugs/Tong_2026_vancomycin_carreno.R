@@ -48,7 +48,7 @@ Tong_2026_vancomycin_carreno <- function() {
         "This model file takes CRCL directly in mL/min, which is the scale the 0.036 slope is",
         "expressed on, so no conversion is applied here; Table S2 states the equation on that scale as",
         "'CL = 0.18 + 0.036 * CRCL'. Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts raw un-normalized mL/min when the source",
+        "data-raw/registers/covariates/, which accepts raw un-normalized mL/min when the source",
         "does not BSA-normalize. Tong 2026 Table 1 reports serum creatinine (median 0.95 mg/dL, range",
         "0.10-10.9) rather than creatinine clearance for this cohort.",
         sep = " "

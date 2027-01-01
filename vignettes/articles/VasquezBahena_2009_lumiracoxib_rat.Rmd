@@ -59,13 +59,13 @@ table below collects them in one place for review.
 | `imax_frel`                    | 0.67                   | Table 1                      |
 | `fdepot_dose50`                     | 4.3 mg/kg              | Table 1                      |
 | `lfrel` IIV anchor             | fixed at log(1)        | Table 1 IIV row              |
-| `ks_cox2_saline` (saline-only) | 0.21 COX-2/h           | Table 3 footnote a (p. 183)  |
-| `a_cox2` (gamma amplitude)     | 1.42                   | Table 3 'Experiment I and II' |
-| `alpha_cox2` (gamma shape)     | 1.3                    | Table 3                      |
-| `beta_cox2` (gamma decay)      | 0.33 1/h               | Table 3                      |
+| `ksyn_cox2_saline` (saline-only) | 0.21 COX-2/h           | Table 3 footnote a (p. 183)  |
+| `amplitude_ksyn_cox2` (gamma amplitude)     | 1.42                   | Table 3 'Experiment I and II' |
+| `pow_time_ksyn_cox2` (gamma shape)     | 1.3                    | Table 3                      |
+| `kdecay_ksyn_cox2` (gamma decay)      | 0.33 1/h               | Table 3                      |
 | `kd_cox2` (COX-2 degradation)  | 0.89 1/h               | Table 3                      |
 | `kd_drug` (KD)                 | 0.24 ug/mL             | Table 3                      |
-| `lt0` (baseline latency)       | 14.3 s                 | Table 3                      |
+| `rbase_paw_latency` (baseline latency)       | 14.3 s                 | Table 3                      |
 | `addSd` (PK additive)          | 0.037 ug/mL            | Table 1                      |
 | `propSd` (PK proportional)     | 22 %                   | Table 1                      |
 | `addSd_LT` (PD additive)       | 2.4 s                  | Table 3                      |
@@ -380,7 +380,7 @@ knitr::kable(
   same pattern as `Ide_2009_pravastatin.R` in this package.
 
 - **DOSE units.** The canonical `DOSE` covariate in
-  `inst/references/covariate-columns.md` is documented in mg; this model
+  `data-raw/registers/covariates/` is documented in mg; this model
   overrides per-`covariateData[[DOSE]]$units` to mg/kg because the source
   paper's `D50 = 4.3` estimate is on the mg/kg scale (Table 1). When
   constructing the event table, supply DOSE in mg/kg as a per-subject
@@ -388,10 +388,10 @@ knitr::kable(
   WT_kg` (Methods, Study design).
 
 - **CARRAGEENAN covariate.** Added as a new canonical entry in
-  `inst/references/covariate-columns.md` alongside this extraction. CARRAGEENAN
+  `data-raw/registers/covariates/` alongside this extraction. CARRAGEENAN
   = 1 selects the gamma-function synthesis rate
-  `ks_cox2(t) = A * t^alpha * exp(-beta * t)` (Eq. 3); CARRAGEENAN = 0 selects
-  the constant saline rate `ks_cox2_saline` (Table 3 footnote a). Both
+  `ksyn_cox2(t) = A * t^alpha * exp(-beta * t)` (Eq. 3); CARRAGEENAN = 0 selects
+  the constant saline rate `ksyn_cox2_saline` (Table 3 footnote a). Both
   scenarios start at `cox2(0) = 0` per the explicit assumption in Methods,
   COX-2 model, paragraph 2.
 

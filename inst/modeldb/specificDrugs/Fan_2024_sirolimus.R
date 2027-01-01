@@ -119,8 +119,8 @@ Fan_2024_sirolimus <- function() {
     # theoretical 0.75 / 1 of Model II, and both carry an RSE and a
     # bootstrap confidence interval in Table 2 -- hence no fixed() wrapper.
     # ------------------------------------------------------------------
-    e_wt_cl <- 1.23; label("Allometric exponent on body weight for CL/F (unitless)")  # Table 2: m = 1.23 (8% RSE, bootstrap 0.98-1.43); Equation 22
-    e_wt_vc <- 1.62; label("Allometric exponent on body weight for V/F (unitless)")   # Table 2: n = 1.62 (13% RSE, bootstrap 1.09-2.07); Equation 23
+    cov_wt_cl <- 1.23; label("Allometric exponent on body weight for CL/F (unitless)")  # Table 2: m = 1.23 (8% RSE, bootstrap 0.98-1.43); Equation 22
+    cov_wt_vc <- 1.62; label("Allometric exponent on body weight for V/F (unitless)")   # Table 2: n = 1.62 (13% RSE, bootstrap 1.09-2.07); Equation 23
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Methods 2.3.1 Equation 1 specifies the
@@ -157,8 +157,8 @@ Fan_2024_sirolimus <- function() {
     #   CL/F = 4.06 * (WT/16)^1.23   (Equation 22)
     #   V/F  = 155  * (WT/16)^1.62   (Equation 23)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc)          * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / ref_wt)^cov_wt_vc
 
     kel <- cl / vc
 

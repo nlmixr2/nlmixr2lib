@@ -78,6 +78,14 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1 <- function() {
     notes = "Population simulation of 500 subjects with an arbitrary 10% inter-individual variability on the PD parameters and on the tumour:plasma ratios (paper Methods). Efficacy was summarised as the area under the percent-cell-viability effect curve (AUEC) over the three cycles for DOX alone and for DOX + DEX at kp_tumor_dexrazoxane of 0.1, 1 and 10. The clinical plasma PK parameters are typical values for a 1.8 m^2 subject and carry no covariates."
   )
 
+  paper_specific_parameters <- c(
+    "lconv_dox",
+    "lconv_dexrazoxane",
+    "lkmax_dox",
+    "lkmax_dexrazoxane",
+    "lsf_kc50_combination"
+  )
+
   ini({
     # ================================================================
     # DOXORUBICIN CLINICAL PLASMA PK -- 3-compartment, IV
@@ -138,7 +146,7 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1 <- function() {
     lkmax_dexrazoxane <- log(0.0482) ; label("Maximal DEX killing rate constant Smax,DEX (1/h)")           # Table 2, JIMT-1
     lkc50_dexrazoxane <- log(21.2) ; label("DEX concentration for half-maximal killing rate SC50,DEX (uM)")  # Table 2, JIMT-1
     lktr_dexrazoxane  <- log(0.0335)  ; label("DEX cell-death transit rate constant 1/tau_DEX (1/h)")       # Table 2, JIMT-1
-    lpsi <- log(2) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Table 2, JIMT-1: ~2 (antagonistic)
+    lsf_kc50_combination <- log(2) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Table 2, JIMT-1: ~2 (antagonistic)
 
     # ================================================================
     # ARBITRARY SIMULATION IIV (paper Methods, not fitted)
@@ -155,7 +163,7 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1 <- function() {
     etalkmax_dexrazoxane ~ fixed(0.01)
     etalkc50_dexrazoxane ~ fixed(0.01)
     etalktr_dexrazoxane  ~ fixed(0.01)
-    etalpsi              ~ fixed(0.01)
+    etalsf_kc50_combination              ~ fixed(0.01)
     etalkp_tumor_dox         ~ fixed(0.01)
     etalkp_tumor_dexrazoxane ~ fixed(0.01)
 
@@ -194,7 +202,7 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1 <- function() {
     kmax_dexrazoxane <- exp(lkmax_dexrazoxane + etalkmax_dexrazoxane)
     kc50_dexrazoxane <- exp(lkc50_dexrazoxane + etalkc50_dexrazoxane)
     ktr_dexrazoxane  <- exp(lktr_dexrazoxane  + etalktr_dexrazoxane)
-    psi              <- exp(lpsi              + etalpsi)
+    sf_kc50_combination              <- exp(lsf_kc50_combination              + etalsf_kc50_combination)
 
     # ---- DOX micro-constants --------------------------------------
     kel_dox <- cl_dox / vc_dox
@@ -224,7 +232,7 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1 <- function() {
     ctumor_dexrazoxane <- Cc_dexrazoxane * kp_tumor_dexrazoxane * conv_dexrazoxane
 
     # ---- Cellular PD (Mody 2023 Eqs 4a-4i) ------------------------
-    kkill_dox         <- kmax_dox         * ctumor_dox         / (kc50_dox * psi   + ctumor_dox)
+    kkill_dox         <- kmax_dox         * ctumor_dox         / (kc50_dox * sf_kc50_combination   + ctumor_dox)
     kkill_dexrazoxane <- kmax_dexrazoxane * ctumor_dexrazoxane / (kc50_dexrazoxane + ctumor_dexrazoxane)
 
     d/dt(transit1_dox) <- ktr_dox * (kkill_dox    - transit1_dox)

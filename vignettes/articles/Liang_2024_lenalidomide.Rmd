@@ -84,9 +84,9 @@ comment naming its source location. They are collected here for review.
 | `lcl` (CL/F) | 7.25 L/h | Table 4, `theta CL/F (L/h)`; RSE 7.10%, bootstrap 7.25 (6.23-8.56) |
 | `lvc` (V/F scale) | 29.1 L | Table 4, `theta V/F (L)`; RSE 9.90%, bootstrap 28.4 (17.5-57.2) |
 | `vcLogOffset` | 0.554 | Results "PPK model establishment", printed final-model equation (not in Table 4) |
-| `e_snp_abcb1_rs1045642_ct_vc` | 0.0151 | Table 4, `ABCBA 3435 C > T = CT`; RSE 42.2% |
-| `e_snp_abcb1_rs1045642_tt_vc` | 0.335 | Table 4, `ABCBA 3435 C > T = TT`; RSE 63.9% |
-| `e_fed_vc` | 0.558 | Table 4, `theta CHFY`; RSE 24.4% |
+| `cov_snp_abcb1_rs1045642_ct_vc` | 0.0151 | Table 4, `ABCBA 3435 C > T = CT`; RSE 42.2% |
+| `cov_snp_abcb1_rs1045642_tt_vc` | 0.335 | Table 4, `ABCBA 3435 C > T = TT`; RSE 63.9% |
+| `cov_fed_vc` | 0.558 | Table 4, `theta CHFY`; RSE 24.4% |
 | `etalcl` | 35.5% -> omega^2 = 0.126 | Table 4, `eta CL/F (%)`; RSE 17.1% |
 | `etalvc` | 55.4% -> omega^2 = 0.307 | Table 4, `eta V/F (%)`; RSE 17.0% |
 | `addSd` | 38.5 ng/mL | Table 4, `epsilon (ng/mL)`; RSE 21.6% |

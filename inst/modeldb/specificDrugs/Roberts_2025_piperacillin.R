@@ -172,8 +172,8 @@ Roberts_2025_piperacillin <- function() {
 
     # Covariate effects -- Supplement 1 p. 8:
     #   CLRRT = 1.8 * (intensity/2.4)^0.56;  CLbody = 0.98 * exp(0.80 * urine_output)
-    e_rrt_crrt_effluent_flow_cl_crrt <- 0.56; label("Power exponent of RRT intensity/2.4 L/h on CLRRT (unitless)") # Table E: theta_INTENSITY 0.56 (RSE 4.5%)
-    e_urine_vol_24h_cl <- 0.80; label("Exponential effect of urine output >= 100 mL/24h on CLbody (unitless)") # Table E: theta_URINE_OUTPUT 0.80 (RSE 22.7%)
+    cov_rrt_crrt_effluent_flow_cl_crrt <- 0.56; label("Power exponent of RRT intensity/2.4 L/h on CLRRT (unitless)") # Table E: theta_INTENSITY 0.56 (RSE 4.5%)
+    cov_urine_vol_24h_cl <- 0.80; label("Exponential effect of urine output >= 100 mL/24h on CLbody (unitless)") # Table E: theta_URINE_OUTPUT 0.80 (RSE 22.7%)
 
     # Inter-individual variability -- Table E, SD (Monolix omega); variance =
     # SD^2. Table E reports a single 'IIV + IOV' term of SD 0.15 for CLRRT; it
@@ -192,9 +192,9 @@ Roberts_2025_piperacillin <- function() {
     addSd <- 4.1; label("Additive residual error, pre-filter total concentration (mg/L)") # Table E: additive error Cp(pre) 4.1
     propSd <- 0.10; label("Proportional residual error, pre-filter total concentration (fraction)") # Table E: proportional error Cp(pre) 0.10
     propSd_Cpostfilter <- 0.14; label("Proportional residual error, post-filter total concentration (fraction)") # Table E: proportional error Cp(post) 0.14
-    addSd_Cu <- 7.3; label("Additive residual error, pre-filter unbound concentration (mg/L)") # Table E: additive error Cp(pre) unbound 7.3
-    propSd_Cu <- 0.07; label("Proportional residual error, pre-filter unbound concentration (fraction)") # Table E: proportional error Cp(pre) unbound 0.07
-    propSd_Cupostfilter <- 0.17; label("Proportional residual error, post-filter unbound concentration (fraction)") # Table E: proportional error Cp(post) unbound 0.17
+    addSd_Cc_unbound <- 7.3; label("Additive residual error, pre-filter unbound concentration (mg/L)") # Table E: additive error Cp(pre) unbound 7.3
+    propSd_Cc_unbound <- 0.07; label("Proportional residual error, pre-filter unbound concentration (fraction)") # Table E: proportional error Cp(pre) unbound 0.07
+    propSd_Cpostfilter_unbound <- 0.17; label("Proportional residual error, post-filter unbound concentration (fraction)") # Table E: proportional error Cp(post) unbound 0.17
     propSd_Ceffluent <- 0.21; label("Proportional residual error, effluent concentration (fraction)") # Table E: proportional error Ceffl 0.21
   })
 
@@ -205,9 +205,9 @@ Roberts_2025_piperacillin <- function() {
     # RRT clearance, gated off between SLED sessions. Intensity in L/h.
     intensity <- RRT_CRRT_EFFLUENT_FLOW / 1000
     cl_crrt <- RRT_CRRT_ACTIVE * exp(lcl_crrt + etalcl_crrt) *
-      (intensity / 2.4)^e_rrt_crrt_effluent_flow_cl_crrt
+      (intensity / 2.4)^cov_rrt_crrt_effluent_flow_cl_crrt
 
-    cl <- exp(lcl + etalcl + etaiov_lcl + e_urine_vol_24h_cl * urine_ge100) + cl_crrt
+    cl <- exp(lcl + etalcl + etaiov_lcl + cov_urine_vol_24h_cl * urine_ge100) + cl_crrt
     vc <- exp(lvc + etalvc + etaiov_lvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
@@ -236,13 +236,13 @@ Roberts_2025_piperacillin <- function() {
     Ceffluent <- Cc * cl_crrt / max(intensity, 0.001)
 
     # Unbound concentrations (Supplement 1 p. 8).
-    Cu <- Cc * fu_prefilter
-    Cupostfilter <- Cpostfilter * fu_postfilter
+    Cc_unbound <- Cc * fu_prefilter
+    Cpostfilter_unbound <- Cpostfilter * fu_postfilter
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
     Cpostfilter ~ prop(propSd_Cpostfilter)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu) + combined1()
-    Cupostfilter ~ prop(propSd_Cupostfilter)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound) + combined1()
+    Cpostfilter_unbound ~ prop(propSd_Cpostfilter_unbound)
     Ceffluent ~ prop(propSd_Ceffluent)
   })
 }

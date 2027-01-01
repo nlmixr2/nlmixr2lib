@@ -68,7 +68,7 @@ Guo_2022_PF_06939999 <- function() {
     # Friberg semi-mechanistic platelet PD parameters - Table 1 Platelet count PD model rows.
     lmtt   <- log(134);     label("Mean transit time MTT through proliferation -> circulation chain (h)")  # Table 1, MTT = 134 h
     lslope <- log(0.00496); label("Linear drug-effect slope Slope on PF-06939999 plasma concentration (mL/ng)")  # Table 1, Slope = 0.00496 per ng/mL
-    lgamma <- log(0.217);   label("Feedback exponent gamma on (Circ0/circ) (unitless)")  # Table 1, gamma = 0.217
+    lpow_feedback <- log(0.217);   label("Feedback exponent gamma on (Circ0/circ) (unitless)")  # Table 1, gamma = 0.217
     lrbase_plt <- log(232);     label("Baseline circulating platelet count Circ0 (10^9/L)")  # Table 1, Baseline PLT = 232
 
     # Inter-individual variability - Table 1 IIV (%) column. The paper reports
@@ -79,7 +79,7 @@ Guo_2022_PF_06939999 <- function() {
     etalvc     ~ 0.317   # CV 61.1% -> log(1 + 0.611^2) = 0.317; Table 1 PK V1/F IIV
     etalrbase_sdma ~ log(1 + 0.291^2)  # CV 29.1%; Table 1 SDMA Baseline IIV
     etalslope  ~ 0.241   # CV 52.2% -> log(1 + 0.522^2) = 0.241; Table 1 Platelet Slope IIV
-    etalgamma  ~ 0.199   # CV 46.9% -> log(1 + 0.469^2) = 0.199; Table 1 Platelet gamma IIV
+    etalpow_feedback  ~ 0.199   # CV 46.9% -> log(1 + 0.469^2) = 0.199; Table 1 Platelet gamma IIV
     etalrbase_plt  ~ log(1 + 0.283^2)  # CV 28.3%; Table 1 Platelet Baseline IIV
 
     # Residual error - Table 1 residual error rows. PK and platelet models use
@@ -107,7 +107,7 @@ Guo_2022_PF_06939999 <- function() {
     blsdma  <- exp(lrbase_sdma + etalrbase_sdma)
     mtt     <- exp(lmtt)
     slope   <- exp(lslope + etalslope)
-    gamma   <- exp(lgamma + etalgamma)
+    pow_feedback   <- exp(lpow_feedback + etalpow_feedback)
     blplt   <- exp(lrbase_plt + etalrbase_plt)
 
     # Micro-constants
@@ -137,7 +137,7 @@ Guo_2022_PF_06939999 <- function() {
     # proliferating cells (precursor1) feed three transit compartments (precursor2..4)
     # feeding the circulating compartment. Linear drug effect 1 - slope*Cc on
     # proliferation; feedback (Circ0 / circ)^gamma.
-    d/dt(precursor1) <-  ktr * precursor1 * (1 - slope * Cc) * (blplt / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <-  ktr * precursor1 * (1 - slope * Cc) * (blplt / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <-  ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <-  ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <-  ktr * precursor3 - ktr * precursor4

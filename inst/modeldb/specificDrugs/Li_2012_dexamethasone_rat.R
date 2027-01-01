@@ -25,7 +25,7 @@ Li_2012_dexamethasone_rat <- function() {
     "prot_cyp3a1",
     "prot_cyp3a2"
   )
-  paper_specific_parameters <- c("ldur")
+  paper_specific_parameters <- c("ldur_absorption", "lpow_cyp3a1", "lpow_cyp3a2")
 
   paper_specific_residual_sds <- c(
     "propSd_mrna_cyp3a1",
@@ -148,7 +148,7 @@ Li_2012_dexamethasone_rat <- function() {
     lvp   <- log(263.2)
     label("Apparent peripheral volume Vp/F (mL/kg)")                               # Li 2012 Table 2: Vp/F = 263.2 mL/kg (RSE 31.95%)
 
-    ldur  <- log(10.47)
+    ldur_absorption  <- log(10.47)
     label("Zero-order absorption duration T0 (h)")                                 # Li 2012 Table 2: T0 = 10.47 h (RSE 6.36%)
 
     # PK BSV. Li 2012 Methods page (Data analysis): "An exponential error model
@@ -242,9 +242,9 @@ Li_2012_dexamethasone_rat <- function() {
     # paper-mechanistic power exponents (e.g., Ait-Oudhia 2012 CRP-transit
     # amplification); the lhill canonical is reserved for the Hill exponent in
     # the FO equation above, so the two roles do not collide.
-    lgamma_cyp3a1  <- log(0.911)
+    lpow_cyp3a1  <- log(0.911)
     label("CYP3A1 protein synthesis power exponent m_1 on mRNA (unitless)")          # Li 2012 Table 4: m_1 = 0.911 (RSE 3.99%)
-    lgamma_cyp3a2  <- log(0.287)
+    lpow_cyp3a2  <- log(0.287)
     label("CYP3A2 protein synthesis power exponent m_2 on mRNA (unitless)")          # Li 2012 Table 4: m_2 = 0.287 (RSE 9.68%)
 
     # ============================================================
@@ -289,7 +289,7 @@ Li_2012_dexamethasone_rat <- function() {
     vc     <- exp(lvc)
     q      <- exp(lq + etalq)
     vp     <- exp(lvp)
-    t0_dur <- exp(ldur)
+    t0_dur <- exp(ldur_absorption)
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -369,11 +369,11 @@ Li_2012_dexamethasone_rat <- function() {
     # ============================================================
     ksyn_cyp3a1 <- exp(lksyn_cyp3a1)
     kdeg_cyp3a1 <- exp(lkdeg_cyp3a1)
-    m_cyp3a1    <- exp(lgamma_cyp3a1)
+    m_cyp3a1    <- exp(lpow_cyp3a1)
 
     ksyn_cyp3a2 <- exp(lksyn_cyp3a2)
     kdeg_cyp3a2 <- exp(lkdeg_cyp3a2)
-    m_cyp3a2    <- exp(lgamma_cyp3a2)
+    m_cyp3a2    <- exp(lpow_cyp3a2)
 
     # Integration noise can take an mRNA state slightly negative, where the
     # non-integer power is NaN.

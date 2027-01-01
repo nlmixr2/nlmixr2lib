@@ -102,8 +102,8 @@ Kang_2026_abacavir <- function() {
 
     # Allometric exponents; each is shared by a clearance pair or a volume pair
     # (Table 4 rows 'CL/F and Q/F ~ WT' and 'Vc/F and Vp/F ~ WT').
-    e_wt_cl <- 0.859; label("Power exponent of body weight on CL/F and Q/F, reference 15.7 kg (unitless)")   # Table 4: 0.859 (%RSE 4.82)
-    e_wt_vc <- 1.29; label("Power exponent of body weight on Vc/F and Vp/F, reference 15.7 kg (unitless)")   # Table 4: 1.29 (%RSE 5.92)
+    cov_wt_cl <- 0.859; label("Power exponent of body weight on CL/F and Q/F, reference 15.7 kg (unitless)")   # Table 4: 0.859 (%RSE 4.82)
+    cov_wt_vc <- 1.29; label("Power exponent of body weight on Vc/F and Vp/F, reference 15.7 kg (unitless)")   # Table 4: 1.29 (%RSE 5.92)
 
     # Sigmoid postmenstrual-age maturation of CL/F, both parameters fixed to
     # previously estimated values (Table 4 footnote b).
@@ -111,8 +111,8 @@ Kang_2026_abacavir <- function() {
     hill_mat <- fixed(4.44); label("Hill coefficient of the CL/F maturation (unitless)")      # Table 4: Hill = 4.44 FIX
 
     # ARROW PK Substudy Part 2 relative bioavailability, on the log scale.
-    e_arrow_tab_fdepot <- log(1.43); label("log relative bioavailability of the ARROW PK Substudy Part 2 film-coated/dispersible tablet; exp = 1.43 (unitless)") # Table 4: F1 ~ FCT/DT ARROW PK Substudy Part 2 = 1.43 (%RSE 11.1)
-    e_arrow_sol_fdepot <- log(1.52); label("log relative bioavailability of the ARROW PK Substudy Part 2 oral solution; exp = 1.52 (unitless)")                # Table 4: F1 ~ Solution ARROW PK Substudy Part 2 = 1.52 (%RSE 10.0)
+    cov_arrow_tab_fdepot <- log(1.43); label("log relative bioavailability of the ARROW PK Substudy Part 2 film-coated/dispersible tablet; exp = 1.43 (unitless)") # Table 4: F1 ~ FCT/DT ARROW PK Substudy Part 2 = 1.43 (%RSE 11.1)
+    cov_arrow_sol_fdepot <- log(1.52); label("log relative bioavailability of the ARROW PK Substudy Part 2 oral solution; exp = 1.52 (unitless)")                # Table 4: F1 ~ Solution ARROW PK Substudy Part 2 = 1.52 (%RSE 10.0)
 
     # IIV on the log scale (exponential random effects, Table 4 footnote
     # equations). Table 4 prints NONMEM OMEGA variances.
@@ -140,8 +140,8 @@ Kang_2026_abacavir <- function() {
 
     # Study- and formulation-specific relative bioavailability; both
     # indicators are 0 outside ARROW PK Substudy Part 2, giving F1 = 1.
-    frel <- exp(e_arrow_tab_fdepot * STUDY_ARROW_PART2 * (1 - FORM_SOLUTION) +
-                e_arrow_sol_fdepot * STUDY_ARROW_PART2 * FORM_SOLUTION)
+    frel <- exp(cov_arrow_tab_fdepot * STUDY_ARROW_PART2 * (1 - FORM_SOLUTION) +
+                cov_arrow_sol_fdepot * STUDY_ARROW_PART2 * FORM_SOLUTION)
 
     # Postnatal age in weeks from the canonical months.
     pna_weeks <- PNA * 30.4375 / 7
@@ -150,10 +150,10 @@ Kang_2026_abacavir <- function() {
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
 
     ka <- exp(lka_pna0) + exp(lka_matspan) * (1 - exp(-exp(lka_pna_kdes) * pna_weeks))
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 15.7)^e_wt_cl * fmat
-    q <- exp(lq + etalq) * (WT / 15.7)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 15.7)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 15.7)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 15.7)^cov_wt_cl * fmat
+    q <- exp(lq + etalq) * (WT / 15.7)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 15.7)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 15.7)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

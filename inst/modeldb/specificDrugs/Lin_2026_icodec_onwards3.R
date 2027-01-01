@@ -22,7 +22,7 @@ Lin_2026_icodec_onwards3 <- function() {
   vignette <- "Lin_2026_icodec"
   units <- list(time = "h", dosing = "U", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("beta_fpg")
+  paper_specific_parameters <- c("offset_fpg")
 
   compartmentData <- list(
     depot = list(analyte = "insulin icodec", units = "U", specimen = "administration site", verified = TRUE),
@@ -83,11 +83,11 @@ Lin_2026_icodec_onwards3 <- function() {
     # ---- HbA1c indirect response (Table S1) ----
     lkin_hba1c <- log(0.0891); label("HbA1c input rate kin per unit (SMBG + OFFSET) (%/(mmol/L)/week)") # Table S1 ONWARDS 3: kin = 0.0891 %/(mmol/L)/weeks
     lkout_hba1c <- log(0.181); label("HbA1c first-order loss rate constant kout (1/week)") # Table S1 ONWARDS 3: kout = 0.181 1/weeks
-    beta_fpg <- 7.05; label("Glucose offset OFFSET added to SMBG in the HbA1c input (mmol/L)") # Table S1 ONWARDS 3: OFFSET = 7.05 mmol/L
+    offset_fpg <- 7.05; label("Glucose offset OFFSET added to SMBG in the HbA1c input (mmol/L)") # Table S1 ONWARDS 3: OFFSET = 7.05 mmol/L
   })
   model({
     # 1 U insulin icodec = 6 nmol (700 U/mL = 4,200 nmol/mL); see reference.
-    nmol_per_u <- 6
+    nmol_per_unit <- 6
 
     ka <- exp(lka)
     cl <- exp(lcl)
@@ -106,7 +106,7 @@ Lin_2026_icodec_onwards3 <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    Cc <- nmol_per_u * central / vc
+    Cc <- nmol_per_unit * central / vc
 
     # Effect compartment: insulin action in nmol/L with the single turnover
     # parameter p2.
@@ -116,7 +116,7 @@ Lin_2026_icodec_onwards3 <- function() {
     fpg <- rbase_fpg - slope_icodec * effect / (1 + effect / ec50)
 
     # HbA1c turnover driven by SMBG; starts at its insulin-free steady state.
-    Hba1c(0) <- kin_hba1c * (rbase_fpg + beta_fpg) / kout_hba1c
-    d/dt(Hba1c) <- kin_hba1c * (fpg + beta_fpg) - kout_hba1c * Hba1c
+    Hba1c(0) <- kin_hba1c * (rbase_fpg + offset_fpg) / kout_hba1c
+    d/dt(Hba1c) <- kin_hba1c * (fpg + offset_fpg) - kout_hba1c * Hba1c
   })
 }

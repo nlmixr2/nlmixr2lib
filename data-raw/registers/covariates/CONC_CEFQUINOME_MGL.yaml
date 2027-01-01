@@ -13,10 +13,21 @@ source_aliases:
     equation and tested 0 to 8x MIC alone (Figure 1B) and 0.25 to 4x MIC with 0.5x
     MIC enrofloxacin (Figures 1C, 1D).
   from: header
+- alias: Ce
+  note: Zhang 2021 (Front Vet Sci 8:751957) writes `Ce` in the sigmoid Emax kill-rate
+    equation (E0 + (Emax - E0) term) and tested 0 to 64x MIC (0.0039 to 0.5 ug/mL) in
+    tryptic soy broth against Actinobacillus pleuropneumoniae CVCC259.
 example_models:
 - Wei_2023_cefquinome_killrate.R
 - Wei_2023_cefquinome_enrofloxacin_killrate_ZJ42s.R
 - Wei_2023_cefquinome_enrofloxacin_killrate_CLS2.R
+- Zhang_2021_cefquinome_killrate_0to1h.R
+- Zhang_2021_cefquinome_killrate_1to3h.R
+- Zhang_2021_cefquinome_killrate_3to6h.R
+- Zhang_2021_cefquinome_killrate_6to9h.R
+- Zhang_2021_cefquinome_killrate_0to3h.R
+- Zhang_2021_cefquinome_killrate_0to6h.R
+- Zhang_2021_cefquinome_killrate_0to9h.R
 notes: 'Reference: set to 0 for the drug-free control, where the sigmoid Emax kill
   rate is 0. Specific scope because the value is bound to cefquinome and to the in-vitro
   assay design. Member of the `CONC_<DRUG>_MGL` family. In the combination models

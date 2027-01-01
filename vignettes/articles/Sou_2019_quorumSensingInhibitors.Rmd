@@ -99,7 +99,7 @@ directly for SEN019 and SEN032.
 | `lvp` (VP, L) | -- | -- | 1.36 | Table 5 |
 | `lq_lung_lung_deep` (QL, L/h) | 0.00596 | -- | 0.0107 | Table 5 |
 | `lv_lung_deep` (VLP, L) | 0.0582 | -- | 0.00360 | Table 5 |
-| `logitfbal` (FBAL) | logit(0.980) | -- | -- | Table 5 |
+| `logitf_recovered_bal` (FBAL) | logit(0.980) | -- | -- | Table 5 |
 | `lv_bal` (VBAL, L, fixed) | 0.008 | -- | -- | Not printed; back-solved from Figure 3 (see below) |
 | `propSd` (plasma) | 0.459 | 0.248 | 0.253 | Table 5, PROPPL |
 | `addSd` (plasma, ug/L) | -- | sqrt(0.284) = 0.533 | sqrt(0.505) = 0.711 | Table 5, ADDPL (variance, footnote a) |
@@ -142,9 +142,9 @@ fig3_sen001 <- tibble::tribble(
   24,    0.108,     1.17,
   48,    0.0216,    0.26
 )
-fbal <- 0.980
+f_recovered_bal <- 0.980
 v_lung <- 0.002
-vbal_by_time <- fbal * v_lung / ((1 - fbal) * fig3_sen001$bal_obs / fig3_sen001$lung_obs)
+vbal_by_time <- f_recovered_bal * v_lung / ((1 - f_recovered_bal) * fig3_sen001$bal_obs / fig3_sen001$lung_obs)
 knitr::kable(
   data.frame(time_h = fig3_sen001$time, VBAL_mL = round(1000 * vbal_by_time, 1)),
   caption = "VBAL implied at each SEN001 sampling time (Figure 3 medians)."
@@ -245,7 +245,7 @@ gmfe
 vbal_model <- typ |>
   dplyr::filter(compound == "SEN001", time %in% fig3_sen001$time) |>
   dplyr::arrange(time) |>
-  dplyr::mutate(vbal = fbal * lung / fig3_sen001$bal_obs)
+  dplyr::mutate(vbal = f_recovered_bal * lung / fig3_sen001$bal_obs)
 1000 * median(vbal_model$vbal)
 stopifnot(
   # Both VBAL routes land near the 8 mL used in the model.

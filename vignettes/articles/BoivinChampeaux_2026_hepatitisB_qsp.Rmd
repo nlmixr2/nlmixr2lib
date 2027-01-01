@@ -64,11 +64,11 @@ exposure) gives the acute infection the paper simulates.
 # The system spans rate constants from 0 (drainage) to 214/day (IL-6) and
 # states from 0 to 1.6e8 cell/mL, so it is stiff. Tight tolerances are
 # required for the uninfected steady-state assertions below to be meaningful.
-solve_hbv <- function(hbv0 = 0.333, times = seq(0, 450, by = 1), ...) {
+solve_hbv <- function(rbase_hbv = 0.333, times = seq(0, 450, by = 1), ...) {
   rxode2::rxSolve(
     ui,
     rxode2::et(times),
-    params     = c(hbv0 = hbv0, ...),
+    params     = c(rbase_hbv = rbase_hbv, ...),
     returnType = "data.frame",
     atol       = 1e-10,
     rtol       = 1e-8
@@ -193,19 +193,19 @@ local sensitivity analysis (Figure 5) ranked as most influential.
 
 ```{r param-table}
 lsa_params <- c(
-  "k_cccdna_inc", "k_hbv_intern", "ntcp", "kd_hbv", "f_cccdna",
+  "k_cccdna_inc", "k_hbv_intern", "conc_ntcp_liver", "kd_hbv", "f_cccdna",
   "kdeg_HBV_LV", "kdeg_HBV_PL", "klv_pl_hbv", "fvasc_liver", "kdeath_iHep",
   "kprol_pb", "kdeath_plasmablasts", "emax_il4_pbprol", "emax_il21_pbdiff",
-  "kdeath_Bnaive_LN", "ec50_il4_pbprol", "kprod_ab_hbs", "n_pb", "mtt_pb",
+  "kdeath_Bnaive_LN", "ec50_il4_pbprol", "kprod_ab_hbs", "n_transit_plasmablast", "mtt_pb",
   "kdiff_cd8_ln", "kdeath_eCD8", "n_hbv_mdc", "max_hep_lv"
 )
 published <- c(
-  k_cccdna_inc = 0.0024, k_hbv_intern = 7.33, ntcp = 225, kd_hbv = 450,
+  k_cccdna_inc = 0.0024, k_hbv_intern = 7.33, conc_ntcp_liver = 225, kd_hbv = 450,
   f_cccdna = 0.99, kdeg_HBV_LV = 0.67, kdeg_HBV_PL = 0.67, klv_pl_hbv = 1,
   fvasc_liver = 0.15, kdeath_iHep = 0.062, kprol_pb = 0.3333,
   kdeath_plasmablasts = 0.2518, emax_il4_pbprol = 1.8, emax_il21_pbdiff = 1.5,
   kdeath_Bnaive_LN = 0.2, ec50_il4_pbprol = 20, kprod_ab_hbs = 1.5e6,
-  n_pb = 2, mtt_pb = 9.5, kdiff_cd8_ln = 0.0012, kdeath_eCD8 = 0.03,
+  n_transit_plasmablast = 2, mtt_pb = 9.5, kdiff_cd8_ln = 0.0012, kdeath_eCD8 = 0.03,
   n_hbv_mdc = 1.2, max_hep_lv = 1.6e8
 )
 ptab <- tibble::tibble(
@@ -229,7 +229,7 @@ them are at steady state. This is the strongest single check available on the
 transcription, because it exercises every homeostatic term simultaneously.
 
 ```{r steady-state}
-ss <- solve_hbv(hbv0 = 0, times = seq(0, 450, by = 10))
+ss <- solve_hbv(rbase_hbv = 0, times = seq(0, 450, by = 10))
 
 tableS2 <- tibble::tribble(
   ~species,     ~compartment, ~tableS2,
@@ -341,7 +341,7 @@ horizon <- 3500
 recover <- function(state, factor) {
   ic <- setNames(ss[[state]][1] * factor, state)
   s  <- rxode2::rxSolve(
-    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(hbv0 = 0),
+    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(rbase_hbv = 0),
     inits = ic, returnType = "data.frame", atol = 1e-10, rtol = 1e-8
   )
   tibble::tibble(time = s$time, value = s[[state]], state = state,
@@ -441,7 +441,7 @@ effective NK activation rate at baseline, `kact_NK_LV * Cyt_NKact`, which the
 model file carries as the residual `chk_kact_eff0`:
 
 ```{r reported-constant-residuals}
-chk <- ss[1, c("chk_kact_eff0", "chk_kdrain_IL10", "chk_kdrain_TGFb", "chk_pct_bound_HBV")]
+chk <- ss[1, c("chk_kact_eff0", "chk_kdrain_IL10", "chk_kdrain_TGFb", "chk_pct_HBV_bound")]
 knitr::kable(chk, digits = 6)
 stopifnot(
   abs(chk$chk_kact_eff0)   < 1e-3,
@@ -459,7 +459,7 @@ discussed under *Errata*.
 Setting `HBV0 = 0.333` virion/mL reproduces the paper's reference simulation.
 
 ```{r reference-simulation}
-ref <- solve_hbv(hbv0 = 0.333, times = seq(0, 450, by = 0.5))
+ref <- solve_hbv(rbase_hbv = 0.333, times = seq(0, 450, by = 0.5))
 ```
 
 ```{r figure2, fig.height = 7}
@@ -531,7 +531,7 @@ stopifnot(
   # reflected by ALT levels that stay within normal physiological ranges."
   # ALT is still normal while HBV DNA climbs to a tenth of its peak.
   max(early$ALT_UL) < alt_uln,
-  100 * (1 - min(early$TotalHep_LV) / 1.6e8) < 1,
+  100 * (1 - min(early$Hep_LV_total) / 1.6e8) < 1,
   # Phase 2: ALT peaks AFTER the HBV DNA peak ("Following the HBV DNA peak,
   # ... accompanied by a sharp, transient increase in serum ALT").
   tpeak_alt > tpeak_hbv,
@@ -654,7 +654,7 @@ scenarios <- list(
 )
 
 perturb <- lapply(names(scenarios), function(nm) {
-  s <- solve_hbv(hbv0 = 0.333, times = seq(0, 450, by = 1), scenarios[[nm]])
+  s <- solve_hbv(rbase_hbv = 0.333, times = seq(0, 450, by = 1), scenarios[[nm]])
   tibble::tibble(scenario = nm, time = s$time, HBV_DNA_IU = s$HBV_DNA_IU,
                  ALT_UL = s$ALT_UL, HBsAg_IU = s$HBsAg_IU)
 }) |> bind_rows() |>
@@ -784,7 +784,7 @@ informative because they cannot be satisfied by a globally mis-scaled model.
    `NTCP / (NTCP + KD_HBV) = 0.333` against the tabulated `pct_bound_HBV = 0.25`.
    The model file carries all three values, uses `pct_bound_HBV` as the
    published rule directs, and exposes the gap as the non-zero residual
-   `chk_pct_bound_HBV`. Varying `KD_HBV` or `NTCP` in this implementation has
+   `chk_pct_HBV_bound`. Varying `KD_HBV` or `NTCP` in this implementation has
    no effect; in the authors' SimBiology model it evidently does.
 
 3. **The Kupffer-cell baseline is not the fixed point of its own equation.**

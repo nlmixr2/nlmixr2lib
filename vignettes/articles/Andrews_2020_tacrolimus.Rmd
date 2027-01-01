@@ -146,11 +146,11 @@ e <- function(model, nm) {
 }
 claims <- tibble::tribble(
   ~Claim, ~Paper, ~Model,
-  "CYP3A5 expressers: fold higher CL/F", 1.4, e(mod_final, "e_cyp3a5_expr_cl"),
+  "CYP3A5 expressers: fold higher CL/F", 1.4, e(mod_final, "cov_cyp3a5_expr_cl"),
   "Haematocrit 0.35 vs 0.25 L/L: % CL/F difference", 18,
-  100 * (1 - (0.35 / 0.25)^e(mod_final, "e_hct_cl")),
+  100 * (1 - (0.35 / 0.25)^e(mod_final, "cov_hct_cl")),
   "Creatinine 500 vs 50 umol/L: % CL/F difference", 21,
-  100 * (1 - (500 / 50)^e(mod_final, "e_creat_cl"))
+  100 * (1 - (500 / 50)^e(mod_final, "cov_creat_cl"))
 ) |>
   dplyr::mutate(`% diff` = 100 * (Model - Paper) / Paper)
 knitr::kable(claims, digits = 2)
@@ -216,8 +216,8 @@ non-expresser, `2 * 220 * 34.5 / 1000 / 70 = 0.217` against 0.22 in Table S3.
 
 ```{r table-s3}
 cl_start <- function(wt, cyp) {
-  exp(e(mod_start, "lcl")) * (wt / 70)^e(mod_start, "e_wt_cl") *
-    (1 + (e(mod_start, "e_cyp3a5_expr_cl") - 1) * cyp)
+  exp(e(mod_start, "lcl")) * (wt / 70)^e(mod_start, "cov_wt_cl") *
+    (1 + (e(mod_start, "cov_cyp3a5_expr_cl") - 1) * cyp)
 }
 dose_q12h <- function(wt, cyp) 220 * cl_start(wt, cyp) / 1000
 

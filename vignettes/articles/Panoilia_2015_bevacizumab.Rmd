@@ -77,15 +77,15 @@ The same metadata is available programmatically via
 | `lq` (Q, L/day)                   | log(1.38)     | Panoilia 2015 Table 3, TMDD column row Q                 |
 | `lvp` (V2, L)                     | log(3.1)      | Panoilia 2015 Table 3, TMDD column row V2                |
 | `lkout` (kout, 1/day)             | log(0.401)    | Panoilia 2015 Table 3, row kout                          |
-| `lbm0` (BM0, nM)                  | log(0.0053)   | Panoilia 2015 Table 3, row BM0 (= 212 ng/L per Results)  |
+| `ltarget0` (BM0, nM)                  | log(0.0053)   | Panoilia 2015 Table 3, row BM0 (= 212 ng/L per Results)  |
 | `lkss` (Kss, nM)                  | log(267)      | Panoilia 2015 Table 3, row Kss                           |
-| `e_wt_cl_q` (allometric exponent) | 0.75 (fixed)  | Panoilia 2015 Methods Eq 3 ("0.75 for clearance ... fixed") |
-| `e_wt_vc_vp` (allometric exponent)| 1   (fixed)   | Panoilia 2015 Methods Eq 3 ("1 for volume parameters ... fixed") |
+| `cov_wt_cl_q` (allometric exponent) | 0.75 (fixed)  | Panoilia 2015 Methods Eq 3 ("0.75 for clearance ... fixed") |
+| `cov_wt_vc_vp` (allometric exponent)| 1   (fixed)   | Panoilia 2015 Methods Eq 3 ("1 for volume parameters ... fixed") |
 | `etalcl` variance (CV 20%)        | 0.03922       | Panoilia 2015 Table 3, IIV CL CV%                        |
 | `etalvc` variance (CV 22%)        | 0.04727       | Panoilia 2015 Table 3, IIV V1 CV%                        |
-| `etalbm0` variance (CV 24%)       | 0.05600       | Panoilia 2015 Table 3, IIV BM0 CV%                       |
-| `propSd` (bevacizumab)            | 0.28          | Panoilia 2015 Table 3, row Prop. error_bev               |
-| `propSd_freeVegf` (VEGF165)       | 0.32          | Panoilia 2015 Table 3, row Prop. error_VEGF165           |
+| `etaltarget0` variance (CV 24%)       | 0.05600       | Panoilia 2015 Table 3, IIV BM0 CV%                       |
+| `expSd` (bevacizumab)            | 0.28          | Panoilia 2015 Table 3, row Prop. error_bev               |
+| `expSd_vegf_unbound` (VEGF165)       | 0.32          | Panoilia 2015 Table 3, row Prop. error_VEGF165           |
 
 Equations (paper section "TMDD (binding) model", Eqs 5-9 plus
 Gibiansky et al. 2008 QSS algebra in numerically stable form):
@@ -120,9 +120,8 @@ R_c = \tfrac{1}{2}\!\left(C_\mathrm{tot} + T_\mathrm{tot} + K_{ss}
 
 The bevacizumab observation is total (free + complex) drug in
 mg/L; the free-VEGF165 observation is \(T_\mathrm{free}\) in
-ng/L. Both residual error models are proportional, derived from
-the paper's "additive error model on log-transformed data"
-(NONMEM additive on log scale equals proportional in linear space).
+ng/L. Both residual error models are log-normal, following the
+paper's "additive error model on log-transformed data".
 
 # Errata note
 
@@ -165,7 +164,7 @@ build_events <- function(pop, mgkg, dose_times, regimen_label) {
                   treatment = regimen_label)
   d_obs_cv <- pop |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 2L, dur = NA_real_,
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "target_total", dvid = 2L, dur = NA_real_,
                   treatment = regimen_label)
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_cv) |>
     dplyr::rename(id = ID) |>
@@ -237,9 +236,9 @@ typical-value simulation below quantifies that prediction.
 sim_cv_summary <- sim_cv |>
   dplyr::group_by(time) |>
   dplyr::summarise(
-    median = stats::median(freeVegf, na.rm = TRUE),
-    lo     = stats::quantile(freeVegf, 0.05, na.rm = TRUE),
-    hi     = stats::quantile(freeVegf, 0.95, na.rm = TRUE),
+    median = stats::median(vegf_unbound, na.rm = TRUE),
+    lo     = stats::quantile(vegf_unbound, 0.05, na.rm = TRUE),
+    hi     = stats::quantile(vegf_unbound, 0.95, na.rm = TRUE),
     .groups = "drop"
   )
 
@@ -277,7 +276,7 @@ build_typ_events <- function(grid, mgkg, dose_times, obs_times) {
     dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_)
   d_obs_cv <- grid |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 2L, dur = NA_real_)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "target_total", dvid = 2L, dur = NA_real_)
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_cv) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     as.data.frame()
@@ -289,7 +288,7 @@ sim_typ_first <- rxode2::rxSolve(mod_typical, events = typ_events,
   dplyr::filter(CMT == 5)
 
 bm0_typ      <- 212  # ng/L (paper Table 3 / Results)
-nadir_5mgkg  <- min(sim_typ_first$freeVegf, na.rm = TRUE)
+nadir_5mgkg  <- min(sim_typ_first$vegf_unbound, na.rm = TRUE)
 nadir_drop   <- round(100 * (1 - nadir_5mgkg / bm0_typ), 1)
 
 knitr::kable(
@@ -317,7 +316,7 @@ The two checks below verify model correctness:
 ```{r baseline-check}
 predose <- sim_typ_first |>
   dplyr::filter(time == 0) |>
-  dplyr::summarise(observed_predose = freeVegf[1])
+  dplyr::summarise(observed_predose = vegf_unbound[1])
 predose$expected_bm0 <- 212
 knitr::kable(predose,
              caption = "Pre-dose free VEGF165: simulated vs algebraic expectation (ng/L). Both should be 212.")
@@ -340,7 +339,7 @@ sim_recovery      <- rxode2::rxSolve(mod_typical,
 
 recovered <- sim_recovery |>
   dplyr::filter(time >= 30) |>
-  dplyr::summarise(final_freeVegf = dplyr::last(freeVegf),
+  dplyr::summarise(final_freeVegf = dplyr::last(vegf_unbound),
                    pct_recovered  = round(100 * final_freeVegf / 212, 1))
 knitr::kable(recovered,
              caption = "End-of-window free VEGF165 vs BM0 (ng/L). Single 5 mg/kg dose at t = 0; observed at day 60 (~24 x 1/k_out post-dose) -- expect full recovery.")
@@ -428,9 +427,7 @@ knitr::kable(summary(nca_res),
   model omits SNP terms.
 - **Race / ethnicity not reported.** The cohort was Greek;
   population metadata records race as not formally tabulated.
-- **Residual error: log-additive == proportional.** Paper Methods
-  page 796: "Modeling was performed on log-transformed data ... an
-  additive error model on log-transformed data". Translated to
-  proportional residual on linear-scale concentrations per the
-  standard nlmixr2lib convention.
+- **Residual error.** Paper Methods page 796: "Modeling was performed
+  on log-transformed data ... an additive error model on log-transformed
+  data". Both outputs use `lnorm()`.
 - **No errata identified** (literature search May 2026).

@@ -131,7 +131,7 @@ Tanaka_2024_ART648 <- function() {
 
     lic50 <- log(8.33); label("Log plasma ART-648 concentration eliciting half-maximal TNF-alpha inhibition, IC50 (ng/mL)") # Tanaka 2024 Figure 4b embedded parameter table: IC50 = 8.33 (SE 5.83; posterior 5th-95th percentile 3.16-19.18); corroborated in Results text and Figure 4c caption
 
-    hill <- 3.18; label("Hill coefficient of the sigmoidal TNF-alpha inhibition curve, gamma (unitless)") # Tanaka 2024 Figure 4b embedded parameter table: gamma = 3.18 (SE 2.65; posterior 5th-95th percentile 0.69-8.66); natural scale per parameter-names.md hill convention
+    hill <- 3.18; label("Hill coefficient of the sigmoidal TNF-alpha inhibition curve, gamma (unitless)") # Tanaka 2024 Figure 4b embedded parameter table: gamma = 3.18 (SE 2.65; posterior 5th-95th percentile 0.69-8.66); natural scale per data-raw/registers/parameters/ hill convention
   })
 
   model({

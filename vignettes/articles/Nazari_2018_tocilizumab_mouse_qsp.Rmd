@@ -89,29 +89,29 @@ equations, and state dimensions in one place for review.
 | `lk12` | `k12` | `14.30` | `1/day` | Estimated | Table 5 |
 | `lk21` | `k21` | `5.55` | `1/day` | Estimated | Table 5 |
 | `lkel` | `kel` | `0.004` | `1/day` | Estimated | Table 5 |
-| `lkf_tcz` | `kfI * VolT` | `8.5` | `uL/fmol/day` | Fixed (literature) | S1 Appendix Table S2 |
-| `lkr_tcz` | `krI` | `21.6` | `1/day` | Fixed (literature) | S1 Appendix Table S2 |
+| `lkon_tcz` | `kfI * VolT` | `8.5` | `uL/fmol/day` | Fixed (literature) | S1 Appendix Table S2 |
+| `lkoff_tcz` | `krI` | `21.6` | `1/day` | Fixed (literature) | S1 Appendix Table S2 |
 | `a_out` | `Aout` | `2` | `unitless` | Fixed (literature) | Table 2 |
-| `la_in` | `Ain` | `2` | `unitless` | Estimated (best fit) | Table 3 |
-| `lalpha_s` | `alphaS` | `0.6` | `1/day` | Fixed (literature) | Table 2 |
-| `lalpha_e` | `alphaE` | `log(2) / 1.04` (`0.6665`) | `1/day` | Fixed (literature) | Table 2 |
-| `ldelta_s` | `deltaS` | `1.5 * 0.6 * 0.014` (`0.0126`) | `1/day` | Fixed (assumed) | Table 3 |
-| `ldelta_e` | `deltaE` | `0.0612` | `1/day` | Fixed (assumed = `deltaD`) | Table 3 |
-| `ldelta_d` | `deltaD` | `0.0612` | `1/day` | Fixed (literature range) | Table 3 |
+| `lsf_amplification_csc_progenitor` | `Ain` | `2` | `unitless` | Estimated (best fit) | Table 3 |
+| `lkgrow_csc` | `alphaS` | `0.6` | `1/day` | Fixed (literature) | Table 2 |
+| `lkgrow_progenitor` | `alphaE` | `log(2) / 1.04` (`0.6665`) | `1/day` | Fixed (literature) | Table 2 |
+| `lkdeath_max_csc` | `deltaS` | `1.5 * 0.6 * 0.014` (`0.0126`) | `1/day` | Fixed (assumed) | Table 3 |
+| `lkdeath_max_progenitor` | `deltaE` | `0.0612` | `1/day` | Fixed (assumed = `deltaD`) | Table 3 |
+| `lkdeath_max_differentiated` | `deltaD` | `0.0612` | `1/day` | Fixed (literature range) | Table 3 |
 | `ps_min_star` | `PSmin*` | `0.014` | `fraction` | Fixed (literature) | Table 2 |
 | `ps_max` | `PSmax` | `0.90` | `fraction` | Fixed (literature) | Table 2 |
-| `lp_ns` | `PNs` | `728455` | `unitless` | Estimated (best fit) | Table 3 |
+| `lic50_self_renewal_csc` | `PNs` | `728455` | `unitless` | Estimated (best fit) | Table 3 |
 | `hill_niche` | `n` | `2.6` | `unitless` | Fixed (assumed) | Table 3 |
-| `lmu_s` | `mu` (`muS`) | `0.04` | `unitless` | Estimated (best fit) | Table 3 |
-| `lgamma_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
-| `lkf_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
-| `lkr_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
-| `llambda_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |
-| `rho_il6` | `rho` | `7e-7` | `fmol/cell/day` | Fixed (literature) | Table 2 |
-| `lkp_il6` | `kp` | `24.95` | `1/day` | Estimated (best fit) | Table 3 |
-| `lrt_s` | `RTS` | `1.66e-6` | `fmol/cell` | Fixed (literature) | Table 2 |
-| `lrt_e` | `RTE` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
-| `lrt_d` | `RTD` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
+| `lemax_il6_ps_min` | `mu` (`muS`) | `0.04` | `unitless` | Estimated (best fit) | Table 3 |
+| `lslope_inhibition_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
+| `lkon_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
+| `lkoff_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
+| `lkdeg_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |
+| `ksyn_il6_cell` | `rho` | `7e-7` | `fmol/cell/day` | Fixed (literature) | Table 2 |
+| `lkint_il6` | `kp` | `24.95` | `1/day` | Estimated (best fit) | Table 3 |
+| `lreceptor_il6_total_csc` | `RTS` | `1.66e-6` | `fmol/cell` | Fixed (literature) | Table 2 |
+| `lreceptor_il6_total_progenitor` | `RTE` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
+| `lreceptor_il6_total_differentiated` | `RTD` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
 | `s_init` | `S(0)` | `1000` | `cells` | Fixed (experimental) | Methods, p. 8 |
 | `propSd_tumor_vol` | n/a | `0` | `fraction` | Fixed (deterministic) | Not fitted in source |
 
@@ -128,7 +128,7 @@ equations, and state dimensions in one place for review.
 | `il6` | `L` | `fmol` | `fmol/day` (`kf*L*R`, `kr*C`, `lambda*L`, `rho*(S+E+D)`) | Eq (7), S1 Appendix |
 | `il6_csc`, `il6_progenitor`, `il6_differentiated` | `CS`, `CE`, `CD` | `fmol` | `fmol/day` (`kf*L*R - (kr + kp + kdeath)*C`) | Eqs (11)-(13), S1 Appendix |
 | `tcz_csc`, `tcz_progenitor`, `tcz_differentiated` | `CSI`, `CEI`, `CDI` | `fmol` | `fmol/day` (`kfI*I*R - (krI + kdeath)*C^I`) | S1 Appendix |
-| `rs_free`, `re_free`, `rd_free` | `RS`, `RE`, `RD` | `fmol` | `fmol` (`RT*cell - C - C^I`, exact receptor conservation) | Eqs (20)-(22), S1 Appendix |
+| `rs_unbound`, `re_unbound`, `rd_unbound` | `RS`, `RE`, `RD` | `fmol` | `fmol` (`RT*cell - C - C^I`, exact receptor conservation) | Eqs (20)-(22), S1 Appendix |
 | `vol_t` (`tumor_vol`) | `VolT` (`TV`) | `mm^3` (`uL`) | `(S + E + D) * 1e-6` (`1e6 cells = 1 mm^3 = 1 uL`) | Results p. 11, Table S2 |
 | `phi_s`, `phi_s_tcz` | `phiS`, `phiS^I` | `fraction` | `CS / (RTS * S)`, `CSI / (RTS * S)` | Eq (2), Fig 11 |
 | `p_s` | `PS(S, phiS)` | `fraction` | Hill function of `S` with IL-6-modulated `PSmin(phiS)` | Eqs (5)-(6) |
@@ -167,12 +167,12 @@ sim_1mg <- rxode2::rxSolve(mod, events = ev_1mg, method = "lsoda",
   as.data.frame()
 
 # 1. Exact receptor conservation on all three cell types (treated arm)
-rt_s <- 1.66e-6
-rt_e <- rt_s / 8
-rt_d <- rt_s / 8
-res_s <- max(abs((sim_1mg$rs_free + sim_1mg$il6_csc + sim_1mg$tcz_csc) - rt_s * sim_1mg$csc))
-res_e <- max(abs((sim_1mg$re_free + sim_1mg$il6_progenitor + sim_1mg$tcz_progenitor) - rt_e * sim_1mg$progenitor))
-res_d <- max(abs((sim_1mg$rd_free + sim_1mg$il6_differentiated + sim_1mg$tcz_differentiated) - rt_d * sim_1mg$differentiated))
+receptor_il6_total_csc <- 1.66e-6
+receptor_il6_total_progenitor <- receptor_il6_total_csc / 8
+receptor_il6_total_differentiated <- receptor_il6_total_csc / 8
+res_s <- max(abs((sim_1mg$rs_unbound + sim_1mg$il6_csc + sim_1mg$tcz_csc) - receptor_il6_total_csc * sim_1mg$csc))
+res_e <- max(abs((sim_1mg$re_unbound + sim_1mg$il6_progenitor + sim_1mg$tcz_progenitor) - receptor_il6_total_progenitor * sim_1mg$progenitor))
+res_d <- max(abs((sim_1mg$rd_unbound + sim_1mg$il6_differentiated + sim_1mg$tcz_differentiated) - receptor_il6_total_differentiated * sim_1mg$differentiated))
 
 # 2. Pre-treatment IL-6 quasi-steady-state flux balance at day 125
 d125 <- sim_pre[sim_pre$time == 125, ]
@@ -233,7 +233,7 @@ baseline CSC percentage of `2.1%` (S1 Appendix).
 sim_pre_no_il6 <- rxode2::rxSolve(
   mod,
   events = ev_pre,
-  params = c(rho_il6 = 0),
+  params = c(ksyn_il6_cell = 0),
   method = "lsoda",
   rtol = 1e-10,
   atol = 1e-12,
@@ -295,7 +295,7 @@ fig6_df <- dplyr::bind_rows(lapply(rho_grid, function(r) {
   rxode2::rxSolve(
     mod,
     events = ev_pre,
-    params = c(rho_il6 = r),
+    params = c(ksyn_il6_cell = r),
     method = "lsoda",
     rtol = 1e-10,
     atol = 1e-12
@@ -738,7 +738,7 @@ tibble::tibble(
 - **Exact algebraic receptor conservation**: Equations (20)--(22) and S1
   Appendix prove that the 16-ODE system conserves total receptors per cell
   (`RS = RTS * S - CS - CSI`, `RE = RTE * E - CE - CEI`, `RD = RTD * D - CD -
-  CDI`). Implementing `rs_free`, `re_free`, and `rd_free` algebraically and
+  CDI`). Implementing `rs_unbound`, `re_unbound`, and `rd_unbound` algebraically and
   canceling `RS + CS + CSI = RTS * S` in the complex cell-death loss terms is
   mathematically identical to integrating the three free-receptor ODEs while
   preventing numerical conservation drift and eliminating `0/0` singularities at

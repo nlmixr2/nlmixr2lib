@@ -135,7 +135,7 @@ Polaskova_2026_vancomycin <- function() {
     # k12 = Q/Vd, k21 = Q/VdCSF, k10 = CL/Vd, k20 = CLCSF/VdCSF.
     lvc <- log(115.1); label("Volume of distribution of the central (serum) compartment (L)") # Table 2: Vd_pop = 115.1 L (R.S.E. 10.7%)
     lcl <- log(6.50); label("Systemic clearance from serum at eGFR = 120 mL/min (L/h)") # Table 2: CL_pop = 6.50 L/h (R.S.E. 4.61%)
-    e_crcl_cl <- 1.20; label("Power exponent of absolute eGFR (mL/min, reference 120) on CL (unitless)") # Table 2: beta_CL_eGFR = 1.20 (R.S.E. 17.5%)
+    cov_crcl_cl <- 1.20; label("Power exponent of absolute eGFR (mL/min, reference 120) on CL (unitless)") # Table 2: beta_CL_eGFR = 1.20 (R.S.E. 17.5%)
     lq_csf <- log(0.0079); label("Inter-compartmental clearance between serum and CSF (L/h)") # Table 2: Q_pop = 0.0079 L/h (R.S.E. 13.1%)
     lcl_csf <- log(0.019); label("Clearance out of the body from the CSF compartment (L/h)") # Table 2: CLCSF_pop = 0.019 L/h (R.S.E. 13.8%)
     lv_csf <- fixed(log(0.15)); label("Volume of the CSF compartment (L)") # Table 2 and Methods: VdCSF fixed to 0.15 L
@@ -158,7 +158,7 @@ Polaskova_2026_vancomycin <- function() {
   model({
     # Table 2 covariate and parameter equations
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 120)^cov_crcl_cl
     q_csf <- exp(lq_csf + etalq_csf)
     cl_csf <- exp(lcl_csf + etalcl_csf)
     v_csf <- exp(lv_csf)

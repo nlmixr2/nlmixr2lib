@@ -69,17 +69,7 @@ Soheili_2026_glucosamine <- function() {
   # quantities with no canonical compartment role; womacpain is the
   # registered WOMAC pain subscale output, here on the 0-100 normalized scale.
   paper_specific_compartments <- c("gag", "jsw")
-  paper_specific_parameters <- c(
-    "alpha_struct",
-    "beta_drug",
-    "ceff_ref",
-    "gag0",
-    "gamma_jsw",
-    "jsw0",
-    "lfhcl",
-    "lfsulfate",
-    "pain0"
-  )
+  paper_specific_parameters <- c("ceff_ref", "pow_jsw", "lfsulfate", "pain0")
 
   compartmentData <- list(
     gag = list(
@@ -129,7 +119,7 @@ Soheili_2026_glucosamine <- function() {
     # Fixed (assumed) pharmacokinetic and potency parameters
     lfsulfate <- fixed(log(0.22))
     label("Log oral bioavailability of crystalline glucosamine sulfate; paper: Fsulfate (fraction)") # Table 4 'Fsulfate' = 0.22, assumed
-    lfhcl <- fixed(log(0.11))
+    lfdepot_glucosamine_hydrochloride <- fixed(log(0.11))
     label("Log oral bioavailability of glucosamine hydrochloride; paper: FHCl (fraction)") # Table 4 'FHCl' = 0.11, assumed
     ceff_ref <- fixed(0.30)
     label("Effective synovial concentration at 1500 mg/day of crystalline sulfate (F = 0.22); paper: Ceff,ref (ug/mL)") # Model calibration 'Ceff,ref = 0.30 ug/mL' fixed; Supplementary Appendix S1.1 'Ceff = 0.30 x (F/0.22) x (Dose/1500)'; simulate_glucosamine.m C_eff_reference = 0.30
@@ -141,17 +131,17 @@ Soheili_2026_glucosamine <- function() {
     label("Synovial concentration for half-maximal stimulation of GAG synthesis; paper: EC50,syn (ug/mL)") # Table 4 'EC50,syn' = 2.0 ug/mL, fixed
 
     # Fixed cartilage and clinical-outcome parameters
-    gag0 <- fixed(0.95)
+    rbase_gag <- fixed(0.95)
     label("Initial GAG content, normalized to the healthy reference; paper: GAG0 (fraction)") # Table 4 'GAG0' = 0.95, assumed (mild OA)
-    jsw0 <- fixed(4.2)
+    rbase_jsw <- fixed(4.2)
     label("Baseline joint space width; paper: JSW0 (mm)") # Table 4 'JSW0' = 4.2 mm (Reginster 2001; Pavelka 2002)
-    gamma_jsw <- fixed(1.0)
+    pow_jsw <- fixed(1.0)
     label("Exponent of the JSW-GAG power relationship; paper: gamma (unitless)") # Table 4 'gamma' = 1.0, fixed (linear)
     kon_placebo <- fixed(0.02)
     label("Onset rate constant of the placebo response on pain; paper: kpl (1/day)") # Table 4 'kpl' = 0.02 day-1, fixed
-    alpha_struct <- fixed(150)
+    slope_pain_struct <- fixed(150)
     label("WOMAC pain increase per unit of GAG lost from baseline; paper: alpha_struct; WOMAC points per unit fraction of GAG (unitless)") # Table 4 'alpha_struct' = 150 WOMAC points/fraction GAG, fixed
-    beta_drug <- fixed(5.0)
+    emax_pain <- fixed(5.0)
     label("Maximum direct analgesic effect on WOMAC pain; paper: beta_drug; WOMAC points on the 0-100 scale (unitless)") # Table 4 'beta_drug' = 5.0 WOMAC points, assumed
     ec50_pain <- fixed(3.0)
     label("Synovial concentration for half-maximal direct analgesic effect; paper: EC50,pain (ug/mL)") # Table 4 'EC50,pain' = 3.0 ug/mL, assumed
@@ -163,11 +153,11 @@ Soheili_2026_glucosamine <- function() {
     etalksyn ~ fixed(0.1484200051) # M09 k_syn CV 40 percent, lognormal
     etalkdeg ~ fixed(0.1484200051) # M09 k_deg CV 40 percent, lognormal
     etalimax_deg ~ fixed(0.08617769624) # M09 Imax_deg CV 30 percent, lognormal
-    etagag0 ~ fixed(0.02030625) # M09 GAG_0 CV 15 percent, normal: SD = 0.15 x 0.95 = 0.1425
+    etarbase_gag ~ fixed(0.02030625) # M09 GAG_0 CV 15 percent, normal: SD = 0.15 x 0.95 = 0.1425
     etapain0 ~ fixed(136.0249392) # M09 Pain_0 CV 25 percent, normal: SD = 0.25 x 46.651892 = 11.663
     etalpmax ~ fixed(0.2231435513) # M09 Pmax CV 50 percent, lognormal
     etalfsulfate ~ fixed(0.1155583406) # M09 F_sulfate CV 35 percent, lognormal
-    etalfhcl ~ fixed(0.1155583406) # M09 F_HCl CV 35 percent, lognormal
+    etalfdepot_glucosamine_hydrochloride ~ fixed(0.1155583406) # M09 F_HCl CV 35 percent, lognormal
 
     # Observation model (Methods 'Model calibration', 'Observation Model')
     addSd_jsw <- fixed(0.08)
@@ -188,11 +178,11 @@ Soheili_2026_glucosamine <- function() {
       kdeg_y <- 1.2 * ksyn_y
     }
     imax_deg <- min(max(exp(limax_deg + etalimax_deg), 0.05), 1)
-    gag0_i <- min(max(gag0 + etagag0, 0.70), 1.05)
+    gag0_i <- min(max(rbase_gag + etarbase_gag, 0.70), 1.05)
     pain0_i <- min(max(pain0 + etapain0, 20), 80)
     pmax <- exp(lpmax + etalpmax)
     fsulfate <- min(max(exp(lfsulfate + etalfsulfate), 0.05), 0.50)
-    fhcl <- min(max(exp(lfhcl + etalfhcl), 0.03), 0.30)
+    fdepot_glucosamine_hydrochloride <- min(max(exp(lfdepot_glucosamine_hydrochloride + etalfdepot_glucosamine_hydrochloride), 0.03), 0.30)
 
     # The code works in weeks with 52 weeks per year and 7 days per week
     # (simulate_glucosamine.m: k_syn / 52, time_days = weeks * 7).
@@ -204,7 +194,7 @@ Soheili_2026_glucosamine <- function() {
     # scaling (Supplementary Appendix S1.1; simulate_glucosamine.m). The
     # 0.22 and 1500 are the reference bioavailability and dose of the
     # scaling, not the individual's F.
-    fbio <- fsulfate * (1 - FORM_GLUCOSAMINE_HYDROCHLORIDE) + fhcl * FORM_GLUCOSAMINE_HYDROCHLORIDE
+    fbio <- fsulfate * (1 - FORM_GLUCOSAMINE_HYDROCHLORIDE) + fdepot_glucosamine_hydrochloride * FORM_GLUCOSAMINE_HYDROCHLORIDE
     csyn <- ceff_ref * (fbio / 0.22) * (DOSE_GLUCOSAMINE_MGD / 1500)
 
     # Module B: GAG turnover (Methods equation; Supplementary Appendix S1.2).
@@ -223,14 +213,14 @@ Soheili_2026_glucosamine <- function() {
     gag_b <- min(max(gag, 0.50), 1.05)
 
     # Module C: joint space width (Methods equation; Appendix S1.3).
-    jsw <- jsw0 * (gag_b / gag0_i)^gamma_jsw
-    jswcfb <- jsw - jsw0
+    jsw <- rbase_jsw * (gag_b / gag0_i)^pow_jsw
+    jswcfb <- jsw - rbase_jsw
 
     # Module C: WOMAC pain, 0-100 normalized scale (Methods equation;
     # Appendix S1.3); the code bounds it to [0, 100].
-    pain_struct <- alpha_struct * max(0, gag0_i - gag_b)
+    pain_struct <- slope_pain_struct * max(0, gag0_i - gag_b)
     pain_placebo <- pmax * (1 - exp(-kon_placebo * tday))
-    pain_drug <- beta_drug * csyn / (ec50_pain + csyn)
+    pain_drug <- emax_pain * csyn / (ec50_pain + csyn)
     womacpain <- min(max(pain0_i + pain_struct - pain_placebo - pain_drug, 0), 100)
 
     jsw ~ add(addSd_jsw)

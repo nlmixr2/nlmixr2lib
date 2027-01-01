@@ -75,7 +75,7 @@ table collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Liver regeneration `f_regen = gr + (1 - gr) POD/(POD + 1)` | n/a | Main-text Eq. 1 (selected; lowest SQE, P < 0.001 vs Eq. 2-4); control stream `LV` |
-| `gr` | 0.6 | Methods 'GR was assumed to be 60%'; control stream `LVD=LVR*0.6` |
+| `f_liver_graft` | 0.6 | Methods 'GR was assumed to be 60%'; control stream `LVD=LVR*0.6` |
 | Hepatic CLint (SI Eq. 1) | n/a | SI Eq. 1; control stream `CLIL` (constant 1080 = liver density g/L, 0.00006 = 1e-6 x 60) |
 | Well-stirred CL and Fh | n/a | SI Eq. 4, 7; control stream `TVCL`, `FH` |
 | Gut CLint and Fg (SI Eq. 2, 5) with two-step saturable refinement | n/a | SI Eq. 2, 5; control stream `CLIG`, `INI`, `CLIGI`, `CPV`, `CLIGM`, `FGA` |

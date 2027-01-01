@@ -85,8 +85,8 @@ tibble::tribble(
   "Central volume (CRRT)",      "lvc",             "20.41 L",       "Table 2 tvV; V equation",
   "Peripheral volume",          "lvp",             "9.86 L",        "Table 2 tvVp",
   "Intercompartmental CL",      "lq",              "3.82 L/h",      "Table 2 tvQ",
-  "ECMO flow slope on CL",      "e_q_ecmo_cl",     "-0.321 per L/min", "Table 2 dCLdspeedECMO; CL equation",
-  "No-CRRT effect on V",        "e_nocrrt_vc",     "-0.525",        "Table 2 dVdCRRT0; V equation",
+  "ECMO flow slope on CL",      "cov_q_ecmo_cl",     "-0.321 per L/min", "Table 2 dCLdspeedECMO; CL equation",
+  "No-CRRT effect on V",        "cov_nocrrt_vc",     "-0.525",        "Table 2 dVdCRRT0; V equation",
   "IIV on CL (variance)",       "etalcl",          "0.038",         "Table 2 omega2 CL",
   "IIV on V (variance)",        "etalvc",          "0.062",         "Table 2 omega2 V",
   "Additive residual SD",       "addSd",           "0.361 mg/L",    "Table 2 stdev0; Results 'additive option'",
@@ -348,8 +348,8 @@ exposures span both groups.
   serum creatinine and an age median of 60 (53.50-62.50) against Table 1's 56
   (48, 64). The number of patients with bacterial clearance is 7 in the Results
   and 6 in Table 1. None of these enters the model.
-* **Convention-check note.** `checkModelConventions()` warns that `e_q_ecmo_cl`
+* **Convention-check note.** `checkModelConventions()` warns that `cov_q_ecmo_cl`
   "looks like a reversed-order covariate effect" because its first token `q` is
   also a PK parameter name. The covariate is `Q_ECMO`, so the name is in the
-  canonical `e_<cov>_<param>` order, matching `e_q_ecmo_cl_1ohm` in
+  canonical `cov_<cov>_<param>` order, matching `cov_q_ecmo_cl_1ohm` in
   `Kim_2026_midazolam_ecmo`.

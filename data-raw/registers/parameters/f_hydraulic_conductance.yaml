@@ -1,0 +1,29 @@
+names:
+- f_hydraulic_conductance
+type: paper-named-param
+role: 'Fraction of the hydraulic conductance of a capillary wall carried by one class of pores in a two-pore model: `f_hydraulic_conductance_large_pore`, `f_hydraulic_conductance_small_pore`. Unitless; the two sum to 1.'
+example_models:
+- Hu_2022_mAb_pbpk.R
+- Li_2019_protein_mouse_pbpk.R
+- Michelet_2025_BI754111_mpbpk.R
+- Patidar_2024_mAb_human.R
+- Patidar_2024_mAb_mouse.R
+- Yoneyama_2022_AMG211_qsp.R
+- Yoneyama_2022_AMG420_qsp.R
+- Yoneyama_2022_dAb2_mouse_pbpk.R
+notes: 'Papers write it `alpha_L`, `alpha_S`.'
+former_names:
+- name: alpha_l
+  now: f_hydraulic_conductance_large_pore
+  models: 8
+  step: greek-letters
+- name: alpha_large
+  now: f_hydraulic_conductance_large_pore
+  models: 1
+  step: greek-letters
+- name: alpha_s
+  now: f_hydraulic_conductance_small_pore
+  models: 6
+  step: greek-letters
+gloss: canonical fraction of hydraulic conductance through a pore class
+section: Paper-named mechanistic parameters

@@ -31,6 +31,6 @@ notes: Arbitrary chain lengths are accepted via `compartmentRegex`, which allows
   Prefer these over `transit<n>` when the cascade smooths a PD signal rather than
   transporting a dose through an absorption path; `transit<n>` remains correct for
   absorption. The paired rate-constant parameters are `lktr_slow` / `lktr_fast` in
-  `parameter-names.md`.
+  `data-raw/registers/parameters/`.
 gloss: canonical dual-rate effect-delay cascade families
 section: Standard drug-disposition compartments

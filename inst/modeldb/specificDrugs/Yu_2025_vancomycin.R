@@ -106,12 +106,12 @@ Yu_2025_vancomycin <- function() {
     # Allometric exponents. Yu 2025 Sect. 2.4.1: "Clearance and V were scaled
     # using fixed exponents of 0.75 and 1.0, respectively", and neither appears
     # in the Table 3 estimate list, so both are fixed structural assumptions.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")  # Yu 2025 Eqs. 8 and 12: (WT/70)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for V (unitless)")   # Yu 2025 Eqs. 9 and 13: (WT/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")  # Yu 2025 Eqs. 8 and 12: (WT/70)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for V (unitless)")   # Yu 2025 Eqs. 9 and 13: (WT/70)^1
 
     # Renal-function effect on clearance. Estimated (Table 3 reports an RSE),
     # so it is not wrapped in fixed().
-    e_crcl_cl <- 0.812; label("Power exponent on (CRCL/173.42) for CL (unitless)")  # Yu 2025 Table 3: theta_GFR 0.812 (RSE 15%, bootstrap median 0.8162, 2.5-97.5th 0.55-1.06)
+    cov_crcl_cl <- 0.812; label("Power exponent on (CRCL/173.42) for CL (unitless)")  # Yu 2025 Table 3: theta_GFR 0.812 (RSE 15%, bootstrap median 0.8162, 2.5-97.5th 0.55-1.06)
 
     # Interindividual variability. Yu 2025 Eq. 3 gives the exponential model
     # P_i = theta_P * exp(eta_i) with eta_i ~ N(0, omega^2), and Table 3 reports
@@ -137,8 +137,8 @@ Yu_2025_vancomycin <- function() {
     # Interindividual variability enters CL only: Sect. 3.2.1 states that the
     # estimated interindividual variability in V was too small and was dropped
     # to stabilize the fit, so there is no etalvc.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 173.42)^e_crcl_cl
-    vc <- exp(lvc)          * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 173.42)^cov_crcl_cl
+    vc <- exp(lvc)          * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

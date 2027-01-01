@@ -51,16 +51,16 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     "ileum_lumen",
     "a_feces",
     "glom_b",
-    "glom_u",
+    "glom_urine",
     "pt_b",
     "pt_c",
-    "pt_u",
+    "pt_urine",
     "dt_b",
     "dt_c",
-    "dt_u",
+    "dt_urine",
     "cd_b",
     "cd_c",
-    "cd_u",
+    "cd_urine",
     "is_liver1_rif",
     "is_liver2_rif",
     "is_liver3_rif",
@@ -103,9 +103,21 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     "pgp_kidney"
   )
   paper_specific_parameters <- c(
-    "fb",
-    "fent",
-    "gamma_ent"
+    "fsa_duo",
+    "fsa_jej",
+    "fsa_ile",
+    "fcyp_duo",
+    "fcyp_jej",
+    "fcyp_ile",
+    "ki_pgp_rif",
+    "lkstomach",
+    "frenal",
+    "fbclint_twiv",
+    "fbclint_twpo",
+    "fbclint_dam",
+    "fpgp_ent",
+    "fpgp_kidney",
+    "sf_renal"
   )
 
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
@@ -174,16 +186,16 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     liver4 = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
     liver5 = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
     glom_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
-    glom_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    glom_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     pt_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
     pt_c = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
-    pt_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    pt_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     dt_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
     dt_c = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
-    dt_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    dt_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     cd_b = list(analyte = "quinidine", units = "ug", specimen = "whole blood", verified = TRUE),
     cd_c = list(analyte = "quinidine", units = "ug", specimen = "tissue", verified = TRUE),
-    cd_u = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
+    cd_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     a_urine = list(analyte = "quinidine", units = "ug", specimen = "urine", verified = TRUE),
     central_rif = list(analyte = "rifampicin", units = "ug", specimen = "whole blood", verified = TRUE),
     duodenum_lumen_rif = list(analyte = "rifampicin", units = "ug", specimen = "administration site", verified = TRUE),
@@ -374,7 +386,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Adipose blood flow (L/h/kg)") # Table S1A Adipose 0.223
     v_blood <- fixed(0.0743)
     label("Blood (central) volume (L/kg)") # Table S1A Blood 0.0743
-    v_hc <- fixed(0.0174)
+    v_hepatocyte <- fixed(0.0174)
     label("Hepatocyte volume, all five units (L/kg)") # Table S1A Hepatocytes 0.0174
     v_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume, all five units (L/kg)") # Table S1A Hepatic extracellular space 0.0067
@@ -432,33 +444,33 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Proximal-to-distal vessel blood flow (L/h/kg)") # Table S1D Proximal tubule blood vessels 0.991 (outlet)
     q_dt_cd <- fixed(1.03)
     label("Distal-to-collecting-duct vessel blood flow (L/h/kg)") # Table S1D Distal tubule blood vessels 1.03 (outlet)
-    qu_pt_dt <- fixed(0.0370)
+    q_urine_pt_dt <- fixed(0.0370)
     label("Proximal-to-distal tubular fluid flow (L/h/kg)") # Table S1D Proximal tubule urinary lumen 0.0370 (outlet)
-    qu_dt_cd <- fixed(0.00994)
+    q_urine_dt_cd <- fixed(0.00994)
     label("Distal-to-collecting-duct tubular fluid flow (L/h/kg)") # Table S1D Distal tubule urinary lumen 0.00994 (outlet)
     q_urine_cd <- fixed(0.000833)
     label("Urine flow out of the collecting duct (L/h/kg)") # Table S1D Collecting duct urinary lumen 0.000833 (outlet)
     v_glom_b <- fixed(0.0000465)
     label("Glomerulus blood-vessel volume (L/kg)") # Table S1D glomerulus 0.0000465
-    v_glom_u <- fixed(0.0000713)
+    v_glom_urine <- fixed(0.0000713)
     label("Glomerulus urinary-lumen volume (L/kg)") # Table S1D glomerulus 0.0000713
     v_pt_b <- fixed(0.000474)
     label("Proximal tubule blood-vessel volume (L/kg)") # Table S1D proximal tubule 0.000474
     v_pt_c <- fixed(0.000395)
     label("Proximal tubule cell volume (L/kg)") # Table S1D proximal tubule 0.000395
-    v_pt_u <- fixed(0.000727)
+    v_pt_urine <- fixed(0.000727)
     label("Proximal tubule urinary-lumen volume (L/kg)") # Table S1D proximal tubule 0.000727
     v_dt_b <- fixed(0.000102)
     label("Distal tubule blood-vessel volume (L/kg)") # Table S1D distal tubule 0.000102
     v_dt_c <- fixed(0.0000852)
     label("Distal tubule cell volume (L/kg)") # Table S1D distal tubule 0.0000852
-    v_dt_u <- fixed(0.000157)
+    v_dt_urine <- fixed(0.000157)
     label("Distal tubule urinary-lumen volume (L/kg)") # Table S1D distal tubule 0.000157
     v_cd_b <- fixed(0.000577)
     label("Collecting duct blood-vessel volume (L/kg)") # Table S1D collecting duct 0.000577
     v_cd_c <- fixed(0.000480)
     label("Collecting duct cell volume (L/kg)") # Table S1D collecting duct 0.000480
-    v_cd_u <- fixed(0.000884)
+    v_cd_urine <- fixed(0.000884)
     label("Collecting duct urinary-lumen volume (L/kg)") # Table S1D collecting duct 0.000884
     kdeg_liver <- fixed(0.0158)
     label("Degradation rate constant of hepatic UGT, CYP3A and P-gp (1/h)") # Table S1E hepatic k_deg 0.0158
@@ -472,13 +484,13 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     ltlag_rif <- fixed(log(0.255))
     label("Rifampicin lag time in intestinal absorption (h)") # Table 1 Rifampicin T_lag 0.255
-    fb_rif <- fixed(0.0778)
+    fu_blood_rifampicin <- fixed(0.0778)
     label("Rifampicin unbound fraction in blood (fraction)") # Table 1 Rifampicin f_B 0.0778
-    fh_rif <- fixed(0.0814)
+    fu_hepatocyte_rifampicin <- fixed(0.0814)
     label("Rifampicin unbound fraction in hepatocytes (fraction)") # Table 1 Rifampicin f_hepatocytes 0.0814
-    fent_rif <- fixed(0.115)
+    fu_enterocyte_rifampicin <- fixed(0.115)
     label("Rifampicin unbound fraction in enterocytes (fraction)") # Table 1 Rifampicin f_enterocytes 0.115
-    sfkp_rif <- fixed(6.65)
+    sf_kp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF_Kp 6.65
     lpc_muscle_rif <- fixed(log(0.0947))
     label("Rifampicin muscle-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,muscle 0.0947
@@ -490,11 +502,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin serosa-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,serosa 0.200
     fbclint_all_rif <- fixed(0.251)
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin f_B CL_int,all 0.251
-    rdif_rif <- fixed(0.129)
+    ratio_ps_dif_active_rif <- fixed(0.129)
     label("Rifampicin Rdif,inf,liver (unitless)") # Table 1 Rifampicin R_dif,inf,liver 0.129
-    beta_rif <- fixed(0.2)
+    f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin hepatic beta (unitless)") # Table 1 Rifampicin beta_liver 0.2
-    gamma_rif <- fixed(0.778)
+    ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma_inf,liver (unitless)") # Table 1 Rifampicin gamma_inf,liver 0.778
     fm_ugt <- fixed(0.759)
     label("Rifampicin fraction metabolised by UGT (fraction)") # Table 1 Rifampicin f_m 0.759 (UGT)
@@ -502,7 +514,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin unbound Km for OATP1B uptake (ng/mL)") # Table 1 Rifampicin K_m,u 146 (OATP1B)
     ps_dif_gut_rif <- fixed(0.08)
     label("Rifampicin passive gut-lumen-to-enterocyte clearance, whole intestine (L/h/kg)") # Table 1 Rifampicin PS_dif,gut lumen to enterocytes 0.08
-    gamma_ent_rif <- fixed(0.778)
+    ps_dif_ratio_enterocyte_rifampicin <- fixed(0.778)
     label("Rifampicin enterocyte gamma_inf = gamma_eff (unitless)") # Table 1 Rifampicin gamma_inf,enterocytes 0.778
     cl_met_ent_rif <- fixed(0.005)
     label("Rifampicin enterocyte metabolic intrinsic clearance, whole intestine (L/h/kg)") # Table 1 Rifampicin CL_int,met,enterocytes 0.005
@@ -525,21 +537,21 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     lkstomach <- log(5)
     label("Quinidine stomach-to-duodenum transit rate constant (1/h)") # Table 1 Quinidine k_stomach 5 (initial); Table S2B fitted 6.0
-    fb <- fixed(0.218)
+    fu_blood <- fixed(0.218)
     label("Quinidine unbound fraction in blood (fraction)") # Table 1 Quinidine f_B 0.218
-    rb <- fixed(0.919)
+    bpr <- fixed(0.919)
     label("Quinidine blood-to-plasma concentration ratio (unitless)") # Table 1 Quinidine R_B 0.919
-    fent <- fixed(0.215)
+    fu_enterocyte <- fixed(0.215)
     label("Quinidine unbound fraction in enterocytes (fraction)") # Table 1 Quinidine f_enterocytes 0.215
     frenal <- fixed(0.856)
     label("Quinidine unbound fraction in renal cells (fraction)") # Table 1 Quinidine f_renal cell 0.856
-    sfkp <- 6.1
+    sf_kp <- 6.1
     label("Quinidine common scaling factor on in silico Kp values, Maeda 2011 (unitless)") # Table S2B Maeda (2011) SF_Kp 6.1
-    sfkp_twiv <- 5.5
+    sf_kp_twum1981_iv <- 5.5
     label("Quinidine SF_Kp, Twum 1981 infusion (unitless)") # Table S2B Twum (1981) (infusion) SF_Kp 5.5
-    sfkp_twpo <- 1.2
+    sf_kp_twum1981_po <- 1.2
     label("Quinidine SF_Kp, Twum 1981 oral (unitless)") # Table S2B Twum (1981) (p.o.) SF_Kp 1.2
-    sfkp_dam <- 6.2
+    sf_kp_damkier1999 <- 6.2
     label("Quinidine SF_Kp, Damkier 1999 (unitless)") # Table S2B Damkier (1999) SF_Kp 6.2
     lpc_liver <- fixed(log(0.409))
     label("Quinidine liver-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,liver 0.409
@@ -565,19 +577,19 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Quinidine passive gut-lumen-to-enterocyte clearance, whole intestine (L/h/kg)") # Table 1 Quinidine PS_dif,gut lumen to enterocytes 0.011 (footnote h)
     cl_met_ent <- fixed(0.008)
     label("Quinidine enterocyte metabolic intrinsic clearance, whole intestine (L/h/kg)") # Table 1 Quinidine CL_int,met,enterocytes 0.008 (footnote h)
-    rdif_eff_duo <- fixed(1.38)
+    ratio_ps_dif_active_efflux_duodenum <- fixed(1.38)
     label("Quinidine Rdif,eff in the duodenum (unitless)") # Table 1 Quinidine R_dif,eff,duodenum 1.38
-    rdif_eff_jej <- fixed(0.385)
+    ratio_ps_dif_active_efflux_jejunum <- fixed(0.385)
     label("Quinidine Rdif,eff in the jejunum (unitless)") # Table 1 Quinidine R_dif,eff,jejunum 0.385
-    rdif_eff_ile <- fixed(0.315)
+    ratio_ps_dif_active_efflux_ileum <- fixed(0.315)
     label("Quinidine Rdif,eff in the ileum (unitless)") # Table 1 Quinidine R_dif,eff,ileum 0.315
-    gamma_ent <- fixed(1)
+    ps_dif_ratio_enterocyte <- fixed(1)
     label("Quinidine enterocyte gamma_inf = gamma_eff (unitless)") # Table 1 Quinidine gamma_inf,enterocytes 1
     fpgp_ent <- fixed(1)
     label("Quinidine P-gp fraction of enterocyte apical efflux (fraction)") # Table 1 Quinidine f_P-gp,enterocytes 1
-    rdif_inf_kidney <- fixed(0.02)
+    ratio_ps_dif_active_influx_kidney <- fixed(0.02)
     label("Quinidine Rdif,inf,kidney (unitless)") # Table 1 Quinidine R_dif,inf,kidney 0.02 (footnote k)
-    rdif_eff_kidney <- fixed(0.3)
+    ratio_ps_dif_active_efflux_kidney <- fixed(0.3)
     label("Quinidine Rdif,eff,kidney (unitless)") # Table 1 Quinidine R_dif,eff,kidney 0.3 (footnote k)
     fpgp_kidney <- fixed(1)
     label("Quinidine P-gp fraction of proximal-tubule apical efflux (fraction)") # Table 1 Quinidine f_P-gp,kidney 1
@@ -591,17 +603,17 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Quinidine passive collecting-duct cell-to-vessel = cell-to-tubule clearance (L/h/kg)") # Table 1 Quinidine PS_dif,collecting duct cells to vessels 0.000579 (footnote n)
     sf_renal <- fixed(0.1)
     label("Quinidine scaling factor on renal passive permeability (unitless)") # Table 1 note: quinidine SF_renal permeability (0.1)
-    gamma_inf_pc <- fixed(7.22)
+    ps_dif_ratio_inf_pc <- fixed(7.22)
     label("Quinidine gamma_inf in proximal cells (unitless)") # Table 1 note: quinidine gamma_inf,proximal cells (7.22)
-    gamma_inf_dc <- fixed(5.96)
+    ps_dif_ratio_inf_dc <- fixed(5.96)
     label("Quinidine gamma_inf in distal cells (unitless)") # Table 1 note: quinidine gamma_inf,distal cells (5.96)
-    gamma_inf_cc <- fixed(7.22)
+    ps_dif_ratio_inf_cc <- fixed(7.22)
     label("Quinidine gamma_inf in collecting-duct cells (unitless)") # Table 1 note: quinidine gamma_inf,collecting duct cells (7.22)
-    gamma_eff_pc <- fixed(6.41)
+    ps_dif_ratio_eff_pc <- fixed(6.41)
     label("Quinidine gamma_eff in proximal cells (unitless)") # Table 1 note: quinidine gamma_eff,proximal cells (6.41)
-    gamma_eff_dc <- fixed(4.35)
+    ps_dif_ratio_eff_dc <- fixed(4.35)
     label("Quinidine gamma_eff in distal cells (unitless)") # Table 1 note: quinidine gamma_eff,distal cells (4.35)
-    gamma_eff_cc <- fixed(2.50)
+    ps_dif_ratio_eff_cc <- fixed(2.50)
     label("Quinidine gamma_eff in collecting-duct cells (unitless)") # Table 1 note: quinidine gamma_eff,collecting duct cells (2.50)
     km_pgp <- fixed(409)
     label("Quinidine unbound Km for P-gp efflux (ng/mL)") # Table 1 Quinidine K_m,u 409 (P-gp)
@@ -623,9 +635,9 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     qs <- q_skin * WT
     qa <- q_adipose * WT
     vb <- v_blood * WT
-    vhc5 <- v_hc * WT / 5
+    vhc5 <- v_hepatocyte * WT / 5
     vhe5 <- v_liver_extracellular * WT / 5
-    vliv5 <- (v_hc + v_liver_extracellular) * WT / 5
+    vliv5 <- (v_hepatocyte + v_liver_extracellular) * WT / 5
     vm <- v_muscle * WT
     vs <- v_skin * WT
     va <- v_adipose * WT
@@ -644,24 +656,24 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     qr_gp <- q_glom_pt * WT
     qr_pd <- q_pt_dt * WT
     qr_dc <- q_dt_cd * WT
-    qu_pd <- qu_pt_dt * WT
-    qu_dc <- qu_dt_cd * WT
-    qu_out <- q_urine_cd * WT
+    q_urine_pd <- q_urine_pt_dt * WT
+    q_urine_dc <- q_urine_dt_cd * WT
+    q_urine_out <- q_urine_cd * WT
     ec50_rif <- ec50u_rif * 822.94
 
     # ------------------------------------------------------------------
     # 2. Rifampicin (Supplementary Material S1 'Case 1: rifampicin').
     # ------------------------------------------------------------------
-    cl_int_all_rif <- fbclint_all_rif * WT / fb_rif
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / gamma_rif
-    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / gamma_rif
+    cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
+    vmax_oatp_rif <- 1 / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_met_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     clr_rif <- exp(lcl_renal_rif) * WT
-    pc_muscle_rif <- sfkp_rif * exp(lpc_muscle_rif)
-    pc_skin_rif <- sfkp_rif * exp(lpc_skin_rif)
-    pc_adipose_rif <- sfkp_rif * exp(lpc_adipose_rif)
-    pc_serosa_rif <- sfkp_rif * exp(lpc_serosa_rif)
+    pc_muscle_rif <- sf_kp_rif * exp(lpc_muscle_rif)
+    pc_skin_rif <- sf_kp_rif * exp(lpc_skin_rif)
+    pc_adipose_rif <- sf_kp_rif * exp(lpc_adipose_rif)
+    pc_serosa_rif <- sf_kp_rif * exp(lpc_serosa_rif)
     psd_rif <- ps_dif_gut_rif * WT * fsa_duo
     psj_rif <- ps_dif_gut_rif * WT * fsa_jej
     psi_rif <- ps_dif_gut_rif * WT * fsa_ile
@@ -694,16 +706,16 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     c_lj_rif <- jejunum_lumen_rif / vlj
     c_li_rif <- ileum_lumen_rif / vli
 
-    upt1_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * c_he1_rif) + ps_dif_inf_rif) / 5 * c_he1_rif
-    upt2_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * c_he2_rif) + ps_dif_inf_rif) / 5 * c_he2_rif
-    upt3_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * c_he3_rif) + ps_dif_inf_rif) / 5 * c_he3_rif
-    upt4_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * c_he4_rif) + ps_dif_inf_rif) / 5 * c_he4_rif
-    upt5_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * c_he5_rif) + ps_dif_inf_rif) / 5 * c_he5_rif
-    eff1_rif <- fh_rif * ps_dif_eff_rif / 5 * c_hc1_rif
-    eff2_rif <- fh_rif * ps_dif_eff_rif / 5 * c_hc2_rif
-    eff3_rif <- fh_rif * ps_dif_eff_rif / 5 * c_hc3_rif
-    eff4_rif <- fh_rif * ps_dif_eff_rif / 5 * c_hc4_rif
-    eff5_rif <- fh_rif * ps_dif_eff_rif / 5 * c_hc5_rif
+    upt1_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * c_he1_rif) + ps_dif_inf_rif) / 5 * c_he1_rif
+    upt2_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * c_he2_rif) + ps_dif_inf_rif) / 5 * c_he2_rif
+    upt3_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * c_he3_rif) + ps_dif_inf_rif) / 5 * c_he3_rif
+    upt4_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * c_he4_rif) + ps_dif_inf_rif) / 5 * c_he4_rif
+    upt5_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * c_he5_rif) + ps_dif_inf_rif) / 5 * c_he5_rif
+    eff1_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif / 5 * c_hc1_rif
+    eff2_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif / 5 * c_hc2_rif
+    eff3_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif / 5 * c_hc3_rif
+    eff4_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif / 5 * c_hc4_rif
+    eff5_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif / 5 * c_hc5_rif
 
     d/dt(central_rif) <- qh * (c_he5_rif - c_b_rif) +
       qm * (c_m_rif / pc_muscle_rif - c_b_rif) +
@@ -715,63 +727,63 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(is_liver3_rif) <- qh * (c_he2_rif - c_he3_rif) + eff3_rif - upt3_rif
     d/dt(is_liver4_rif) <- qh * (c_he3_rif - c_he4_rif) + eff4_rif - upt4_rif
     d/dt(is_liver5_rif) <- qh * (c_he4_rif - c_he5_rif) + eff5_rif - upt5_rif
-    d/dt(int_liver1_rif) <- upt1_rif - eff1_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver1 - 1)) / 5 * c_hc1_rif
-    d/dt(int_liver2_rif) <- upt2_rif - eff2_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver2 - 1)) / 5 * c_hc2_rif
-    d/dt(int_liver3_rif) <- upt3_rif - eff3_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver3 - 1)) / 5 * c_hc3_rif
-    d/dt(int_liver4_rif) <- upt4_rif - eff4_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver4 - 1)) / 5 * c_hc4_rif
-    d/dt(int_liver5_rif) <- upt5_rif - eff5_rif - fh_rif * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) / 5 * c_hc5_rif
+    d/dt(int_liver1_rif) <- upt1_rif - eff1_rif - fu_hepatocyte_rifampicin * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver1 - 1)) / 5 * c_hc1_rif
+    d/dt(int_liver2_rif) <- upt2_rif - eff2_rif - fu_hepatocyte_rifampicin * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver2 - 1)) / 5 * c_hc2_rif
+    d/dt(int_liver3_rif) <- upt3_rif - eff3_rif - fu_hepatocyte_rifampicin * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver3 - 1)) / 5 * c_hc3_rif
+    d/dt(int_liver4_rif) <- upt4_rif - eff4_rif - fu_hepatocyte_rifampicin * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver4 - 1)) / 5 * c_hc4_rif
+    d/dt(int_liver5_rif) <- upt5_rif - eff5_rif - fu_hepatocyte_rifampicin * cl_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) / 5 * c_hc5_rif
     d/dt(muscle_rif) <- qm * (c_b_rif - c_m_rif / pc_muscle_rif)
     d/dt(skin_rif) <- qs * (c_b_rif - c_s_rif / pc_skin_rif)
     d/dt(adipose_rif) <- qa * (c_b_rif - c_a_rif / pc_adipose_rif)
     d/dt(serosa_rif) <- qser * (c_b_rif - c_ser_rif / pc_serosa_rif)
-    d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif - fb_rif * psd_rif * c_md_rif
-    d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fent_rif * psj_rif / gamma_ent_rif * c_ej_rif - fb_rif * psj_rif * c_mj_rif
-    d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fent_rif * psi_rif / gamma_ent_rif * c_ei_rif - fb_rif * psi_rif * c_mi_rif
-    d/dt(duodenum_ent_rif) <- psd_rif * c_ld_rif + fb_rif * psd_rif * c_md_rif -
-      fent_rif * (2 * psd_rif / gamma_ent_rif + cmd_rif * (1 + fm_ugt * (enzyme_ugt_duodenum - 1))) * c_ed_rif
-    d/dt(jejunum_ent_rif) <- psj_rif * c_lj_rif + fb_rif * psj_rif * c_mj_rif -
-      fent_rif * (2 * psj_rif / gamma_ent_rif + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
-    d/dt(ileum_ent_rif) <- psi_rif * c_li_rif + fb_rif * psi_rif * c_mi_rif -
-      fent_rif * (2 * psi_rif / gamma_ent_rif + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
-    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif
+    d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fu_enterocyte_rifampicin * psd_rif / ps_dif_ratio_enterocyte_rifampicin * c_ed_rif - fu_blood_rifampicin * psd_rif * c_md_rif
+    d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fu_enterocyte_rifampicin * psj_rif / ps_dif_ratio_enterocyte_rifampicin * c_ej_rif - fu_blood_rifampicin * psj_rif * c_mj_rif
+    d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fu_enterocyte_rifampicin * psi_rif / ps_dif_ratio_enterocyte_rifampicin * c_ei_rif - fu_blood_rifampicin * psi_rif * c_mi_rif
+    d/dt(duodenum_ent_rif) <- psd_rif * c_ld_rif + fu_blood_rifampicin * psd_rif * c_md_rif -
+      fu_enterocyte_rifampicin * (2 * psd_rif / ps_dif_ratio_enterocyte_rifampicin + cmd_rif * (1 + fm_ugt * (enzyme_ugt_duodenum - 1))) * c_ed_rif
+    d/dt(jejunum_ent_rif) <- psj_rif * c_lj_rif + fu_blood_rifampicin * psj_rif * c_mj_rif -
+      fu_enterocyte_rifampicin * (2 * psj_rif / ps_dif_ratio_enterocyte_rifampicin + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
+    d/dt(ileum_ent_rif) <- psi_rif * c_li_rif + fu_blood_rifampicin * psi_rif * c_mi_rif -
+      fu_enterocyte_rifampicin * (2 * psi_rif / ps_dif_ratio_enterocyte_rifampicin + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
+    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fu_enterocyte_rifampicin * psd_rif / ps_dif_ratio_enterocyte_rifampicin * c_ed_rif
     d/dt(jejunum_lumen_rif) <- kt_duodenum * duodenum_lumen_rif - psj_rif * c_lj_rif - kt_jejunum * jejunum_lumen_rif +
-      fent_rif * psj_rif / gamma_ent_rif * c_ej_rif
+      fu_enterocyte_rifampicin * psj_rif / ps_dif_ratio_enterocyte_rifampicin * c_ej_rif
     d/dt(ileum_lumen_rif) <- kt_jejunum * jejunum_lumen_rif - psi_rif * c_li_rif - kt_ileum * ileum_lumen_rif +
-      fent_rif * psi_rif / gamma_ent_rif * c_ei_rif
+      fu_enterocyte_rifampicin * psi_rif / ps_dif_ratio_enterocyte_rifampicin * c_ei_rif
 
     # ------------------------------------------------------------------
     # 3. Induction turnover (Supplementary Material S1 Eq. 1): UGT (gut +
     #    liver), CYP3A (gut + liver) and P-gp (gut + kidney).
     # ------------------------------------------------------------------
-    uh1 <- fh_rif * c_hc1_rif
-    uh2 <- fh_rif * c_hc2_rif
-    uh3 <- fh_rif * c_hc3_rif
-    uh4 <- fh_rif * c_hc4_rif
-    uh5 <- fh_rif * c_hc5_rif
-    ued <- fent_rif * c_ed_rif
-    uej <- fent_rif * c_ej_rif
-    uei <- fent_rif * c_ei_rif
-    ub <- fb_rif * c_b_rif
-    d/dt(enzyme_ugt_liver1) <- kdeg_liver * (1 + emax_ugt * uh1 / (ec50_rif + uh1) - enzyme_ugt_liver1)
-    d/dt(enzyme_ugt_liver2) <- kdeg_liver * (1 + emax_ugt * uh2 / (ec50_rif + uh2) - enzyme_ugt_liver2)
-    d/dt(enzyme_ugt_liver3) <- kdeg_liver * (1 + emax_ugt * uh3 / (ec50_rif + uh3) - enzyme_ugt_liver3)
-    d/dt(enzyme_ugt_liver4) <- kdeg_liver * (1 + emax_ugt * uh4 / (ec50_rif + uh4) - enzyme_ugt_liver4)
-    d/dt(enzyme_ugt_liver5) <- kdeg_liver * (1 + emax_ugt * uh5 / (ec50_rif + uh5) - enzyme_ugt_liver5)
-    d/dt(enzyme_ugt_duodenum) <- kdeg_gut * (1 + emax_ugt * ued / (ec50_rif + ued) - enzyme_ugt_duodenum)
-    d/dt(enzyme_ugt_jejunum) <- kdeg_gut * (1 + emax_ugt * uej / (ec50_rif + uej) - enzyme_ugt_jejunum)
-    d/dt(enzyme_ugt_ileum) <- kdeg_gut * (1 + emax_ugt * uei / (ec50_rif + uei) - enzyme_ugt_ileum)
-    d/dt(enzyme_3a4_liver1) <- kdeg_liver * (1 + emax_cyp3a * uh1 / (ec50_rif + uh1) - enzyme_3a4_liver1)
-    d/dt(enzyme_3a4_liver2) <- kdeg_liver * (1 + emax_cyp3a * uh2 / (ec50_rif + uh2) - enzyme_3a4_liver2)
-    d/dt(enzyme_3a4_liver3) <- kdeg_liver * (1 + emax_cyp3a * uh3 / (ec50_rif + uh3) - enzyme_3a4_liver3)
-    d/dt(enzyme_3a4_liver4) <- kdeg_liver * (1 + emax_cyp3a * uh4 / (ec50_rif + uh4) - enzyme_3a4_liver4)
-    d/dt(enzyme_3a4_liver5) <- kdeg_liver * (1 + emax_cyp3a * uh5 / (ec50_rif + uh5) - enzyme_3a4_liver5)
-    d/dt(enzyme_3a4_duodenum) <- kdeg_gut * (1 + emax_cyp3a * ued / (ec50_rif + ued) - enzyme_3a4_duodenum)
-    d/dt(enzyme_3a4_jejunum) <- kdeg_gut * (1 + emax_cyp3a * uej / (ec50_rif + uej) - enzyme_3a4_jejunum)
-    d/dt(enzyme_3a4_ileum) <- kdeg_gut * (1 + emax_cyp3a * uei / (ec50_rif + uei) - enzyme_3a4_ileum)
-    d/dt(pgp_duodenum) <- kdeg_gut * (1 + emax_pgp * ued / (ec50_rif + ued) - pgp_duodenum)
-    d/dt(pgp_jejunum) <- kdeg_gut * (1 + emax_pgp * uej / (ec50_rif + uej) - pgp_jejunum)
-    d/dt(pgp_ileum) <- kdeg_gut * (1 + emax_pgp * uei / (ec50_rif + uei) - pgp_ileum)
-    d/dt(pgp_kidney) <- kdeg_pgp_kidney * (1 + emax_pgp * ub / (ec50_rif + ub) - pgp_kidney)
+    c_hc1_rif_unbound <- fu_hepatocyte_rifampicin * c_hc1_rif
+    c_hc2_rif_unbound <- fu_hepatocyte_rifampicin * c_hc2_rif
+    c_hc3_rif_unbound <- fu_hepatocyte_rifampicin * c_hc3_rif
+    c_hc4_rif_unbound <- fu_hepatocyte_rifampicin * c_hc4_rif
+    c_hc5_rif_unbound <- fu_hepatocyte_rifampicin * c_hc5_rif
+    c_ed_rif_unbound <- fu_enterocyte_rifampicin * c_ed_rif
+    c_ej_rif_unbound <- fu_enterocyte_rifampicin * c_ej_rif
+    c_ei_rif_unbound <- fu_enterocyte_rifampicin * c_ei_rif
+    c_b_rif_unbound <- fu_blood_rifampicin * c_b_rif
+    d/dt(enzyme_ugt_liver1) <- kdeg_liver * (1 + emax_ugt * c_hc1_rif_unbound / (ec50_rif + c_hc1_rif_unbound) - enzyme_ugt_liver1)
+    d/dt(enzyme_ugt_liver2) <- kdeg_liver * (1 + emax_ugt * c_hc2_rif_unbound / (ec50_rif + c_hc2_rif_unbound) - enzyme_ugt_liver2)
+    d/dt(enzyme_ugt_liver3) <- kdeg_liver * (1 + emax_ugt * c_hc3_rif_unbound / (ec50_rif + c_hc3_rif_unbound) - enzyme_ugt_liver3)
+    d/dt(enzyme_ugt_liver4) <- kdeg_liver * (1 + emax_ugt * c_hc4_rif_unbound / (ec50_rif + c_hc4_rif_unbound) - enzyme_ugt_liver4)
+    d/dt(enzyme_ugt_liver5) <- kdeg_liver * (1 + emax_ugt * c_hc5_rif_unbound / (ec50_rif + c_hc5_rif_unbound) - enzyme_ugt_liver5)
+    d/dt(enzyme_ugt_duodenum) <- kdeg_gut * (1 + emax_ugt * c_ed_rif_unbound / (ec50_rif + c_ed_rif_unbound) - enzyme_ugt_duodenum)
+    d/dt(enzyme_ugt_jejunum) <- kdeg_gut * (1 + emax_ugt * c_ej_rif_unbound / (ec50_rif + c_ej_rif_unbound) - enzyme_ugt_jejunum)
+    d/dt(enzyme_ugt_ileum) <- kdeg_gut * (1 + emax_ugt * c_ei_rif_unbound / (ec50_rif + c_ei_rif_unbound) - enzyme_ugt_ileum)
+    d/dt(enzyme_3a4_liver1) <- kdeg_liver * (1 + emax_cyp3a * c_hc1_rif_unbound / (ec50_rif + c_hc1_rif_unbound) - enzyme_3a4_liver1)
+    d/dt(enzyme_3a4_liver2) <- kdeg_liver * (1 + emax_cyp3a * c_hc2_rif_unbound / (ec50_rif + c_hc2_rif_unbound) - enzyme_3a4_liver2)
+    d/dt(enzyme_3a4_liver3) <- kdeg_liver * (1 + emax_cyp3a * c_hc3_rif_unbound / (ec50_rif + c_hc3_rif_unbound) - enzyme_3a4_liver3)
+    d/dt(enzyme_3a4_liver4) <- kdeg_liver * (1 + emax_cyp3a * c_hc4_rif_unbound / (ec50_rif + c_hc4_rif_unbound) - enzyme_3a4_liver4)
+    d/dt(enzyme_3a4_liver5) <- kdeg_liver * (1 + emax_cyp3a * c_hc5_rif_unbound / (ec50_rif + c_hc5_rif_unbound) - enzyme_3a4_liver5)
+    d/dt(enzyme_3a4_duodenum) <- kdeg_gut * (1 + emax_cyp3a * c_ed_rif_unbound / (ec50_rif + c_ed_rif_unbound) - enzyme_3a4_duodenum)
+    d/dt(enzyme_3a4_jejunum) <- kdeg_gut * (1 + emax_cyp3a * c_ej_rif_unbound / (ec50_rif + c_ej_rif_unbound) - enzyme_3a4_jejunum)
+    d/dt(enzyme_3a4_ileum) <- kdeg_gut * (1 + emax_cyp3a * c_ei_rif_unbound / (ec50_rif + c_ei_rif_unbound) - enzyme_3a4_ileum)
+    d/dt(pgp_duodenum) <- kdeg_gut * (1 + emax_pgp * c_ed_rif_unbound / (ec50_rif + c_ed_rif_unbound) - pgp_duodenum)
+    d/dt(pgp_jejunum) <- kdeg_gut * (1 + emax_pgp * c_ej_rif_unbound / (ec50_rif + c_ej_rif_unbound) - pgp_jejunum)
+    d/dt(pgp_ileum) <- kdeg_gut * (1 + emax_pgp * c_ei_rif_unbound / (ec50_rif + c_ei_rif_unbound) - pgp_ileum)
+    d/dt(pgp_kidney) <- kdeg_pgp_kidney * (1 + emax_pgp * c_b_rif_unbound / (ec50_rif + c_b_rif_unbound) - pgp_kidney)
     enzyme_ugt_liver1(0) <- 1
     enzyme_ugt_liver2(0) <- 1
     enzyme_ugt_liver3(0) <- 1
@@ -793,10 +805,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     pgp_ileum(0) <- 1
     pgp_kidney(0) <- 1
 
-    inh_d <- 1 + ued / ki_pgp_rif
-    inh_j <- 1 + uej / ki_pgp_rif
-    inh_i <- 1 + uei / ki_pgp_rif
-    inh_k <- 1 + ub / ki_pgp_rif
+    inh_d <- 1 + c_ed_rif_unbound / ki_pgp_rif
+    inh_j <- 1 + c_ej_rif_unbound / ki_pgp_rif
+    inh_i <- 1 + c_ei_rif_unbound / ki_pgp_rif
+    inh_k <- 1 + c_b_rif_unbound / ki_pgp_rif
     pgp_activity_duodenum <- pgp_duodenum / inh_d
     pgp_activity_jejunum <- pgp_jejunum / inh_j
     pgp_activity_ileum <- pgp_ileum / inh_i
@@ -807,16 +819,16 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     #    Perfusion-limited liver with saturable, induced CYP3A metabolism;
     #    saturable intestinal CYP3A and P-gp; no enterohepatic circulation.
     # ------------------------------------------------------------------
-    sfkp_study <- sfkp +
-      STUDY_TWUM1981_IV * (sfkp_twiv - sfkp) +
-      STUDY_TWUM1981_PO * (sfkp_twpo - sfkp) +
-      STUDY_DAMKIER1999 * (sfkp_dam - sfkp)
+    sfkp_study <- sf_kp +
+      STUDY_TWUM1981_IV * (sf_kp_twum1981_iv - sf_kp) +
+      STUDY_TWUM1981_PO * (sf_kp_twum1981_po - sf_kp) +
+      STUDY_DAMKIER1999 * (sf_kp_damkier1999 - sf_kp)
     fbclint_study <- clint_hepatic +
       STUDY_TWUM1981_IV * (fbclint_twiv - clint_hepatic) +
       STUDY_TWUM1981_PO * (fbclint_twpo - clint_hepatic) +
       STUDY_DAMKIER1999 * (fbclint_dam - clint_hepatic)
     kstomach <- exp(lkstomach)
-    cl_int_liver <- fbclint_study * WT / fb
+    cl_int_liver <- fbclint_study * WT / fu_blood
     cl_met_cyp3a <- cl_int_liver * fm_cyp3a4
     cl_met_noncyp3a <- cl_int_liver * (1 - fm_cyp3a4)
     kpl <- sfkp_study * exp(lpc_liver)
@@ -828,12 +840,12 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     psd <- ps_dif_gut * WT * fsa_duo
     psj <- ps_dif_gut * WT * fsa_jej
     psi <- ps_dif_gut * WT * fsa_ile
-    pgpd <- psd / gamma_ent / rdif_eff_duo * fpgp_ent
-    pgpj <- psj / gamma_ent / rdif_eff_jej * fpgp_ent
-    pgpi <- psi / gamma_ent / rdif_eff_ile * fpgp_ent
-    npgpd <- psd / gamma_ent / rdif_eff_duo * (1 - fpgp_ent)
-    npgpj <- psj / gamma_ent / rdif_eff_jej * (1 - fpgp_ent)
-    npgpi <- psi / gamma_ent / rdif_eff_ile * (1 - fpgp_ent)
+    pgpd <- psd / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_duodenum * fpgp_ent
+    pgpj <- psj / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_jejunum * fpgp_ent
+    pgpi <- psi / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_ileum * fpgp_ent
+    npgpd <- psd / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_duodenum * (1 - fpgp_ent)
+    npgpj <- psj / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_jejunum * (1 - fpgp_ent)
+    npgpi <- psi / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_ileum * (1 - fpgp_ent)
     # Intestinal CYP3A metabolic clearance per segment (CYP3A share fractions
     # 0.138 / 0.545 / 0.317). The enterocyte f_m,CYP3A is 1 (Table 1), so all
     # intestinal metabolism is the induced CYP3A term with no non-CYP3A part.
@@ -842,21 +854,21 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     cm3i <- cl_met_ent * fcyp_ile
 
     ps_pcv <- ps_dif_pc_v * sf_renal * WT
-    ps_vpc <- ps_pcv * gamma_inf_pc
-    ps_act_vpc <- ps_pcv * gamma_inf_pc / rdif_inf_kidney
+    ps_vpc <- ps_pcv * ps_dif_ratio_inf_pc
+    ps_act_vpc <- ps_pcv * ps_dif_ratio_inf_pc / ratio_ps_dif_active_influx_kidney
     ps_pct <- ps_dif_pc_t * sf_renal * WT
-    ps_tpc <- ps_pct * gamma_eff_pc
-    pgp_pc <- ps_pct / rdif_eff_kidney * fpgp_kidney
-    npgp_pc <- ps_pct / rdif_eff_kidney * (1 - fpgp_kidney)
+    ps_tpc <- ps_pct * ps_dif_ratio_eff_pc
+    pgp_pc <- ps_pct / ratio_ps_dif_active_efflux_kidney * fpgp_kidney
+    npgp_pc <- ps_pct / ratio_ps_dif_active_efflux_kidney * (1 - fpgp_kidney)
     ps_dcv <- ps_dif_dc * sf_renal * WT
-    ps_vdc <- ps_dcv * gamma_inf_dc
+    ps_vdc <- ps_dcv * ps_dif_ratio_inf_dc
     ps_dct <- ps_dif_dc * sf_renal * WT
-    ps_tdc <- ps_dct * gamma_eff_dc
+    ps_tdc <- ps_dct * ps_dif_ratio_eff_dc
     ps_ccv <- ps_dif_cc * sf_renal * WT
-    ps_vcc <- ps_ccv * gamma_inf_cc
+    ps_vcc <- ps_ccv * ps_dif_ratio_inf_cc
     ps_cct <- ps_dif_cc * sf_renal * WT
-    ps_tcc <- ps_cct * gamma_eff_cc
-    fp <- fb * rb
+    ps_tcc <- ps_cct * ps_dif_ratio_eff_cc
+    fp <- fu_blood * bpr
 
     c_b <- central / vb
     c_l1 <- liver1 / vliv5
@@ -878,39 +890,39 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     c_lj <- jejunum_lumen / vlj
     c_li <- ileum_lumen / vli
     c_glom_b <- glom_b / (v_glom_b * WT)
-    c_glom_u <- glom_u / (v_glom_u * WT)
+    c_glom_urine <- glom_urine / (v_glom_urine * WT)
     c_pt_b <- pt_b / (v_pt_b * WT)
     c_pt_c <- pt_c / (v_pt_c * WT)
-    c_pt_u <- pt_u / (v_pt_u * WT)
+    c_pt_urine <- pt_urine / (v_pt_urine * WT)
     c_dt_b <- dt_b / (v_dt_b * WT)
     c_dt_c <- dt_c / (v_dt_c * WT)
-    c_dt_u <- dt_u / (v_dt_u * WT)
+    c_dt_urine <- dt_urine / (v_dt_urine * WT)
     c_cd_b <- cd_b / (v_cd_b * WT)
     c_cd_c <- cd_c / (v_cd_c * WT)
-    c_cd_u <- cd_u / (v_cd_u * WT)
+    c_cd_urine <- cd_urine / (v_cd_urine * WT)
 
     # Hepatic saturable CYP3A metabolism (induced by rifampicin) plus
     # non-CYP3A metabolism, per perfusion-limited unit. The unbound hepatic
     # concentration is fB * C_liver / (SF_Kp * Kp_liver).
-    full1 <- fb * c_l1 / kpl
-    full2 <- fb * c_l2 / kpl
-    full3 <- fb * c_l3 / kpl
-    full4 <- fb * c_l4 / kpl
-    full5 <- fb * c_l5 / kpl
-    met1 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver1 / (km_cyp3a + full1) + cl_met_noncyp3a / 5) * full1
-    met2 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver2 / (km_cyp3a + full2) + cl_met_noncyp3a / 5) * full2
-    met3 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver3 / (km_cyp3a + full3) + cl_met_noncyp3a / 5) * full3
-    met4 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver4 / (km_cyp3a + full4) + cl_met_noncyp3a / 5) * full4
-    met5 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver5 / (km_cyp3a + full5) + cl_met_noncyp3a / 5) * full5
+    c_l1_unbound <- fu_blood * c_l1 / kpl
+    c_l2_unbound <- fu_blood * c_l2 / kpl
+    c_l3_unbound <- fu_blood * c_l3 / kpl
+    c_l4_unbound <- fu_blood * c_l4 / kpl
+    c_l5_unbound <- fu_blood * c_l5 / kpl
+    met1 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver1 / (km_cyp3a + c_l1_unbound) + cl_met_noncyp3a / 5) * c_l1_unbound
+    met2 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver2 / (km_cyp3a + c_l2_unbound) + cl_met_noncyp3a / 5) * c_l2_unbound
+    met3 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver3 / (km_cyp3a + c_l3_unbound) + cl_met_noncyp3a / 5) * c_l3_unbound
+    met4 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver4 / (km_cyp3a + c_l4_unbound) + cl_met_noncyp3a / 5) * c_l4_unbound
+    met5 <- (cl_met_cyp3a / 5 * km_cyp3a * enzyme_3a4_liver5 / (km_cyp3a + c_l5_unbound) + cl_met_noncyp3a / 5) * c_l5_unbound
 
     # Enterocyte apical efflux: passive + saturable induced/inhibited P-gp;
     # enterocyte metabolism: saturable induced CYP3A + non-CYP3A.
-    effd <- fent * (psd / gamma_ent + pgpd * km_pgp * pgp_duodenum / (km_pgp * inh_d + fent * c_ed) + npgpd) * c_ed
-    effj <- fent * (psj / gamma_ent + pgpj * km_pgp * pgp_jejunum / (km_pgp * inh_j + fent * c_ej) + npgpj) * c_ej
-    effi <- fent * (psi / gamma_ent + pgpi * km_pgp * pgp_ileum / (km_pgp * inh_i + fent * c_ei) + npgpi) * c_ei
-    metd <- fent * cm3d * km_cyp3a * enzyme_3a4_duodenum / (km_cyp3a + fent * c_ed) * c_ed
-    metj <- fent * cm3j * km_cyp3a * enzyme_3a4_jejunum / (km_cyp3a + fent * c_ej) * c_ej
-    meti <- fent * cm3i * km_cyp3a * enzyme_3a4_ileum / (km_cyp3a + fent * c_ei) * c_ei
+    effd <- fu_enterocyte * (psd / ps_dif_ratio_enterocyte + pgpd * km_pgp * pgp_duodenum / (km_pgp * inh_d + fu_enterocyte * c_ed) + npgpd) * c_ed
+    effj <- fu_enterocyte * (psj / ps_dif_ratio_enterocyte + pgpj * km_pgp * pgp_jejunum / (km_pgp * inh_j + fu_enterocyte * c_ej) + npgpj) * c_ej
+    effi <- fu_enterocyte * (psi / ps_dif_ratio_enterocyte + pgpi * km_pgp * pgp_ileum / (km_pgp * inh_i + fu_enterocyte * c_ei) + npgpi) * c_ei
+    metd <- fu_enterocyte * cm3d * km_cyp3a * enzyme_3a4_duodenum / (km_cyp3a + fu_enterocyte * c_ed) * c_ed
+    metj <- fu_enterocyte * cm3j * km_cyp3a * enzyme_3a4_jejunum / (km_cyp3a + fu_enterocyte * c_ej) * c_ej
+    meti <- fu_enterocyte * cm3i * km_cyp3a * enzyme_3a4_ileum / (km_cyp3a + fu_enterocyte * c_ei) * c_ei
 
     eff_pc <- frenal * (pgp_pc * km_pgp * pgp_kidney / (km_pgp * inh_k + frenal * c_pt_c) + npgp_pc + ps_pct) * c_pt_c
 
@@ -918,7 +930,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
       qm * (c_m / pc_muscle - c_b) +
       qs * (c_s / pc_skin - c_b) +
       qa * (c_a / pc_adipose - c_b) +
-      (qr - qu_out) * c_cd_b - qr * c_b
+      (qr - q_urine_out) * c_cd_b - qr * c_b
     d/dt(liver1) <- qhart * c_b + qmd * c_md + qmj * c_mj + qmi * c_mi +
       qser * c_ser / pc_serosa - qh * c_l1 / kpl - met1
     d/dt(liver2) <- qh * (c_l1 - c_l2) / kpl - met2
@@ -929,30 +941,30 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(skin) <- qs * (c_b - c_s / pc_skin)
     d/dt(adipose) <- qa * (c_b - c_a / pc_adipose)
     d/dt(serosa) <- qser * (c_b - c_ser / pc_serosa)
-    d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fent * psd / gamma_ent * c_ed - fb * psd * c_md
-    d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fent * psj / gamma_ent * c_ej - fb * psj * c_mj
-    d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fent * psi / gamma_ent * c_ei - fb * psi * c_mi
-    d/dt(duodenum_ent) <- psd * c_ld + fb * psd * c_md - fent * psd / gamma_ent * c_ed - effd - metd
-    d/dt(jejunum_ent) <- psj * c_lj + fb * psj * c_mj - fent * psj / gamma_ent * c_ej - effj - metj
-    d/dt(ileum_ent) <- psi * c_li + fb * psi * c_mi - fent * psi / gamma_ent * c_ei - effi - meti
+    d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fu_enterocyte * psd / ps_dif_ratio_enterocyte * c_ed - fu_blood * psd * c_md
+    d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fu_enterocyte * psj / ps_dif_ratio_enterocyte * c_ej - fu_blood * psj * c_mj
+    d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fu_enterocyte * psi / ps_dif_ratio_enterocyte * c_ei - fu_blood * psi * c_mi
+    d/dt(duodenum_ent) <- psd * c_ld + fu_blood * psd * c_md - fu_enterocyte * psd / ps_dif_ratio_enterocyte * c_ed - effd - metd
+    d/dt(jejunum_ent) <- psj * c_lj + fu_blood * psj * c_mj - fu_enterocyte * psj / ps_dif_ratio_enterocyte * c_ej - effj - metj
+    d/dt(ileum_ent) <- psi * c_li + fu_blood * psi * c_mi - fu_enterocyte * psi / ps_dif_ratio_enterocyte * c_ei - effi - meti
     d/dt(stomach) <- -kstomach * stomach
     d/dt(duodenum_lumen) <- kstomach * stomach - psd * c_ld - kt_duodenum * duodenum_lumen + effd
     d/dt(jejunum_lumen) <- kt_duodenum * duodenum_lumen - psj * c_lj - kt_jejunum * jejunum_lumen + effj
     d/dt(ileum_lumen) <- kt_jejunum * jejunum_lumen - psi * c_li - kt_ileum * ileum_lumen + effi
     d/dt(a_feces) <- kt_ileum * ileum_lumen
 
-    d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / rb
-    d/dt(glom_u) <- fp * qgfr * c_glom_b / rb - qgfr * c_glom_u
-    d/dt(pt_b) <- qr_gp * c_glom_b - qr_pd * c_pt_b + frenal * ps_pcv * c_pt_c - fb * (ps_act_vpc + ps_vpc) * c_pt_b
-    d/dt(pt_c) <- -frenal * ps_pcv * c_pt_c + fb * (ps_act_vpc + ps_vpc) * c_pt_b - eff_pc + ps_tpc * c_pt_u
-    d/dt(pt_u) <- qgfr * c_glom_u - qu_pd * c_pt_u + eff_pc - ps_tpc * c_pt_u
-    d/dt(dt_b) <- qr_pd * c_pt_b - qr_dc * c_dt_b + frenal * ps_dcv * c_dt_c - fb * ps_vdc * c_dt_b
-    d/dt(dt_c) <- -frenal * ps_dcv * c_dt_c + fb * ps_vdc * c_dt_b - frenal * ps_dct * c_dt_c + ps_tdc * c_dt_u
-    d/dt(dt_u) <- qu_pd * c_pt_u - qu_dc * c_dt_u + frenal * ps_dct * c_dt_c - ps_tdc * c_dt_u
-    d/dt(cd_b) <- qr_dc * c_dt_b - (qr - qu_out) * c_cd_b + frenal * ps_ccv * c_cd_c - fb * ps_vcc * c_cd_b
-    d/dt(cd_c) <- -frenal * ps_ccv * c_cd_c + fb * ps_vcc * c_cd_b - frenal * ps_cct * c_cd_c + ps_tcc * c_cd_u
-    d/dt(cd_u) <- qu_dc * c_dt_u - qu_out * c_cd_u + frenal * ps_cct * c_cd_c - ps_tcc * c_cd_u
-    d/dt(a_urine) <- qu_out * c_cd_u
+    d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / bpr
+    d/dt(glom_urine) <- fp * qgfr * c_glom_b / bpr - qgfr * c_glom_urine
+    d/dt(pt_b) <- qr_gp * c_glom_b - qr_pd * c_pt_b + frenal * ps_pcv * c_pt_c - fu_blood * (ps_act_vpc + ps_vpc) * c_pt_b
+    d/dt(pt_c) <- -frenal * ps_pcv * c_pt_c + fu_blood * (ps_act_vpc + ps_vpc) * c_pt_b - eff_pc + ps_tpc * c_pt_urine
+    d/dt(pt_urine) <- qgfr * c_glom_urine - q_urine_pd * c_pt_urine + eff_pc - ps_tpc * c_pt_urine
+    d/dt(dt_b) <- qr_pd * c_pt_b - qr_dc * c_dt_b + frenal * ps_dcv * c_dt_c - fu_blood * ps_vdc * c_dt_b
+    d/dt(dt_c) <- -frenal * ps_dcv * c_dt_c + fu_blood * ps_vdc * c_dt_b - frenal * ps_dct * c_dt_c + ps_tdc * c_dt_urine
+    d/dt(dt_urine) <- q_urine_pd * c_pt_urine - q_urine_dc * c_dt_urine + frenal * ps_dct * c_dt_c - ps_tdc * c_dt_urine
+    d/dt(cd_b) <- qr_dc * c_dt_b - (qr - q_urine_out) * c_cd_b + frenal * ps_ccv * c_cd_c - fu_blood * ps_vcc * c_cd_b
+    d/dt(cd_c) <- -frenal * ps_ccv * c_cd_c + fu_blood * ps_vcc * c_cd_b - frenal * ps_cct * c_cd_c + ps_tcc * c_cd_urine
+    d/dt(cd_urine) <- q_urine_dc * c_dt_urine - q_urine_out * c_cd_urine + frenal * ps_cct * c_cd_c - ps_tcc * c_cd_urine
+    d/dt(a_urine) <- q_urine_out * c_cd_urine
 
     # Rifampicin oral doses go to duodenum_lumen_rif after the Table 1 lag;
     # oral quinidine to `stomach` (Table 1 quinidine T_lag 0, no lag);

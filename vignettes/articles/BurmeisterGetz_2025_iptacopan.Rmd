@@ -145,8 +145,8 @@ sim <- dplyr::bind_rows(
 ) |>
   dplyr::mutate(
     group = factor(group, levels = group_levels),
-    ctot_nm = CP_IPTACOPAN_NGML * 1000 / mw_iptacopan,
-    cu_nm = Cu * 1000 / mw_iptacopan
+    cc_total_nm = CP_IPTACOPAN_NGML * 1000 / mw_iptacopan,
+    cc_unbound_nm = Cc_unbound * 1000 / mw_iptacopan
   )
 ```
 
@@ -162,14 +162,14 @@ p_h <- pars[["Healthy controls"]]
 fig2 <- sim |>
   dplyr::filter(group == "Healthy controls") |>
   dplyr::transmute(
-    cu_nm,
-    `Total` = ctot_nm,
+    cc_unbound_nm,
+    `Total` = cc_total_nm,
     `Bound to factor B` = p_h[["bmax"]] * occ,
-    `Unbound + non-specifically bound` = cu_nm / p_h[["fumax"]]
+    `Unbound + non-specifically bound` = cc_unbound_nm / p_h[["fumax"]]
   ) |>
-  tidyr::pivot_longer(-cu_nm, names_to = "component", values_to = "conc_nm")
+  tidyr::pivot_longer(-cc_unbound_nm, names_to = "component", values_to = "conc_nm")
 
-ggplot(fig2, aes(cu_nm, conc_nm, colour = component, linetype = component)) +
+ggplot(fig2, aes(cc_unbound_nm, conc_nm, colour = component, linetype = component)) +
   geom_line(linewidth = 0.8) +
   scale_x_log10() +
   scale_y_log10() +
@@ -192,7 +192,7 @@ iptacopan-equivalent) while the non-specific line rises with slope
 ## Figure 3a -- multiphasic plasma protein binding by HI group
 
 ```{r figure-3a, fig.width = 6.5, fig.height = 4.5}
-ggplot(sim |> dplyr::filter(Cu > 0.1), aes(Cu, CP_IPTACOPAN_NGML, colour = group)) +
+ggplot(sim |> dplyr::filter(Cc_unbound > 0.1), aes(Cc_unbound, CP_IPTACOPAN_NGML, colour = group)) +
   geom_line(linewidth = 0.8) +
   scale_x_log10() +
   scale_y_log10() +
@@ -261,7 +261,7 @@ sim4 <- rxode2::rxSolve(
 
 fig4 <- fig4 |>
   dplyr::mutate(
-    unbound_model = sim4$Cu,
+    unbound_model = sim4$Cc_unbound,
     activity_model = 100 * (1 - sim4$occ),
     unbound_pct_diff = 100 * (unbound_model / unbound - 1),
     activity_diff = activity_model - activity
@@ -347,8 +347,8 @@ mb <- sim |>
     by = "group"
   ) |>
   dplyr::mutate(
-    ctot_rebuilt = cu_nm + p_bmax * cu_nm / (p_kd + cu_nm) + cu_nm * (1 - p_fumax) / p_fumax,
-    rel_err = abs(ctot_rebuilt / ctot_nm - 1)
+    ctot_rebuilt = cc_unbound_nm + p_bmax * cc_unbound_nm / (p_kd + cc_unbound_nm) + cc_unbound_nm * (1 - p_fumax) / p_fumax,
+    rel_err = abs(ctot_rebuilt / cc_total_nm - 1)
   )
 max(mb$rel_err)
 stopifnot(max(mb$rel_err) < 1e-8)
@@ -399,15 +399,15 @@ is unbound.
 
 ```{r partition}
 s90 <- solve_group(models[["Healthy controls"]], 857.43) |>
-  dplyr::mutate(ctot_nm = CP_IPTACOPAN_NGML * 1000 / mw_iptacopan, cu_nm = Cu * 1000 / mw_iptacopan)
+  dplyr::mutate(cc_total_nm = CP_IPTACOPAN_NGML * 1000 / mw_iptacopan, cc_unbound_nm = Cc_unbound * 1000 / mw_iptacopan)
 part <- data.frame(
   state = c("Bound to factor B", "Bound non-specifically", "Unbound"),
   published = c(83.1, 12.6, 4.3),
   model = 100 * c(
     p_h[["bmax"]] * s90$occ,
-    s90$cu_nm * (1 - p_h[["fumax"]]) / p_h[["fumax"]],
-    s90$cu_nm
-  ) / s90$ctot_nm
+    s90$cc_unbound_nm * (1 - p_h[["fumax"]]) / p_h[["fumax"]],
+    s90$cc_unbound_nm
+  ) / s90$cc_total_nm
 )
 part |>
   dplyr::rename("Binding state" = state, "Published (%)" = published, "Model (%)" = model) |>
@@ -466,7 +466,7 @@ cmax <- data.frame(
   cmax_u_published = c(711, 905, 1070, 1450)
 )
 cmax$cmax_u_model <- sapply(seq_len(nrow(cmax)), function(i) {
-  solve_group(models[[cmax$group[i]]], cmax$cmax_total[i])$Cu
+  solve_group(models[[cmax$group[i]]], cmax$cmax_total[i])$Cc_unbound
 })
 cmax$pct_diff <- 100 * (cmax$cmax_u_model / cmax$cmax_u_published - 1)
 cmax |>
@@ -498,16 +498,16 @@ group-level binding curve cannot reproduce.
 * **Fitting direction.** The paper states the binding model was fitted to
   the total and unbound concentrations with `minpack.lm::nlsLM` and a
   proportional error model, but not which concentration was the response.
-  The packaged model returns `Cu` from `Ctot` (eq. 2), the direction the paper
+  The packaged model returns `Cc_unbound` from `Ctot` (eq. 2), the direction the paper
   uses for occupancy; the parameter values are the same either way.
 * **Residual error.** The magnitude of the proportional error is not reported,
   so `propSd` is `fixed(0)`. The model gives deterministic predictions; it
   has no inter-individual variability because the source fit was a pooled
   per-group regression.
-* **Observation name `Cu`.** The single output is the unbound concentration.
-  It keeps the name `Cu` used across the library for unbound plasma
+* **Observation name `Cc_unbound`.** The single output is the unbound concentration.
+  It keeps the name `Cc_unbound` used across the library for unbound plasma
   concentration rather than `Cc`, which would imply total drug. The
-  conventions checker flags a single-output `Cu` as non-canonical; this is
+  conventions checker flags a single-output `Cc_unbound` as non-canonical; this is
   expected here.
 * **Units.** `bmax` and `kd` are in nM as tabulated; the model converts
   total and unbound iptacopan between ng/mL and nM with the molecular weight

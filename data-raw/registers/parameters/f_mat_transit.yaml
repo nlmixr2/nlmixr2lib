@@ -1,0 +1,30 @@
+names:
+- f_mat_transit
+type: paper-named-param
+role: Logit-transformed fraction of the mean absorption time that the transit chain
+  accounts for. Inside `model()` the bare name is `fr`, and `mtt <- mat * fr`.
+source_aliases:
+- alias: FR
+  note: '`FR` -- Svensson 2016 Table 3.'
+  from: bullet
+example_models:
+- Svensson_2016_bedaquiline.R
+- Karakitsios_2025_bedaquiline_human_pbpk.R
+notes: Not `logitfr`, a retired name that was used for the split of a dose between
+  absorption routes.
+former_names:
+- name: fr
+  now: f_mat_transit
+  models: 2
+  step: short-stems
+- name: fr_mat
+  now: f_mat_transit
+  models: 1
+  step: short-stems
+- name: logitfmat
+  now: logitf_mat_transit
+  models: 2
+  step: short-stems
+gloss: canonical logit-transformed fraction of the mean absorption time spent in the
+  transit delay
+section: Paper-named mechanistic parameters

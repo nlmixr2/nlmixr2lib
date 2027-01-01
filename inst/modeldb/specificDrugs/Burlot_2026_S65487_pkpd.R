@@ -70,7 +70,7 @@ Burlot_2026_S65487_pkpd <- function() {
     label("Maximum fractional inhibition of complex formation Imax (unitless)") # Results 'Imax parameter was set to 1'
     lic50 <- log(140.9)
     label("S65487 concentration for half-maximal inhibition IC50, phase I study 002 (ug/L)") # Table 2 'IC50' 140.9 ug/L (RSE 45.6%)
-    e_study_s65487_003_ic50 <- -1.6
+    cov_study_s65487_003_ic50 <- -1.6
     label("Study 003 (phase I/II) effect on log(IC50) (unitless)") # Table 2 'beta-IC50 STUDY003' -1.6 (RSE 39.8%)
 
     # IIV -- Table 2 reports Monolix CV% = 100*sqrt(exp(omega^2) - 1);
@@ -107,7 +107,7 @@ Burlot_2026_S65487_pkpd <- function() {
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout + etalkout)
     imax <- exp(limax)
-    ic50 <- exp(lic50 + e_study_s65487_003_ic50 * STUDY_S65487_003 + etalic50)
+    ic50 <- exp(lic50 + cov_study_s65487_003_ic50 * STUDY_S65487_003 + etalic50)
     kin <- rbase * kout
 
     kel <- cl / vc

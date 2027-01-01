@@ -89,25 +89,25 @@ consolidates them.
 | `lcl_complex` (CL_C/F, complex CL at 70 kg)                            | 0.832 L/day              | log(0.832)               | Table 3 |
 | `lvc` (V_X/f = V_E/f at 70 kg)                                         | 9.33 L                   | log(9.33)                | Table 3 |
 | `lvc_complex` (V_C/f at 70 kg)                                         | 6.31 L                   | log(6.31)                | Table 3 |
-| `lp_ige` (R/f, IgE production at 70 kg, 365 ng/mL IgE0)                | 1220 ug/day              | log(1220/190.07) nmol/d  | Table 3 (footnote dagger) |
-| `lkd0` (Kd at XT = ET, 365 ng/mL IgE0)                                 | 1.81 nmol/L              | log(1.81)                | Table 3 |
-| `e_wt_cl`                                                              | 1.00                     | 1.00                     | Table 3 |
-| `e_wt_cl_ige`                                                          | 0.499                    | 0.499                    | Table 3 |
-| `e_wt_cl_complex`                                                      | 0.671                    | 0.671                    | Table 3 |
-| `e_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
-| `e_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
-| `e_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
-| `e_ige_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
-| `e_ige_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
-| `e_ige_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
-| `alpha` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
+| `lkprod_ige` (R/f, IgE production at 70 kg, 365 ng/mL IgE0)                | 1220 ug/day              | log(1220/190.07) nmol/d  | Table 3 (footnote dagger) |
+| `lkd_ref` (Kd at XT = ET, 365 ng/mL IgE0)                                 | 1.81 nmol/L              | log(1.81)                | Table 3 |
+| `cov_wt_cl`                                                              | 1.00                     | 1.00                     | Table 3 |
+| `cov_wt_cl_ige`                                                          | 0.499                    | 0.499                    | Table 3 |
+| `cov_wt_cl_complex`                                                      | 0.671                    | 0.671                    | Table 3 |
+| `cov_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
+| `cov_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
+| `cov_wt_kprod_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
+| `cov_immunoglobulin_e_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
+| `cov_immunoglobulin_e_kprod_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
+| `cov_immunoglobulin_e_kd_ref`                                                            | 0.115                    | 0.115                    | Table 3 |
+| `pow_kd_omalizumab_ige_ratio` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
 | `etalka` (variance)                                                    | 2.01 (CV 141%)           | 2.01                     | Table 3 |
 | `etalcl` + `etalvc` block (variance, covariance, variance)             | 0.162; 0.103; 0.0901     | identical                | Table 3 |
 | `etalcl_ige` (variance)                                                | 0.0479                   | 0.0479                   | Table 3 |
-| `etalcl_complex` + `etalp_ige` block                                   | 0.0649; -0.0101; 0.0701  | identical                | Table 3 |
+| `etalcl_complex` + `etalkprod_ige` block                                   | 0.0649; -0.0101; 0.0701  | identical                | Table 3 |
 | `etalvc_complex` (variance)                                            | 0.0519                   | 0.0519                   | Table 3 |
-| `etalkd0` (variance)                                                   | 0.0991                   | 0.0991                   | Table 3 |
-| `propSd` / `propSd_totalIgE` / `propSd_freeIgE` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
+| `etalkd_ref` (variance)                                                   | 0.0991                   | 0.0991                   | Table 3 |
+| `expSd` / `expSd_IgE_total` / `expSd_IgE_unbound` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
 | MW(omalizumab) = 150 kDa, MW(IgE) = 190.07 kDa                         | implicit (mass-to-mole)  | 150, 190.07              | Hayashi 2007 page 552 (paper reference [22]) |
 
 # Virtual cohort
@@ -145,7 +145,7 @@ draw_lognormal <- function(n, mean, sd) {
 be_subjects <- tibble(
   id     = seq_len(n_per_cohort),
   WT     = pmax(48, pmin(91, rnorm(n_per_cohort, mean = 71, sd = 12))),
-  IGE    = pmax(47, pmin(620, draw_lognormal(n_per_cohort, mean = 186, sd = 124))),
+  IMMUNOGLOBULIN_E    = pmax(47, pmin(620, draw_lognormal(n_per_cohort, mean = 186, sd = 124))),
   cohort = "Bioequivalence: single 150 mg SC"
 )
 
@@ -165,7 +165,7 @@ be_events <- bind_rows(be_doses, be_obs) |>
 ph3_subjects <- tibble(
   id     = n_per_cohort + seq_len(n_per_cohort),
   WT     = 70,
-  IGE    = 365,
+  IMMUNOGLOBULIN_E    = 365,
   cohort = "Phase III: 300 mg SC q4w (typical)"
 )
 
@@ -185,7 +185,7 @@ ph3_events <- bind_rows(ph3_doses, ph3_obs) |>
 
 # Merge.
 events <- bind_rows(be_events, ph3_events) |>
-  select(id, time, evid, amt, cmt, dvid, WT, IGE, cohort)
+  select(id, time, evid, amt, cmt, dvid, WT, IMMUNOGLOBULIN_E, cohort)
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```
@@ -201,7 +201,7 @@ mod <- readModelDb("Lowe_2009_omalizumab")
 sim <- rxode2::rxSolve(
   mod,
   events     = events,
-  keep       = c("cohort", "WT", "IGE"),
+  keep       = c("cohort", "WT", "IMMUNOGLOBULIN_E"),
   returnType = "data.frame",
   addDosing  = FALSE
 )
@@ -225,7 +225,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   labs(
@@ -239,16 +239,16 @@ sim |>
 
 ```{r figure-be-freeige, fig.cap = "Single-dose bioequivalence cohort: free IgE vs time."}
 sim |>
-  filter(cohort == "Bioequivalence: single 150 mg SC", !is.na(freeIgE)) |>
+  filter(cohort == "Bioequivalence: single 150 mg SC", !is.na(IgE_unbound)) |>
   group_by(time) |>
   summarise(
-    Q10 = quantile(freeIgE, 0.10, na.rm = TRUE),
-    Q50 = quantile(freeIgE, 0.50, na.rm = TRUE),
-    Q90 = quantile(freeIgE, 0.90, na.rm = TRUE),
+    Q10 = quantile(IgE_unbound, 0.10, na.rm = TRUE),
+    Q50 = quantile(IgE_unbound, 0.50, na.rm = TRUE),
+    Q90 = quantile(IgE_unbound, 0.90, na.rm = TRUE),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   geom_hline(yintercept = 14, lty = 2, colour = "darkgreen") +
@@ -280,7 +280,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   labs(
@@ -292,16 +292,16 @@ sim |>
 
 ```{r figure-ph3-freeige, fig.cap = "Phase III chronic cohort: free IgE suppression on 300 mg q4w with 14 ng/mL clinical-efficacy target."}
 sim |>
-  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(freeIgE)) |>
+  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(IgE_unbound)) |>
   group_by(time) |>
   summarise(
-    Q10 = quantile(freeIgE, 0.10, na.rm = TRUE),
-    Q50 = quantile(freeIgE, 0.50, na.rm = TRUE),
-    Q90 = quantile(freeIgE, 0.90, na.rm = TRUE),
+    Q10 = quantile(IgE_unbound, 0.10, na.rm = TRUE),
+    Q50 = quantile(IgE_unbound, 0.50, na.rm = TRUE),
+    Q90 = quantile(IgE_unbound, 0.90, na.rm = TRUE),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   geom_hline(yintercept = 14, lty = 2, colour = "darkgreen") +
@@ -315,16 +315,16 @@ sim |>
 
 ```{r figure-ph3-totalige, fig.cap = "Phase III chronic cohort: total IgE accumulation on 300 mg q4w."}
 sim |>
-  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(totalIgE)) |>
+  filter(cohort == "Phase III: 300 mg SC q4w (typical)", !is.na(IgE_total)) |>
   group_by(time) |>
   summarise(
-    Q10 = quantile(totalIgE, 0.10, na.rm = TRUE),
-    Q50 = quantile(totalIgE, 0.50, na.rm = TRUE),
-    Q90 = quantile(totalIgE, 0.90, na.rm = TRUE),
+    Q10 = quantile(IgE_total, 0.10, na.rm = TRUE),
+    Q50 = quantile(IgE_total, 0.50, na.rm = TRUE),
+    Q90 = quantile(IgE_total, 0.90, na.rm = TRUE),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   labs(
     x        = "Time (days)",
@@ -406,14 +406,9 @@ reproduced.
   190.07 kDa are inherited from the Hayashi 2007 model file (paper
   reference [22]); Lowe 2009 does not restate explicit MWs but
   acknowledges using the same Hayashi-2007 mass-to-mole conversions.
-- **Residual error written as proportional rather than exact
-  log-normal.** Lowe 2009 page 65 describes log-transform-both-sides
-  with additive residual error on the log scale. For sigma in the
-  0.24-0.26 range encountered here, Y = F * exp(eps) is well
-  approximated by Y = F * (1 + eps), so a proportional error model
-  with propSd = sqrt(sigma^2) is faithful to within third-order eps
-  terms. The exact log-normal form could be used in future revisions
-  via `lnorm()`.
+- **Residual error.** Lowe 2009 page 65 describes log-transform-both-sides
+  with additive residual error on the log scale, encoded as `lnorm()` for
+  each output with log-scale SD `sqrt(sigma^2)` from the Table 3 variances.
 - **V_E/f shared with V_X/f.** Lowe 2009 Table 3 lists "Volume,
   omalizumab and IgE, V_X/f & V_E/f" on a single row with a single
   variance estimate. The model file enforces this by setting
@@ -427,16 +422,16 @@ reproduced.
   numerical issues.
 - **Compartment names.** Paper symbol X_T (total omalizumab) maps to
   the canonical `central` compartment; E_T (total IgE) maps to
-  `total_target` (the registered TMDD canonical name for QSS-style
+  `target_total` (the registered TMDD canonical name for QSS-style
   total-amount parameterizations, Gibiansky 2008). The `complex`
   species is algebraically derived rather than carried as an ODE
   state.
 - **Initial total_target uses observed IGE0, not the model SS.**
-  total_target(0) = (IGE / MW_IgE) * V_E places free IgE exactly at the
+  total_target(0) = (IMMUNOGLOBULIN_E / MW_IgE) * V_E places free IgE exactly at the
   observed baseline at t = 0. Because IgE production and clearance are
   independently parameterised with WT and IgE0 covariates, the
   no-drug typical-value steady state of free IgE is not identically
-  equal to IGE -- the small offset is part of the model's structure
+  equal to IMMUNOGLOBULIN_E -- the small offset is part of the model's structure
   and does not affect the on-treatment predictions.
 - **CV% labels in Table 3.** Lowe 2009 Table 3 reports both the NONMEM
   variance (omega^2) and an approximate %CV "for convenience". For a

@@ -1,0 +1,10 @@
+names:
+- tissue
+type_qualifier: sub-place
+role: The tissue part of a site, written after the site (`joint_tissue`, `tumor_tissue`).
+example_models:
+- Attarwala_2023_mRNA3927.R
+- Augustin_2023_warfarin_qsp.R
+- Bagga_2023_thyroidHormones_pbk.R
+gloss: sub-place word
+section: Sub-places

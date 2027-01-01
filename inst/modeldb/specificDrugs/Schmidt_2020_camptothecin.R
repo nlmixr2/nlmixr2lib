@@ -103,7 +103,7 @@ Schmidt_2020_camptothecin <- function() {
     # typical values for a 70 kg subject.
     lvc_np <- log(3.16); label("Central volume of conjugated CPT, V1 (L)")                          # Table 2 'V1,70kg' = 3.16 L
     lvp_np <- log(2.09); label("Peripheral volume of conjugated CPT, V2 (L)")                       # Table 2 'V2,70kg' = 2.09 L
-    lq_np <- log(0.0482); label("Intercompartmental clearance of conjugated CPT, Q1 (L/h)")        # Table 2 'Q1,70kg' = 0.0482 L/h
+    lq_camptothecin_conjugated <- log(0.0482); label("Intercompartmental clearance of conjugated CPT, Q1 (L/h)")        # Table 2 'Q1,70kg' = 0.0482 L/h
     lcl_exp_inf_np <- log(0.0988); label("Steady-state (base) CPT release clearance, CL_B (L/h)")  # Table 2 'CLB,70kg' = 0.0988 L/h
     lcl_exp_component_np <- log(5.71); label("Initial fast CPT release clearance, CL_F (L/h)")     # Table 2 'CLF' = 5.71 L/h
     # Table 2 reports the decay as a half-life t1/2 = 0.307 h; the rate
@@ -119,8 +119,8 @@ Schmidt_2020_camptothecin <- function() {
 
     # Allometric exponents fixed to standard values (Table 2 formulas; Results
     # 'Covariate model': estimated exponents were ~1.00 and reverted).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on Q1, CL_B, Q3, CL3 (unitless)")        # Table 2 formulas '(BW/70kg)^0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1, V2, V3, V4 (unitless)")               # Table 2 formulas '(BW/70kg)^1'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on Q1, CL_B, Q3, CL3 (unitless)")        # Table 2 formulas '(BW/70kg)^0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1, V2, V3, V4 (unitless)")               # Table 2 formulas '(BW/70kg)^1'
 
     # IIV: omega^2 = log(CV^2 + 1); covariance = r * sqrt(omega1^2 * omega2^2).
     # V1 CV 18.1% -> 0.0322358; CL_B CV 33.5% -> 0.106363; r = 0.918 -> 0.0537534
@@ -138,13 +138,13 @@ Schmidt_2020_camptothecin <- function() {
 
   model({
     # Allometric size terms (reference 70 kg)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # Conjugated CPT
     vc_np <- exp(lvc_np + etalvc_np) * wt_v
     vp_np <- exp(lvp_np) * wt_v
-    q_np <- exp(lq_np) * wt_cl
+    q_camptothecin_conjugated <- exp(lq_camptothecin_conjugated) * wt_cl
     cl_exp_inf_np <- exp(lcl_exp_inf_np + etalcl_exp_inf_np) * wt_cl
     cl_exp_component_np <- exp(lcl_exp_component_np + etalcl_exp_component_np)
     cl_exp_kdes_np <- exp(lcl_exp_kdes_np)
@@ -163,8 +163,8 @@ Schmidt_2020_camptothecin <- function() {
 
     # ODE system; release of CPT occurs only from the conjugated central
     # compartment into the free central compartment (Methods).
-    d/dt(central_np) <- -cl_release / vc_np * central_np - q_np / vc_np * central_np + q_np / vp_np * peripheral1_np
-    d/dt(peripheral1_np) <- q_np / vc_np * central_np - q_np / vp_np * peripheral1_np
+    d/dt(central_np) <- -cl_release / vc_np * central_np - q_camptothecin_conjugated / vc_np * central_np + q_camptothecin_conjugated / vp_np * peripheral1_np
+    d/dt(peripheral1_np) <- q_camptothecin_conjugated / vc_np * central_np - q_camptothecin_conjugated / vp_np * peripheral1_np
     d/dt(central) <- cl_release / vc_np * central_np - cl / vc * central - q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 

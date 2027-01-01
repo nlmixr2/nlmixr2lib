@@ -184,9 +184,9 @@ Dorlo_2017_miltefosine <- function() {
 
     # Allometric exponents fixed at the canonical Anderson and Holford
     # values; reference FFM 53 kg matches Table 2 footnote b.
-    e_ffm_cl_q  <- fixed(0.75)
+    cov_ffm_cl_q  <- fixed(0.75)
     label("Allometric exponent shared by CL/F and Q/F (unitless)")  # Table 2 footnote b: 'allometrically scaled (power exponents of 0.75 and 1, respectively) based on fat-free mass'
-    e_ffm_vc_vp <- fixed(1.0)
+    cov_ffm_vc_vp <- fixed(1.0)
     label("Allometric exponent shared by Vc/F and Vp/F (unitless)") # Table 2 footnote b: see above; volumes get exponent 1
 
     # ============================================================
@@ -232,10 +232,10 @@ Dorlo_2017_miltefosine <- function() {
     # Anderson and Holford theory.
     # ------------------------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (FFM / 53)^e_ffm_cl_q
-    vc <- exp(lvc)          * (FFM / 53)^e_ffm_vc_vp
-    q  <- exp(lq)           * (FFM / 53)^e_ffm_cl_q
-    vp <- exp(lvp)          * (FFM / 53)^e_ffm_vc_vp
+    cl <- exp(lcl + etalcl) * (FFM / 53)^cov_ffm_cl_q
+    vc <- exp(lvc)          * (FFM / 53)^cov_ffm_vc_vp
+    q  <- exp(lq)           * (FFM / 53)^cov_ffm_cl_q
+    vp <- exp(lvp)          * (FFM / 53)^cov_ffm_vc_vp
 
     # ------------------------------------------------------------
     # Bioavailability. F = F_typical at the end of treatment

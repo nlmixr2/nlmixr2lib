@@ -104,19 +104,19 @@ Tanzawa_2022_fluconazole <- function() {
     # weight: CL in L/h/kg^0.75 and V in L/kg, with WT in kg (unnormalized).
     lcl <- log(0.011); label("Clearance per kg^0.75 at PMA 29 weeks, SCr 0.64 mg/dL, ALP 958 IU/L (L/h/kg^0.75)") # Table 3 final model theta_CL = 0.011 (RSE 10.59%)
     lvc <- log(0.95); label("Volume of distribution per kg (L/kg)") # Table 3 final model theta_V = 0.95 (RSE 5.40%)
-    lka <- fixed(log(0.43)); label("Fosfluconazole-to-fluconazole conversion rate constant kc (1/h)") # Table 3 theta_kc = 0.43 in base and final model; bootstrap 95% CI 0.43 to 0.43 (zero width) -> held constant
+    lkmet_fosfluconazole_fluconazole <- fixed(log(0.43)); label("Fosfluconazole-to-fluconazole conversion rate constant kc (1/h)") # Table 3 theta_kc = 0.43 in base and final model; bootstrap 95% CI 0.43 to 0.43 (zero width) -> held constant
 
     # Allometric exponents, fixed by design (Methods: 'CL was scaled using
     # allometric weight (WT^0.75) and V was scaled using weight (WT^1.0) as a
     # default structure model').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # Methods, PK analysis
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of weight on V (unitless)") # Methods, PK analysis
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # Methods, PK analysis
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of weight on V (unitless)") # Methods, PK analysis
 
     # Covariate power exponents on CL (Table 3 final model; Table 3 footnote a:
     # CL = theta_CL * (PMA/29)^theta_PMA * (SCr/0.64)^theta_SCr * (ALP/958)^theta_ALP).
-    e_page_cl <- 1.52; label("Power exponent of postmenstrual age on CL (unitless)") # Table 3 theta_PMA = 1.52 (bootstrap median 1.53)
-    e_creat_cl <- -0.17; label("Power exponent of serum creatinine on CL (unitless)") # Table 3 theta_SCr = -0.17 (bootstrap 95% CI -0.31 to -0.08)
-    e_alp_cl <- 0.10; label("Power exponent of alkaline phosphatase on CL (unitless)") # Table 3 theta_ALP = 0.10 (bootstrap median 0.10)
+    cov_page_cl <- 1.52; label("Power exponent of postmenstrual age on CL (unitless)") # Table 3 theta_PMA = 1.52 (bootstrap median 1.53)
+    cov_creat_cl <- -0.17; label("Power exponent of serum creatinine on CL (unitless)") # Table 3 theta_SCr = -0.17 (bootstrap 95% CI -0.31 to -0.08)
+    cov_alp_cl <- 0.10; label("Power exponent of alkaline phosphatase on CL (unitless)") # Table 3 theta_ALP = 0.10 (bootstrap median 0.10)
 
     # IIV (exponential). Table 3 reports CV% only; omega^2 = log(1 + CV^2).
     # No IIV on kc (Results: removed because its shrinkage was 0.9).
@@ -136,15 +136,15 @@ Tanzawa_2022_fluconazole <- function() {
     alp_ratio <- ALP / 958
 
     # Individual parameters: CL in L/h and V in L after allometric weight scaling
-    ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * page_ratio^e_page_cl * creat_ratio^e_creat_cl * alp_ratio^e_alp_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    kmet_fosfluconazole_fluconazole <- exp(lkmet_fosfluconazole_fluconazole)
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * page_ratio^cov_page_cl * creat_ratio^cov_creat_cl * alp_ratio^cov_alp_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 
     # depot: fosfluconazole as fluconazole equivalent (mg); central: fluconazole (mg)
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central
+    d/dt(depot) <- -kmet_fosfluconazole_fluconazole * depot
+    d/dt(central) <- kmet_fosfluconazole_fluconazole * depot - kel * central
 
     # Dose in mg and volume in L give mg/L = ug/mL
     Cc <- central / vc

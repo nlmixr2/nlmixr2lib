@@ -1,0 +1,300 @@
+---
+title: "PN-943 concentration-receptor occupancy (Modi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PN-943 concentration-receptor occupancy (Modi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Modi_2021_PN943")()$reference`
+* Article: <https://doi.org/10.1002/cpdd.946>
+
+PN-943 is an orally stable, gastrointestinal-restricted cyclic peptide that
+binds the alpha4beta7 integrin on circulating memory lymphocytes and blocks
+their trafficking to the gut; it was developed for ulcerative colitis. Modi et
+al. (2021) report two phase 1 studies in healthy volunteers: a first-in-human
+single and multiple ascending dose study with a food-effect and a once- versus
+twice-daily comparison (study 1), and a liquid-solution versus
+immediate-release-tablet comparison at 450 mg twice daily (study 2).
+
+The pharmacokinetics are characterised by non-compartmental analysis only
+(Tables 1-3, Table S4). The one model the paper fits is the in vivo
+concentration-receptor occupancy relationship: percent alpha4beta7 receptor
+occupancy (RO) on vedolizumab+ memory CD4+ T cells against the PN-943 plasma
+concentration `C`, fitted in GraphPad Prism 9.0.0 as a sigmoid Emax (Hill)
+model (Methods, 'Pharmacokinetic/Pharmacodynamic Analysis'):
+
+$$\mathrm{RO} = E_0 + \frac{E_{max} - E_0}{1 + (EC_{50}/C)^{\gamma}}$$
+
+The packaged model `Modi_2021_PN943` is that equation, written in the
+equivalent form `e0 + (rmax_ro - e0) * C^hill / (ec50^hill + C^hill)` so that
+it is finite at `C = 0`. The concentration enters as the time-varying
+covariate `CP_PN943_NGML` (ng/mL); the user supplies it from observed data or
+from an external PK model.
+
+```{r load-model}
+mod <- readModelDb("Modi_2021_PN943")
+ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+```{r population}
+pop <- ui$population
+str(pop[c("species", "n_subjects", "n_studies", "age_range", "weight_range", "race_ethnicity")])
+```
+
+Study 1 enrolled 97 healthy men aged 18-55 years with a BMI of 18-30 kg/m^2
+(40 in the single-dose phase, 57 in the multiple-dose phase; 8 active and 2
+placebo per cohort); study 2 enrolled 10 healthy men and women. Baseline
+characteristics are in Table S1 (mean age 28.7, 30.9 and 25.1 years; mean
+weight 74.6, 76.1 and 71.9 kg for the single-dose, multiple-dose and study 2
+cohorts). Pooled over the three columns, 71% of subjects were White, 15% Asian,
+4% Black or African American and 9% of other race. The paper does not say which
+subjects contributed the concentration-occupancy pairs of Figure 4; the figure
+shows several hundred points between about 0.2 and 70 ng/mL, which spans the
+single- and multiple-dose concentration range.
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Model equation | `RO = E0 + (Emax - E0) / (1 + (EC50 / C)^gamma)` | Methods, 'Pharmacokinetic/Pharmacodynamic Analysis' |
+| `le0` (E0) | log(12.5) % | Table 7, 'E0, %' = 12.5 (95% CI 10.4-14.0) |
+| `lrmax_ro` (Emax, a plateau level) | log(107.2) % | Table 7, 'Emax, %' = 107.2 (100.8-117.3) |
+| `lec50` (EC50) | log(0.69) ng/mL | Table 7, 'EC50, ng/mL' = 0.69 (0.55-0.95) |
+| `lhill` (gamma) | log(0.65) | Table 7, 'gamma' = 0.65 (0.52-0.77) |
+| EC80 (derived, not a model parameter) | 5.9 ng/mL | Table 7, 'EC80, ng/mL' = 5.9 (3.5-13.1) |
+| Span `Emax - E0` | 94.7 % | Results, 'Pharmacokinetic-Pharmacodynamic Correlation' |
+| Goodness of fit | R^2 = 0.8859 | Figure 4 |
+| IIV, residual error | not reported | typical-value model, `addSd = fixed(0)` |
+
+# Parameterisation check: EC50 is the midpoint of the span
+
+The Results describe 0.69 ng/mL as the concentration "resulting in 50%
+receptor occupancy". In Prism's sigmoid model with a free bottom, however,
+`EC50` is the concentration at half the distance from `E0` to `Emax`, and
+Prism's `EC80` is the concentration at 80% of that span,
+`EC80 = EC50 * (80 / 20)^(1 / gamma)`. The check below confirms that Table 7's
+EC80 follows from its EC50 and gamma in that sense, so the packaged `ec50` is
+the Hill midpoint and not the concentration at which RO equals 50%.
+
+```{r ec80-check}
+p <- ui$theta
+e0 <- exp(p[["le0"]])
+rmax_ro <- exp(p[["lrmax_ro"]])
+ec50 <- exp(p[["lec50"]])
+hill <- exp(p[["lhill"]])
+
+ec80_model <- ec50 * 4^(1 / hill)
+# Range of EC80 compatible with the printed rounding of EC50 (0.685-0.695)
+# and gamma (0.645-0.655).
+ec80_range <- c(0.685 * 4^(1 / 0.655), 0.695 * 4^(1 / 0.645))
+ro_at <- function(conc) e0 + (rmax_ro - e0) * conc^hill / (ec50^hill + conc^hill)
+c_ro50 <- uniroot(function(x) ro_at(x) - 50, c(0.01, 1))$root
+
+data.frame(
+  Quantity = c(
+    "Span Emax - E0 (%)", "EC80 from EC50 and gamma (ng/mL)",
+    "EC80 compatible with the printed rounding (ng/mL)",
+    "RO at EC50 (%)", "Concentration giving RO = 50% (ng/mL)"
+  ),
+  Model = c(
+    sprintf("%.1f", rmax_ro - e0), sprintf("%.2f", ec80_model),
+    sprintf("%.2f-%.2f", ec80_range[1], ec80_range[2]),
+    sprintf("%.1f", ro_at(ec50)), sprintf("%.2f", c_ro50)
+  ),
+  Paper = c("94.7", "5.9", "5.9", "-", "-")
+) |>
+  knitr::kable(caption = "Internal consistency of Modi 2021 Table 7.")
+
+stopifnot(
+  abs((rmax_ro - e0) - 94.7) < 1e-8,
+  # Table 7's 5.9 (i.e. 5.85-5.95) overlaps the rounding-compatible range.
+  ec80_range[1] <= 5.95, ec80_range[2] >= 5.85
+)
+```
+
+The span reproduces exactly and the printed EC80 lies inside the range implied
+by the rounding of EC50 and gamma. With these estimates the occupancy at
+0.69 ng/mL is about 60%, and 50% occupancy is reached at about 0.36 ng/mL.
+
+# Virtual cohort
+
+No virtual cohort is simulated. The paper reports neither between-subject
+variability nor a residual error for the Prism fit, so the packaged model is a
+typical-value model and a stochastic cohort would add no information. The model
+is evaluated below at the concentrations the paper reports.
+
+```{r predict-helper}
+# Typical-value receptor occupancy at a vector of concentrations. All rows sit
+# in one subject at successive solver times; the model is algebraic, so solver
+# time plays no role. With a single subject rxSolve() returns no id column.
+predict_ro <- function(conc) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc),
+    evid = 0L,
+    amt = 0,
+    CP_PN943_NGML = conc
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  stopifnot(nrow(out) == length(conc), !anyNA(out$ro))
+  out$ro
+}
+```
+
+# Replicate published figures
+
+## Figure 4 -- concentration-receptor occupancy relationship
+
+```{r figure4, fig.width = 6, fig.height = 4.5}
+conc_grid <- 10^seq(-1, 2, length.out = 121)
+fig4 <- data.frame(conc = conc_grid, ro = predict_ro(conc_grid))
+
+# The rxode2 solve must reproduce the closed-form equation exactly.
+stopifnot(max(abs(fig4$ro - ro_at(fig4$conc))) < 1e-8)
+stopifnot(abs(predict_ro(0) - e0) < 1e-8)
+
+ggplot(fig4, aes(conc, ro)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10(breaks = c(0.1, 1, 10, 100), labels = c("0.1", "1", "10", "100")) +
+  scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, 20)) +
+  labs(
+    x = "PN-943 concentration (ng/mL)",
+    y = "Receptor occupancy (%)",
+    caption = "Replicates the fitted curve of Figure 4 of Modi 2021."
+  ) +
+  theme_bw()
+```
+
+The curve rises from about 34% at 0.1 ng/mL through about 65% at 1 ng/mL and
+93% at 10 ng/mL to just above 100% at the top of the observed range, matching
+the fitted line of Figure 4. The plateau of 107.2% is above full occupancy
+because the Prism fit left the top unconstrained; the observed occupancies in
+Figure 4 stay at or below about 100%.
+
+# Comparison against the reported pharmacodynamics
+
+The paper summarises occupancy by dose group (Tables 4-6, Table S5) but not as
+model predictions, so there is no published model output to reproduce. As a
+structural check, the table below evaluates the model at each group's mean
+Cmax and compares it with the group's mean peak occupancy, and at the one
+reported mean steady-state trough concentration with the reported trough
+occupancy.
+
+These are not like-for-like quantities. The occupancy at the mean Cmax is not
+the mean of the individual peak occupancies: with gamma below 1 the curve is
+concave, so the occupancy at a mean concentration exceeds the mean occupancy,
+and the arithmetic mean Cmax is pulled up by the right-skewed individual values
+(coefficients of variation of 30-80% in Tables 1-3). Peak occupancy was also
+sampled on a sparse schedule. The model is therefore expected to sit at or
+somewhat above the observed peak occupancy, most so where the curve is
+steepest (low concentrations), and the check asserts on the centre and a robust
+upper quantile of the difference rather than on every row.
+
+```{r pd-comparison}
+pd <- tibble::tribble(
+  ~group, ~conc, ~observed, ~source,
+  "Single 100 mg, peak", 2.11, 61.8, "Tables 1 and 4",
+  "Single 300 mg fasted, peak", 6.55, 83.4, "Tables 1 and 4",
+  "Single 300 mg high-fat meal, peak", 1.58, 61.4, "Table 1; Results text",
+  "Single 1000 mg, peak", 15.3, 93.6, "Tables 1 and 4",
+  "Single 1400 mg, peak", 23.5, 94.8, "Tables 1 and 4",
+  "100 mg fed QD day 1, peak", 0.745, 46.8, "Tables 2 and 5",
+  "100 mg fed QD day 14, peak", 0.898, 55.5, "Tables 2 and 5",
+  "300 mg fed QD day 1, peak", 2.32, 70.4, "Tables 2 and 5",
+  "300 mg fed QD day 14, peak", 2.80, 78.9, "Tables 2 and 5",
+  "300 mg fasted QD day 1, peak", 7.23, 77.8, "Tables 2 and 5",
+  "300 mg fasted QD day 14, peak", 4.72, 79.7, "Tables 2 and 5",
+  "1000 mg fasted QD day 1, peak", 13.8, 91.3, "Tables 2 and 5",
+  "1000 mg fasted QD day 14, peak", 17.1, 95.6, "Tables 2 and 5",
+  "900 mg QD day 1, peak", 22.8, 94.5, "Tables S4 and S5",
+  "900 mg QD day 5, peak", 14.2, 94.9, "Tables S4 and S5",
+  "450 mg BID day 1, peak", 5.98, 86.5, "Tables S4 and S5",
+  "450 mg BID day 5, peak", 9.96, 91.9, "Tables S4 and S5",
+  "450 mg BID liquid steady state, peak", 9.36, 93.8, "Tables 3 and 6",
+  "450 mg BID tablet steady state, peak", 7.67, 91.9, "Tables 3 and 6",
+  "450 mg BID day 5, trough", 3.25, 79.2, "Table S4; Discussion"
+)
+pd$model <- predict_ro(pd$conc)
+pd$diff <- pd$model - pd$observed
+
+pd |>
+  dplyr::mutate(model = round(model, 1), diff = round(diff, 1)) |>
+  dplyr::rename(
+    "Dose group" = group, "Mean concentration (ng/mL)" = conc,
+    "Observed mean RO (%)" = observed, "Model RO at mean concentration (%)" = model,
+    "Model - observed (points)" = diff, "Source" = source
+  ) |>
+  knitr::kable(caption = "Model occupancy at reported mean concentrations against reported mean occupancy.")
+
+stopifnot(
+  nrow(pd) == 20L,
+  # Structural: a mis-transcribed EC50, gamma or plateau moves every row by
+  # many points; the expected direction (model at or above observed) holds
+  # in the centre.
+  median(pd$diff) > 0, median(pd$diff) < 8,
+  # Envelope, robust to the steep low-concentration rows.
+  quantile(abs(pd$diff), 0.9) < 15
+)
+```
+
+The median difference is `r sprintf("%.1f", median(pd$diff))` percentage
+points, in the expected direction. The largest differences
+(`r sprintf("%.0f", max(pd$diff))` points) are at the lowest concentrations
+(the 100 mg groups and the high-fat-meal 300 mg group), where the curve is
+steepest and the averaging effect described above is largest, and in the
+300 mg fasted day 1 group, whose mean Cmax of 7.23 ng/mL carries the largest
+spread of the multiple-dose groups (SD 4.29 ng/mL, Table 2). At the
+high-exposure groups and at the steady-state twice-daily regimens the model
+lies within about 4 points of the observed peak occupancy, and at the reported
+twice-daily trough (3.25 ng/mL) it gives
+`r sprintf("%.1f", pd$model[pd$group == "450 mg BID day 5, trough"])`%
+against the observed 79.2%.
+
+# PKNCA
+
+Not applicable. The model is PD-only: it has no dosing compartment and takes
+the PN-943 plasma concentration as an input, so there is no simulated
+concentration-time profile to analyse. The paper's own NCA results (Tables 1-3,
+Table S4) are used above only as the concentrations at which the occupancy
+model is evaluated.
+
+# Assumptions and deviations
+
+* **EC50 is the Hill midpoint.** The Results text calls 0.69 ng/mL the
+  concentration giving 50% occupancy. Table 7's EC80 of 5.9 ng/mL follows from
+  EC50 and gamma only if EC50 is the midpoint of the E0-to-Emax span (Prism's
+  definition), and the Figure 4 curve agrees, so the packaged `ec50` is used in
+  that sense. Under it, 50% occupancy is reached at about 0.36 ng/mL.
+* **Emax is a plateau level, not an increment.** Table 7's Emax (107.2%) is the
+  attained occupancy at saturating concentration; the increment above baseline
+  is the 94.7% "span" quoted in the Results. It is encoded as `lrmax_ro`, not
+  `lemax`, to keep the Table 7 estimate as printed.
+* **No variability.** The Prism least-squares fit reports no between-subject
+  variability and no residual SD; the model is typical-value only and
+  `addSd` is fixed to 0. Figure 4 prints R^2 = 0.8859.
+* **Analysis data set.** The paper does not state which studies, cohorts or
+  sampling times contributed to Figure 4. The population metadata therefore
+  describe both studies.
+* **Placebo and baseline.** The model gives 12.5% occupancy at zero
+  concentration. The placebo groups' mean peak occupancy was 8.6-16.3% and
+  their 24-hour average 1.7-8.0% (Tables 4 and 5), so `E0` is best read as a
+  property of the fit rather than as a predicted drug-free occupancy.
+* **Receptor expression.** The paper also reports the change in alpha4beta7
+  receptor expression (Tables 4-5, Figures 1C and 2C) descriptively; no model
+  was fitted to it, so none is packaged.
+* **Literature check.** No erratum or correction for this article was found on
+  PubMed or Europe PMC records as of 2026-12-29.

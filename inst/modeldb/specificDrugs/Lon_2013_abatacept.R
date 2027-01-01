@@ -44,7 +44,7 @@ Lon_2013_abatacept <- function() {
   # kprod is the empirical, first-order-declining production rate kin(t) of
   # Lon 2013 Eq. 5 carried as an ODE state; it is a latent bookkeeping
   # state, not a biological matrix.
-  paper_specific_compartments <- c("kprod")
+  paper_specific_compartments <- c("kprod", "paw_area")
   paper_specific_parameters <- c(
     "lr_paw_area",
     "ltonset"
@@ -92,7 +92,7 @@ Lon_2013_abatacept <- function() {
     lq      <- log(27.5);  label("Distributional clearance CLD normalized to body weight (mL/day/kg)") # Lon 2013 Table 1: CLD = 27.5 mL/day/kg (%RSE 10.3)
     lvp     <- log(61.9);  label("Peripheral compartment volume V2 normalized to body weight (mL/kg)") # Lon 2013 Table 1: V2 = 61.9 mL/kg (%RSE 9.00)
     lfdepot <- log(0.592); label("SC bioavailability F (fraction)")                                    # Lon 2013 Table 1: F = 59.2% (%RSE 9.20)
-    ltau    <- log(2.67);  label("SC zero-order input duration tau (day)")                            # Lon 2013 Table 1: tau = 2.67 day (%RSE 7.80)
+    ld1    <- log(2.67);  label("SC zero-order input duration tau (day)")                            # Lon 2013 Table 1: tau = 2.67 day (%RSE 7.80)
 
     # Inter-individual variability. Lon 2013 Methods: "inter-animal variability
     # of the parameters was modeled with an exponential function" (theta_i =
@@ -140,7 +140,7 @@ Lon_2013_abatacept <- function() {
     q      <- exp(lq)           * WT
     vp     <- exp(lvp)          * WT
     fdepot <- exp(lfdepot)
-    tau    <- exp(ltau)
+    d1    <- exp(ld1)
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -154,8 +154,8 @@ Lon_2013_abatacept <- function() {
     # subject dosed only IV. After tau, kzero drops to zero and any residual
     # (1 - F) * Dose stays in depot as the un-absorbed fraction. IV doses are
     # given to 'central' and bypass this mechanism.
-    kzero <- fdepot * podo0(depot) / tau
-    if (tad0(depot) > tau) kzero <- 0.0
+    kzero <- fdepot * podo0(depot) / d1
+    if (tad0(depot) > d1) kzero <- 0.0
 
     d/dt(depot)       <- -kzero
     d/dt(central)     <-  kzero - kel * central - k12 * central + k21 * peripheral1

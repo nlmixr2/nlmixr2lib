@@ -25,8 +25,8 @@ Zhu_2013_ganitumab <- function() {
         "(Zhu 2013 Results, 'Base PK Model Generation'). Zhu 2013 Table 1 reports the two",
         "typical values side by side rather than a multiplier: CL 0.679 L/day non-pancreatic",
         "vs 1.154 L/day pancreatic (1.7-fold), Vc 3.85 L vs 5.13 L (1.3-fold). This model file",
-        "encodes the contrast as the exponential coefficients e_panc_cl = log(1.154/0.679) and",
-        "e_panc_vc = log(5.13/3.85) applied to the non-pancreatic reference, which reproduces",
+        "encodes the contrast as the exponential coefficients cov_panc_cl = log(1.154/0.679) and",
+        "cov_panc_vc = log(5.13/3.85) applied to the non-pancreatic reference, which reproduces",
         "both published typical values exactly. Once pancreatic cancer type was in the model the",
         "effect of gemcitabine coadministration became non-significant (P > .2); see",
         "covariatesDataExcluded$CONMED_GEMCITABINE.",
@@ -302,18 +302,18 @@ Zhu_2013_ganitumab <- function() {
     # with decreased ganitumab CL", and again in the Discussion: "baseline
     # albumin was negatively correlated with CL for all cancer types" and
     # "lower muscle mass ... may lead to lower creatinine levels and higher CL".
-    e_wt_cl    <-  0.984; label("Power exponent of body weight on CL (unitless)")        # Zhu 2013 Table 1: WT on CL 0.984 (RSE 12.8%)
-    e_alb_cl   <- -0.859; label("Power exponent of serum albumin on CL (unitless)")      # Zhu 2013 Table 1: ALB on CL -0.859 (RSE 22.2%)
-    e_creat_cl <- -0.394; label("Power exponent of serum creatinine on CL (unitless)")   # Zhu 2013 Table 1: CR on CL -0.394 (RSE 24.7%)
-    e_wt_vc    <-  0.559; label("Power exponent of body weight on Vc (unitless)")        # Zhu 2013 Table 1: WT on Vc 0.559 (RSE 21.6%)
+    cov_wt_cl    <-  0.984; label("Power exponent of body weight on CL (unitless)")        # Zhu 2013 Table 1: WT on CL 0.984 (RSE 12.8%)
+    cov_alb_cl   <- -0.859; label("Power exponent of serum albumin on CL (unitless)")      # Zhu 2013 Table 1: ALB on CL -0.859 (RSE 22.2%)
+    cov_creat_cl <- -0.394; label("Power exponent of serum creatinine on CL (unitless)")   # Zhu 2013 Table 1: CR on CL -0.394 (RSE 24.7%)
+    cov_wt_vc    <-  0.559; label("Power exponent of body weight on Vc (unitless)")        # Zhu 2013 Table 1: WT on Vc 0.559 (RSE 21.6%)
 
     # Pancreatic cancer type, exponential form exp(coefficient * TUMTP_PANC).
     # Zhu 2013 Table 1 tabulates the two typical values rather than a ratio;
     # the coefficients below are the logs of the published ratios, so that
-    # exp(lcl + e_panc_cl) = 1.154 L/day and exp(lvc + e_panc_vc) = 5.13 L
+    # exp(lcl + cov_panc_cl) = 1.154 L/day and exp(lvc + cov_panc_vc) = 5.13 L
     # reproduce the published pancreatic typical values exactly.
-    e_panc_cl <- log(1.154 / 0.679); label("Exponential coefficient of pancreatic cancer type on CL (unitless)") # Zhu 2013 Table 1: typical CL 1.154 (RSE 5.84%) vs 0.679 L/day => 1.7-fold
-    e_panc_vc <- log(5.13 / 3.85);   label("Exponential coefficient of pancreatic cancer type on Vc (unitless)") # Zhu 2013 Table 1: typical Vc 5.13 (RSE 4.21%) vs 3.85 L => 1.3-fold
+    cov_panc_cl <- log(1.154 / 0.679); label("Exponential coefficient of pancreatic cancer type on CL (unitless)") # Zhu 2013 Table 1: typical CL 1.154 (RSE 5.84%) vs 0.679 L/day => 1.7-fold
+    cov_panc_vc <- log(5.13 / 3.85);   label("Exponential coefficient of pancreatic cancer type on Vc (unitless)") # Zhu 2013 Table 1: typical Vc 5.13 (RSE 4.21%) vs 3.85 L => 1.3-fold
 
     # IIV. Zhu 2013 equation (1) is theta_i = theta_typical * exp(eta_i) with
     # "estimated variance v^2 (hereafter ... v is referred to as OMEGA)", and
@@ -344,14 +344,14 @@ Zhu_2013_ganitumab <- function() {
     # enters exponentially. Reference covariates: WT 74.7 kg, ALB 40 g/L,
     # CREAT 1 mg/dL, TUMTP_PANC = 0.
     cl <- exp(lcl + etalcl) *
-      (WT    / 74.7)^e_wt_cl *
-      (ALB   / 40)^e_alb_cl *
-      (CREAT / 1)^e_creat_cl *
-      exp(e_panc_cl * TUMTP_PANC)
+      (WT    / 74.7)^cov_wt_cl *
+      (ALB   / 40)^cov_alb_cl *
+      (CREAT / 1)^cov_creat_cl *
+      exp(cov_panc_cl * TUMTP_PANC)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 74.7)^e_wt_vc *
-      exp(e_panc_vc * TUMTP_PANC)
+      (WT / 74.7)^cov_wt_vc *
+      exp(cov_panc_vc * TUMTP_PANC)
 
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

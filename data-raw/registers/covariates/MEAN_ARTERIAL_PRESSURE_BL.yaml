@@ -20,9 +20,12 @@ example_models:
 - Dings_2026_cafedrine_theodrenaline_ephedrine.R
 - Sang_2021_doxorubicin_rat_qsp.R
 - Sang_2021_doxorubicin_human_qsp.R
+- Hammer_2008_fenoldopam.R
 notes: 'Reference: used with power scaling and as the additive baseline anchor of
   an Emax equation. Reference values observed: 64 mmHg (Dings 2026 population median;
-  cohort means 64.2 and 64.5 mmHg). General scope. The opposite-signed pairing with
+  cohort means 64.2 and 64.5 mmHg). Hammer
+  2008 anchors its Emax term additively on each subject''s own pre-infusion value and
+  tabulates no typical one. General scope. The opposite-signed pairing with
   `MEAN_ARTERIAL_PRESSURE_PRESURG` on one parameter is the clearest demonstration
   of why the two anchors must stay separate columns -- collapsing them would cancel
   most of the covariate model. Sibling of `SBP_BL`, `HR_BL`, `DBP_BL`.'

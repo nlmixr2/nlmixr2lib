@@ -102,20 +102,20 @@ Gomeni_2019_methylphenidate_ivivc <- function() {
     # scalers are reciprocals of the printed times, ra = 1/td and ra2 = 1/td1.
     # Table S2 prints td to two decimals; the control stream carries the
     # values the IVIVC fit used, which are taken here.
-    lra_slow <- fixed(log(1 / 0.186)); label("Slow formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 1: TD = 0.186 h (Table S2 slow: td = 0.19 h)
-    lgam1_slow <- fixed(log(1.7)); label("Slow formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 1: SS = 1.7 (Table S2 slow: ss = 1.70)
-    lra2_slow <- fixed(log(1 / 9.91)); label("Slow formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 1: TD1 = 9.91 h (Table S2 slow: td1 = 9.91 h)
-    lgam2_slow <- fixed(log(3.59)); label("Slow formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 1: SS1 = 3.59 (Table S2 slow: ss1 = 3.59)
+    lrate_weibull_slow <- fixed(log(1 / 0.186)); label("Slow formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 1: TD = 0.186 h (Table S2 slow: td = 0.19 h)
+    lshape_weibull_slow <- fixed(log(1.7)); label("Slow formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 1: SS = 1.7 (Table S2 slow: ss = 1.70)
+    lrate_weibull_extended_slow <- fixed(log(1 / 9.91)); label("Slow formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 1: TD1 = 9.91 h (Table S2 slow: td1 = 9.91 h)
+    lshape_weibull_extended_slow <- fixed(log(3.59)); label("Slow formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 1: SS1 = 3.59 (Table S2 slow: ss1 = 3.59)
     logitfrel_slow <- fixed(log(0.5 / (1 - 0.5))); label("Slow formulation: fraction of the dose in the first release process ff; logit scale (unitless)") # Control stream ID 1: FF = 0.5 (Table S2 slow: ff = 0.50)
-    lra_medium <- fixed(log(1 / 0.159)); label("Medium formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 2: TD = 0.159 h (Table S2 medium: td = 0.16 h)
-    lgam1_medium <- fixed(log(6.55)); label("Medium formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 2: SS = 6.55 (Table S2 medium: ss = 6.55)
-    lra2_medium <- fixed(log(1 / 7.55)); label("Medium formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 2: TD1 = 7.55 h (Table S2 medium: td1 = 7.55 h)
-    lgam2_medium <- fixed(log(2.63)); label("Medium formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 2: SS1 = 2.63 (Table S2 medium: ss1 = 2.63)
+    lrate_weibull_medium <- fixed(log(1 / 0.159)); label("Medium formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 2: TD = 0.159 h (Table S2 medium: td = 0.16 h)
+    lshape_weibull_medium <- fixed(log(6.55)); label("Medium formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 2: SS = 6.55 (Table S2 medium: ss = 6.55)
+    lrate_weibull_extended_medium <- fixed(log(1 / 7.55)); label("Medium formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 2: TD1 = 7.55 h (Table S2 medium: td1 = 7.55 h)
+    lshape_weibull_extended_medium <- fixed(log(2.63)); label("Medium formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 2: SS1 = 2.63 (Table S2 medium: ss1 = 2.63)
     logitfrel_medium <- fixed(log(0.502 / (1 - 0.502))); label("Medium formulation: fraction of the dose in the first release process ff; logit scale (unitless)") # Control stream ID 2: FF = 0.502 (Table S2 medium: ff = 0.50)
-    lra_fast <- fixed(log(1 / 0.17)); label("Fast formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 3: TD = 0.17 h (Table S2 fast: td = 0.17 h)
-    lgam1_fast <- fixed(log(1.79)); label("Fast formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 3: SS = 1.79 (Table S2 fast: ss = 1.79)
-    lra2_fast <- fixed(log(1 / 5.42)); label("Fast formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 3: TD1 = 5.42 h (Table S2 fast: td1 = 5.42 h)
-    lgam2_fast <- fixed(log(1.75)); label("Fast formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 3: SS1 = 1.75 (Table S2 fast: ss1 = 1.75)
+    lrate_weibull_fast <- fixed(log(1 / 0.17)); label("Fast formulation: first-process in vitro Weibull rate scaler 1/td (1/h)") # Control stream ID 3: TD = 0.17 h (Table S2 fast: td = 0.17 h)
+    lshape_weibull_fast <- fixed(log(1.79)); label("Fast formulation: first-process in vitro Weibull shape ss (unitless)") # Control stream ID 3: SS = 1.79 (Table S2 fast: ss = 1.79)
+    lrate_weibull_extended_fast <- fixed(log(1 / 5.42)); label("Fast formulation: second-process in vitro Weibull rate scaler 1/td1 (1/h)") # Control stream ID 3: TD1 = 5.42 h (Table S2 fast: td1 = 5.42 h)
+    lshape_weibull_extended_fast <- fixed(log(1.75)); label("Fast formulation: second-process in vitro Weibull shape ss1 (unitless)") # Control stream ID 3: SS1 = 1.75 (Table S2 fast: ss1 = 1.75)
     logitfrel_fast <- fixed(log(0.471 / (1 - 0.471))); label("Fast formulation: fraction of the dose in the first release process ff; logit scale (unitless)") # Control stream ID 3: FF = 0.471 (Table S2 fast: ff = 0.47)
 
     # IVIVC time scaling, Eq. 3 / Eq. 10: rvivo(t) = a1 + a2 * rvitro(tt),
@@ -137,10 +137,10 @@ Gomeni_2019_methylphenidate_ivivc <- function() {
   model({
     # Formulation selection: slow is the reference.
     form_slow <- 1 - FORM_METHYLPHENIDATE_MEDIUM - FORM_METHYLPHENIDATE_FAST
-    ra <- exp(lra_slow) * form_slow + exp(lra_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lra_fast) * FORM_METHYLPHENIDATE_FAST
-    gam1 <- exp(lgam1_slow) * form_slow + exp(lgam1_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lgam1_fast) * FORM_METHYLPHENIDATE_FAST
-    ra2 <- exp(lra2_slow) * form_slow + exp(lra2_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lra2_fast) * FORM_METHYLPHENIDATE_FAST
-    gam2 <- exp(lgam2_slow) * form_slow + exp(lgam2_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lgam2_fast) * FORM_METHYLPHENIDATE_FAST
+    ra <- exp(lrate_weibull_slow) * form_slow + exp(lrate_weibull_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lrate_weibull_fast) * FORM_METHYLPHENIDATE_FAST
+    gam1 <- exp(lshape_weibull_slow) * form_slow + exp(lshape_weibull_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lshape_weibull_fast) * FORM_METHYLPHENIDATE_FAST
+    ra2 <- exp(lrate_weibull_extended_slow) * form_slow + exp(lrate_weibull_extended_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lrate_weibull_extended_fast) * FORM_METHYLPHENIDATE_FAST
+    gam2 <- exp(lshape_weibull_extended_slow) * form_slow + exp(lshape_weibull_extended_medium) * FORM_METHYLPHENIDATE_MEDIUM + exp(lshape_weibull_extended_fast) * FORM_METHYLPHENIDATE_FAST
     frel <- expit(logitfrel_slow) * form_slow + expit(logitfrel_medium) * FORM_METHYLPHENIDATE_MEDIUM + expit(logitfrel_fast) * FORM_METHYLPHENIDATE_FAST
 
     ivivc_tscale <- exp(livivc_tscale)

@@ -111,6 +111,8 @@ Mohamed_2020_upadacitinib <- function() {
     notes = "Table S2 lists 824 subjects, including the 71 of the ER formulation study M14-680; the IR control stream excludes that study (IGNORE=(STDY.EQ.14680)), so the counts and percentages here are Table S2 totals minus the 'Study 4' column. CELEST (NCT02365649) PK samples at weeks 2, 4, 8, 12 and 16. NONMEM 7.3, FOCEI then SAEM with an importance-sampling objective function. The ER branch comes from the separate M14-680 fit (Table S4; packaged on its own as Mohamed_2020_upadacitinib_hv_er), in which all disposition parameters were fixed to Table S3."
   )
 
+  paper_specific_parameters <- c("bc_tlag")
+
   ini({
     # ---- Disposition (Table S3, IR formulation, healthy male reference) -----
     lcl <- log(39.6)
@@ -129,17 +131,17 @@ Mohamed_2020_upadacitinib <- function() {
     label("Absorption lag time, IR formulation (h)") # Table S3 'ALAG1 (h)' = 0.4690 (RSE 0.0147%)
 
     # ---- Covariate effects (Table S3 footnotes b-d) -----------------------------
-    e_dis_ra_cl <- log(0.779)
+    cov_dis_ra_cl <- log(0.779)
     label("Log ratio of CL/F, RA patients vs non-RA subjects (unitless)") # Table S3 'Ratio of CL/F in RA Patients Compared to non-RA subjects' = 0.779
-    e_sexf_cl <- log(0.850)
+    cov_sexf_cl <- log(0.850)
     label("Log ratio of CL/F, female vs male (unitless)") # Table S3 'Ratio of CL/F in Females Compared to Males' = 0.850
-    e_crcl_cl <- 0.313
+    cov_crcl_cl <- 0.313
     label("Power exponent of creatinine clearance on CL/F (unitless)") # Table S3 'Exponent for the Effect of CrCL on CL/F' = 0.313
-    e_sexf_vc <- log(0.748)
+    cov_sexf_vc <- log(0.748)
     label("Log ratio of Vc/F, female vs male (unitless)") # Table S3 'Ratio of Vc/F in Females Compared to Males' = 0.748
-    e_wt_vc <- 0.490
+    cov_wt_vc <- 0.490
     label("Power exponent of body weight on Vc/F (unitless)") # Table S3 'Exponent for the Effect of Bodyweight on Vc/F' = 0.490
-    e_pat_ka <- log(1.63)
+    cov_pat_ka <- log(1.63)
     label("Log ratio of Ka, RA or CD patients vs healthy subjects (unitless)") # Table S3 'Ratio of KA in RA or CD Patients Compared to healthy subjects' = 1.63
 
     # ---- Lag-time inter-occasion variability shape (Table S3) --------------------
@@ -151,7 +153,7 @@ Mohamed_2020_upadacitinib <- function() {
     label("First-order absorption rate constant Ka, ER formulation (1/h)") # Table S4 'KA ER (1/h)' = 0.100
     ltlag_er <- log(0.225)
     label("Absorption lag time of both ER input routes (h)") # Table S4 'ALAG1 ER (h)' = 0.225; control stream ALAG1 = ALAG2 = LAGT2 for FORM.EQ.2
-    logitffo <- log(0.446 / (1 - 0.446))
+    logitf_first_order <- log(0.446 / (1 - 0.446))
     label("Logit of the fraction of the ER dose absorbed by the first-order route (unitless)") # Table S4 'Fraction of Extended-release Dose Absorbed through First-Order Process (%)' = 44.6; footnote d: Frac = exp(theta + eta)/(exp(theta + eta) + 1)
     ld2 <- log(6.11)
     label("Duration of the zero-order ER input into the central compartment (h)") # Table S4 'Zero-Order Infusion duration D2 (h)' = 6.11
@@ -172,7 +174,7 @@ Mohamed_2020_upadacitinib <- function() {
     etaiov_ltlag ~ 0.0936 | OCC # Table S3 'omega^2 IOV on ALAG1 (Phase 2 study visits only)' = 0.0936
     etalka_er ~ 1.2321 # Table S4 '%ISV' of 'KA ER' = 111; 1.11^2
     etaltlag_er ~ 0.218089 # Table S4 '%ISV' of 'ALAG1 ER' = 46.7; 0.467^2
-    etalogitffo ~ 1.49 # Table S4 'Variance of the ISV for the Fraction of Extended-release Dose Absorbed through First-Order Process' = 1.49
+    etalogitf_first_order ~ 1.49 # Table S4 'Variance of the ISV for the Fraction of Extended-release Dose Absorbed through First-Order Process' = 1.49
     etald2 ~ 1.4641 # Table S4 '%ISV' of 'Zero-Order Infusion duration D2' = 121; 1.21^2
     etalfrel_er ~ 0.0289 # Table S4 '%ISV' of the relative bioavailability = 17.0; 0.170^2
 
@@ -194,15 +196,15 @@ Mohamed_2020_upadacitinib <- function() {
 
     # ---- Disease-stratified interindividual variability --------------------
     # Only the variance differs between the strata; the typical CL/F is shared
-    # by healthy and CD subjects and scaled by e_dis_ra_cl for RA.
+    # by healthy and CD subjects and scaled by cov_dis_ra_cl for RA.
     etalcl_eff <- etalcl_hv * is_hv + etalcl_ra * DIS_RA + etalcl_cd * DIS_CD
     etalvc_eff <- etalvc_hv * is_hv + etalvc_pat * pat
 
     cl <- exp(
-      lcl + etalcl_eff + e_dis_ra_cl * DIS_RA + e_sexf_cl * SEXF +
-        e_crcl_cl * log(CRCL / ref_crcl)
+      lcl + etalcl_eff + cov_dis_ra_cl * DIS_RA + cov_sexf_cl * SEXF +
+        cov_crcl_cl * log(CRCL / ref_crcl)
     )
-    vc <- exp(lvc + etalvc_eff + e_sexf_vc * SEXF + e_wt_vc * log(WT / ref_wt))
+    vc <- exp(lvc + etalvc_eff + cov_sexf_vc * SEXF + cov_wt_vc * log(WT / ref_wt))
     vp <- exp(lvp)
     q <- exp(lq)
 
@@ -214,19 +216,19 @@ Mohamed_2020_upadacitinib <- function() {
     tlag_ir <- exp(
       ltlag + etaltlag * STUDY_UPA_PHASE1 + iov_bc * (1 - STUDY_UPA_PHASE1)
     )
-    ka_ir <- exp(lka + e_pat_ka * pat + etalka)
+    ka_ir <- exp(lka + cov_pat_ka * pat + etalka)
 
     # ER branch (Table S4 control stream, FORM.EQ.2): KA, ALAG1 = ALAG2,
     # F1 = Frel * Frac, F2 = Frel * (1 - Frac), D2.
     ka_er <- exp(lka_er + etalka_er)
     tlag_er <- exp(ltlag_er + etaltlag_er)
-    ffo_er <- expit(logitffo + etalogitffo)
+    ffo_er <- expit(logitf_first_order + etalogitf_first_order)
     frel_er <- exp(lfrel_er + etalfrel_er)
 
     ka <- ka_er * FORM_UPA_ER + ka_ir * (1 - FORM_UPA_ER)
     tlag <- tlag_er * FORM_UPA_ER + tlag_ir * (1 - FORM_UPA_ER)
     frel <- frel_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
-    ffo <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
     d2 <- exp(ld2 + etald2)
 
     kel <- cl / vc
@@ -240,8 +242,8 @@ Mohamed_2020_upadacitinib <- function() {
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

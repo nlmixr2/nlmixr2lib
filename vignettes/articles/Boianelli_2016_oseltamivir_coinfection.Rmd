@@ -41,7 +41,7 @@ The model is theoretical and was not fitted to individual data. The IAV-Sp
 coinfection parameters (Equations 5-12) are the adult-mouse medians estimated by
 Smith et al. 2013; the oseltamivir PK/PD parameters (Equations 1-4) are human
 adult values from Wattanagoon et al. 2009 and Canini et al. 2014; the
-resistant-strain appearance probability `mu` is from human data (Hayden 2001).
+resistant-strain appearance probability `f_virus_resistant` is from human data (Hayden 2001).
 Table 1 of Boianelli 2016 gives each parameter as a median with a range equal to
 +/-30% of the median, and the paper drew 10,000 parameter / scenario
 combinations per treatment regimen (Section 2.2.2). The treatment regimens and
@@ -61,24 +61,24 @@ and is taken from the upstream Smith et al. 2013 Table 1.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `ka` (OP absorption) | 1.01 /h (carried as x24 /day) | Table 1, oseltamivir PK/PD |
-| `kf` (OP->OC conversion) | 0.684 /h | Table 1 |
-| `ke` (OC elimination) | 0.136 /h | Table 1 |
+| `kmet_oselcarb` (OP->OC conversion) | 0.684 /h | Table 1 |
+| `kel_oselcarb` (OC elimination) | 0.136 /h | Table 1 |
 | `EC50S` (sensitive strain) | 0.5 / 10 / 35 uM | Section 2.1 |
 | `EC50R` / `EC50S` ratio | 400 (200 explored) | Section 2.2 (Gubareva 2001) |
-| `beta` (infectivity) | 2.8e-6 | Table 1 |
-| `k` (eclipse transition) | 4.0 /day | Table 1 |
-| `delta` (infected-cell clearance) | 0.89 /day | Table 1 |
-| `p` (viral replication) | 25.1 /day | Table 1 |
+| `kinfect` (infectivity) | 2.8e-6 | Table 1 |
+| `k_eclipse_infected` (eclipse transition) | 4.0 /day | Table 1 |
+| `kdeath_infected` (infected-cell clearance) | 0.89 /day | Table 1 |
+| `prod_virus` (viral replication) | 25.1 /day | Table 1 |
 | `c` (viral clearance) | 28.4 /day | Table 1 |
-| `eta` (bacterial toxicity) | 5.2e-10 | Table 1 |
-| `mu` (resistance appearance) | 2e-6 | Table 1 (Hayden 2001) |
-| `phi` (carrying-capacity increase) | 1.2e-8 | Table 1 |
-| `psi` (phagocytosis decrease) | 0.87 | Table 1 |
+| `kkill_infected_bacteria` (bacterial toxicity) | 5.2e-10 | Table 1 |
+| `f_virus_resistant` (resistance appearance) | 2e-6 | Table 1 (Hayden 2001) |
+| `slope_virus_popmax` (carrying-capacity increase) | 1.2e-8 | Table 1 |
+| `imax_virus_phagocytosis` (phagocytosis decrease) | 0.87 | Table 1 |
 | `a` (bacterial feedback) | 1.2e-3 | Table 1 |
-| `m` (bacterial growth) | 27 /day | Table 1 |
+| `kgrow_bacteria` (bacterial growth) | 27 /day | Table 1 |
 | `KB` (Sp carrying capacity) | 2.3e8 | Table 1 |
 | `KPV` (half-saturation) | 1.8e3 | Table 1 |
-| `gammaM` (phagocytosis rate) | 1.35e-4 | Table 1 |
+| `kphag_macrophage` (phagocytosis rate) | 1.35e-4 | Table 1 |
 | `n` (bacteria per macrophage) | 5.0 | Table 1 |
 | `z` (feedback non-linearity) | 0.5 | Table 1 |
 | `MA*` (macrophage count) | 1e6 cells | Smith 2013 Table 1 |
@@ -151,7 +151,7 @@ scenario <- function(treated, ec50s = 0.5, dose = 75, tstart = 2, dur = 5,
 }
 
 dyn <- bind_rows(scenario(FALSE), scenario(TRUE))
-stopifnot(!anyNA(dyn$vtot), !anyNA(dyn$bacteria))
+stopifnot(!anyNA(dyn$v_total), !anyNA(dyn$bacteria))
 
 dyn_long <- dyn |>
   transmute(time, arm,
@@ -201,7 +201,7 @@ efficacy_one <- function(ec50s, dose, bid = TRUE, tstart = 2, dur = 5,
                     returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
   }
   sT <- mk(TRUE); sU <- mk(FALSE)
-  c(VEFF = 1 - auc(sT$time, sT$vtot) / auc(sU$time, sU$vtot),
+  c(VEFF = 1 - auc(sT$time, sT$v_total) / auc(sU$time, sU$v_total),
     BEFF = 1 - auc(sT$time, sT$bacteria) / auc(sU$time, sU$bacteria))
 }
 
@@ -240,13 +240,13 @@ subjects per arm for the 75 mg twice-daily curative regimen.
 # regardless).
 set.seed(20160601)
 
-sampled <- c("lka", "lkf", "lke", "lbeta", "lk", "ldelta", "lp", "lc", "leta",
-             "lmu", "lphi", "lpsi", "lfeedback_bacteria_virus", "lm", "lkb", "lkpv", "lgammaM",
+sampled <- c("lka", "lkmet_oselcarb", "lkel_oselcarb", "lkinfect", "lk_eclipse_infected", "lkdeath_infected", "lprod_virus", "lkel_virus", "lkkill_infected_bacteria",
+             "lf_virus_resistant", "lslope_virus_popmax", "limax_virus_phagocytosis", "lfeedback_bacteria_virus", "lkgrow_bacteria", "lpopmax", "lic50_virus_phagocytosis", "lkphag_macrophage",
              "n_phago", "z_feedback")
-med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lke = 0.136 * 24, lbeta = 2.8e-6,
-         lk = 4.0, ldelta = 0.89, lp = 25.1, lc = 28.4, leta = 5.2e-10,
-         lmu = 2e-6, lphi = 1.2e-8, lpsi = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
-         lkb = 2.3e8, lkpv = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
+med <- c(lka = 1.01 * 24, lkmet_oselcarb = 0.684 * 24, lkel_oselcarb = 0.136 * 24, lkinfect = 2.8e-6,
+         lk_eclipse_infected = 4.0, lkdeath_infected = 0.89, lprod_virus = 25.1, lkel_virus = 28.4, lkkill_infected_bacteria = 5.2e-10,
+         lf_virus_resistant = 2e-6, lslope_virus_popmax = 1.2e-8, limax_virus_phagocytosis = 0.87, lfeedback_bacteria_virus = 1.2e-3, lkgrow_bacteria = 27,
+         lpopmax = 2.3e8, lic50_virus_phagocytosis = 1.8e3, lkphag_macrophage = 1.35e-4, n_phago = 5.0,
          z_feedback = 0.5)
 
 ensemble <- function(ec50s, dose, bid = TRUE, n = 80, tend = 16) {
@@ -280,7 +280,7 @@ ensemble <- function(ec50s, dose, bid = TRUE, n = 80, tend = 16) {
                                           returnType = "data.frame", atol = 1e-7, rtol = 1e-7)
   sT <- sl(TRUE); sU <- sl(FALSE)
   per <- function(df) df |> group_by(id) |>
-    summarise(aV = auc(time, vtot), aB = auc(time, bacteria), .groups = "drop")
+    summarise(aV = auc(time, v_total), aB = auc(time, bacteria), .groups = "drop")
   j <- inner_join(per(sT), per(sU), by = "id", suffix = c("T", "U"))
   data.frame(VEFF = 1 - j$aVT / j$aVU, BEFF = 1 - j$aBT / j$aBU)
 }
@@ -344,7 +344,7 @@ stopifnot(all(freq_cmp > 0))
 
 * **Time scale.** The viral/bacterial parameters are in /day (Table 1) and the
   oseltamivir PK rate constants in /h. The coupled system is solved on a single
-  time axis; we carry it in days and multiply `ka`, `kf`, `ke` by 24. The choice
+  time axis; we carry it in days and multiply `ka`, `kmet_oselcarb`, `kel_oselcarb` by 24. The choice
   of unit is only a relabelling of the time axis and does not change any
   trajectory or efficacy.
 * **Volume-free PK and the concentration scale.** Equations 1-3 as printed have
@@ -362,7 +362,7 @@ stopifnot(all(freq_cmp > 0))
 * **Alveolar-macrophage count `MA*`.** The phagocytosis term of Equation 12 needs
   the quasi-steady-state macrophage number, which Boianelli 2016 does not
   tabulate. It is taken from the upstream Smith et al. 2013 Table 1 (`MA = 1e6`
-  cells). It cannot be folded into `gammaM` because `B^2` appears alone in the
+  cells). It cannot be folded into `kphag_macrophage` because `B^2` appears alone in the
   denominator.
 * **Viral floor.** Boianelli 2016 held the viral titre constant below a
   numerical floor of 2.8e-7 TCID50/mL (Section 2.2.2). This floor is far below

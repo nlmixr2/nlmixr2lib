@@ -43,7 +43,7 @@ The 49 ODEs are organised as a systemic circulation (venous, arterial, portal an
 hepatic-venous plasma pools, plus lung and a lumped rest-of-body) linking three
 pharmacokinetic submodels and one pharmacodynamic submodel:
 
-* **Intestine.** Oral losartan dissolves into the gut lumen at `ka_dis_los`. Of
+* **Intestine.** Oral losartan dissolves into the gut lumen at `kdissolution_losartan`. Of
   the flux leaving the lumen, 60% (`f_los_abs`) enters the enterocytes and 40%
   is excreted in feces. P-glycoprotein (ABCB1) effluxes losartan from the
   enterocytes back to the lumen; the remainder passes to gut plasma. E3174 and
@@ -93,13 +93,13 @@ per scenario.
 |---|---|---|
 | Fractional organ volumes (gut, kidney, liver, lung) | `fvol_gut`, `fvol_kidney`, `fvol_liver`, `fvol_lung` | Methods 2.3 (1.71%, 0.44%, 2.10%, 0.76%); Table S7 |
 | Fractional blood-pool volumes | `fvol_arterial`, `fvol_venous` | Table S7 (0.0257, 0.0514 L/kg) |
-| Portal and hepatic-venous fractional volumes | `fvpo`, `fvol_hepatic_vein` | Archived SBML `FVpo`, `FVhv` (not tabulated) |
+| Portal and hepatic-venous fractional volumes | `fvol_portal_vein`, `fvol_hepatic_vein` | Archived SBML `FVpo`, `FVhv` (not tabulated) |
 | Fractional blood flows | `fq_gut`, `fq_hepatic_vein`, `fq_kidney`, `fq_lung` | Methods 2.3 (18.00%, 21.50%, 19.00%, 100%); Table S7 |
 | Cardiac output, hematocrit | `covbw`, `hct` | Table S7 `COBW` (1.55 mL/s/kg; SBML 1.548), `HCT` (0.51) |
 | Blood fraction, cardiac function, enterocyte and RAAS volumes | `fblood`, `fcardio`, `v_entero`, `v_plasma` | Archived SBML `Fblood`, `f_cardiac_function`, `GU__Ventero`, `Vplasma` |
 | Molecular weights | `mr_los`, `mr_e3174` | Archived SBML `Mr_los`, `Mr_e3174` |
 | Partition coefficient, tissue distribution | `kp_los`, `ftissue_los` | Table S2 (3.262; 0.145 L/min); Methods 2.3 |
-| Dissolution, absorption, absorbed fraction | `ka_dis_los`, `losabs_k`, `f_los_abs` | Table S7 (2 /h); Table S2 (0.036 /min); Table S7 (0.6) |
+| Dissolution, absorption, absorbed fraction | `kdissolution_losartan`, `losabs_k`, `f_los_abs` | Table S7 (2 /h); Table S2 (0.036 /min); Table S7 (0.6) |
 | P-gp efflux, fecal metabolite excretion | `f_losefl_k`, `metexc_k` | Table S2 (1.020; 2.696e-5 /min) |
 | Uptake and P-gp activity scalars | `f_oatp2b1`, `f_abcb1` | Table S7 (1, 1) |
 | Hepatic CYP2C9 metabolism | `los2e3174_vmax`, `los2e3174_km` | Table S2 (7.251e-4 mmol/min/L); Table S7 Km 0.0011 mmol/L (literature) |

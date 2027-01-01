@@ -745,7 +745,7 @@ stopifnot(
   `central(0) <- CP0_MAT_NGML * vc / 1000`, with `CP0_MAT_NGML` (the mother's
   observed plasma concentration at delivery, ng/mL) declared in
   `covariateData` and newly registered in
-  `inst/references/covariate-columns.md`. Two consequences a downstream user
+  `data-raw/registers/covariates/`. Two consequences a downstream user
   should know. First, `CP0_MAT_NGML` is a **required** covariate column: set
   it to 0 for a neonate with no transplacental transfer, as the
   characterisation arm above does. Second, because the initial condition is

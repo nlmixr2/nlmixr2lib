@@ -73,7 +73,7 @@ below collects the structure.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | hSIO cell dynamics (P, N, D, waste W) | Eqs 1-4 | Main text Eqs 1-4; deposited `HIOs_DynamicModel_Abema.m` |
-| hSIO parameters per drug | `lambda_p`, `delta_pn`, `delta_nd`, `p_ref`, `n_ref`, initial values | Table 1 |
+| hSIO parameters per drug | `kgrow_proliferative`, `k_prolif_nonprolif`, `k_nonprolif_dead`, `p_ref`, `n_ref`, initial values | Table 1 |
 | Kill and arrest functions | `k * C^h / (C^h + C50^h)` | Eqs 5-6; Table 1 'Drug effects' |
 | Human epithelium (S, P, D, V, arrested, dead) | Eqs E7-E14 | Supporting Information; deposited `GI_human_ODEs_Abema.m` |
 | Steady-state-derived transfer rates | `delta_sp`, `delta_pd`, `delta_dv`, `tau_v` | Table S3 |
@@ -130,7 +130,7 @@ fig1 <- lapply(drugs, function(drug) {
   # Figure 1C starts from about 553 proliferative and 230 non-proliferative
   # cells, not from the Table 1 abemaciclib inoculum (1993 / 1110); see the
   # assumptions section.
-  ic <- if (drug == "abemaciclib") list(n_proliferative_day0 = 553, n0 = 230) else NULL
+  ic <- if (drug == "abemaciclib") list(n_proliferative_day0 = 553, n_nonproliferative_day0 = 230) else NULL
   treated <- if (drug == "abemaciclib") abema_conc else const_conc(fig1_conc[[drug]])
   dplyr::bind_rows(
     dplyr::mutate(organoid_run(drug, const_conc(0), ic), arm = "Vehicle"),
@@ -222,7 +222,7 @@ before recovering, which no panel of Figure 1E-H shows.
 ```{r nref-reading}
 nref_compare <- dplyr::bind_rows(
   organoid_run("poziotinib", const_conc(0)) |> dplyr::mutate(reading = "1e26 (packaged)"),
-  organoid_run("poziotinib", const_conc(0), params = list(nref = 1026)) |>
+  organoid_run("poziotinib", const_conc(0), params = list(n_nonproliferative_ref = 1026)) |>
     dplyr::mutate(reading = "1026 (as printed)")
 ) |>
   dplyr::filter(time %in% c(0, 24, 48, 72, 96)) |>
@@ -370,8 +370,8 @@ table2 <- tibble::tribble(
   "Osimertinib", "80 mg QD", 0.440, 56, 5, 47, 1
 ) |>
   dplyr::mutate(
-    any = diarrhea(injury, th[["g0"]], th[["inj50_0"]]),
-    g34 = diarrhea(injury, th[["g2"]], th[["inj50_2"]])
+    any = diarrhea(injury, th[["logite0_diarrhea_grade0"]], th[["inj50_0"]]),
+    g34 = diarrhea(injury, th[["logite0_diarrhea_grade2"]], th[["inj50_2"]])
   )
 table2 |>
   dplyr::mutate(dplyr::across(c(any, g34), \(x) round(x, 1))) |>
@@ -486,7 +486,7 @@ outputs (Table 2) and the published trajectories (Figures 1 and 2).
   start abemaciclib from 1993 proliferative and 1110 non-proliferative cells,
   but Figure 1C starts from about 10^2.74 and 10^2.36 cells (the EGFR-TKI
   inoculum, 553 / 230). The paper notes that experiment-specific inoculum sizes
-  were used. The model files keep the Table 1 values as `n_proliferative_day0` / `n0`; the
+  were used. The model files keep the Table 1 values as `n_proliferative_day0` / `n_nonproliferative_day0`; the
   Figure 1 replication above overrides them.
 - **Figure 1H (osimertinib).** The vehicle arm in Figure 1H rises to about
   10^3.65 proliferative cells and starts from about 10^2.65 non-proliferative

@@ -133,6 +133,8 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     notes = "Baseline demographics from Supplementary Table S1; observation counts from Supplementary Table S2 (drug liking: 231 PK and 231 PD records, 109 + 122 across the 24 mg and 32 mg arms). Study NCT02611752. Table S1 reports arm sizes 22 / 25; the Fig. 1 caption's '32 mg: n = 24' refers to the PK-evaluable subset. Data from the hydromorphone 0 mg and 6 mg challenges were excluded from PK/PD modelling because they produced no or lower drug liking responses."
   )
 
+  paper_specific_compartments <- c("druglikingvascfb")
+
   ini({
     # =====================================================================
     # Structural parameters. Walsh 2024 Table 1 ("Parameter estimates of

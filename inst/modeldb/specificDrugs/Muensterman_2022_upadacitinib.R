@@ -181,7 +181,7 @@ Muensterman_2022_upadacitinib <- function() {
     label("Absorption lag time of the extended-release tablet (h)")
     # Table S3 'Extended-Release Lag time (h)' = 0.153 (95% CI 0.131-0.178). Control stream: ALAG1 = ALAG2 = LAG, so both arms carry it.
 
-    logitffo <- log(0.269 / 0.731)
+    logitf_first_order <- log(0.269 / 0.731)
     label("Logit of the share of the extended-release dose taking the first-order depot route (fraction)")
     # Complement of Table S3 'Fraction of Extended-Release Dose Absorbed through Zero-Order Process (%)' = 73.1 (95% CI 70.5-75.6): first-order share 1 - 0.731 = 0.269. The control stream estimates the zero-order share on the logit scale (INFRAC = EXP(MM_5)/(1+EXP(MM_5))), and logit(1 - x) = -logit(x).
 
@@ -207,19 +207,19 @@ Muensterman_2022_upadacitinib <- function() {
     #   MU_1 = THETA(1) + THETA(13)*LOG(CRCL/108.70) + THETA(15)*LOG(WTKG/74)
     #   MU_2 = THETA(2) + THETA(14)*LOG(WTKG/74)
     #   pref1 = 1; IF(RA.EQ.1) pref1 = THETA(12); CL = EXP(MU_1 + ETA)*pref1
-    e_crcl_cl <- 0.258
+    cov_crcl_cl <- 0.258
     label("Power exponent of creatinine clearance on CL/F (unitless)")
     # Table S3 'Covariate Exponent of Creatinine Clearance on CL/F' = 0.258 (95% CI 0.214-0.302).
 
-    e_wt_cl <- 0.123
+    cov_wt_cl <- 0.123
     label("Power exponent of body weight on CL/F (unitless)")
     # Table S3 'Covariate Exponent of Weight on CL/F' = 0.123 (95% CI 0.0569-0.189); Results: 'estimated to be 0.12'.
 
-    e_wt_vc <- 0.864
+    cov_wt_vc <- 0.864
     label("Power exponent of body weight on Vc/F (unitless)")
     # Table S3 'Covariate Exponent of Weight on Vc/F' = 0.864 (95% CI 0.744-0.984); Results: 'estimated to be ... 0.86'.
 
-    e_patient_cl <- log(0.756)
+    cov_patient_cl <- log(0.756)
     label("Log ratio of CL/F in patients relative to healthy volunteers (unitless)")
     # Table S3 'CL/F Ratio of diseased Patients Compared to Healthy Subjects' = 0.756 (95% CI 0.730-0.782); applied to (1 - DIS_HEALTHY).
 
@@ -272,7 +272,7 @@ Muensterman_2022_upadacitinib <- function() {
     ka <- exp((lka_er + etalka_er) * FORM_UPA_ER + lka_ir * (1 - FORM_UPA_ER))
     tlag <- exp(ltlag_er * FORM_UPA_ER + ltlag_ir * (1 - FORM_UPA_ER))
     frel <- exp(lfrel_er * FORM_UPA_ER)
-    ffo <- expit(logitffo) * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- expit(logitf_first_order) * FORM_UPA_ER + (1 - FORM_UPA_ER)
 
     # Phase-stratified random effects (control stream ETA(1)/ETA(2) versus
     # ETA(4)/ETA(5) selected by Ph23flag).
@@ -281,11 +281,11 @@ Muensterman_2022_upadacitinib <- function() {
 
     cl <- exp(
       lcl + etalcl_eff +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_wt_cl * log(WT / ref_wt) +
-        e_patient_cl * (1 - DIS_HEALTHY)
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_wt_cl * log(WT / ref_wt) +
+        cov_patient_cl * (1 - DIS_HEALTHY)
     )
-    vc <- exp(lvc + etalvc_eff + e_wt_vc * log(WT / ref_wt))
+    vc <- exp(lvc + etalvc_eff + cov_wt_vc * log(WT / ref_wt))
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)
@@ -305,8 +305,8 @@ Muensterman_2022_upadacitinib <- function() {
 
     # Control stream: F1 = TBIO*(1-INFRAC), F2 = TBIO*INFRAC, D2 = INDUR,
     # ALAG1 = ALAG2 = LAG; here ffo = 1 - INFRAC.
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

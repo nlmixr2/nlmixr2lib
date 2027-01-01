@@ -91,6 +91,8 @@ Ohk_2022_sumatriptan <- function() {
   #   administration with the same amount, one to depot and one to depot2.
   #   f(depot) = 1 - fr and f(depot2) = 0 perform the dose split.
 
+  paper_specific_parameters <- c("lf_transit")
+
   ini({
     # Structural parameters - Ohk 2022 Table 4 ('Parameter estimates from the
     # final population pharmacokinetic model'). BSV enters exponentially
@@ -99,12 +101,12 @@ Ohk_2022_sumatriptan <- function() {
     lcl_male <- log(444); label("Apparent clearance CL/F in males (L/h)") # Table 4 CL/F M = 444 L/h (RSE 4%)
     lcl_female <- log(281); label("Apparent clearance CL/F in females (L/h)") # Table 4 CL/F F = 281 L/h (RSE 7%)
     lvc <- log(68.7); label("Apparent volume of distribution V/F (L)") # Table 4 V3/F = 68.7 L (RSE 32%)
-    lka1 <- log(0.568); label("First-order absorption rate constant from depot (1/h)") # Table 4 ka1 = 0.568 1/h (RSE 12%)
-    lka2 <- log(0.295); label("Absorption rate constant from the final transit compartment to central (1/h)") # Table 4 ka2 = 0.295 1/h (RSE 5%)
+    lka <- log(0.568); label("First-order absorption rate constant from depot (1/h)") # Table 4 ka1 = 0.568 1/h (RSE 12%)
+    lka_depot2 <- log(0.295); label("Absorption rate constant from the final transit compartment to central (1/h)") # Table 4 ka2 = 0.295 1/h (RSE 5%)
     lmtt <- log(1.52); label("Mean transit time of the transit-compartment chain (h)") # Table 4 MTT = 1.52 h (RSE 11%)
     lntr <- log(6.7); label("Number of transit compartments; continuous (unitless)") # Table 4 NN = 6.7 (RSE 48%)
     ltlag <- log(0.239); label("Lag time for the first-order absorption arm (h)") # Table 4 ALAG1 = 0.239 h (RSE 1%)
-    lfr <- log(0.558); label("Fraction of the dose absorbed through the transit-compartment arm (unitless)") # Table 4 f = 0.558 (RSE 7%)
+    lf_transit <- log(0.558); label("Fraction of the dose absorbed through the transit-compartment arm (unitless)") # Table 4 f = 0.558 (RSE 7%)
 
     # Between-subject variability: Table 4 reports BSV as CV% for an
     # exponential (log-normal) eta (Section 2.4), converted here with
@@ -112,7 +114,7 @@ Ohk_2022_sumatriptan <- function() {
     # no correlation reported, so the etas are independent.
     etalcl ~ log(1 + 0.175^2)  # Table 4 BSV CL/F = 17.5 CV% (RSE 25%, shrinkage 7%)
     etalvc ~ 0.69215 # log(1 + 0.999^2); Table 4 BSV V3/F = 99.9 CV% (RSE 30%, shrinkage 2%)
-    etalka2 ~ 0.05172 # log(1 + 0.2304^2); Table 4 BSV ka2 = 23.04 CV% (RSE 31%, shrinkage 17%)
+    etalka_depot2 ~ 0.05172 # log(1 + 0.2304^2); Table 4 BSV ka2 = 23.04 CV% (RSE 31%, shrinkage 17%)
     etalmtt ~ 0.16554 # log(1 + 0.4243^2); Table 4 BSV MTT = 42.43 CV% (RSE 32%, shrinkage 12%)
 
     # Residual error: combined proportional and additive (Section 2.4).
@@ -125,23 +127,23 @@ Ohk_2022_sumatriptan <- function() {
     # matching the source SEX coding (Section 2.5).
     cl <- exp(lcl_female * SEXF + lcl_male * (1 - SEXF) + etalcl)
     vc <- exp(lvc + etalvc)
-    ka1 <- exp(lka1)
-    ka2 <- exp(lka2 + etalka2)
+    ka <- exp(lka)
+    ka_depot2 <- exp(lka_depot2 + etalka_depot2)
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)
     tlag <- exp(ltlag)
-    fr <- exp(lfr)
+    f_transit <- exp(lf_transit)
 
     kel <- cl / vc
 
     # Figure 1 scheme. transit(ntr, mtt, fr) is the Savic analytical input
     # f * Dose * ktr * (ktr * t)^n / n! * exp(-ktr * t), ktr = (n + 1) / MTT
     # (Section 2.4 equations).
-    d/dt(depot) <- -ka1 * depot
-    d/dt(depot2) <- transit(ntr, mtt, fr) - ka2 * depot2
-    d/dt(central) <- ka1 * depot + ka2 * depot2 - kel * central
+    d/dt(depot) <- -ka * depot
+    d/dt(depot2) <- transit(ntr, mtt, f_transit) - ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 - kel * central
 
-    f(depot) <- 1 - fr
+    f(depot) <- 1 - f_transit
     f(depot2) <- 0
     alag(depot) <- tlag
 

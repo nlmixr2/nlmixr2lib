@@ -1,0 +1,229 @@
+# Declare the unregistered names of model files as paper-specific.
+#
+#   Rscript data-raw/declare-names.R [--check] <model> [<model> ...]
+#   Rscript data-raw/declare-names.R [--check] [--prune] --changed
+#   Rscript data-raw/declare-names.R [--check] --compartments <pairs.tsv>
+#
+# Run from the package root after data-raw/rename-names.R. `--changed` takes
+# the model files that differ from HEAD. `--check` reports and writes nothing.
+# `--prune` also removes from a declaration the names the register holds.
+#
+# A name that one paper uses belongs in that model's
+# `paper_specific_parameters`, so this adds each unregistered parameter there.
+# A name that reads as a registered concept spelled differently cannot be
+# declared away, because the name itself has to change: those are reported, the
+# other names are still declared, and the run ends with status 1.
+#
+# The functions read the package's own rules from its namespace; run as a
+# script, this loads the package from the working tree first.
+#
+# `--compartments` takes a tab-separated file with columns `model` and `name`
+# and adds each name to that model's `paper_specific_compartments`: the states
+# and outputs one paper alone uses, which have no register entry.
+
+source("data-raw/name-tools.R", local = TRUE)
+
+# Top-level statements of the model function's body.
+bodyStatements <- function(exprs, ns = asNamespace("nlmixr2lib")) {
+  statements <- ns$.modelFileStatements(exprs)
+  if (is.null(statements)) {
+    stop("no model function found")
+  }
+  statements
+}
+
+# `target` is the declaration a function reads or writes:
+# `paper_specific_parameters` or `paper_specific_compartments`.
+isDeclaration <- function(st, target = "paper_specific_parameters") {
+  is.call(st) &&
+    length(st) == 3L &&
+    as.character(st[[1L]])[[1L]] %in% c("<-", "=") &&
+    identical(st[[2L]], as.name(target))
+}
+
+otherStatements <- function(statements, target) {
+  Filter(function(st) !isDeclaration(st, target), statements)
+}
+
+declaredNames <- function(statements, target = "paper_specific_parameters") {
+  decl <- Filter(function(st) isDeclaration(st, target), statements)
+  if (!length(decl)) {
+    return(character())
+  }
+  value <- decl[[1L]][[3L]]
+  literal <- is.character(value) ||
+    (is.call(value) && identical(value[[1L]], as.name("c")) && all(vapply(as.list(value)[-1L], is.character, NA)))
+  if (!literal) {
+    stop("`", target, "` is not a literal character vector")
+  }
+  as.character(eval(value, baseenv()))
+}
+
+declarationText <- function(names, indent, width = 120L, target = "paper_specific_parameters") {
+  quoted <- paste0("\"", names, "\"")
+  one <- paste0(indent, target, " <- c(", paste(quoted, collapse = ", "), ")")
+  if (nchar(one) <= width) {
+    return(one)
+  }
+  c(
+    paste0(indent, target, " <- c("),
+    paste0(indent, "  ", quoted, c(rep(",", length(quoted) - 1L), "")),
+    paste0(indent, ")")
+  )
+}
+
+# The lines of `file` with `add` declared and `drop` no longer declared. An
+# existing declaration is rewritten in place, or removed when no name is left;
+# a new one goes on the line before `ini(`.
+addDeclarations <- function(file, add, drop = character(), target = "paper_specific_parameters") {
+  lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+  exprs <- parse(text = lines, keep.source = TRUE)
+  statements <- bodyStatements(exprs)
+  old <- declaredNames(statements, target)
+  all <- setdiff(unique(c(old, add)), drop)
+  pd <- utils::getParseData(exprs)
+  start <- pd$line1[pd$token == "SYMBOL" & pd$text == target]
+  if (length(old) || length(start)) {
+    if (length(start) != 1L) {
+      stop(file, ": `", target, "` appears ", length(start), " times")
+    }
+    # The assignment is the smallest expression that starts on that line and
+    # holds the whole right-hand side.
+    expr <- pd[pd$token == "expr" & pd$line1 == start, ]
+    end <- max(expr$line2)
+    if (any(grepl("#", lines[start:end], fixed = TRUE))) {
+      stop(file, ": the declaration carries a comment; edit it by hand")
+    }
+    indent <- sub("^([ \t]*).*$", "\\1", lines[[start]])
+    rest <- lines[-seq_len(end)]
+    if (!length(all) && length(rest) && !nzchar(trimws(rest[[1L]]))) {
+      rest <- rest[-1L]
+    }
+    out <- c(lines[seq_len(start - 1L)], if (length(all)) declarationText(all, indent, target = target), rest)
+  } else if (!length(all)) {
+    out <- lines
+  } else {
+    ini <- grep("^[ \t]*ini\\(", lines)
+    if (length(ini) != 1L) {
+      stop(file, ": expected one `ini(` line, found ", length(ini))
+    }
+    indent <- sub("^([ \t]*).*$", "\\1", lines[[ini]])
+    out <- c(lines[seq_len(ini - 1L)], declarationText(all, indent, target = target), "", lines[-seq_len(ini - 1L)])
+  }
+  # Nothing but the declaration may differ.
+  after <- bodyStatements(parse(text = out, keep.source = FALSE))
+  before <- bodyStatements(parse(text = lines, keep.source = FALSE))
+  if (!identical(otherStatements(after, target), otherStatements(before, target))) {
+    stop(file, ": adding the declaration changed another statement")
+  }
+  if (!setequal(declaredNames(after, target), all)) {
+    stop(file, ": the rewritten declaration does not hold the expected names")
+  }
+  out
+}
+
+# What each ini() parameter of a model needs, by the package's own rules.
+classifyModel <- function(file, ns, conv, stems) {
+  exprs <- parse(file, keep.source = FALSE)
+  declared <- ns$.paperSpecificDeclarations(list(m = exprs))
+  thetas <- unique(ns$.iniAssignedNames(list(m = exprs))$name)
+  thetas <- thetas[!startsWith(thetas, "rx.")]
+  matcher <- list(names = declared$names$name, patterns = declared$patterns$pattern)
+  need <- character()
+  collide <- character()
+  for (nm in thetas) {
+    if (ns$.isRegisteredParameterName(nm, conv, stems)) {
+      next
+    }
+    hit <- ns$.parameterNearMiss(nm, conv, stems)
+    if (!is.na(hit)) {
+      collide <- c(collide, paste0(nm, " (reads as ", hit, ")"))
+      next
+    }
+    if (!ns$.isPaperSpecificParameter(nm, matcher)) {
+      need <- c(need, nm)
+    }
+  }
+  # A declared name the register now covers is registered, not paper-specific.
+  # Asked of the check itself: an entry of one model lineage covers its exact
+  # spelling only, so `kln` being registered says nothing about `lkln`.
+  stated <- matcher$names
+  redundant <- stated[vapply(stated, ns$.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
+  list(need = need, collide = collide, thetas = thetas, redundant = redundant)
+}
+
+# `prune` also takes out of a declaration the names the register holds.
+declareNames <- function(models, write = TRUE, root = ".", prune = FALSE, ns = asNamespace("nlmixr2lib")) {
+  conv <- ns$.nlmixr2libConventions()
+  stems <- ns$.registeredParameterStems(force = TRUE)
+  files <- modelFiles(file.path(root, "inst", "modeldb"))
+  collisions <- list()
+  declaredIn <- character()
+  for (m in models) {
+    file <- modelFile(m, files)
+    res <- classifyModel(file, ns, conv, stems)
+    if (length(res$collide)) {
+      collisions[[m]] <- res$collide
+    }
+    if (!prune) {
+      res$redundant <- character()
+    }
+    if (length(res$need) || length(res$redundant)) {
+      out <- addDeclarations(file, res$need, drop = res$redundant)
+      if (write) {
+        writeLines(out, file, useBytes = TRUE)
+      }
+      declaredIn <- c(declaredIn, m)
+      if (length(res$need)) {
+        message(m, ": declared ", paste(res$need, collapse = ", "))
+      }
+      if (length(res$redundant)) {
+        message(m, ": no longer declared, registered: ", paste(res$redundant, collapse = ", "))
+      }
+    }
+  }
+  for (m in names(collisions)) {
+    message(m, ": NOT declarable, reads as a registered name: ", paste(collisions[[m]], collapse = "; "))
+  }
+  invisible(list(declared = declaredIn, collisions = collisions))
+}
+
+# Add each `name` of `pairs` to its model's `paper_specific_compartments`.
+declareCompartments <- function(pairs, write = TRUE, root = ".") {
+  if (!all(c("model", "name") %in% names(pairs))) {
+    stop("the pairs need the columns `model` and `name`")
+  }
+  files <- modelFiles(file.path(root, "inst", "modeldb"))
+  for (m in unique(pairs$model)) {
+    file <- modelFile(m, files)
+    out <- addDeclarations(file, pairs$name[pairs$model == m], target = "paper_specific_compartments")
+    if (write) {
+      writeLines(out, file, useBytes = TRUE)
+    }
+  }
+  message(length(unique(pairs$model)), " model(s), ", nrow(pairs), " state or output name(s) declared")
+  invisible(unique(pairs$model))
+}
+
+if (sys.nframe() == 0L) {
+  args <- commandArgs(TRUE)
+  write <- !"--check" %in% args
+  suppressMessages(pkgload::load_all(".", quiet = TRUE, export_all = TRUE, helpers = FALSE))
+  if ("--compartments" %in% args) {
+    pairsFile <- args[[match("--compartments", args) + 1L]]
+    declareCompartments(utils::read.delim(pairsFile, stringsAsFactors = FALSE), write = write)
+    quit(status = 0L)
+  }
+  models <- setdiff(args, c("--check", "--changed", "--prune"))
+  if ("--changed" %in% args) {
+    models <- c(models, changedModels("."))
+  }
+  if (!length(models)) {
+    stop("usage: Rscript data-raw/declare-names.R [--check] [--prune] --changed | <model> ...")
+  }
+  res <- declareNames(unique(models), write = write, prune = "--prune" %in% args)
+  message(length(res$declared), " model(s) declared, ", length(res$collisions), " with a collision")
+  if (length(res$collisions)) {
+    quit(status = 1L)
+  }
+}

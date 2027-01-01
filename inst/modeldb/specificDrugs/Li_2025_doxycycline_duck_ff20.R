@@ -200,7 +200,7 @@ Li_2025_doxycycline_duck_ff20 <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     Cc <- central / vc
-    Ccu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Diagnostic exposure accumulators. auc_dox converges to dose/(Cl/F);
     # t_gt_mic is the numerator of the paper's %T>MIC index.

@@ -61,25 +61,27 @@ Nguyen_2026_bnt142 <- function() {
     notes = "Serum RiboMab02.1 in patients was sampled predose, at end of infusion and at 3, 6, 10 (optional), 24, 48 and 168 h. NONMEM 7.4, FOCE with interaction. The paper states log-normal random effects and a proportional residual error but reports neither the IIV variances nor the residual SD, so the packaged model carries typical values only and a fixed zero residual error."
   )
 
+  paper_specific_parameters <- c("lktranslation")
+
   ini({
     # Table 3, RiboMab02.1 (BNT142) columns. Each parameter is P0 * WT^alpha
     # (Table 2); P0 is the value at WT = 1 kg.
     lkel_mrna <- log(0.0282)
     label("mRNA-LNP first-order elimination rate constant at 1 kg (1/h)") # Table 3, k elimination,mRNA = 0.0282 (2% RSE)
-    lksyn <- log(0.043)
+    lktranslation <- log(0.043)
     label("RiboMab02.1 translation rate per amount of mRNA-LNP at 1 kg (1/h)") # Table 3, k translate = 0.043 (19% RSE)
     lcl <- log(7.68)
     label("RiboMab02.1 clearance at 1 kg (mL/h)") # Table 3, CL Ab = 7.68 (21% RSE)
     lvc <- fixed(log(58.4))
     label("RiboMab02.1 central volume at 1 kg (mL)") # Table 3, V1 = 58.4 (fixed, mean of approved bispecific antibodies, Table S2)
 
-    e_wt_kel_mrna <- -0.042
+    cov_wt_kel_mrna <- -0.042
     label("Allometric exponent on the mRNA-LNP elimination rate constant (unitless)") # Table 3, -0.042 (13% RSE)
-    e_wt_ksyn <- -0.59
+    cov_wt_ktranslation <- -0.59
     label("Allometric exponent on the translation rate (unitless)") # Table 3, -0.59 (8% RSE)
-    e_wt_cl <- 0.80
+    cov_wt_cl <- 0.80
     label("Allometric exponent on RiboMab02.1 clearance (unitless)") # Table 3, 0.80 (6% RSE)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on RiboMab02.1 central volume (unitless)") # Table 3, 1 (fixed)
 
     # Proportional residual error on RiboMab02.1 (Methods); its value is not
@@ -89,15 +91,15 @@ Nguyen_2026_bnt142 <- function() {
   })
 
   model({
-    kel_mrna <- exp(lkel_mrna) * WT^e_wt_kel_mrna
-    ksyn <- exp(lksyn) * WT^e_wt_ksyn
-    cl <- exp(lcl) * WT^e_wt_cl
-    vc <- exp(lvc) * WT^e_wt_vc
+    kel_mrna <- exp(lkel_mrna) * WT^cov_wt_kel_mrna
+    ktranslation <- exp(lktranslation) * WT^cov_wt_ktranslation
+    cl <- exp(lcl) * WT^cov_wt_cl
+    vc <- exp(lvc) * WT^cov_wt_vc
 
     # Table 2, eqs 2-3 without the peripheral term (Results: V2 and Q Ab not
     # included for RiboMab02.1).
     d/dt(lnp_mrna) <- -kel_mrna * lnp_mrna
-    d/dt(central) <- ksyn * lnp_mrna - cl * central / vc
+    d/dt(central) <- ktranslation * lnp_mrna - cl * central / vc
 
     Cc <- central / vc
     Cc ~ prop(propSd)

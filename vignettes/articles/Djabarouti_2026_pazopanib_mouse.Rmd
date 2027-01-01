@@ -24,7 +24,7 @@ library(ggplot2)
 The paper fits a population Gompertz tumour growth model (Monolix SAEM) separately to two soft-tissue sarcoma xenograft models in mice, so it contributes two model files:
 
 * `Djabarouti_2026_pazopanib_jr588_mouse`: JR588, a patient-derived xenograft of undifferentiated pleomorphic sarcoma (UPS). No covariate was retained.
-* `Djabarouti_2026_pazopanib_ib114_mouse`: IB114, a cell-line-derived xenograft of myxofibrosarcoma (MFS). The treatment group acts on the initial growth rate `alpha`, and the measured tumour-to-blood pazopanib concentration ratio acts on the growth-decay rate `beta`.
+* `Djabarouti_2026_pazopanib_ib114_mouse`: IB114, a cell-line-derived xenograft of myxofibrosarcoma (MFS). The treatment group acts on the initial growth rate `kgrow_gompertz`, and the measured tumour-to-blood pazopanib concentration ratio acts on the growth-decay rate `kdecay_growth`.
 
 Both models share the structure
 
@@ -52,19 +52,19 @@ All values are from the supplementary material (Table S5 and its footnotes). The
 | both | Gompertz `V(t) = V0 exp[(alpha/beta)(1 - exp(-beta t))]` | n/a | Methods, 'Tumor growth modeling', Gompertz model equation |
 | both | `tumor_size(0) <- TUM_VOL` | n/a | Methods: initial volume 'included as a regressor'; `V0_hat_j = V0_j + e0` |
 | both | proportional residual error | n/a | Methods: `Vj = V_hat_j (1 + e)` |
-| JR588 | `lalpha` | `log(0.092)` | Table S5 JR588 alpha = 0.092 day^-1 (RSE 8.33%) |
-| JR588 | `lbeta` | `log(0.000026)` | Table S5 JR588 beta = 0.000026 day^-1 (RSE 42.9%) |
-| JR588 | `etalalpha` | `0.1089` (= 0.33^2) | Table S5 JR588 omega alpha = 0.33 |
-| JR588 | `etalbeta` | `14.44` (= 3.8^2) | Table S5 JR588 omega beta = 3.8 |
+| JR588 | `lkgrow_gompertz` | `log(0.092)` | Table S5 JR588 alpha = 0.092 day^-1 (RSE 8.33%) |
+| JR588 | `lkdecay_growth` | `log(0.000026)` | Table S5 JR588 beta = 0.000026 day^-1 (RSE 42.9%) |
+| JR588 | `etalkgrow_gompertz` | `0.1089` (= 0.33^2) | Table S5 JR588 omega alpha = 0.33 |
+| JR588 | `etalkdecay_growth` | `14.44` (= 3.8^2) | Table S5 JR588 omega beta = 3.8 |
 | JR588 | `propSd` | `0.32` | Table S5 JR588 b = 0.32 (RSE 4.95%) |
-| IB114 | `lalpha` (control 1) | `log(0.28)` | Table S5 IB114 alpha = 0.28 day^-1 (RSE 5.95%) |
-| IB114 | `e_study_exp2_alpha` (control 2) | `-0.012` | Table S5 theta alpha, group control 2 (RSE 57.9%); footnote a |
-| IB114 | `e_dose40_alpha` | `-0.14` | Table S5 theta alpha, group pazopanib 40 mg/kg BID (RSE 40%); footnote a |
-| IB114 | `e_dose80_alpha` | `-0.029` | Table S5 theta alpha, group pazopanib 80 mg/kg BID (RSE 59.9%); footnote a |
-| IB114 | `lbeta` | `log(0.024)` | Table S5 IB114 beta = 0.024 day^-1 (RSE 16.8%) |
-| IB114 | `e_tbr_beta` | `1.06` | Table S5 theta beta, tumor-to-blood ratio (RSE 36.7%); footnote b `beta_pop = 0.024 exp(1.06 ratio)` |
-| IB114 | `etalalpha` | `0.009409` (= 0.097^2) | Table S5 IB114 omega alpha = 0.097 |
-| IB114 | `etalbeta` | `0.0625` (= 0.25^2) | Table S5 IB114 omega beta = 0.25 |
+| IB114 | `lkgrow_gompertz` (control 1) | `log(0.28)` | Table S5 IB114 alpha = 0.28 day^-1 (RSE 5.95%) |
+| IB114 | `cov_study_exp2_kgrow_gompertz` (control 2) | `-0.012` | Table S5 theta alpha, group control 2 (RSE 57.9%); footnote a |
+| IB114 | `cov_dose40_kgrow_gompertz` | `-0.14` | Table S5 theta alpha, group pazopanib 40 mg/kg BID (RSE 40%); footnote a |
+| IB114 | `cov_dose80_kgrow_gompertz` | `-0.029` | Table S5 theta alpha, group pazopanib 80 mg/kg BID (RSE 59.9%); footnote a |
+| IB114 | `lkdecay_growth` | `log(0.024)` | Table S5 IB114 beta = 0.024 day^-1 (RSE 16.8%) |
+| IB114 | `cov_tbr_kdecay_growth` | `1.06` | Table S5 theta beta, tumor-to-blood ratio (RSE 36.7%); footnote b `beta_pop = 0.024 exp(1.06 ratio)` |
+| IB114 | `etalkgrow_gompertz` | `0.009409` (= 0.097^2) | Table S5 IB114 omega alpha = 0.097 |
+| IB114 | `etalkdecay_growth` | `0.0625` (= 0.25^2) | Table S5 IB114 omega beta = 0.25 |
 | IB114 | `propSd` | `0.26` | Table S5 IB114 b = 0.26 (RSE 4.94%) |
 
 # Typical-value checks
@@ -106,7 +106,7 @@ sim_typ <- bind_rows(
 
 pars_typ <- sim_typ |>
   group_by(id, model, group) |>
-  summarise(alpha = first(alpha), beta = first(beta), .groups = "drop")
+  summarise(kgrow_gompertz = first(kgrow_gompertz), kdecay_growth = first(kdecay_growth), .groups = "drop")
 ```
 
 ## The ODE reproduces the closed-form Gompertz solution
@@ -115,7 +115,7 @@ Both sides use the same parameters, so the difference is pure numerical error an
 
 ```{r closed-form}
 cf <- sim_typ |>
-  left_join(pars_typ |> select(id, a = alpha, b = beta), by = "id") |>
+  left_join(pars_typ |> select(id, a = kgrow_gompertz, b = kdecay_growth), by = "id") |>
   mutate(
     closed = TUM_VOL * exp(a / b * (1 - exp(-b * time))),
     rel_err = abs(tumor_size - closed) / closed
@@ -126,7 +126,7 @@ stopifnot(max(cf$rel_err) < 1e-4)
 
 ## Group-level alpha, beta and gamma against Table 2
 
-Table 2 reports the mean (and median) of the individual empirical Bayes estimates of `alpha`, `beta` and the composite `gamma = alpha / beta` per group. The typical-value parameters of the final models are compared with those group means. JR588 has a single parameter set for both arms, so it is compared with the pooled mean of the 8 control and 9 treated animals.
+Table 2 reports the mean (and median) of the individual empirical Bayes estimates of `kgrow_gompertz`, `kdecay_growth` and the composite `gamma = alpha / beta` per group. The typical-value parameters of the final models are compared with those group means. JR588 has a single parameter set for both arms, so it is compared with the pooled mean of the 8 control and 9 treated animals.
 
 ```{r gamma-table}
 table2 <- tibble::tribble(
@@ -138,26 +138,26 @@ table2 <- tibble::tribble(
   5L,  0.274,     0.034,     8.156
 )
 cmp <- pars_typ |>
-  mutate(gamma = alpha / beta) |>
+  mutate(gamma = kgrow_gompertz / kdecay_growth) |>
   left_join(table2, by = "id") |>
   mutate(
-    pct_alpha = 100 * (alpha / alpha_t2 - 1),
+    pct_alpha = 100 * (kgrow_gompertz / alpha_t2 - 1),
     pct_gamma = 100 * (gamma / gamma_t2 - 1)
   )
 cmp |>
-  mutate(across(c(alpha, alpha_t2, pct_alpha, gamma, gamma_t2, pct_gamma), ~ signif(.x, 4)),
-         across(c(beta, beta_t2), ~ signif(.x, 3))) |>
-  select(model, group, alpha, alpha_t2, pct_alpha, beta, beta_t2, gamma, gamma_t2, pct_gamma) |>
+  mutate(across(c(kgrow_gompertz, alpha_t2, pct_alpha, gamma, gamma_t2, pct_gamma), ~ signif(.x, 4)),
+         across(c(kdecay_growth, beta_t2), ~ signif(.x, 3))) |>
+  select(model, group, kgrow_gompertz, alpha_t2, pct_alpha, kdecay_growth, beta_t2, gamma, gamma_t2, pct_gamma) |>
   dplyr::rename(
     "Model" = model, "Group" = group,
-    "alpha, model (1/day)" = alpha, "alpha, Table 2 mean" = alpha_t2, "alpha diff (%)" = pct_alpha,
-    "beta, model (1/day)" = beta, "beta, Table 2 mean" = beta_t2,
+    "alpha, model (1/day)" = kgrow_gompertz, "alpha, Table 2 mean" = alpha_t2, "alpha diff (%)" = pct_alpha,
+    "beta, model (1/day)" = kdecay_growth, "beta, Table 2 mean" = beta_t2,
     "gamma, model" = gamma, "gamma, Table 2 mean" = gamma_t2, "gamma diff (%)" = pct_gamma
   ) |>
   knitr::kable()
 ```
 
-The population `alpha` shift of each IB114 group reproduces the ordering and size of the group means within a few percent. `gamma` is within 20% everywhere: the population typical value is not the mean of the individual estimates, and the IB114 pazopanib groups use the median, not each animal's, tumour-to-blood ratio.
+The population `kgrow_gompertz` shift of each IB114 group reproduces the ordering and size of the group means within a few percent. `gamma` is within 20% everywhere: the population typical value is not the mean of the individual estimates, and the IB114 pazopanib groups use the median, not each animal's, tumour-to-blood ratio.
 
 ```{r gamma-assert}
 stopifnot(
@@ -256,7 +256,7 @@ sim_vpc |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, med)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), kgrow_gompertz = 0.2) +
   geom_line() +
   facet_wrap(~group, scales = "free_x") +
   coord_cartesian(ylim = c(0, 3000)) +
@@ -285,10 +285,10 @@ For comparison, the median survival in JR588 mice (time to the 2000 mm^3 endpoin
 # Assumptions and deviations
 
 * **Initial-volume deviation not encoded.** The paper treats the initial volume as `V0_hat_j = V0_j + e0` with an estimated SD for `e0`, but Table S5 does not report it. The packaged models set `tumor_size(0)` to the observed volume `TUM_VOL` with no deviation.
-* **IB114 treatment group.** The four-level Monolix `group` covariate is carried by two columns: `DOSE_PAZOPANIB_MGKG` (0, 40 or 80 mg/kg per twice-daily administration) and `STUDY_DJABAROUTI2026EXP2` (1 for the 80 mg/kg experiment). The 'control 2' shift applies only when both the dose is 0 and the experiment indicator is 1. Any dose other than 40 or 80 mg/kg takes no group shift on `alpha`. The model is a per-group fit, not an exposure-response, and should not be used to interpolate between doses.
-* **Tumour-to-blood ratio.** It is set to 0 for vehicle animals, because no drug is present and the vehicle-group `beta` estimates in Table 2 match `beta_pop` at a ratio of 0. For treated animals, the paper measured it once per animal at the study endpoint, 3 h after dosing at steady state.
+* **IB114 treatment group.** The four-level Monolix `group` covariate is carried by two columns: `DOSE_PAZOPANIB_MGKG` (0, 40 or 80 mg/kg per twice-daily administration) and `STUDY_DJABAROUTI2026EXP2` (1 for the 80 mg/kg experiment). The 'control 2' shift applies only when both the dose is 0 and the experiment indicator is 1. Any dose other than 40 or 80 mg/kg takes no group shift on `kgrow_gompertz`. The model is a per-group fit, not an exposure-response, and should not be used to interpolate between doses.
+* **Tumour-to-blood ratio.** It is set to 0 for vehicle animals, because no drug is present and the vehicle-group `kdecay_growth` estimates in Table 2 match `beta_pop` at a ratio of 0. For treated animals, the paper measured it once per animal at the study endpoint, 3 h after dosing at steady state.
 * **Table S5 'omega' column on the covariate rows.** Table S5 prints values in the `omega` column next to the `theta alpha, group` levels (0.063, 0.03, 0.077) and next to `theta beta, tumor-to-blood ratio` (0.37). A Monolix covariate coefficient has no random effect, and these values do not match the reported RSEs as standard errors either, so they are not encoded.
-* **Very large JR588 `omega` for `beta` (3.8).** It is encoded as printed. The JR588 `beta_pop` is so small (2.6e-5 day^-1) that growth is close to exponential over the study. The individual `beta` estimates in Table 2 barely vary (2.45e-5 +/- 2.99e-6), which shows that the data hardly inform this random effect. Stochastic simulations of JR588 therefore include some animals whose growth plateaus early; typical-value use is unaffected.
-* **Parameter names.** `lalpha` / `lbeta` follow the Gompertz usage of `Schneider_2025_bevacizumab_nsclc_tgi`, whose `dV/dt = (alpha - beta log(V/V0)) V` is the same model.
+* **Very large JR588 `omega` for `kdecay_growth` (3.8).** It is encoded as printed. The JR588 `beta_pop` is so small (2.6e-5 day^-1) that growth is close to exponential over the study. The individual `kdecay_growth` estimates in Table 2 barely vary (2.45e-5 +/- 2.99e-6), which shows that the data hardly inform this random effect. Stochastic simulations of JR588 therefore include some animals whose growth plateaus early; typical-value use is unaffected.
+* **Parameter names.** `lkgrow_gompertz` / `lkdecay_growth` follow the Gompertz usage of `Schneider_2025_bevacizumab_nsclc_tgi`, whose `dV/dt = (alpha - beta log(V/V0)) V` is the same model.
 * **Virtual cohort.** Starting volumes are log-normal with a 30% spread around 100 mm^3 for JR588 and 30 mm^3 for IB114. The paper randomised at about 100 mm^3, but the day-0 means in Figure 1 B1/B3 are well below that for IB114. The per-animal tumour-to-blood ratios are log-normal with the Table 1 median and a log-scale SD derived from the Table 1 interquartile range. Neither choice enters the deterministic checks above.
 * **Observation windows for VDT.** The paper does not tabulate them; they were read from the last time point in Figure 1.

@@ -52,14 +52,14 @@ Djabarouti_2026_pazopanib_jr588_mouse <- function() {
   ini({
     # Gompertz fixed effects (Djabarouti 2026 Table S5, JR588 block; Monolix
     # SAEM, MonolixSuite 2020R1). The JR588 final model has no covariates.
-    lalpha <- log(0.092)
+    lkgrow_gompertz <- log(0.092)
     label("Gompertz initial tumour growth rate alpha (1/day)") # Table S5 JR588 'alpha (day-1)' fixed effect = 0.092 (RSE 8.33%)
-    lbeta <- log(0.000026)
+    lkdecay_growth <- log(0.000026)
     label("Gompertz decay rate of the growth rate beta (1/day)") # Table S5 JR588 'beta (day -1)' fixed effect = 0.000026 (RSE 42.9%)
 
     # IIV: Table S5 omega = SD of the log-normal random effect; variance = omega^2.
-    etalalpha ~ 0.1089 # Table S5 JR588 omega alpha = 0.33 (SD)
-    etalbeta ~ 14.44 # Table S5 JR588 omega beta = 3.8 (SD)
+    etalkgrow_gompertz ~ 0.1089 # Table S5 JR588 omega alpha = 0.33 (SD)
+    etalkdecay_growth ~ 14.44 # Table S5 JR588 omega beta = 3.8 (SD)
 
     # Residual error: Vj = V_hat_j * (1 + e), proportional (Methods).
     propSd <- 0.32
@@ -67,13 +67,13 @@ Djabarouti_2026_pazopanib_jr588_mouse <- function() {
   })
 
   model({
-    alpha <- exp(lalpha + etalalpha)
-    beta <- exp(lbeta + etalbeta)
+    kgrow_gompertz <- exp(lkgrow_gompertz + etalkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth + etalkdecay_growth)
 
     # Gompertz growth; the ODE form of V(t) = V0 * exp((alpha / beta) *
     # (1 - exp(-beta * t))) with t = time since treatment initiation.
     tumor_size(0) <- TUM_VOL
-    d/dt(tumor_size) <- alpha * exp(-beta * t) * tumor_size
+    d/dt(tumor_size) <- kgrow_gompertz * exp(-kdecay_growth * t) * tumor_size
 
     tumor_size ~ prop(propSd)
   })

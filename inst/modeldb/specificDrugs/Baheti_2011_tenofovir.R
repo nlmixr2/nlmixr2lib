@@ -116,9 +116,9 @@ Baheti_2011_tenofovir <- function() {
     # scale, centered around the pooled-cohort median 108 mL/min per
     # Baheti 2011 Methods 'centered-around-median or a power function'
     # approach and Methods 'covariate analysis' / Table 2).
-    e_crcl_cl <- 0.489
+    cov_crcl_cl <- 0.489
     label("CrCL power exponent on CL/F (unitless)")  # Table 2 Final model 'CrCL ~ CL/F' = 0.489 (95% CI 0.273-0.704)
-    e_crcl_vc <- 1.01
+    cov_crcl_vc <- 1.01
     label("CrCL power exponent on Vc/F (unitless)")  # Table 2 Final model 'CrCL ~ Vc/F' = 1.01 (95% CI 0.58-1.43)
 
     # Intracellular TFV-DP (Baheti 2011 Table 3 'Final model' column; sequential
@@ -183,8 +183,8 @@ Baheti_2011_tenofovir <- function() {
     # Typical-value and individual plasma PK parameters. ka and Q have no
     # IIV (paper Results).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (CRCL / crcl_ref)^e_crcl_vc
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (CRCL / crcl_ref)^cov_crcl_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

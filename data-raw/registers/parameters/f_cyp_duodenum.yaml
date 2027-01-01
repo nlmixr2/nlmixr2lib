@@ -17,5 +17,18 @@ name_notes:
 example_models:
 - Tsuchitani_2026_apixaban_pbpk.R
 - Yoshikado_2025_grazoprevir_pbpk.R
+former_names:
+- name: fpgp_duodenum
+  now: f_pgp_duodenum
+  models: 1
+  step: same-thing
+- name: fpgp_ileum
+  now: f_pgp_ileum
+  models: 1
+  step: same-thing
+- name: fpgp_jejunum
+  now: f_pgp_jejunum
+  models: 1
+  step: same-thing
 gloss: canonical parameters shared by the Tsuchitani 2026 and Yoshikado 2025 models
 section: Parameters shared within one model lineage

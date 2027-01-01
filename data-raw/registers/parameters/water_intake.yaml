@@ -21,8 +21,8 @@ notes: 'The water-uptake sibling of `milk_intake`: both are a daily intake of a 
   per kg that converts a vehicle concentration into a dose. The parameter is on its
   natural (linear) scale because the founding paper estimated it additively with an
   additive BSV; a source that estimated it log-normally would use `lwater_intake`
-  with `etalwater_intake`. The dose slope follows the usual `e_<covariate>_<parameter>`
-  covariate-effect form, shortened to `e_dose_water_intake` for the drinking-water
+  with `etalwater_intake`. The dose slope follows the usual `cov_<covariate>_<parameter>`
+  covariate-effect form, shortened to `cov_dose_water_intake` for the drinking-water
   dose level. An in-feed analogue (medicated feed) would take `feed_intake` rather
   than extending this name.'
 gloss: canonical daily drinking-water uptake

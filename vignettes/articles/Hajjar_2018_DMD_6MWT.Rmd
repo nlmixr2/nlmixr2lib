@@ -103,8 +103,8 @@ before decline).
 | `KIN` (production rate, healthy reference) | 321 m/month = 3852 m/year (138%; BSV 2.97%; RSE 166)             | Table 2 row 2 |
 | `MTIME` (production-rate change-point lag) | 1.75 years (323%)                                                  | Table 2 row 3 |
 | `KCOV` (DMD multiplier on KIN)             | 0.63 (1.32%)                                                       | Table 2 row 4 |
-| `alpha` (DIS pre-exponential coefficient)  | 9.85e-06 (28%; BSV 32.2%; RSE 43.7)                                | Table 2 row 5 |
-| `beta` (DIS exponential growth rate)       | 0.995 year^-1 (1.64%; BSV 19.3%; RSE 12.8)                         | Table 2 row 6 |
+| `coef_disease` (DIS pre-exponential coefficient)  | 9.85e-06 (28%; BSV 32.2%; RSE 43.7)                                | Table 2 row 5 |
+| `kgrow_disease` (DIS exponential growth rate)       | 0.995 year^-1 (1.64%; BSV 19.3%; RSE 12.8)                         | Table 2 row 6 |
 | `addSd` (additive residual SD)             | 42.0 m (5.99%)                                                     | Table 2 row 7 |
 | Form: 1-cmt indirect-response ODE          | n/a                                                                | Results bullet 3 |
 | KIN change point at age MTIME              | n/a                                                                | Results bullet 4 |
@@ -491,7 +491,7 @@ bin).
 * **Latent disease vanishes for healthy subjects.** The source $PK
   code sets `ALPHA = 0` and `BETA = 0` when `PATIENT = 0`. The
   packaged model encodes the same behaviour via the
-  `(DIS_DMD * exp(lalpha + etalalpha))` factor on `alpha_dis`: for
+  `(DIS_DMD * exp(lcoef_disease + etalalpha))` factor on `alpha_dis`: for
   healthy subjects `alpha_dis = 0` so `DIS = 0` identically and
   the indirect-response ODE reduces to its no-disease form
   regardless of `beta_dis` and `time`. The `beta_dis` eta is still

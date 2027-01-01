@@ -131,14 +131,12 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "auc"
   )
   paper_specific_parameters <- c(
-    "dint",
-    "fudon",
+    "diameter_intestine",
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
-    "l1",
-    "l2",
-    "l3",
-    "vlm"
+    "length_jejunum",
+    "length_ileum",
+    "length_colon"
   )
 
   population <- list(
@@ -213,7 +211,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     bpr_don <- fixed(0.6523)
     label("DON blood:plasma ratio (unitless)") # S2, RDON = 0.6523 (Simcyp in silico)
-    fudon <- fixed(0.862)
+    fu_plasma_don <- fixed(0.862)
     label("DON fraction unbound in plasma (unitless)") # S2, FuDON = 0.862 (Simcyp in silico)
     pc_liver_numerator <- fixed(0.76)
     label("DON liver:blood partition numerator (unitless)") # S2, PLDON = 0.76 / RDON (Table S1 ratio 1.17)
@@ -234,13 +232,13 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     papp_donc <- fixed(1.2883)
     label("DON in vivo apparent permeability coefficient (10^-4 cm/s)") # S2, PappDONc = 1.2883 (scaled from Caco-2 3.3e-6 cm/s)
-    dint <- fixed(0.5)
+    diameter_intestine <- fixed(0.5)
     label("Average diameter of small / large intestine (dm)") # S2, D = 0.5 {dm} (Kararli 1995)
-    l1 <- fixed(30.0)
+    length_jejunum <- fixed(30.0)
     label("Length of jejunum (dm)") # S2, L1 = 30 {dm} (Kararli 1995)
-    l2 <- fixed(30.0)
+    length_ileum <- fixed(30.0)
     label("Length of ileum (dm)") # S2, L2 = 30 {dm} (Kararli 1995)
-    l3 <- fixed(18.7)
+    length_colon <- fixed(18.7)
     label("Length of large intestine (dm)") # S2, L3 = 18.7 {dm} (Kararli 1995)
     kst <- fixed(1.99)
     label("Stomach emptying rate (1/h)") # S2, ksto = 1.99 (Kimura & Higaki 2002)
@@ -256,7 +254,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     clint_donc <- fixed(0.008)
     label("Unscaled hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)") # S2, CLintDONc = 0.008 (Faeste 2018)
-    vlm <- fixed(32)
+    mppgl <- fixed(32)
     label("Hepatic microsomal protein yield per gram liver (mg/g)") # S2, VLM = 32 (Barter 2007)
     gfr <- fixed(1.8)
     label("Glomerular filtration rate per kg body weight (mL/min/kg)") # S2, GFR = 1.8 (Walton 2004)
@@ -296,13 +294,13 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # Papp * surface area / lumen volume.
     # =====================================================================
     PappDON <- papp_donc / 10000 * 3600 / 10 # dm/h
-    Vin1 <- 3.14 * (dint / 2) * (dint / 2) * l1 # jejunum lumen volume (L)
-    SAin1 <- 3.14 * dint * l1 # jejunum lumen surface area (dm^2)
+    Vin1 <- 3.14 * (diameter_intestine / 2) * (diameter_intestine / 2) * length_jejunum # jejunum lumen volume (L)
+    SAin1 <- 3.14 * diameter_intestine * length_jejunum # jejunum lumen surface area (dm^2)
     kab1 <- PappDON * SAin1 / Vin1 # jejunum absorption constant (1/h)
-    Vin2 <- 3.14 * (dint / 2) * (dint / 2) * l2 # ileum lumen volume (L)
-    SAin2 <- 3.14 * dint * l2 # ileum lumen surface area (dm^2)
+    Vin2 <- 3.14 * (diameter_intestine / 2) * (diameter_intestine / 2) * length_ileum # ileum lumen volume (L)
+    SAin2 <- 3.14 * diameter_intestine * length_ileum # ileum lumen surface area (dm^2)
     kab2 <- PappDON * SAin2 / Vin2 # ileum absorption constant (1/h)
-    SAin3 <- 3.14 * dint * l3 # large-intestine surface area (dm^2)
+    SAin3 <- 3.14 * diameter_intestine * length_colon # large-intestine surface area (dm^2)
     kab3 <- PappDON * SAin3 / v_colon_lumen # large-intestine absorption constant (1/h)
 
     # =====================================================================
@@ -310,7 +308,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # per kg (VLc * 1000) and whole-body scaling (S2 CLintDON). Renal:
     # mL/min/kg -> L/h (S2 GF).
     # =====================================================================
-    CLintDON <- clint_donc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
+    CLintDON <- clint_donc * mppgl * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
     GF <- gfr / 1000 * bw * 60 # L/h
 
     # =====================================================================
@@ -350,9 +348,9 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     d/dt(rapid) <- QR * (CB - CVR)
     d/dt(slow) <- QS * (CB - CVS)
     d/dt(blood) <- (QL + QI) * CVLDON + QF * CVF + QS * CVS + QR * CVR -
-      (QL + QI + QF + QS + QR) * CB - GF * CB * fudon
+      (QL + QI + QF + QS + QR) * CB - GF * CB * fu_plasma_don
     d/dt(auc) <- blood
-    d/dt(urine) <- GF * CB * fudon
+    d/dt(urine) <- GF * CB * fu_plasma_don
 
     # =====================================================================
     # Observations (umol/L = uM). Whole-blood concentrations converted to

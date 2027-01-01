@@ -119,6 +119,17 @@ Nyman_2020_dexamethasone_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkbas_tlr4",
+    "lkdeact_tlr4",
+    "lkbind_nfkb_ikb",
+    "lktx_ikb",
+    "lktl_ikb",
+    "lktx_tnf",
+    "lktl_tnf",
+    "lkinh_gr_dex"
+  )
+
   ini({
     # Network parameters: Supporting Information 2, Code_HypothesisB,
     # values_alldata.mat, row 2140 -- identical to Nyman_2020_dexamethasone_rat

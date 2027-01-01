@@ -58,9 +58,9 @@ Yang_2024_naloxone_carfentanil <- function() {
   dosing <- c("central", "depot_naloxone")
 
   paper_specific_parameters <- c(
-    "g0",
-    "p1",
-    "p2"
+    "slope_ventilation_pco2",
+    "pow_occupancy_slope",
+    "pow_occupancy_offset"
   )
 
   compartmentData <- list(
@@ -181,7 +181,7 @@ Yang_2024_naloxone_carfentanil <- function() {
     label("Naloxone transit absorption rate constant (1/min)")            # (D) THETA 1 = 0.696; Table S4
     lcl_naloxone <- fixed(log(3.26))
     label("Naloxone apparent clearance at 70 kg (L/min)")                # (D) THETA 2 = 3.26; Table S4
-    e_wt_cl_naloxone <- fixed(0.538)
+    cov_wt_cl_naloxone <- fixed(0.538)
     label("Allometric exponent of body weight on naloxone CL/F (unitless)")    # (D) THETA 3 = 0.538; Table S4
     lvc_naloxone <- fixed(log(404))
     label("Naloxone apparent central volume (L)")                        # (D) THETA 4 = 404; Table S4
@@ -232,13 +232,13 @@ Yang_2024_naloxone_carfentanil <- function() {
     # Control stream (D) $ERROR hardcodes these four FDA constants
     # rather than declaring them as THETAs; they are lifted to ini()
     # here so a downstream user can see and vary them.
-    g0 <- fixed(0.42)
+    slope_ventilation_pco2 <- fixed(0.42)
     label("Baseline slope of the ventilation-PeCO2 curve without opioid (L/min/mmHg)")  # (D) $ERROR G0 = 0.42; Appendix S1 Carfentanil section
     bmax_co2 <- fixed(29.65)
     label("Maximum opioid-induced shift of the ventilation-PeCO2 curve (mmHg)")      # (D) $ERROR BMAX = 29.65; Appendix S1 Carfentanil section
-    p1 <- fixed(5.2)
+    pow_occupancy_slope <- fixed(5.2)
     label("Occupancy exponent on the ventilation-PeCO2 slope term (unitless)")         # (D) $ERROR P1 = 5.2; Appendix S1 Carfentanil section
-    p2 <- fixed(1.629)
+    pow_occupancy_offset <- fixed(1.629)
     label("Occupancy exponent on the ventilation-PeCO2 offset term (unitless)")        # (D) $ERROR P2 = 1.629; Appendix S1 Carfentanil section
     le0 <- fixed(log(24))
     label("Baseline minute ventilation (L/min)")                           # Appendix S1 Carfentanil section: VB assumed 24 (printed mL/min, a typo for L/min) with 21.8% IIV
@@ -292,7 +292,7 @@ Yang_2024_naloxone_carfentanil <- function() {
 
     # ---- Naloxone individual parameters
     ktr_naloxone <- exp(lktr_naloxone + etalktr_naloxone)
-    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^e_wt_cl_naloxone
+    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^cov_wt_cl_naloxone
     vc_naloxone <- exp(lvc_naloxone + etalvc_naloxone)
     q_naloxone <- exp(lq_naloxone)
     vp_naloxone <- exp(lvp_naloxone)
@@ -367,7 +367,7 @@ Yang_2024_naloxone_carfentanil <- function() {
     #   E = (G - G*RL^P1) * (E0/G - Bmax*RL^P2)
     # At zero occupancy this returns G * (E0/G) = E0 exactly, and at
     # full occupancy the first factor vanishes and ventilation is zero.
-    VE <- (g0 - g0 * RL_op^p1) * (e0 / g0 - bmax_co2 * RL_op^p2)
+    VE <- (slope_ventilation_pco2 - slope_ventilation_pco2 * RL_op^pow_occupancy_slope) * (e0 / slope_ventilation_pco2 - bmax_co2 * RL_op^pow_occupancy_offset)
     ERATIO <- VE / e0
 
     Cc ~ prop(propSd)

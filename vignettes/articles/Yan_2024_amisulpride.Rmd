@@ -66,7 +66,7 @@ collects them in one place for review.
 | `lka` (Ka) | 0.18 1/h, fixed | Table 5 row `ka (1/h)` = "0.18 (fixed)"; rationale in Methods, "PopPK Model Development and Validation" (fixed from refs 7 and 13; ref 13 = Huang 2021, whose Ka is 0.18 in Table 3 model M4) |
 | `lcl` (CL/F) | 45.1 L/h | Table 5 row `CL/F (1/h)` = 45.1, RSE 4%, bootstrap 44.9 (41.5-48.16) |
 | `lvc` (V/F) | 466 L | Table 5 row `V/F (L)` = 466, RSE 20%, bootstrap 461.6 (319.5-742.0) |
-| `e_crcl_cl` (eCLcr exponent on CL/F) | 0.364 | Table 5 row `eCLcr on CL/F` = 0.364, RSE 19%, bootstrap 0.36 (0.223-0.495) |
+| `cov_crcl_cl` (eCLcr exponent on CL/F) | 0.364 | Table 5 row `eCLcr on CL/F` = 0.364, RSE 19%, bootstrap 0.36 (0.223-0.495) |
 | eCLcr centring value | 114.42 mL/min | Discussion ("the typical clearance rate of amisulpride is 45.1 L/h (average eCLcr 114.42 mL/min)") cross-read with Table 1 eCLcr row `114.42 (23.29, 239.51)` |
 | Covariate form `CL/F = 45.1 * (eCLcr/114.42)^0.364` | n/a | Power-on-median form of the two models this one was built from (Table 3, M1 `32.6*(eCLcr/114.3)^0.485` and M5 `60.5*(eGFR/113.87)^0.817`); retained at dOFV = -27.9, dAIC = 28 (Results) |
 | `etalcl` (IIV on CL/F, variance) | 0.043 | Table 5 row `Interindividual variability CL/F` = 0.043, RSE 32%, bootstrap 0.041 (0.02-0.08). Variance scale fixed by Methods ("eta_i was a random variable with a zero average and omega^2 variance") and confirmed against Figures 1A/1B below |

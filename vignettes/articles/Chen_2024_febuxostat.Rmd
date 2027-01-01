@@ -38,7 +38,7 @@ exponential, variable binomial and double-gamma absorption models
 (Supplementary Information section 2), they selected a **dual-depot parallel
 first-order absorption model**: fraction `F1` of the dose is absorbed from a
 first depot at rate `ka1` after a lag `Tlag1`, and the remaining `1 - F1` from a
-second depot at rate `ka2` after a lag `Tlag2`. Both depots feed a
+second depot at rate `ka_depot2` after a lag `Tlag2`. Both depots feed a
 two-compartment disposition model with first-order elimination. The final model
 improved the objective function by 187 points over the base model
 (OFV 30082.76 to 29895.08, Supplementary Information section 2).
@@ -76,7 +76,7 @@ pointing at its origin. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (ka1) | 4.02 1/h | Table 3, "ka1 (h-1)", RSE 11.4% |
-| `lka2` (ka2) | 4.34 1/h | Table 3, "ka2 (h-1)", RSE 15.6% |
+| `lka_depot2` (ka2) | 4.34 1/h | Table 3, "ka2 (h-1)", RSE 15.6% |
 | `lfdepot` (F1) | 0.51 | Table 3, "F1", RSE 3.7% |
 | `ltlag` (Tlag1) | 0.22 h | Table 3, "Tlag1 (h)", RSE 8.93% |
 | `ltlag2` (Tlag2) | 0.92 h | Table 3, "Tlag2 (h)", RSE 7.63% |
@@ -84,11 +84,11 @@ pointing at its origin. They are collected here for review.
 | `lvc` (Vc/F) | 10.38 L | Table 3, "Vc/F (L)", RSE 2.07% |
 | `lq` (Q/F) | 1.93 L/h | Table 3, "Q/F (L.h-1)", RSE 4.25% |
 | `lvp` (Vp/F) | 10.22 L | Table 3, "Vp/F (L)", RSE 3.21% |
-| `e_fed_highfat_ka` | -2.04 | Table 3, "Food_ka1", RSE 8% |
-| `e_fed_highfat_ka2` | -1.08 | Table 3, "Food_ka2", RSE 19.9% |
-| `e_fed_highfat_tlag` | 0.73 | Table 3, "Food_Tlag1", RSE 18.2% |
-| `e_wt_vc` | 0.58 | Table 3, "WT_Vc/F", RSE 27.9% |
-| `e_wt_vp` | 1.15 | Table 3, "WT_Vp/F", RSE 22.5% |
+| `cov_fed_highfat_ka` | -2.04 | Table 3, "Food_ka1", RSE 8% |
+| `cov_fed_highfat_ka_depot2` | -1.08 | Table 3, "Food_ka2", RSE 19.9% |
+| `cov_fed_highfat_tlag` | 0.73 | Table 3, "Food_Tlag1", RSE 18.2% |
+| `cov_wt_vc` | 0.58 | Table 3, "WT_Vc/F", RSE 27.9% |
+| `cov_wt_vp` | 1.15 | Table 3, "WT_Vp/F", RSE 22.5% |
 | `addSd` | 2.14 ng/mL | Table 3, "Add. (ng/mL)", RSE 5.82% |
 | `propSd` | 0.12 | Table 3, "Prop.", RSE 2.27% |
 | All nine `eta*` variances | CV% column | Table 3, "IIV (CV%) (RSE%)"; converted as omega^2 = log(CV^2 + 1) |
@@ -256,8 +256,9 @@ stopifnot(
 
 ```{r figure-1, fig.cap = "Replicates Figure 1 of Chen 2024."}
 sim |>
+  dplyr::filter(time > 0) |>
   dplyr::group_by(treatment, time) |>
-  dplyr::summarise(mean_c = mean(sim), sd_c = stats::sd(sim), .groups = "drop") |>
+  dplyr::summarise(mean_c = mean(pmax(sim, 0)), sd_c = stats::sd(pmax(sim, 0)), .groups = "drop") |>
   dplyr::mutate(
     prandial = ifelse(grepl("fasting", treatment), "(A) Fasted", "(B) Fed"),
     dose     = ifelse(grepl("^20", treatment), "20 mg", "80 mg")
@@ -333,6 +334,7 @@ fig5b <- rxode2::rxSolve(mod, fig5b_events, omega = NA, keep = "treatment") |>
   dplyr::mutate(panel = "(B) 60 mg, WT = 50-80 kg")
 
 dplyr::bind_rows(fig5a, fig5b) |>
+  dplyr::filter(time > 0) |>
   ggplot(aes(time, Cc, colour = treatment)) +
   geom_line() +
   facet_wrap(~panel, scales = "free_y") +
@@ -390,10 +392,19 @@ stopifnot(diff(range(auc_by_dose$auc_per_mg)) / mean(auc_by_dose$auc_per_mg) < 1
 
 # PKNCA validation
 
+The model's published linear-scale combined residual error (`addSd = 2.14 ng/mL`,
+`propSd = 0.12`) can draw slightly negative simulated observations at `time = 0`
+and in the low-concentration tail. Pre-dose (`time = 0`) concentrations are set
+to `0` and negative post-dose draws are floored at `0` before PKNCA so the
+sampling time grid remains intact.
+
 ```{r pknca}
 sim_nca <- sim |>
   dplyr::filter(!is.na(sim)) |>
-  dplyr::select(id, time, treatment, dose_mg, Cc = sim)
+  dplyr::transmute(
+    id, time, treatment, dose_mg,
+    Cc = dplyr::if_else(time == 0, 0, pmax(sim, 0))
+  )
 
 # Guarantee a time = 0 row per subject (extravascular pre-dose Cc = 0).
 sim_nca <- dplyr::bind_rows(
@@ -481,7 +492,7 @@ fed arm (+24%). Each traces to a property of the published model rather than to
 the transcription, and no parameter was adjusted to improve any comparison.
 
 **The 20 mg fed AUC stars are a deliberate feature of the published model.**
-Stepwise covariate modelling retained food only on `ka1`, `ka2` and `Tlag1` --
+Stepwise covariate modelling retained food only on `ka1`, `ka_depot2` and `Tlag1` --
 never on `CL/F` and never on bioavailability -- so the model predicts
 *identical* AUC fasted and fed by construction, whereas the observed 20 mg data
 showed a significant food effect on AUC (p = 0.0021 in Table 2). That the
@@ -610,7 +621,10 @@ cauc_nca <- function(frel, seed = 424242) {
     as.data.frame()
   d <- s |>
     dplyr::filter(!is.na(sim)) |>
-    dplyr::select(id, time, treatment, Cc = sim)
+    dplyr::transmute(
+      id, time, treatment,
+      Cc = dplyr::if_else(time == 0, 0, pmax(sim, 0))
+    )
   d <- dplyr::bind_rows(
     d, d |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
   ) |>

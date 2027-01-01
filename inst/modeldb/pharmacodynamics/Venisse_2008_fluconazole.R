@@ -68,7 +68,7 @@ Venisse_2008_fluconazole <- function() {
     lpopmax <- log(1.48e6)
     label("Maximum Candida carrying capacity Nmax (CFU/mL)")
     # Venisse 2008 Table 2: Nmax = 1.48e6 CFU/mL, SE = 5.54e5.
-    lke <- fixed(log(0.231))
+    lkel_candida <- fixed(log(0.231))
     label("Broth-renewal elimination rate constant Ke; 0.231 = ln(2)/3 h (1/h)")
     # Venisse 2008 Methods (page 938): Ke fixed at 0.231 1/h, equal to the drug
     # 1-compartment kel = CL/V = 0.0924/0.4. Set by experimenters (pump flow rate).
@@ -105,7 +105,7 @@ Venisse_2008_fluconazole <- function() {
     kgrow   <- exp(lkgrow)
     kd   <- exp(lkd)
     popmax <- exp(lpopmax + etalpopmax)
-    ke   <- exp(lke)
+    kel_candida   <- exp(lkel_candida)
     ic50 <- exp(lic50)
 
     # ----- Drug PK micro-constant -----
@@ -126,7 +126,7 @@ Venisse_2008_fluconazole <- function() {
     d/dt(candida) <-
       kgrow * (1 - candida / popmax) * (1 - e_flu) * candida -
       kd * candida -
-      ke * candida
+      kel_candida * candida
 
     # Initial Candida inoculum (Methods page 938: "starting concentration of
     # 5 x 10^3 organisms per ml ... starting inoculum ... was 5 x 10^3 cells

@@ -87,16 +87,16 @@ final-model column.
 | `lvc` (V) | log(16.6) | Table 1 row "V (L)" final-estimate column |
 | `lfdepot` (F, 10 g cast) | log(0.63) | Table 1 row "F (if cast 10 g)" final-estimate column |
 | `lcl` (CL at typical CrCL) | fixed(log(7.14)) | Table 1 row "CL (L h^-1)" with footnote d "equated to creatinine clearance (CLcr)"; 7.14 L/h = 119 mL/min * 60/1000 (population-mean CrCL) |
-| `e_crcl_cl` (power exp on CRCL/119) | fixed(1.0) | Methods: "tobramycin CL was equated to the creatinine clearance (CLcr) value" |
-| `e_dose_524mg_fdepot` (F shift for 20 g cast) | -0.49206 | Table 1 row "F (if cast 20 g)" = 0.32; (0.32 / 0.63 - 1) |
+| `cov_crcl_cl` (power exp on CRCL/119) | fixed(1.0) | Methods: "tobramycin CL was equated to the creatinine clearance (CLcr) value" |
+| `cov_dose_524mg_fdepot` (F shift for 20 g cast) | -0.49206 | Table 1 row "F (if cast 20 g)" = 0.32; (0.32 / 0.63 - 1) |
 | `etalvc ~ 0.58339` | log(0.89^2 + 1) | Table 1 row "V" interpatient-variability CV% = 89 |
 | `etalfdepot ~ 0.43671` | log(0.74^2 + 1) | Table 1 row "F" interpatient-variability CV% = 74 |
 | `propSd <- 0.29` | 0.29 | Table 1 row "sigma_prop (CV%)" = 29 |
 | `addSd <- 0.062` | 0.062 mg/L | Table 1 row "sigma_add (SD in mg/L)" = 0.062 |
 | `d/dt(depot) = -ka * depot` | n/a | Methods: one-compartment model with first-order absorption (a two-compartment model "did not improve the fit") |
 | `d/dt(central) = ka * depot - kel * central` | n/a | Methods one-compartment structural model |
-| `f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_dose_524mg_fdepot * (DOSE == 524))` | n/a | Encodes Table 1's two F values (0.63 for 10 g cast, 0.32 for 20 g cast) via the canonical DOSE indicator (Castro-Surez 2020 precedent) |
-| `cl <- exp(lcl) * (CRCL / 119)^e_crcl_cl` | n/a | Methods: CL equated to CLcr; lcl and e_crcl_cl both fixed |
+| `f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_dose_524mg_fdepot * (DOSE == 524))` | n/a | Encodes Table 1's two F values (0.63 for 10 g cast, 0.32 for 20 g cast) via the canonical DOSE indicator (Castro-Surez 2020 precedent) |
+| `cl <- exp(lcl) * (CRCL / 119)^cov_crcl_cl` | n/a | Methods: CL equated to CLcr; lcl and cov_crcl_cl both fixed |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods: "additive plus proportional error model" |
 
 # Virtual cohort
@@ -339,11 +339,11 @@ cohort:
   bioavailability estimates (0.63 for 10 g cast, 0.32 for 20 g cast,
   Table 1) and a single shared CV of 74 % on F. The model file encodes the
   cohort effect via `f(depot) <- exp(lfdepot + etalfdepot) * (1 +
-  e_dose_524mg_fdepot * (DOSE == 524))`, where `DOSE == 524` follows the
+  cov_dose_524mg_fdepot * (DOSE == 524))`, where `DOSE == 524` follows the
   Castro-Surez 2020 nimotuzumab precedent of using the canonical `DOSE`
   covariate as a per-cohort indicator. No new covariate column was
   registered; the relative-change parameter
-  `e_dose_524mg_fdepot = 0.32 / 0.63 - 1 = -0.49206` reproduces the
+  `cov_dose_524mg_fdepot = 0.32 / 0.63 - 1 = -0.49206` reproduces the
   Table 1 values exactly.
 
 - **CL equated to CrCL with both anchors fixed.** Livio 2014 Methods states
@@ -352,9 +352,9 @@ cohort:
   absence of intravenous injection". CL is therefore not an independent
   THETA but a structural identity CL [L/h] = CrCL [mL/min] * 60 / 1000.
   The model encodes this as a power-1 effect anchored at the cohort-mean
-  CrCL of 119 mL/min: `cl <- exp(lcl) * (CRCL / 119)^e_crcl_cl` with both
+  CrCL of 119 mL/min: `cl <- exp(lcl) * (CRCL / 119)^cov_crcl_cl` with both
   `lcl <- fixed(log(7.14))` (typical CL at population-mean CrCL) and
-  `e_crcl_cl <- fixed(1.0)` (power exponent). Both are wrapped in `fixed()`
+  `cov_crcl_cl <- fixed(1.0)` (power exponent). Both are wrapped in `fixed()`
   because the paper did not estimate either as an independent parameter
   -- they are structural inputs from the equating assumption.
 

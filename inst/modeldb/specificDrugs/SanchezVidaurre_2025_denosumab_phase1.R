@@ -93,7 +93,7 @@ SanchezVidaurre_2025_denosumab_phase1 <- function() {
     label("Apparent volume of distribution V/F (L)") # Table 3, row 'V/F (L)' = 9.33 [1.21% RSE, 95% CI 9.11-9.55]
     lcl <- log(0.123)
     label("Apparent linear clearance CL/F at 70 kg (L/day)") # Table 3, row 'CL/F (L/day)' = 0.123 [3.55% RSE, 95% CI 0.114-0.132]
-    e_wt_cl <- 1.32
+    cov_wt_cl <- 1.32
     label("Power exponent on (WT/70) for CL/F (unitless)") # Table 3, row 'BW~CL' = 1.32 [16.2% RSE, 95% CI 0.901-1.74]
 
     # Michaelis-Menten arm. Table 3 prints Km in 'ng/mL' and Vm in 'ng/day';
@@ -117,7 +117,7 @@ SanchezVidaurre_2025_denosumab_phase1 <- function() {
   model({
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     km <- exp(lkm)
     vmax <- exp(lvmax)
 

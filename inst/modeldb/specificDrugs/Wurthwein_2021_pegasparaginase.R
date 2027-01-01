@@ -162,19 +162,19 @@ Wurthwein_2021_pegasparaginase <- function() {
     # ---- Body surface area -------------------------------------------------
     # Linear and centred on 0.79 m^2; one slope on V and one shared by
     # CLinitial and Qtr (Table 3 footnote (b); ESM Section 4 SCV1 and SCCL).
-    e_bsa_vc   <- 1.56; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                  # Table 3 Final PK model, F_BSA on V 1.56 (RSE 1.5%; bootstrap 1.56, 95% CI 1.51-1.61)
-    e_bsa_cl_q <- 1.44; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")  # Table 3 Final PK model, F_BSA on CLinitial + Qtr 1.44 (RSE 1.6%; bootstrap 1.44, 95% CI 1.40-1.49)
+    cov_bsa_vc   <- 1.56; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                  # Table 3 Final PK model, F_BSA on V 1.56 (RSE 1.5%; bootstrap 1.56, 95% CI 1.51-1.61)
+    cov_bsa_cl_q <- 1.44; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")  # Table 3 Final PK model, F_BSA on CLinitial + Qtr 1.44 (RSE 1.6%; bootstrap 1.44, 95% CI 1.40-1.49)
 
     # ---- Treatment-phase fractional changes --------------------------------
     # (1 + F) factors against the FIRST induction dose (Table 3 footnote (c)).
-    e_piad26_vc <- -0.159; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")            # Table 3 Final PK model, F(V Induction 2. admin) -0.159 (RSE 5.1%; bootstrap -0.159, 95% CI -0.174 to -0.142)
-    e_piid8_vc  <- -0.284; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")                 # Table 3 Final PK model, F(V Reinduction) -0.284 (RSE 2.9%; bootstrap -0.283, 95% CI -0.300 to -0.266)
-    e_piad26_cl <- -0.110; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")     # Table 3 Final PK model, F(CLinitial Induction 2. admin) -0.110 (RSE 9.5%; bootstrap -0.110, 95% CI -0.131 to -0.087)
-    e_piid8_cl  <- -0.412; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")          # Table 3 Final PK model, F(CLinitial Reinduction) -0.412 (RSE 2.4%; bootstrap -0.411, 95% CI -0.430 to -0.391)
+    cov_piad26_vc <- -0.159; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")            # Table 3 Final PK model, F(V Induction 2. admin) -0.159 (RSE 5.1%; bootstrap -0.159, 95% CI -0.174 to -0.142)
+    cov_piid8_vc  <- -0.284; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")                 # Table 3 Final PK model, F(V Reinduction) -0.284 (RSE 2.9%; bootstrap -0.283, 95% CI -0.300 to -0.266)
+    cov_piad26_cl <- -0.110; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")     # Table 3 Final PK model, F(CLinitial Induction 2. admin) -0.110 (RSE 9.5%; bootstrap -0.110, 95% CI -0.131 to -0.087)
+    cov_piid8_cl  <- -0.412; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")          # Table 3 Final PK model, F(CLinitial Reinduction) -0.412 (RSE 2.4%; bootstrap -0.411, 95% CI -0.430 to -0.391)
 
     # ---- Age and sex on initial clearance ----------------------------------
-    e_age_cl  <- 0.018;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # Table 3 Final PK model, F(Age > 8 years) 0.018 (RSE 19.3%; bootstrap 0.018, 95% CI 0.011-0.025)
-    e_sexf_cl <- -0.071; label("Fractional change in CLinitial for females (unitless)")    # Table 3 Final PK model, F Sex -0.071 (RSE 16.7%; bootstrap -0.071, 95% CI -0.095 to -0.046)
+    cov_age_cl  <- 0.018;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # Table 3 Final PK model, F(Age > 8 years) 0.018 (RSE 19.3%; bootstrap 0.018, 95% CI 0.011-0.025)
+    cov_sexf_cl <- -0.071; label("Fractional change in CLinitial for females (unitless)")    # Table 3 Final PK model, F Sex -0.071 (RSE 16.7%; bootstrap -0.071, 95% CI -0.095 to -0.046)
 
     # ---- Inter-individual variability --------------------------------------
     # Exponential (ESM Section 4: CLP = TVCLP*EXP(ETA(2)+IOVCL)); the printed
@@ -218,17 +218,17 @@ Wurthwein_2021_pegasparaginase <- function() {
     # form with SCCL for CLP and Q. THETA = printed per-m^2 value * 0.79 m^2
     # (Table 3 footnote: values 'converted from L/day/0.79m2 or L/0.79m2 to
     # L/day/m2 or L/m2').
-    fbsa_vc <- 0.79 * (1 + e_bsa_vc * (BSA - 0.79))
-    fbsa_cl <- 0.79 * (1 + e_bsa_cl_q * (BSA - 0.79))
+    fbsa_vc <- 0.79 * (1 + cov_bsa_vc * (BSA - 0.79))
+    fbsa_cl <- 0.79 * (1 + cov_bsa_cl_q * (BSA - 0.79))
 
     # ---- Age, sex and treatment phase on initial clearance -----------------
     # Hockey stick at 8 years; the sub-8-year slope is fixed to 0 in the
     # control stream, so the factor is 1 there.
-    fage_cl <- 1 + e_age_cl * (AGE - 8) * (AGE > 8)
-    fsex_cl <- 1 + e_sexf_cl * SEXF
+    fage_cl <- 1 + cov_age_cl * (AGE - 8) * (AGE > 8)
+    fsex_cl <- 1 + cov_sexf_cl * SEXF
 
-    fphase_vc <- 1 + occ2 * e_piad26_vc + occ3 * e_piid8_vc
-    fphase_cl <- 1 + occ2 * e_piad26_cl + occ3 * e_piid8_cl
+    fphase_vc <- 1 + occ2 * cov_piad26_vc + occ3 * cov_piid8_vc
+    fphase_cl <- 1 + occ2 * cov_piad26_cl + occ3 * cov_piid8_cl
 
     # ---- Individual parameters ---------------------------------------------
     vc <- exp(lvc + iov_vc) * fbsa_vc * fphase_vc

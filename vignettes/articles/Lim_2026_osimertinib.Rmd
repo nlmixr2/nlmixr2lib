@@ -73,10 +73,10 @@ str(rxode2::rxode2(mod)$population)
 | `lvc` | log(1110 L) | Table 3 |
 | `lcl_az5104` | log(40.1 L/h) | Table 3 |
 | `lvc_az5104` | log(432 L) | Table 3 |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_cl_az5104` | 0.105, 0.249, 0.36 | Table 3; Section 3.2 equations |
-| `e_alb_cl`, `e_alb_vc`, `e_alb_cl_az5104` | 0.458, 0.199, 0.879 | Table 3; Section 3.2 equations |
-| `e_sexm_cl_az5104` | -0.217, as `(1 + theta * SEX)` | Table 3; Section 3.2 equation for CLm/F |
-| `e_sexm_vc_az5104` | -0.457, as `exp(theta * SEX)` | Table 3; Section 3.2 equation for Vm/F |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_cl_az5104` | 0.105, 0.249, 0.36 | Table 3; Section 3.2 equations |
+| `cov_alb_cl`, `cov_alb_vc`, `cov_alb_cl_az5104` | 0.458, 0.199, 0.879 | Table 3; Section 3.2 equations |
+| `cov_sexm_cl_az5104` | -0.217, as `(1 + theta * SEX)` | Table 3; Section 3.2 equation for CLm/F |
+| `cov_sexm_vc_az5104` | -0.457, as `exp(theta * SEX)` | Table 3; Section 3.2 equation for Vm/F |
 | Covariate centring | 64.57 kg, 3.87 g/dL | Section 3.2 |
 | SEX coding | 1 = male, 0 = female | Section 3.2 |
 | `etalcl`, `etalvc`, `etalcl_az5104`, `etalvc_az5104` (variances) | 0.0124, 0.0208, 0.346, 0.763 | Table 3 |

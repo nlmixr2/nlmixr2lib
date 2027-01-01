@@ -1,0 +1,18 @@
+names:
+- dof_resid
+type: paper-named-param
+role: 'Degrees of freedom of a Student-t residual error.'
+example_models:
+- Bienert_2025_sufentanil.R
+- Watson_2022_covid19_biexponential.R
+- Watson_2022_covid19_exponential.R
+- Watson_2022_covid19_updown.R
+- Wiczling_2016_dexmedetomidine.R
+notes: 'Papers write it `nu`.'
+former_names:
+- name: nu
+  now: dof_resid
+  models: 5
+  step: greek-letters
+gloss: canonical degrees of freedom of a Student-t residual error
+section: Paper-named mechanistic parameters

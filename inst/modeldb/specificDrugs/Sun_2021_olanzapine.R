@@ -236,19 +236,19 @@ Sun_2021_olanzapine <- function() {
 
     # Continuous covariate effects: ln(TVP) = ln(theta_P) + theta_COV * ln(COV / TVCOV)
     # (Methods 'Model Development').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 3 'WT on CL/F' = 0.75 (fixed), footnote b 'Fixed at allometric exponent'
-    e_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 3 'WT on Vc/F' = 1.0 (fixed), footnote b
-    e_age_vc <- 0.356; label("Power exponent of age on Vc/F (unitless)") # Table 3 'Age on Vc/F' = 0.356 (RSE 11.8%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 3 'WT on CL/F' = 0.75 (fixed), footnote b 'Fixed at allometric exponent'
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 3 'WT on Vc/F' = 1.0 (fixed), footnote b
+    cov_age_vc <- 0.356; label("Power exponent of age on Vc/F (unitless)") # Table 3 'Age on Vc/F' = 0.356 (RSE 11.8%)
 
     # Categorical covariate effects: ln(TVP) = ln(theta_P) + CAT * ln(theta_CAT), i.e.
     # TVP = theta_P * theta_CAT^CAT (Methods 'Model Development').
-    e_conmed_rifampicin_cl <- 1.80; label("Rifampin coadministration multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Rifampin inducer effect ... on CL/F' = 1.80 (RSE 4.45%)
-    e_smoke_cl <- 1.30; label("Smoker multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Smoking (smokers vs nonsmokers) on CL/F' = 1.30 (RSE 3.64%)
-    e_fed_fdepot <- 0.943; label("Fed-state multiplicative factor on relative bioavailability; power-form base (unitless)") # Table 3 'Food (fed vs fasted) on F' = 0.943 (RSE 2.26%)
-    e_hepimp_mod_cl <- fixed(0.875); label("Moderate hepatic impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Moderate hepatic impairment ... on CL/F' = 0.875 (fixed), footnote a
-    e_renalimp_sev_cl <- 0.801; label("Severe renal impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Severe renal impairment ... on CL/F' = 0.801 (RSE 5.67%)
-    e_race_black_cl <- 1.10; label("Black race multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Race (Black vs non-Black) on CL/F' = 1.10 (RSE 3.22%)
-    e_sexf_cl <- 0.862; label("Female sex multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Sex (women vs men) on CL/F' = 0.862 (RSE 3.56%)
+    cov_conmed_rifampicin_cl <- 1.80; label("Rifampin coadministration multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Rifampin inducer effect ... on CL/F' = 1.80 (RSE 4.45%)
+    cov_smoke_cl <- 1.30; label("Smoker multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Smoking (smokers vs nonsmokers) on CL/F' = 1.30 (RSE 3.64%)
+    cov_fed_fdepot <- 0.943; label("Fed-state multiplicative factor on relative bioavailability; power-form base (unitless)") # Table 3 'Food (fed vs fasted) on F' = 0.943 (RSE 2.26%)
+    cov_hepimp_mod_cl <- fixed(0.875); label("Moderate hepatic impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Moderate hepatic impairment ... on CL/F' = 0.875 (fixed), footnote a
+    cov_renalimp_sev_cl <- 0.801; label("Severe renal impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Severe renal impairment ... on CL/F' = 0.801 (RSE 5.67%)
+    cov_race_black_cl <- 1.10; label("Black race multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Race (Black vs non-Black) on CL/F' = 1.10 (RSE 3.22%)
+    cov_sexf_cl <- 0.862; label("Female sex multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Sex (women vs men) on CL/F' = 0.862 (RSE 3.56%)
 
     # Inter-individual variability: Table 3 reports omega^2 (log-scale variances);
     # the CV% column is sqrt(exp(omega^2) - 1) for omega^2 > 0.15 (table footnote),
@@ -279,16 +279,16 @@ Sun_2021_olanzapine <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2 + oc3 * etaiov_ka_3
 
     # Individual parameters (Methods 'Model Development' covariate forms; Table 3).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      e_conmed_rifampicin_cl^CONMED_RIFAMPICIN * e_smoke_cl^SMOKE *
-      e_hepimp_mod_cl^HEPIMP_MOD * e_renalimp_sev_cl^RENALIMP_SEV *
-      e_race_black_cl^RACE_BLACK * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 36)^e_age_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      cov_conmed_rifampicin_cl^CONMED_RIFAMPICIN * cov_smoke_cl^SMOKE *
+      cov_hepimp_mod_cl^HEPIMP_MOD * cov_renalimp_sev_cl^RENALIMP_SEV *
+      cov_race_black_cl^RACE_BLACK * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 36)^cov_age_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka) * exp(iov_ka)
     tlag <- exp(ltlag + etaltlag)
-    fdepot <- e_fed_fdepot^FED
+    fdepot <- cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q / vc

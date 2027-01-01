@@ -22,20 +22,14 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     "doi:10.1128/AAC.00090-17"
   )
   vignette <- "Lestner_2017_amphotericinB_liposomal"
-  paper_specific_parameters <- c(
-    "lc50g",
-    "lfungus0",
-    "lkcb",
-    "lkgmax",
-    "lv_brain"
-  )
+  paper_specific_parameters <- c("lfungus0", "lkgmax")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Lestner 2017 Equations 1-4: X1, X2, X3 are amounts of amphotericin B (mg)
   # in the central (plasma), peripheral, and cerebrum compartments; N is the
   # fungal density in the cerebrum (CFU/g). `cerebrum` and `fungus` are
   # genuinely paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: `cerebrum` holds a drug AMOUNT (not a
+  # data-raw/registers/compartments/: `cerebrum` holds a drug AMOUNT (not a
   # concentration, so it is not a `brain_<region>` state) and `fungus` holds an
   # organism density, not a drug.
   paper_specific_compartments <- c("cerebrum", "fungus")
@@ -125,9 +119,9 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     label("Central-to-peripheral rate constant Kcp (1/h)") # Table 1 'Kcp (h-1)' median = 10.52 (mean 11.99)
     lk21 <- log(23.33)
     label("Peripheral-to-central rate constant Kpc (1/h)") # Table 1 'Kpc (h-1)' median = 23.33 (mean 15.70)
-    lkcb <- log(0.22)
+    lk_central_cerebrum <- log(0.22)
     label("Central-to-cerebrum rate constant Kcb (1/h)") # Table 1 'Kcb (h-1)' median = 0.22 (mean 0.16)
-    lkbc <- log(0.01)
+    lk_cerebrum_central <- log(0.01)
     label("Cerebrum-to-central rate constant Kbc (1/h)") # Table 1 'Kbc (h-1)' median = 0.01 (mean 0.034)
 
     # Pharmacodynamics (fungal growth in the cerebrum), Lestner 2017 Table 1
@@ -136,7 +130,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     label("Maximum fungal growth rate Kg max (1/h)") # Table 1 'Kg max (log10 CFU/g/h)' median = 0.084 (mean 0.096)
     hill <- 7.72
     label("Hill slope for suppression of fungal growth Hg (unitless)") # Table 1 'Hg' median = 7.72 (mean 7.96)
-    lc50g <- log(0.056)
+    lic50_growth <- log(0.056)
     label("Cerebral amphotericin B at half-maximal growth suppression C50g (mg/L)") # Table 1 'C50 g (mg/liter)' median = 0.056 (mean 0.088)
     lpopmax <- log(57435030)
     label("Maximum (carrying-capacity) fungal density Popmax (CFU/g)") # Table 1 'Popmax (CFU/g)' median = 57,435,030 (mean 23,785,100)
@@ -157,11 +151,11 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     etalvc ~ 0.337266 # Table 1 SD 0.0019 on mean 0.003 -> log(1 + (0.0019/0.003)^2)
     etalk12 ~ 0.523118 # Table 1 SD 9.94 on mean 11.99 -> log(1 + (9.94/11.99)^2)
     etalk21 ~ 0.42407 # Table 1 SD 11.41 on mean 15.70 -> log(1 + (11.41/15.70)^2)
-    etalkcb ~ 0.00657987 # Table 1 SD 0.013 on mean 0.16 -> log(1 + (0.013/0.16)^2)
-    etalkbc ~ 0.810546 # Table 1 SD 0.038 on mean 0.034 -> log(1 + (0.038/0.034)^2)
+    etalk_central_cerebrum ~ 0.00657987 # Table 1 SD 0.013 on mean 0.16 -> log(1 + (0.013/0.16)^2)
+    etalk_cerebrum_central ~ 0.810546 # Table 1 SD 0.038 on mean 0.034 -> log(1 + (0.038/0.034)^2)
     etalkgmax ~ 0.111688 # Table 1 SD 0.033 on mean 0.096 -> log(1 + (0.033/0.096)^2)
     etahill ~ 0.449908 # Table 1 SD 6.00 on mean 7.96 -> log(1 + (6.00/7.96)^2)
-    etalc50g ~ 0.829129 # Table 1 SD 0.100 on mean 0.088 -> log(1 + (0.100/0.088)^2)
+    etalic50_growth ~ 0.829129 # Table 1 SD 0.100 on mean 0.088 -> log(1 + (0.100/0.088)^2)
     etalpopmax ~ 0.000109595 # Table 1 SD 249,007 on mean 23,785,100 -> log(1 + (249007/23785100)^2)
     etalfungus0 ~ 0.417912 # Table 1 SD 133.97 on mean 186 -> log(1 + (133.97/186)^2)
 
@@ -179,11 +173,11 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kcb <- exp(lkcb + etalkcb)
-    kbc <- exp(lkbc + etalkbc)
+    k_central_cerebrum <- exp(lk_central_cerebrum + etalk_central_cerebrum)
+    k_cerebrum_central <- exp(lk_cerebrum_central + etalk_cerebrum_central)
     kgmax <- exp(lkgmax + etalkgmax)
     hilli <- hill * exp(etahill)
-    c50g <- exp(lc50g + etalc50g)
+    ic50_growth <- exp(lic50_growth + etalic50_growth)
     popmax <- exp(lpopmax + etalpopmax)
     v_brain <- exp(lv_brain)
     fungus0 <- exp(lfungus0 + etalfungus0)
@@ -193,9 +187,9 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     # Lestner 2017 Equations 1-3. The intravenous injection R1 is applied on
     # the dosing rows (bolus into central).
     d/dt(central) <-
-      -(kel + k12 + kcb) * central + k21 * peripheral1 + kbc * cerebrum
+      -(kel + k12 + k_central_cerebrum) * central + k21 * peripheral1 + k_cerebrum_central * cerebrum
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(cerebrum) <- kcb * central - kbc * cerebrum
+    d/dt(cerebrum) <- k_central_cerebrum * central - k_cerebrum_central * cerebrum
 
     # Lestner 2017 Equation 4: capacity-limited fungal growth suppressed by a
     # Hill function of the cerebral drug amount. The suppression term is
@@ -204,7 +198,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
     # divided by the scaling volume Vm).
     d/dt(fungus) <-
       kgmax *
-      (1 - (cerebrum^hilli / v_brain) / (cerebrum^hilli / v_brain + c50g^hilli)) *
+      (1 - (cerebrum^hilli / v_brain) / (cerebrum^hilli / v_brain + ic50_growth^hilli)) *
       (1 - fungus / popmax) * fungus
 
     fungus(0) <- fungus0

@@ -15,13 +15,7 @@ Ritter_2009_ddt <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "ea",
-    "flipid",
-    "i0",
-    "kdecint",
-    "kelim"
-  )
+  paper_specific_parameters <- c("flipid", "kdecint", "kelim")
 
   compartmentData <- list(
     central = list(
@@ -39,9 +33,9 @@ Ritter_2009_ddt <- function() {
     label("Whole-body (human) elimination rate constant (1/year)") # Ritter 2009 Fig 2: t1/2elim = 8 y -> ln(2)/8 = 0.0866434
     kdecint <- 0.0577623
     label("First-order rate constant of decline in daily intake (1/year)") # Ritter 2009 Fig 2: t1/2dec = 12 y -> ln(2)/12 = 0.0577623
-    i0 <- 20000
+    rbase_intake <- 20000
     label("Daily intake at the reference time t0, per person (ng/day)") # Ritter 2009 Fig 2 caption: I0 = 20000 ng/person/day
-    ea <- fixed(0.9)
+    fa <- fixed(0.9)
     label("Fraction of chemical absorbed (fraction)") # Ritter 2009 Methods (Eq 2), Moser & McLachlan 2001
     bw <- fixed(70)
     label("Body weight; standard adult reference (kg)") # assumed 70 kg standard adult; exact value in the unretrievable Supplemental Material
@@ -57,12 +51,12 @@ Ritter_2009_ddt <- function() {
     uconv <- 0.36525
 
     # Equation 1: exponentially declining daily intake; t is years since t0.
-    intake <- i0 * exp(-kdecint * t)
+    intake <- rbase_intake * exp(-kdecint * t)
 
     # Equation 2: one-compartment body burden on a lipid-normalized basis.
     # The single compartment holds concentration (ng/g lipid) directly, so the
     # distribution volume is implicitly unity and Cc equals the state value.
-    d/dt(central) <- -kelim * central + uconv * ea * intake / (bw * flipid)
+    d/dt(central) <- -kelim * central + uconv * fa * intake / (bw * flipid)
     central(0) <- 0 # boundary condition C(t0) = 0 (Ritter 2009 Eq 3)
 
     # Body burden observable (ng/g lipid). Deterministic mechanistic model:

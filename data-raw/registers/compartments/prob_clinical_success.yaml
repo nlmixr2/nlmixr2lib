@@ -12,6 +12,7 @@ example_models:
 - Tanigawara_2012_garenoxacin_cure_cart.R
 - Huang_2026_colistinSulfate_clinical_success.R
 - AranzanaCliment_2024_colistin_meropenem.R
+- Jia_2020_posaconazole_clinical_success.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
   shape-validated by `conv$probOutputRegex`, so no separate ruling was needed; this
   entry is the required documentation. **The cure definition is NOT part of the name

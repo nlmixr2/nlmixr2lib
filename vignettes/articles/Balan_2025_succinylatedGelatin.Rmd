@@ -67,11 +67,11 @@ str(rxode2::rxode(readModelDb("Balan_2025_succinylatedGelatin"))$population)
 | `lk12` (tvk12) | 1.57 x 10^-3 1/min | Table 3 |
 | `lk21` (tvk21) | 0.66 x 10^-3 1/min | Table 3 |
 | `lkel` (tvk10) | 5.97 x 10^-3 1/min | Table 3 |
-| `e_dose_norepinephrine_ugmin_kel` | 0.33 per ug/min | Table 3, row k10 / NA rate |
-| `e_dose_norepinephrine_ugmin_k12` | 1.23 per ug/min | Table 3, row k12 / NA rate |
-| `e_dose_norepinephrine_ugmin_k21` | 5.80 per ug/min | Table 3, row k21 / NA rate |
-| `e_dose_norepinephrine_ugmin_vc` | -0.027 per ug/min | Table 3, row Vc / NA rate |
-| `e_wt_vc` | 0.55 | Table 3, row Vc / Body weight |
+| `cov_dose_norepinephrine_ugmin_kel` | 0.33 per ug/min | Table 3, row k10 / NA rate |
+| `cov_dose_norepinephrine_ugmin_k12` | 1.23 per ug/min | Table 3, row k12 / NA rate |
+| `cov_dose_norepinephrine_ugmin_k21` | 5.80 per ug/min | Table 3, row k21 / NA rate |
+| `cov_dose_norepinephrine_ugmin_vc` | -0.027 per ug/min | Table 3, row Vc / NA rate |
+| `cov_wt_vc` | 0.55 | Table 3, row Vc / Body weight |
 | Linear noradrenaline model, centred on 0 ug/min; power weight model, centred on 80 kg | -- | Table 3 footnote |
 | `addSd` | fixed(0) | not reported |
 | Baseline Vt = Vc k12 / k21 (derived output `vp`) | 5.14 L = 64.2 mL/kg at 80 kg | Results, Kinetic Analysis |
@@ -87,7 +87,7 @@ mod <- readModelDb("Balan_2025_succinylatedGelatin")
 ui <- rxode2::rxode(mod)
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 kel0 <- exp(th[["lkel"]])
-kel3 <- kel0 * (1 + th[["e_dose_norepinephrine_ugmin_kel"]] * 3)
+kel3 <- kel0 * (1 + th[["cov_dose_norepinephrine_ugmin_kel"]] * 3)
 vt_mlkg <- 1000 * exp(th[["lvc"]]) * exp(th[["lk12"]]) / exp(th[["lk21"]]) / 80
 tibble::tibble(
   Quantity = c(

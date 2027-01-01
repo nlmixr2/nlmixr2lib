@@ -82,11 +82,11 @@ published mean profiles from three studies:
 * **Metformin 1,500 mg single oral dose** -- plasma and whole-blood
   concentrations and urinary excretion, Tucker et al. 1981
   (Br J Clin Pharmacol 12:235-246). This is the data set that determined `ka`,
-  `ktrans` and `RMATE/dif`.
+  `k_transit1_intestine1` and `RMATE/dif`.
 * **Metformin 250 mg single oral dose, with and without 400 mg cimetidine** --
   the six-subject crossover of Somogyi et al. 1987
   (Br J Clin Pharmacol 23:545-551), which supplies both the control arm used to
-  re-fit `ktrans` and `RMATE/dif` at 250 mg and the observed interaction
+  re-fit `k_transit1_intestine1` and `RMATE/dif` at 250 mg and the observed interaction
   ratios.
 * **Cimetidine 400 mg single oral dose** -- Grahnen et al. 1979
   (Eur J Clin Pharmacol 16:335-340).
@@ -107,16 +107,16 @@ parameters that are not simply physiology.
 | OCT1 bidirectional transport | Michaelis-Menten with `exp(N_h) / R_OCT1,inf/eff` | Methods eq. 3-4 |
 | OCT2 bidirectional transport | Michaelis-Menten with `exp(N_vpt) / R_OCT2,inf/eff` | Methods eq. 5 |
 | MATE efflux | Michaelis-Menten, `Vmax,MATE / (Km,MATE + C_cell)` | Methods eq. 6 |
-| `CL_int,sec = PS_r,inf * beta_kidney` | -- | Methods eqs. 7-14 |
+| `CL_int,sec = PS_r,inf * f_elimination_kidney` | -- | Methods eqs. 7-14 |
 | Competitive inhibition `PS_act(+I) = PS_act / (1 + I/Ki)` | -- | Methods eq. 15 |
-| Hepatic hybrid-to-elementary conversion | `PS_h,act = CL_int,all / (beta_liver (1 + R_dif))` | Supplemental Text eqs. 1-5; Suppl. S2 "Other equations" |
-| Hepatic `CL_int,met` | `CL_int,all / ((1 - beta_liver)(1 + R_dif)) * R_dif / gamma_h` | Erratum eq. 1 -- the form the authors ran; see Published erratum |
+| Hepatic hybrid-to-elementary conversion | `PS_h,act = CL_int,all / (f_elimination_liver (1 + R_dif))` | Supplemental Text eqs. 1-5; Suppl. S2 "Other equations" |
+| Hepatic `CL_int,met` | `CL_int,all / ((1 - f_elimination_liver)(1 + R_dif)) * R_dif / gamma_h` | Erratum eq. 1 -- the form the authors ran; see Published erratum |
 | Nernst ratio `gamma_h` | 4.46 | Supplemental Text eq. 7 |
 | Metformin `ka` | 0.21 /h | Table 1 (both dose panels) |
-| Metformin `ktrans` | 2.4 /h (1,500 mg); 0.61 /h (250 mg) | Table 1 |
+| Metformin `k_transit1_intestine1` | 2.4 /h (1,500 mg); 0.61 /h (250 mg) | Table 1 |
 | Metformin `RMATE/dif` | 153 / 213 / 325 / 814 (1,500 mg); 183 / 261 / 402 / 1,143 (250 mg) | Table 1 |
 | Metformin `FaFg` | 0.57 (1,500 mg); 0.84 (250 mg) | Table S1 |
-| Metformin `CL_int,all`, `R_dif`, `beta_liver` | 10.7 L/h, 0.186, 0.5 | Table S1 |
+| Metformin `CL_int,all`, `R_dif`, `f_elimination_liver` | 10.7 L/h, 0.186, 0.5 | Table S1 |
 | Metformin `Kp` adipose / muscle / skin | 0.27 / 2.09 / 1.46 | Table S1 |
 | Metformin in vitro `Km` OCT1 / OCT2 / MATEs | 1,470 / 1,178 / 740 umol/L | Table S1 |
 | Metformin `Pd`, membrane potential | 1.8e-5 m/h, -40 mV (liver) | Table S1 |
@@ -124,7 +124,7 @@ parameters that are not simply physiology.
 | Kidney flows, areas, potentials, pH | -- | Table S3 |
 | Cimetidine compound layer | -- | Table S4 |
 | Cimetidine `Ki` OCT1 / OCT2 / MATEs | 104 / 159 / 3.93 umol/L | Table 2 footnote |
-| Fitted in vivo `Ki` for MATEs | 1.71 / 1.34 / 0.64 / 0.23 umol/L | Table 3 (pre-erratum; the erratum's recalculated range is 0.25-1.2 umol/L, not printed per `beta_kidney`) |
+| Fitted in vivo `Ki` for MATEs | 1.71 / 1.34 / 0.64 / 0.23 umol/L | Table 3 (pre-erratum; the erratum's recalculated range is 0.25-1.2 umol/L, not printed per `f_elimination_kidney`) |
 
 # Structural check: mass balance
 
@@ -179,7 +179,7 @@ stopifnot(
 # Derived-parameter check
 
 The paper's Discussion prints the elementary renal parameters it back-solves
-from `beta_kidney` and `RMATE/dif` for the 1,500 mg fit at `beta_kidney` = 0.1.
+from `f_elimination_kidney` and `RMATE/dif` for the 1,500 mg fit at `f_elimination_kidney` = 0.1.
 Those are a direct, deterministic check on the hybrid-to-elementary conversion
 before any ODE is integrated: they involve no data, no integration and no
 fitting, so they either reproduce or the transcription is wrong.
@@ -263,12 +263,12 @@ ggplot2::ggplot(s1500, ggplot2::aes(time, urine / 1000)) +
 
 ## Figure 2e-h: 250 mg single oral dose
 
-The 250 mg absorption parameters differ (`ktrans` 0.61 /h, `FaFg` 0.84), and
+The 250 mg absorption parameters differ (`k_transit1_intestine1` 0.61 /h, `FaFg` 0.84), and
 `RMATE/dif` was re-fitted at 183. Overriding them on the shipped model is how a
 user switches dose level.
 
 ```{r fig2eh}
-pars250 <- c(lktrans = log(0.61), fafg = 0.84, lr_mate_dif = log(183))
+pars250 <- c(lk_transit1_intestine1 = log(0.61), fafg = 0.84, lr_mate_dif = log(183))
 s250 <- as.data.frame(rxode2::rxSolve(
   met,
   rxode2::et(amt = 250 * 1000, cmt = "transit1") |> rxode2::et(seq(0, 12, by = 0.05)),
@@ -420,13 +420,13 @@ stopifnot(
 ## Figure 3: metformin with and without cimetidine
 
 ```{r fig3}
-ddi_solve <- function(cim_dose, beta_kidney, r_mate_dif, ki_mate_um) {
+ddi_solve <- function(cim_dose, f_elimination_kidney, r_mate_dif, ki_mate_um) {
   ev <- rxode2::et(amt = 250 * 1000, cmt = "transit1_met")
   if (cim_dose > 0) ev <- rxode2::et(ev, amt = cim_dose * 1000, cmt = "intestine_cim")
   as.data.frame(rxode2::rxSolve(
     ddi, rxode2::et(ev, seq(0, 12, by = 0.02)),
     params = c(
-      beta_kidney_met = beta_kidney,
+      f_elimination_kidney_met = f_elimination_kidney,
       lr_mate_dif_met = log(r_mate_dif),
       ki_mate_um = ki_mate_um
     ),
@@ -470,14 +470,14 @@ stopifnot(
 
 ## Table 2: in vitro Ki values across beta_kidney
 
-`beta_kidney` is the fraction of drug entering the proximal tubule cell that
+`f_elimination_kidney` is the fraction of drug entering the proximal tubule cell that
 leaves to the urine rather than refluxing to blood; it could not be estimated
 from the metformin data, so the authors carried four fixed values and refitted
 `RMATE/dif` at each.
 
 ```{r table2}
 beta_grid <- data.frame(
-  beta_kidney = c(0.1, 0.3, 0.5, 0.8),
+  f_elimination_kidney = c(0.1, 0.3, 0.5, 0.8),
   r_mate_dif = c(183, 261, 402, 1143),
   ki_invivo = c(1.71, 1.34, 0.64, 0.23),
   paper_auc_invitro = c(1.23, 1.19, 1.14, 1.07),
@@ -496,11 +496,11 @@ ratios <- function(beta, rmd, ki) {
     clr = unname(b["clr"] / a["clr"]))
 }
 
-invitro <- t(mapply(ratios, beta_grid$beta_kidney, beta_grid$r_mate_dif, 3.93))
-invivo <- t(mapply(ratios, beta_grid$beta_kidney, beta_grid$r_mate_dif, beta_grid$ki_invivo))
+invitro <- t(mapply(ratios, beta_grid$f_elimination_kidney, beta_grid$r_mate_dif, 3.93))
+invivo <- t(mapply(ratios, beta_grid$f_elimination_kidney, beta_grid$r_mate_dif, beta_grid$ki_invivo))
 
 tab2 <- data.frame(
-  beta_kidney = beta_grid$beta_kidney,
+  f_elimination_kidney = beta_grid$f_elimination_kidney,
   AUC_paper = beta_grid$paper_auc_invitro, AUC_model = invitro[, "auc"],
   Cmax_paper = beta_grid$paper_cmax_invitro, Cmax_model = invitro[, "cmax"],
   CLr_paper = beta_grid$paper_clr_invitro, CLr_model = invitro[, "clr"]
@@ -513,7 +513,7 @@ knitr::kable(
 
 ```{r table3}
 tab3 <- data.frame(
-  beta_kidney = beta_grid$beta_kidney,
+  f_elimination_kidney = beta_grid$f_elimination_kidney,
   Ki_MATE = beta_grid$ki_invivo,
   AUC_paper = beta_grid$paper_auc_invivo, AUC_model = invivo[, "auc"],
   Cmax_paper = beta_grid$paper_cmax_invivo, Cmax_model = invivo[, "cmax"],
@@ -526,10 +526,10 @@ knitr::kable(
 ```
 
 Both tables reproduce the paper's qualitative structure exactly. With the
-in vitro Ki the predicted interaction weakens monotonically as `beta_kidney`
-rises, because a larger `beta_kidney` means the luminal MATE step is less
-rate-determining and inhibiting it matters less. With the per-`beta_kidney`
-fitted in vivo Ki the ratios become almost `beta_kidney`-invariant, which is
+in vitro Ki the predicted interaction weakens monotonically as `f_elimination_kidney`
+rises, because a larger `f_elimination_kidney` means the luminal MATE step is less
+rate-determining and inhibiting it matters less. With the per-`f_elimination_kidney`
+fitted in vivo Ki the ratios become almost `f_elimination_kidney`-invariant, which is
 the paper's point that the clinical data cannot distinguish the four values.
 
 ```{r ddi-gate}
@@ -654,17 +654,17 @@ two errors:
 **The liver equation.** The software computed the hepatic intrinsic metabolic
 clearance with erratum eq. 1,
 
-`CL_int,met = CL_h,int,all / ((1 - beta_liver) (1 + R_dif)) * R_dif / gamma`,
+`CL_int,met = CL_h,int,all / ((1 - f_elimination_liver) (1 + R_dif)) * R_dif / gamma`,
 
 where the correct form, erratum eq. 2, is
 
-`CL_int,met = CL_h,int,all / ((1 - beta_liver) (1 + R_dif)) * (R_dif / gamma + exp(N) / R_OCT1,inf/eff)`.
+`CL_int,met = CL_h,int,all / ((1 - f_elimination_liver) (1 + R_dif)) * (R_dif / gamma + exp(N) / R_OCT1,inf/eff)`.
 
 Eq. 1 leaves out the OCT1-mediated efflux from the hepatocyte. The erratum
 states that correcting it raised the hepatic share of total metformin clearance
-from 15% to 23%, changed the fitted `ka`, `ktrans` and `RMATE/dif`, and moved
+from 15% to 23%, changed the fitted `ka`, `k_transit1_intestine1` and `RMATE/dif`, and moved
 the fitted in vivo MATE `Ki` range from 0.23-1.7 to 0.25-1.2 umol/L. The
-recalculated `ka`, `ktrans` and `RMATE/dif` are **not printed** in the erratum,
+recalculated `ka`, `k_transit1_intestine1` and `RMATE/dif` are **not printed** in the erratum,
 and the open-access article still carries the original Table 1 and Table 3.
 The erratum says the DDI conclusion is unchanged: the interaction is mediated
 by MATEs, not OCT2.
@@ -674,14 +674,14 @@ the form the authors actually ran for every published number, and so the only
 form consistent with the Table 1 parameters, which are the only fitted values
 available. The chunk below shows why swapping in eq. 2 alone would be wrong.
 Eq. 1 reproduces the erratum's pre-correction 15% hepatic share. Eq. 2 is the
-form that satisfies Table S1's `beta_liver = 0.5` exactly, but without the
+form that satisfies Table S1's `f_elimination_liver = 0.5` exactly, but without the
 refitted absorption and MATE parameters it overshoots the corrected 23% and no
 longer reproduces the paper's simulated 1,500 mg AUC0-24 of 20.1 mg*h/L.
 
 ```{r erratum-liver}
 met_eq2 <- rxode2::model(
   met,
-  cl_met <- clint_all / ((1 - beta_liver) * (1 + rdif)) * (rdif / gamma_h + enh / r_oct1)
+  cl_met <- clint_all / ((1 - f_elimination_liver) * (1 + ratio_ps_dif_active)) * (ratio_ps_dif_active / gamma_h + enh / r_oct1)
 )
 erratum_run <- function(mod) {
   # beta_liver = CLint,met / (total hepatocyte efflux + CLint,met), counting
@@ -734,7 +734,7 @@ stopifnot(
 ```
 
 Users who want the corrected liver should take eq. 2 together with refitted
-`ka`, `ktrans` and `RMATE/dif`, which would have to come from the authors or
+`ka`, `k_transit1_intestine1` and `RMATE/dif`, which would have to come from the authors or
 from a refit to the clinical data in the original references. Neither is
 reproduced here.
 
@@ -761,18 +761,18 @@ the requirement that every efflux term have a matching influx term; the
 mass-balance check above is what verifies them collectively.
 
 1. **Hepatic metabolic clearance parenthesisation.** The supplement prints
-   `CLmet = CLintall/(1- beta_liver *Rdif/(1+ Rdif)/ gamma_h` with unbalanced
+   `CLmet = CLintall/(1- f_elimination_liver *Rdif/(1+ Rdif)/ gamma_h` with unbalanced
    parentheses. Two readings are possible. The one used here,
-   `CL_met = CL_int,all / (1 - beta_liver) * R_dif / ((1 + R_dif) * gamma_h)`,
+   `CL_met = CL_int,all / (1 - f_elimination_liver) * R_dif / ((1 + R_dif) * gamma_h)`,
    returns `CL_met = 0.751 L/h`. The other reading gives `CL_met = 10.9 L/h`
    and a simulated 1,500 mg AUC0-24 of 13.7 mg*h/L against the paper's 20.1, so
    the paper's own number excludes it. The 2020 erratum settles the reading:
    it is erratum eq. 1, the equation the authors' software used. This item
    originally also described that reading as exactly self-consistent with
-   `beta_liver = 0.5`. That claim is **withdrawn**. It holds only if the
+   `f_elimination_liver = 0.5`. That claim is **withdrawn**. It holds only if the
    hepatocyte's OCT1-mediated efflux is left out of the efflux clearance. With
    that efflux counted, as the model's `jo1_*` terms do, eq. 1 implies
-   `beta_liver` of about 0.17, and the erratum's corrected eq. 2 is the form
+   `f_elimination_liver` of about 0.17, and the erratum's corrected eq. 2 is the form
    that gives 0.5. The shipped model keeps eq. 1 for the reason given in
    [Published erratum](#published-erratum).
 2. **Central erythrocyte compartment.** The printed equation uses `Cplasma`
@@ -796,7 +796,7 @@ mass-balance check above is what verifies them collectively.
    hepatocyte equation applies the full `CL_int,met` to each of the five
    hepatocyte units while every other term in that equation carries a `/5`.
    Applying it undivided would multiply total hepatic metabolism fivefold, so
-   `cl_met / 5` is used; this is also what makes `beta_liver` come out at the
+   `cl_met / 5` is used; this is also what makes `f_elimination_liver` come out at the
    stated 0.5.
 8. **Intermediate tubular flows.** `Qu,2` through `Qu,5` are not tabulated for
    metformin. The cimetidine section of the same supplement states the rule

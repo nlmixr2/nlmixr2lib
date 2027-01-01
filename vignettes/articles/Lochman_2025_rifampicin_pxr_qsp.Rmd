@@ -1,0 +1,871 @@
+---
+title: "Rifampicin-driven PXR activation in hepatocyte spheroids (Lochman 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin-driven PXR activation in hepatocyte spheroids (Lochman 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Lochman_2025_rifampicin_pxr_qsp"))
+theta <- mod$theta
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Lochman_2025_rifampicin_pxr_qsp")()$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1012886>
+* Supporting information (S1 Text, figures and tables): <https://doi.org/10.1371/journal.pcbi.1012886.s001>
+* Supporting data (S2 Data, the measurements plotted in every figure): <https://doi.org/10.1371/journal.pcbi.1012886.s002>
+
+Lochman 2025 asks how long the pregnane X receptor (PXR) keeps driving the
+genes it regulates once a ligand is present, and how that translates into
+measurable drug metabolism. The experimental system is the 3D spheroid of
+primary human hepatocytes, which stays differentiated for weeks and so can be
+followed for 240 h rather than the day or two a conventional monolayer allows.
+The ligand is rifampicin, held at a constant concentration; the readouts are
+the fold mRNA levels of CYP3A4, CYP2C9, CYP2B6 and the efflux transporter gene
+MDR1, and the amounts of 1-hydroxymidazolam, 4-hydroxydiclofenac and
+hydroxybupropion formed from probe substrates.
+
+The packaged model is the paper's full system: the gene expression model
+(Equations 6-10) and the metabolic activity model (Equations 13-14), solved
+together as they are for the paper's own long-term predictions (Figure 4I).
+
+```{r description, echo = FALSE, results = "asis"}
+cat(readModelDb("Lochman_2025_rifampicin_pxr_qsp")()$description)
+```
+
+## Equations
+
+With `pxr` the fraction of total PXR that is ligand-activated, `mRNA_g` the
+fold mRNA level of gene `g` relative to the time-matched vehicle control, and
+`L` the rifampicin concentration:
+
+```
+kpxr(t)     = kpxr,max * exp(-kr * t)                                  (Methods)
+d(pxr)/dt   = kpxr(t) * (1 - pxr) * L - kpxr,deg * pxr                 (Eq 6)
+d(mRNA_g)/dt = kfold,mRNA,g * pxr + kmRNA,g,deg * (1 - mRNA_g)         (Eqs 7-10)
+d(S_cyp)/dt = -kfold,met,cyp * S_cyp * mRNA_cyp                        (Eq 13)
+d(M_cyp)/dt = +kfold,met,cyp * S_cyp * mRNA_cyp                        (Eq 14)
+```
+
+Two features are worth stating explicitly, because they are the two places a
+reimplementation of this model most easily goes wrong.
+
+**The fold scale is built into the parameters.** Equations 6-10 are Equations
+1-5 divided through by `PXRtot` and by each gene's rifampicin-free steady state
+`mRNA*_g = p_back,g / k_deg,g`. The division removes five parameters, and it is
+why `kfold,mRNA,g = k_mRNA,g * PXRtot / mRNA*_g` cannot be compared with a raw
+transcription rate from another paper, and why the mRNA degradation constant
+appears *twice* in each gene equation: once as the zero-order baseline
+production term and once as the first-order loss, the two being equal because
+the baseline fold level is 1 by construction.
+
+**The activation rate constant decays.** `kpxr(t) = kpxr,max * exp(-kr * t)` is
+the mechanism the authors introduced so that the fold mRNA levels fall back
+towards baseline after their 48-72 h peak even though rifampicin is still
+present. With `kr = 0` the activated-PXR pool settles at a positive
+equilibrium and every gene settles *above* baseline, which the data contradict
+(S1 Text Figure J and Table A). `kr` slows the formation of activated PXR;
+`kpxr,deg` removes PXR that is already activated. They are not
+interchangeable.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- readModelDb("Lochman_2025_rifampicin_pxr_qsp")()$population
+cat(pop$species, "\n\n")
+cat(pop$notes)
+```
+
+Primary human hepatocytes from three BioIVT donors were seeded at
+1500 cells / 100 uL / well on ultra-low-attachment 96-well plates. Rifampicin
+was applied at 1 uM (low) and 10 uM (high) and the medium refreshed at 72 and
+120 h; mRNA was quantified by RT-qPCR at 4, 8, 12, 24, 48, 72, 120 and 168 h,
+and at 240 h in the 10 uM arm, each time as the fold change over the
+time-matched 0.1 percent dimethyl sulfoxide control. A separate arm added the
+PXR antagonist SPA70 (10 uM) at 72 h and followed the mRNA decay for a further
+48 h. A fourth donor, used only to check predictions, received 0.1, 1, 10 and
+30 uM.
+
+Parameters were estimated by Markov chain Monte Carlo against the donor-mean
+fold change at each time, with the between-donor standard deviation at that
+time used as the likelihood standard deviation. There is therefore no
+between-donor random-effect model and no residual-error model to carry into
+this file; every standard deviation is fixed at zero and the model returns the
+deterministic maximum-likelihood trajectory.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Parameter, ~Value, ~Source,
+  "k_pxr_activation_max", "0.143 1/(uM*h)", "Table 1, 'maximum PXR activation rate constant, kpxr,max' [0.107; 0.208]",
+  "k_pxr_activation_decay", "0.049 1/h", "Table 1, 'rate constant controling reduction in PXR activation rate, kr' [0.033; 0.088]",
+  "kdeg_pxr", "0.011 1/h", "Table 1, 'activated PXR degradation rate constant, kpxrdeg' [0.007; 0.017]",
+  "ksyn_mrna_cyp3a4", "0.083 1/h", "Table 1, PXR-dependent CYP3A4 mRNA fold transcription rate constant [0.069; 0.093]",
+  "kdeg_mrna_cyp3a4", "0.044 1/h", "Table 1, CYP3A4 mRNA degradation rate constant [0.040; 0.048]",
+  "ksyn_mrna_cyp2c9", "0.040 1/h", "Table 1, PXR-dependent CYP2C9 mRNA fold transcription rate constant [0.035; 0.047]",
+  "kdeg_mrna_cyp2c9", "0.036 1/h", "Table 1, CYP2C9 mRNA degradation rate constant [0.034; 0.037]",
+  "ksyn_mrna_cyp2b6", "0.139 1/h", "Table 1, PXR-dependent CYP2B6 mRNA fold transcription rate constant [0.123; 0.168]",
+  "kdeg_mrna_cyp2b6", "0.034 1/h", "Table 1, CYP2B6 mRNA degradation rate constant [0.029; 0.041]",
+  "ksyn_mrna_mdr1", "0.026 1/h", "Table 1, PXR-dependent MDR1 mRNA fold transcription rate constant [0.023; 0.033]",
+  "kdeg_mrna_mdr1", "0.023 1/h", "Table 1, MDR1 mRNA degradation rate constant [0.018; 0.034]",
+  "kmet_cyp3a4_single", "2.18e-3 1/h", "Table 2, CYP3A4 metabolic rate constant, single substrate [1.75; 2.18] x 1e-3",
+  "kmet_cyp3a4_mixture", "3.02e-3 1/h", "Table 2, CYP3A4 metabolic rate constant, substrate mixture [2.76; 3.28] x 1e-3",
+  "kmet_cyp2c9_mixture", "1.41e-3 1/h", "Table 2, CYP2C9 metabolic rate constant, substrate mixture [1.30; 1.51] x 1e-3",
+  "kmet_cyp2b6_mixture", "8.5e-5 1/h", "Table 2, CYP2B6 metabolic rate constant, substrate mixture [0.60; 1.11] x 1e-4",
+  "Midazolam dose 800 pmol/well", "10 uM in 80 uL", "Methods 'CYP activity'; Figure 4J caption states Scyp3a4,0 = 800 pmol per well",
+  "Diclofenac dose 800 pmol/well", "10 uM in 80 uL", "Methods 'CYP activity'; S1 Text Figure E caption states Scyp2c9,0 = 800 pmol/well",
+  "Bupropion dose 3200 pmol/well", "40 uM in 80 uL", "Methods 'CYP activity'; S1 Text Figure F caption states Scyp2b6,0 = 3200 pmol per well",
+  "d(pxr)/dt", "n/a", "Equation 6; kpxr(t) defined in Methods, 'Gene expression model'",
+  "d(mRNA_g)/dt", "n/a", "Equations 7-10",
+  "d(S)/dt, d(M)/dt", "n/a", "Equations 13-14 (Equations 11-12 rescaled to the fold mRNA level)",
+  "Residual error", "fixed at 0", "Not reported: Equations 19-21 and 25 use the measured between-donor SD as a known sigma"
+) |>
+  knitr::kable(caption = "Every ini() value and equation, and where it comes from.")
+```
+
+## Units and dimensional analysis
+
+```{r units-table, echo = FALSE}
+tibble::tribble(
+  ~Symbol, ~Units, ~Note,
+  "t", "h", "time since the start of rifampicin treatment",
+  "CONC_RIFAMPICIN_UM (Lpxr)", "uM", "held constant; see Assumptions",
+  "pxr_active", "fraction of total PXR", "dimensionless, 0 to 1",
+  "mrna_<gene>", "fold change", "dimensionless, baseline 1",
+  "substrate_*, metabolite_*", "pmol/well", "amount in the 80 uL of medium over one well",
+  "k_pxr_activation_max", "1/(uM*h)", "multiplies a uM concentration and a dimensionless fraction",
+  "k_pxr_activation_decay, kdeg_pxr", "1/h", "",
+  "ksyn_mrna_<gene>, kdeg_mrna_<gene>", "1/h", "both already on the fold scale",
+  "kmet_<cyp>_<regimen>", "1/h", "the paper's kfold,met = kmet * mRNA*, so it multiplies a dimensionless fold level"
+) |>
+  knitr::kable(caption = "Units of every symbol in the model.")
+```
+
+Checking each equation:
+
+* Equation 6: `[1/(uM*h)] * [-] * [uM] = [1/h]`, and `[1/h] * [-] = [1/h]`. The
+  state is dimensionless, so `d(pxr)/dt` must be `1/h`. Consistent.
+* Equations 7-10: `[1/h] * [-] + [1/h] * [-] = [1/h]`, matching a dimensionless
+  state differentiated with respect to hours. Consistent.
+* Equations 13-14: `[1/h] * [pmol] * [-] = [pmol/h]`. Consistent. The reason
+  `kfold,met` has units of `1/h` rather than the `1/(fold*h)` a naive reading
+  of a second-order rate law would give is that the fold mRNA level is
+  dimensionless; the paper's underlying `kmet` of Equations 11-12 carries the
+  mRNA units and is absorbed into `kfold,met = kmet * mRNA*`.
+
+There is no unit conversion anywhere in `model()`: every value is used on the
+scale the paper reports it.
+
+# Simulation helpers
+
+The model is deterministic, so one solve per condition is enough; there is no
+cohort to draw and no random number generator in use anywhere in this article.
+Rifampicin enters as the `CONC_RIFAMPICIN_UM` covariate, and the probe
+substrates enter as doses on their substrate compartments.
+
+```{r helpers}
+obs_cmt <- "mrna_cyp3a4"
+
+solve_expression <- function(conc, times) {
+  ev <- rxode2::et(sort(unique(c(0, times))), cmt = obs_cmt)
+  ev$CONC_RIFAMPICIN_UM <- conc
+  ev$TRT_SUBSTRATE_MIXTURE <- 0
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")
+}
+
+solve_activity <- function(conc, probe_time, mixture, horizon = probe_time + 4) {
+  ev <- rxode2::et(amt = 800, cmt = "substrate_midazolam", time = probe_time)
+  if (mixture) {
+    ev <- rxode2::et(ev, amt = 800, cmt = "substrate_diclofenac", time = probe_time)
+    ev <- rxode2::et(ev, amt = 3200, cmt = "substrate_bupropion", time = probe_time)
+  }
+  ev <- rxode2::et(ev, seq(0, horizon, by = 0.25), cmt = "metabolite_hydroxymidazolam")
+  ev$CONC_RIFAMPICIN_UM <- conc
+  ev$TRT_SUBSTRATE_MIXTURE <- as.integer(mixture)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")
+}
+```
+
+# Structural checks
+
+## Vehicle control holds at baseline
+
+With no rifampicin the activated-PXR pool stays empty and every fold mRNA
+level stays at 1 indefinitely. That is the definition of the fold scale, and a
+sign error in any of the four gene equations breaks it.
+
+```{r baseline}
+base <- solve_expression(0, seq(0, 480, by = 1))
+stopifnot(!anyNA(base$mrna_cyp3a4))
+fold_states <- c("mrna_cyp3a4", "mrna_cyp2c9", "mrna_cyp2b6", "mrna_mdr1")
+max_drift <- max(abs(unlist(base[fold_states]) - 1))
+max_pxr <- max(base$pxr_active)
+c(max_fold_drift = max_drift, max_pxr_active = max_pxr)
+stopifnot(max_drift < 1e-8, max_pxr < 1e-12)
+```
+
+## Perturbation recovery is exactly first order
+
+Displace each fold mRNA level away from 1 with no ligand present. Equations
+7-10 collapse to `d(mRNA)/dt = kdeg * (1 - mRNA)`, so the trajectory must be
+exactly `1 + (mRNA(0) - 1) * exp(-kdeg * t)`. This pins each degradation rate
+constant against a closed form rather than against an eyeballed curve.
+
+```{r perturbation}
+pert_times <- seq(0, 240, by = 1)
+ev <- rxode2::et(pert_times, cmt = obs_cmt)
+ev$CONC_RIFAMPICIN_UM <- 0
+ev$TRT_SUBSTRATE_MIXTURE <- 0
+pert <- rxode2::rxSolve(
+  mod, ev,
+  inits = c(mrna_cyp3a4 = 3, mrna_cyp2c9 = 0.4, mrna_cyp2b6 = 3, mrna_mdr1 = 0.4),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(pert$mrna_cyp3a4))
+
+closed_form <- function(start, kdeg, t) 1 + (start - 1) * exp(-kdeg * t)
+worst <- max(abs(c(
+  pert$mrna_cyp3a4 - closed_form(3, theta[["kdeg_mrna_cyp3a4"]], pert$time),
+  pert$mrna_cyp2c9 - closed_form(0.4, theta[["kdeg_mrna_cyp2c9"]], pert$time),
+  pert$mrna_cyp2b6 - closed_form(3, theta[["kdeg_mrna_cyp2b6"]], pert$time),
+  pert$mrna_mdr1 - closed_form(0.4, theta[["kdeg_mrna_mdr1"]], pert$time)
+)))
+c(max_absolute_deviation_from_closed_form = worst)
+stopifnot(worst < 1e-5)
+stopifnot(max(abs(unlist(pert[fold_states][nrow(pert), ]) - 1)) < 0.01)
+```
+
+```{r perturbation-plot, echo = FALSE, fig.cap = "Displaced fold mRNA levels relaxing to the vehicle-control baseline of 1 at each gene's own degradation rate constant."}
+pert |>
+  select(time, all_of(fold_states)) |>
+  pivot_longer(-time, names_to = "gene", values_to = "fold") |>
+  ggplot(aes(time, fold, colour = gene)) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Fold mRNA", colour = NULL) +
+  theme_bw()
+```
+
+## Substrate and metabolite are conserved
+
+Equations 13-14 are a closed conversion: the paper states that substrate and
+metabolite degradation over the experiment are negligible and omits them. The
+sum of each pair must therefore stay at the dose.
+
+```{r mass-balance}
+mb <- solve_activity(conc = 10, probe_time = 0, mixture = TRUE, horizon = 240)
+stopifnot(!anyNA(mb$metabolite_hydroxymidazolam))
+balance <- c(
+  midazolam = max(abs(mb$substrate_midazolam + mb$metabolite_hydroxymidazolam - 800)),
+  diclofenac = max(abs(mb$substrate_diclofenac + mb$metabolite_hydroxydiclofenac - 800)),
+  bupropion = max(abs(mb$substrate_bupropion + mb$metabolite_hydroxybupropion - 3200))
+)
+balance
+stopifnot(all(balance < 1e-6))
+stopifnot(all(mb$substrate_midazolam >= -1e-6 * 800))
+```
+
+# Published data
+
+The measurements below are the paper's own S2 Data, the per-donor values
+plotted in Figures 1 and 4 of the article and in Figures D to F and I of S1
+Text. Three hepatocyte donors contributed to the expression and
+single-substrate activity arms; two contributed to the substrate-mixture
+activity arms.
+
+```{r observed-data}
+deg_obs <- tibble::tribble(
+  ~gene, ~time, ~d1, ~d2, ~d3,
+  "cyp3a4", 12, 0.583, 0.711, 0.648,
+  "cyp3a4", 24, 0.278, 0.346, 0.405,
+  "cyp3a4", 36, 0.160, 0.091, 0.251,
+  "cyp3a4", 48, NA, 0.038, 0.177,
+  "cyp2c9", 12, 0.576, 0.790, 0.534,
+  "cyp2c9", 24, 0.420, 0.394, 0.425,
+  "cyp2c9", 36, 0.315, 0.231, 0.407,
+  "cyp2c9", 48, NA, 0.185, 0.262,
+  "cyp2b6", 12, 0.327, 1.018, 0.452,
+  "cyp2b6", 24, 0.196, 0.542, 0.462,
+  "cyp2b6", 36, 0.223, 0.287, 0.462,
+  "cyp2b6", 48, NA, 0.182, 0.392
+)
+
+expr_obs <- tibble::tribble(
+  ~conc, ~gene, ~time, ~d1, ~d2, ~d3,
+  1, "cyp3a4", 4, 1.255, 1.100, 1.784,
+  1, "cyp3a4", 8, 1.032, 1.232, 1.177,
+  1, "cyp3a4", 12, 1.393, 1.418, 1.253,
+  1, "cyp3a4", 24, 2.118, 1.935, 1.666,
+  1, "cyp3a4", 48, 4.314, 2.829, 1.993,
+  1, "cyp3a4", 72, 2.481, 3.032, 2.126,
+  1, "cyp3a4", 120, 1.294, 1.204, 1.672,
+  1, "cyp3a4", 168, 1.925, 1.965, 1.159,
+  1, "cyp2c9", 4, 1.525, 0.588, 1.450,
+  1, "cyp2c9", 8, 1.072, 1.172, 1.171,
+  1, "cyp2c9", 12, 0.932, 1.055, 1.527,
+  1, "cyp2c9", 24, 1.469, 1.657, 2.210,
+  1, "cyp2c9", 48, 2.095, 1.580, 2.775,
+  1, "cyp2c9", 72, 2.079, 2.459, 1.630,
+  1, "cyp2c9", 120, 1.510, 1.210, 1.843,
+  1, "cyp2c9", 168, 1.551, 1.383, 1.570,
+  1, "cyp2b6", 4, 1.084, 0.718, 1.568,
+  1, "cyp2b6", 8, 0.629, 2.220, 2.265,
+  1, "cyp2b6", 12, 1.431, 1.641, 2.286,
+  1, "cyp2b6", 24, 1.796, 1.820, 3.520,
+  1, "cyp2b6", 48, 1.936, 3.652, 4.187,
+  1, "cyp2b6", 72, 3.582, 4.569, 3.579,
+  1, "cyp2b6", 120, 1.726, 1.344, 3.029,
+  1, "cyp2b6", 168, 1.013, 2.546, 3.603,
+  1, "mdr1", 4, 1.479, 0.485, 1.559,
+  1, "mdr1", 8, 1.043, 0.972, 1.367,
+  1, "mdr1", 12, 0.788, 1.364, 1.661,
+  1, "mdr1", 24, 1.108, 0.816, 1.942,
+  1, "mdr1", 48, 1.417, 1.716, 2.200,
+  1, "mdr1", 72, 1.341, 1.720, 1.202,
+  1, "mdr1", 120, 1.061, 0.789, 1.392,
+  1, "mdr1", 168, 1.486, 1.624, 1.148,
+  10, "cyp3a4", 4, 1.485, 0.952, 0.820,
+  10, "cyp3a4", 8, 1.398, 1.206, 0.878,
+  10, "cyp3a4", 12, 2.151, 1.915, 1.057,
+  10, "cyp3a4", 24, 2.417, 2.136, NA,
+  10, "cyp3a4", 48, 4.485, 2.088, 2.967,
+  10, "cyp3a4", 72, 3.453, 2.647, 3.075,
+  10, "cyp3a4", 120, 2.142, 1.743, 2.927,
+  10, "cyp3a4", 168, 2.074, 1.567, 2.124,
+  10, "cyp3a4", 240, 1.555, NA, 2.253,
+  10, "cyp2c9", 4, 1.367, 0.870, 0.973,
+  10, "cyp2c9", 8, 1.084, 0.955, 0.926,
+  10, "cyp2c9", 12, 1.382, 1.360, 1.072,
+  10, "cyp2c9", 24, 1.917, 1.565, NA,
+  10, "cyp2c9", 48, 2.885, 2.049, 3.177,
+  10, "cyp2c9", 72, 2.335, 1.624, 3.551,
+  10, "cyp2c9", 120, 2.061, 1.484, 1.808,
+  10, "cyp2c9", 168, 1.840, 1.224, 2.250,
+  10, "cyp2c9", 240, 1.225, NA, 1.885,
+  10, "cyp2b6", 4, 2.350, 1.758, 1.229,
+  10, "cyp2b6", 8, 1.931, 1.964, 1.635,
+  10, "cyp2b6", 12, 1.573, 4.163, 2.698,
+  10, "cyp2b6", 24, 2.157, 5.794, NA,
+  10, "cyp2b6", 48, 3.635, 4.414, 6.215,
+  10, "cyp2b6", 72, 3.703, 3.959, 7.060,
+  10, "cyp2b6", 120, 4.076, 3.956, 4.376,
+  10, "cyp2b6", 168, 3.505, 3.079, 2.799,
+  10, "cyp2b6", 240, NA, NA, 3.072,
+  10, "mdr1", 4, 1.231, 1.143, 0.857,
+  10, "mdr1", 8, 1.104, 0.819, 0.821,
+  10, "mdr1", 12, 1.219, 1.287, 1.306,
+  10, "mdr1", 24, 1.189, 1.554, NA,
+  10, "mdr1", 48, 2.146, 1.684, 2.328,
+  10, "mdr1", 72, 1.620, 2.657, 1.948,
+  10, "mdr1", 120, 2.235, 1.823, 2.267,
+  10, "mdr1", 168, 1.259, 1.706, 1.681,
+  10, "mdr1", 240, NA, NA, 1.513
+)
+
+act_obs <- tibble::tribble(
+  ~regimen, ~metabolite, ~time, ~d1, ~d2, ~d3,
+  "single", "metabolite_hydroxymidazolam", 24, 13.320, 5.850, 17.970,
+  "single", "metabolite_hydroxymidazolam", 48, 17.070, 6.740, 23.590,
+  "single", "metabolite_hydroxymidazolam", 72, 21.200, 6.790, 30.970,
+  "single", "metabolite_hydroxymidazolam", 120, 20.940, NA, 21.700,
+  "mixture", "metabolite_hydroxymidazolam", 24, 22.444, NA, 21.082,
+  "mixture", "metabolite_hydroxymidazolam", 48, 23.306, NA, 27.755,
+  "mixture", "metabolite_hydroxymidazolam", 72, 23.399, NA, 25.317,
+  "mixture", "metabolite_hydroxymidazolam", 120, 27.450, NA, 15.847,
+  "mixture", "metabolite_hydroxydiclofenac", 24, 9.456, NA, 7.218,
+  "mixture", "metabolite_hydroxydiclofenac", 48, 9.083, NA, 7.450,
+  "mixture", "metabolite_hydroxydiclofenac", 72, 5.200, NA, 6.867,
+  "mixture", "metabolite_hydroxydiclofenac", 120, 10.670, NA, 10.258,
+  "mixture", "metabolite_hydroxybupropion", 24, 1.877, NA, 4.311,
+  "mixture", "metabolite_hydroxybupropion", 48, 2.484, NA, 7.501,
+  "mixture", "metabolite_hydroxybupropion", 72, 4.214, NA, 7.709,
+  "mixture", "metabolite_hydroxybupropion", 120, 2.391, NA, 3.963
+)
+
+donor4_obs <- tibble::tribble(
+  ~conc, ~time, ~fold,
+  0.1, 24, 0.795, 1, 24, 1.689, 10, 24, 2.382, 30, 24, 3.024,
+  0.1, 72, 1.272, 1, 72, 2.463, 10, 72, 2.760, 30, 72, 2.933
+)
+
+donor_mean <- function(x) {
+  x |>
+    rowwise() |>
+    mutate(
+      obs = mean(c(d1, d2, d3), na.rm = TRUE),
+      obs_sd = stats::sd(c(d1, d2, d3), na.rm = TRUE)
+    ) |>
+    ungroup() |>
+    select(-d1, -d2, -d3)
+}
+```
+
+# Replicating the published figures
+
+## Figure 1A-1C: mRNA degradation after PXR blockade
+
+Adding the PXR antagonist SPA70 at 72 h stops PXR-driven transcription, and
+the paper models the residual mRNA as the pure exponential of Equation 23,
+`exp(-kmRNA,g,deg * t)`, with `t` measured from the moment SPA70 was added.
+This arm is what identifies the three CYP degradation rate constants, so
+checking the packaged values against it checks the parameters the rest of the
+model leans on.
+
+Note that Equation 23 is not the same normalisation as the model's fold scale:
+it is relative to the 72 h rifampicin-treated level, with basal transcription
+suppressed, so it decays to 0 rather than relaxing to 1. It is reproduced here
+from the packaged degradation rate constants rather than by solving the model.
+
+```{r degradation}
+deg_kdeg <- c(
+  cyp3a4 = theta[["kdeg_mrna_cyp3a4"]],
+  cyp2c9 = theta[["kdeg_mrna_cyp2c9"]],
+  cyp2b6 = theta[["kdeg_mrna_cyp2b6"]]
+)
+deg_chk <- deg_obs |>
+  donor_mean() |>
+  mutate(
+    pred = exp(-deg_kdeg[gene] * time),
+    pct_diff = 100 * (pred - obs) / obs
+  )
+deg_chk |>
+  mutate(across(c(obs, obs_sd, pred, pct_diff), ~ round(.x, 3))) |>
+  rename(
+    "Gene" = gene, "Time (h)" = time, "Observed mean" = obs,
+    "Observed SD" = obs_sd, "Equation 23" = pred, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Equation 23 evaluated at the packaged degradation rate constants against the S2 Data donor means (Figure 1A-1C).")
+
+c(
+  median_pct = stats::median(deg_chk$pct_diff),
+  q90_abs_pct = unname(stats::quantile(abs(deg_chk$pct_diff), 0.9))
+)
+stopifnot(
+  abs(stats::median(deg_chk$pct_diff)) < 6,
+  stats::quantile(abs(deg_chk$pct_diff), 0.9) < 28
+)
+```
+
+Equation 23 tracks the donor means to a median of under 2 percent, and every
+prediction sits inside the between-donor spread. The 90th-percentile bound is
+the looser of the two because the degradation arm has only three donors and
+its latest points are small numbers near the quantification floor: donor 2's
+CYP3A4 value at 48 h is 0.038, so a few hundredths of absolute difference is a
+large relative one. The median is the quantity a mis-transcribed rate constant
+would move.
+
+## Figures 1D-1K and 2: fold mRNA at 1 uM and 10 uM
+
+```{r expression}
+expr_pred <- bind_rows(lapply(c(1, 10), function(cc) {
+  tt <- sort(unique(expr_obs$time[expr_obs$conc == cc]))
+  s <- solve_expression(cc, tt)
+  tidyr::pivot_longer(
+    s[s$time %in% tt, c("time", fold_states)],
+    -time,
+    names_to = "gene", values_to = "pred"
+  ) |>
+    mutate(gene = sub("^mrna_", "", gene), conc = cc)
+}))
+
+expr_chk <- expr_obs |>
+  donor_mean() |>
+  left_join(expr_pred, by = c("conc", "gene", "time")) |>
+  mutate(pct_diff = 100 * (pred - obs) / obs)
+
+stopifnot(!anyNA(expr_chk$pred))
+summary_expr <- expr_chk |>
+  group_by(conc, gene) |>
+  summarise(
+    median_pct = stats::median(pct_diff),
+    max_abs_pct = max(abs(pct_diff)),
+    .groups = "drop"
+  )
+summary_expr |>
+  mutate(across(c(median_pct, max_abs_pct), ~ round(.x, 1))) |>
+  rename(
+    "Rifampicin (uM)" = conc, "Gene" = gene,
+    "Median difference (%)" = median_pct, "Largest difference (%)" = max_abs_pct
+  ) |>
+  knitr::kable(caption = "Packaged model against the S2 Data donor means for each gene and rifampicin concentration.")
+
+c(
+  median_pct = stats::median(expr_chk$pct_diff),
+  q90_abs_pct = unname(stats::quantile(abs(expr_chk$pct_diff), 0.9))
+)
+stopifnot(
+  abs(stats::median(expr_chk$pct_diff)) < 8,
+  stats::quantile(abs(expr_chk$pct_diff), 0.9) < 32
+)
+```
+
+Over all 68 donor-mean points the model runs about 5 percent below the data,
+with nine tenths of the points inside 28 percent. The three largest
+differences are all at 1 uM and 120 h, for CYP2B6, MDR1 and CYP3A4 (+48, +45
+and +37 percent): the donor means dip at that one time in three of the four
+genes and recover at 168 h, which a smooth monotone decline from the peak
+cannot follow. The model is a single curve through three donors, so an
+excursion in the mean that reverses at the next sample is not something it is
+meant to reproduce.
+
+```{r expression-plot, echo = FALSE, fig.height = 6, fig.cap = "Fold mRNA expression of the four PXR-regulated genes at 1 uM and 10 uM rifampicin. Lines are the packaged model; points with bars are the S2 Data donor means and standard deviations. Replicates Figure 2 of Lochman 2025."}
+expr_curve <- bind_rows(lapply(c(1, 10), function(cc) {
+  s <- solve_expression(cc, seq(0, 240, by = 1))
+  tidyr::pivot_longer(
+    s[, c("time", fold_states)], -time,
+    names_to = "gene", values_to = "fold"
+  ) |>
+    mutate(gene = sub("^mrna_", "", gene), conc = cc)
+}))
+
+ggplot(expr_curve, aes(time, fold, colour = factor(conc))) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = expr_chk, aes(time, obs, colour = factor(conc)),
+    inherit.aes = FALSE, size = 1.6
+  ) +
+  geom_errorbar(
+    data = expr_chk,
+    aes(x = time, ymin = obs - obs_sd, ymax = obs + obs_sd, colour = factor(conc)),
+    inherit.aes = FALSE, width = 6
+  ) +
+  facet_wrap(~gene, ncol = 2, scales = "free_y") +
+  labs(x = "Time (h)", y = "Fold mRNA", colour = "Rifampicin (uM)") +
+  theme_bw()
+```
+
+## Figure 5A and S1 Text Figure H: PXR activation across rifampicin concentrations
+
+The Results section quotes four points on this curve: 0.01 uM activates PXR to
+2 percent of its capacity and 0.1 uM to 17 percent; 0.2 uM reaches at least
+31 percent; 5 uM reaches 98 percent. It also quotes the two fitted
+concentrations: 77.7 percent at 24.1 h for 1 uM, and 99.0 percent at 5.8 h for
+10 uM.
+
+```{r pxr-peaks}
+peak_tbl <- bind_rows(lapply(c(0.01, 0.1, 0.2, 1, 5, 10, 30), function(cc) {
+  s <- solve_expression(cc, seq(0, 240, by = 0.05))
+  i <- which.max(s$pxr_active)
+  tibble::tibble(
+    conc = cc,
+    peak_pct = 100 * s$pxr_active[i],
+    peak_time = s$time[i],
+    window = diff(range(s$time[s$pxr_active >= 0.995 * s$pxr_active[i]]))
+  )
+}))
+peak_tbl |>
+  mutate(across(c(peak_pct, peak_time, window), ~ round(.x, 1))) |>
+  rename(
+    "Rifampicin (uM)" = conc, "Peak activated PXR (%)" = peak_pct,
+    "Time of peak (h)" = peak_time, "Width of the 0.5% plateau (h)" = window
+  ) |>
+  knitr::kable(caption = "Peak activation of PXR predicted by the packaged model.")
+
+reported <- c("0.01" = 2, "0.1" = 17, "0.2" = 31, "1" = 77.7, "5" = 98, "10" = 99.0)
+got <- stats::setNames(peak_tbl$peak_pct, as.character(peak_tbl$conc))[names(reported)]
+round(got - reported, 2)
+stopifnot(max(abs(got - reported)) < 0.7)
+```
+
+Every reported activation level is reproduced to better than 0.7 percentage
+points, and the two the paper gives to three figures -- 77.7 percent at 1 uM
+and 99.0 percent at 10 uM -- to better than 0.1. The largest gap is at 0.2 uM,
+where the model gives 30.4 percent against the text's "at least 31 percent";
+the four other quoted values are rounded to whole percent in the text, so a
+sub-percent difference is all the text can resolve.
+
+The *times* of those peaks are not reproduced as closely: the model peaks at 27.0 h for 1 uM
+and 6.2 h for 10 uM against the quoted 24.1 h and 5.8 h. The peak is extremely
+flat, as the last column of the table shows, and at the quoted times the model
+is at 99.8 and 100.0 percent of its own maximum, so the location of the
+maximum is not identified to the precision the text quotes it from the three
+significant figures of Table 1. This is discussed under Assumptions.
+
+```{r pxr-plot, echo = FALSE, fig.cap = "Activated PXR as a fraction of total PXR for a range of constant rifampicin concentrations. Replicates Figure 5A of Lochman 2025."}
+bind_rows(lapply(c(0.01, 0.1, 0.2, 1, 5, 10, 30), function(cc) {
+  s <- solve_expression(cc, seq(0, 240, by = 1))
+  tibble::tibble(time = s$time, pxr = s$pxr_active, conc = factor(cc))
+})) |>
+  ggplot(aes(time, pxr, colour = conc)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Activated PXR (fraction of total)", colour = "Rifampicin (uM)") +
+  theme_bw()
+```
+
+## S1 Text Figure I: prediction for a held-out donor
+
+Donor 4 was not used in the fit. The paper states that the model predicted his
+CYP3A4 fold mRNA accurately except at 30 uM and 24 h, where it predicted 2.21
+against a measured 3.0.
+
+```{r donor4}
+donor4_chk <- donor4_obs |>
+  rowwise() |>
+  mutate(pred = solve_expression(conc, time)$mrna_cyp3a4[2]) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (pred - fold) / fold)
+
+donor4_chk |>
+  mutate(across(c(fold, pred, pct_diff), ~ round(.x, 3))) |>
+  rename(
+    "Rifampicin (uM)" = conc, "Time (h)" = time,
+    "Donor 4 observed" = fold, "Predicted" = pred, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Held-out donor 4 against the packaged model (S1 Text Figure I).")
+
+quoted <- donor4_chk$pred[donor4_chk$conc == 30 & donor4_chk$time == 24]
+c(quoted_in_paper = 2.21, packaged_model = round(quoted, 3))
+stopifnot(abs(quoted - 2.21) < 0.01)
+```
+
+The packaged model reproduces the paper's own stated prediction of 2.21 to
+within 0.01, including the one point the authors flag as a miss. That is the
+sharpest single check in this article: it pins the whole gene expression layer
+against a number the paper prints to three figures.
+
+## Figure 4 and S1 Text Figures D-F: metabolic activity
+
+Each probe incubation adds substrate at time `T` after the start of rifampicin
+treatment and measures the metabolite 4 h later. Dosing the substrate
+compartments at `T` and reading the metabolite state at `T + 4` reproduces the
+experiment directly.
+
+```{r activity}
+probe_times <- c(24, 48, 72, 120)
+act_pred <- bind_rows(lapply(c(FALSE, TRUE), function(mix) {
+  bind_rows(lapply(probe_times, function(tt) {
+    s <- solve_activity(conc = 10, probe_time = tt, mixture = mix)
+    last <- s[nrow(s), ]
+    tibble::tibble(
+      regimen = if (mix) "mixture" else "single",
+      time = tt,
+      metabolite_hydroxymidazolam = last$metabolite_hydroxymidazolam,
+      metabolite_hydroxydiclofenac = last$metabolite_hydroxydiclofenac,
+      metabolite_hydroxybupropion = last$metabolite_hydroxybupropion
+    )
+  }))
+})) |>
+  pivot_longer(starts_with("metabolite_"), names_to = "metabolite", values_to = "pred")
+
+act_chk <- act_obs |>
+  donor_mean() |>
+  left_join(act_pred, by = c("regimen", "metabolite", "time")) |>
+  mutate(pct_diff = 100 * (pred - obs) / obs)
+stopifnot(!anyNA(act_chk$pred))
+
+act_chk |>
+  mutate(across(c(obs, obs_sd, pred, pct_diff), ~ round(.x, 2))) |>
+  rename(
+    "Regimen" = regimen, "Metabolite" = metabolite, "Probe added at (h)" = time,
+    "Observed mean (pmol/well)" = obs, "Observed SD" = obs_sd,
+    "Predicted (pmol/well)" = pred, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Metabolite formed over the 4 h probe incubation, model against the S2 Data donor means (Figure 4A-4D and S1 Text Figures D-F, panels A-D).")
+
+mixture_chk <- act_chk[act_chk$regimen == "mixture", ]
+single_chk <- act_chk[act_chk$regimen == "single", ]
+c(
+  mixture_median_pct = stats::median(mixture_chk$pct_diff),
+  mixture_q90_abs_pct = unname(stats::quantile(abs(mixture_chk$pct_diff), 0.9)),
+  single_median_pct = stats::median(single_chk$pct_diff),
+  single_max_abs_pct = max(abs(single_chk$pct_diff))
+)
+stopifnot(
+  abs(stats::median(mixture_chk$pct_diff)) < 3,
+  stats::quantile(abs(mixture_chk$pct_diff), 0.9) < 40,
+  abs(stats::median(single_chk$pct_diff)) < 8,
+  max(abs(single_chk$pct_diff)) < 30
+)
+```
+
+The substrate-mixture arm, which carries its own fitted CYP3A4 rate constant,
+agrees to a median of half a percent across its twelve points; the CYP3A4
+metabolite, the one measured in both regimens, is within 5 percent at every
+time. The single-substrate arm runs +25, +14, -7 and -23 percent across its
+four times. Donor 2 is the reason: he produced roughly a third of the
+1-hydroxymidazolam the other two donors did at every time (5.85, 6.74 and
+6.79 pmol against 13 to 31 pmol), so the donor mean the model was fitted to
+swings with whether he is in it, and he drops out at 120 h. The model stays
+inside the donor range at every time.
+
+```{r closed-form}
+cf_chk <- act_chk |>
+  filter(metabolite == "metabolite_hydroxymidazolam") |>
+  rowwise() |>
+  mutate(
+    fold_at_T = solve_expression(10, time)$mrna_cyp3a4[2],
+    kmet = if (regimen == "mixture") theta[["kmet_cyp3a4_mixture"]] else theta[["kmet_cyp3a4_single"]],
+    eq18 = 800 * (1 - exp(-kmet * fold_at_T * 4)),
+    pct_vs_ode = 100 * (pred - eq18) / eq18
+  ) |>
+  ungroup()
+
+cf_chk |>
+  select(regimen, time, eq18, pred, pct_vs_ode) |>
+  mutate(across(c(eq18, pred, pct_vs_ode), ~ round(.x, 3))) |>
+  rename(
+    "Regimen" = regimen, "Probe added at (h)" = time,
+    "Equation 18 (pmol/well)" = eq18, "ODE solve (pmol/well)" = pred,
+    "Difference (%)" = pct_vs_ode
+  ) |>
+  knitr::kable(caption = "Closed form of Equation 18, which freezes the fold mRNA level at its value when the probe was added, against the full solve of Equations 13-14.")
+
+stopifnot(max(abs(cf_chk$pct_vs_ode)) < 3)
+```
+
+The two agree to within 3 percent, and the residual difference is the
+approximation the paper makes deliberately: Equation 18 holds the fold mRNA
+level fixed at `mRNA(T)` for the whole 4 h window, whereas the packaged model
+lets it keep moving. The largest gap, 2.4 percent, is at `T = 24 h`, where
+CYP3A4 mRNA is still climbing fastest; by `T = 72 h`, near the plateau, the two
+agree to 0.1 percent.
+
+## Figure 4I and S1 Text Figures D-F panel I: long-term metabolite accumulation
+
+Solving the gene expression and metabolic activity layers together from the
+start of rifampicin treatment gives the metabolite accumulated over 240 h, the
+quantity a 4 h incubation cannot see.
+
+```{r accumulation}
+acc <- solve_activity(conc = 10, probe_time = 0, mixture = TRUE, horizon = 240)
+stopifnot(!anyNA(acc$metabolite_hydroxymidazolam))
+final <- acc[nrow(acc), ]
+accumulated <- c(
+  `1-hydroxymidazolam` = final$metabolite_hydroxymidazolam,
+  `4-hydroxydiclofenac` = final$metabolite_hydroxydiclofenac,
+  hydroxybupropion = final$metabolite_hydroxybupropion
+)
+round(accumulated, 1)
+
+peak_fold <- c(
+  cyp3a4 = max(acc$mrna_cyp3a4),
+  cyp2c9 = max(acc$mrna_cyp2c9),
+  cyp2b6 = max(acc$mrna_cyp2b6)
+)
+round(peak_fold, 2)
+
+# Results: the most metabolite accumulates on CYP3A4 and the least on CYP2B6,
+# "despite that CYP2B6 mRNA expression was highest among the studied genes".
+stopifnot(
+  accumulated[["1-hydroxymidazolam"]] > accumulated[["4-hydroxydiclofenac"]],
+  accumulated[["4-hydroxydiclofenac"]] > accumulated[["hydroxybupropion"]],
+  peak_fold[["cyp2b6"]] > peak_fold[["cyp3a4"]],
+  peak_fold[["cyp2b6"]] > peak_fold[["cyp2c9"]]
+)
+```
+
+```{r accumulation-plot, echo = FALSE, fig.cap = "Metabolite accumulated over 240 h with the probe cocktail present from the start, at 10 uM rifampicin. Replicates Figure 4I and panel I of S1 Text Figures D to F."}
+acc |>
+  select(time, starts_with("metabolite_")) |>
+  pivot_longer(-time, names_to = "metabolite", values_to = "pmol") |>
+  mutate(metabolite = sub("^metabolite_", "", metabolite)) |>
+  ggplot(aes(time, pmol, colour = metabolite)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Metabolite (pmol/well)", colour = NULL) +
+  theme_bw()
+```
+
+The inversion the paper highlights is reproduced: CYP2B6 carries the largest
+fold mRNA induction of the three enzymes and still produces the least
+metabolite, because its metabolic rate constant is more than an order of
+magnitude below the other two.
+
+## Figure 4J: metabolic activity across rifampicin concentrations
+
+```{r activity-sweep, echo = FALSE, fig.cap = "1-hydroxymidazolam accumulated from 800 pmol/well of midazolam given alone, for a range of constant rifampicin concentrations. Replicates Figure 4J of Lochman 2025."}
+bind_rows(lapply(c(0, 0.1, 0.2, 1, 5, 10, 30), function(cc) {
+  s <- solve_activity(conc = cc, probe_time = 0, mixture = FALSE, horizon = 240)
+  tibble::tibble(time = s$time, pmol = s$metabolite_hydroxymidazolam, conc = factor(cc))
+})) |>
+  ggplot(aes(time, pmol, colour = conc)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "1-hydroxymidazolam (pmol/well)", colour = "Rifampicin (uM)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Rifampicin is a covariate, not a state.** The paper holds `Lpxr` constant
+  and justifies that with measured medium concentrations: after a nominal
+  10 uM dose it found 7.9 uM in medium and 9.1 uM in medium plus spheroid
+  lysate at 24 h, and 7.0 and 8.7 uM at 72 h, the shortfall being made up by
+  rifampicin quinone, which activates PXR comparably. `CONC_RIFAMPICIN_UM` may
+  be made time-varying, but the paper's own analysis keeps it constant,
+  including across the probe incubations in which the rifampicin-containing
+  medium was in fact aspirated. Reproducing Figure 4 therefore means leaving
+  the covariate at 10 uM for the whole solve, which is what this article does.
+
+* **Peak times are reproduced less precisely than peak levels.** The model
+  reaches 77.62 percent activated PXR against the paper's 77.7 percent at
+  1 uM, and 98.97 against 99.0 at 10 uM, but peaks 2.9 h and 0.4 h later than
+  the quoted 24.1 h and 5.8 h. The activated fraction is within 0.5 percent of
+  its maximum over windows 8.6 h and 11.8 h wide, so the time of the maximum is
+  not identifiable from the three significant figures Table 1 prints; at the
+  paper's quoted times the model is at 99.8 and 100.0 percent of its own peak.
+  No parameter was adjusted to close the gap.
+
+* **No variability of any kind is carried.** The likelihood (Equations 19-21
+  and 25) uses the measured between-donor standard deviation at each time as a
+  known sigma rather than estimating a variance, so the paper reports neither
+  a between-donor random-effect model nor a residual-error model. Every
+  `addSd_*` is fixed at 0 and the model returns the deterministic
+  maximum-likelihood trajectory. The donor standard deviations are shown in
+  this article's comparison tables so a reader can see the spread the fit was
+  weighted by, but they are not part of the packaged model.
+
+* **MDR1's degradation rate constant is not comparable with the three CYP
+  ones.** SPA70 produced no spontaneous fall in MDR1 mRNA (S1 Text Figure A),
+  because MDR1 basal transcription is maintained largely by the constitutive
+  androstane receptor rather than by PXR. The authors therefore estimated
+  `kdeg_mrna_mdr1` from the long-term expression profile instead of from a
+  degradation arm, and say so. The model carries the value as published; it
+  simply does not mean the same thing as the other three.
+
+* **The single-substrate and cocktail regimens differ in one constant.** The
+  paper fitted `kfold,met,cyp3a4` separately for midazolam alone
+  (2.18e-3 /h) and midazolam in the three-probe cocktail (3.02e-3 /h), and
+  reports the difference as statistically significant although the posteriors
+  partly overlap and the authors note it could simply reflect quantification
+  variability. `TRT_SUBSTRATE_MIXTURE` selects between them. CYP2C9 and CYP2B6
+  activity was measured only in the cocktail, so their constants do not depend
+  on the covariate; dose their substrate compartments only when it is 1.
+
+* **Equation 23 is not part of the packaged ODE system.** It is the
+  exponential the authors fitted to the SPA70 degradation arm as a second term
+  in the likelihood, on a different normalisation from the model's fold scale
+  (relative to the 72 h level, with basal transcription suppressed, decaying to
+  0 rather than relaxing to 1). This article evaluates it from the packaged
+  degradation rate constants so the parameters can be checked against the
+  Figure 1A-1C data, but the model file does not contain it.
+
+* **A typographical slip in the Discussion.** The text gives the no-decay
+  (`kr = 0`) equilibrium as `kpxr,max / (kpxr,max * Lpxr + kpxr,deg)`; setting
+  the right-hand side of Equation 6 to zero with a constant `kpxr` gives
+  `kpxr,max * Lpxr / (kpxr,max * Lpxr + kpxr,deg)`, the numerator carrying a
+  factor of `Lpxr`. The packaged model uses `kr > 0` as published, so nothing
+  in the file depends on this; it is noted so a reader comparing the two does
+  not conclude the implementation is wrong.
+
+* **Time is measured from the start of rifampicin treatment.** The decaying
+  activation rate constant is written against that origin, so a simulation
+  must place the rifampicin exposure at `t = 0`. The model carries no
+  mechanism for a second, later exposure.
+
+* **The expression data are not new here.** They come from Smutny et al.,
+  *Archives of Toxicology* 2022, reference 9 of the paper, re-presented per
+  donor; the 240 h time point and the CYP2B6 degradation arm were measured for
+  this study. S2 Data, reproduced in this article, is the authoritative copy.

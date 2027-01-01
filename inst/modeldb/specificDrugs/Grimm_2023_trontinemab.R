@@ -55,6 +55,15 @@ Grimm_2023_trontinemab <- function() {
     notes = "Non-human primate (NHP) dataset used to characterize plasma PK and brain-region distribution of trontinemab. Reference body weight 5 kg. Demographic details (exact N, age, weight, sex distribution) TODO: extract from Grimm 2023 methods / supplement."
   )
 
+  paper_specific_parameters <- c(
+    "lfpla_cerebellum",
+    "lfpla_hippocampus",
+    "lfpla_striatum",
+    "lfpla_cortex",
+    "lfpla_choroid_plexus",
+    "fpla_csf"
+  )
+
   ini({
     # Structural plasma PK parameters — Grimm 2023 Table 1 (reference WT = 5 kg)
     lvc <- log(45.4);  label("Central volume of distribution (mL/kg)")                   # Table 1
@@ -65,8 +74,8 @@ Grimm_2023_trontinemab <- function() {
     lkm <- log(78.6);  label("Michaelis-Menten half-maximal concentration (ng/mL)")      # from supplement
 
     # Allometric exponents — fixed per Grimm 2023 text on page 11
-    e_wt_cl_q <- fixed(0.85); label("Allometric exponent for CL and Q (unitless)")       # page 11
-    e_wt_vc_vp <- fixed(1);   label("Allometric exponent for Vc and Vp (unitless)")      # page 11
+    cov_wt_cl_q <- fixed(0.85); label("Allometric exponent for CL and Q (unitless)")       # page 11
+    cov_wt_vc_vp <- fixed(1);   label("Allometric exponent for Vc and Vp (unitless)")      # page 11
 
     # Brain-region effect-compartment parameters — Grimm 2023 supplementary Table 1
     # Cerebellum
@@ -111,10 +120,10 @@ Grimm_2023_trontinemab <- function() {
 
   model({
     # Individual plasma PK parameters with allometric scaling to 5 kg
-    cl <- exp(lcl + log(WT / 5) * e_wt_cl_q)
-    vc <- exp(lvc + log(WT / 5) * e_wt_vc_vp)
-    vp <- exp(lvp + log(WT / 5) * e_wt_vc_vp)
-    q  <- exp(lq  + log(WT / 5) * e_wt_cl_q)
+    cl <- exp(lcl + log(WT / 5) * cov_wt_cl_q)
+    vc <- exp(lvc + log(WT / 5) * cov_wt_vc_vp)
+    vp <- exp(lvp + log(WT / 5) * cov_wt_vc_vp)
+    q  <- exp(lq  + log(WT / 5) * cov_wt_cl_q)
     vmax <- exp(lvmax)
     km   <- exp(lkm)
 

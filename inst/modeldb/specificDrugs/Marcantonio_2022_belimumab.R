@@ -61,6 +61,17 @@ Marcantonio_2022_belimumab <- function() {
     notes = "See sibling Marcantonio 2022 anti-ligand models for shared methodology."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "l1_conc",
+    "r1_conc",
+    "s1_conc",
+    "lkclear_l1",
+    "lkclear_r1",
+    "lkclear_s1"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")            # Assess default
     lkclear_ab <- fixed(log(log(2) / 19.4));        label("First-order belimumab elimination rate constant; from t1/2 = 19.4 days (1/day)")   # Marcantonio 2022 Table S5 Drug Half Life (SumR BLA; linear PK)
@@ -75,7 +86,7 @@ Marcantonio_2022_belimumab <- function() {
     lkclear_s1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default
     kd_lr        <- fixed(15);                     label("BAFF:BAFF-R equilibrium dissociation constant (nM)")                                   # Marcantonio 2022 Table S5 BAFF:Receptor KD = 15 nM for BAFF-R (Day 2005); BCMA 1550 nM and TACI 1.3 nM not modelled
 
-    v           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Table S5 Volume
+    vc           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Table S5 Volume
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                    # Assess default
 
     propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                    # Placeholder
@@ -93,47 +104,47 @@ Marcantonio_2022_belimumab <- function() {
     koffAb     <- kon * kd_drug
     koffL1R1   <- kon * kd_lr
 
-    total_R1 <- r1_conc * v
-    L1_0     <- l1_conc * v
-    S1_0     <- s1_conc * v
-    L1R1_0   <- (kon * L1_0 * total_R1 / v) /
-                  (kon * L1_0 / v + koffL1R1 + kclearR1)
-    R1_0     <- total_R1 - L1R1_0
-    ksynth_L1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 + kclearL1 * L1_0
+    R1_total <- r1_conc * vc
+    L1_0     <- l1_conc * vc
+    S1_0     <- s1_conc * vc
+    L1R1_0   <- (kon * L1_0 * R1_total / vc) /
+                  (kon * L1_0 / vc + koffL1R1 + kclearR1)
+    R1_0     <- R1_total - L1R1_0
+    ksynth_L1 <- kon * L1_0 * R1_0 / vc - koffL1R1 * L1R1_0 + kclearL1 * L1_0
     kshed_R1  <- kclearS1 * S1_0 / R1_0
-    ksynth_R1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 +
+    ksynth_R1 <- kon * L1_0 * R1_0 / vc - koffL1R1 * L1R1_0 +
                    kclearR1 * R1_0 + kshed_R1 * R1_0
 
     d/dt(depot) <- -ka * depot
 
     d/dt(Ab_00) <-  ka * depot -
                     kclearAb * Ab_00 -
-                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0
+                    kon2Ab * L1 * Ab_00 / vc + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / vc + koffAb * Ab_L0
 
-    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / v - koffAb * Ab_0L -
+    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / vc - koffAb * Ab_0L -
                     kclearAb * Ab_0L -
-                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL
+                    kon1Ab * L1 * Ab_0L / vc + koffAb * Ab_LL
 
-    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / v - koffAb * Ab_L0 -
+    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / vc - koffAb * Ab_L0 -
                     kclearAb * Ab_L0 -
-                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
+                    kon2Ab * L1 * Ab_L0 / vc + koffAb * Ab_LL
 
-    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / v - koffAb * Ab_LL +
-                    kon2Ab * L1 * Ab_L0 / v - koffAb * Ab_LL -
+    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / vc - koffAb * Ab_LL +
+                    kon2Ab * L1 * Ab_L0 / vc - koffAb * Ab_LL -
                     kclearAb * Ab_LL
 
     d/dt(L1)   <-  ksynth_L1 - kclearL1 * L1 -
-                    kon * L1 * R1 / v + koffL1R1 * L1R1 -
-                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0 -
-                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL -
-                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
+                    kon * L1 * R1 / vc + koffL1R1 * L1R1 -
+                    kon2Ab * L1 * Ab_00 / vc + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / vc + koffAb * Ab_L0 -
+                    kon1Ab * L1 * Ab_0L / vc + koffAb * Ab_LL -
+                    kon2Ab * L1 * Ab_L0 / vc + koffAb * Ab_LL
 
     d/dt(R1)   <-  ksynth_R1 - kclearR1 * R1 - kshed_R1 * R1 -
-                    kon * L1 * R1 / v + koffL1R1 * L1R1
+                    kon * L1 * R1 / vc + koffL1R1 * L1R1
 
-    d/dt(L1R1) <-  kon * L1 * R1 / v - koffL1R1 * L1R1 -
+    d/dt(L1R1) <-  kon * L1 * R1 / vc - koffL1R1 * L1R1 -
                     kclearL1R1 * L1R1
 
     d/dt(S1)   <-  kshed_R1 * R1 - kclearS1 * S1
@@ -143,7 +154,7 @@ Marcantonio_2022_belimumab <- function() {
     L1R1(0) <- L1R1_0
     S1(0)   <- S1_0
 
-    Cc <- Ab_00 / v
+    Cc <- Ab_00 / vc
     Cc ~ prop(propSd)
   })
 }

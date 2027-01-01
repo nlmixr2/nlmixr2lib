@@ -43,14 +43,14 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     "a_diaphragm",
     "a_hydrolyzed",
     "a_exhaled",
-    "ache_free_brain",
+    "ache_brain_unbound",
     "ache_inh_brain",
     "ache_aged_brain",
-    "ache_free_plasma",
+    "ache_plasma_unbound",
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
-  paper_specific_parameters <- c("ki")
+  paper_specific_parameters <- c("k_inhibition_ache", "kreactivation_ache", "kaging_ache")
 
   units <- list(
     time = "h",
@@ -88,7 +88,7 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    ache_free_brain = list(
+    ache_brain_unbound = list(
       analyte = "Acetylcholinesterase, free (active), fraction of baseline activity",
       units = "fraction",
       specimen = "tissue",
@@ -106,7 +106,7 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    ache_free_plasma = list(
+    ache_plasma_unbound = list(
       analyte = "Acetylcholinesterase, free (active), fraction of baseline activity",
       units = "fraction",
       specimen = "plasma",
@@ -254,11 +254,11 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     # =====================================================================
     # AChE inhibition kinetics -- Table 3, Rat column.
     # =====================================================================
-    ki <- fixed(14.16)
+    k_inhibition_ache <- fixed(14.16)
     label("AChE bimolecular inhibition rate constant (1/uM/h)") # Table 3, Enzyme inhibition, rat = 14.16 (= Table 1 AChE)
-    kreg <- fixed(0.016)
+    kreactivation_ache <- fixed(0.016)
     label("AChE regeneration rate constant, inhibited -> free (1/h)") # Table 3, Enzyme regeneration, rat = 0.016
-    kage <- fixed(0.263)
+    kaging_ache <- fixed(0.263)
     label("AChE aging rate constant, inhibited -> aged (1/h)") # Table 3, Enzyme aging, rat = 0.263
     kdeg_brain <- fixed(0.010)
     label("AChE first-order degradation rate constant, brain (1/h)") # Table 3, Enzyme degradation Brain, rat = 0.010
@@ -376,20 +376,20 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     dfp_brain_uM <- c_brain * 1000 / mw
     dfp_plasma_uM <- c_venous * 1000 / mw
 
-    d/dt(ache_free_brain) <- kdeg_brain * (1 - ache_free_brain) -
-      ki * dfp_brain_uM * ache_free_brain + kreg * ache_inh_brain
-    d/dt(ache_inh_brain) <- ki * dfp_brain_uM * ache_free_brain -
-      kreg * ache_inh_brain - kage * ache_inh_brain
-    d/dt(ache_aged_brain) <- kage * ache_inh_brain
+    d/dt(ache_brain_unbound) <- kdeg_brain * (1 - ache_brain_unbound) -
+      k_inhibition_ache * dfp_brain_uM * ache_brain_unbound + kreactivation_ache * ache_inh_brain
+    d/dt(ache_inh_brain) <- k_inhibition_ache * dfp_brain_uM * ache_brain_unbound -
+      kreactivation_ache * ache_inh_brain - kaging_ache * ache_inh_brain
+    d/dt(ache_aged_brain) <- kaging_ache * ache_inh_brain
 
-    d/dt(ache_free_plasma) <- kdeg_plasma * (1 - ache_free_plasma) -
-      ki * dfp_plasma_uM * ache_free_plasma + kreg * ache_inh_plasma
-    d/dt(ache_inh_plasma) <- ki * dfp_plasma_uM * ache_free_plasma -
-      kreg * ache_inh_plasma - kage * ache_inh_plasma
-    d/dt(ache_aged_plasma) <- kage * ache_inh_plasma
+    d/dt(ache_plasma_unbound) <- kdeg_plasma * (1 - ache_plasma_unbound) -
+      k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound + kreactivation_ache * ache_inh_plasma
+    d/dt(ache_inh_plasma) <- k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound -
+      kreactivation_ache * ache_inh_plasma - kaging_ache * ache_inh_plasma
+    d/dt(ache_aged_plasma) <- kaging_ache * ache_inh_plasma
 
-    ache_free_brain(0) <- 1
-    ache_free_plasma(0) <- 1
+    ache_brain_unbound(0) <- 1
+    ache_plasma_unbound(0) <- 1
 
     # -------------------------------------------------------------------
     # 6. Outputs. Cc is venous plasma DFP; Cbrain is brain DFP. AChE
@@ -397,7 +397,7 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     # -------------------------------------------------------------------
     Cc <- c_venous
     Cbrain <- c_brain
-    ache_brain <- ache_free_brain
-    ache_plasma <- ache_free_plasma
+    ache_brain <- ache_brain_unbound
+    ache_plasma <- ache_plasma_unbound
   })
 }

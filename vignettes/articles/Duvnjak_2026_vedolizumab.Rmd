@@ -1,0 +1,1027 @@
+---
+title: "Vedolizumab (Duvnjak 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vedolizumab (Duvnjak 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Duvnjak_2026_vedolizumab")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Clin Pharmacol Ther. 2026;119(2):457-469](https://doi.org/10.1002/cpt.70145) ([PMC12816427](https://pmc.ncbi.nlm.nih.gov/articles/PMC12816427/))
+* Model code: [Kloft-Lab/Duvnjak-et-al.-2025-model-code](https://github.com/Kloft-Lab/Duvnjak-et-al.-2025-model-code)
+* Upstream non-pregnant PK backbone: `modellib("Rosario_2015_vedolizumab")` ([Rosario et al., Aliment Pharmacol Ther. 2015;42(2):188-202](https://doi.org/10.1111/apt.13243))
+
+# Population
+
+The model was developed from a multicenter, prospective, observational study in
+Denmark (Aarhus University Hospital and Odense University Hospital) enrolling
+39 pregnant patients with inflammatory bowel disease (IBD): 56.4% with Crohn's
+disease (CD) and 43.6% with ulcerative colitis (UC) (Duvnjak 2026 Table 1 and
+Methods, "Clinical study data"). Most participants (89.7%) were on maintenance
+vedolizumab therapy at enrollment, while four patients (10.3%) initiated
+vedolizumab during pregnancy; among the 27 patients who initiated vedolizumab
+more than 6 months before conception, 78% were in remission. All patients
+received 300 mg vedolizumab as a 30-minute intravenous infusion: 69.2% on the
+standard every-8-week (Q8W) schedule, 12.8% on Q6W, and 17.9% on Q4W.
+
+Baseline (pre-pregnancy) demographics (Duvnjak 2026 Table 1) were: maternal age
+median 30.0 years (range 22.0-42.0), body weight median 69.0 kg (range
+48.0-113 kg), serum albumin median 41.0 g/L (range 28.0-50.0 g/L), and fecal
+calprotectin median 187 mg/kg (range 21.0-2,870 mg/kg). Baseline CDAI (~100)
+and partial Mayo (~1) scores were approximated by a gastroenterologist. All 39
+patients (100%) had prior anti-TNF-alpha therapy, and all 12 samples tested for
+anti-drug antibodies (ADA; tested when vedolizumab <= 3 mg/L) were negative
+(0% ADA-positive). In total, 167 serum albumin concentrations (pre-pregnancy
+and pregnancy) and 138 vedolizumab trough (`Cmin`) plasma samples spanning
+estimated gestational age (EGA) 7-42 weeks (median 4, range 2-5 samples per
+patient; 2 samples below the 0.5 mg/L LLOQ set to half-LLOQ) informed the
+sequential model. Structural PK parameters other than `Vc` and all baseline
+covariate effects were fixed to the reference non-pregnant model of Rosario et
+al. (2015) (`N = 2,554` IBD patients and healthy volunteers; Duvnjak 2026
+Table 1 and Table S1).
+
+The same population summary is stored programmatically in
+`readModelDb("Duvnjak_2026_vedolizumab")()$population`.
+
+# Source trace
+
+Every `ini()` parameter and structural equation in
+`inst/modeldb/specificDrugs/Duvnjak_2026_vedolizumab.R` is traced below to
+Duvnjak et al. (2026) Table 2, Table S1, Methods, and the authors' NONMEM
+control streams (`alb_preg.mod` and `vdz_preg.mod`).
+
+| Equation / parameter | Value | Status | Source location |
+|---|---|---|---|
+| `alb_fa_quad` (`A`) | `0.0059` g/L/week^2 | Estimated (RSE 23%) | Table 2, row `A Quadratic coefficient`; `alb_preg.mod` |
+| `alb_fa_lin` (`B`) | `-0.511` g/L/week | Estimated (RSE 9%) | Table 2, row `B Linear coefficient`; `alb_preg.mod` |
+| `alb_base` (`C`) | `40.7` g/L | Estimated (RSE 2%) | Table 2, row `C Y-intercept (baseline albumin)`; `alb_preg.mod` |
+| `etaalb_fa_lin` (`IIV_B`) | `0.0860^2` (SD 0.0860) | Estimated (RSE 44%, normal) | Table 2, row `IIV_B` and footnote b; `alb_preg.mod` |
+| `etaalb_base` (`IIV_C`) | `3.69^2` (SD 3.69) | Estimated (RSE 29%, normal) | Table 2, row `IIV_C` and footnote b; `alb_preg.mod` |
+| `addSd_alb` (`RUV_ADD`) | `2.06` g/L | Estimated (RSE 15%) | Table 2, row `RUV_ADD` (albumin); `alb_preg.mod` |
+| `lcl` (`CL` UC) | `log(0.159)` L/day | Fixed (Rosario 2015) | Table 2, row `CL Reference UC clearance`; `vdz_preg.mod` `THETA(1)` |
+| `lcl_cd` (`CL` CD) | `log(0.155)` L/day | Fixed (Rosario 2015) | Table 2, row `CL Reference CD clearance`; `vdz_preg.mod` `THETA(7)` |
+| `lvc` (`Vc`) | `log(4.33)` L | Estimated (RSE 8.0%) | Table 2, row `Vc Central volume of distribution`; `vdz_preg.mod` `THETA(2)` |
+| `lvp` (`Vp`) | `log(1.65)` L | Fixed (Rosario 2015) | Table 2, row `Vp Peripheral volume of distribution`; `vdz_preg.mod` `THETA(4)` |
+| `lq` (`Q`) | `log(0.12)` L/day | Fixed (Rosario 2015) | Table 2, row `Q Intercompartmental clearance`; `vdz_preg.mod` `THETA(5)` |
+| `lvmax` (`Vmax`) | `log(0.265)` mg/day | Fixed (Rosario 2015) | Table 2, row `Vmax Maximum elimination rate`; `vdz_preg.mod` `THETA(3)` |
+| `lkm` (`Km`) | `log(0.964)` mg/L | Fixed (Rosario 2015) | Table 2, row `Km`; `vdz_preg.mod` `THETA(6)` |
+| `cov_dalb_cl` (`DALBCL`) | `-1.44` | Estimated (RSE 22%) | Table 2, row `DALBCL`; `vdz_preg.mod` `THETA(25)` |
+| `cov_dalb_vc` (`DALBVC`) | `-1.96` | Estimated (RSE 35%) | Table 2, row `DALBVC`; `vdz_preg.mod` `THETA(26)` |
+| `cov_ega_cl` (`T3GACL`) | `0.151` | Estimated (RSE 27%) | Table 2, row `T3GACL`; `vdz_preg.mod` `THETA(27)` |
+| `cov_wt_cl` (`WTCL`) | `0.362` | Fixed (Rosario 2015) | Table 2, row `WTCL`; `vdz_preg.mod` `THETA(8)` |
+| `cov_alb_cl` (`ALBCL`) | `-1.18` | Fixed (Rosario 2015) | Table 2, row `ALBCL`; `vdz_preg.mod` `THETA(9)` |
+| `cov_calpro_cl` (`FCALCL`) | `0.0310` | Fixed (Rosario 2015) | Table 2, row `FCALCL`; `vdz_preg.mod` `THETA(10)` |
+| `cov_cdai_cl` (`CDAICL`) | `-0.0515` | Fixed (Rosario 2015) | Table 2, row `CDAICL`; `vdz_preg.mod` `THETA(12)` |
+| `cov_pmayo_cl` (`MAYCL`) | `0.0408` | Fixed (Rosario 2015) | Table 2, row `MAYCL`; `vdz_preg.mod` `THETA(11)` |
+| `cov_age_cl` (`AGECL`) | `-0.0346` | Fixed (Rosario 2015) | Table 2, row `AGECL`; `vdz_preg.mod` `THETA(13)` |
+| `cov_wt_vc` (`WTVC`) | `0.467` | Fixed (Rosario 2015) | Table 2, row `WTVC`; `vdz_preg.mod` `THETA(20)` |
+| `cov_wt_vp` (`WTVP`) | `1` | Fixed (Rosario 2015) | Table 2, row `WTVP`; `vdz_preg.mod` `THETA(23)` |
+| `cov_wt_vmax` (`WTVMAX`) | `0.75` | Fixed (Rosario 2015) | Table 2, row `WTVMAX`; `vdz_preg.mod` `THETA(22)` |
+| `cov_wt_q` (`WTQ`) | `0.75` | Fixed (Rosario 2015) | Table 2, row `WTQ`; `vdz_preg.mod` `THETA(24)` |
+| `cov_priortnf_cl` (`TNFCL`) | `1.04` | Fixed (Rosario 2015) | Table 2, row `TNFCL`; `vdz_preg.mod` `THETA(14)` |
+| `cov_ada_cl` (`ADACL`) | `1.12` | Fixed (Rosario 2015) | Table 2, row `ADACL`; `vdz_preg.mod` `THETA(15)` |
+| `cov_conmed_aza_cl` (`AZACL`) | `0.998` | Fixed (Rosario 2015) | Table 2, row `AZACL`; `vdz_preg.mod` `THETA(16)` |
+| `cov_conmed_mp_cl` (`MPCL`) | `1.04` | Fixed (Rosario 2015) | Table 2, row `MPCL`; `vdz_preg.mod` `THETA(17)` |
+| `cov_conmed_mtx_cl` (`MTXCL`) | `0.983` | Fixed (Rosario 2015) | Table 2, row `MTXCL`; `vdz_preg.mod` `THETA(18)` |
+| `cov_conmed_amino_cl` (`AMINOCL`) | `1.02` | Fixed (Rosario 2015) | Table 2, row `AMINOCL`; `vdz_preg.mod` `THETA(19)` |
+| `cov_ibd_cd_vc` (`CDVC`) | `1.01` | Fixed (Rosario 2015) | Table 2, row `CDVC`; `vdz_preg.mod` `THETA(21)` |
+| `etalcl` (`IIV_CL`) | `log(1 + 0.19^2)` (19.0% CV) | Estimated (RSE 23%, log-normal) | Table 2, row `IIV_CL` and footnote h |
+| `propSd` (`RUV_PRO`) | `0.171` (17.1% CV) | Estimated (RSE 18%) | Table 2, row `RUV_PRO`; `vdz_preg.mod` `$ERROR` |
+| `addSd` (`RUV_ADD`) | `1.11` mg/L | Estimated (RSE 43%) | Table 2, row `RUV_ADD` (vedolizumab); `vdz_preg.mod` `$ERROR` |
+| `alb(FA)` | `A*FA^2 + B*FA + C` (`FA = EGA - 2 >= 0.02`) | Structural equation | Results ("Albumin-trend model"); Figure 1; `alb_preg.mod`; `vdz_preg.mod` |
+| `dalb` | `(alb - alb_c) / alb_c` | Structural equation | `vdz_preg.mod` (`DALBIPRED`); see Assumptions and deviations |
+| `preg_cl_eff` | `(1 + dalb * cov_dalb_cl) * exp((EGA/28) * cov_ega_cl * (EGA >= 28))` | Structural equation | Table 2 footnotes e-f; `vdz_preg.mod` `$PK` |
+| `preg_vc_eff` | `1 + dalb * cov_dalb_vc` | Structural equation | Table 2 footnote e; `vdz_preg.mod` `$PK` |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV + linear + MM elimination | Structural ODE | Methods ("Step 2"); Figure 1; `vdz_preg.mod` `$DES` |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. The simulations
+below construct virtual subjects matching (i) the Table S1 representative
+pregnancy-study individual (CD, baseline weight 70 kg, baseline albumin 40 g/L,
+fecal calprotectin 200 mg/kg, CDAI 100, partial Mayo 1, age 30 years, prior
+anti-TNF-alpha therapy = yes, ADA-negative, no concomitant immunomodulators or
+aminosalicylates), and (ii) virtual cohorts of 200 pregnant patients sampling
+baseline body weight from the Table 1 range (median 69.0 kg, truncated log-normal
+over 48.0-113 kg) while drawing model-defined IIV on `alb_base`, `alb_fa_lin`,
+and `cl`.
+
+```{r cohort-helpers}
+set.seed(20260415)
+
+# Helper: attach baseline covariates of the Table S1 representative pregnancy-study
+# individual (or a supplied subject-level WT_BASE vector).
+rep_pregnancy_covariates <- function(df, wt_base = 70, ibd_cd = 1L,
+                                     calpro = 200, cdai = 100, pmayo = 1,
+                                     age = 30, prior_tnf = 1L) {
+  df |>
+    dplyr::mutate(
+      WT_BASE = wt_base,
+      SCORE_CALPRO = calpro,
+      SCORE_CDAI = cdai,
+      SCORE_PMAYO = pmayo,
+      AGE = age,
+      IBD_CD = ibd_cd,
+      PRIOR_TNF = prior_tnf,
+      ADA_POS = 0L,
+      CONMED_AZA = 0L,
+      CONMED_MP = 0L,
+      CONMED_MTX = 0L,
+      CONMED_AMINO = 0L
+    )
+}
+
+# Helper: build a maintenance Q-tau-week pregnancy event table with a pre-pregnancy
+# run-in (so steady state is established before EGA = 0) and 0.5-day EGA steps
+# across pregnancy so `covsInterpolation = "locf"` tracks continuous EGA smoothly.
+# Time 0 is shifted to the start of the run-in (`t_conception_offset` days before
+# EGA = 0) so all event times are non-negative.
+make_pregnancy_events <- function(n_subj = 1L,
+                                  first_preg_dose_wk = 0,
+                                  ii_wk = 8,
+                                  n_pre_doses = 6L,
+                                  obs_step_day = 1,
+                                  wt_vec = NULL,
+                                  treatment_label = "Q8W",
+                                  id_offset = 0L) {
+  if (is.null(wt_vec)) {
+    wt_vec <- rep(70, n_subj)
+  }
+  stopifnot(length(wt_vec) == n_subj)
+
+  # Dose times on the EGA-week axis: start n_pre_doses intervals before the first
+  # pregnancy dose, continuing up to EGA = 40 weeks.
+  dose_wks <- seq(first_preg_dose_wk - n_pre_doses * ii_wk, 40, by = ii_wk)
+  # Exclude a dose exactly at EGA = 40 so the EGA = 40 observation captures trough.
+  dose_wks <- dose_wks[dose_wks < 40]
+  t_origin_wk <- min(dose_wks)
+
+  # Observation grid from t_origin_wk to 40 weeks (include exact dose times for troughs).
+  obs_wks <- sort(unique(c(
+    seq(t_origin_wk, 40, by = obs_step_day / 7),
+    dose_wks,
+    0, 2, 14, 28, 40
+  )))
+
+  subj_tbl <- tibble::tibble(
+    id = id_offset + seq_len(n_subj),
+    WT_BASE = wt_vec,
+    treatment = treatment_label
+  )
+
+  doses <- subj_tbl |>
+    tidyr::crossing(ega_wk = dose_wks) |>
+    dplyr::mutate(
+      time = (ega_wk - t_origin_wk) * 7,
+      amt = 300,
+      dur = 0.5 / 24,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      EGA = pmax(0, ega_wk)
+    )
+
+  obs <- subj_tbl |>
+    tidyr::crossing(ega_wk = obs_wks) |>
+    dplyr::mutate(
+      time = (ega_wk - t_origin_wk) * 7,
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      EGA = pmax(0, ega_wk)
+    )
+
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, evid) |>
+    dplyr::mutate(
+      SCORE_CALPRO = 200,
+      SCORE_CDAI = 100,
+      SCORE_PMAYO = 1,
+      AGE = 30,
+      IBD_CD = 1L,
+      PRIOR_TNF = 1L,
+      ADA_POS = 0L,
+      CONMED_AZA = 0L,
+      CONMED_MP = 0L,
+      CONMED_MTX = 0L,
+      CONMED_AMINO = 0L
+    )
+
+  list(events = ev, t_origin_wk = t_origin_wk, dose_wks = dose_wks)
+}
+```
+
+# Simulation and replication of published figures
+
+## Figure 1 (left) and Figure 2a: Maternal serum albumin trajectory
+
+We simulate 200 virtual pregnant patients from `EGA = 2` to `40` weeks
+(`FA = 0` to `38` weeks) and compare the typical trajectory and 5th-95th
+percentile prediction interval against Duvnjak 2026 Results ("Albumin-trend
+model"), Figure 1 (left), and Figure 2a.
+
+```{r figure-1-albumin}
+n_alb <- 200L
+fa_grid <- seq(0, 38, by = 0.5)
+ev_alb <- tidyr::crossing(
+  id = seq_len(n_alb),
+  fa_wk = fa_grid
+) |>
+  dplyr::mutate(
+    time = fa_wk * 7,
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 2L,
+    EGA = fa_wk + 2
+  ) |>
+  rep_pregnancy_covariates()
+
+sim_alb_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui),
+  events = ev_alb |> dplyr::filter(id == 1L),
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_alb_typ$alb))
+
+sim_alb_pop <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_alb,
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_alb_pop$alb))
+
+# Deterministic check against Results ('Albumin-trend model'):
+# Typical albumin starts at 40.7 g/L (FA = 0) and reaches ~29.7-29.8 g/L (-26.9%)
+# at FA = 38 weeks (EGA = 40 weeks).
+alb_fa0  <- sim_alb_typ$alb[sim_alb_typ$EGA == 2]
+alb_fa38 <- sim_alb_typ$alb[sim_alb_typ$EGA == 40]
+dalb_fa38_pct <- 100 * (alb_fa38 - alb_fa0) / alb_fa0
+stopifnot(
+  abs(alb_fa0 - 40.7) < 1e-6,
+  abs(alb_fa38 - 29.8016) < 1e-3,
+  abs(dalb_fa38_pct - (-26.8)) < 0.3
+)
+
+alb_sum <- sim_alb_pop |>
+  dplyr::mutate(FA = EGA - 2) |>
+  dplyr::group_by(FA) |>
+  dplyr::summarise(
+    alb_q05 = quantile(alb, 0.05),
+    alb_q50 = quantile(alb, 0.50),
+    alb_q95 = quantile(alb, 0.95),
+    dalb_q05 = 100 * quantile(dalb, 0.05),
+    dalb_q50 = 100 * quantile(dalb, 0.50),
+    dalb_q95 = 100 * quantile(dalb, 0.95),
+    .groups = "drop"
+  )
+
+p_alb <- ggplot(alb_sum, aes(x = FA)) +
+  geom_ribbon(aes(ymin = alb_q05, ymax = alb_q95), fill = "#fdae6b", alpha = 0.35) +
+  geom_line(aes(y = alb_q50), color = "#2b83ba", linewidth = 1) +
+  geom_line(
+    data = sim_alb_typ |> dplyr::mutate(FA = EGA - 2),
+    aes(x = FA, y = alb),
+    color = "black", linetype = "dashed", linewidth = 0.8
+  ) +
+  labs(
+    x = "Fertilization age (weeks)",
+    y = "Serum albumin (g/L)",
+    title = "Figure 1 (upper left) / Figure 2a -- Maternal serum albumin trajectory",
+    subtitle = sprintf(
+      "Typical albumin declines from %.1f g/L (FA = 0) to %.2f g/L (%.1f%%) at FA = 38 wk; 90%% PI shaded (n = %d)",
+      alb_fa0, alb_fa38, dalb_fa38_pct, n_alb
+    ),
+    caption = "Replicates Figure 1 (upper left) and Figure 2a of Duvnjak et al. (2026)."
+  ) +
+  theme_bw()
+print(p_alb)
+```
+
+## Figure 3: Pregnancy impact on clearance and central volume
+
+Duvnjak et al. (2026) Figure 3 displays the time course of vedolizumab `CL`
+and `Vc` from `EGA = 2` to `40` weeks under three decompositions: (i) albumin
+change effect only, (ii) third-trimester gestational-age effect only, and
+(iii) combined pregnancy effects, anchored to the reference baseline CD
+clearance (`0.155 L/day`) and reference central volume (`4.33 L`).
+
+```{r figure-3-pk-params}
+# Build a reference-patient grid across EGA 2..40 weeks (including EGA = 27.99 and 28.0
+# to resolve the step at third-trimester onset).
+ega_grid_f3 <- sort(unique(c(seq(2, 40, by = 0.5), 27.99, 28)))
+n_f3 <- 200L
+
+# Reference values matching Figure 3 baseline anchors: 70 kg, UC Vc reference (4.33 L)
+# and CD CL reference (0.155 L/day) with Rosario reference covariates (FCAL = 700,
+# CDAI = 300, AGE = 40, PRIOR_TNF = 0).
+ev_f3 <- tidyr::crossing(
+  id = seq_len(n_f3),
+  EGA = ega_grid_f3
+) |>
+  dplyr::mutate(
+    time = (EGA - 2) * 7,
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L,
+    WT_BASE = 70,
+    SCORE_CALPRO = 700,
+    SCORE_CDAI = 300,
+    SCORE_PMAYO = 6,
+    AGE = 40,
+    IBD_CD = 1L,
+    PRIOR_TNF = 0L,
+    ADA_POS = 0L,
+    CONMED_AZA = 0L,
+    CONMED_MP = 0L,
+    CONMED_MTX = 0L,
+    CONMED_AMINO = 0L
+  )
+
+# Model variants for univariate/multivariate decomposition
+mod_full <- mod_ui
+mod_alb_only <- mod_ui |> rxode2::ini(cov_ega_cl = 0)
+mod_t3_only  <- mod_ui |> rxode2::ini(cov_dalb_cl = 0, cov_dalb_vc = 0)
+
+# Typical-value trajectories (using alb_base = 40.7 g/L; note for the pure pregnancy
+# multiplier check we evaluate preg_cl_eff and preg_vc_eff directly from the solved
+# model, which are independent of the baseline (alb_c/40)^(-1.18) factor).
+s3_typ_full <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_full),
+  events = ev_f3 |> dplyr::filter(id == 1L),
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+s3_typ_alb <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_alb_only),
+  events = ev_f3 |> dplyr::filter(id == 1L),
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+s3_typ_t3 <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_t3_only),
+  events = ev_f3 |> dplyr::filter(id == 1L),
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+# Verify deterministic end-of-pregnancy changes (Results, lines 367-371):
+# - Vc increases by 52.4% (from 4.33 L to 6.60 L)
+# - CL increases by 38.6% from albumin change alone
+# - CL increases by 71.9% total (from 0.155 to 0.266 L/day) with 3rd-trimester GA effect
+vc_mult_40  <- s3_typ_full$preg_vc_eff[s3_typ_full$EGA == 40]
+cl_alb_40   <- s3_typ_alb$preg_cl_eff[s3_typ_alb$EGA == 40]
+cl_total_40 <- s3_typ_full$preg_cl_eff[s3_typ_full$EGA == 40]
+stopifnot(
+  abs(100 * (vc_mult_40 - 1) - 52.4) < 0.2,
+  abs(4.33 * vc_mult_40 - 6.60) < 0.02,
+  abs(100 * (cl_alb_40 - 1) - 38.6) < 0.2,
+  abs(100 * (cl_total_40 - 1) - 71.9) < 0.2,
+  abs(0.155 * cl_total_40 - 0.266) < 0.002
+)
+
+# Stochastic 5th-95th percentiles for the full pregnancy model (n = 200)
+s3_pop_full <- rxode2::rxSolve(
+  mod_full,
+  events = ev_f3,
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(s3_pop_full$cl), !anyNA(s3_pop_full$vc))
+
+# Normalize baseline to the Figure 3 anchors (0.155 L/day for CL, 4.33 L for Vc)
+# so stochastic bands show the exact Figure 3 scale.
+f3_cl_pop <- s3_pop_full |>
+  dplyr::mutate(cl_ref_scaled = 0.155 * preg_cl_eff * exp(log(cl / (0.155 * (alb_c / 40)^(-1.18) * preg_cl_eff)))) |>
+  dplyr::group_by(EGA) |>
+  dplyr::summarise(
+    q05 = quantile(cl_ref_scaled, 0.05),
+    q95 = quantile(cl_ref_scaled, 0.95),
+    .groups = "drop"
+  )
+
+f3_vc_pop <- s3_pop_full |>
+  dplyr::mutate(vc_ref_scaled = 4.33 * preg_vc_eff) |>
+  dplyr::group_by(EGA) |>
+  dplyr::summarise(
+    q05 = quantile(vc_ref_scaled, 0.05),
+    q95 = quantile(vc_ref_scaled, 0.95),
+    .groups = "drop"
+  )
+
+f3_lines <- dplyr::bind_rows(
+  tibble::tibble(EGA = s3_typ_full$EGA, param = "Clearance (L/day)",
+                 component = "Full pregnancy model", value = 0.155 * s3_typ_full$preg_cl_eff),
+  tibble::tibble(EGA = s3_typ_alb$EGA, param = "Clearance (L/day)",
+                 component = "Albumin change only", value = 0.155 * s3_typ_alb$preg_cl_eff),
+  tibble::tibble(EGA = s3_typ_t3$EGA, param = "Clearance (L/day)",
+                 component = "3rd-trimester EGA only", value = 0.155 * s3_typ_t3$preg_cl_eff),
+  tibble::tibble(EGA = s3_typ_full$EGA, param = "Clearance (L/day)",
+                 component = "Pre-pregnancy baseline", value = 0.155),
+  tibble::tibble(EGA = s3_typ_full$EGA, param = "Central volume (L)",
+                 component = "Full pregnancy model", value = 4.33 * s3_typ_full$preg_vc_eff),
+  tibble::tibble(EGA = s3_typ_full$EGA, param = "Central volume (L)",
+                 component = "Pre-pregnancy baseline", value = 4.33)
+)
+
+f3_ribbons <- dplyr::bind_rows(
+  f3_cl_pop |> dplyr::mutate(param = "Clearance (L/day)"),
+  f3_vc_pop |> dplyr::mutate(param = "Central volume (L)")
+)
+
+p_fig3 <- ggplot() +
+  geom_ribbon(
+    data = f3_ribbons,
+    aes(x = EGA, ymin = q05, ymax = q95),
+    fill = "#4393c3", alpha = 0.2
+  ) +
+  geom_line(
+    data = f3_lines,
+    aes(x = EGA, y = value, color = component),
+    linewidth = 0.9
+  ) +
+  geom_vline(xintercept = c(14, 28), linetype = "dashed", color = "grey50") +
+  facet_wrap(~param, scales = "free_y", ncol = 2) +
+  scale_color_manual(values = c(
+    "Full pregnancy model" = "#2166ac",
+    "Albumin change only" = "#f1a340",
+    "3rd-trimester EGA only" = "#b2182b",
+    "Pre-pregnancy baseline" = "#4daf4a"
+  )) +
+  labs(
+    x = "Gestational age (weeks)",
+    y = "Parameter value",
+    color = NULL,
+    title = "Figure 3 -- Pregnancy effects on vedolizumab CL and Vc",
+    subtitle = sprintf(
+      "At EGA 40 wk: CL +%.1f%% (%.3f L/day; +%.1f%% from albumin), Vc +%.1f%% (%.2f L); 90%% PI shaded (n = %d)",
+      100 * (cl_total_40 - 1), 0.155 * cl_total_40, 100 * (cl_alb_40 - 1),
+      100 * (vc_mult_40 - 1), 4.33 * vc_mult_40, n_f3
+    ),
+    caption = "Replicates Figure 3a-b of Duvnjak et al. (2026)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+print(p_fig3)
+```
+
+## Figure 4: Vedolizumab concentration-time profiles and trough decline
+
+We replicate Figure 4 of Duvnjak et al. (2026) for the standard 300 mg IV Q8W
+maintenance regimen:
+
+1. **Figure 4a**: Stochastic population profile (`n = 200`, first pregnancy
+   dose at `EGA = 0` weeks), comparing total variability (`IIV_CL`, baseline
+   body weight, baseline albumin, and albumin decline slope) with variability
+   from the albumin decline slope alone.
+2. **Figure 4b, 4c, and 4d**: Deterministic simulations for the Table S1
+   representative pregnancy-study individual (`alb_base = 40 g/L`, `WT_BASE = 70 kg`,
+   `IBD_CD = 1`, `SCORE_CALPRO = 200`, `SCORE_CDAI = 100`, `AGE = 30`,
+   `PRIOR_TNF = 1`), sweeping the timing of the first pregnancy dose across
+   gestational weeks 1 to 8 to construct the continuous `Cmin(EGA)` curve and
+   verify the published trough drops at the ends of trimesters 1, 2, and 3.
+
+```{r figure-4-concentrations}
+# ---- Figure 4a: stochastic VPC (n = 200, first pregnancy dose at EGA = 0 wk) ----
+n_f4a <- 200L
+# Sample baseline body weight around Table 1 median 69 kg, truncated to [48, 113] kg.
+wt_draw <- pmin(113, pmax(48, rlnorm(n_f4a, meanlog = log(69), sdlog = 0.18)))
+
+ev_f4a_list <- make_pregnancy_events(
+  n_subj = n_f4a,
+  first_preg_dose_wk = 0,
+  ii_wk = 8,
+  n_pre_doses = 6L,
+  obs_step_day = 1,
+  wt_vec = wt_draw,
+  treatment_label = "Q8W_GA0"
+)
+ev_f4a <- ev_f4a_list$events
+t_orig_4a <- ev_f4a_list$t_origin_wk
+
+# Full variability (anchor population baseline albumin to Table S1 40 g/L for the
+# representative-cohort overlay, keeping full IIV on CL, alb_base, alb_fa_lin, and WT)
+mod_rep_pop <- mod_ui |> rxode2::ini(alb_base = 40)
+sim_f4a_all <- rxode2::rxSolve(
+  mod_rep_pop,
+  events = ev_f4a,
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_f4a_all$Cc))
+
+# Variability from extent of albumin %change only (IIV on alb_fa_lin only; WT = 70)
+ev_f4a_alb_only <- make_pregnancy_events(
+  n_subj = n_f4a,
+  first_preg_dose_wk = 0,
+  ii_wk = 8,
+  n_pre_doses = 6L,
+  obs_step_day = 1,
+  wt_vec = rep(70, n_f4a),
+  treatment_label = "Q8W_GA0_alb_only"
+)$events
+
+mod_albslope_only <- mod_rep_pop |>
+  rxode2::ini(etalcl ~ 0, etaalb_base ~ 0)
+
+sim_f4a_alb <- rxode2::rxSolve(
+  mod_albslope_only,
+  events = ev_f4a_alb_only,
+  keep = c("EGA"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_f4a_alb$Cc))
+
+f4a_sum_all <- sim_f4a_all |>
+  dplyr::mutate(ega_plot = time / 7 + t_orig_4a) |>
+  dplyr::filter(ega_plot >= -8) |>
+  dplyr::group_by(ega_plot) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+f4a_sum_alb <- sim_f4a_alb |>
+  dplyr::mutate(ega_plot = time / 7 + t_orig_4a) |>
+  dplyr::filter(ega_plot >= -8) |>
+  dplyr::group_by(ega_plot) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+p_fig4a <- ggplot() +
+  annotate("rect", xmin = -8, xmax = 0, ymin = -Inf, ymax = Inf, fill = "grey92") +
+  geom_ribbon(data = f4a_sum_all, aes(x = ega_plot, ymin = q05, ymax = q95, fill = "All variability"), alpha = 0.35) +
+  geom_ribbon(data = f4a_sum_alb, aes(x = ega_plot, ymin = q05, ymax = q95, fill = "Albumin %change only"), alpha = 0.55) +
+  geom_line(data = f4a_sum_all, aes(x = ega_plot, y = q50), color = "#2166ac", linewidth = 0.9) +
+  geom_hline(yintercept = 11.4, color = "#d73027", linewidth = 0.7) +
+  geom_vline(xintercept = c(0, 14, 28, 40), linetype = "dashed", color = "grey45") +
+  scale_fill_manual(values = c("All variability" = "#6baed6", "Albumin %change only" = "#fe9929")) +
+  labs(
+    x = "Gestational age (weeks)",
+    y = "Vedolizumab concentration (mg/L)",
+    fill = "5th-95th percentile",
+    title = "Figure 4a -- Vedolizumab Q8W pregnancy profile (first pregnancy dose at EGA 0 wk)",
+    subtitle = "Horizontal red line marks typical pre-pregnancy Cmin (11.4 mg/L); grey region is pre-pregnancy",
+    caption = "Replicates Figure 4a of Duvnjak et al. (2026)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+print(p_fig4a)
+```
+
+```{r figure-4cd-cmin}
+# ---- Figure 4c & 4d: deterministic Cmin across EGA 2..40 weeks ----
+# Sweep first pregnancy dose timing across 16 offsets (every 0.5 wk in [0, 7.5])
+# to construct a smooth Cmin(EGA) curve for the Table S1 representative individual.
+mod_rep_full <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40))
+mod_rep_alb  <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40, cov_ega_cl = 0))
+mod_rep_none <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40, cov_dalb_cl = 0, cov_dalb_vc = 0, cov_ega_cl = 0))
+
+offsets_wk <- seq(0, 7.5, by = 0.5)
+extract_troughs <- function(model_obj, model_label) {
+  res_list <- lapply(offsets_wk, function(off) {
+    ev_info <- make_pregnancy_events(
+      n_subj = 1L,
+      first_preg_dose_wk = off,
+      ii_wk = 8,
+      n_pre_doses = 6L,
+      obs_step_day = 0.5,
+      wt_vec = 70,
+      treatment_label = model_label
+    )
+    sim <- rxode2::rxSolve(
+      model_obj,
+      events = ev_info$events,
+      keep = c("EGA"),
+      covsInterpolation = "locf",
+      rtol = 1e-9,
+      atol = 1e-11,
+      returnType = "data.frame"
+    )
+    # Troughs occur at each scheduled dose time >= 0 (plus EGA = 40 if off == 0)
+    trough_wks <- unique(c(ev_info$dose_wks[ev_info$dose_wks >= 0], if (off == 0) 40))
+    trough_times <- (trough_wks - ev_info$t_origin_wk) * 7
+    # First row at each dose time is the pre-dose observation (arranged evid = 0 before 1)
+    rows <- vapply(trough_times, function(tt) {
+      idx <- which(abs(sim$time - tt) < 1e-6)[1]
+      sim$Cc[idx]
+    }, numeric(1))
+    tibble::tibble(
+      model = model_label,
+      EGA = trough_wks,
+      Cmin = rows
+    )
+  })
+  dplyr::bind_rows(res_list) |>
+    dplyr::arrange(EGA) |>
+    dplyr::distinct(model, EGA, .keep_all = TRUE)
+}
+
+troughs_all <- dplyr::bind_rows(
+  extract_troughs(mod_rep_none, "Without pregnancy effects"),
+  extract_troughs(mod_rep_alb,  "Albumin %change effect only"),
+  extract_troughs(mod_rep_full, "Full pregnancy model")
+)
+
+# Deterministic verification against published Figure 4 & Results Cmin values:
+# Pre-pregnancy: 11.4 mg/L
+# End of 1st trimester (EGA 14 wk): 9.70 mg/L (-15.0%)
+# End of 2nd trimester (EGA 28 wk): 8.68 mg/L (-24.0%)
+# End of 3rd trimester (EGA 40 wk): 5.78 mg/L (-49.5%)
+get_cmin <- function(mod_lbl, ega_val) {
+  v <- troughs_all$Cmin[troughs_all$model == mod_lbl & abs(troughs_all$EGA - ega_val) < 1e-6]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+cmin_pre <- get_cmin("Without pregnancy effects", 0)
+cmin_t1  <- get_cmin("Full pregnancy model", 14)
+cmin_t2  <- get_cmin("Full pregnancy model", 28)
+cmin_t3  <- get_cmin("Full pregnancy model", 40)
+cmin_t3_alb <- get_cmin("Albumin %change effect only", 40)
+
+drop_t1_pct <- 100 * (cmin_t1 / cmin_pre - 1)
+drop_t2_pct <- 100 * (cmin_t2 / cmin_pre - 1)
+drop_t3_pct <- 100 * (cmin_t3 / cmin_pre - 1)
+t3_contrib_pct <- 100 * ((cmin_t3 - cmin_t3_alb) / cmin_pre)
+
+stopifnot(
+  abs(cmin_pre - 11.4) / 11.4 < 0.01,
+  abs(cmin_t1  - 9.70) / 9.70 < 0.01,
+  abs(cmin_t2  - 8.68) / 8.68 < 0.01,
+  abs(cmin_t3  - 5.78) / 5.78 < 0.01
+)
+
+p_fig4c <- troughs_all |>
+  dplyr::filter(EGA >= 2) |>
+  ggplot(aes(x = EGA, y = Cmin, color = model)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(14, 28), linetype = "dashed", color = "grey50") +
+  scale_color_manual(values = c(
+    "Without pregnancy effects" = "#4daf4a",
+    "Albumin %change effect only" = "#f1a340",
+    "Full pregnancy model" = "#2166ac"
+  )) +
+  labs(
+    x = "Gestational age (weeks)",
+    y = "Vedolizumab Cmin (mg/L)",
+    color = NULL,
+    title = "Figure 4c -- Vedolizumab trough concentration across pregnancy (Q8W, 300 mg)",
+    subtitle = sprintf(
+      "Simulated Cmin: pre-preg %.2f -> EGA 14 wk %.2f (%.1f%%) -> EGA 28 wk %.2f (%.1f%%) -> EGA 40 wk %.2f mg/L (%.1f%%)",
+      cmin_pre, cmin_t1, drop_t1_pct, cmin_t2, drop_t2_pct, cmin_t3, drop_t3_pct
+    ),
+    caption = "Replicates Figure 4c of Duvnjak et al. (2026) for the Table S1 representative individual."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+print(p_fig4c)
+```
+
+## Figure 5: Dosing interval optimization check
+
+Duvnjak et al. (2026) derived optimized pregnancy dosing times iteratively by
+administering the next 300 mg dose whenever predicted vedolizumab concentration
+fell to the patient's pre-pregnancy `Cmin` (`11.43 mg/L` for the representative
+individual on Q8W), showing that the Q8W dosing interval gradually shortens to
+approximately 5.6 weeks by late pregnancy (Figure 5b). We verify this iterative
+shortening directly with the packaged model.
+
+```{r figure-5-optimization}
+# Iterative dosing simulation for Q8W starting with a pregnancy dose at EGA = 2 wk
+target_cmin <- cmin_pre
+opt_doses_wk <- c(seq(-46, -6, by = 8), 2)
+repeat {
+  last_wk <- max(opt_doses_wk)
+  if (last_wk >= 34) break
+  t_orig <- min(opt_doses_wk)
+  obs_wks <- sort(unique(c(
+    opt_doses_wk,
+    seq(last_wk, min(42, last_wk + 8.5), by = 0.05)
+  )))
+  ev_opt <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, ega_wk = opt_doses_wk, amt = 300, dur = 0.5 / 24,
+                   evid = 1L, cmt = "central", dvid = NA_integer_),
+    tibble::tibble(id = 1L, ega_wk = obs_wks, amt = 0, dur = 0,
+                   evid = 0L, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::mutate(
+      time = (ega_wk - t_orig) * 7,
+      EGA = pmax(0, ega_wk)
+    ) |>
+    dplyr::arrange(time, evid) |>
+    rep_pregnancy_covariates()
+
+  s_opt <- rxode2::rxSolve(
+    mod_rep_full,
+    events = ev_opt,
+    keep = c("EGA"),
+    covsInterpolation = "locf",
+    rtol = 1e-9,
+    atol = 1e-11,
+    returnType = "data.frame"
+  )
+  post <- s_opt |>
+    dplyr::mutate(ega_wk = time / 7 + t_orig) |>
+    dplyr::filter(ega_wk > last_wk + 0.5)
+  hit <- post$ega_wk[which(post$Cc <= target_cmin)[1]]
+  if (is.na(hit) || hit > 40) break
+  opt_doses_wk <- c(opt_doses_wk, hit)
+}
+
+preg_opt_doses <- opt_doses_wk[opt_doses_wk >= 0]
+opt_intervals <- diff(preg_opt_doses)
+opt_tbl <- tibble::tibble(
+  dose_ega_wk = head(preg_opt_doses, -1),
+  next_dose_ega_wk = tail(preg_opt_doses, -1),
+  interval_wk = opt_intervals
+)
+# Published Q8W late-pregnancy optimized interval is ~5.6 weeks (Figure 5b; Abstract)
+stopifnot(abs(min(opt_intervals) - 5.6) < 0.25)
+
+opt_tbl |>
+  dplyr::mutate(dplyr::across(dplyr::everything(), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Current dose EGA (weeks)" = dose_ega_wk,
+    "Next optimized dose EGA (weeks)" = next_dose_ega_wk,
+    "Optimized dosing interval (weeks)" = interval_wk
+  ) |>
+  knitr::kable(
+    caption = "Iterative optimized Q8W dosing intervals for the Table S1 representative individual (published late-pregnancy interval: 5.6 weeks; Figure 5b)."
+  )
+```
+
+# PKNCA validation
+
+We run PKNCA on the 300 mg IV Q8W maintenance regimen across four gestational
+windows -- pre-pregnancy (`EGA 0 wk`), end of trimester 1 (`EGA 14 wk`), end of
+trimester 2 (`EGA 28 wk`), and end of trimester 3 (`EGA 40 wk`) -- for a cohort
+of 150 virtual pregnant patients per gestational window (disjoint subject IDs
+carried through `rxSolve(..., keep = "treatment")`) and compare the simulated
+`Cmin` against the published typical values (`11.4`, `9.70`, `8.68`, and
+`5.78` mg/L; Duvnjak 2026 Figure 4 and Results). We also summarize full
+interval NCA (`Cmax`, `Cmin`, `AUC0-tau`, `Cav`) across all four gestational
+windows.
+
+```{r pknca}
+# Build four disjoint cohorts (150 virtual patients each, total 600 subjects) for
+# the four gestational-age trough anchors on 300 mg IV Q8W:
+# - Pre-pregnancy (EGA 0 wk): last dose at EGA = -8 wk, trough at EGA = 0 wk
+# - Trimester 1 end (EGA 14 wk): last dose at EGA = 6 wk, trough at EGA = 14 wk
+# - Trimester 2 end (EGA 28 wk): last dose at EGA = 20 wk, trough at EGA = 28 wk
+# - Trimester 3 end (EGA 40 wk): last dose at EGA = 32 wk, trough at EGA = 40 wk
+n_nca <- 150L
+window_specs <- tibble::tribble(
+  ~treatment,                 ~first_preg_dose_wk, ~interval_start_ega, ~interval_end_ega, ~id_offset,
+  "Pre-pregnancy (EGA 0 wk)",  0,                   -8,                   0,                 0L,
+  "Trimester 1 (EGA 14 wk)",   6,                    6,                  14,               150L,
+  "Trimester 2 (EGA 28 wk)",   4,                   20,                  28,               300L,
+  "Trimester 3 (EGA 40 wk)",   0,                   32,                  40,               450L
+)
+
+nca_event_parts <- lapply(seq_len(nrow(window_specs)), function(i) {
+  sp <- window_specs[i, ]
+  # Use the Table S1 representative weight (70 kg) with population IIV so PKNCA
+  # medians align directly with the published representative-individual Cmin values.
+  ev_info <- make_pregnancy_events(
+    n_subj = n_nca,
+    first_preg_dose_wk = sp$first_preg_dose_wk,
+    ii_wk = 8,
+    n_pre_doses = 6L,
+    obs_step_day = 0.5,
+    wt_vec = rep(70, n_nca),
+    treatment_label = sp$treatment,
+    id_offset = sp$id_offset
+  )
+  ev_df <- ev_info$events
+  # Shift time so the evaluated 56-day dosing interval starts at time_rel = 0
+  # while keeping rxode2 `time` non-negative from t_origin_wk.
+  ev_df$interval_start_time <- (sp$interval_start_ega - ev_info$t_origin_wk) * 7
+  ev_df$interval_end_time   <- (sp$interval_end_ega   - ev_info$t_origin_wk) * 7
+  ev_df
+})
+
+events_nca <- dplyr::bind_rows(nca_event_parts)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod_rep_pop,
+  events = events_nca,
+  keep = c("treatment", "interval_start_time", "interval_end_time"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_nca_raw$Cc),
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc))
+)
+
+# Restrict to each cohort's 56-day (8-week) evaluation interval on a 0-to-56 day
+# relative time axis so PKNCA anchors every subject cleanly at time = 0.
+sim_nca <- sim_nca_raw |>
+  dplyr::mutate(time_rel = time - interval_start_time) |>
+  dplyr::filter(time_rel >= -1e-6, time_rel <= 56 + 1e-6) |>
+  dplyr::mutate(
+    time = pmax(0, round(time_rel, 6)),
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Confirm every (id, treatment) has an exact time = 0 anchor row for PKNCA.
+stopifnot(
+  all(sim_nca |> dplyr::group_by(id, treatment) |>
+        dplyr::summarise(has0 = any(time == 0), .groups = "drop") |>
+        dplyr::pull(has0))
+)
+
+dose_nca <- events_nca |>
+  dplyr::filter(evid == 1L, abs(time - interval_start_time) < 1e-6) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_nca <- data.frame(
+  start   = 0,
+  end     = 56,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  clast.obs = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_nca)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published trough concentrations
+
+Duvnjak et al. (2026) Results and Figure 4 report typical 300 mg Q8W trough
+concentrations (`Cmin`, the trough at the end of the 56-day interval)
+of `11.4 mg/L` pre-pregnancy, `9.70 mg/L` at the end of the first trimester
+(`EGA 14 wk`), `8.68 mg/L` at the end of the second trimester (`EGA 28 wk`),
+and `5.78 mg/L` at the end of the third trimester (`EGA 40 wk`). The table below
+compares the PKNCA-derived medians from our stochastic simulation (`n = 150` per
+gestational window) against those published values.
+
+```{r nca-compare}
+published_cmin <- tibble::tribble(
+  ~treatment,                 ~cmin,
+  "Pre-pregnancy (EGA 0 wk)", 11.4,
+  "Trimester 1 (EGA 14 wk)",   9.70,
+  "Trimester 2 (EGA 28 wk)",   8.68,
+  "Trimester 3 (EGA 40 wk)",   5.78
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_cmin,
+  by = "treatment",
+  units = c(cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (n = 150 per window, PKNCA median) vs. published vedolizumab trough concentration (Cmin) for 300 mg IV Q8W. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-summary-table}
+# Full steady-state / gestational-window PKNCA summary across the 56-day interval
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(formatted = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, formatted) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = formatted) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = window_specs$treatment)
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Gestational window (300 mg IV Q8W)" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin,
+    "AUC0-56d (mg*day/L)" = auclast,
+    "Cav (mg/L)" = cav
+  )
+
+knitr::kable(
+  nca_wide,
+  caption = "Simulated PKNCA exposure metrics (median and 5th-95th percentile, n = 150 per window) over one 56-day Q8W interval across pregnancy."
+)
+```
+
+# Assumptions and deviations
+
+- **Integrated sequential structure**: Duvnjak et al. (2026) estimated Step 1
+  (`alb_preg.mod`, polynomial serum albumin trajectory) and Step 2
+  (`vdz_preg.mod`, vedolizumab PK using individual Step-1 albumin coefficients
+  `COEFFAALB`, `COEFFBALB`, `COEFFCALB`) sequentially on the same 39-patient
+  cohort. Both layers are packaged together in `Duvnjak_2026_vedolizumab.R`
+  (with two observation endpoints: `Cc` in `mg/L` and `alb` in `g/L`),
+  reproducing the integrated simulation framework shown in Figure 1 without
+  requiring external Step-1 EBE columns.
+- **Differences between printed paper text/tables and the authors' NONMEM code**:
+  - *Fractional vs. percentage `DALBIPRED`*: Table 2 footnote e prints
+    `DALBIPRED = 100 * (ALB - C) / C`, whereas `vdz_preg.mod` computes the
+    unitless fractional change `DALBIPRED = (ALBIPRED - COEFFCALB) / COEFFCALB`.
+    Using the code's fractional form reproduces the paper's reported pregnancy
+    parameter changes to the third significant digit (+38.6% CL and +52.5% Vc
+    at EGA 40 weeks, Vc = 6.60 L, total CL +71.9% to 0.266 L/day); multiplying
+    by 100 would overstate both effects by 100-fold. The code's form is used.
+  - *Table 2 polynomial header typo*: Table 2's subheader prints
+    `ALB = f(FA) = A^2 * FA + B * FA + C`, whereas the Results prose, Figure 1,
+    `alb_preg.mod`, and `vdz_preg.mod` all use `A * FA^2 + B * FA + C`. The
+    code's quadratic form is used.
+  - *`Vc` estimate in Discussion vs. Table 2*: The Discussion mentions
+    "Pre-pregnancy Vc was estimated to be 4.43 L" (and "11.7 mg/L" pre-pregnancy
+    `Cmin`, also shown in the graphical abstract), whereas Table 2 (`4.33 L`,
+    RSE 8.0%, 95% CI 3.63-5.00), Results (`4.33 L` rising 52.4% to `6.60 L`),
+    Figure 3b (`4.33 -> 6.60 L`), and Figure 4a-b (`11.4 mg/L` pre-pregnancy
+    `Cmin`) all correspond to `Vc = 4.33 L`. Table 2's `4.33 L` is used.
+  - *`vdz_preg.mod` `$THETA(21)` comment*: `vdz_preg.mod` comments `THETA(21)`
+    as `UCVC` but applies `THETA(21)**CD` in `$PK`, matching Table 2
+    (`CDVC = 1.01`, fixed) and Rosario et al. (2015) (`1.01^IBD_CD`).
+  - *Initial vs. final parameter estimates*: The GitHub NONMEM control streams
+    `alb_preg.mod` and `vdz_preg.mod` carry initial estimates in `$THETA`,
+    `$OMEGA`, and `$SIGMA`; all parameter values in `ini()` are the final
+    estimates from Duvnjak 2026 Table 2.
+- **Covariate interpolation**: All `rxSolve()` calls pass
+  `covsInterpolation = "locf"` explicitly, with `EGA` evaluated on a 0.5- to
+  1-day grid throughout pregnancy so piecewise-constant `locf` and `nocb`
+  interpolation agree to well under 1%.
+- **Representative individual baseline albumin**: The population albumin-trend
+  intercept estimated in Step 1 is `alb_base = 40.7 g/L` (Table 2), whereas
+  the representative pregnancy-study individual defined in Table S1 for Figures
+  4 and 5 sets baseline albumin to `40 g/L`. Simulations replicating Figures
+  4-5 and the PKNCA comparison anchor `alb_base = 40` via `ini(alb_base = 40)`.
+- **Literature errata check**: A PubMed search for published errata or
+  corrigenda to Duvnjak et al. (2026) (`doi:10.1002/cpt.70145`, PMID 41392610)
+  returned no notices as of 2026-12-29.

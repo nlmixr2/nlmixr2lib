@@ -342,6 +342,17 @@ Li_2026_etranacogene <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lprob_div_di",
+    "lprob_die_di",
+    "lprob_div_poly",
+    "lprob_die_poly",
+    "lk_di_to_poly",
+    "lk_poly_to_di",
+    "lkprod_di",
+    "lkprod_poly"
+  )
+
   ini({
     lprob_div_di <- fixed(log(0.709)); label("Diploid hepatocyte proliferation rate (1/year)") # Table S1 beta2 = 0.709
     lprob_die_di <- fixed(log(0.726)); label("Diploid hepatocyte death rate (1/year)") # Table S1 delta2 = 0.726

@@ -21,6 +21,7 @@ example_models:
 - Zhang_2025_dupilumab_fev1.R
 - Jin_2025_benralizumab_fev1.R
 - Ambery_2015_batefenterol_fev1.R
+- FDA_2016_reslizumab_fev1.R
 notes: Registered with the uppercase paper spelling `FEV1`, which is how every source
   and both current models write it, so that a single-output FEV1 model is recognised
   as canonical without renaming the endpoint to `Cc`. Holds a **volume in whichever
@@ -32,7 +33,7 @@ notes: Registered with the uppercase paper spelling `FEV1`, which is how every s
   equation. Residual error on this output uses the `<param>_FEV1` suffix form (`addSd_FEV1`,
   `propSd_FEV1`). A model that consumes the patient's own baseline FEV1 as an input
   column cannot name that column `FEV1` -- it would collide with this output state
-  -- and must use the `FEV1_BL` covariate canonical instead (`inst/references/covariate-columns.md`);
+  -- and must use the `FEV1_BL` covariate canonical instead (`data-raw/registers/covariates/`);
   `Ambery_2015_batefenterol_fev1.R` is the founding case.
 gloss: canonical absolute forced expiratory volume in 1 second
 section: Paper-specific PD-endpoint output states

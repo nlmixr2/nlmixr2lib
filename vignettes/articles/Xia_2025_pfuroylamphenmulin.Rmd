@@ -86,7 +86,7 @@ and the full-precision compartmental parameter summary that Table 1 rounds, and
 | `lvc` | `log(6.3427335)` | Table 1, V1/F = 6.34 +/- 0.76 L/kg; full precision from `mmc5.xlsx` |
 | `lvp` | `log(2.240488147)` | Table 1, V2/F = 2.24 +/- 0.48 L/kg; full precision from `mmc5.xlsx` |
 | `lq` | `log(0.42209916)` | **DERIVED** from Table 1 Cl/F, V1/F, V2/F and T1/2kel = 4.2281 h -- see Assumptions and deviations |
-| `tau` | 24 h (FIXED) | Abstract and Dose calculation: "intramuscular injection once every 24 h for 3 consecutive days"; the index is AUC24h/MIC |
+| `dosing_interval` | 24 h (FIXED) | Abstract and Dose calculation: "intramuscular injection once every 24 h for 3 consecutive days"; the index is AUC24h/MIC |
 | `d/dt(auc_0_24) <- Cc * (t < tau)` | n/a | Materials and methods, "PK/PD fitting analysis": the index is AUC24h/MIC |
 | `auc24 <- podo(depot) / cl` | n/a | Table 1, where Dose / (Cl/F) reproduces every reported AUC24h; Dose calculation formula (2) inverts the same relation |
 | `kill72 <- e0 + (emax - e0) * aucmic^hill / (ec50^hill + aucmic^hill)` | n/a | Materials and methods, "PK/PD fitting analysis": Inhibitory Sigmoid Emax model in WinNonlin |

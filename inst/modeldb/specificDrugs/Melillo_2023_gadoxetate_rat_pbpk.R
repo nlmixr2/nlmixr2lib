@@ -100,6 +100,16 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ki_oatp_asv",
+    "ki_mrp2_asv",
+    "ki_oatp_ciclosporin",
+    "ki_mrp2_ciclosporin",
+    "ki_oatp_pioglitazone",
+    "ki_mrp2_pioglitazone",
+    "ki_oatp_bosentan"
+  )
+
   ini({
     # Gadoxetate: control-phase top-down fit of Scotcher 2021 Table 3, the
     # values Melillo 2023 Table S11 (CLuptake 2.17, CLbiliary 0.07 L/h) and
@@ -307,21 +317,21 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     Cc_bosentan <- central_bosentan / vc_bosentan
 
     # Unbound plasma concentrations (umol/L) driving inhibition (Eq S10).
-    cu_rif <- fu_rif * Cc_rif
-    cu_asv <- fu_asv * Cc_asv
-    cu_pioglitazone <- fu_pioglitazone * Cc_pioglitazone
-    cu_bosentan <- fu_bosentan * Cc_bosentan
+    Cc_rif_unbound <- fu_rif * Cc_rif
+    Cc_asv_unbound <- fu_asv * Cc_asv
+    Cc_pioglitazone_unbound <- fu_pioglitazone * Cc_pioglitazone
+    Cc_bosentan_unbound <- fu_bosentan * Cc_bosentan
 
     # Ciclosporin: unbound concentration from the whole-blood concentration
     # with saturable erythrocyte binding (Eq S11, Tanaka 2000), evaluated in
     # ug/mL as printed and converted to umol/L. The coefficient
     # (1 - Hct) * fu + Hct is transcribed as printed in Eq S11.
     bmax_ciclosporin <- exp(lbmax_ciclosporin)
-    cb_csa_ugml <- Cc_ciclosporin * mw_ciclosporin / 1000
+    c_csa_blood_ugml <- Cc_ciclosporin * mw_ciclosporin / 1000
     a_csa <- (1 - hct) * fu_ciclosporin + hct
-    b_csa <- cb_csa_ugml - a_csa * kd_ciclosporin - hct * bmax_ciclosporin
-    cu_csa_ugml <- 0.5 * (b_csa + sqrt(b_csa^2 + 4 * a_csa * kd_ciclosporin * cb_csa_ugml)) / a_csa
-    cu_ciclosporin <- cu_csa_ugml / mw_ciclosporin * 1000
+    b_csa <- c_csa_blood_ugml - a_csa * kd_ciclosporin - hct * bmax_ciclosporin
+    c_csa_unbound_ugml <- 0.5 * (b_csa + sqrt(b_csa^2 + 4 * a_csa * kd_ciclosporin * c_csa_blood_ugml)) / a_csa
+    Cc_ciclosporin_unbound <- c_csa_unbound_ugml / mw_ciclosporin * 1000
 
     # ------------------------------------------------------------------
     # 3. Transporter inhibition (Equation 2). Each perpetrator was studied
@@ -329,11 +339,11 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     #    Bosentan does not inhibit rMrp2 (Table 2 'NI'), so it has no
     #    biliary term. Renal clearance is not inhibited (Section 2.5).
     # ------------------------------------------------------------------
-    inh_uptake <- 1 + cu_rif / ki_oatp_rif + cu_asv / ki_oatp_asv +
-      cu_ciclosporin / ki_oatp_ciclosporin + cu_pioglitazone / ki_oatp_pioglitazone +
-      cu_bosentan / ki_oatp_bosentan
-    inh_bile <- 1 + cu_rif / ki_mrp2_rif + cu_asv / ki_mrp2_asv +
-      cu_ciclosporin / ki_mrp2_ciclosporin + cu_pioglitazone / ki_mrp2_pioglitazone
+    inh_uptake <- 1 + Cc_rif_unbound / ki_oatp_rif + Cc_asv_unbound / ki_oatp_asv +
+      Cc_ciclosporin_unbound / ki_oatp_ciclosporin + Cc_pioglitazone_unbound / ki_oatp_pioglitazone +
+      Cc_bosentan_unbound / ki_oatp_bosentan
+    inh_bile <- 1 + Cc_rif_unbound / ki_mrp2_rif + Cc_asv_unbound / ki_mrp2_asv +
+      Cc_ciclosporin_unbound / ki_mrp2_ciclosporin + Cc_pioglitazone_unbound / ki_mrp2_pioglitazone
     f_uptake_remaining <- 1 / inh_uptake
     f_bile_remaining <- 1 / inh_bile
 

@@ -1,0 +1,500 @@
+---
+title: "Melphalan exposure and GVHD after haploidentical HCT in children (Dvorak 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Melphalan exposure and GVHD after haploidentical HCT in children (Dvorak 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Dvorak_2025_melphalan")
+cat(rxode2::rxode(mod)$reference)
+```
+
+* Article: <https://doi.org/10.1016/j.jtct.2025.03.020> (author manuscript
+  PMC13181854)
+* Supplementary material: Supplementary Data (model re-evaluation and
+  NONMEM code), Supplementary Tables 1-11 and Supplementary Figures 1-6.
+
+Dvorak 2025 studied 85 children and young adults who received
+melphalan-based conditioning before alpha-beta T-cell depleted
+haploidentical hematopoietic cell transplant (HCT). No melphalan
+concentrations were measured in that cohort. Instead each patient's
+cumulative AUC (cAUC) over the two daily doses was predicted from their
+characteristics by a population PK model: the Li 2022 model re-estimated on
+68 pediatric HCT recipients, with fat-free mass (FFM) as the size descriptor
+and bedside-Schwartz creatinine clearance on clearance (Supplementary Data).
+Patients were then split at the median cAUC, 6.8 mg\*h/L, and the two groups
+compared for engraftment syndrome, acute and chronic GVHD, relapse and
+survival.
+
+The paper contributes six model files, all documented here:
+
+| File | Content | Source |
+|---|---|---|
+| `Dvorak_2025_melphalan` | Final popPK model (re-estimated Li 2022 model) | Supplementary Data, NONMEM final model code; Supplementary Table 3 |
+| `Dvorak_2025_melphalan_es` | Engraftment syndrome by day 100, cAUC > 6.8 mg\*h/L | Supplementary Table 2a |
+| `Dvorak_2025_melphalan_agvhd_grade2to4` | Grade II-IV acute GVHD by day 100 | Supplementary Table 3a |
+| `Dvorak_2025_melphalan_agvhd_grade3to4` | Grade III-IV acute GVHD by day 100 | Supplementary Table 4a |
+| `Dvorak_2025_melphalan_cgvhd` | Chronic GVHD by 3 years | Supplementary Table 5a |
+| `Dvorak_2025_melphalan_grfs` | GVHD-free relapse-free survival events by 3 years | Supplementary Table 9a |
+
+# Population
+
+The PK model was fitted to 37 patients from the original Li 2022 data set
+and 31 new patients, 68 in total (Supplementary Table 1): median age 8.12
+years (range 0.7-22.0), weight 24.4 kg (7.66-116), height 123 cm (68-190),
+serum creatinine 0.35 mg/dL (0.13-0.95) and bedside-Schwartz creatinine
+clearance 147 mL/min/1.73 m^2 (59.1-345); 40 of the 68 were female. They were
+autologous and allogeneic HCT recipients with malignant and nonmalignant
+disorders. The table's "Number of patients" row prints 31 for the original
+and 37 for the new data, the reverse of its own sex counts (15/22 and 13/18)
+and of the text; the text's counts are used.
+
+The exposure-response cohort is different: 85 patients with hematologic
+malignancy on trials ONC1401 and PBMT1902 at 3 centres, 2015-2024, median age
+10.2 years (0.4-26.5), 40% female, 21.2% White non-Hispanic, 48.2% White
+Hispanic, 9.4% Black and 21.2% Asian (Table 1). Melphalan was 140 mg/m^2 over
+2 days on actual body weight in 61.2%, on adjusted ideal body weight (AIBW)
+in the 22.3% above 120% of ideal body weight, and 2.33 mg/kg per dose in the
+16.5% younger than 2 years or lighter than 10 kg.
+
+```{r population-metadata}
+str(mod()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | log(20.2145) L/h | NONMEM final code THETA(1); Supplementary Table 3 'Clearance' 20.2 L/hr |
+| `lvc` | log(12.1147) L | THETA(2); Supplementary Table 3 12.1 L |
+| `lq` | log(11.5762) L/h | THETA(3); Supplementary Table 3 11.6 L/hr |
+| `lvp` | log(8.24349) L | THETA(4); Supplementary Table 3 8.24 L |
+| `cov_ffm_cl`, `cov_ffm_q` | 0.75, fixed | `$PK` `(FFM/25) ** 0.75` |
+| `cov_ffm_vc`, `cov_ffm_vp` | 1, fixed | `$PK` `(FFM/25)` |
+| `cov_crcl_cl` | 0.53776 | THETA(7) `CL_CRCL` |
+| `etalcl`, `etalvc`, `etalvp` block | 0.150099; 0.200752, 0.360378; 0.112007, 0.213578, 0.192386 | `$OMEGA BLOCK(3)` |
+| `propSd` | 0.127193 | THETA(5); Supplementary Table 3 'Proportional error' 12.7% |
+| `addSd` | 0.001 mg/L, fixed | THETA(6) `(0,0.001) FIX` |
+| `crcl <- 0.413 * HT / CREAT`, capped at 120 | n/a | `$PK` `CRCL = 0.413 * HT/CR`; `CRCLM = 120` above 120 |
+| Al-Sallami FFM (female and male forms) | n/a | `$PK` `FFM = ...` with `SEX.EQ.0` = female |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | `$DES` `DADT(1)`, `DADT(2)` |
+| `d/dt(auc_central) <- central / vc` | n/a | `$DES` `DADT(3) = A(1)/V` |
+| `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | `$ERROR` `Y = IPRED * (1 + PROP * EPS(1)) + ADD * EPS(1)`, `$SIGMA 1 FIX` |
+| `auc_cut` | 6.8 mg\*h/L, fixed | Table 1 and Table 2 group headers (cohort median 6.81) |
+| `cov_auc_melphalan_course_high_haz`, ES | log(2.94) | Supplementary Table 2a, HR 2.94 (1.3-6.66) |
+| `cov_auc_melphalan_course_high_haz`, grade II-IV aGVHD | log(4.76) | Supplementary Table 3a, HR 4.76 (1.59-14.25) |
+| `cov_auc_melphalan_course_high_haz`, grade III-IV aGVHD | log(15.1) | Supplementary Table 4a, HR 15.1 (1.97-115.54) |
+| `cov_auc_melphalan_course_high_haz`, cGVHD | log(4.84) | Supplementary Table 5a, HR 4.84 (1.05-22.39) |
+| `cov_auc_melphalan_course_high_haz`, 1 - GRFS | log(2.23) | Supplementary Table 9a, HR 2.23 (1.09-4.53) |
+
+# Known-answer check: Supplementary Table 11
+
+Supplementary Table 11 prints the model's predicted cAUC for seven
+hypothetical male patients, with the dose each received under standard
+dosing and the dose that would give a cAUC of 6.8 mg\*h/L. These are typical
+values, so a solve with the random effects set to zero must reproduce them.
+The table gives creatinine clearance as "> 120" or 90 mL/min/1.73 m^2; since
+the model caps it at 120, any serum creatinine giving more than 120 is
+equivalent, and 150 is used. The BSA column matches Mosteller rounded to
+0.01 m^2, which is used to recompute the doses as a cross-check of the
+transcription.
+
+```{r tab11-patients}
+tab11 <- tibble(
+  patient = paste("Patient", 1:7),
+  AGE = c(0.75, 10, 17.9, 17.9, 17.9, 17.9, 18.1),
+  HT = c(72.5, 140, 180, 180, 180, 180, 180),
+  WT = c(9, 32.5, 76.3, 76.5, 76.3, 90, 90),
+  dosing_wt = c(9, 32.5, 76.3, 68.8, 76.3, 74.2, 90),
+  crcl_target = c(150, 150, 150, 150, 90, 150, 150),
+  dose = c(21, 78.4, 136.5, 129.5, 136.5, 135.1, 148.4),
+  cauc_pub = c(4.86, 6.84, 6.36, 6.02, 7.42, 5.88, 6.46),
+  mbd_pub = c(29.4, 78, 146, 146.2, 125.3, 156.5, 156.5)
+) |>
+  mutate(
+    SEXF = 0,
+    CREAT = 0.413 * HT / crcl_target,
+    bsa = round(sqrt(HT * dosing_wt / 3600), 2),
+    dose_recalc = ifelse(WT < 10, 2.33 * WT, 70 * bsa)
+  )
+# The printed per-day doses are 70 mg/m^2 times the Mosteller BSA rounded
+# to 0.01 m^2 as the table prints it, or 2.33 mg/kg.
+stopifnot(all(abs(tab11$dose_recalc - tab11$dose) < 0.05))
+```
+
+```{r tab11-solve}
+mod_typ <- rxode2::zeroRe(mod)
+
+obs_times <- sort(unique(c(
+  seq(0, 6, by = 0.05), seq(24, 30, by = 0.05), seq(6, 24, by = 0.5), seq(30, 96, by = 0.5)
+)))
+
+make_tab11_events <- function(row, i) {
+  dose_rows <- tibble(
+    id = i, time = c(0, 24), evid = 1L, amt = row$dose, dur = 0.5, cmt = "central"
+  )
+  obs_rows <- tibble(id = i, time = obs_times, evid = 0L, amt = 0, dur = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      patient = row$patient, AGE = row$AGE, HT = row$HT, WT = row$WT,
+      SEXF = row$SEXF, CREAT = row$CREAT
+    ) |>
+    arrange(time, desc(evid))
+}
+
+ev11 <- bind_rows(lapply(seq_len(nrow(tab11)), function(i) make_tab11_events(tab11[i, ], i)))
+
+sim11 <- as.data.frame(rxode2::rxSolve(
+  mod_typ,
+  events = ev11, keep = "patient", returnType = "data.frame"
+))
+stopifnot(!anyNA(sim11$Cc), all(sim11$Cc >= -1e-6 * max(sim11$Cc)))
+
+res11 <- sim11 |>
+  group_by(patient) |>
+  summarise(cauc_model = auc_central[time == max(time)], cl = first(cl), .groups = "drop") |>
+  left_join(tab11, by = "patient") |>
+  mutate(
+    mbd_model = dose * 6.8 / cauc_model,
+    cauc_closed = 2 * dose / cl
+  )
+
+res11 |>
+  select(patient, AGE, HT, WT, dose, cauc_pub, cauc_model, mbd_pub, mbd_model) |>
+  rename(
+    "Patient" = patient, "Age (y)" = AGE, "Height (cm)" = HT, "Weight (kg)" = WT,
+    "Dose per day (mg)" = dose, "cAUC published" = cauc_pub, "cAUC model" = cauc_model,
+    "Dose for 6.8 published (mg)" = mbd_pub, "Dose for 6.8 model (mg)" = mbd_model
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value cAUC (mg*h/L) against Supplementary Table 11.")
+
+stopifnot(
+  # The published cAUC are printed to 0.01 mg*h/L: the model must agree to
+  # rounding. A wrong exponent, reference value or FFM branch moves them by
+  # several percent (the prose exponent 0.33 moves patient 2 to 7.11).
+  all(abs(res11$cauc_model - res11$cauc_pub) < 0.01),
+  all(abs(res11$mbd_model - res11$mbd_pub) / res11$mbd_pub < 0.005),
+  # Same parameters on both sides: the integrated AUC equals dose / CL.
+  all(abs(res11$cauc_model - res11$cauc_closed) / res11$cauc_closed < 1e-3)
+)
+```
+
+All seven predicted cAUCs and model-based doses agree with the table to its
+printed precision. This pins the clearance submodel completely: the
+male FFM branch, the reference FFM of 25 kg, the creatinine-clearance cap
+and reference, and the exponent 0.53776 of the final code (the Supplementary
+Data prose quotes 0.33, which overpredicts patient 2 by 4%). Patients 3, 4
+and 6 also confirm that FFM is computed from actual weight even when the dose
+was based on AIBW, which is why the AIBW correction lowers exposure in obese
+patients.
+
+## PKNCA cross-check
+
+```{r tab11-pknca}
+# The tail trim runs per dosing interval: trimmed over the whole profile it
+# would drop the near-zero trough before the second dose, and PKNCA would
+# then bridge that gap linearly from a concentration far above it.
+conc11 <- sim11 |>
+  select(id, time, Cc, patient) |>
+  group_by(id, dose_interval = time >= 24) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(-dose_interval)
+dose11 <- ev11 |>
+  filter(evid == 1) |>
+  select(id, time, amt, patient)
+
+conc_obj <- PKNCA::PKNCAconc(conc11, Cc ~ time | patient + id)
+dose_obj <- PKNCA::PKNCAdose(dose11, amt ~ time | patient + id)
+intervals <- data.frame(start = 0, end = 96, auclast = TRUE, cmax = TRUE)
+nca11 <- suppressMessages(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals, options = list(auc.method = "linear")
+)))
+
+ref11 <- tab11 |>
+  select(patient, auclast = cauc_pub)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca11, ref11,
+  by = "patient", params = "auclast", units = c(auclast = "mg*h/L")
+)
+knitr::kable(cmp, caption = "PKNCA AUC(0-96 h) of the typical-value profile against the Supplementary Table 11 cAUC.")
+auc_nca <- as.data.frame(nca11$result) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(tab11, by = "patient")
+stopifnot(all(abs(auc_nca$PPORRES - auc_nca$cauc_pub) / auc_nca$cauc_pub < 0.01))
+```
+
+# Virtual cohort
+
+The 85 patients' covariates are not published individually, so a cohort of
+200 is drawn in base R to resemble Table 1: ages from 0.4 to 26.5 years
+(median about 10), 40% female, height and BMI from smooth age-dependent
+medians with between-child spread, and a bedside creatinine clearance that
+matures over the first two years towards a median of 150 mL/min/1.73 m^2. Each child is dosed by the paper's rules:
+2.33 mg/kg per day under 2 years or 10 kg; otherwise 70 mg/m^2 per day
+(Mosteller BSA), on AIBW = IBW + 0.4 (WT - IBW) when weight exceeds 120% of
+IBW (Traub IBW under 18 years, Devine from 18).
+
+```{r cohort}
+set.seed(20250402)
+n_sub <- 200
+
+ht_age <- c(0, 0.5, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 30)
+ht_male <- c(50, 67, 76, 88, 103, 116, 128, 139, 150, 164, 174, 176, 177)
+ht_female <- c(49, 65, 74, 86, 102, 115, 127, 139, 151, 160, 162, 163, 163)
+bmi_age <- c(0, 0.5, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 30)
+bmi_med <- c(13.5, 17, 17.2, 16.4, 15.6, 15.4, 15.8, 16.6, 17.6, 18.8, 20, 21, 23.5)
+
+ibw_kg <- function(age, ht, sexf) {
+  ht_in <- ht / 2.54
+  traub <- ifelse(ht_in > 60, ifelse(sexf == 1, 42.2, 39) + 2.27 * (ht_in - 60), ht^2 * 1.65 / 1000)
+  devine <- ifelse(sexf == 1, 45.5, 50) + 2.3 * (ht_in - 60)
+  ifelse(age >= 18, devine, traub)
+}
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  AGE = pmin(pmax(exp(rnorm(n_sub, log(9), 0.85)), 0.4), 26.5),
+  SEXF = rbinom(n_sub, 1, 0.4)
+) |>
+  mutate(
+    HT = ifelse(
+      SEXF == 1,
+      approx(ht_age, ht_female, AGE)$y,
+      approx(ht_age, ht_male, AGE)$y
+    ) * exp(rnorm(n_sub, 0, 0.04)),
+    WT = approx(bmi_age, bmi_med, AGE)$y * exp(rnorm(n_sub, 0, 0.22)) * (HT / 100)^2,
+    # Glomerular filtration matures over the first two years, so the median
+    # bedside clearance rises from about 67 at 0.4 years towards 150.
+    crcl_bedside = 150 * AGE / (0.5 + AGE) * exp(rnorm(n_sub, 0, 0.25)),
+    CREAT = 0.413 * HT / crcl_bedside,
+    ibw = ibw_kg(AGE, HT, SEXF),
+    strategy = case_when(
+      AGE < 2 | WT < 10 ~ "mg/kg (infant)",
+      WT > 1.2 * ibw ~ "BSA on AIBW (obese)",
+      TRUE ~ "BSA on actual weight"
+    ),
+    dosing_wt = ifelse(strategy == "BSA on AIBW (obese)", ibw + 0.4 * (WT - ibw), WT),
+    dose = ifelse(strategy == "mg/kg (infant)", 2.33 * WT, 70 * sqrt(HT * dosing_wt / 3600))
+  )
+
+cohort |>
+  count(strategy) |>
+  mutate(pct = 100 * n / sum(n)) |>
+  knitr::kable(digits = 1, caption = "Dosing strategy in the virtual cohort (paper: 61.2% / 22.3% / 16.5%).")
+```
+
+# Simulation
+
+The exposure-response analysis used population predictions, so the cAUC of
+each virtual child is computed from the typical-value model, exactly as the
+paper did. A second solve with between-subject variability shows the
+concentration range the same doses produce.
+
+```{r simulate}
+make_events <- function(cohort, times) {
+  doses <- cohort |>
+    select(id, AGE, HT, WT, SEXF, CREAT, strategy, dose) |>
+    tidyr::crossing(time = c(0, 24)) |>
+    mutate(evid = 1L, amt = dose, dur = 0.5, cmt = "central")
+  obs <- cohort |>
+    select(id, AGE, HT, WT, SEXF, CREAT, strategy, dose) |>
+    tidyr::crossing(time = times) |>
+    mutate(evid = 0L, amt = 0, dur = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(-dose)
+}
+
+ev_typ <- make_events(cohort, c(0, 96))
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_typ, keep = "strategy", returnType = "data.frame"))
+stopifnot(!anyNA(sim_typ$auc_central))
+cauc <- sim_typ |>
+  filter(time == 96) |>
+  select(id, strategy, AUC_MELPHALAN_COURSE = auc_central)
+
+ev_iiv <- make_events(cohort, c(seq(0.1, 6, by = 0.1), seq(6.5, 24, by = 0.5), seq(24, 30, by = 0.1), seq(30.5, 48, by = 0.5)))
+rxode2::rxSetSeed(20250402)
+sim_iiv <- as.data.frame(rxode2::rxSolve(mod, events = ev_iiv, keep = "strategy", returnType = "data.frame"))
+stopifnot(!anyNA(sim_iiv$Cc), all(sim_iiv$Cc >= -1e-6 * max(sim_iiv$Cc)))
+```
+
+```{r cauc-strategy, fig.cap = "Population-predicted cumulative melphalan AUC by dosing strategy in the virtual cohort; compare Figure 1A of Dvorak 2025 (overall median 6.81, range 4.4-8.88 mg\\*h/L). The dashed line is the 6.8 mg\\*h/L cut point."}
+ggplot(cauc, aes(strategy, AUC_MELPHALAN_COURSE)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4) +
+  geom_hline(yintercept = 6.8, linetype = "dashed") +
+  labs(x = NULL, y = "Predicted cAUC (mg*h/L)")
+```
+
+```{r cauc-summary}
+cauc_summary <- cauc |>
+  group_by(strategy) |>
+  summarise(n = n(), median = median(AUC_MELPHALAN_COURSE), min = min(AUC_MELPHALAN_COURSE), max = max(AUC_MELPHALAN_COURSE), .groups = "drop")
+knitr::kable(cauc_summary, digits = 2, caption = "Predicted cAUC (mg*h/L) by dosing strategy. Paper, Supplementary Table 1: overall 6.81 (4.4-8.88); obese 6.12 (5.62-7.24); healthy weight 6.86 (6.06-8.88).")
+
+med_all <- median(cauc$AUC_MELPHALAN_COURSE)
+med_bsa <- cauc_summary$median[cauc_summary$strategy == "BSA on actual weight"]
+med_obese <- cauc_summary$median[cauc_summary$strategy == "BSA on AIBW (obese)"]
+stopifnot(
+  # The cohort covariates are drawn in base R and the cAUC are typical
+  # values, so this is deterministic; the 10% window covers the
+  # approximated growth curves, not simulation noise.
+  abs(med_all / 6.81 - 1) < 0.10,
+  # AIBW dosing lowers the dose while FFM (and so CL) follows actual
+  # weight: obese patients sit below the standard-dosing group (paper P = .02).
+  med_obese < med_bsa
+)
+```
+
+The median predicted cAUC of the virtual cohort is
+`r round(med_all, 2)` mg\*h/L against 6.81 in the paper, and the obese children
+dosed on AIBW have lower exposure than those dosed on actual weight
+(`r round(med_obese, 2)` vs `r round(med_bsa, 2)` mg\*h/L), as the paper found.
+
+```{r vpc, fig.cap = "Simulated melphalan concentrations with between-subject variability after two daily 30-minute infusions (median and 5th-95th percentiles across the virtual cohort). Supplementary Figure 4 of Dvorak 2025 shows the corresponding VPC against the PK data."}
+sim_iiv |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3) +
+  geom_line() +
+  labs(x = "Time after first dose (h)", y = "Melphalan (mg/L)")
+```
+
+# Exposure-response models
+
+## The published hazard ratios are reproduced exactly
+
+The five relative-hazard models are algebraic and deterministic. Each is
+evaluated at cAUC values on both sides of the cut point, including the
+boundary 6.8 mg\*h/L, which belongs to the low-exposure reference group.
+
+```{r hr-eval}
+er_eval <- function(name, cauc_values) {
+  ev <- data.frame(id = 1L, time = seq_along(cauc_values), amt = 0, evid = 0L, AUC_MELPHALAN_COURSE = cauc_values)
+  s <- as.data.frame(rxode2::rxSolve(readModelDb(name), events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == length(cauc_values))
+  s$hr
+}
+
+er_models <- tibble(
+  name = c(
+    "Dvorak_2025_melphalan_es", "Dvorak_2025_melphalan_agvhd_grade2to4",
+    "Dvorak_2025_melphalan_agvhd_grade3to4", "Dvorak_2025_melphalan_cgvhd",
+    "Dvorak_2025_melphalan_grfs"
+  ),
+  Outcome = c(
+    "Engraftment syndrome (day 100)", "Grade II-IV aGVHD (day 100)",
+    "Grade III-IV aGVHD (day 100)", "cGVHD (3 years)", "1 - GRFS (3 years)"
+  ),
+  Published = c(2.94, 4.76, 15.1, 4.84, 2.23)
+)
+hr_vals <- lapply(er_models$name, er_eval, cauc_values = c(5, 6.8, 6.81, 8))
+er_models <- er_models |>
+  mutate(
+    hr_low = vapply(hr_vals, function(x) x[1], numeric(1)),
+    hr_edge = vapply(hr_vals, function(x) x[2], numeric(1)),
+    hr_high = vapply(hr_vals, function(x) x[3], numeric(1)),
+    hr_high8 = vapply(hr_vals, function(x) x[4], numeric(1))
+  )
+er_models |>
+  select(Outcome, Published, hr_edge, hr_high) |>
+  rename("Published HR" = Published, "Model HR at 6.8" = hr_edge, "Model HR at 6.81" = hr_high) |>
+  knitr::kable(digits = 3, caption = "Hazard ratios, cAUC > 6.8 vs <= 6.8 mg*h/L, from the packaged models against Supplementary Tables 2a, 3a, 4a, 5a and 9a.")
+stopifnot(
+  all(er_models$hr_low == 1), all(er_models$hr_edge == 1),
+  all(abs(er_models$hr_high - er_models$Published) < 1e-9),
+  all(er_models$hr_high8 == er_models$hr_high)
+)
+```
+
+## Exposure groups in the simulated cohort
+
+```{r groups}
+groups <- cauc |>
+  mutate(group = ifelse(AUC_MELPHALAN_COURSE > 6.8, "high (> 6.8)", "low (<= 6.8)")) |>
+  count(group) |>
+  mutate(pct = 100 * n / sum(n))
+knitr::kable(groups, digits = 1, caption = "Share of the virtual cohort in each exposure group (paper: 43 of 85 high, 50.6%).")
+```
+
+The paper's cut point is its cohort median, so half of its patients fall on
+each side; the virtual cohort puts
+`r round(groups$pct[groups$group == "high (> 6.8)"], 1)`% above the cut, a
+measure of how closely its covariates resemble the real cohort's. The
+relative hazard of a patient follows directly from the group: for example,
+a child with a predicted cAUC above 6.8 mg\*h/L has a
+`r er_models$Published[3]`-fold subdistribution hazard of grade III-IV acute
+GVHD against a child at or below it.
+
+# Assumptions and deviations
+
+* **Model code over prose for the creatinine-clearance exponent.** The
+  Supplementary Data text says the estimated exponent of the
+  creatinine-clearance power effect was 0.33; the final NONMEM code, which
+  the supplement says includes the final estimates, carries THETA(7) =
+  0.53776. Only 0.53776 reproduces the predicted cAUCs of Supplementary
+  Table 11 (all seven to 0.01 mg\*h/L), so the code value is used.
+* **IIV taken from the code's `$OMEGA` block.** Supplementary Table 3 reports
+  between-subject variability of 54.2%, 67.1% and 57.0% for CL, V1 and V2,
+  with a garbled footnote formula. None of the usual transforms of the
+  code's variances (0.150, 0.360, 0.192) gives those numbers; the
+  conventional sqrt(exp(omega^2) - 1) gives 40.2%, 65.9% and 46.1%. The 40.2%
+  for CL matches the text ("42.5% -> 40%" after adding creatinine clearance),
+  so the code block is taken as the final estimate and used unchanged.
+* **Combined residual error on one epsilon.** The code adds the additive
+  (0.001 mg/L, fixed) and proportional terms on the same `EPS(1)` with
+  `$SIGMA 1 FIX`, so their SDs add linearly; this is nlmixr2's `combined1()`.
+* **Infusion duration and schedule.** The paper does not state the infusion
+  duration; 30 minutes is used. Total AUC does not depend on it. The
+  140 mg/m^2 course is taken as 70 mg/m^2 on each of 2 consecutive days,
+  which is what Supplementary Table 11 implies (its doses are 70 mg/m^2 per
+  day and its cAUCs are twice dose / CL).
+* **Creatinine clearance in Supplementary Table 11.** "> 120" is entered as
+  150 mL/min/1.73 m^2; any value above the 120 cap gives the same clearance.
+* **Hazard ratio for chronic GVHD.** The Results text gives HR 4.7 (95% CI
+  1.02-21.8; P = .048) and Supplementary Table 5a gives 4.84 (1.05-22.39;
+  P = 0.04) for the same contrast. Both are internally consistent (the
+  geometric means of their confidence limits are 4.72 and 4.85). The tabled
+  value is used; to adopt the text, set `cov_auc_melphalan_course_high_haz` to
+  `log(4.7)` in `Dvorak_2025_melphalan_cgvhd`.
+* **Competing risks.** The Methods use Fine-Gray regression for GVHD, NRM and
+  relapse, so the GVHD ratios are subdistribution hazard ratios; the
+  engraftment-syndrome analysis treats death as a competing event, and GRFS
+  is a Cox model of 1 - GRFS. None of the baseline (subdistribution) hazards
+  is published, so only relative hazards are encoded.
+* **Not encoded.** The bivariate fits that add one other factor to melphalan
+  exposure (Supplementary Tables 2b, 3b, 4b, 5b and 9b) are robustness checks
+  of the univariate melphalan effect: the paper reports them only to show the
+  melphalan effect is retained. NRM, relapse, RFS and OS have no published
+  hazard ratio for melphalan exposure (Table 2 gives cumulative incidences
+  and log-rank P values only), and the three-group exploratory analysis
+  (Supplementary Table 10) reports cumulative incidences only. The original
+  Li 2022 model, which the supplement also prints, belongs to its own paper.
+* **Virtual cohort.** Heights and BMIs come from approximate smooth growth
+  medians, not the individual data, and creatinine clearance is drawn
+  directly with an assumed maturation over the first two years of life
+  (median 150 * AGE / (0.5 + AGE) mL/min/1.73 m^2); the cohort is only meant
+  to resemble Table 1. Infant exposure on 2.33 mg/kg depends strongly on
+  that renal-function assumption, because the creatinine-clearance effect is
+  the only covariate that separates an infant's clearance from its size.

@@ -141,7 +141,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     # parameter (Discussion page 9).
     lrbase  <- log(2.70)       ; label("Baseline neutrophil count BASE (10^9 cells/L)")           # Table I page 5: BASE 2.70, RSE 3.75%
     lthalf <- fixed(log(7))   ; label("Circulating neutrophil half-life T1/2 (h)")               # Table I page 5: T1/2 7 h, Fixed
-    lmmt   <- fixed(log(120)) ; label("Mean maturation time MMT (h)")                            # Table I page 5: MMT 120 h, Fixed
+    lmtt   <- fixed(log(120)) ; label("Mean maturation time MMT (h)")                            # Table I page 5: MMT 120 h, Fixed
 
     # Drug effects -- Eqs 2-4 (page 4). One EC50 is shared by the proliferation
     # and maturation effects; the margination effect scales Emax,prol and EC50
@@ -183,8 +183,8 @@ Brekkan_2018_pegfilgrastim <- function() {
     # Residual error -- Table I (page 5), SD on the log scale; 'Residual errors
     # in the PK and PD models were additive on the log scale, resulting in
     # proportional residual errors on a normal scale' (Methods page 2).
-    propSd     <- 0.272 ; label("Proportional residual error on PG concentration (fraction)") # Table I page 5: RUV PK SD 0.272, RSE 3.98%
-    propSd_ANC <- 0.255 ; label("Proportional residual error on ANC (fraction)")              # Table I page 5: RUV PD SD 0.255, RSE 2.75%
+    expSd      <- 0.272 ; label("Residual SD on the log scale, PG concentration (unitless)") # Table I page 5: RUV PK SD 0.272, RSE 3.98%
+    expSd_ANC <- 0.255 ; label("Residual SD on the log scale, ANC (unitless)")              # Table I page 5: RUV PD SD 0.255, RSE 2.75%
   })
 
   model({
@@ -200,7 +200,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     # Individual PD parameters
     base_anc   <- exp(lrbase + etalrbase)
     thalf_anc  <- exp(lthalf + etalthalf)
-    mmt        <- exp(lmmt)
+    mtt        <- exp(lmtt)
     ec50       <- exp(lec50 + etalec50)
     emax_mat   <- exp(lemax_mat + etalemax_mat)
     emax_prol  <- exp(lemax_prol + etalemax_prol)
@@ -210,7 +210,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     # Four transit compartments, each with rate ktr = 4 / MMT, so the chain's
     # mean transit time equals MMT (Results page 3; Fig 2). Circulating
     # neutrophils are eliminated at ln(2) / T1/2 (Fig 2).
-    ktr   <- 4 / mmt
+    ktr   <- 4 / mtt
     kcirc <- log(2) / thalf_anc
     kin   <- kcirc * base_anc
 
@@ -268,7 +268,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     f(depot)    <- frel
     rate(depot) <- r_depot
 
-    Cc  ~ prop(propSd)
-    ANC ~ prop(propSd_ANC)
+    Cc  ~ lnorm(expSd)
+    ANC ~ lnorm(expSd_ANC)
   })
 }

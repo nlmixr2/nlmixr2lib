@@ -416,7 +416,7 @@ evaluations) in the source contributes to a noisier published value.
   (T-allele-count or G-allele-count) coding. The packaged model uses
   the three binary indicator covariates (`UGT2B7_211GG`,
   `UGT2B7_211GT`, `UGT2B7_211TT`; new canonicals registered alongside
-  this extraction in `inst/references/covariate-columns.md`) and
+  this extraction in `data-raw/registers/covariates/`) and
   reconstructs the ordinal code inside `model()` as
   `ugt2b7_211_code = UGT2B7_211GT * 1 + UGT2B7_211GG * 2 + UGT2B7_211TT * 3`.
   Users supplying patient-level data should set exactly one of the

@@ -94,8 +94,8 @@ Supplementary file 1 (sub-model 6).
 | `etalfu_iv`, `etalfu_oral` | 0.28^2, 0.72^2 | Supplement 1, BSV BIV 28%, BPO 72% |
 | `addSd_Cc_iv`, `propSd_Cc_iv` | 0.001 ng/mL, 0.143 | Supplement 1, Tot IV add '<0.001', Tot IV prop |
 | `addSd_Cc_oral`, `propSd_Cc_oral` | 0.199 ng/mL, 0.322 | Supplement 1, Tot PO add, Tot PO prop |
-| `addSd_Cunbound_iv`, `propSd_Cunbound_iv` | 0.005 ng/mL, 0.538 | Supplement 1, UF IV add, UF IV prop |
-| `addSd_Cunbound_oral`, `propSd_Cunbound_oral` | 0.003 ng/mL, 0.337 | Supplement 1, UF PO add, UF PO prop |
+| `addSd_Cc_unbound_iv`, `propSd_Cc_unbound_iv` | 0.005 ng/mL, 0.538 | Supplement 1, UF IV add, UF IV prop |
+| `addSd_Cc_unbound_oral`, `propSd_Cc_unbound_oral` | 0.003 ng/mL, 0.337 | Supplement 1, UF PO add, UF PO prop |
 | Three-compartment linear disposition of unbound drug, oral input with F, ka and lag | n/a | Results "Final model"; Supplement 2 |
 | `Cc = Cunbound / fu`, `fu` by route | n/a | Supplement 1 abbreviations (fu = 1 / B); Supplement 2 |
 
@@ -179,8 +179,8 @@ total docetaxel peaks at roughly 50-200 ng/mL and unbound at about 0.3-2 ng/mL.
 ```{r figure-1, fig.height = 7}
 sim_pk |>
   filter(time <= 72) |>
-  select(treatment, time, Cc, Cunbound) |>
-  pivot_longer(c(Cc, Cunbound), names_to = "analyte", values_to = "conc") |>
+  select(treatment, time, Cc, Cc_unbound) |>
+  pivot_longer(c(Cc, Cc_unbound), names_to = "analyte", values_to = "conc") |>
   mutate(analyte = ifelse(analyte == "Cc", "Total", "Unbound")) |>
   group_by(treatment, analyte, time) |>
   summarise(
@@ -207,7 +207,7 @@ sim_pk |>
 ```{r figure-1-check}
 peaks <- sim_pk |>
   group_by(treatment, id) |>
-  summarise(cmax = max(Cc), cmax_u = max(Cunbound), .groups = "drop") |>
+  summarise(cmax = max(Cc), cmax_u = max(Cc_unbound), .groups = "drop") |>
   group_by(treatment) |>
   summarise(median_cmax = median(cmax), median_cmax_unbound = median(cmax_u), .groups = "drop")
 knitr::kable(peaks, digits = 2, caption = "Median simulated peak total and unbound docetaxel (ng/mL).")
@@ -229,10 +229,10 @@ check the solver against each subject's closed-form unbound AUC0-inf,
 
 ```{r pknca}
 nca_input <- sim_pk |>
-  select(id, time, treatment, Cc, Cunbound)
+  select(id, time, treatment, Cc, Cc_unbound)
 nca_input <- bind_rows(
   nca_input,
-  nca_input |> distinct(id, treatment) |> mutate(time = 0, Cc = 0, Cunbound = 0)
+  nca_input |> distinct(id, treatment) |> mutate(time = 0, Cc = 0, Cc_unbound = 0)
 ) |>
   distinct(id, treatment, time, .keep_all = TRUE) |>
   arrange(id, treatment, time)
@@ -262,7 +262,7 @@ run_nca <- function(conc_col) {
 }
 
 nca_total <- run_nca("Cc")
-nca_unbound <- run_nca("Cunbound")
+nca_unbound <- run_nca("Cc_unbound")
 
 summary(nca_total)
 summary(nca_unbound)
@@ -365,7 +365,7 @@ pta_sim <- rxode2::rxSolve(
   rxode2::zeroRe(mod), events = pta_events, params = pta_params,
   keep = c("regimen", "patient"), returnType = "data.frame"
 ) |>
-  filter(!is.na(Cunbound))
+  filter(!is.na(Cc_unbound))
 ```
 
 ```{r pta-compute}
@@ -376,7 +376,7 @@ trap_above <- function(time, conc, ec) {
 }
 aucoec <- pta_sim |>
   group_by(regimen, patient) |>
-  reframe(ec = ec_levels, aucoec = vapply(ec_levels, function(e) trap_above(time, Cunbound, e), numeric(1)))
+  reframe(ec = ec_levels, aucoec = vapply(ec_levels, function(e) trap_above(time, Cc_unbound, e), numeric(1)))
 
 target <- aucoec |>
   filter(regimen == "IV 130") |>

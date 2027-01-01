@@ -99,18 +99,18 @@ collects them. "Code" refers to the deposited MATLAB files.
 | `lfdepot_dose50` | log(1123.9) ng | Table S2 |
 | `fu` | 0.75 (measured) | Table S2; Results p. 424 |
 | `mw` | 230.4 g/mol | Code `rateconstants_vivo_BEST.txt` |
-| `ki` | 19 nM (measured) | Table S2 |
+| `ki_inact_lsd1` | 19 nM (measured) | Table S2 |
 | `lkinact` | log(0.87052) 1/h | Table S2 |
 | `lvmax_lsd1b`, `lkm_lsd1b` | log(0.03515) nM/h, log(0.9028) nM | Table S2 |
 | `llsd1tot` | log(3.0833) nM | Table S2 |
-| `lte50`, `hill_te` | log(26.513) %, 2.0819 | Table S2 |
+| `lic50_engagement_grp`, `hill_te` | log(26.513) %, 2.0819 | Table S2 |
 | `lkdeg_grp`, `b_grp` | log(0.025567) 1/h, 0.083048 1/h | Table S2 |
-| `lkp` | log(0.023) in vitro; log(0.0037) in vivo (1/h) | Table S2 |
-| `lk50p` | log(100000) | Table S2 |
+| `lkgrow` | log(0.023) in vitro; log(0.0037) in vivo (1/h) | Table S2 |
+| `lic50_growth_prolif` | log(100000) | Table S2 |
 | `lkmaxpq`, `lkmaxqp` | log(0.5932), log(4.4908) 1/h | Table S2 |
 | `k50pq`, `k50qp` | 0.8836, 0.99897 | Table S2 |
 | `hill_pq`, `hill_qp` | 3.8313, 37.455 | Table S2 |
-| `bs` | 0.033328 | Table S2 |
+| `f_basal_switch_quiesc_prolif` | 0.033328 | Table S2 |
 | `prolif0` | 8000 cells in vitro; 70 mm^3 in vivo | Table S1 |
 | `grp(0)` | 1 | Table S1 |
 
@@ -132,7 +132,7 @@ k_vivo <- c(
   Ki = 19, kinact = 0.87052, vm = 0.03515, km = 0.9028, LSD1_0 = 3.0833,
   k50 = 26.513, n = 2.0819, kd = 0.025567, b = 0.083048, kP = 0.0037,
   k50P = 1e5, kmaxPQ = 0.5932, kmaxQP = 4.4908, k50PQ = 0.8836,
-  k50QP = 0.99897, nPQ = 3.8313, nQP = 37.455, bs = 0.033328,
+  k50QP = 0.99897, nPQ = 3.8313, nQP = 37.455, f_basal_switch_quiesc_prolif = 0.033328,
   ka = 0.88205, k12 = 0.47004, k21 = 0.25469, V = 577.49, D50 = 1123.9,
   CLml = 117.66, fu = 0.75, MW = 230.4
 )
@@ -155,7 +155,7 @@ matlab_ode <- rxode2::rxode2("
   BM = abs(1 - GRP);
   vPQ = kmaxPQ * BM^nPQ / (k50PQ^nPQ + BM^nPQ) * P;
   BMQP = 1 - BM;
-  vQP = kmaxQP * (BMQP^nQP / (k50QP^nQP + BMQP^nQP) + bs) * Q;
+  vQP = kmaxQP * (BMQP^nQP / (k50QP^nQP + BMQP^nQP) + f_basal_switch_quiesc_prolif) * Q;
   d/dt(P) = vP - vPQ + vQP;
   d/dt(Q) = vPQ - vQP;
   d/dt(X) = -ka * X;
@@ -691,7 +691,7 @@ stopifnot(
   data, with no between-animal variability or residual-error model; both files
   are deterministic. The paper's Figure S2 illustrates between-mouse spread by
   varying kP between 0.0022 and 0.0048 1/h, which users can reproduce by
-  overriding `lkp`.
+  overriding `lkgrow`.
 - **Observed data.** The observed points in the figures are the means in the
   authors' deposited `experimental_data.xlsx`.
 - No erratum or correction notice for this article was found (checked

@@ -179,6 +179,21 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "x0_ab40",
+    "abeta_cutoff",
+    "kdep40",
+    "kdep42",
+    "kloss_neuron",
+    "kloss_synapse",
+    "sw_mci",
+    "dens_loss_mci",
+    "chol_defad",
+    "chol_inc_mci",
+    "abeta40_bl",
+    "abeta42_bl"
+  )
+
   ini({
     # =================================================================
     # Every value is from the MAIN TEXT of Geerts 2018 (the paper has no
@@ -188,7 +203,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # These are mechanistic constants of a deterministic platform,
     # reported as point values with no standard errors, no IIV and no
     # residual error, so they are kept on the LINEAR scale under names
-    # derived from the paper's own symbols (see parameter-names.md
+    # derived from the paper's own symbols (see data-raw/registers/parameters/
     # 'Endogenous / mechanistic parameters') and every one is wrapped in
     # fixed(): the paper reports a single calibrated parameterisation and
     # estimates nothing from a user's data.
@@ -204,13 +219,13 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # set of Figure 3 (delta = 0.025, alpha = 0.002, alpha* = 0.002).
     x0_ab40 <- fixed(2)
     label("A-beta40 load at the maximal positive NMDA effect, x0; A-beta load units (unitless)")
-    delta_g <- fixed(0.025)
+    emax_nmda_ab40 <- fixed(0.025)
     label("Maximal relative increase in NMDA conductance from A-beta40, delta (unitless)")
-    alpha_ab40 <- fixed(0.002)
+    slope_nmda_ab40 <- fixed(0.002)
     label("Slope of NMDA conductance decline above x0 per A-beta40 unit, alpha; 1/unit (unitless)")
-    alpha_ab42 <- fixed(0.002)
+    slope_nmda_ab42 <- fixed(0.002)
     label("Slope of NMDA conductance decline per A-beta42 unit, alpha*; 1/unit (unitless)")
-    beta_a7 <- fixed(0.03)
+    slope_a7_abeta <- fixed(0.03)
     label("Coupling factor of summed A-beta load on alpha-7 nAChR activation, beta; 1/unit (unitless)")
 
     # Results 'Constraining system parameters using clinical data': the
@@ -252,7 +267,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # Methods, 'APOE genotype': 1.50 units/13 weeks for APOE4+/+ and 0.50
     # for APOE4-/-, 'a 50% difference compared to the deposition rates of
     # the heterozygote APOE4+/- form at 1 unit/13 weeks'.
-    e_apoe4_kdep <- fixed(0.50)
+    cov_apoe4_kdep <- fixed(0.50)
     label("Fractional change in A-beta deposition rate per APOE4 allele above the heterozygote (unitless)")
 
     # ----- Progressive neurodegeneration -----
@@ -268,7 +283,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # Methods, 'APOE genotype': synaptic density '-20% for APOE4+/+ and
     # +20% for APOE4-/- relative to the APOE4+/- heterozygote genotype'.
     # Applies to SYNAPSES ONLY -- neuron density carries no APOE effect.
-    e_apoe4_syn <- fixed(0.20)
+    cov_apoe4_syn <- fixed(0.20)
     label("Fractional change in baseline synapse density per APOE4 allele above the heterozygote (unitless)")
 
     # ----- Disease state -----
@@ -323,9 +338,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # APOE4 effects are centred on the HETEROZYGOTE (APOE4_COUNT = 1), which
     # is the genotype the paper states both effects relative to.
     # apoeDep: 0.50 / 1.00 / 1.50 for 0 / 1 / 2 epsilon-4 alleles.
-    apoeDep <- 1 + e_apoe4_kdep * (APOE4_COUNT - 1)
+    apoeDep <- 1 + cov_apoe4_kdep * (APOE4_COUNT - 1)
     # apoeSyn: 1.20 / 1.00 / 0.80 for 0 / 1 / 2 epsilon-4 alleles.
-    apoeSyn <- 1 - e_apoe4_syn * (APOE4_COUNT - 1)
+    apoeSyn <- 1 - cov_apoe4_syn * (APOE4_COUNT - 1)
 
     # Disease-state baselines. MCI lowers BOTH densities by 3%; APOE acts on
     # synapses only. The AD arm starts at the trial baseline (1), since the
@@ -362,17 +377,17 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     #   g(x, y) = g0 * [1 + delta + (x0 - x) * alpha - y * alpha*]
     # Continuous at x = x0, where both give g0 * [1 + delta - y * alpha*].
     # Expressed as the ratio g / g0.
-    gNmdaRel <- 1 + delta_g * (abeta40 / x0_ab40) - alpha_ab42 * abeta42
+    gNmdaRel <- 1 + emax_nmda_ab40 * (abeta40 / x0_ab40) - slope_nmda_ab42 * abeta42
     if (abeta40 > x0_ab40) {
-      gNmdaRel <- 1 + delta_g + alpha_ab40 * (x0_ab40 - abeta40) -
-        alpha_ab42 * abeta42
+      gNmdaRel <- 1 + emax_nmda_ab40 + slope_nmda_ab40 * (x0_ab40 - abeta40) -
+        slope_nmda_ab42 * abeta42
     }
 
     # Equation (2): alpha7(x, y) activation
     #   = alpha7 activation0 * [1 - beta * (x + y)]
     # 'here the effects for the two A-beta forms are identical', so the
     # summed load drives it. Expressed as the ratio to activation0.
-    a7Rel <- 1 - beta_a7 * (abeta40 + abeta42)
+    a7Rel <- 1 - slope_a7_abeta * (abeta40 + abeta42)
 
     # ---- 4. A-beta+ / A-beta- classification ----
     # Figure 2 legend: 'A-beta- subjects with x <= 2 and y <= 2, A-beta+

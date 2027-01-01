@@ -64,15 +64,15 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     # Glucarpidase (CPG2) PK, phase 2 final model
     lcl_cpg2 <- log(0.238); label("Glucarpidase clearance at BSA = 1 m^2 (L/h)") # Table 4, phase 2, tvCLCPG2 = 0.238 L/h
     lvc_cpg2 <- log(1.200); label("Glucarpidase volume of distribution at BSA = 1 m^2 (L)") # Table 4, phase 2, tvVCPG2 = 1.200 L
-    e_bsa_cl_cpg2 <- 1.440; label("Power exponent of BSA on glucarpidase clearance (unitless)") # Table 4, phase 2, theta1 = 1.440
-    e_bsa_vc_cpg2 <- 1.561; label("Power exponent of BSA on glucarpidase volume (unitless)") # Table 4, phase 2, theta2 = 1.561
+    cov_bsa_cl_cpg2 <- 1.440; label("Power exponent of BSA on glucarpidase clearance (unitless)") # Table 4, phase 2, theta1 = 1.440
+    cov_bsa_vc_cpg2 <- 1.561; label("Power exponent of BSA on glucarpidase volume (unitless)") # Table 4, phase 2, theta2 = 1.561
 
     # Methotrexate PK-PD, phase 2 final model
     lcl_renal <- log(3.248); label("MTX renal clearance per (WT/Scr/60) (L/h)") # Table 4, tvCLrMTX = 3.248 L/h
     lvc <- log(0.386); label("MTX central volume per (WT/BSA) (L)") # Table 4, tvVcMTX = 0.386 L
     lvp <- log(3.052); label("MTX peripheral volume per (WT/60) (L)") # Table 4, tvVpMTX = 3.052 L
     lq <- fixed(log(0.0778)); label("MTX intercompartmental clearance (L/h)") # Table 4, Q = 0.0778 L/h, held constant at the Fukuhara 2008 Japanese MTX value (Section 3.2.2)
-    lalpha <- log(6.545e5); label("Conversion constant alpha, Vmax = alpha * [CPG2]; per unit of glucarpidase (umol/h/(mg/L))") # Table 4, tv alpha = 6.545 x 10^5 (reported as L/h)
+    lslope_vmax_cpg2 <- log(6.545e5); label("Conversion constant alpha, Vmax = alpha * [CPG2]; per unit of glucarpidase (umol/h/(mg/L))") # Table 4, tv alpha = 6.545 x 10^5 (reported as L/h)
     km_cpg2 <- fixed(86); label("Michaelis-Menten constant of MTX hydrolysis by glucarpidase (umol/L)") # Table 4, Km = 86 umol, held constant; Section 3.2.2 equation, 86 umol/L (EMA Voraxaze assessment report)
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1)
@@ -81,7 +81,7 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     etalcl_renal ~ 0.10636 # Table 4, CLrMTX CV 33.5%
     etalvc ~ 0.081286 # Table 4, VcMTX CV 29.1%
     etalvp ~ 0.59930 # Table 4, VpMTX CV 90.6%
-    etalalpha ~ 0.49275 # Table 4, alpha CV 79.8%
+    etalslope_vmax_cpg2 ~ 0.49275 # Table 4, alpha CV 79.8%
 
     propSd <- 1.414; label("MTX proportional residual error (fraction)") # Table 4, popPK-PD residual variability 1.414; Section 2.6, Cij = Cij* x (1 + eps)
     addSd_cpg2 <- 0.100; label("Glucarpidase additive residual error (mg/L)") # Table 4, phase 2, residual variability 0.100 mg/L
@@ -89,8 +89,8 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
 
   model({
     # Glucarpidase disposition (one compartment, first-order elimination)
-    cl_cpg2 <- exp(lcl_cpg2 + etalcl_cpg2) * BSA^e_bsa_cl_cpg2
-    vc_cpg2 <- exp(lvc_cpg2 + etalvc_cpg2) * BSA^e_bsa_vc_cpg2
+    cl_cpg2 <- exp(lcl_cpg2 + etalcl_cpg2) * BSA^cov_bsa_cl_cpg2
+    vc_cpg2 <- exp(lvc_cpg2 + etalvc_cpg2) * BSA^cov_bsa_vc_cpg2
     kel_cpg2 <- cl_cpg2 / vc_cpg2
 
     # Methotrexate disposition
@@ -98,7 +98,7 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     vc <- exp(lvc + etalvc) * WT / BSA
     vp <- exp(lvp + etalvp) * WT / 60
     q <- exp(lq)
-    alpha <- exp(lalpha + etalalpha)
+    slope_vmax_cpg2 <- exp(lslope_vmax_cpg2 + etalslope_vmax_cpg2)
 
     kr <- cl_renal / vc
     k12 <- q / vc
@@ -108,7 +108,7 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     Cc <- central / vc
 
     # MTX hydrolysis by CPG2: Vmax = alpha * [CPG2] (Section 3.2.2 equation)
-    vmax <- alpha * Cc_cpg2
+    vmax <- slope_vmax_cpg2 * Cc_cpg2
 
     d/dt(central) <- -(kr + k12) * central + k21 * peripheral1 - vmax * Cc / (km_cpg2 + Cc)
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

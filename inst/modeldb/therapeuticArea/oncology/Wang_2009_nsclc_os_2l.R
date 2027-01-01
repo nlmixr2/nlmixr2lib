@@ -113,7 +113,7 @@ Wang_2009_nsclc_os_2l <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sigma_os")
+  paper_specific_parameters <- c("mean_log_time_os_int_logdays")
 
   population <- list(
     species = "human",
@@ -139,38 +139,38 @@ Wang_2009_nsclc_os_2l <- function() {
   ini({
     # Wang 2009 Table 3, row 'Included population / Second-line (treatment)' (p. 169); Eq. 1 (p. 168).
     # Fitted in SAS 9.1 as a parametric log-normal survival model (Methods, p. 173).
-    mu_os_int_logdays <- 5.91
+    mean_log_time_os_int_logdays <- 5.91
     label("Intercept alpha0 of log(time to death) at ECOG 0, baseline tumor size 8.5 cm, PTR_wk8 0; log scale (day)") # Table 3, Included Second-line (treatment): alpha0 = 5.91 (SE 0.071)
-    e_ecog1_mu_os <- -0.34
+    cov_ecog1_mu_os <- -0.34
     label("Additive effect alpha1 of ECOG 1 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Included Second-line (treatment): alpha1 ECOG1-ECOG0 = -0.34 (SE 0.079)
-    e_ecog2_mu_os <- -0.61
+    cov_ecog2_mu_os <- -0.61
     label("Additive effect alpha1 of ECOG 2 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Included Second-line (treatment): alpha1 ECOG2-ECOG0 = -0.61 (SE 0.098)
-    e_ecog3_mu_os <- -0.62
+    cov_ecog3_mu_os <- -0.62
     label("Additive effect alpha1 of ECOG 3 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Included Second-line (treatment): alpha1 ECOG3-ECOG0 = -0.62 (SE 0.19)
-    e_tsb_mu_os <- -0.029
+    cov_tsb_mu_os <- -0.029
     label("Slope alpha2 of baseline tumor size centered at 8.5 cm on log(time to death) (1/cm)") # Table 3, Included Second-line (treatment): alpha2 = -0.029 (SE 0.0048)
-    e_rcfb8_mu_os <- 0.42
+    cov_rcfb8_mu_os <- 0.42
     label("Slope alpha3 of week-8 fractional tumor reduction PTR_wk8 on log(time to death) (unitless)") # Table 3, Included Second-line (treatment): alpha3 = 0.42 (SE 0.075)
-    sigma_os <- 0.72
+    sd_log_time <- 0.72
     label("Scale SD sigma_TD of log(time to death) for the log-normal AFT distribution (unitless)") # Table 3, Included Second-line (treatment): sigma_TD = 0.72 (SE 0.023); SD of log(T) per SAS LIFEREG
   })
 
   model({
     # Eq. 1 (p. 168): log(T) = alpha0 + alpha1*ECOG + alpha2*(Baseline - 8.5) + alpha3*PTR_wk8 + eps_TD
     ptr_wk8 <- -RCFB8_SLD
-    mu_os_logdays <- mu_os_int_logdays +
-      e_ecog1_mu_os * (WHO_PS == 1) +
-      e_ecog2_mu_os * (WHO_PS == 2) +
-      e_ecog3_mu_os * (WHO_PS == 3) +
-      e_tsb_mu_os * (TUMSZ - 8.5) +
-      e_rcfb8_mu_os * ptr_wk8
+    mu_os_logdays <- mean_log_time_os_int_logdays +
+      cov_ecog1_mu_os * (WHO_PS == 1) +
+      cov_ecog2_mu_os * (WHO_PS == 2) +
+      cov_ecog3_mu_os * (WHO_PS == 3) +
+      cov_tsb_mu_os * (TUMSZ - 8.5) +
+      cov_rcfb8_mu_os * ptr_wk8
 
     # Log-normal survivor function S(t) = 1 - Phi((log(t) - mu) / sigma), density, hazard, and cumulative hazard.
     del_t <- 1e-6
     t_pos <- t + del_t
-    z_os <- (log(t_pos) - mu_os_logdays) / sigma_os
+    z_os <- (log(t_pos) - mu_os_logdays) / sd_log_time
     sur <- 1 - pnorm(z_os)
-    pdf_os <- exp(-0.5 * z_os * z_os) / (t_pos * sigma_os * sqrt(2 * pi))
+    pdf_os <- exp(-0.5 * z_os * z_os) / (t_pos * sd_log_time * sqrt(2 * pi))
     hazard <- pdf_os / (sur + 1e-30)
     cumhazard <- -log(sur + 1e-30)
 

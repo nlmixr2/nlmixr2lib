@@ -1,5 +1,7 @@
 names:
 - WBC
 role: White blood cell count PD output.
+example_models:
+- Mould_2007_alemtuzumab_wbc.R
 gloss: canonical white blood cell count
 section: Standard clinical PD-output biomarkers

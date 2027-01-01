@@ -1,0 +1,688 @@
+---
+title: "Terbinafine (FDA 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Terbinafine (FDA 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2007_terbinafine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA NDA 022071 Pediatric Clinical Pharmacology Review (PREA, 2007-09-28)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022071_Terbinafine_Clinpharm_PREA.pdf)
+
+This population pharmacokinetic (popPK) model was fitted by the **sponsor**
+(Novartis Pharmaceuticals Corporation, Report Number RANVR050-051, NONMEM V and
+VI beta, Run `novfnlnovbp037iwxs_5`) and reviewed by the FDA Office of Clinical
+Pharmacology Pharmacometrics team (Abimbola Adebowale, Ph.D., Atul Bhattaram,
+Ph.D., and team leader Yaning Wang, Ph.D.) in Section 4.3 of the NDA 022071
+Pediatric Clinical Pharmacology Review. The FDA reviewers used the sponsor's
+model predictions of body-weight-dependent clearance to evaluate pediatric
+weight-tiered dosing of terbinafine hydrochloride oral mini-tablets (granules)
+for tinea capitis and to draft the pediatric pharmacokinetics labeling
+language. No prior terbinafine model is present in `nlmixr2lib`.
+
+# Population
+
+The pooled popPK analysis included **113 subjects** contributing **2,341 plasma
+terbinafine observations** across five clinical studies: three studies in
+pediatric patients aged 3 to 12 years with tinea capitis (Studies W352, C2101,
+and T201; N = 78) and two historical reference studies in healthy adult male
+volunteers aged 18 to 45 years (Study P101 young-adult subgroup and Study
+SF0056; N = 35). Across all five studies, body weight ranged from 14.1 to
+95.0 kg (reference weight 42.81 kg), and 29 of 113 subjects (25.7%) were
+female. Only Study C2101 (N = 16 children) administered the mini-tablet
+formulation; the remaining four studies (N = 97) administered conventional oral
+terbinafine tablets. Baseline demographic characteristics by study from Table 2
+(document pp. 68-69) are summarized below.
+
+```{r demographics-table, echo = FALSE}
+demo_tbl <- tibble::tribble(
+  ~Study, ~Population, ~Formulation, ~N, ~`Age median (range), yr`, ~`Weight median (range), kg`, ~`Sex (M/F)`, ~`Daily dose (mg)`,
+  "W352",   "Children (tinea capitis)", "Tablet",      22L, "5.5 (3-8)",  "22.35 (18-31)",    "10/12", "125 or 187.5",
+  "C2101",  "Children (tinea capitis)", "Mini-tablet", 16L, "5 (4-8)",    "22.75 (14.1-38.2)", "13/3",  "125, 187.5, or 250",
+  "T201",   "Children (tinea capitis)", "Tablet",      40L, "6 (4-12)",   "25.65 (15.4-68)",  "26/14", "62.5, 125, or 250",
+  "P101",   "Healthy young adults",     "Tablet",      15L, "25 (19-33)", "83.6 (56.8-95)",   "15/0",  "250",
+  "SF0056", "Healthy adults",           "Tablet",      20L, "25 (18-45)", "78.1 (59-91.6)",   "20/0",  "125 or 250"
+)
+knitr::kable(
+  demo_tbl,
+  caption = "Study-level baseline demographics in the pooled popPK dataset (FDA NDA 022071 Review, Table 2, pp. 68-69)."
+)
+```
+
+The same population summary is available programmatically via
+`readModelDb("FDA_2007_terbinafine")()$population` (or `rxode2::rxode(readModelDb("FDA_2007_terbinafine"))$population`).
+
+# Source trace
+
+Every parameter value in `inst/modeldb/specificDrugs/FDA_2007_terbinafine.R`
+carries an inline comment tracing it to the FDA review. The table below
+collects all structural parameters, covariate effects, random-effect variances,
+residual-error parameters, and structural equations in one place. Page numbers
+refer to the document pagination in Section 4.3 (PDF pages 50-64).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F` at 42.81 kg) | `log(22.8)` L/h (RSE 9.17%) | Table 4, p. 76; footnote a |
+| `lvc` (`V/F` at 42.81 kg) | `log(111)` L (RSE 8.10%) | Table 4, p. 76; footnote b |
+| `ld1` (`D1`, conventional tablet) | `log(1.63)` h (RSE 2.86%) | Table 4, p. 76; footnote e |
+| `lk14` (`K14`, central -> peripheral3) | `log(0.0765)` 1/h (RSE 17.9%) | Table 4, p. 76 |
+| `lk41` (`K41`, peripheral3 -> central) | `log(0.00276)` 1/h (RSE 23.6%) | Table 4, p. 76 |
+| `lk13` (`K13`, central -> peripheral2) | `log(0.0832)` 1/h (RSE 18.6%) | Table 4, p. 76 |
+| `lk31_minus_k41` (`DK31`, increment `K31 - K41`) | `log(0.0143)` 1/h (RSE 14.1%) | Table 4, p. 76; Base Model text, p. 72 |
+| `lk12` (`K12`, central -> peripheral1) | `log(0.0643)` 1/h (RSE 36.5%) | Table 4, p. 76 |
+| `lk21_minus_k31` (`DK21`, increment `K21 - K31`) | `log(0.189)` 1/h (RSE 20.5%) | Table 4, p. 76; Base Model text, p. 72 |
+| `cov_wt_cl` (`CL~WT`) | `0.340` (RSE 38.5%) | Table 4, p. 76; footnote c |
+| `cov_wt_vc` (`V~WT`) | `0.325` (RSE 40.6%) | Table 4, p. 76; footnote d |
+| `cov_form_terbinafine_minitab_d1` (`D1~TAB`) | `0.366` h (RSE 23.2%) | Table 4, p. 76; footnote e (`1.63 + 0.366 = 1.996` h) |
+| `etalcl` (IIV on `CL/F`) | `0.338724` (58.2% CV, RSE 18.0%) | Table 4, p. 76; footnote `**`: `%CV = 100 * sqrt(omega^2)` |
+| `etalvc` (IIV on `V/F`) | `0.254016` (50.4% CV, RSE 16.5%) | Table 4, p. 76; footnote `**`: `%CV = 100 * sqrt(omega^2)` |
+| `cov(etalcl, etalvc)` (`rho_CL,V`) | `0.200930` (`rho = 0.685`, RSE 18.6%) | Table 4, p. 76: `0.685 * 0.582 * 0.504` |
+| `etalk14` (IIV on `K14`) | `0.931225` (96.5% CV, RSE 29.7%) | Table 4, p. 76; footnote `**` |
+| `etalk13` (IIV on `K13`) | `0.638401` (79.9% CV, RSE 41.1%) | Table 4, p. 76; footnote `**` |
+| `etalk12` (IIV on `K12`) | `0.958441` (97.9% CV, RSE 46.6%) | Table 4, p. 76; footnote `**` |
+| `propSd` (proportional residual SD) | `sqrt(0.108)` = `0.3286` (32.9%, RSE 1.99%) | Table 4, p. 76 (`sigma^2_prop = 0.108`) |
+| `addSd` (additive residual SD) | `sqrt(9.49)` = `3.081` ng/mL (RSE 9.91%) | Table 4, p. 76 (`sigma^2_add = 9.49`) |
+| `cl <- exp(lcl + etalcl) * (WT / 42.81)^cov_wt_cl` | n/a | Table 4 footnote c, p. 76; Discussion, p. 78 |
+| `vc <- exp(lvc + etalvc) * (WT / 42.81)^cov_wt_vc` | n/a | Table 4 footnote d, p. 76; Discussion, p. 78 |
+| `d1 <- exp(ld1) + cov_form_terbinafine_minitab_d1 * FORM_TERBINAFINE_MINITAB` | n/a | Table 4 footnote e, p. 76 |
+| `k31 <- k41 + dk31`; `k21 <- k31 + dk21` | n/a | Base Model text, p. 72; Table 4 footnote, p. 76 |
+| Four-compartment ODEs + `dur(central) <- d1` | n/a | NONMEM ADVAN5 schematic, Figure 3, p. 72 |
+| `Cc <- (central / vc) * 1000` | mg/L to ng/mL | Units conversion matching Figures 1-2 and `sigma_add = 3.08 ng/mL` |
+
+# Virtual cohort
+
+Individual subject-level datasets from the five clinical studies are not
+publicly available. The simulations below construct virtual cohorts (100
+subjects per arm) whose weight distributions approximate the study-level
+summaries reported in Tables 2 and 7-4 of the FDA review:
+
+* **Study C2101 (mini-tablets, Day 1 and Day 42):** pediatric patients weighing
+  `<25 kg` receiving 125 mg QD (mean weight 20.4 kg, SD 3.1 kg, range
+  14.3-23.6 kg) and `25-35 kg` receiving 187.5 mg QD (mean weight 31.6 kg, SD
+  3.6 kg, range 26.8-35.6 kg).
+* **Study W352 (conventional tablets, Day 42):** pediatric patients weighing
+  `<25 kg` receiving 125 mg QD (range 18.0-24.9 kg) and `25-35 kg` receiving
+  187.5 mg QD (range 25.0-31.0 kg, matching Table 2's 18-31 kg overall range).
+* **Healthy adults (Studies P101 and SF0056, conventional tablets, Day 30):**
+  adult subjects receiving 250 mg QD (mean weight 78.1 kg, SD 9.5 kg, range
+  56.8-95.0 kg).
+
+Because the model uses zero-order oral input directly into the central
+compartment (`dur(central) <- d1`), every dose record specifies `cmt = "central"`
+and `rate = -2` so `rxode2` applies the modeled input duration `d1`.
+
+```{r cohort}
+set.seed(20070928)
+
+rtruncnorm_vec <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(2L * (n - length(out)), mean = mean, sd = sd)
+    cand <- cand[cand >= lo & cand <= hi]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+make_arm <- function(arm_label, pop_group, dose_mg, minitab, n_days,
+                     wt_mean, wt_sd, wt_lo, wt_hi, n_sub, id_offset) {
+  ids <- id_offset + seq_len(n_sub)
+  wts <- rtruncnorm_vec(n_sub, wt_mean, wt_sd, wt_lo, wt_hi)
+  subj <- tibble::tibble(
+    id = ids,
+    WT = wts,
+    FORM_TERBINAFINE_MINITAB = minitab,
+    treatment = arm_label,
+    pop_group = pop_group,
+    last_dose_time = (n_days - 1) * 24
+  )
+
+  dose_times <- (seq_len(n_days) - 1) * 24
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      rate = -2,
+      evid = 1L,
+      cmt = "central"
+    )
+
+  # Dense 0-24 h grid on Day 1 and on the final dosing day (Day 42 or Day 30)
+  tad_grid <- sort(unique(c(
+    0, 0.25, 0.5, 1, 1.5, 1.63, 1.75, 1.996, 2, 2.5, 3, 4, 6, 8, 12, 16, 24
+  )))
+  obs_times <- sort(unique(c(tad_grid, (n_days - 1) * 24 + tad_grid)))
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+
+events_md <- dplyr::bind_rows(
+  make_arm("C2101 125 mg mini-tablet",   "Children (Day 42)", 125,   1L, 42L, 20.4, 3.1, 14.3, 23.6, n_per_arm, 0L),
+  make_arm("C2101 187.5 mg mini-tablet", "Children (Day 42)", 187.5, 1L, 42L, 31.6, 3.6, 26.8, 35.6, n_per_arm, 1L * n_per_arm),
+  make_arm("W352 125 mg tablet",         "Children (Day 42)", 125,   0L, 42L, 21.0, 2.6, 18.0, 24.9, n_per_arm, 2L * n_per_arm),
+  make_arm("W352 187.5 mg tablet",       "Children (Day 42)", 187.5, 0L, 42L, 28.0, 2.2, 25.0, 31.0, n_per_arm, 3L * n_per_arm),
+  make_arm("Adult 250 mg tablet",        "Adults (Day 30)",   250,   0L, 30L, 78.1, 9.5, 56.8, 95.0, n_per_arm, 4L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First, we verify the deterministic typical-value parameter predictions (zero
+random effects) against the weight-specific `CL/F`, `V/F`, and `D1` values
+printed in the Executive Summary (p. 65), Table 4 (p. 76), and Discussion
+(p. 78) of the FDA review.
+
+```{r simulate-typical}
+ui_typ <- rxode2::zeroRe(ui)
+
+wt_check <- tibble::tibble(
+  id = seq_len(7L),
+  WT = c(14.1, 25, 42.81, 70, 80, 95, 42.81),
+  FORM_TERBINAFINE_MINITAB = c(0L, 0L, 0L, 0L, 0L, 0L, 1L),
+  label = c(
+    "Min weight (14.1 kg, tablet)",
+    "Typical child (25 kg, tablet)",
+    "Reference weight (42.81 kg, tablet)",
+    "Typical adult (70 kg, tablet)",
+    "Adult (80 kg, tablet)",
+    "Max weight (95 kg, tablet)",
+    "Reference weight (42.81 kg, mini-tablet)"
+  ),
+  ref_cl = c(15.6, 19.0, 22.8, 26.9, 28.2, 29.9, 22.8),
+  ref_vc = c(77.4, 93.2, 111.0, NA_real_, 136.0, 143.8, 111.0),
+  ref_d1 = c(1.63, 1.63, 1.63, 1.63, 1.63, 1.63, 1.996)
+)
+
+ev_check <- dplyr::bind_rows(
+  wt_check |> dplyr::mutate(time = 0, amt = 250, rate = -2, evid = 1L, cmt = "central"),
+  wt_check |> dplyr::mutate(time = 1, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_check <- rxode2::rxSolve(
+  ui_typ, events = ev_check,
+  keep = c("WT", "FORM_TERBINAFINE_MINITAB", "label", "ref_cl", "ref_vc", "ref_d1"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_check$Cc))
+stopifnot(
+  max(abs(sim_check$cl - sim_check$ref_cl) / sim_check$ref_cl) < 0.005,
+  max(abs(sim_check$vc[!is.na(sim_check$ref_vc)] - sim_check$ref_vc[!is.na(sim_check$ref_vc)]) /
+      sim_check$ref_vc[!is.na(sim_check$ref_vc)]) < 0.005,
+  max(abs(sim_check$d1 - sim_check$ref_d1)) < 1e-6
+)
+
+sim_check |>
+  dplyr::transmute(
+    Scenario = label,
+    `Model CL/F (L/h)` = round(cl, 2),
+    `Review CL/F (L/h)` = ref_cl,
+    `Model V/F (L)` = round(vc, 1),
+    `Review V/F (L)` = ref_vc,
+    `Model D1 (h)` = round(d1, 3),
+    `Review D1 (h)` = ref_d1
+  ) |>
+  knitr::kable(
+    caption = "Deterministic typical-value verification against CL/F, V/F, and D1 values printed in FDA NDA 022071 Review (pp. 65, 76, 78)."
+  )
+```
+
+Next, we run the stochastic multi-dose simulation for all five arms (100
+virtual subjects per arm, retaining between-subject variability and omitting
+residual error on `Cc` for pharmacokinetic profiling) and a single-dose 250 mg
+healthy-adult simulation (0-96 h) comparing conventional tablets and
+mini-tablets.
+
+```{r simulate-stochastic}
+sim_md <- rxode2::rxSolve(
+  ui,
+  events = events_md,
+  keep = c("treatment", "pop_group", "WT", "FORM_TERBINAFINE_MINITAB", "last_dose_time"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_md$Cc),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc))
+)
+
+# Single-dose 250 mg healthy-adult simulation (0-96 h) for Figure 2 replication
+make_sd_adult <- function(label, minitab, n_sub, id_offset) {
+  ids <- id_offset + seq_len(n_sub)
+  subj <- tibble::tibble(
+    id = ids,
+    WT = rtruncnorm_vec(n_sub, 75, 10, 55, 95),
+    FORM_TERBINAFINE_MINITAB = minitab,
+    treatment = label
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = 250, rate = -2, evid = 1L, cmt = "central")
+  t_obs <- sort(unique(c(
+    0, 0.25, 0.5, 1, 1.5, 1.63, 1.75, 1.996, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96
+  )))
+  obs <- tidyr::crossing(subj, time = t_obs) |>
+    dplyr::mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_adult("Treatment A: 250 mg tablet",       0L, n_per_arm, 0L),
+  make_sd_adult("Treatment C: 250 mg mini-tablets", 1L, n_per_arm, n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  ui,
+  events = events_sd,
+  keep = c("treatment", "WT", "FORM_TERBINAFINE_MINITAB"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Steady-state plasma concentration-time profiles in children and adults
+
+Figure 1 of the Pharmacometrics Review (pp. 70-71) presents mean (+/- SD)
+steady-state plasma terbinafine concentration-time profiles over 0-24 h in
+children with tinea capitis (Studies W352 and C2101, 125 mg and 187.5 mg on Day
+28 or 42) and in healthy adults (Studies P101 Day 15 and SF0056 Day 30, 250 mg).
+The simulated profiles below show the median, 5th-95th percentile band, and
+arithmetic mean across 100 virtual subjects per arm.
+
+```{r figure-1, fig.width = 8, fig.height = 4.5}
+# Replicates Figure 1 of FDA NDA 022071 Pharmacometrics Review (pp. 70-71).
+ss_summary <- sim_md |>
+  dplyr::filter(time >= last_dose_time, time <= last_dose_time + 24) |>
+  dplyr::mutate(tad = time - last_dose_time) |>
+  dplyr::group_by(pop_group, treatment, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    Mean = mean(Cc),
+    .groups = "drop"
+  )
+
+ggplot(ss_summary, aes(x = tad, y = Mean, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.14, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_line(aes(y = Q50), linetype = "dashed", linewidth = 0.65) +
+  facet_wrap(~ pop_group) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Terbinafine plasma concentration (ng/mL)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Figure 1 -- Steady-state terbinafine profiles in children and adults",
+    subtitle = "Solid lines: simulated arithmetic mean; dashed lines: median; shaded bands: 5th-95th percentiles",
+    caption = "Replicates Figure 1 of FDA NDA 022071 Pharmacometrics Review (pp. 70-71)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Consistent with Figure 1 of the FDA review, children receiving 187.5 mg once
+daily achieve steady-state mean peak concentrations (~1,500-1,700 ng/mL)
+closely matching adults receiving 250 mg once daily, whereas children weighing
+`<25 kg` receiving 125 mg once daily exhibit lower steady-state peak and trough
+concentrations.
+
+## Figure 2: Single-dose 250 mg semi-logarithmic profiles (tablet vs mini-tablets)
+
+Figure 2 (p. 71) displays semi-logarithmic mean plasma terbinafine profiles
+over 0-96 h after a single 250 mg oral dose of conventional tablets versus
+mini-tablets in healthy adults (Study C2303), illustrating the rapid initial
+distribution phase, slower accumulation phase, and long terminal phase.
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of FDA NDA 022071 Pharmacometrics Review (p. 71).
+sd_summary <- sim_sd |>
+  dplyr::filter(time >= 0.25) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    Mean = mean(Cc),
+    .groups = "drop"
+  )
+
+ggplot(sd_summary, aes(x = time, y = Mean, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.5), ymax = Q95), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(1, 10000)) +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Terbinafine plasma concentration (ng/mL)",
+    color = "Formulation",
+    fill = "Formulation",
+    title = "Figure 2 -- Single-dose 250 mg adult profiles (semi-logarithmic)",
+    subtitle = "Solid lines: simulated arithmetic mean; shaded bands: 5th-95th percentiles",
+    caption = "Replicates Figure 2 of FDA NDA 022071 Pharmacometrics Review (p. 71)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 8: Effect of body weight on apparent clearance (CL/F)
+
+Figure 8 (p. 78) illustrates the nonlinear power relationship between body
+weight (14.1-95 kg) and apparent clearance `CL/F = 22.8 * (WT / 42.81)^0.340`.
+
+```{r figure-8, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 8 of FDA NDA 022071 Pharmacometrics Review (p. 78).
+wt_grid <- tibble::tibble(
+  id = seq_len(82L),
+  WT = seq(14.1, 95.0, length.out = 82L),
+  FORM_TERBINAFINE_MINITAB = 0L
+)
+ev_wt <- dplyr::bind_rows(
+  wt_grid |> dplyr::mutate(time = 0, amt = 250, rate = -2, evid = 1L, cmt = "central"),
+  wt_grid |> dplyr::mutate(time = 1, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_wt <- rxode2::rxSolve(ui_typ, events = ev_wt, keep = "WT") |>
+  as.data.frame()
+
+ref_pts <- tibble::tibble(
+  WT = c(14.1, 25, 42.81, 70, 80, 95),
+  CL = c(15.6, 19.0, 22.8, 26.9, 28.2, 29.9),
+  lab = c("14.1 kg\n(15.6)", "25 kg\n(19.0)", "42.81 kg\n(22.8)", "70 kg\n(26.9)", "80 kg\n(28.2)", "95 kg\n(29.9)")
+)
+
+ggplot(sim_wt, aes(x = WT, y = cl)) +
+  geom_line(linewidth = 1, color = "#1f77b4") +
+  geom_point(data = ref_pts, aes(x = WT, y = CL), size = 2.5, color = "#d62728") +
+  coord_cartesian(xlim = c(10, 100), ylim = c(10, 35)) +
+  scale_x_continuous(breaks = seq(10, 100, by = 15)) +
+  labs(
+    x = "Weight (kg)",
+    y = "CL/F (L/h)",
+    title = "Figure 8 -- Effect of body weight on terbinafine CL/F",
+    subtitle = "Line: packaged model; points: weight-specific CL/F values printed in review (pp. 65, 76, 78)",
+    caption = "Replicates Figure 8 (Current Model curve) of FDA NDA 022071 Pharmacometrics Review (p. 78)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the simulated Day 1 (0-24 h) and steady-state Day 42 / Day 30
+(0-24 h post-last-dose) profiles for every regimen arm. Each arm/day stratum is
+analyzed on time-after-dose `0-24 h` with a guaranteed `time = 0` row so `PKNCA`
+integrates `AUC0-24` (`auclast`) cleanly without missing pre-dose warnings.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_md$Cc),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc))
+)
+
+# Extract Day 1 (0-24 h) and final-day steady-state (0-24 h post-last-dose) windows
+day1_df <- sim_md |>
+  dplyr::filter(time >= 0, time <= 24) |>
+  dplyr::mutate(
+    tad = time,
+    stratum = paste0(treatment, " (Day 1)")
+  )
+
+ss_df <- sim_md |>
+  dplyr::filter(time >= last_dose_time, time <= last_dose_time + 24) |>
+  dplyr::mutate(
+    tad = time - last_dose_time,
+    day_lbl = ifelse(last_dose_time == 41 * 24, "Day 42", "Day 30"),
+    stratum = paste0(treatment, " (", day_lbl, ")")
+  )
+
+sim_nca_raw <- dplyr::bind_rows(day1_df, ss_df) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time = tad, Cc, stratum)
+
+# Post-peak noise-tail trim (keeps rising phase and time = 0)
+sim_nca <- sim_nca_raw |>
+  dplyr::group_by(id, stratum) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Defensive time = 0 guarantee (existing time = 0 rows win via .keep_all = TRUE)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, stratum) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, stratum, time, .keep_all = TRUE) |>
+  dplyr::arrange(stratum, id, time)
+
+dose_nca <- dplyr::bind_rows(
+  events_md |>
+    dplyr::filter(evid == 1L, time == 0) |>
+    dplyr::mutate(stratum = paste0(treatment, " (Day 1)"), tad = 0),
+  events_md |>
+    dplyr::filter(evid == 1L, time == last_dose_time) |>
+    dplyr::mutate(
+      day_lbl = ifelse(last_dose_time == 41 * 24, "Day 42", "Day 30"),
+      stratum = paste0(treatment, " (", day_lbl, ")"),
+      tad = 0
+    )
+) |>
+  dplyr::select(id, time = tad, amt, stratum) |>
+  dplyr::distinct(stratum, id, time, .keep_all = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | stratum + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | stratum + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Tables 4, 5, 6, 7, and 7-4 of the FDA review report observed pediatric NCA
+parameters for Studies C2101 (mini-tablets, Day 1 and Day 42) and W352
+(conventional tablets, Day 42). Table 7-4 provides observed **medians** for
+Study C2101, matching the median aggregation used by
+`nlmixr2lib::ncaComparisonTable()`. For Study W352 (Tables 6 and 7), only
+arithmetic means are printed for `Cmax` and `AUC0-24` (and medians for `Tmax`);
+because `Cmax` and `AUC0-24` are right-skewed under 50-58% log-normal IIV,
+arithmetic means are also summarized separately below.
+
+```{r nca-compare}
+# Observed NCA values from FDA NDA 022071 Review:
+# - Study C2101 (Table 7-4): medians for Cmax, Tmax, AUC0-24
+# - Study W352 (Tables 6 and 7): means for Cmax and AUC0-24, medians for Tmax
+published <- tibble::tribble(
+  ~stratum,                              ~cmax, ~tmax, ~auclast,
+  "C2101 125 mg mini-tablet (Day 1)",     770,   2.0,   3201,
+  "C2101 125 mg mini-tablet (Day 42)",    923,   2.0,   4975,
+  "C2101 187.5 mg mini-tablet (Day 1)",  1190,   2.0,   4440,
+  "C2101 187.5 mg mini-tablet (Day 42)", 1315,   2.0,   8274,
+  "W352 125 mg tablet (Day 42)",         1080,   2.0,   6440,
+  "W352 187.5 mg tablet (Day 42)",       1738,   1.0,   9987
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "stratum",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (median of N = 100 virtual subjects) vs. published pediatric NCA",
+    "(Study C2101 Table 7-4 medians; Study W352 Tables 6-7 means for Cmax/AUC0-24",
+    "and medians for Tmax). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-mean-and-accum}
+# Supplementary summary: arithmetic means and Day 42/Day 1 accumulation ratio R
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(stratum, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+mean_summary <- nca_wide |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(
+    median_cmax = stats::median(cmax),
+    mean_cmax = mean(cmax),
+    median_auc = stats::median(auclast),
+    mean_auc = mean(auclast),
+    median_tmax = stats::median(tmax),
+    .groups = "drop"
+  )
+
+mean_summary |>
+  dplyr::mutate(
+    dplyr::across(c(median_cmax, mean_cmax, median_auc, mean_auc), ~ round(.x, 0)),
+    median_tmax = round(median_tmax, 2)
+  ) |>
+  dplyr::rename(
+    "Regimen and day" = stratum,
+    "Median Cmax (ng/mL)" = median_cmax,
+    "Mean Cmax (ng/mL)" = mean_cmax,
+    "Median AUC0-24 (ng*h/mL)" = median_auc,
+    "Mean AUC0-24 (ng*h/mL)" = mean_auc,
+    "Median Tmax (h)" = median_tmax
+  ) |>
+  knitr::kable(
+    caption = "Simulated PKNCA medians and arithmetic means across all pediatric and adult arms (N = 100 per arm)."
+  )
+```
+
+Several starred (`>20%`) rows appear in the comparison table and reflect
+expected features of the underlying data and model rather than transcription
+errors:
+
+1. **Study C2101 125 mg mini-tablet (`N = 11` children):** The 11 children in
+   this small subgroup had an observed median `CLss/F` of 25.1 L/h (mean
+   25.4 L/h, Table 7-4), whereas the five-study pooled popPK model predicts a
+   typical `CL/F` of 17.7 L/h at 20.5 kg (`22.8 * (20.5 / 42.81)^0.340`). This
+   higher subgroup clearance yields lower observed `AUC0-24` and `Cmax` medians
+   relative to the pooled popPK prediction; the FDA review explicitly notes
+   (p. 18) that high inter-individual variability (58.2% CV on `CL/F`) masked
+   body-weight clearance differences in the small pediatric NCA datasets.
+2. **Study W352 `Tmax` (1.63 h simulated vs 1.0 or 2.0 h observed):** Blood
+   sampling in Studies W352 and C2101 occurred at discrete times (0, 0.5, 1, 2,
+   4, 6, 12, and 24 h), so observed `Tmax` could only fall on 1.0 h or 2.0 h,
+   whereas the zero-order input duration `D1` for conventional tablets is
+   1.63 h (falling strictly between the 1 h and 2 h sampling times).
+3. **Study W352 187.5 mg (`N = 5` children):** Simulated arithmetic mean `Cmax`
+   and `AUC0-24` (shown in the second table) sit closely alongside the
+   published arithmetic means (`1,738 ng/mL` and `9,987 ng*h/mL`), while the
+   simulated medians are naturally lower due to the right-skewed log-normal
+   IIV.
+4. **Pediatric vs adult exposure comparison:** Simulated steady-state `AUC0-24`
+   and `Cmax` in children receiving 187.5 mg (25-35 kg) closely match adults
+   receiving 250 mg once daily, whereas children `<25 kg` receiving 125 mg
+   achieve ~20-30% lower steady-state exposure, directly reproducing the main
+   pharmacometric conclusion of the FDA review (pp. 18, 65, 79).
+
+# Assumptions and deviations
+
+* **Withheld NONMEM control streams:** The Appendix to Section 4.3 (document
+  pp. 80-84, containing the sponsor's NONMEM control streams) was withheld as
+  Trade Secret / Confidential in the public FDA review. The ODE structure,
+  zero-order input directly to central (`ADVAN5`), constrained rate constants
+  (`k31 = k41 + dk31`, `k21 = k31 + dk21`), covariate equations, and variance
+  definitions are implemented directly from Figure 3 (p. 72), Base/Final Model
+  text (pp. 72, 75), and Table 4 with footnotes (pp. 75-76).
+* **Zero-order input event-table requirement:** Because the model sets
+  `dur(central) <- d1`, simulation event tables targeting `central` must pass
+  `rate = -2` on dosing rows so `rxode2` uses the modeled zero-order input
+  duration rather than an instantaneous bolus.
+* **Parameter naming:** To preserve the sponsor's exact parameterization and
+  printed estimates (rather than collapsing to derived `k31`/`k21` values), the
+  maintainers ratified `lk31_minus_k41` and `lk21_minus_k31` (bare `k31_minus_k41` and `k21_minus_k31`) for the
+  estimated rate-constant increments and extended the inter-compartmental
+  micro-constant register (`lk12.yaml`) to include `lk14` and `lk41` (bare
+  `k14` and `k41`) for central-to-`peripheral3` transfer.
+* **Inter-individual variability formula:** Table 4 footnote `**` (p. 76)
+  explicitly defines `%CV = 100 * sqrt(omega^2)`. Diagonal `OMEGA` variances
+  were therefore back-calculated as `(%CV / 100)^2` rather than
+  `log(CV^2 + 1)`, and the `CL/F`-`V/F` covariance as
+  `rho_CL,V * sqrt(omega^2_CL * omega^2_V)`.
+* **Formulation covariate coding:** Table 2 (p. 69) labels tablet type as
+  `1 = tablets, 2 = mini-tablets`, whereas Table 4 footnote e (p. 76) defines
+  the fitted model equation as `if TAB = 1, D1 = 1.63 + (TAB * 0.366) = 1.996;
+  else D1 = 1.63` (matching the text's 2.00 h for mini-tablets and 1.6 h for
+  conventional tablets). `FORM_TERBINAFINE_MINITAB = 1` represents mini-tablets
+  and `0` represents conventional tablets.
+* **Minor source-text discrepancy on adult `V/F`:** In the Question-Based
+  Review (p. 18), predicted `V/F` for a typical 70 kg adult is printed as
+  `136 L`, whereas the fitted equation `V/F = 111 * (WT / 42.81)^0.325` yields
+  `130.2 L` at 70 kg and `136.0 L` at 80 kg (matching the Pharmacometrics
+  Review Discussion on p. 78, which attributes `136 L` to an 80 kg adult). The
+  packaged model implements the exact fitted equation from Table 4.
+* **Virtual cohort assumptions:** Individual baseline covariates were not
+  published; body weights in the virtual cohorts were sampled from truncated
+  normal distributions matching the study-level medians, means, SDs, and ranges
+  reported in Tables 2 and 7-4.
+* **Errata check:** No erratum, corrigendum, or amended pediatric clinical
+  pharmacology review for NDA 022071 was identified as of 2026-12-29.

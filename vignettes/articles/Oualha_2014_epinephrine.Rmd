@@ -28,8 +28,8 @@ epinephrine in critically ill children following cardiopulmonary bypass for
 repair of congenital heart defects. It combines:
 
 * a one-compartment PK sub-model with first-order elimination and an
-  endogenous zero-order Ep production rate `q0` (Eq. 1-3),
-* allometric weight scaling on CL and `q0` (Eq. 4, exponents fixed to 3/4),
+  endogenous zero-order Ep production rate `ksyn` (Eq. 1-3),
+* allometric weight scaling on CL and `ksyn` (Eq. 4, exponents fixed to 3/4),
 * a circulating-volume formula `Vc = 0.08 * WT` (Eq. 5),
 * Emax PD models on heart rate and on the stroke-volume / systemic-vascular-
   resistance product, with age power effects on basal values and a RACHS-1

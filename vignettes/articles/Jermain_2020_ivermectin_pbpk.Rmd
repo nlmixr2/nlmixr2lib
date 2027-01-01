@@ -73,7 +73,7 @@ and 15). No covariates are carried.
 | Plasma volume | `lvc` | 3 L (fixed) | Table 1, footnote a (ref 15) |
 | Lung volume | `lv_lung` | 1.3 L (fixed) | Table 1, footnote a (ref 14) |
 | Remaining volume | `lv_other` | 65.7 L (fixed) | Table 1, footnote a |
-| Cardiac output | `q_co` | 282 L/h (fixed) | Table 1, footnote a (ref 15) |
+| Cardiac output | `q_cardiac_output` | 282 L/h (fixed) | Table 1, footnote a (ref 15) |
 | Residual error, plasma and lung | `propSd`, `propSd_Clung` | 20% (fixed) | Methods, "Human Lung Exposure Simulation" |
 | Transit and absorption ODEs | `depot`, `transit1` | -- | page 3576, equations for a0 and Absorption |
 | Plasma ODE | `central` | -- | page 3576, plasma equation (full-width) |

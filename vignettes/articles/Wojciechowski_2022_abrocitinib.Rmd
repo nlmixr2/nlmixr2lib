@@ -67,21 +67,21 @@ each `ini()` entry in
 | `lka` | log(4.01) 1/h | Table 2 'ka' |
 | `ltlag` | log(0.183) h | Table 2 'Effect of tablet formulations on ALAG1'; base ALAG1 = 0 (Online Resource 2) |
 | `logitfdepot` | logit(0.5977), held constant | Methods 2.4.2; Online Resource 2 `POPF = 0.5977` |
-| `e_rif_f`, `e_cypinh_f` | -2.08, 1.31 | Table 2 rifampin / fluconazole-or-fluvoxamine on F |
-| `e_ph2b_f`, `e_ph3_f` | -1.02, -0.766 | Table 2 phase IIb / phase III tablet on F |
-| `e_multidose_f` | 0.241 | Table 2 'Effect of multiple dosing on F' |
-| `e_race_f`, `e_dis_f`, `e_hepimp_f` | 0.815, 0.489, 1.3 | Table 2 Asian/other race, psoriasis and AD, hepatic impairment on F |
-| `e_adol_f`, `e_dose800_f`, `e_sexf_f` | -0.589, -0.778, 0.353 | Table 2 adolescent age, 800 mg dose, female sex on F |
-| `e_highfat_amt_fo` | -1, held constant | Table 2 'Effect of high-fat meal on Ak1'; Online Resource 3 run 133 |
-| `e_susp_amt_fo`, `e_ph2b_amt_fo` | 1.17, -0.68 | Table 2 suspension / phase IIb tablets on Ak1 |
-| `e_rif_cl`, `e_fluco_cl`, `e_fluvox_cl` | 0.264, -0.541, -0.234 | Table 2 DDI effects on CL |
-| `e_dose_cl` | -0.169 | Table 2 'Effect of effective daily dose on CL' |
+| `cov_rif_f`, `cov_cypinh_f` | -2.08, 1.31 | Table 2 rifampin / fluconazole-or-fluvoxamine on F |
+| `cov_ph2b_f`, `cov_ph3_f` | -1.02, -0.766 | Table 2 phase IIb / phase III tablet on F |
+| `cov_multidose_f` | 0.241 | Table 2 'Effect of multiple dosing on F' |
+| `cov_race_f`, `cov_dis_f`, `cov_hepimp_f` | 0.815, 0.489, 1.3 | Table 2 Asian/other race, psoriasis and AD, hepatic impairment on F |
+| `cov_adol_f`, `cov_dose800_f`, `cov_sexf_f` | -0.589, -0.778, 0.353 | Table 2 adolescent age, 800 mg dose, female sex on F |
+| `cov_highfat_amt_fo` | -1, held constant | Table 2 'Effect of high-fat meal on Ak1'; Online Resource 3 run 133 |
+| `cov_susp_amt_fo`, `cov_ph2b_amt_fo` | 1.17, -0.68 | Table 2 suspension / phase IIb tablets on Ak1 |
+| `cov_rif_cl`, `cov_fluco_cl`, `cov_fluvox_cl` | 0.264, -0.541, -0.234 | Table 2 DDI effects on CL |
+| `cov_dose_cl` | -0.169 | Table 2 'Effect of effective daily dose on CL' |
 | `cl_exp_famp` | -0.186 | Table 2 'Maximum change in CL with respect to time (TAFO)' |
 | `lcl_exp_kdes` | log(log(2) / 21.6) 1/h | Table 2 half-life 21.6 h |
-| `e_wt_cl`, `e_wt_vc` | 0.453, 0.52 | Table 2 weight on CL and Q / Vc and Vp |
+| `cov_wt_cl`, `cov_wt_vc` | 0.453, 0.52 | Table 2 weight on CL and Q / Vc and Vp |
 | `etalcl`, `etalvc` | 0.577^2, 0.414^2, cov 0.326 x 0.577 x 0.414 | Table 2 IIV (CV = sqrt(omega^2), footnote a) and correlation |
 | `propSd`, `addSd` | 0.437, 0.509 ng/mL | Table 2 RUV PRO / RUV ADD (SDs; EPS variance 1) |
-| `e_studymod_propSd`, `e_studyhi_propSd` | 0.495, 1.16 | Table 2 study effects on RUV PRO; studies from Online Resource 2 |
+| `cov_studymod_propSd`, `cov_studyhi_propSd` | 0.495, 1.16 | Table 2 study effects on RUV PRO; studies from Online Resource 2 |
 | `logit_fi` / `fi` | sum of logit shifts, `expit()` | Online Resource 2 `FT`, `FI` |
 | `ffo = min(1, amt_fo / DOSE)` | n/a | Online Resource 2 `POPFK1` |
 | `cl` | weight, DDI, time and effective-dose terms | Online Resource 2 `CL`, `COVTAFOCL`, `COVEFFDOSRCL` |

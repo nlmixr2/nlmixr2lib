@@ -156,13 +156,13 @@ Noh_2018_indobufen <- function() {
     # Minto response surface.
     u_s <- CONC_INDOBUFEN_S_MGL / c50_s_enant
     u_r <- CONC_INDOBUFEN_R_MGL / c50_r_enant
-    u_tot <- u_s + u_r
+    u_total <- u_s + u_r
 
     # Fraction of U contributed by S-indobufen (the paper's printed UT,
     # Minto 2000 eq. 4); undefined and irrelevant when no drug is present.
     theta_s <- 0
-    if (u_tot > 0) {
-      theta_s <- u_s / u_tot
+    if (u_total > 0) {
+      theta_s <- u_s / u_total
     }
     # Minto 2000 eq. 9 as printed by Noh 2018; equals 1 with ISR fixed to 0.
     u50 <- 1 - minto_int * theta_s + minto_int * theta_s^2
@@ -171,7 +171,7 @@ Noh_2018_indobufen <- function() {
     # from the drug-free baseline to the plateau level Imax.
     platelet_aggregation <- PLATELET_AGGREGATION_BASE -
       (PLATELET_AGGREGATION_BASE - rmax_platelet_aggregation) *
-        (u_tot / u50)^hill_i / (1 + (u_tot / u50)^hill_i)
+        (u_total / u50)^hill_i / (1 + (u_total / u50)^hill_i)
     platelet_aggregation ~ add(addSd)
   })
 }

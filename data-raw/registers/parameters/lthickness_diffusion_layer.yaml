@@ -1,0 +1,17 @@
+names:
+- lthickness_diffusion_layer
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lthickness_diffusion_layer: Log scale. Thickness of the unstirred diffusion layer around a dissolving particle.
+example_models:
+- Johnson_2020_mmp_absorption.R
+- Yu_2025_paliperidone_dog.R
+- Yu_2025_paliperidone_human.R
+former_names:
+- name: lhdl
+  now: lthickness_diffusion_layer
+  models: 3
+  step: grandfathered-list
+gloss: diffusion-layer thickness
+section: Parameters shared within one model lineage

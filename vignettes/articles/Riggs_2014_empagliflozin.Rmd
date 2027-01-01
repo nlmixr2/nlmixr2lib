@@ -70,19 +70,19 @@ noted.
 | `lq` | 5.16 L/h | Results, PK paragraph |
 | `lka` | 0.224 1/h | Results, PK paragraph |
 | `ltlag` | 0.5 h, FIXED | Results, "Following a 0.5 h lag"; FIXED per Riggs 2013 Table 3 |
-| `e_wt_cl`, `e_wt_q` | 0.75, FIXED | **Not in Riggs 2014** (which says only "weight was included allometrically on each of these parameters"); Riggs 2013 Table 3 rows `CL/F (WT/70)^theta_20` and `Q/F (WT/70)^theta_22`, both FIXED |
-| `e_wt_vc`, `e_wt_vp` | 1, FIXED | **Not in Riggs 2014**; Riggs 2013 Table 3 rows `V2/F (WT/70)^theta_21` and `V3/F (WT/70)^theta_23`, both FIXED |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, FIXED | **Not in Riggs 2014** (which says only "weight was included allometrically on each of these parameters"); Riggs 2013 Table 3 rows `CL/F (WT/70)^theta_20` and `Q/F (WT/70)^theta_22`, both FIXED |
+| `cov_wt_vc`, `cov_wt_vp` | 1, FIXED | **Not in Riggs 2014**; Riggs 2013 Table 3 rows `V2/F (WT/70)^theta_21` and `V3/F (WT/70)^theta_23`, both FIXED |
 | `etalcl`, `etalvp`, `etalka` | CV 26.9 %, 30.8 %, 15.2 % | Results, PK paragraph; back-transformed as `omega^2 = log(1 + CV^2)` |
 | `auc` (exposure driver) | n/a | Methods, "AUC_i,j (AUC of the dosing interval for each individual following each dose time in each study) was used for efficacy E-R evaluation"; MW 450.9 g/mol from Results |
 | `uge` (Equation 1) | n/a | Equation 1, p. 1411 |
 | `luge_base` | 3.71 g/24 h | Table 2 theta_12 |
 | `lf_uge_base_b`, `lf_uge_base_c` | 0.320, 0.632 | Table 2 theta_20, theta_16 |
-| `lgamma_base`, `lf_gamma_base_c` | 5.31, 1.16 | Table 2 theta_13, theta_17 |
-| `lumax`, `lf_umax_c` | 121 g/24 h, 1.11 | Table 2 theta_10, theta_14 |
+| `lpow_uge_base`, `lf_gamma_base_c` | 5.31, 1.16 | Table 2 theta_13, theta_17 |
+| `lemax_uge`, `lf_umax_c` | 121 g/24 h, 1.11 | Table 2 theta_10, theta_14 |
 | `lustim50`, `lf_ustim50_c` | 0.590, 1.58 | Table 2 theta_11, theta_15 |
 | `etaluge_base` | CV 158.4 % | Results, "IIV for baseline UGE (CV%) was estimated to be 158.4%" |
 | `stim` (Equation 2) | n/a | Equation 2, p. 1411 |
-| `emax_trunc`, `beta_fpg`, `gamma_fpg` | 0.0701, 0.795, 1.47 | Table 2 theta_6, theta_8, theta_9 |
+| `emax_trunc`, `ratio_c50star_auc50_fpg`, `pow_fpg` | 0.0701, 0.795, 1.47 | Table 2 theta_6, theta_8, theta_9 |
 | `lc50star` | 498, FIXED | Table 2 theta_7 (RSE column reads FIXED) |
 | `lf_c50star_c`, `lf_c50star_e` | 0.169, 1.93 | Table 2 theta_19, theta_21 |
 | `d/dt(glucose)` (Equation 3) | n/a | Equation 3, p. 1412 -- **sign corrected, see Errata** |
@@ -92,7 +92,7 @@ noted.
 | `lkhba1cout` | 0.167 /week -> /168 | Table 2 theta_26 |
 | `lkhba1cin` | 0.078 %/week/mmol/L -> /168 | Table 2 theta_27 |
 | `hba1c_limit` | 3.34 % | Table 2 theta_22 |
-| `eta_share` | 2.7 | Table 2 theta_29 (`eta_kHbA1c,out = theta_29 * eta_kHbA1c,in`) |
+| `sf_eta_khba1cout` | 2.7 | Table 2 theta_29 (`eta_kHbA1c,out = theta_29 * eta_kHbA1c,in`) |
 | `lhba1c_base`, `lhba1c_base_c`, `lhba1c_base_d`, `lhba1c_base_e` | 7.18, 7.85, 7.85, 7.89 % | Table 2 theta_23, theta_28, theta_24, theta_25 |
 | `etalhba1c_base`, `etalkhba1cin`, covariance | CV 9.53 %, CV 8.23 %, rho = -0.310 | Results, HbA1c paragraph |
 | `expSd_uge`, `expSd_glucose`, `expSd_hba1c` | sqrt(0.380), sqrt(0.01461), sqrt(0.001287) | Table 2 "Residual variance" block |
@@ -763,7 +763,7 @@ stopifnot(
 
 ## Non-paper-derived parameter values
 
-* `e_wt_cl`, `e_wt_q`, `e_wt_vc`, `e_wt_vp` and the 70 kg reference weight are
+* `cov_wt_cl`, `cov_wt_q`, `cov_wt_vc`, `cov_wt_vp` and the 70 kg reference weight are
   **not printed in Riggs 2014**, which says only that "weight was included
   allometrically on each of these parameters". They are taken from the
   companion population PK publication whose model Riggs 2014 uses (Riggs 2013,

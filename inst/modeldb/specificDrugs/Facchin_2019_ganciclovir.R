@@ -136,11 +136,11 @@ Facchin_2019_ganciclovir <- function() {
     ltlag <- log(0.86); label("Absorption lag time (h)")                                                # Yang 2023 Table 3 (Facchin 2019): Tlag = 0.86
 
     # Covariate effects. All are non-canonical estimated values.
-    e_creat_cl <- -0.768; label("Power exponent of serum creatinine on CL/F; reference 72.5 umol/L (unitless)") # Yang 2023 Table 3 (Facchin 2019): (SCR/72.5)^-0.768
-    e_bsa_cl   <- 1.31  ; label("Power exponent of BSA on CL/F; raw BSA, reference 1 m^2 (unitless)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.31
-    e_bsa_vc   <- 1.28  ; label("Power exponent of BSA on Vc/F; raw BSA, reference 1 m^2 (unitless)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.28
-    e_male_cl  <- 1.15  ; label("Multiplicative male factor on CL/F; female reference (unitless)")              # Yang 2023 Table 3 (Facchin 2019): 1.15^GENDER, GENDER = 1 for male
-    e_male_vc  <- 1.14  ; label("Multiplicative male factor on Vc/F; female reference (unitless)")              # Yang 2023 Table 3 (Facchin 2019): 1.14^GENDER, GENDER = 1 for male
+    cov_creat_cl <- -0.768; label("Power exponent of serum creatinine on CL/F; reference 72.5 umol/L (unitless)") # Yang 2023 Table 3 (Facchin 2019): (SCR/72.5)^-0.768
+    cov_bsa_cl   <- 1.31  ; label("Power exponent of BSA on CL/F; raw BSA, reference 1 m^2 (unitless)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.31
+    cov_bsa_vc   <- 1.28  ; label("Power exponent of BSA on Vc/F; raw BSA, reference 1 m^2 (unitless)")           # Yang 2023 Table 3 (Facchin 2019): BSA^1.28
+    cov_male_cl  <- 1.15  ; label("Multiplicative male factor on CL/F; female reference (unitless)")              # Yang 2023 Table 3 (Facchin 2019): 1.15^GENDER, GENDER = 1 for male
+    cov_male_vc  <- 1.14  ; label("Multiplicative male factor on Vc/F; female reference (unitless)")              # Yang 2023 Table 3 (Facchin 2019): 1.14^GENDER, GENDER = 1 for male
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. Q/F and Tlag carry no BSV in the source table.
@@ -158,8 +158,8 @@ Facchin_2019_ganciclovir <- function() {
     # female; the canonical SEXF column is 1 for female, so GENDER = 1 - SEXF.
     male <- 1 - SEXF
 
-    cl <- exp(lcl + etalcl) * (CREAT / 72.5)^e_creat_cl * BSA^e_bsa_cl * e_male_cl^male
-    vc <- exp(lvc + etalvc) * BSA^e_bsa_vc * e_male_vc^male
+    cl <- exp(lcl + etalcl) * (CREAT / 72.5)^cov_creat_cl * BSA^cov_bsa_cl * cov_male_cl^male
+    vc <- exp(lvc + etalvc) * BSA^cov_bsa_vc * cov_male_vc^male
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

@@ -72,9 +72,9 @@ and Data Assembly").
 | `lka` ka (1/h) | 0.24 / 0.24 | Table 1 / Table 2 |
 | `lq` Q/F (L/h) | 18.9 / 19.0 | Table 1 / Table 2 |
 | `lvp` Vp/F (L) | 882 / 841 | Table 1 / Table 2 |
-| `e_conmed_azithromycin_ka` | 1.42 / 1.38 | Table 1 / Table 2 'theta trt effect on Ka' |
-| `e_conmed_azithromycin_fdepot` | 1.14 / -- | Table 1 'theta trt effect on F' |
-| `e_conmed_azithromycin_fdepot_mix1`, `_mix2` | -- / 0.99, 1.37 | Table 2 'theta F1 Subpop A', 'Subpop B' |
+| `cov_conmed_azithromycin_ka` | 1.42 / 1.38 | Table 1 / Table 2 'theta trt effect on Ka' |
+| `cov_conmed_azithromycin_fdepot` | 1.14 / -- | Table 1 'theta trt effect on F' |
+| `cov_conmed_azithromycin_fdepot_mix1`, `_mix2` | -- / 0.99, 1.37 | Table 2 'theta F1 Subpop A', 'Subpop B' |
 | `p_cohort1` (probability of subpopulation A) | -- / 0.55 | Table 2 'theta mix proportions' |
 | `etalcl`, cov, `etalvc` (variances) | 0.023, -0.011, 0.063 / 0.03721, 0.00508, 0.07728 | Table 1 point estimates / Table 2 %IIV column (see deviations) |
 | `etalfdepot` (variance) | 0.061 / 0.07060 | Table 1 / Table 2 %IIV 26.57 |

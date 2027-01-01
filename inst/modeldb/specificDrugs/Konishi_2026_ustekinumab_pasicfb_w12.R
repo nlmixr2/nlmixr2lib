@@ -58,6 +58,8 @@ Konishi_2026_ustekinumab_pasicfb_w12 <- function() {
     notes = "Intention-to-treat participants of DMB-3115-2 with evaluable Cmax and PASI data (Table 1): DMB-3115 n = 289, Stelara n = 292. Participants without PASI-50 by Week 12 discontinued."
   )
 
+  paper_specific_compartments <- c("pasicfb")
+
   ini({
     # pasicfb = intercept + slope * Cmax (Methods: linear regression with
     # Cmax as the only explanatory variable). Digitised by the maintainers
@@ -65,7 +67,7 @@ Konishi_2026_ustekinumab_pasicfb_w12 <- function() {
     # -1.53e-4 per ng/mL (printed -0.00015), and with the slope held at the
     # printed value the intercept is -85.6 (residual SD 0.02 points).
     pasicfb_int <- -85.6; label("Percent change from baseline in PASI at Week 12 at Cmax = 0 (%)") # figure-derived: digitised from Figure 1 upper panel with the slope held at the printed value; not printed in the paper
-    e_cmax_pasicfb <- -0.00015; label("Slope of the Week-12 percent change in PASI per ng/mL of Cmax (%/(ng/mL))") # Results, Regression Analysis: slope -0.00015 (SE 0.00031), P = 0.624, R2 = 0.00041
+    cov_cmax_pasicfb <- -0.00015; label("Slope of the Week-12 percent change in PASI per ng/mL of Cmax (%/(ng/mL))") # Results, Regression Analysis: slope -0.00015 (SE 0.00031), P = 0.624, R2 = 0.00041
 
     # The residual SD is not printed. SE(slope) = s / (sqrt(n - 1) * SD(Cmax))
     # with n = 581 and SD(Cmax) = 1871 ng/mL (pooled from the responder /
@@ -75,7 +77,7 @@ Konishi_2026_ustekinumab_pasicfb_w12 <- function() {
   })
 
   model({
-    pasicfb <- pasicfb_int + e_cmax_pasicfb * CMAX
+    pasicfb <- pasicfb_int + cov_cmax_pasicfb * CMAX
     pasicfb ~ add(addSd_pasicfb)
   })
 }

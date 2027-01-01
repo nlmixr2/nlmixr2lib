@@ -129,7 +129,7 @@ Biesdorf_2026_cofetuzumabPelidotin_aur0101 <- function() {
     # and is encoded as ka. ln(2)/0.243 = 2.85 days, matching the 2.95-day
     # harmonic-mean payload half-life of the phase 1b study.
     # ==================================================================
-    lka <- log(0.243); label("First-order deconjugation (release) rate of Aur0101 from the conjugate, Kdeg (1/day)") # Table 2 'Kdeg (1/day)' 0.243, %RSE 1.39, 95% CI (0.237, 0.250)
+    lkdec <- log(0.243); label("First-order deconjugation (release) rate of Aur0101 from the conjugate, Kdeg (1/day)") # Table 2 'Kdeg (1/day)' 0.243, %RSE 1.39, 95% CI (0.237, 0.250)
     lcl <- log(127);   label("Unconjugated Aur0101 clearance (L/day)")                                                # Table 2 'CL (L/day)' 127, %RSE 3.91, 95% CI (118, 138)
     lvc <- log(19.4);  label("Unconjugated Aur0101 volume of distribution (L)")                                       # Table 2 'Vc (L)' 19.4, %RSE 5.83, 95% CI (17.3, 21.8)
 
@@ -138,12 +138,12 @@ Biesdorf_2026_cofetuzumabPelidotin_aur0101 <- function() {
     # continuous covariates, multiplicative factors for categorical ones
     # (Biesdorf 2026 Methods).
     # ==================================================================
-    e_wt_cl           <- 0.252; label("Power exponent on (WT/70 kg) for Aur0101 CL (unitless)")                 # Table 2 'Weight effect on CL' 0.252, %RSE 52.4, 95% CI (-0.00701, 0.511)
-    e_wt_vc           <- 0.451; label("Power exponent on (WT/70 kg) for Aur0101 Vc (unitless)")                 # Table 2 'Weight effect on Vc' 0.451, %RSE 39.8, 95% CI (0.0987, 0.802)
-    e_alb_cl          <- 1.79;  label("Power exponent on (ALB/37 g/L) for Aur0101 CL (unitless)")               # Table 2 'Albumin effect on CL' 1.79, %RSE 12.5, 95% CI (1.36, 2.23)
-    e_alb_vc          <- 1.90;  label("Power exponent on (ALB/37 g/L) for Aur0101 Vc (unitless)")               # Table 2 'Albumin effect on Vc' 1.90, %RSE 16.8, 95% CI (1.27, 2.53)
-    e_lmet_cl         <- 0.696; label("Multiplicative factor on Aur0101 CL for liver metastases present versus absent (unitless)") # Table 2 'Liver metastasis effect on CL' 0.696, %RSE 7.57, 95% CI (0.600, 0.807)
-    e_study_m19611_vc <- 0.828; label("Multiplicative factor on Aur0101 Vc for the phase 1b study M19-611 versus the first-in-human study (unitless)") # Table 2 'Study on Vc' 0.828, %RSE 10.1, 95% CI (0.680, 1.01)
+    cov_wt_cl           <- 0.252; label("Power exponent on (WT/70 kg) for Aur0101 CL (unitless)")                 # Table 2 'Weight effect on CL' 0.252, %RSE 52.4, 95% CI (-0.00701, 0.511)
+    cov_wt_vc           <- 0.451; label("Power exponent on (WT/70 kg) for Aur0101 Vc (unitless)")                 # Table 2 'Weight effect on Vc' 0.451, %RSE 39.8, 95% CI (0.0987, 0.802)
+    cov_alb_cl          <- 1.79;  label("Power exponent on (ALB/37 g/L) for Aur0101 CL (unitless)")               # Table 2 'Albumin effect on CL' 1.79, %RSE 12.5, 95% CI (1.36, 2.23)
+    cov_alb_vc          <- 1.90;  label("Power exponent on (ALB/37 g/L) for Aur0101 Vc (unitless)")               # Table 2 'Albumin effect on Vc' 1.90, %RSE 16.8, 95% CI (1.27, 2.53)
+    cov_lmet_cl         <- 0.696; label("Multiplicative factor on Aur0101 CL for liver metastases present versus absent (unitless)") # Table 2 'Liver metastasis effect on CL' 0.696, %RSE 7.57, 95% CI (0.600, 0.807)
+    cov_study_m19611_vc <- 0.828; label("Multiplicative factor on Aur0101 Vc for the phase 1b study M19-611 versus the first-in-human study (unitless)") # Table 2 'Study on Vc' 0.828, %RSE 10.1, 95% CI (0.680, 1.01)
 
     # ==================================================================
     # Interindividual variability: the first column is omega^2; the
@@ -153,7 +153,7 @@ Biesdorf_2026_cofetuzumabPelidotin_aur0101 <- function() {
     # ==================================================================
     etalcl ~ 0.199   # Table 2 'IIV on CL' 0.199, 47.0 %CV, 7.56% shrinkage
     etalvc ~ 0.386   # Table 2 'IIV on Vc' 0.386, 68.7 %CV, 7.35% shrinkage
-    etalka ~ 0.0210  # Table 2 'IIV on Kdeg' 0.0210, 14.6 %CV, 24.0% shrinkage
+    etalkdec ~ 0.0210  # Table 2 'IIV on Kdeg' 0.0210, 14.6 %CV, 24.0% shrinkage
 
     # ==================================================================
     # Residual error, read as NONMEM $SIGMA VARIANCES and entered as
@@ -169,9 +169,9 @@ Biesdorf_2026_cofetuzumabPelidotin_aur0101 <- function() {
 
   model({
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 37)^e_alb_cl * e_lmet_cl^LMET
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (ALB / 37)^e_alb_vc * e_study_m19611_vc^STUDY_M19611
-    ka <- exp(lka + etalka)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 37)^cov_alb_cl * cov_lmet_cl^LMET
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (ALB / 37)^cov_alb_vc * cov_study_m19611_vc^STUDY_M19611
+    kdec <- exp(lkdec + etalkdec)
 
     # ----- Micro-constant -----
     kel <- cl / vc
@@ -179,8 +179,8 @@ Biesdorf_2026_cofetuzumabPelidotin_aur0101 <- function() {
     # ----- One-compartment disposition with first-order deconjugation input -----
     # depot holds the Aur0101 still bound to the conjugate; dose it with
     # the Aur0101-equivalent mass in ug, not with the mg dose of conjugate.
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central
+    d/dt(depot) <- -kdec * depot
+    d/dt(central) <- kdec * depot - kel * central
 
     # ----- Observation -----
     # Cc is the unconjugated Aur0101 serum concentration in ng/mL.

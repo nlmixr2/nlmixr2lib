@@ -75,22 +75,22 @@ Kim_2023_levonorgestrel_biexpRelease <- function() {
     # ratio, so the dose-driven model reproduces
     # Q(t) = Dose - Qb1 * exp(-kb1 * t) - (Dose - Qb1) * exp(-kb2 * t).
     logitfrel <- log((44.64 / 150) / (1 - 44.64 / 150)); label("Fraction of the loaded dose in the fast-release pool, Qb1 / Dose (fraction)") # Table 2, Biexponential: Qb1 = 44.64 mg (95% CI -134.6 to 223.9), Dose = 150 mg fixed
-    lka_fast <- log(0.00127); label("Fast-pool first-order release rate constant k1b (1/day)") # Table 2, Biexponential: k1b = 0.00127 /day (95% CI -0.002461 to 0.005011)
-    lka_slow <- log(8.985e-5); label("Slow-pool first-order release rate constant k2b (1/day)") # Table 2, Biexponential: k2b = 8.985e-5 /day (95% CI -0.0005871 to 0.0007668)
+    lkrel_fast <- log(0.00127); label("Fast-pool first-order release rate constant k1b (1/day)") # Table 2, Biexponential: k1b = 0.00127 /day (95% CI -0.002461 to 0.005011)
+    lkrel_slow <- log(8.985e-5); label("Slow-pool first-order release rate constant k2b (1/day)") # Table 2, Biexponential: k2b = 8.985e-5 /day (95% CI -0.0005871 to 0.0007668)
   })
 
   model({
     frel <- expit(logitfrel)
-    ka_fast <- exp(lka_fast)
-    ka_slow <- exp(lka_slow)
+    krel_fast <- exp(lkrel_fast)
+    krel_slow <- exp(lkrel_slow)
 
-    d/dt(depot) <- -ka_fast * depot
-    d/dt(depot2) <- -ka_slow * depot2
-    d/dt(released) <- ka_fast * depot + ka_slow * depot2
+    d/dt(depot) <- -krel_fast * depot
+    d/dt(depot2) <- -krel_slow * depot2
+    d/dt(released) <- krel_fast * depot + krel_slow * depot2
     f(depot) <- frel
     f(depot2) <- 1 - frel
 
     # Release rate in mg/day, the quantity of Figure 2 columns 2 and 4.
-    releaseRate <- ka_fast * depot + ka_slow * depot2
+    releaseRate <- krel_fast * depot + krel_slow * depot2
   })
 }

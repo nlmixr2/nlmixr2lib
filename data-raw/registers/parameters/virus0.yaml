@@ -6,5 +6,18 @@ example_models:
 - Gurski_2026_cabotegravir.R
 - Jeong_2026_sarscov2_antiviral_viral_qsp.R
 - Li_2014_oseltamivir_amantadine_noimmune_qsp.R
+former_names:
+- name: lv0
+  now: lvirus0
+  models: 21
+  step: one-meaning
+- name: lv0
+  now: lvirus0
+  models: 2
+  step: incoming-models
+- name: v0
+  now: virus0
+  models: 1
+  step: incoming-models
 gloss: canonical initial free virus concentration or titre
 section: Paper-named mechanistic parameters

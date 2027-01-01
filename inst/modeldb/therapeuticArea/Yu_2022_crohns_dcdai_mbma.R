@@ -51,7 +51,7 @@ Yu_2022_crohns_dcdai_mbma <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 306.285)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 306.285 is the mean of the arm baseline CDAI over the 'CDAI' sheet of the deposited analysis dataset as hard-coded in the published model code. The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 306.285)^cov_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 306.285 is the mean of the arm baseline CDAI over the 'CDAI' sheet of the deposited analysis dataset as hard-coded in the published model code. The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
       source_name = "CDAI (DataSheet 1 column; DataSheet 2 model code)"
     ),
     N_ARM = list(
@@ -221,7 +221,7 @@ Yu_2022_crohns_dcdai_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkdrug")
+  paper_specific_parameters <- c("lkonset")
 
   population <- list(
     species = "human",
@@ -263,7 +263,7 @@ Yu_2022_crohns_dcdai_mbma <- function() {
     # with the observed placebo response of the trial being simulated.
 
     # ---- Onset of the drug effect -------------------------------------------
-    lkdrug <- log(0.22)
+    lkonset <- log(0.22)
     label("Log onset rate constant of the shared drug effect (1/week)")
     # Supplementary Table 5 row 'kgeneral, Rate constant for the onset of all
     # drugs' = 0.22 (95% CI 0.14, 0.34); also main-text Table 2. Results:
@@ -272,7 +272,7 @@ Yu_2022_crohns_dcdai_mbma <- function() {
     # exp(k).
 
     # ---- Covariate effects (power form, Equation 12) -----------------------
-    e_score_cdai_emax <- -2.05
+    cov_score_cdai_emax <- -2.05
     label("Power exponent on baseline CDAI over its dataset mean, on every drug effect (unitless)")
     # Supplementary Table 5 and main-text Table 2 row 'Covariate: Baseline
     # CDAI' = -2.05 (95% CI -4.93, 0.83).
@@ -345,10 +345,10 @@ Yu_2022_crohns_dcdai_mbma <- function() {
 
   model({
     # Equation 12: every drug effect is scaled by the arm's covariates.
-    covEff <- (SCORE_CDAI / 306.285)^e_score_cdai_emax
+    covEff <- (SCORE_CDAI / 306.285)^cov_score_cdai_emax
 
     # Equation 3, one onset rate shared by every drug.
-    onsetDrug <- 1 - exp(-exp(lkdrug) * time)
+    onsetDrug <- 1 - exp(-exp(lkonset) * time)
 
     # One term per drug. An arm supplies a positive dose in exactly one
     # CONMED_<drug>_DOSE column and zero in the rest, so a placebo arm (all

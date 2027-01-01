@@ -4,8 +4,8 @@ type: log-transformed-pk
 role: Log of the elimination half-life of a one-compartment model (time), with `kel
   = log(2) / thalf`. Use it where the source parameterised elimination by its half-life,
   in particular where a covariate regression is linear in the half-life itself (`thalf
-  = exp(lthalf) + e_<cov>_thalf * <cov>`), which cannot be written on `lkel` or `lcl`.
-  Covariate effects on it take the usual `e_<cov>_thalf` form.
+  = exp(lthalf) + cov_<cov>_thalf * <cov>`), which cannot be written on `lkel` or `lcl`.
+  Covariate effects on it take the usual `cov_<cov>_thalf` form.
 example_models: LarrosaGarcia_2025_rituximab.R
 notes: Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + covariate
   terms' expression takes this log form; the signed `<param>_int` form is reserved
@@ -13,5 +13,86 @@ notes: Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + c
   half-life of a time-varying clearance), `thalf_age_<param>` (age-maturation half-life)
   and `lthalfrec` (recovery of an effect pool). `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R`
   writes the bare form `thalf` directly in `ini()`.
+former_names:
+- name: lt50
+  now: lthalf_onset
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_kout
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_onset_creatinine
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_onset_placebo
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_placebo
+  models: 8
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_recovery_lvef
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_turnover_cdai
+  models: 2
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_turnover_hba1c
+  models: 1
+  step: one-meaning
+- name: lthalf_total_cholesterol
+  now: lthalf_cholesterol_total
+  models: 1
+  step: binding-state
+- name: lhl
+  now: lthalf_mbl
+  models: 2
+  step: short-names
+- name: lhldj
+  now: lthalf_duodenum_jejunum
+  models: 1
+  step: short-names
+- name: lhlrb
+  now: lthalf_release_gallbladder
+  models: 1
+  step: short-names
+- name: lkthl
+  now: lthalf_onset
+  models: 1
+  step: short-names
+- name: lpha
+  now: lthalf_placebo
+  models: 1
+  step: short-names
+- name: lt12
+  now: lthalf_kill_decline
+  models: 1
+  step: short-names
+- name: lt12g
+  now: lthalf_action_glucose
+  models: 1
+  step: short-names
+- name: lt12i
+  now: lthalf_action_insulin
+  models: 1
+  step: short-names
+- name: ltdeg
+  now: lthalf_healthy_hepatocytes
+  models: 1
+  step: short-names
+- name: lteq
+  now: lthalf_binding_equilibration
+  models: 1
+  step: short-names
+- name: lhl
+  now: lthalf_mbl
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed elimination half-life
 section: Log-transformed structural PK parameters

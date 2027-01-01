@@ -108,30 +108,30 @@ rows sourced from *Assumed Value* or *Literature* are fixed, rows sourced from
 | `lvp_osimertinib` (`OSI_V2/F`) | 14.5716 L/kg | Table S19, PK Analysis |
 | `lkout_enzyme` (`kout_Enzyme`) | 1 1/day, fixed | Table S19, Assumed Value |
 | `lkout_folate` | 3 1/day, fixed | Table S19, Assumed Value |
-| `lgamma_enzyme` (`gamma_Enzyme`) | 2.0129 | Table S19, IVIVE |
+| `lpow_enzyme` (`gamma_Enzyme`) | 2.0129 | Table S19, IVIVE |
 | `lemax_enzyme` (`Emax_pem`) | 5.56 | Table S19, IVIVE |
 | `lec50_enzyme` (`EC50_pem,plasma`) | 0.47315 mg/L | Table S19 / Supplementary Method S1.6, IVIVE from EC50 = 300 nM in medium |
 | `lkout_egfr_signal` (`kout_EGFR`) | 1.5 1/day | Table S19, IVIVE from Figure 7E,F |
 | `lkfeedback_egfr_signal` | 0.2 | Table S19, Curve Fitting |
-| `lgamma_feedback_egfr_signal` | 1.45 | Table S19, Curve Fitting |
+| `lpow_feedback_egfr_signal` | 1.45 | Table S19, Curve Fitting |
 | `limax_osimertinib` (`Imax_osi`) | 22.872, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
 | `lec50_osimertinib` (`EC50_osi,plasma`) | 48.866 ug/L | Table S19, IVIVE from EC50 = 14.49 nM in medium (Figure 7G,H) |
-| `lgamma_osimertinib` (`gamma_osi`) | 2, fixed | Table S19, Assumed Value |
+| `lhill_osimertinib` (`gamma_osi`) | 2, fixed | Table S19, Assumed Value |
 | `ltumor_exp_growth` (`Lambda_0`) | 0.1032 1/day | Table S19, Curve Fitting (Figure 8E) |
 | `ltumor_lin_growth` (`Lambda_1`) | 51.08 mm3/day | Table S19, Curve Fitting (Figure 8E) |
 | `ldamage_rate` (`k1`) | 0.016 1/day | Table S19, Curve Fitting |
 | `ldamage_transit` (`k2`) | 0.0045 1/day | Table S19, Curve Fitting |
 | `lemax_folate` (`Emax_folate`) | 49.5 | Table S19, IVIVE |
 | `lec50_folate` (`EC50_folate`) | 0.5, fixed | Table S19, Assumed Value |
-| `lkbim` (`k_bim`) | 211, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
-| `lgamma_bim` (`gamma_bim`) | 0.595 | Table S19, IVIVE from Figure 7L |
-| `lgamma_g1_egfr_signal` (`gamma_G1`) | 8, fixed | Table S19, Assumed Value |
-| `lgamma_prolif_egfr_signal` (`gamma_EGFR`) | 3.998 | Table S19, IVIVE from Figure 7A,B |
-| `psi` | 20, fixed | Table S19, Literature (Simeoni 2004) |
+| `lemax_bim` (`k_bim`) | 211, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
+| `lpow_bim` (`pow_bim`) | 0.595 | Table S19, IVIVE from Figure 7L |
+| `lpow_g1_egfr_signal` (`gamma_G1`) | 8, fixed | Table S19, Assumed Value |
+| `lpow_prolif_egfr_signal` (`gamma_EGFR`) | 3.998 | Table S19, IVIVE from Figure 7A,B |
+| `pow_growth_switch` | 20, fixed | Table S19, Literature (Simeoni 2004) |
 | `tumor_vol0` | 200 mm3, fixed | Table S20, initial value of X1 |
 | eta variances (all 21) | 0.0861777 = ln(1 + 0.30^2), fixed | Supplementary Method S1.7, Equations (S10)-(S12): 30% CV log-normal |
 | `propSd_tumor_vol` | 0, fixed | Not reported: Hu 2026 calibrates to mean tumour volumes and simulates only |
-| BIM-deletion scenario | `k_bim` 21.1, `gamma_bim` x 5, prevalence 11.5% | Section 3.6 and Supplementary Method S1.7 |
+| BIM-deletion scenario | `k_bim` 21.1, `pow_bim` x 5, prevalence 11.5% | Section 3.6 and Supplementary Method S1.7 |
 | Dosing schedule | PEM 35 mg/kg i.p. t.i.d. 4 h apart on days 0-1; OSI 1 mg/kg p.o. on days 0-2 (concurrent) or 2-4 (sequential); 7-day cycle x 3 | Figure 6A and Section 2.2 |
 
 # Dosing schedule and event tables
@@ -210,14 +210,14 @@ growth_only <- as.data.frame(rxode2::rxSolve(
   rxode2::ini(tv, ldamage_rate = log(1e-10)),
   rxode2::et(seq(0, 3, by = 0.01)), atol = 1e-10, rtol = 1e-10))
 lam0_hat <- unname(coef(lm(
-  log(x_total_unperturbed) ~ time,
+  log(x_unperturbed_total) ~ time,
   data = growth_only[growth_only$time > 0, ]))[2])
 
 # 3. lambda1: the late phase of the unperturbed tumour is linear at Lambda_1.
 long_ctl <- as.data.frame(rxode2::rxSolve(
   tv, rxode2::et(seq(0, 60, by = 0.05)), atol = 1e-10, rtol = 1e-10))
 lam1_hat <- unname(coef(lm(
-  x_total_unperturbed ~ time,
+  x_unperturbed_total ~ time,
   data = long_ctl[long_ctl$time >= 40, ]))[2])
 
 # 4. The untreated control tracks its own drug-free twin. It is not identical:
@@ -535,7 +535,7 @@ stopifnot(pk[["48 h"]] > pk[["24 h"]], pk[["24 h"]] > pk[["concurrent"]])
 Hu 2026 Section 3.6 generates virtual tumour-bearing mice by applying 30% CV
 log-normal variability to every pharmacodynamic and tumour-growth parameter and
 by drawing a BIM-deletion genotype with 11.5% prevalence (CTONG0901); in the
-deleted genotype `k_bim` falls to 21.1 and `gamma_bim` rises five-fold. A
+deleted genotype `k_bim` falls to 21.1 and `pow_bim` rises five-fold. A
 responder is a subject whose tumour volume falls to 70% or less of its starting
 value (RECIST 1.1), and the objective response rate (ORR) is followed over
 210 days -- 30 treatment cycles.
@@ -562,7 +562,7 @@ mc_events <- list(
 )
 genotype <- list(
   "BIM wild type" = ui,
-  "BIM deletion"  = rxode2::ini(ui, lkbim = log(21.1), lgamma_bim = log(0.595 * 5))
+  "BIM deletion"  = rxode2::ini(ui, lemax_bim = log(21.1), lpow_bim = log(0.595 * 5))
 )
 genotype_weight <- c("BIM wild type" = 0.885, "BIM deletion" = 0.115)
 
@@ -672,7 +672,7 @@ stopifnot(
   30% log-normally distributed inter-individual variability". Etas with the
   prescribed fixed variance `ln(1 + 0.30^2)` are therefore placed on all 21
   pharmacodynamic and tumour-growth parameters. Two quantities are excluded:
-  the Simeoni switching exponent `psi`, which is a numerical smoothing
+  the Simeoni switching exponent `pow_growth_switch`, which is a numerical smoothing
   exponent taken from Simeoni 2004 rather than a biological parameter, and the
   baseline tumour volume, which Method S1.7 does not list among the varied
   quantities. No eta is placed on the pharmacokinetic parameters -- the mouse
@@ -681,7 +681,7 @@ stopifnot(
 * **BIM-deletion genotype is a simulation scenario, not a covariate.** Hu 2026
   builds one model with one parameter set and no covariate effects; the
   BIM-deletion analysis of Figure 11 and the reduced-OSI-sensitivity analyses
-  of Figure 9 substitute typical values (`k_bim` x 0.1 and `gamma_bim` x 5;
+  of Figure 9 substitute typical values (`k_bim` x 0.1 and `pow_bim` x 5;
   `EC50_osi` x 5, `Imax_osi` / 5). Those are reproduced here by overriding the
   typical values with `rxode2::ini()` rather than by adding a covariate to the
   model file, which keeps `covariateData` empty exactly as the paper's model

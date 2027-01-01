@@ -59,20 +59,20 @@ entry.
 | Hazard `lam * gam * (lam * (t - TP) + 1e-6)^(gam - 1) * exp(cov)` | -- | Supplement control stream `$DES` and `$ERROR` (`HAZNOW`) |
 | Clock reset at each event (`TP`) | -- | Supplement control stream `$ERROR`: `IF(FLAG.EQ.2) TP = TIME` |
 | Log-linear covariate model, centred continuous covariates | -- | Equations (6)-(7); control stream `$DES` |
-| `llam_haz` (lambda) | log(0.002172) 1/week | Control stream `$THETA(1)`; Table 5 theta1 = 0.0022 |
-| `lgam_haz` (gamma) | log(0.8526) | Control stream `$THETA(2)`; Table 5 theta2 = 0.853 |
-| `e_age_haz` | -0.043833 /year, centred at 40.8 years | Control stream `$THETA(3)` and `$DES`; Table 5 theta3 = -0.0438 (aHR 0.96) |
-| `e_conmed_atypical_antipsychotic_haz` | 1.3865 | Control stream `$THETA(4)`; Table 5 theta4 = 1.39 (aHR 4.01) |
-| `e_dose_clozapine_cum6mo_haz` | 0.018343 /g, centred at 34.15 g | Control stream `$THETA(5)` and `$DES`; Table 5 theta5 = 0.0183 (aHR 1.02) |
-| `etallam_haz` | variance 1.0236 | Control stream `$OMEGA`; Table 5 IIV 101% |
+| `lhaz_rate` (lambda) | log(0.002172) 1/week | Control stream `$THETA(1)`; Table 5 theta1 = 0.0022 |
+| `lhaz_shape` (gamma) | log(0.8526) | Control stream `$THETA(2)`; Table 5 theta2 = 0.853 |
+| `cov_age_haz` | -0.043833 /year, centred at 40.8 years | Control stream `$THETA(3)` and `$DES`; Table 5 theta3 = -0.0438 (aHR 0.96) |
+| `cov_conmed_atypical_antipsychotic_haz` | 1.3865 | Control stream `$THETA(4)`; Table 5 theta4 = 1.39 (aHR 4.01) |
+| `cov_dose_clozapine_cum6mo_haz` | 0.018343 /g, centred at 34.15 g | Control stream `$THETA(5)` and `$DES`; Table 5 theta5 = 0.0183 (aHR 1.02) |
+| `etalhaz_rate` | variance 1.0236 | Control stream `$OMEGA`; Table 5 IIV 101% |
 | `addSd` | 0.001 | Not from the source (placeholder; see Assumptions) |
 
 ```{r load-model}
 mod <- rxode2::rxode(readModelDb("Albitar_2021_clozapine"))
 th <- mod$theta
-lam_typ <- exp(th[["llam_haz"]])
-gam_typ <- exp(th[["lgam_haz"]])
-omega <- mod$omega[["etallam_haz", "etallam_haz"]]
+lam_typ <- exp(th[["lhaz_rate"]])
+gam_typ <- exp(th[["lhaz_shape"]])
+omega <- mod$omega[["etalhaz_rate", "etalhaz_rate"]]
 
 # Typical-value model; the random effect is supplied as a data column where
 # needed, so every random number in this article comes from base R.
@@ -237,7 +237,7 @@ ev_pop <- cohort |>
   select(-eta) |>
   tidyr::crossing(node = seq_len(n_node), time = seq(0, 800, by = 4)) |>
   mutate(
-    etallam_haz = nodes[node],
+    etalhaz_rate = nodes[node],
     id = (id - 1) * n_node + node,
     AGE = AGE0 + time / 52.1786,
     T_PREVEVENT = 0, evid = 0, cmt = "cumhaz"
@@ -335,7 +335,7 @@ build_events <- function(ids) {
       AGE = cohort$AGE0[i] + tm / 52.1786,
       CONMED_ATYPICAL_ANTIPSYCHOTIC = cohort$CONMED_ATYPICAL_ANTIPSYCHOTIC[i],
       DOSE_CLOZAPINE_CUM6MO_G = cohort$DOSE_CLOZAPINE_CUM6MO_G[i],
-      etallam_haz = cohort$eta[i], evid = 0, cmt = "cumhaz"
+      etalhaz_rate = cohort$eta[i], evid = 0, cmt = "cumhaz"
     )
   }))
 }

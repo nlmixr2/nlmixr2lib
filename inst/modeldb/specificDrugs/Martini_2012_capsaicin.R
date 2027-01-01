@@ -67,11 +67,11 @@ Martini_2012_capsaicin <- function() {
     label("Typical baseline weekly average NPRS pain score NPRS0 (unitless)") # Table 2 NPRS0 = 6.0 +/- 0.1-0.2 (subgroups 1-4)
     konset <- 0.76
     label("Drug-effect onset rate constant konset, subgroups 1, 3 and 4 (1/week)") # Table 2 konset = 0.76 +/- 0.12 (subgroups 1, 3, 4); subgroup 2 '0 +/- NE'
-    lkoffset_mix3 <- log(0.09)
+    lkoffset_transient <- log(0.09)
     label("Log drug-effect offset rate constant koffset, subgroup 3 (1/week)") # Table 2 koffset = 0.09 +/- 0.04 (subgroup 3); subgroups 1, 2, 4 '0 +/- NE'
     imax <- 0.79
     label("Magnitude of effect alpha, subgroups 3 and 4 (unitless)") # Table 2 alpha = 0.79 +/- 0.06 (subgroups 3, 4)
-    imax_mix1 <- -0.2
+    imax_worsening <- -0.2
     label("Magnitude of effect alpha, subgroup 1 (worsening) (unitless)") # Table 2 alpha = -0.2 +/- 0.08 (subgroup 1)
 
     # Mixing probabilities. Table 2 does not print the $MIX P estimates; the
@@ -93,7 +93,7 @@ Martini_2012_capsaicin <- function() {
     # and konset likewise additive, koffset log-normal.
     etae0 ~ 2.04 # Table 2 NPRS0 omega^2 = 2.04 +/- 0.323 (24%); additive
     etakonset ~ 0.20 # Table 2 konset omega^2 = 0.20 +/- 0.08 (58%); additive
-    etalkoffset_mix3 ~ 1.30 # Table 2 koffset omega^2 = 1.30 +/- 0.75 (114%); log-normal
+    etalkoffset_transient ~ 1.30 # Table 2 koffset omega^2 = 1.30 +/- 0.75 (114%); log-normal
     etaimax ~ 0.20 # Table 2 alpha omega^2 = 0.20 +/- 0.08 (subgroup 1: 232%; 2-4: 57%); additive
 
     # Table 2 'Additive residual error' 0.51 +/- 0.082, read as the variance
@@ -116,8 +116,8 @@ Martini_2012_capsaicin <- function() {
       konset + etakonset, p_cohort3,
       konset + etakonset
     )
-    koffset_i <- mix(0, 0, exp(lkoffset_mix3 + etalkoffset_mix3), 0)
-    imax_i <- mix(imax_mix1 + etaimax, 0, imax + etaimax, imax + etaimax)
+    koffset_i <- mix(0, 0, exp(lkoffset_transient + etalkoffset_transient), 0)
+    imax_i <- mix(imax_worsening + etaimax, 0, imax + etaimax, imax + etaimax)
 
     # Eq 1, Bateman function of time since patch application. With
     # koffset = 0 it reduces to 1 - exp(-konset * t). Subgroup 2

@@ -72,7 +72,7 @@ rules).
 | `kint_lifr_slow`, `kint_lifr_fast` | 0.42, 1.89 1/h, fixed | Table S4 (Hilton and Nicola 1992) |
 | `r_capillary`, `r_krogh`, `void_frac` | 8 um, 75 um, 0.24, fixed | Table S4; Appendix S3 |
 | `mw_drug`, `mw_lif`, `mw_drug_lif` | 150, 25, 175 kDa, fixed | Table S4 |
-| `gamma_qlif`, `mu_qlif` | 2.25 L/h, 2.48, fixed | Table S4 (Li 2017); Q_LIF by rule 7 |
+| `coef_qlif`, `pow_mw_qlif` | 2.25 L/h, 2.48, fixed | Table S4 (Li 2017); Q_LIF by rule 7 |
 | Diffusion and permeability | derived | Table S5 rules 1-6 (Li 2019) |
 | Tumor radius | derived | Table S5 rule 8 |
 | `etalcl`, `etalvc`, `etalq`, `etalksyn_lif`, `etallifr_ss` | 0.0862 each, fixed | Results: 30% CV log-normal virtual patients |
@@ -81,7 +81,7 @@ rules).
 | Tissue ODEs (9 states) | | Table S5 ODEs 1-9 |
 | Tumor ODEs (9 states) | | assembled from Table S5 Reactions 1, 20-25, 32-35, 37, 39, 44-47 |
 | `Cc` (ug/mL) | | rule 11 |
-| `Ctotal_target` (pg/mL) | | rule 10 |
+| `Ctarget_total` (pg/mL) | | rule 10 |
 | Tumor free LIF, active LIFR fraction | | rules 18, 19, 24 |
 
 ## Derived constants against Supplementary Table S4
@@ -168,12 +168,12 @@ baseline <- tibble::tibble(
     "Tumor free LIF (pg/mL)", "Tumor LIF:LIFR:gp130 (nM)"
   ),
   t120 = c(
-    at(base_sim, 120, "lif_free_serum_pgml"), at(base_sim, 120, "Ctotal_target"),
-    at(base_sim, 120, "lif_free_tumor_pgml"), at(base_sim, 120, "signal_tumor")
+    at(base_sim, 120, "lif_serum_unbound_pgml"), at(base_sim, 120, "Ctarget_total"),
+    at(base_sim, 120, "lif_tumor_unbound_pgml"), at(base_sim, 120, "signal_tumor")
   ),
   t240 = c(
-    at(base_sim, 240, "lif_free_serum_pgml"), at(base_sim, 240, "Ctotal_target"),
-    at(base_sim, 240, "lif_free_tumor_pgml"), at(base_sim, 240, "signal_tumor")
+    at(base_sim, 240, "lif_serum_unbound_pgml"), at(base_sim, 240, "Ctarget_total"),
+    at(base_sim, 240, "lif_tumor_unbound_pgml"), at(base_sim, 240, "signal_tumor")
   )
 )
 baseline |>
@@ -201,11 +201,11 @@ ev_4a <- make_events(1L, 1500, 336, 11, grid_long, "1500 mg Q2W")
 sim_4a <- as.data.frame(rxode2::rxSolve(mod_typical, events = ev_4a))
 
 sim_4a |>
-  dplyr::select(time, lif_free_serum_pgml, lif_free_tumor_pgml, signal_tumor) |>
+  dplyr::select(time, lif_serum_unbound_pgml, lif_tumor_unbound_pgml, signal_tumor) |>
   tidyr::pivot_longer(-time) |>
   dplyr::mutate(name = dplyr::recode(name,
-    lif_free_serum_pgml = "Serum free LIF (pg/mL)",
-    lif_free_tumor_pgml = "Tumor free LIF (pg/mL)",
+    lif_serum_unbound_pgml = "Serum free LIF (pg/mL)",
+    lif_tumor_unbound_pgml = "Tumor free LIF (pg/mL)",
     signal_tumor = "Tumor LIF:LIFR:gp130 (nM)"
   )) |>
   # LIF starts at zero before the run-in; drop it from the log-scale plot
@@ -221,19 +221,19 @@ sim_4a |>
 ```
 
 ```{r figure-4a-check}
-bl_free <- at(sim_4a, run_in - 4, "lif_free_tumor_pgml")
+bl_free <- at(sim_4a, run_in - 4, "lif_tumor_unbound_pgml")
 last_dose <- 3600
-inh_free <- function(t) 100 * (1 - at(sim_4a, t, "lif_free_tumor_pgml") / bl_free)
+inh_free <- function(t) 100 * (1 - at(sim_4a, t, "lif_tumor_unbound_pgml") / bl_free)
 first_cycle <- sim_4a |> dplyr::filter(time > run_in, time < run_in + 336)
 post <- sim_4a |> dplyr::filter(time > last_dose)
-t90 <- post$time[which(post$lif_free_tumor_pgml >= 0.9 * bl_free)[1]] - last_dose
+t90 <- post$time[which(post$lif_tumor_unbound_pgml >= 0.9 * bl_free)[1]] - last_dose
 
 fig4a <- tibble::tribble(
   ~quantity, ~model, ~paper,
   "Inhibition of tumor free LIF 2 weeks after the last dose (%)", inh_free(last_dose + 336), 98,
   "Inhibition of tumor free LIF 4 weeks after the last dose (%)", inh_free(last_dose + 672), 97,
   "Time of the tumor free LIF nadir after the first dose (h)",
-  first_cycle$time[which.min(first_cycle$lif_free_tumor_pgml)] - run_in, 50,
+  first_cycle$time[which.min(first_cycle$lif_tumor_unbound_pgml)] - run_in, 50,
   "Time from the last dose to 90% of baseline tumor free LIF (h)", t90, 3360
 )
 fig4a |>
@@ -272,7 +272,7 @@ run_sens <- function(param, value, log_scale) {
   theta <- mod_typical$theta
   theta[[param]] <- if (log_scale) log(value) else value
   sim <- rxode2::rxSolve(mod_typical, events = ev_4a, params = theta)
-  as.data.frame(sim)[, c("time", "lif_free_tumor_pgml")]
+  as.data.frame(sim)[, c("time", "lif_tumor_unbound_pgml")]
 }
 
 sens_sim <- dplyr::bind_rows(lapply(seq_len(nrow(sens)), function(i) {
@@ -283,8 +283,8 @@ sens_sim <- dplyr::bind_rows(lapply(seq_len(nrow(sens)), function(i) {
 }))
 
 sens_sim |>
-  dplyr::filter(lif_free_tumor_pgml > 0) |>
-  ggplot(aes(time, lif_free_tumor_pgml, colour = factor(multiplier))) +
+  dplyr::filter(lif_tumor_unbound_pgml > 0) |>
+  ggplot(aes(time, lif_tumor_unbound_pgml, colour = factor(multiplier))) +
   geom_line() +
   scale_y_log10() +
   facet_wrap(~panel, scales = "free_y") +
@@ -298,9 +298,9 @@ sens_sim |>
 sens_summary <- sens_sim |>
   dplyr::group_by(panel, multiplier) |>
   dplyr::summarise(
-    baseline = lif_free_tumor_pgml[time == run_in - 4],
-    on_drug = lif_free_tumor_pgml[time == last_dose - 8],
-    t50 = time[time > last_dose & lif_free_tumor_pgml >= 0.5 * baseline][1] - last_dose,
+    baseline = lif_tumor_unbound_pgml[time == run_in - 4],
+    on_drug = lif_tumor_unbound_pgml[time == last_dose - 8],
+    t50 = time[time > last_dose & lif_tumor_unbound_pgml >= 0.5 * baseline][1] - last_dose,
     .groups = "drop"
   ) |>
   dplyr::mutate(inhibition = 100 * (1 - on_drug / baseline))

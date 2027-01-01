@@ -75,7 +75,7 @@ Smith_2026_VRC07523LS <- function() {
     )
   )
 
-  paper_specific_parameters <- c("le_vload_cl")
+  paper_specific_parameters <- c("lcov_vload_cl")
 
   compartmentData <- list(
     depot = list(analyte = "VRC07523LS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -114,7 +114,7 @@ Smith_2026_VRC07523LS <- function() {
 
     # Viral-load effect on clearance:
     # CL(t) = CL_TV * (1 + Emax * HIV(t)^gamma / (EC50^gamma + HIV(t)^gamma)).
-    le_vload_cl <- log(5.46); label("Maximal fractional increase in CL from HIV-1 viral load, Emax (unitless)")      # Table 1 'CLmax' = 5.46; Results 'increase to 5.46-fold higher (i.e., CL = 641 mL/day)'
+    lcov_vload_cl <- log(5.46); label("Maximal fractional increase in CL from HIV-1 viral load, Emax (unitless)")      # Table 1 'CLmax' = 5.46; Results 'increase to 5.46-fold higher (i.e., CL = 641 mL/day)'
     lvload50_cl <- log(10^4.22); label("Plasma HIV-1 RNA at half-maximal CL increase, EC50 (copies/mL)")           # Table 1 'EC50' = 4.22 log10(copy/mL); Results 'EC50 ... 16,595 copies/mL'
     hill <- fixed(1); label("Hill coefficient of the viral-load effect on CL, gamma (unitless)")                   # Table 1 'gamma' = 1 (FIXED)
 
@@ -127,7 +127,7 @@ Smith_2026_VRC07523LS <- function() {
                         0.0945454, 0.1521)  # Table 1 'omega CL' = 0.296, 'omega V2' = 0.390, 'rho CL ~ V2' = 0.819
     etalvc ~ 0.145924                       # Table 1 'omega V1' = 0.382 (SD); 0.382^2
     etalq ~ 0.373321                        # Table 1 'omega CLD' = 0.611 (SD); 0.611^2
-    etale_vload_cl ~ 0.200704               # Table 1 'omega CLMAX' = 0.448 (SD); 0.448^2
+    etalcov_vload_cl ~ 0.200704               # Table 1 'omega CLMAX' = 0.448 (SD); 0.448^2
 
     # Residual error: combined additive + proportional (Table 1).
     addSd <- 0.523; label("Additive residual error (mg/L)")                                                         # Table 1 'sigma a' = 0.523 mg/L
@@ -143,9 +143,9 @@ Smith_2026_VRC07523LS <- function() {
     q <- exp(lq + etalq)
 
     # Viral-load-driven increase in clearance (Smith 2026 Results equation).
-    e_vload_cl <- exp(le_vload_cl + etale_vload_cl)
+    cov_vload_cl <- exp(lcov_vload_cl + etalcov_vload_cl)
     vload50_cl <- exp(lvload50_cl)
-    f_vload_cl <- 1 + e_vload_cl * HIV_VLOAD^hill / (vload50_cl^hill + HIV_VLOAD^hill)
+    f_vload_cl <- 1 + cov_vload_cl * HIV_VLOAD^hill / (vload50_cl^hill + HIV_VLOAD^hill)
     cl <- exp(lcl + etalcl) * f_vload_cl
 
     kel <- cl / vc

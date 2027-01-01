@@ -8,8 +8,8 @@ Barrett_2008_methotrexate <- function() {
     "two-class mixture (normal vs reduced clearance), selected per subject by",
     "the binary covariate MIX_FAST_ELIM, with a separate typical value and a",
     "separate exponential between-subject variability for each class.",
-    "Exponential between-subject variability on V1, V2 and Q; proportional",
-    "(log-additive) residual error whose magnitude is not reported.",
+    "Exponential between-subject variability on V1, V2 and Q; additive",
+    "residual error on log-transformed concentrations (lognormal) whose magnitude is not reported.",
     "No covariate effects are published.",
     sep = " "
   )
@@ -104,10 +104,10 @@ Barrett_2008_methotrexate <- function() {
     etalvp ~ 0.204227 # Table 2 'V2' BSV 47.6% -> log(1 + 0.476^2)
     etalq ~ 0.00569909 # Table 2 'Q' BSV 7.56% -> log(1 + 0.0756^2)
 
-    # Residual error. Methods: 'ln(C_ij) = ln(C_hat_ij) + eps_ij' ('i.e.,
-    # proportional error model'). The magnitude of eps is not reported in the
-    # paper, so the SD is fixed to 0 (typical/individual predictions only).
-    propSd <- fixed(0); label("Proportional residual SD; not reported in the source (fraction)") # Methods: log-transformed additive error; SIGMA not reported
+    # Residual error. Methods: 'ln(C_ij) = ln(C_hat_ij) + eps_ij', additive on
+    # log-transformed concentrations. The magnitude of eps is not reported in
+    # the paper, so the SD is fixed to 0 (typical/individual predictions only).
+    expSd <- fixed(0); label("Residual SD on the log scale; not reported in the source (unitless)") # Methods: log-transformed additive error; SIGMA not reported
   })
 
   model({
@@ -134,6 +134,6 @@ Barrett_2008_methotrexate <- function() {
 
     # Plasma methotrexate concentration (umol/L; amounts umol, volumes L).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

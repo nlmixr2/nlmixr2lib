@@ -69,9 +69,8 @@ Lu_2014_lipoprotein_qsp <- function() {
     "lk_out_ldl",
     "lk_out_vldl",
     "lk_srb1",
-    "lk_vl",
+    "lk_ce_vldl_ce_ldl",
     "ln_alpha0",
-    "lr_in",
     "lr_in_vldl",
     "n_aa_apoa1",
     "n_apoa1_nascent",
@@ -79,7 +78,10 @@ Lu_2014_lipoprotein_qsp <- function() {
     "scale_abca1",
     "scale_apoa1_syn",
     "scale_cetp",
-    "t_surf"
+    "t_surf",
+    "lstoichiometry_fc_apoa1",
+    "molecular_volume_cholesteryl_ester",
+    "molecular_volume_triglyceride"
   )
 
   units <- list(
@@ -167,8 +169,8 @@ Lu_2014_lipoprotein_qsp <- function() {
     # the posterior mean values in Table 5 (with Erratum e1004001 for k_f).
     # Positive parameters are log-transformed; k_holo_l is negative and kept linear.
 
-    lgamma <- log(10.17); label("Stoichiometry of FC to ApoA-I in nascent discs (unitless)") # Table 5 posterior 10.17 +/- 2.19; run_LMK_Model.m param(1) 10.17
-    lr_in <- log(28.459157); label("Synthesis rate of lipid-poor ApoA-I (mg/dL/day)") # Table 5 posterior 28.46 +/- 1.13; run_LMK_Model.m param(2) 28.459157
+    lstoichiometry_fc_apoa1 <- log(10.17); label("Stoichiometry of FC to ApoA-I in nascent discs (unitless)") # Table 5 posterior 10.17 +/- 2.19; run_LMK_Model.m param(1) 10.17
+    lksyn_apoa1 <- log(28.459157); label("Synthesis rate of lipid-poor ApoA-I (mg/dL/day)") # Table 5 posterior 28.46 +/- 1.13; run_LMK_Model.m param(2) 28.459157
     lk_holo_c <- log(0.13435245); label("Constant contribution to alpha-HDL holo-particle uptake rate (1/day)") # Table 5 posterior 0.13 +/- 0.022 pool/day; run_LMK_Model.m param(3) 0.13435245
     lk_abca1 <- log(95.17932912596007); label("Rate constant for lipidation of lipid-poor ApoA-I via ABCA1 (1/day)") # Table 5 posterior 95.18 +/- 15.73 pool/day; run_LMK_Model.m param(4) 95.17932912596007
     lk_kidney <- log(2.418164310790759); label("Rate constant of kidney elimination of lipid-poor ApoA-I (1/day)") # Table 5 posterior 2.42 +/- 0.78 pool/day; run_LMK_Model.m param(5) 2.418164310790759
@@ -177,7 +179,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     lk_srb1 <- log(0.595601042179105); label("Rate constant of SR-B1-mediated CE elimination from HDL (1/day)") # Table 5 posterior 0.60 +/- 0.08 pool/day; run_LMK_Model.m param(8) 0.595601042179105
     lr_in_vldl <- log(1.504162679013121); label("Synthesis rate of CE in VLDL (mg/dL/day)") # Table 5 posterior 1.50 +/- 0.45; run_LMK_Model.m param(9) 1.504162679013121
     lk_out_vldl <- log(1.297809662065914); label("Rate constant of CE elimination from VLDL (1/day)") # Table 5 posterior 1.30 +/- 0.35 pool/day; run_LMK_Model.m param(10) 1.297809662065914
-    lk_vl <- log(7.7032); label("Rate constant of CE transfer from VLDL to LDL via lipolysis (1/day)") # Table 5 posterior 7.70 +/- 0.84 pool/day; run_LMK_Model.m param(11) 7.7032
+    lk_ce_vldl_ce_ldl <- log(7.7032); label("Rate constant of CE transfer from VLDL to LDL via lipolysis (1/day)") # Table 5 posterior 7.70 +/- 0.84 pool/day; run_LMK_Model.m param(11) 7.7032
     lk_cetp_lh <- log(2.88450252517575); label("Rate constant of CETP-mediated CE transfer from LDL to HDL (1/day)") # Table 5 posterior 2.89 +/- 0.34 pool/day; run_LMK_Model.m param(12) 2.88450252517575
     lk_cetp_hl <- log(6.923659948740105); label("Rate constant of CETP-mediated CE transfer from HDL to LDL (1/day)") # Table 5 posterior 6.92 +/- 0.81 pool/day; run_LMK_Model.m param(13) 6.923659948740105
     lk_out_ldl <- log(0.644091339983471); label("Rate constant of CE elimination from LDL (1/day)") # Table 5 posterior 0.64 +/- 0.07 pool/day; run_LMK_Model.m param(14) 0.644091339983471
@@ -187,8 +189,8 @@ Lu_2014_lipoprotein_qsp <- function() {
     # --- Physicochemical, geometric, and physiological constants (Table 3, Methods Eqs. 6-15, File S1) ---
     mw_apoa1 <- fixed(28500); label("Molecular weight of ApoA-I (g/mol)") # Table 3 mA = 28500; ODE_LMK_Model.m massApoAI
     mw_fc <- fixed(386); label("Molecular weight of cholesterol, free and esterified equivalent (g/mol)") # Table 3 mC = 386; ODE_LMK_Model.m massFC
-    v_ce <- fixed(1068); label("Molecular volume of cholesteryl ester in Angstrom^3 ((0.1 nm)^3)") # Table 3 VCE = 1068 A^3; ODE_LMK_Model.m VCE
-    v_tg <- fixed(1556); label("Molecular volume of triglyceride in Angstrom^3 ((0.1 nm)^3)") # Table 3 VTG = 1556 A^3; ODE_LMK_Model.m VTG
+    molecular_volume_cholesteryl_ester <- fixed(1068); label("Molecular volume of cholesteryl ester in Angstrom^3 ((0.1 nm)^3)") # Table 3 VCE = 1068 A^3; ODE_LMK_Model.m VCE
+    molecular_volume_triglyceride <- fixed(1556); label("Molecular volume of triglyceride in Angstrom^3 ((0.1 nm)^3)") # Table 3 VTG = 1556 A^3; ODE_LMK_Model.m VTG
     t_surf <- fixed(20.2); label("Thickness of HDL surface monolayer in Angstrom (0.1 nm)") # Table 3 t = 20.2 A; ODE_LMK_Model.m 20.2
     r_tg_ce <- fixed(0.13); label("Assumed TG-to-CE molar ratio in HDL core (unitless)") # Methods p. 13 TG/CE = 0.13; ODE_LMK_Model.m nominalTGtoCERatio
     area_fc <- fixed(39.1); label("Cross-sectional surface area of free cholesterol in Angstrom^2 ((0.1 nm)^2)") # Methods Eq. 11 AC = 39.1 A^2; ODE_LMK_Model.m AC
@@ -219,8 +221,8 @@ Lu_2014_lipoprotein_qsp <- function() {
 
   model({
     # 1. Back-transform positive parameters
-    gamma <- exp(lgamma)
-    r_in <- exp(lr_in) * scale_apoa1_syn
+    stoichiometry_fc_apoa1 <- exp(lstoichiometry_fc_apoa1)
+    ksyn_apoa1 <- exp(lksyn_apoa1) * scale_apoa1_syn
     k_holo_c <- exp(lk_holo_c)
     k_abca1 <- exp(lk_abca1) * scale_abca1
     k_kidney <- exp(lk_kidney)
@@ -229,7 +231,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     k_srb1 <- exp(lk_srb1)
     r_in_vldl <- exp(lr_in_vldl)
     k_out_vldl <- exp(lk_out_vldl)
-    k_vl <- exp(lk_vl)
+    k_ce_vldl_ce_ldl <- exp(lk_ce_vldl_ce_ldl)
     k_cetp_lh <- exp(lk_cetp_lh) * scale_cetp
     k_cetp_hl <- exp(lk_cetp_hl) * scale_cetp
     k_out_ldl <- exp(lk_out_ldl)
@@ -237,7 +239,7 @@ Lu_2014_lipoprotein_qsp <- function() {
 
     # 2. Updated Shen geometric model of spherical alpha-HDL (Eqs. 6-14; ODE_LMK_Model.m)
     ce_per_particle <- (ce_alpha / mw_fc) / n_alpha
-    r_core_ang <- (3 / (4 * pi) * ce_per_particle * (v_ce + r_tg_ce * v_tg))^(1 / 3)
+    r_core_ang <- (3 / (4 * pi) * ce_per_particle * (molecular_volume_cholesteryl_ester + r_tg_ce * molecular_volume_triglyceride))^(1 / 3)
     hdl_size <- 2 * (r_core_ang + t_surf) / 10
 
     n_fc_particle <- ((r_core_ang + t_surf)^3 - r_core_ang^3) *
@@ -255,15 +257,15 @@ Lu_2014_lipoprotein_qsp <- function() {
     # 4. ODE system (Eqs. 1a-1f; File S1 ODE_LMK_Model.m)
     d/dt(n_alpha) <- (1 / n_apoa1_nascent) * k_abca1 * (a_lp / mw_apoa1) /
       (1 + slope_hdl_fusion * n_alpha) - k_holo * n_alpha
-    d/dt(a_lp) <- r_in - k_abca1 * a_lp - k_kidney * a_lp + k_dissoc * f_remodel
+    d/dt(a_lp) <- ksyn_apoa1 - k_abca1 * a_lp - k_kidney * a_lp + k_dissoc * f_remodel
     d/dt(a_alpha) <- k_abca1 * a_lp - k_dissoc * f_remodel - k_holo * a_alpha
-    d/dt(ce_alpha) <- gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp +
+    d/dt(ce_alpha) <- stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * a_lp +
       k_cetp_lh * ce_ldl -
       (k_cetp_hv + k_cetp_hl + k_srb1 + k_holo) * ce_alpha
-    d/dt(ce_ldl) <- k_vl * ce_vldl + k_cetp_hl * ce_alpha -
+    d/dt(ce_ldl) <- k_ce_vldl_ce_ldl * ce_vldl + k_cetp_hl * ce_alpha -
       (k_cetp_lh + k_out_ldl) * ce_ldl
     d/dt(ce_vldl) <- r_in_vldl + k_cetp_hv * ce_alpha -
-      (k_vl + k_out_vldl) * ce_vldl
+      (k_ce_vldl_ce_ldl + k_out_vldl) * ce_vldl
 
     # 5. Initial conditions (nominal steady state)
     n_alpha(0) <- exp(ln_alpha0)
@@ -279,8 +281,8 @@ Lu_2014_lipoprotein_qsp <- function() {
     pct_lp_apoa1 <- 100 * a_lp / apoa1_total
     hdl_p_um <- n_alpha * 10000
     ldl_c <- ce_ldl / f_ldl_ce
-    rct_rate <- (v_plasma * 10 / 1000) * gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp
-    fcr_apoa1 <- r_in / apoa1_total
+    rct_rate <- (v_plasma * 10 / 1000) * stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * a_lp
+    fcr_apoa1 <- ksyn_apoa1 / apoa1_total
     flux_hv <- k_cetp_hv * ce_alpha
     flux_hl <- k_cetp_hl * ce_alpha
     flux_lh <- k_cetp_lh * ce_ldl

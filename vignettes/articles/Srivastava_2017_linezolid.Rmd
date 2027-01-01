@@ -86,7 +86,7 @@ in Srivastava 2017 and is not encoded.
 | `lvc` | 54.53 L (IIV 25.9%) | Table 2 |
 | `lka` | 0.58 1/h (IIV 40%) | Table 2 |
 | `eta*` variances | log(1 + CV^2) | Table 2 footnote, "IIV ... as percent coefficient of variation" |
-| `lrelf` | log(3.29) (fixed) | Methods, "Dose selection for optimal effect and minimal toxicity" |
+| `lratio_elf_plasma` | log(3.29) (fixed) | Methods, "Dose selection for optimal effect and minimal toxicity" |
 | `fu` | 0.7 (fixed) | Methods, same paragraph ("30% protein binding") |
 | Toxicity threshold | free serum AUC0-24 96 mg*h/L | Methods, same section |
 | Residual SDs | 0 (fixed) | none reported |
@@ -376,12 +376,12 @@ form, which avoids Monte Carlo noise in the comparisons below.
 ini_df <- rxode2::rxode2(mod_pk)$iniDf
 par <- setNames(ini_df$est, ini_df$name)
 cl_typ <- exp(par[["lcl"]])
-relf <- exp(par[["lrelf"]])
+ratio_elf_plasma <- exp(par[["lratio_elf_plasma"]])
 fu <- par[["fu"]]
 sd_cl <- sqrt(par[["etalcl"]])
 
 # P(free ELF AUC0-24 / MIC >= target) = P(CL <= dose x relf x fu / (target x MIC)).
-pta <- function(dose, mic, sdlog, target = 119, relf_use = relf, fu_use = fu) {
+pta <- function(dose, mic, sdlog, target = 119, relf_use = ratio_elf_plasma, fu_use = fu) {
   pnorm((log(dose * relf_use * fu_use / (target * mic)) - log(cl_typ)) / sdlog)
 }
 # P(free serum AUC0-24 >= 96 mg*h/L).

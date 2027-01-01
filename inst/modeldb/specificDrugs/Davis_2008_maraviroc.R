@@ -57,6 +57,8 @@ Davis_2008_maraviroc <- function() {
     notes = "Demographics from Davis 2008 Results (page 71). 30 men (1 Asian, 29 White) mean 175 cm / 72 kg; 31 women (1 Asian, 1 Black, 29 White) mean 165 cm / 61 kg. 61 subjects enrolled; one defaulted and three discontinued for non-treatment-related AEs (miscarriage, tonsil abscess, pyelonephritis). Per-treatment n in the QT analysis: maraviroc 100 mg n=59, 300 mg n=58, 900 mg n=58, moxifloxacin 400 mg n=58, placebo n=58 (manually-read QTcI; Table 2)."
   )
 
+  paper_specific_parameters <- c("slpqt")
+
   ini({
     # =========================================================================
     # Concentration-QT mixed-effects regression - Davis 2008 'Concentration-QT
@@ -81,8 +83,8 @@ Davis_2008_maraviroc <- function() {
     # QT/RR relationship with concentration", Results page 72), so Table 3 is
     # Model 2 (intercept + sex + RR correction + linear concentration slope).
     # =========================================================================
-    lqtb       <- log(398);    label("Population baseline QT intercept theta1 for males (ms)")              # Davis 2008 Table 3 'Intercept (ms)' = 398 (95% CI 391-403)
-    e_sexf_qtb <- 0.0166;      label("Fractional female-sex effect theta2 on the QT intercept (unitless)")  # Davis 2008 Table 3 'Sex (women)' = 0.0166 (95% CI -0.000489 to 0.0364); female intercept = 398 * (1 + 0.0166) = 404.6 ms
+    lrbase_qt       <- log(398);    label("Population baseline QT intercept theta1 for males (ms)")              # Davis 2008 Table 3 'Intercept (ms)' = 398 (95% CI 391-403)
+    cov_sexf_rbase_qt <- 0.0166;      label("Fractional female-sex effect theta2 on the QT intercept (unitless)")  # Davis 2008 Table 3 'Sex (women)' = 0.0166 (95% CI -0.000489 to 0.0364); female intercept = 398 * (1 + 0.0166) = 404.6 ms
     lqt_rr_exponent       <- log(0.324);  label("Population QT/RR correction-factor exponent theta4 (unitless)")        # Davis 2008 Table 3 'QT correction factor' = 0.324 (95% CI 0.309 to 0.338). Compare Fridericia's b_s = 0.333.
     slpqt      <- 0.000970;    label("Linear concentration-QT slope theta3 (ms/((ng/mL)))")                # Davis 2008 Table 3 'Slope (concentration, us mL/ng)' = 0.970 (95% CI -0.571 to 2.48). Paper unit us mL/ng = us/(ng/mL); converted to ms/(ng/mL) by dividing by 1000 (1 us = 0.001 ms): 0.970 / 1000 = 0.000970 ms/(ng/mL).
 
@@ -98,7 +100,7 @@ Davis_2008_maraviroc <- function() {
     # because the slope estimate can be negative across individuals
     # (population 95% CI for the slope crosses zero, CV 240%).
     # =========================================================================
-    etalqtb    ~ 0.001122      # Davis 2008 Table 3 'Intersubject variability (intercept)' linear-scale variance = 178 ms^2, CV 3.35%; log-normal equivalent omega^2 = log(1 + 0.0335^2) = 0.001122 (small CV makes this nearly equal to the linear-additive form)
+    etalrbase_qt    ~ 0.001122      # Davis 2008 Table 3 'Intersubject variability (intercept)' linear-scale variance = 178 ms^2, CV 3.35%; log-normal equivalent omega^2 = log(1 + 0.0335^2) = 0.001122 (small CV makes this nearly equal to the linear-additive form)
     etalqt_rr_exponent    ~ log(1 + 0.165^2)  # Davis 2008 Table 3 'Intersubject variability (correction factor)' linear-scale variance = 0.00287, CV 16.5%; log-normal equivalent
     etaslpqt   ~ 5.41e-6       # Davis 2008 Table 3 'Intersubject variability (slope)' linear-scale variance = 5.41 (us mL/ng)^2 = 5.41 * 1e-6 (ms/(ng/mL))^2 after the same /1000 conversion used on the slope; CV 240%; encoded additive-on-linear because individual slopes can be negative
 
@@ -113,7 +115,7 @@ Davis_2008_maraviroc <- function() {
     # convention compliance the eta is encoded log-normal here, which is
     # approximately equivalent for the small CV = 3.35% reported in Table 3.
     # -------------------------------------------------------------------------
-    qt_intercept <- exp(lqtb + etalqtb) * (1 + e_sexf_qtb * SEXF)
+    qt_intercept <- exp(lrbase_qt + etalrbase_qt) * (1 + cov_sexf_rbase_qt * SEXF)
 
     # -------------------------------------------------------------------------
     # Individual QT/RR correction-factor exponent (Davis 2008 Methods

@@ -86,14 +86,16 @@ Wang_2013_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpow_wt_cl_min", "lwt50_pow_wt_cl", "lpow_wt_cl_decrease")
+
   ini({
     # ----- Bodyweight-dependent exponent (BDE) on CL -----
     # KBDE = (KDEC + (KMAX - KDEC)) - KDEC * WT^GAMMA / (KHAL^GAMMA + WT^GAMMA).
     # Mechanistic constants; no IIV (the .mod has no ETA on these).
     # All four are positive, so log-transform for positivity.
-    lkdec  <- log(0.594); label("Decrease in BDE clearance exponent across the paediatric BW range (unitless)")           # Output_real_ModelI_Morphine.lst FINAL PARAMETER ESTIMATE TH 1
-    lkmin  <- log(0.872); label("Adult-asymptote BDE clearance exponent; KMAX - KDEC (unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
-    lkhal  <- log(4.01) ; label("BDE half-maximal-effect bodyweight (kg)")                                                  # Output_real_ModelI_Morphine.lst TH 3
+    lpow_wt_cl_decrease  <- log(0.594); label("Decrease in BDE clearance exponent across the paediatric BW range (unitless)")           # Output_real_ModelI_Morphine.lst FINAL PARAMETER ESTIMATE TH 1
+    lpow_wt_cl_min  <- log(0.872); label("Adult-asymptote BDE clearance exponent; KMAX - KDEC (unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
+    lwt50_pow_wt_cl  <- log(4.01) ; label("BDE half-maximal-effect bodyweight (kg)")                                                  # Output_real_ModelI_Morphine.lst TH 3
     lhill <- log(4.62) ; label("BDE Hill coefficient (unitless)")                                                          # Output_real_ModelI_Morphine.lst TH 4
 
     # ----- Structural PK typical values (reference 70 kg) -----
@@ -110,7 +112,7 @@ Wang_2013_morphine <- function() {
     # The .mod sets F1 = 0.88 if POP == 3. Encoded multiplicatively as an adult-stratum
     # ratio applied to subjects with CHILD = 0 AND ADOLESCENT = 0, paralleling the
     # CarlssonPetri_2021_liraglutide age-stratum-ratio encoding.
-    e_age_adult_f <- 0.88; label("Adult-stratum (POP = 3, oral-route arm) F1 ratio applied as e_age_adult_f^(1 - CHILD - ADOLESCENT) (unitless)") # .mod $PK: IF (POP.EQ.3) F1 = 0.88
+    cov_age_adult_f <- 0.88; label("Adult-stratum (POP = 3, oral-route arm) F1 ratio applied as cov_age_adult_f^(1 - CHILD - ADOLESCENT) (unitless)") # .mod $PK: IF (POP.EQ.3) F1 = 0.88
 
     # ----- Inter-individual variability -----
     # Final OMEGA estimates from the .lst; the .mod has $OMEGA 0 FIX on Q and V2,
@@ -121,18 +123,18 @@ Wang_2013_morphine <- function() {
     # ----- Residual error -----
     # The .mod $ERROR uses NONMEM log-transform-both-sides:
     #   IPRED = LOG(F); W = THETA(9); Y = IPRED + ERR(1)*W with $SIGMA EPS1 FIXED at 1.
-    # NONMEM "additive on log-scale" with SIGMA fixed at 1 maps to proportional residual error
-    # in linear nlmixr2 space with propSd = THETA(9) (the package's NONMEM-to-nlmixr2 translation convention).
-    propSd <- 0.432; label("Proportional residual error (fraction)")  # Output_real_ModelI_Morphine.lst TH 9 (THETA-encoded log-transform-both-sides residual SD)
+    # Additive on the log scale with SIGMA fixed at 1, so the log-scale SD is
+    # THETA(9).
+    expSd <- 0.432; label("Residual SD on the log scale (unitless)")  # Output_real_ModelI_Morphine.lst TH 9 (THETA-encoded log-transform-both-sides residual SD)
   })
 
   model({
     # 1. Bodyweight-dependent allometric exponent (BDE) on CL.
-    kdec  <- exp(lkdec)
-    kmin  <- exp(lkmin)
-    khal  <- exp(lkhal)
+    pow_wt_cl_decrease  <- exp(lpow_wt_cl_decrease)
+    pow_wt_cl_min  <- exp(lpow_wt_cl_min)
+    wt50_pow_wt_cl  <- exp(lwt50_pow_wt_cl)
     hill <- exp(lhill)
-    kbde  <- (kdec + kmin) - kdec * (WT ^ hill) / (khal ^ hill + WT ^ hill)
+    kbde  <- (pow_wt_cl_decrease + pow_wt_cl_min) - pow_wt_cl_decrease * (WT ^ hill) / (wt50_pow_wt_cl ^ hill + WT ^ hill)
 
     # 2. Individual PK parameters with adolescent-specific overrides.
     cl <- exp(lcl + etalcl) * (WT / 70) ^ kbde
@@ -152,11 +154,11 @@ Wang_2013_morphine <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 5. Bioavailability: F1 = 1 for paediatric strata (CHILD = 1 or ADOLESCENT = 1);
-    #    F1 = e_age_adult_f for adults (CHILD = 0 AND ADOLESCENT = 0).
-    f(central) <- e_age_adult_f ^ (1 - CHILD - ADOLESCENT)
+    #    F1 = cov_age_adult_f for adults (CHILD = 0 AND ADOLESCENT = 0).
+    f(central) <- cov_age_adult_f ^ (1 - CHILD - ADOLESCENT)
 
-    # 6. Observation and residual error model (proportional in linear space; see ini() comment).
+    # 6. Observation and residual error model (additive on the log scale).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

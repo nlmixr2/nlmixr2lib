@@ -79,7 +79,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     # ---- Estimated drug-specific parameters (Table 1) ----
     lcl <- log(7.28); label("Total blood clearance of unbound drug (L/h)") # Table 1: CL 7.28 L/h (95% CI 5.77-9.53)
     lkp_rest <- log(0.796); label("Unbound tissue-to-blood partition coefficient, non-CNS tissue (unitless)") # Table 1: Kp 0.796 (0.693-0.923)
-    fd <- fixed(0.86); label("Fraction of cardiac output perfusing the non-CNS tissue compartment (unitless)") # Table 1: fd 0.86, footnote b: fixed to the maximum allowed value (identifiability)
+    fq_res_tis <- fixed(0.86); label("Fraction of cardiac output perfusing the non-CNS tissue compartment (unitless)") # Table 1: fd 0.86, footnote b: fixed to the maximum allowed value (identifiability)
     ps_ecf <- fixed(6.4); label("Passive permeability-surface-area product across the blood-brain barrier (L/h)") # Table 1: PSECF 6.4, footnote c: Simcyp prediction from BBB surface area, log P and MW
     ps_csf <- fixed(3.2); label("Passive permeability-surface-area product across the blood-CSF barrier (L/h)") # Table 1: PSCSF 3.2, footnote d: assumed half of PSECF
 
@@ -128,9 +128,9 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     c_csf <- brain_csf / v_csf
 
     # Eq. 1: blood; the IV infusion enters here.
-    d/dt(central) <- fd * qc * c_tissue / kp + q_brain * c_brain_vasc - c_blood * (fd * qc + q_brain + cl)
+    d/dt(central) <- fq_res_tis * qc * c_tissue / kp + q_brain * c_brain_vasc - c_blood * (fq_res_tis * qc + q_brain + cl)
     # Eq. 2: perfusion-limited, well-stirred non-CNS tissue.
-    d/dt(res_tis) <- fd * qc * (c_blood - c_tissue / kp)
+    d/dt(res_tis) <- fq_res_tis * qc * (c_blood - c_tissue / kp)
     # Eq. 3: brain vasculature.
     d/dt(brain_vascular) <- q_brain * c_blood + ps_ecf * c_ecf + c_csf * (ps_csf + q_sink) - c_brain_vasc * (q_brain + ps_ecf + ps_csf)
     # Eq. 4: brain ECF.

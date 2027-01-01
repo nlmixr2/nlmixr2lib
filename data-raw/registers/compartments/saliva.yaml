@@ -25,7 +25,7 @@ example_models:
 notes: 'Distinct from two neighbours that are deliberately different things. `salivary_gland`
   is the lumped salivary-gland *tissue* state of PSMA radioligand dosimetry models
   (`Siebinga_2023_lu177psma617.R`) -- gland parenchyma, not the secreted fluid. `kp_saliva`
-  / `lkp_saliva` in `parameter-names.md` is the saliva:plasma *scale factor* for the
+  / `lkp_saliva` in `data-raw/registers/parameters/` is the saliva:plasma *scale factor* for the
   no-kinetics case (`Xu_2023_busulfan.R`), and that entry rules itself out whenever
   a paper retains a separate compartment with its own rate constants, which is exactly
   the `saliva` case. The two structures are genuinely competing model forms and papers

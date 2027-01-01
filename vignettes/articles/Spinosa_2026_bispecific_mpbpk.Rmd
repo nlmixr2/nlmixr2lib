@@ -218,8 +218,8 @@ ggplot(sim_mad |> filter(baseline == "nominal"), aes(time, Cc, colour = treatmen
        caption = "Replicates Figure 3a of Spinosa 2026.")
 
 sim_mad |>
-  select(baseline, treatment, time, il17_total_central) |>
-  tidyr::pivot_wider(names_from = baseline, values_from = il17_total_central) |>
+  select(baseline, treatment, time, il17_central_total) |>
+  tidyr::pivot_wider(names_from = baseline, values_from = il17_central_total) |>
   ggplot(aes(time, nominal * 1e6)) +
   geom_ribbon(aes(ymin = low * 1e6, ymax = high * 1e6), alpha = 0.3) +
   geom_line() +
@@ -243,9 +243,9 @@ ev_iv <- tibble::tibble(id = seq_along(iv_doses), dose = iv_doses) |>
   mutate(amt = ifelse(time == 0, dose, 0), evid = ifelse(time == 0, 1, 0), cmt = "central")
 neut <- solve_typical(rx_bits, ev_iv, keep = "dose", returnType = "data.frame") |>
   filter(time == 28) |>
-  select(dose, starts_with("il17_pctfree"), starts_with("il13_pctfree")) |>
+  select(dose, matches("^il1[37]_pct_.*_unbound$")) |>
   tidyr::pivot_longer(-dose, names_to = c("cytokine", "location"),
-                      names_pattern = "(il1[37])_pctfree_(.*)", values_to = "pct_free")
+                      names_pattern = "(il1[37])_pct_(.*)_unbound", values_to = "pct_free")
 
 ggplot(neut, aes(dose, pct_free, linetype = location)) +
   geom_line() +
@@ -480,19 +480,19 @@ monospecific comparator (Figure 7e,f).
 
 ```{r cs4}
 cs4_doses <- c(0.01, 0.03, 0.1, 0.3, 1, 3, 10)
-grid <- tidyr::crossing(dose = cs4_doses, chi_ther = 10^(0:6)) |> mutate(id = row_number())
+grid <- tidyr::crossing(dose = cs4_doses, sf_avidity_ther = 10^(0:6)) |> mutate(id = row_number())
 ev_cs4 <- bind_rows(
   grid |> mutate(time = 0, amt = dose, evid = 1),
   grid |> mutate(time = 21, amt = 0, evid = 0)
 ) |>
   mutate(cmt = "central") |>
   arrange(id, time, desc(evid))
-ro_bs <- solve_typical(rx_tt, ev_cs4, keep = c("dose", "chi_ther"), returnType = "data.frame") |>
+ro_bs <- solve_typical(rx_tt, ev_cs4, keep = c("dose", "sf_avidity_ther"), returnType = "data.frame") |>
   filter(time == 21) |>
-  select(dose, chi_ther, central = ro_ther_central, tumor = ro_ther_tumor) |>
+  select(dose, sf_avidity_ther, central = ro_ther_central, tumor = ro_ther_tumor) |>
   tidyr::pivot_longer(c(central, tumor), names_to = "location", values_to = "RO")
 
-ggplot(ro_bs, aes(factor(dose), factor(chi_ther), fill = RO)) +
+ggplot(ro_bs, aes(factor(dose), factor(sf_avidity_ther), fill = RO)) +
   geom_tile() +
   geom_text(aes(label = round(RO)), size = 3, colour = "white") +
   facet_wrap(~location) +
@@ -514,7 +514,7 @@ knitr::kable(ro_bv |> mutate(across(c(central, tumor), round)) |>
   caption = "Bivalent antibody RO at day 21 (Figure 7e,f).")
 
 ro <- function(loc, chi, d) {
-  vapply(d, function(dd) ro_bs$RO[ro_bs$location == loc & ro_bs$chi_ther == chi & ro_bs$dose == dd], numeric(1))
+  vapply(d, function(dd) ro_bs$RO[ro_bs$location == loc & ro_bs$sf_avidity_ther == chi & ro_bs$dose == dd], numeric(1))
 }
 stopifnot(
   # Avidity has little effect on blood RO (Figure 7c): within 15 points at 10 mg/kg.
@@ -557,7 +557,7 @@ stopifnot(
   factor held constant at 1000"). Dividing by 10^6 (the cells per mL) reproduces
   the caption's 1000 and, with the same normalization, gives 1e-6 for the
   targeting arm. The files therefore carry the effective factors directly
-  (`chi_ther` = 1000, `chi_tgt` = 1e-6), and with them the model reproduces the
+  (`sf_avidity_ther` = 1000, `sf_avidity_tgt` = 1e-6), and with them the model reproduces the
   occupancy patterns of Figure 7c-f. The bivalent comparator's factor (1000)
   comes from the project variant "6. AVIDITY: same cell bv mAb" (avid 1e9) under
   the same normalization; the paper text does not state it.

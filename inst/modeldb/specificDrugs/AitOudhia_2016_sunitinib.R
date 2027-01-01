@@ -50,7 +50,7 @@ AitOudhia_2016_sunitinib <- function() {
     central_su12662 = list(analyte = "SU12662", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1_su12662 = list(analyte = "SU12662", units = "mg", specimen = "plasma", verified = FALSE),
     svegfr2 = list(analyte = "sVEGFR2", units = "mg", specimen = "plasma", verified = FALSE),
-    tumor = list(analyte = "sunitinib", units = "mg", specimen = "tumor", verified = FALSE)
+    tumor = list(analyte = "tumour volume", units = "mm^3", specimen = "tumor", verified = FALSE)
   )
 
   covariateData <- list(
@@ -77,6 +77,8 @@ AitOudhia_2016_sunitinib <- function() {
     regions = "Single-centre phase II pilot study at Roswell Park Cancer Institute (Buffalo, NY, USA).",
     notes = "Single-arm open-label phase II pilot (n = 16 total; n = 8 had repeated DCE-MRI). PK / sVEGFR2 sampling at 24 h post-dose on Days 8, 10, and 35. Tumor volume measured by DCE-MRI on Days 0, 8, 10, and 35. Median observed TTP 7 months (8 months per Discussion). PK model parameters ka_D, Q_D, V2_D, ka_M, Q_M, V2_M and their IIVs (where reported as fixed) were inherited from the Houk 2009 sunitinib popPK meta-analysis (Ref 30 of the paper) under a MAP-Bayesian framework, and kout was inherited from the Lindauer 2010 sVEGFR2 popPD model (Ref 33). Detailed baseline demographics (age, weight, sex, race) are in Supplementary Table S1, which was not available when this model was built; populate when the supplement becomes available."
   )
+
+  paper_specific_parameters <- c("lr0_svegfr2", "ldic50")
 
   ini({
     # ----------------------------------------------------------------------
@@ -117,7 +119,7 @@ AitOudhia_2016_sunitinib <- function() {
     # typo (see vignette Assumptions and deviations).
     # ----------------------------------------------------------------------
     lr0_svegfr2    <- log(18.3);        label("sVEGFR2 baseline plasma concentration R0 (ug/L)") # Table 2
-    lalpha_svegfr2 <- log(0.77);        label("sVEGFR2 intrinsic activity alpha (unitless)") # Table 2
+    lslope_inhibition_svegfr2 <- log(0.77);        label("sVEGFR2 intrinsic activity alpha (unitless)") # Table 2
     lkout_svegfr2  <- fixed(log(0.175)); label("sVEGFR2 first-order elimination rate kout; Lindauer 2010 (1/day)") # Table 2 footnote a
 
     # ----------------------------------------------------------------------
@@ -155,7 +157,7 @@ AitOudhia_2016_sunitinib <- function() {
     # only (Table 2 footnote "a" is on the kout point estimate, not the
     # BSV). The BSV 67% CV is treated as estimated.
     etalr0_svegfr2    ~ 0.1118;  label("IIV variance on log sVEGFR2 baseline R0 (34.4% CV)") # Table 2
-    etalalpha_svegfr2 ~ 0.04315; label("IIV variance on log sVEGFR2 alpha (21% CV)")          # Table 2
+    etalslope_inhibition_svegfr2 ~ 0.04315; label("IIV variance on log sVEGFR2 alpha (21% CV)")          # Table 2
     etalkout_svegfr2  ~ 0.3708;  label("IIV variance on log sVEGFR2 kout (67% CV)")           # Table 2
 
     # Tumor growth IIV
@@ -201,7 +203,7 @@ AitOudhia_2016_sunitinib <- function() {
     vp_su12662 <- exp(lvp_su12662)
 
     r0_svegfr2    <- exp(lr0_svegfr2    + etalr0_svegfr2)
-    alpha_svegfr2 <- exp(lalpha_svegfr2 + etalalpha_svegfr2)
+    slope_inhibition_svegfr2 <- exp(lslope_inhibition_svegfr2 + etalslope_inhibition_svegfr2)
     kout_svegfr2  <- exp(lkout_svegfr2  + etalkout_svegfr2)  # 1/day in the paper
     kin_svegfr2   <- r0_svegfr2 * kout_svegfr2
 
@@ -266,7 +268,7 @@ AitOudhia_2016_sunitinib <- function() {
     d/dt(central_su12662)      <-  ka_su12662 * depot_su12662 - kel_su12662 * central_su12662 - k12_su12662 * central_su12662 + k21_su12662 * peripheral1_su12662
     d/dt(peripheral1_su12662)  <-  k12_su12662 * central_su12662 - k21_su12662 * peripheral1_su12662
 
-    d/dt(svegfr2)              <-  kin_svegfr2_h / (1 + alpha_svegfr2 * INH) - kout_svegfr2_h * svegfr2
+    d/dt(svegfr2)              <-  kin_svegfr2_h / (1 + slope_inhibition_svegfr2 * INH) - kout_svegfr2_h * svegfr2
     d/dt(tumor)                <-  kg * (1 - Hfun) * tumor
 
     # Bioavailability of the metabolite depot is the metabolised

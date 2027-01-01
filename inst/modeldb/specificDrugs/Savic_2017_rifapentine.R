@@ -38,7 +38,7 @@ Savic_2017_rifapentine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect on rifapentine CL/F centred on the median age of 31 years: CL = CL/F * (1 + e_age_cl * (AGE - 31)) (Savic 2017 Table 2 footnote a).",
+      notes = "Linear effect on rifapentine CL/F centred on the median age of 31 years: CL = CL/F * (1 + cov_age_cl * (AGE - 31)) (Savic 2017 Table 2 footnote a).",
       source_name = "Age"
     ),
     SEXF = list(
@@ -136,27 +136,27 @@ Savic_2017_rifapentine <- function() {
     label("Desacetyl rifapentine apparent volume Vm/Fm (L)") # Table 2 'Vm/Fm (L)' = 8.83 (RSE 12%)
 
     # Covariate effects; Table 2
-    e_dose_600mg_fdepot <- 0.91
+    cov_dose_600mg_fdepot <- 0.91
     label("Relative bioavailability of a 600 mg dose vs 450 mg (fraction)") # Table 2 = 0.91 (RSE 6%)
-    e_dose_900mg_fdepot <- 0.83
+    cov_dose_900mg_fdepot <- 0.83
     label("Relative bioavailability of a 900 mg dose vs 450 mg (fraction)") # Table 2 = 0.83 (RSE 6%)
-    e_dose_1200mg_fdepot <- 0.74
+    cov_dose_1200mg_fdepot <- 0.74
     label("Relative bioavailability of a 1200 or 1500 mg dose vs 450 mg (fraction)") # Table 2 '1200-mg dose' = 0.74 (RSE 8%); Results: 'combined 1,200 and 1,500 mg'
-    e_fasted_fdepot <- 0.72
+    cov_fasted_fdepot <- 0.72
     label("Relative bioavailability fasting vs high-fat meal (fraction)") # Table 2 'Fasting effect (vs. high fat)' = 0.72 (RSE 7%)
-    e_fed_lowfat_fdepot <- 0.83
+    cov_fed_lowfat_fdepot <- 0.83
     label("Relative bioavailability with a low-fat meal vs high-fat meal (fraction)") # Table 2 'Effect of low-fat food (vs. high-fat)' = 0.83 (RSE 20%)
-    e_race_white_fdepot <- 1.19
+    cov_race_white_fdepot <- 1.19
     label("Relative bioavailability White vs Black race (fraction)") # Table 2 = 1.19 (RSE 36%)
-    e_race_asian_fdepot <- 1.51
+    cov_race_asian_fdepot <- 1.51
     label("Relative bioavailability Asian vs Black race (fraction)") # Table 2 = 1.51 (RSE 16%)
-    e_hiv_pos_fdepot <- 0.85
+    cov_hiv_pos_fdepot <- 0.85
     label("Relative bioavailability HIV-infected vs uninfected (fraction)") # Table 2 = 0.85 (RSE 44%)
-    e_age_cl <- -0.00379
+    cov_age_cl <- -0.00379
     label("Linear change in CL/F per year of age from 31 years (1/year)") # Table 2 'Age effect on CL' = -0.00379 (RSE 50%), footnote a
-    e_sexf_cl <- 0.81
+    cov_sexf_cl <- 0.81
     label("CL/F in women relative to men (fraction)") # Table 2 'Sex effect on CL (fraction in female vs. male)' = 0.81 (RSE 36%)
-    e_dose_gt600mg_fm <- 1.34
+    cov_dose_gt600mg_fm <- 1.34
     label("Fraction metabolised above 600 mg relative to 600 mg or less (fraction)") # Table 2 'Dose effect (> 600 mg) on fraction metabolized, Fm' = 1.34 (RSE 4%)
 
     # IIV; Table 2 CV% converted with omega^2 = log(1 + CV^2):
@@ -183,22 +183,22 @@ Savic_2017_rifapentine <- function() {
     # Dose-level relative bioavailability; the paper estimated one factor per
     # studied dose (450, 600, 900, and 1200 pooled with 1500 mg).
     f_dose <- 1
-    if (DOSE_RIFAPENTINE_MG > 450) f_dose <- e_dose_600mg_fdepot
-    if (DOSE_RIFAPENTINE_MG > 600) f_dose <- e_dose_900mg_fdepot
-    if (DOSE_RIFAPENTINE_MG > 900) f_dose <- e_dose_1200mg_fdepot
+    if (DOSE_RIFAPENTINE_MG > 450) f_dose <- cov_dose_600mg_fdepot
+    if (DOSE_RIFAPENTINE_MG > 600) f_dose <- cov_dose_900mg_fdepot
+    if (DOSE_RIFAPENTINE_MG > 900) f_dose <- cov_dose_1200mg_fdepot
 
     # Food: high-fat meal is the reference; fasting is neither meal indicator.
-    f_food <- e_fed_lowfat_fdepot^FED_LOWFAT *
-      e_fasted_fdepot^((1 - FED_HIGHFAT) * (1 - FED_LOWFAT))
+    f_food <- cov_fed_lowfat_fdepot^FED_LOWFAT *
+      cov_fasted_fdepot^((1 - FED_HIGHFAT) * (1 - FED_LOWFAT))
 
-    f_cov <- e_race_white_fdepot^RACE_WHITE *
-      e_race_asian_fdepot^RACE_ASIAN *
-      e_hiv_pos_fdepot^HIV_POS
+    f_cov <- cov_race_white_fdepot^RACE_WHITE *
+      cov_race_asian_fdepot^RACE_ASIAN *
+      cov_hiv_pos_fdepot^HIV_POS
 
     fm <- 1
-    if (DOSE_RIFAPENTINE_MG > 600) fm <- e_dose_gt600mg_fm
+    if (DOSE_RIFAPENTINE_MG > 600) fm <- cov_dose_gt600mg_fm
 
-    cl <- exp(lcl + etalcl) * (1 + e_age_cl * (AGE - 31)) * e_sexf_cl^SEXF
+    cl <- exp(lcl + etalcl) * (1 + cov_age_cl * (AGE - 31)) * cov_sexf_cl^SEXF
     vc <- exp(lvc)
     ka <- exp(lka)
     cl_desrpt <- exp(lcl_desrpt + etalcl_desrpt)

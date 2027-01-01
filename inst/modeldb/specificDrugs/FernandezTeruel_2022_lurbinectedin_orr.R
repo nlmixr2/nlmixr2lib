@@ -22,12 +22,12 @@ FernandezTeruel_2022_lurbinectedin_orr <- function() {
   vignette <- "FernandezTeruel_2022_lurbinectedin"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_LURBINECTEDIN covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_LURBINECTEDIN_UNBOUND covariate column)",
     concentration = "prob_orr_central (probability of objective response by independent review committee, 0-1)"
   )
 
   covariateData <- list(
-    AUCU_LURBINECTEDIN = list(
+    AUC_LURBINECTEDIN_UNBOUND = list(
       description = "Cycle-1 unbound lurbinectedin plasma AUC from time zero to infinity",
       units = "ng*h/L",
       type = "continuous",
@@ -95,8 +95,8 @@ FernandezTeruel_2022_lurbinectedin_orr <- function() {
       emax_resistant * CHEMOTHERAPY_FREE_INTERVAL_LT90D
 
     # Eq. 7
-    logit_orr <- logite0 + emax * AUCU_LURBINECTEDIN^hill /
-      (ec50^hill + AUCU_LURBINECTEDIN^hill)
+    logit_orr <- logite0 + emax * AUC_LURBINECTEDIN_UNBOUND^hill /
+      (ec50^hill + AUC_LURBINECTEDIN_UNBOUND^hill)
     prob_orr_central <- expit(logit_orr)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

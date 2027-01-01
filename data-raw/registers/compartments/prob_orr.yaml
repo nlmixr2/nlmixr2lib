@@ -13,10 +13,6 @@ source_aliases:
   note: '`ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm);
     `Pr(OR)`, `ORR` (Du 2025).'
   from: header
-- alias: ORR
-  note: '`ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm);
-    `Pr(OR)`, `ORR` (Du 2025).'
-  from: header
 example_models:
 - Shah_2026_rrmm_orr_mbma.R
 - Yang_2025_axatilimab_orr.R
@@ -36,6 +32,9 @@ example_models:
 - Papathanasiou_2026_belantamab_orr.R
 - Papathanasiou_2026_belantamab_orr_dreamm7.R
 - Badawi_2024_venetoclax_orr.R
+- Widmer_2008_imatinib_orr_gist.R
+- Widmer_2008_imatinib_orr_gist_kitexon9wt.R
+- Widmer_2008_imatinib_orr_gist_kitexon11.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Use
   `prob_orr_central` or `prob_orr_investigator` whenever the source fits one adjudication
   route, or separate models to the two adjudications; this unqualified name is only

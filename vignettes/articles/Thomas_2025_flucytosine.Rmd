@@ -1,0 +1,725 @@
+---
+title: "Flucytosine (Thomas 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flucytosine (Thomas 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Thomas_2025_flucytosine")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Abstract: <https://www.page-meeting.org/?abstract=11700>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11700.pdf>
+
+This vignette validates the packaged `Thomas_2025_flucytosine` model -- a
+three-compartment (oral depot, central plasma, and cerebrospinal fluid)
+population PK model for oral flucytosine (5-FC) developed in `nlmixr2` from the
+Phase 3 AMBITION-CM trial in HIV-positive adults with cryptococcal meningitis.
+
+# Population
+
+The analysis dataset comprised 383 HIV-positive adults with cryptococcal
+meningitis enrolled across five African countries (Botswana, Malawi, South
+Africa, Uganda, and Zimbabwe) in the Phase 3 AMBITION-CM trial (Jarvis et al.,
+N Engl J Med 2022;386:1109-1120), treated with combination antifungal therapy
+including oral flucytosine for up to 7 days. Baseline demographics reported in
+the poster Results were:
+
+* **Sample size**: N = 383 adults (males n = 220, 57%; females n = 163, 42.6%).
+* **Body weight**: median 53 kg (range 34-119 kg).
+* **Age**: median 37 years (range 18-71 years).
+* **Modeling software and BLQ handling**: `nlmixr2` (version 2.1.1.9) in R
+  (version 4.3.1); serum concentrations below the limit of quantification were
+  handled using the M3 method.
+* **Covariates**: allometric body-weight scaling was included as a prior on
+  apparent clearance (exponent 0.750) and central volume (exponent 1.00).
+  Creatinine, creatinine clearance, and neutrophil count were evaluated and
+  none were retained in the final model (recorded in `covariatesDataExcluded`).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Thomas_2025_flucytosine"))$population`).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin in
+`inst/modeldb/specificDrugs/Thomas_2025_flucytosine.R`. The table below
+collects all parameter values and model equations in one place. Structural
+estimates, fixed allometric exponents, BSV(CV%) values, and residual-error
+parameters come from **Poster Table 1** ("Parameter Estimates"); BSV(CV%)
+entries are converted to log-normal variances via `omega^2 = log(CV^2 + 1)`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`Ka`) | `log(0.727)` (1/h) | Poster Table 1: `0.727 (0.555, 0.952)`, %RSE `43.2`; Abstract Results |
+| `lcl` (`CL/F`) | `log(7.9)` (L/h) | Poster Table 1: `7.9 (7.78, 8.02)`, %RSE `0.383`; Abstract Results |
+| `lvc` (`V`) | `log(133)` (L) | Poster Table 1: `133 (126, 140)`, %RSE `0.559`; Abstract Results |
+| `lq_csf` (`Q/F`) | `log(0.344)` (L/h) | Poster Table 1: `0.344 (0.283, 0.419)`, %RSE `9.37`; Abstract Results |
+| `lv_csf` (`V2`) | `log(5.13)` (L) | Poster Table 1: `5.13 (4.17, 6.13)`, %RSE `6.46`; Abstract Results |
+| `cov_wt_cl` (`coeff_weight on CL`) | `fixed(0.750)` | Poster Table 1: `0.750 (fix)` |
+| `cov_wt_vc` (`coeff_weight on V`) | `fixed(1.00)` | Poster Table 1: `1.00 (fix)` |
+| `etalka` | `0.499578` | Poster Table 1: `Ka` BSV(CV%) `80.5` -> `log(0.805^2 + 1)` |
+| `etalcl` | `0.174767` | Poster Table 1: `CL/F` BSV(CV%) `43.7` -> `log(0.437^2 + 1)` |
+| `etalvc` | `0.499578` | Poster Table 1: `V` BSV(CV%) `80.5` -> `log(0.805^2 + 1)` |
+| `etalq_csf` | `0.499578` | Poster Table 1: `Q/F` BSV(CV%) `80.5` -> `log(0.805^2 + 1)` |
+| `etalv_csf` | `fixed(0)` | Poster Table 1: `V2` BSV(CV%) blank despite prose stating IIV on all parameters |
+| `propSd` (`prop.err_plasma`) | `0.607` | Poster Table 1: `0.607` |
+| `propSd_Ccsf` (`prop.err_CSF`) | `0.458` | Poster Table 1: `0.458` |
+| `addSd_Ccsf` (`add.err_CSF`) | `0.956` (mg/L) | Poster Table 1: `0.956` (unit unstated; inferred mg/L) |
+| `d/dt(depot) <- -ka * depot` | n/a | Poster Differential equations block |
+| `d/dt(central) <- ka * depot - cl * Cc + q_csf * Ccsf - q_csf * Cc` | n/a | Poster Differential equations block (correcting printed `-(Q/V * CSF)` typo; see Assumptions and deviations) |
+| `d/dt(csf) <- q_csf * Cc - q_csf * Ccsf` | n/a | Poster Differential equations block (correcting printed `+(Q/V * CSF)` typo; see Assumptions and deviations) |
+| `Cc <- central / vc`, `Ccsf <- csf / v_csf` | n/a | Poster Differential equations and Results |
+| `Cc ~ prop(propSd)`, `Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf)` | n/a | Poster Results and Table 1 |
+
+# Virtual cohort
+
+Individual patient observations from AMBITION-CM are not publicly available.
+Because neither the abstract nor the poster restates the flucytosine dosing
+schedule, virtual simulations use the published AMBITION-CM oral flucytosine
+regimen (Jarvis et al. 2022; Stott et al. 2023): 100 mg/kg/day given as
+**25 mg/kg every 6 h** for 7 days (standard renal function), alongside a
+**25 mg/kg every 12 h** arm (renal-adjusted interval, consistent with the
+0-12 h time-after-dose span plotted in Figure 1 of the poster).
+
+Virtual adult body weights are drawn from a truncated log-normal distribution
+centred at the reported cohort median of 53 kg and bounded to the reported
+range of 34-119 kg. Each regimen arm contains 200 virtual subjects with
+disjoint subject IDs.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG (used for virtual body weights); rxode2 draws its
+# own per-thread RNG streams for IIV, so assertions downstream are written to
+# hold across any thread count.
+set.seed(202511700)
+rxode2::rxSetSeed(202511700)
+
+n_per_arm <- 200L
+t_end     <- 168   # 7 days (hours)
+
+sample_weights <- function(n, med = 53, sdlog = 0.22, lo = 34, hi = 119) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rlnorm(n * 2L, meanlog = log(med), sdlog = sdlog)
+    out  <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  round(out[seq_len(n)], 1)
+}
+
+# Build a multi-dose event table with named ODE-state compartments (`depot` for
+# oral doses; `central` with `dvid = 1L` for observation rows so rxSolve returns
+# both `Cc` and `Ccsf` on every observation row without slot renumbering).
+make_cohort <- function(n, treatment, mg_per_kg, tau_h, obs_times, id_offset = 0L,
+                        wt_vec = NULL) {
+  if (is.null(wt_vec)) wt_vec <- sample_weights(n)
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = wt_vec,
+    dose_mg   = round(mg_per_kg * wt_vec, 2),
+    treatment = treatment
+  )
+  dose_times <- seq(0, t_end - tau_h, by = tau_h)
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot",
+      dvid = NA_integer_
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      dvid = 1L
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Observation grid covering Day 1-7 accumulation (every 2 h) plus dense 0.25 h
+# sampling across the final 12 h (156-168 h) for steady-state VPC and PKNCA.
+obs_grid <- sort(unique(c(seq(0, t_end, by = 2), seq(156, t_end, by = 0.25))))
+
+events_cohort <- dplyr::bind_rows(
+  make_cohort(n_per_arm, "25 mg/kg q6h",  25,  6, obs_grid, id_offset = 0L),
+  make_cohort(n_per_arm, "25 mg/kg q12h", 25, 12, obs_grid, id_offset = n_per_arm)
+)
+
+# Typical-value reference subjects (53 kg cohort median and 70 kg allometric
+# reference) for deterministic steady-state identity checks.
+events_typ_ss <- dplyr::bind_rows(
+  make_cohort(1L, "53 kg (25 mg/kg q6h)", 25, 6, seq(162, 168, by = 0.1),
+              id_offset = 0L, wt_vec = 53),
+  make_cohort(1L, "70 kg (25 mg/kg q6h)", 25, 6, seq(162, 168, by = 0.1),
+              id_offset = 1L, wt_vec = 70)
+)
+
+# Single-dose typical-value event table (0-240 h) for single-dose PKNCA and
+# terminal half-life verification.
+make_single_dose <- function(treatment, wt_kg, dose_mg, id_val) {
+  doses <- tibble::tibble(
+    id = id_val, WT = wt_kg, dose_mg = dose_mg, treatment = treatment,
+    time = 0, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs_t <- sort(unique(c(seq(0, 6, by = 0.25), seq(6, 24, by = 0.5),
+                         seq(24, 240, by = 2))))
+  obs <- tibble::tibble(
+    id = id_val, WT = wt_kg, dose_mg = dose_mg, treatment = treatment,
+    time = obs_t, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_single <- dplyr::bind_rows(
+  make_single_dose("53 kg, 1325 mg single dose", 53, 25 * 53, 1L),
+  make_single_dose("70 kg, 1750 mg single dose", 70, 25 * 70, 2L)
+)
+
+stopifnot(
+  !anyDuplicated(events_cohort[, c("id", "time", "evid")]),
+  !anyDuplicated(events_typ_ss[, c("id", "time", "evid")]),
+  !anyDuplicated(events_single[, c("id", "time", "evid")])
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod_typical <- rxode2::zeroRe(mod)
+
+sim_cohort <- rxode2::rxSolve(
+  mod, events = events_cohort,
+  keep = c("treatment", "WT", "dose_mg"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+sim_typ_ss <- rxode2::rxSolve(
+  mod_typical, events = events_typ_ss,
+  keep = c("treatment", "WT", "dose_mg"),
+  rtol = 1e-10, atol = 1e-12,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+sim_single <- rxode2::rxSolve(
+  mod_typical, events = events_single,
+  keep = c("treatment", "WT", "dose_mg"),
+  rtol = 1e-10, atol = 1e-12,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+# Assert no failed subjects and non-negativity to a relative solver-noise floor.
+stopifnot(
+  !anyNA(sim_cohort$Cc),
+  !anyNA(sim_cohort$Ccsf),
+  all(sim_cohort$Cc   >= -1e-6 * max(sim_cohort$Cc)),
+  all(sim_cohort$Ccsf >= -1e-6 * max(sim_cohort$Ccsf)),
+  !anyNA(sim_typ_ss$Cc),
+  !anyNA(sim_typ_ss$Ccsf),
+  !anyNA(sim_single$Cc),
+  !anyNA(sim_single$Ccsf)
+)
+```
+
+## Deterministic structural identity checks
+
+Because the ODE system is linear with symmetric plasma-CSF exchange and no CSF
+elimination, three exact algebraic identities must hold for the typical-value
+profiles:
+
+1. Over a steady-state dosing interval `tau = 6 h`, plasma `AUC0-tau = Dose / CL(WT)`.
+2. At steady state, `Ccsf` equilibrates with `Cc` (`AUC_CSF / AUC_plasma -> 1.00`,
+   with a CSF equilibration half-life of `ln(2) * V2 / Q = 10.34 h`).
+3. Body-weight scaling scales `CL/F` by `(53/70)^0.75 = 0.8117` and `V/F` by
+   `53/70 = 0.7571`.
+
+```{r structural-identities}
+trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+
+id_checks <- sim_typ_ss |>
+  dplyr::arrange(treatment, time) |>
+  dplyr::group_by(treatment, WT, dose_mg) |>
+  dplyr::summarise(
+    auc_plasma = trapz(time, Cc),
+    auc_csf    = trapz(time, Ccsf),
+    cmax_plasma = max(Cc),
+    cmin_plasma = min(Cc),
+    cmax_csf    = max(Ccsf),
+    cmin_csf    = min(Ccsf),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_closed       = 7.9 * (WT / 70)^0.75,
+    auc_closed      = dose_mg / cl_closed,
+    pct_diff_auc    = 100 * (auc_plasma - auc_closed) / auc_closed,
+    csf_plasma_rat  = auc_csf / auc_plasma
+  )
+
+id_checks |>
+  dplyr::select(treatment, WT, dose_mg, cl_closed, auc_closed, auc_plasma,
+                pct_diff_auc, auc_csf, csf_plasma_rat) |>
+  dplyr::rename(
+    "Typical profile"            = treatment,
+    "WT (kg)"                    = WT,
+    "Dose q6h (mg)"              = dose_mg,
+    "Closed-form CL/F (L/h)"     = cl_closed,
+    "Closed-form AUC0-6 (mg*h/L)" = auc_closed,
+    "Simulated AUC0-6 (mg*h/L)"  = auc_plasma,
+    "AUC diff (%)"               = pct_diff_auc,
+    "CSF AUC0-6 (mg*h/L)"        = auc_csf,
+    "CSF:plasma AUC ratio"       = csf_plasma_rat
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Deterministic steady-state identity checks over 162-168 h (Day 7)."
+  )
+
+# At 162-168 h (~14 plasma half-lives), steady-state plasma AUC0-6 matches
+# Dose / CL within 0.5% and CSF:plasma AUC ratio is within 1% of unity.
+stopifnot(
+  all(abs(id_checks$pct_diff_auc) < 0.5),
+  all(abs(id_checks$csf_plasma_rat - 1) < 0.02)
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Visual predictive check (plasma and CSF vs. time after dose)
+
+Figure 1 of the Thomas 2025 poster displays visual predictive checks of
+flucytosine concentration against time after dose (0-12 h) separately for
+plasma and CSF. In the poster VPC, observed and predicted medians sit near
+25-35 mg/L in plasma and 20-30 mg/L in CSF, with 5th-95th prediction intervals
+spanning roughly 5-90 mg/L in both matrices.
+
+Because the AMBITION-CM trial sampled patients across days 1-7 under q6h
+standard dosing and q12h renal-adjusted dosing, the figure below plots the
+simulated steady-state concentration-time envelopes (5th, 50th, and 95th
+percentiles) versus time after dose for both regimens.
+
+```{r figure-1-vpc}
+# Replicates Figure 1 of Thomas 2025: VPC of plasma and CSF 5-FC vs. time after dose.
+vpc_data <- dplyr::bind_rows(
+  sim_cohort |>
+    dplyr::filter(treatment == "25 mg/kg q6h", time >= 162, time <= 168) |>
+    dplyr::mutate(tad = time - 162),
+  sim_cohort |>
+    dplyr::filter(treatment == "25 mg/kg q12h", time >= 156, time <= 168) |>
+    dplyr::mutate(tad = time - 156)
+) |>
+  dplyr::select(id, treatment, tad, Cc, Ccsf) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(
+    matrix = factor(
+      dplyr::recode(matrix, Cc = "Plasma", Ccsf = "CSF"),
+      levels = c("Plasma", "CSF")
+    )
+  ) |>
+  dplyr::group_by(treatment, matrix, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc, 0.05),
+    Q50 = stats::quantile(conc, 0.50),
+    Q95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_data, aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "slateblue", alpha = 0.25) +
+  geom_line(linewidth = 0.8, colour = "black") +
+  geom_line(aes(y = Q05), linetype = "dashed", linewidth = 0.5) +
+  geom_line(aes(y = Q95), linetype = "dashed", linewidth = 0.5) +
+  facet_grid(matrix ~ treatment, scales = "free_x") +
+  labs(
+    x        = "Time after dose (h)",
+    y        = "5-FC concentration (mg/L)",
+    title    = "Simulated steady-state plasma and CSF VPC by regimen (Day 7)",
+    subtitle = "Solid line: median; dashed lines and ribbon: 5th-95th percentiles (n = 200/arm)",
+    caption  = "Replicates Figure 1 of Thomas 2025 (PAGE 33 Abstr 11700)."
+  ) +
+  theme_minimal()
+```
+
+## Seven-day plasma and CSF accumulation profile
+
+With a typical plasma elimination half-life near 11-12 h and a CSF
+equilibration half-life of `ln(2) * 5.13 / 0.344 = 10.3 h`, both plasma and CSF
+accumulate over the first 48-72 h of therapy and remain stable through day 7.
+
+```{r figure-7day-accumulation}
+acc_data <- sim_cohort |>
+  dplyr::filter(treatment == "25 mg/kg q6h", time %% 2 == 0) |>
+  dplyr::select(id, time, Cc, Ccsf) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(
+    matrix = factor(
+      dplyr::recode(matrix, Cc = "Plasma", Ccsf = "CSF"),
+      levels = c("Plasma", "CSF")
+    )
+  ) |>
+  dplyr::group_by(matrix, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc, 0.05),
+    Q50 = stats::quantile(conc, 0.50),
+    Q95 = stats::quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(acc_data, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~matrix) +
+  labs(
+    x        = "Time since first dose (h)",
+    y        = "5-FC concentration (mg/L)",
+    title    = "Simulated 7-day plasma and CSF accumulation (25 mg/kg q6h)",
+    subtitle = "Median with 5th-95th percentile band (n = 200 virtual adults, median WT 53 kg)"
+  ) +
+  theme_minimal()
+```
+
+# PKNCA validation
+
+## Single-dose NCA (typical-value profiles)
+
+Single-dose NCA is computed on the typical-value profiles (53 kg cohort median
+receiving 1325 mg; 70 kg allometric reference receiving 1750 mg) for both plasma
+(`Cc`) and CSF (`Ccsf`) over 0-240 h (long enough for the closely spaced plasma and CSF eigenvalues to separate in the terminal phase), verifying `AUC0-inf` against the exact
+closed-form `Dose / CL/F` and comparing the terminal half-life against the
+two-compartment characteristic eigenvalue.
+
+```{r pknca-single-dose}
+prep_single_nca <- function(df, conc_col) {
+  d <- df |>
+    dplyr::select(id, time, treatment, Cc = dplyr::all_of(conc_col)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row per (id, treatment) with pre-dose Cc = 0.
+  dplyr::bind_rows(
+    d,
+    d |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+dose_single_df <- events_single |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_single <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+run_single_nca <- function(conc_col) {
+  conc_df  <- prep_single_nca(sim_single, conc_col)
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_single_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_single))
+}
+
+nca_single_plasma <- run_single_nca("Cc")
+nca_single_csf    <- run_single_nca("Ccsf")
+
+single_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_single_plasma$result) |> dplyr::mutate(matrix = "Plasma"),
+  as.data.frame(nca_single_csf$result)    |> dplyr::mutate(matrix = "CSF")
+) |>
+  dplyr::select(matrix, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(matrix, treatment, cmax, tmax, aucinf.obs, half.life)
+
+single_tbl |>
+  dplyr::rename(
+    "Matrix"              = matrix,
+    "Regimen"             = treatment,
+    "Cmax (mg/L)"         = cmax,
+    "Tmax (h)"            = tmax,
+    "AUC0-inf (mg*h/L)"   = aucinf.obs,
+    "Half-life (h)"       = half.life
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Typical-value single-dose PKNCA summary (0-240 h)."
+  )
+
+# Exact analytical eigenvalues of the linear plasma-CSF disposition matrix
+# (eliminating at k10 = cl/vc, transferring via k12 = q_csf/vc and k21 = q_csf/v_csf).
+analytic_thalf <- function(wt) {
+  cl  <- 7.9 * (wt / 70)^0.75
+  vc  <- 133 * (wt / 70)^1.00
+  k10 <- cl / vc
+  k12 <- 0.344 / vc
+  k21 <- 0.344 / 5.13
+  s   <- k10 + k12 + k21
+  lam <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  log(2) / lam
+}
+
+# Verify PKNCA AUC0-inf against Dose / CL and half-life against log(2)/lambda_z.
+expected_single <- tibble::tribble(
+  ~treatment,                   ~wt, ~dose_mg,
+  "53 kg, 1325 mg single dose",  53,  25 * 53,
+  "70 kg, 1750 mg single dose",  70,  25 * 70
+) |>
+  dplyr::mutate(
+    expected_auc   = dose_mg / (7.9 * (wt / 70)^0.75),
+    expected_thalf = vapply(wt, analytic_thalf, numeric(1))
+  )
+
+chk_single <- single_tbl |>
+  dplyr::left_join(expected_single, by = "treatment") |>
+  dplyr::mutate(
+    auc_err_pct   = 100 * abs(aucinf.obs - expected_auc) / expected_auc,
+    thalf_err_pct = 100 * abs(half.life - expected_thalf) / expected_thalf
+  )
+
+stopifnot(
+  nrow(chk_single) == 4L,
+  !anyNA(chk_single$aucinf.obs),
+  !anyNA(chk_single$half.life),
+  all(chk_single$auc_err_pct   < 1.0),
+  all(chk_single$thalf_err_pct < 2.0)
+)
+```
+
+## Steady-state cohort NCA (Day 7, n = 200 per arm)
+
+Steady-state NCA is computed on the 200-subject-per-arm virtual cohort over the
+final dosing interval on Day 7 (`162-168 h` for 25 mg/kg q6h and `156-168 h`
+for 25 mg/kg q12h).
+
+```{r pknca-steady-state}
+run_ss_nca <- function(df, conc_col, trt, start_h, end_h) {
+  sub_sim <- df |>
+    dplyr::filter(treatment == trt, time >= start_h, time <= end_h) |>
+    dplyr::select(id, time, treatment, Cc = dplyr::all_of(conc_col)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  sub_dose <- events_cohort |>
+    dplyr::filter(treatment == trt, evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(sub_sim, Cc ~ time | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(sub_dose, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start   = start_h,
+    end     = end_h,
+    cmax    = TRUE,
+    cmin    = TRUE,
+    tmax    = TRUE,
+    auclast = TRUE,
+    cav     = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_ss_plasma_q6  <- run_ss_nca(sim_cohort, "Cc",   "25 mg/kg q6h",  162, 168)
+nca_ss_csf_q6     <- run_ss_nca(sim_cohort, "Ccsf", "25 mg/kg q6h",  162, 168)
+nca_ss_plasma_q12 <- run_ss_nca(sim_cohort, "Cc",   "25 mg/kg q12h", 156, 168)
+nca_ss_csf_q12    <- run_ss_nca(sim_cohort, "Ccsf", "25 mg/kg q12h", 156, 168)
+
+ss_res <- dplyr::bind_rows(
+  as.data.frame(nca_ss_plasma_q6$result)  |> dplyr::mutate(matrix = "Plasma"),
+  as.data.frame(nca_ss_csf_q6$result)     |> dplyr::mutate(matrix = "CSF"),
+  as.data.frame(nca_ss_plasma_q12$result) |> dplyr::mutate(matrix = "Plasma"),
+  as.data.frame(nca_ss_csf_q12$result)    |> dplyr::mutate(matrix = "CSF")
+)
+
+stopifnot(
+  nrow(ss_res) == 4L * n_per_arm * 5L,
+  !anyNA(ss_res$PPORRES)
+)
+
+ss_summary <- ss_res |>
+  dplyr::group_by(treatment, matrix, PPTESTCD) |>
+  dplyr::summarise(
+    median = stats::median(PPORRES),
+    p05    = stats::quantile(PPORRES, 0.05),
+    p95    = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    parameter = vapply(PPTESTCD, nlmixr2lib::ncaParamLabel, character(1))
+  ) |>
+  dplyr::select(treatment, matrix, parameter, median, p05, p95)
+
+ss_summary |>
+  dplyr::rename(
+    "Regimen"       = treatment,
+    "Matrix"        = matrix,
+    "NCA parameter" = parameter,
+    "Median"        = median,
+    "5th pct"       = p05,
+    "95th pct"      = p95
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = paste(
+      "Simulated Day-7 steady-state PKNCA summary (n = 200/arm).",
+      "Concentrations in mg/L, AUC in mg*h/L, Tmax in h after dose."
+    )
+  )
+```
+
+## Comparison against published exposure
+
+Thomas 2025 is a conference abstract and poster and does not tabulate NCA
+metrics, so a formal `ncaComparisonTable()` against published NCA numbers is
+not applicable. Instead, we check that the simulated Day-7 steady-state plasma
+and CSF medians under the standard AMBITION-CM regimen (25 mg/kg q6h) fall
+within the visual central tendency of Figure 1 of the poster (roughly
+20-45 mg/L for both plasma and CSF, with 95th percentiles near 65-110 mg/L),
+and that the dose-halved q12h regimen yields approximately half the daily
+exposure.
+
+```{r vpc-visual-gate}
+med_q6_plasma <- ss_res |>
+  dplyr::filter(treatment == "25 mg/kg q6h", matrix == "Plasma", PPTESTCD == "cav") |>
+  dplyr::pull(PPORRES) |>
+  stats::median()
+med_q6_csf <- ss_res |>
+  dplyr::filter(treatment == "25 mg/kg q6h", matrix == "CSF", PPTESTCD == "cav") |>
+  dplyr::pull(PPORRES) |>
+  stats::median()
+med_q12_plasma <- ss_res |>
+  dplyr::filter(treatment == "25 mg/kg q12h", matrix == "Plasma", PPTESTCD == "cav") |>
+  dplyr::pull(PPORRES) |>
+  stats::median()
+
+cat(sprintf("Day-7 median Cavg (25 mg/kg q6h):  Plasma = %.1f mg/L, CSF = %.1f mg/L\n",
+            med_q6_plasma, med_q6_csf))
+cat(sprintf("Day-7 median Cavg (25 mg/kg q12h): Plasma = %.1f mg/L (ratio q12h/q6h = %.2f)\n",
+            med_q12_plasma, med_q12_plasma / med_q6_plasma))
+
+# Cohort-level sanity bounds well outside multi-thread RNG spread (theoretical
+# typical Cavg for 53 kg adult is 34.4 mg/L q6h and 17.2 mg/L q12h).
+stopifnot(
+  med_q6_plasma > 20, med_q6_plasma < 50,
+  med_q6_csf    > 20, med_q6_csf    < 50,
+  abs(med_q12_plasma / med_q6_plasma - 0.5) < 0.15
+)
+```
+
+# Assumptions and deviations (Errata)
+
+- **Conference abstract and poster source (no full manuscript or DOI).** This
+  model is extracted from PAGE 33 (2025) Abstract 11700 and its accompanying
+  poster PDF (`11700.pdf`), which together form the complete source. Conference
+  abstracts carry no DOI, and no erratum or full journal manuscript was
+  available at the time of extraction.
+
+- **Unreported IIV on CSF volume `V2` (`etalv_csf ~ fixed(0)`).** Both the
+  abstract and the poster Results state that "the model benefited from
+  inter-individual variability on all parameters", yet Poster Table 1 leaves
+  the `BSV(CV%)` cell for `V2` blank. Rather than substituting a class-typical
+  placeholder, `etalv_csf` is encoded as `fixed(0)` in `ini()`.
+
+- **Identical 80.5% BSV(CV%) reported for `Ka`, `V`, and `Q/F`.** Poster
+  Table 1 prints the exact same `BSV(CV%)` value (`80.5`) for `Ka`, `V`, and
+  `Q/F`. Notably, `sqrt(exp(0.5) - 1) * 100 = 80.54%`, the exact CV%
+  corresponding to an `omega^2 = 0.5` variance (a common `nlmixr2` initial
+  estimate). This suggests either that those three variance terms stayed at or
+  were held near `0.5`, that a shared random effect was used, or that a value
+  was copied across rows in the poster table. Because no shared-eta structure
+  or covariance block is reported, the packaged model encodes three independent
+  diagonal etas (`omega^2 = log(0.805^2 + 1) = 0.499578`).
+
+- **Typesetting error in the poster differential equations.** The poster prints
+  `d/dt(plasma) = (Ka * depot) - (CL/V * plasma) + (Q/V2 * CSF) - (Q/V * CSF)`
+  and `d/dt(CSF) = (Q/V * CSF) - (Q/V2 * CSF)`, substituting `CSF` where
+  `plasma` belongs in the `Q/V` transfer term. Taken literally, `CSF(t)` would
+  remain identically zero for all time. The packaged model corrects this
+  transfer term to `(Q/V) * central = q_csf * Cc`, preserving mass balance and
+  reproducing the CSF concentration range in Figure 1.
+
+- **Unstated allometric reference weight (70 kg assumed).** Poster Methods note
+  "Allometric scalling was included as a prior" and Table 1 lists fixed
+  exponents `0.750` on `CL` and `1.00` on `V`, but neither the abstract nor the
+  poster states the reference body weight. Standard adult allometric scaling
+  (`WT / 70`) is encoded; the cohort median weight was 53 kg (range 34-119 kg).
+  Had the authors centred weight at 53 kg instead of 70 kg, a 53 kg adult's
+  typical `CL/F` would be 7.9 L/h rather than 6.41 L/h (~23% higher clearance,
+  ~19% lower steady-state plasma concentrations) and `V/F` would be 133 L
+  rather than 100.7 L.
+
+- **Allometric scaling applied to `CL/F` and `V/F` only; `/F` notation.**
+  Poster Table 1 tabulates weight exponents only on `CL` and `V`, leaving `Q/F`
+  and `V2` unscaled; the packaged model follows Table 1 exactly. Although
+  Table 1 writes `CL/F` and `Q/F` with `/F` and `V` and `V2` without `/F`,
+  dosing is oral with no estimated bioavailability, so all clearances and
+  volumes are apparent.
+
+- **Unstated concentration, dosing, and additive-error units.** Table 1 gives
+  `add.err_CSF = 0.956` and Figure 1 labels the y-axis `5-FC concentration`
+  without explicit units. With oral flucytosine dosed in `mg` and volumes in
+  `L`, concentrations and `addSd_Ccsf` have units of `mg/L` (`= ug/mL`),
+  consistent with clinical flucytosine levels (20-100 mg/L) in AMBITION-CM
+  (Jarvis et al. 2022; Stott et al. 2023) and with the y-axis range (0-200) of
+  Figure 1.
+
+- **Dosing regimen for vignette simulations.** The abstract and poster specify
+  oral flucytosine across up to 7 days in AMBITION-CM without restating the
+  mg/kg schedule. Vignette simulations therefore adopt the published
+  AMBITION-CM dosing schedule (25 mg/kg q6h standard, and 25 mg/kg q12h for
+  renal impairment).
+
+- **Minor source text discrepancies.** The PAGE abstract webpage title
+  duplicates the word "adults" ("cryptococcal meningitis adults in Africa") and
+  prints "Meinjes G", whereas the poster omits the duplicated word and prints
+  "G Meintjes"; the model's `reference` field preserves the official PAGE
+  abstract citation verbatim. Poster Results write "Median weight (max, min)
+  was 53kg (34, 119)", which is clearly `(min, max)`.
+
+- **Screened covariates not retained.** Creatinine (`CREAT`), creatinine
+  clearance (`CRCL`), and neutrophil count (`NEUT`) were screened and not
+  retained; they are recorded in `covariatesDataExcluded` without summary
+  statistics or units (not reported in the source).

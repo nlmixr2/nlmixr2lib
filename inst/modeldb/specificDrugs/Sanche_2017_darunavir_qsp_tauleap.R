@@ -17,7 +17,19 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
   # Productively infected CD4+ T cells (wild type) have no canonical compartment analogue.
   # mrg1..mrg6 hold the MRG32k3a generator and kleap the leap counter.
   paper_specific_compartments <- c("inf_wt", "mrg1", "mrg2", "mrg3", "mrg4", "mrg5", "mrg6", "kleap")
-  paper_specific_parameters <- c("tend")
+  paper_specific_parameters <- c(
+    "time_end_schedule",
+    "a_total",
+    "kl_drv",
+    "lr_chronic",
+    "lrsd_chronic",
+    "lr_acute",
+    "lrsd_acute",
+    "acute_phase",
+    "cells_per_copy",
+    "start_suppressed",
+    "dt_leap"
+  )
 
   units <- list(
     time = "day",
@@ -118,13 +130,13 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
     lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group) (unitless)")  # Methods 'Simulations': groups share an infection phase
-    tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
-    dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
-    atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
+    tdelay_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
+    kdeath_infected <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
+    a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
     start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     dt_leap <- fixed(1 / 240); label("Tau-leap step (day)")  # Supplement 'Algorithm': Delta t = 0.1 hour
-    tend <- fixed(336); label("Last time at which leaps and delayed arrivals are scheduled (day)")  # Main text: 48-week trials
+    time_end_schedule <- fixed(336); label("Last time at which leaps and delayed arrivals are scheduled (day)")  # Main text: 48-week trials
     mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1 (set per subject) (unitless)")
     mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2 (set per subject) (unitless)")
     mrg_seed3 <- fixed(12345); label("MRG32k3a generator seed 3 (set per subject) (unitless)")
@@ -157,13 +169,13 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     lic50i_drv <- lic50_drv + etalic50_drv
     # viral expansion rate r (1/day): log-normal, phase-specific mean and SD; R0 = (1 + r / dy) * exp(r * tau)
     rgrowth <- exp((1 - acute_phase) * lr_chronic + acute_phase * lr_acute + etalr * ((1 - acute_phase) * lrsd_chronic + acute_phase * lrsd_acute))
-    r0 <- (1 + rgrowth / dy) * exp(rgrowth * tau_ecl)
+    r0 <- (1 + rgrowth / kdeath_infected) * exp(rgrowth * tdelay_ecl)
     fit_wt <- 1
     f_wt <- 1
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
     setpoint <- HIV_VLOAD * cells_per_copy
-    lambda <- setpoint * dy * r0 / (r0 - 1)
-    y0tot <- (1 - start_suppressed) * setpoint + start_suppressed * atot / dy
+    lambda <- setpoint * kdeath_infected * r0 / (r0 - 1)
+    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / kdeath_infected
 
     # ---- Stochastic state: infected cells per strain, MRG32k3a generator, leap counter ----
     d/dt(inf_wt) <- 0
@@ -174,7 +186,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     d/dt(mrg5) <- 0
     d/dt(mrg6) <- 0
     d/dt(kleap) <- 0
-    inf_wt(0) <- y0tot * f_wt
+    inf_wt(0) <- y0_total * f_wt
     mrg1(0) <- mrg_seed1
     mrg2(0) <- mrg_seed2
     mrg3(0) <- mrg_seed3
@@ -185,7 +197,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     # leap k happens at t = k / nld exactly, so leap times coincide exactly with whole-day
     # dosing records instead of drifting from them by rounding error
     nld <- floor(1 / dt_leap + 0.5)
-    ntau <- floor(tau_ecl * nld + 0.5)
+    ntau <- floor(tdelay_ecl * nld + 0.5)
 
     # ---- Drug effect at the current time ----
     c_drv_cur <- Cc
@@ -193,8 +205,8 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     rx_wt <- r0 * fit_wt * ufr_wt
 
     # ---- Outputs ----
-    ytot <- inf_wt
-    VL <- ytot / cells_per_copy
+    y_total <- inf_wt
+    VL <- y_total / cells_per_copy
 
     # ---- Tau-leap step (Supplement 'Simulating viral kinetics'), run once per leap time ----
     # The model schedules its own leaps (obs()); every count is drawn from the
@@ -202,14 +214,14 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     # y(t) to y(t + dt_leap): reservoir activations and deaths are applied at t, and the
     # new infections drawn at t are delivered tau later (between the leaps at t + tau and
     # t + tau + dt_leap), when those cells start producing virus.
-    if (t >= kleap / nld - 1e-9 && (kleap + 1) / nld <= tend + 1e-9) {
+    if (t >= kleap / nld - 1e-9 && (kleap + 1) / nld <= time_end_schedule + 1e-9) {
       r10 <- mrg1; r11 <- mrg2; r12 <- mrg3; r20 <- mrg4; r21 <- mrg5; r22 <- mrg6
       ycur_wt <- inf_wt
       npre <- 0
       if (kleap < 0.5) {
         # first leap: Poisson initial composition, then the infections generated during the
         # eclipse period before t = 0 by that constant pre-trial state
-        mu <- y0tot * f_wt
+        mu <- y0_total * f_wt
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
@@ -218,13 +230,13 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
         npre <- ntau
       }
       # latent-reservoir activations, then deaths of productively infected cells
-      mu <- atot * f_wt * dt_leap
+      mu <- a_total * f_wt * dt_leap
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
       nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
       nres_wt <- nn
-      mu <- ycur_wt * (1 - exp(-dy * dt_leap))
+      mu <- ycur_wt * (1 - exp(-kdeath_infected * dt_leap))
       p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
       p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
       if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
@@ -241,15 +253,15 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
           rsrc_wt <- rx_wt
           tarr <- (kleap + ntau + 0.5) / nld
         }
-        sden <- lambda + dy * (rsrc_wt * ycur_wt)
-        mu <- dt_leap * dy * lambda * rsrc_wt * ycur_wt / sden
+        sden <- lambda + kdeath_infected * (rsrc_wt * ycur_wt)
+        mu <- dt_leap * kdeath_infected * lambda * rsrc_wt * ycur_wt / sden
         p1 <- 1403580 * r11 - 810728 * r10; p1 <- p1 - 4294967087 * floor(p1 / 4294967087); r10 <- r11; r11 <- r12; r12 <- p1
         p2 <- 527612 * r22 - 1370589 * r20; p2 <- p2 - 4294944443 * floor(p2 / 4294944443); r20 <- r21; r21 <- r22; r22 <- p2
         if (p1 > p2) { u <- (p1 - p2) * 2.328306549295727688e-10 } else { u <- (p1 - p2 + 4294967087) * 2.328306549295727688e-10 }
         nn <- 0; if (mu > 100) { nn <- max(0, floor(mu + sqrt(mu) * probit(u) + 0.5)) } else { if (mu > 0) { pk <- exp(-mu); cdf <- pk; while (u > cdf && nn < 1000) { nn <- nn + 1; pk <- pk * mu / nn; cdf <- cdf + pk } } }
         ninf_wt <- nn
         narr_wt <- ninf_wt
-        if (narr_wt > 0 && tarr <= tend) { evid_(tarr, 1, narr_wt, 4) }
+        if (narr_wt > 0 && tarr <= time_end_schedule) { evid_(tarr, 1, narr_wt, 4) }
         ipass <- ipass + 1
       }
       ynew_wt <- ycur_wt + nres_wt - ndth_wt

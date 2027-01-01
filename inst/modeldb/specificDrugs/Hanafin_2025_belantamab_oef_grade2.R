@@ -74,11 +74,11 @@ Hanafin_2025_belantamab_oef_grade2 <- function() {
     # Methods delta of 2.0 ug/mL Cavg28, so the per-ug/mL log-hazard slope
     # is log(HR) / 2. No baseline hazard (Cox model; relative hazard
     # only), no IIV, no residual error, no observation endpoint.
-    e_cav_haz <- log(1.57) / 2; label("Log hazard ratio per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Table S3 'Time to first grade >=2 OEF (KVA)' Belantamab mafodotin Cavg28 HR 1.57 (1.26-1.95) per 2.0 ug/mL (Supplementary Methods delta)
+    cov_cav_haz <- log(1.57) / 2; label("Log hazard ratio per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Table S3 'Time to first grade >=2 OEF (KVA)' Belantamab mafodotin Cavg28 HR 1.57 (1.26-1.95) per 2.0 ug/mL (Supplementary Methods delta)
   })
 
   model({
-    lhr <- e_cav_haz * CAV
+    lhr <- cov_cav_haz * CAV
     hr <- exp(lhr)
   })
 }

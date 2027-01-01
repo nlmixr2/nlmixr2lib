@@ -83,7 +83,7 @@ VanDeVyver_2022_ceacam5tcb_cx1_invitro <- function() {
     label("Killing-rate EC50 (pM)") # Table S1 CEACAM5 CX1: EC50 = 15.8 pM (RSE 56.3%)
     lkkill <- fixed(log(0.148))
     label("Maximum killing rate kmax (1/h)") # Table S1 CEACAM5 CX1: kmax = 0.148 1/h (RSE 7.6%)
-    ltau <- fixed(log(12.5))
+    lmtt_effect <- fixed(log(12.5))
     label("Transit time of the killing-signal delay tau (h)") # Table S1 CEACAM5 CX1: tau = 12.5 h (RSE 11.2%)
     lkgrow <- fixed(log(0.145))
     label("Logistic tumor growth rate kg (1/h)") # Table S1 CEACAM5 CX1: kg = 0.145 1/h (RSE 5.38%)
@@ -102,7 +102,7 @@ VanDeVyver_2022_ceacam5tcb_cx1_invitro <- function() {
   model({
     ec50 <- exp(lec50)
     kmax <- exp(lkkill)
-    tau <- exp(ltau)
+    mtt_effect <- exp(lmtt_effect)
     kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
     rbase <- exp(lrbase)
@@ -115,9 +115,9 @@ VanDeVyver_2022_ceacam5tcb_cx1_invitro <- function() {
 
     # Eqs. 5-7: three transit compartments give the delayed drug effect;
     # k1(0) = k2(0) = k3(0) = 0 (Methods, p. 4).
-    d/dt(effect1) <- (kel - effect1) / tau
-    d/dt(effect2) <- (effect1 - effect2) / tau
-    d/dt(effect3) <- (effect2 - effect3) / tau
+    d/dt(effect1) <- (kel - effect1) / mtt_effect
+    d/dt(effect2) <- (effect1 - effect2) / mtt_effect
+    d/dt(effect3) <- (effect2 - effect3) / mtt_effect
 
     # Eq. 8: logistic tumor growth minus delayed killing. The printed Eq. 8
     # drops the '* Tumor' factor on the growth term; the Table S1 units (kg in

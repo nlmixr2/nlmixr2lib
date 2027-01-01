@@ -78,7 +78,7 @@ str(modellib("Ibrahim_2023_ibrutinib_leukocyte_spd")()$population)
 | `EFF = IMAX * AUC / (IAUC50 + AUC)` | `effauc <- imax_pbtk * AUC_IBRU / (iauc50_pbtk + AUC_IBRU)` | eq. 1 |
 | `d(pBTK)/dt = Rin*(1-EFF) - kout*pBTK` | `d/dt(pbtk)` | eq. 1 |
 | `pBTKeff = pBTKbaseline - pBTK` | `pbtk_eff <- pbtk_base - pbtk` | Appendix S2 |
-| `resist = exp(-lambda_dec * t)` | `resist <- exp(-lambda_dec * t)` | Appendix S2 |
+| `resist = exp(-kdecay_drug_effect * t)` | `resist <- exp(-kdecay_drug_effect * t)` | Appendix S2 |
 | `CLLsubpop,3,baseline = frc2 * CLLtiss,baseline` | `cll_subpop3_base <- frc2 * clltiss0` | main text (kdist definition) |
 | `kdist = (kh + kd,bld) * CLLbld,baseline / CLLsubpop,3,baseline` | `kdist <- (kh + kd_bld) * (cllbld0 / cll_subpop3_base)` | main text (kdist definition) |
 | `d(CLLsubpop,1)/dt` | `d/dt(cll_subpop1)` | eq. S4 |
@@ -94,12 +94,12 @@ str(modellib("Ibrahim_2023_ibrutinib_leukocyte_spd")()$population)
 | `d(transit)/dt = Rin*(1+EFF) - ktr*transit` | `d/dt(transit1)` | eq. 2 |
 | `d(iBP)/dt = ktr*transit - kout*iBP` | `d/dt(sbp)`, `d/dt(dbp)` | eq. 3 |
 | `ktr,iBP = (n+1)/MTT,  n = 1` | `ktr_sbp <- ntransit_sbp / mtt_sbp` | main text, "PK-blood pressure model" |
-| `MTTsBP = e^(LN(79.9) - 5.04*LN(Age/63))` | `mtt_sbp <- exp(lmtt_sbp + eta + e_age_mtt_sbp*log(AGE/63))` | Table 2 footnote c |
-| `dBPbaseline = e^(LN(69.7) - 0.204*LN(Age/63))` | `dbpbase <- exp(lrbase_dbp + eta + e_age_base_dbp*log(AGE/63))` | Table 2 footnote b |
+| `MTTsBP = e^(LN(79.9) - 5.04*LN(Age/63))` | `mtt_sbp <- exp(lmtt_sbp + eta + cov_age_mtt_sbp*log(AGE/63))` | Table 2 footnote c |
+| `dBPbaseline = e^(LN(69.7) - 0.204*LN(Age/63))` | `dbpbase <- exp(lrbase_dbp + eta + cov_age_base_dbp*log(AGE/63))` | Table 2 footnote b |
 | `d(S1)/dt = -lambda12*S1 - lambda13*S1` | `d/dt(s_alive)` | eq. S1 |
 | `d(S2)/dt = lambda12*S1` | `d/dt(s_dropout)` | eq. S2 |
 | `d(S3)/dt = lambda13*S1` | `d/dt(s_death)` | eq. S3 |
-| `lambda12 = 0.00908 * e^(-0.89*LN(Leukocyte/12))` | `lambda12 <- exp(llambda12)*exp(e_wbc_lambda12*log(WBC/12))` | Table 2 footnote e |
+| `lambda12 = 0.00908 * e^(-0.89*LN(Leukocyte/12))` | `lambda12 <- exp(lhaz_rate_dropout)*exp(cov_wbc_lambda12*log(WBC/12))` | Table 2 footnote e |
 | `lambda13 = 0.00275 * e^(0.563*LN(SPD/14) + 1.42*del(17p))` | `lambda13 <- ...` | Table 2 footnote f |
 
 ## Parameters: control stream vs. published table
@@ -119,14 +119,14 @@ trace <- tibble::tribble(
   "leuk/SPD", "NRMbld,TN",         3.4941826,      32.9,      "Table 1",
   "leuk/SPD", "NRMbld,RR",         2.8503700,      17.3,      "Table 1",
   "leuk/SPD", "NRMLN",             0.7843116,      2.19,      "Table 1",
-  "leuk/SPD", "kp",               -5.4811627,      0.00416,   "Table 1",
-  "leuk/SPD", "kh",               -0.7571987,      0.469,     "Table 1",
+  "leuk/SPD", "kgrow",               -5.4811627,      0.00416,   "Table 1",
+  "leuk/SPD", "k_cll_blood_cll_subpop3",               -0.7571987,      0.469,     "Table 1",
   "leuk/SPD", "kd,bld",           -4.8761701,      0.00763,   "Table 1",
   "leuk/SPD", "kd,tiss",          -1.7320378,      0.177,     "Table 1",
   "leuk/SPD", "IAUC50,pBTK",       3.5299932,      34.1,      "Table 1",
-  "leuk/SPD", "slp2",              2.4260423,      11.3,      "Table 1",
-  "leuk/SPD", "slp3",             -2.3192759,      0.0983,    "Table 1",
-  "leuk/SPD", "lambda_dec",       -7.0012733,      0.000911,  "Table 1",
+  "leuk/SPD", "slope_detachment_fast",              2.4260423,      11.3,      "Table 1",
+  "leuk/SPD", "slope_detachment_slow",             -2.3192759,      0.0983,    "Table 1",
+  "leuk/SPD", "kdecay_drug_effect",       -7.0012733,      0.000911,  "Table 1",
   "sBP",      "sBPbaseline",       4.83995310,     126,       "Table 2",
   "sBP",      "MTTsBP",            4.38126172,     79.9,      "Table 2",
   "sBP",      "Emax,sBP",         -2.17877709,     0.113,     "Table 2",
@@ -195,7 +195,7 @@ concentration bookkeeping.
 | `leukocyte` | 10^9 cells/L | `(cll_bld + nrmbld) / v_blood`, vbld = 5 L |
 | `tumorSpd` | cm^2 | |
 | `sbp`, `dbp` | mmHg | |
-| `kp`, `kh`, `kd_bld`, `kd_tiss`, `kdist`, `kdtch`, `kout_pbtk`, `lambda_dec` | 1/day | |
+| `kgrow`, `k_cll_blood_cll_subpop3`, `kd_bld`, `kd_tiss`, `kdist`, `kdtch`, `kout_pbtk`, `kdecay_drug_effect` | 1/day | |
 | `sc_cells_spd` | cm^2 / 10^9 cells | bridges the two measurement scales |
 | `sc_spd_cells` | 10^9 cells / cm^2 | reciprocal |
 | `s_alive`, `s_dropout`, `s_death`, `sur` | probability | |
@@ -309,11 +309,11 @@ stopifnot(isTRUE(all.equal(range(simFree$pbtk), c(1, 1), tolerance = 1e-8)))
 # 2. the blood pool flux balance holds at t = 0
 row0 <- simFree[simFree$time == 0, ]
 influx  <- row0$kdist * row0$cll_subpop3 * row0$sc_spd_cells
-efflux  <- (row0$kh + row0$kd_bld) * row0$cll_bld
+efflux  <- (row0$k_cll_blood_cll_subpop3 + row0$kd_bld) * row0$cll_bld
 stopifnot(isTRUE(all.equal(influx, efflux, tolerance = 1e-8)))
 
 # 3. the predicted tissue growth rate matches the algebra above
-predictedGrowth <- row0$spdbase * (row0$kp - row0$kd_bld * row0$cllbld0 / row0$clltiss0)
+predictedGrowth <- row0$spdbase * (row0$kgrow - row0$kd_bld * row0$cllbld0 / row0$clltiss0)
 
 tibble::tibble(
   Check = c("pBtk range without drug", "blood-pool influx at t=0",
@@ -402,7 +402,7 @@ tibble::tibble(
 
 Figure 4 of Ibrahim 2023 summarises the relative change of the individual
 predictions of **total CLL count** from baseline, with the median and the 10th
-and 90th percentiles, for the three schedules. `totalCll` is exposed by the model
+and 90th percentiles, for the three schedules. `cll_total` is exposed by the model
 file (the three lymphoid-tissue subpopulations converted to the cell scale plus
 the peripheral-blood pool).
 
@@ -436,7 +436,7 @@ simSchedule <- function(s, times = seq(0, 730, by = 10)) {
 }
 
 simPop <- lapply(schedLevels, simSchedule) |> bind_rows()
-stopifnot(!anyNA(simPop$totalCll))
+stopifnot(!anyNA(simPop$cll_total))
 # Guard: confirm between-subject variability was actually sampled. If this
 # fails the "population" simulation collapsed onto a single typical subject.
 stopifnot(n_distinct(round(simPop$iauc50_pbtk, 8)) > 1)
@@ -444,7 +444,7 @@ stopifnot(n_distinct(round(simPop$iauc50_pbtk, 8)) > 1)
 relChange <- simPop |>
   group_by(schedule, id) |>
   arrange(time, .by_group = TRUE) |>
-  mutate(rel = 100 * (totalCll / first(totalCll) - 1)) |>
+  mutate(rel = 100 * (cll_total / first(cll_total) - 1)) |>
   ungroup() |>
   group_by(schedule, time) |>
   summarise(p10 = quantile(rel, 0.10), p50 = median(rel),
@@ -620,9 +620,9 @@ hrGrid <- function(wbc, spd_cm2, del17p) {
                   useLinCmt = FALSE, returnType = "data.frame")[1, ]
 }
 ref  <- hrGrid(12, 14, 0)
-hrWbc  <- hrGrid(2, 14, 0)$lambda12  / ref$lambda12    # 10-unit DECREASE in leukocyte
-hrSpd  <- hrGrid(12, 24, 0)$lambda13 / ref$lambda13    # 10-unit INCREASE in SPD
-hrDel  <- hrGrid(12, 14, 1)$lambda13 / ref$lambda13    # del(17p) present
+hrWbc  <- hrGrid(2, 14, 0)$haz_rate_dropout  / ref$haz_rate_dropout    # 10-unit DECREASE in leukocyte
+hrSpd  <- hrGrid(12, 24, 0)$haz_rate_death / ref$haz_rate_death    # 10-unit INCREASE in SPD
+hrDel  <- hrGrid(12, 14, 1)$haz_rate_death / ref$haz_rate_death    # del(17p) present
 
 tibble::tibble(
   Check = c("max |S1 + S2 + S3 - 1|",
@@ -747,10 +747,10 @@ system, and replication of the paper's Figures 3, 4 and 5.
    forward simulation. This value is **not** from the paper.
 8. **The del(17p) coefficient is placed on the death hazard.** Table 2 labels the
    row "Coefficient of deletion (17p) on lambda12", but footnote f writes the
-   term inside the `lambda13` equation and the Results narrative states that
+   term inside the `haz_rate_death` equation and the Results narrative states that
    del(17p) patients had a higher probability of *death*. The footnote equation
    and the narrative agree with each other against the row label, so the
-   coefficient is encoded on `lambda13`.
+   coefficient is encoded on `haz_rate_death`.
 9. **The competing-risk model runs on a month axis.** Its transition rate
    constants are per month (Table 2), whereas the three PK-PD models are per day.
    Coupling them requires a time-unit conversion, done explicitly in the chunks

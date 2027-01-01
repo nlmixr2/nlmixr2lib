@@ -64,10 +64,10 @@ parenthesised figures there are relative standard errors) unless stated.
 | `lq` (Q) | log(0.067) L/min | Table 4 'Intercompartmental clearance, L/min' |
 | `lcl_form_m3g` (CL1) | log(0.049) L/min at 6.13 kg | Table 4 'CL1 6.13kg' |
 | `lcl_form_m6g` (CL2) | log(0.0051) L/min at 6.13 kg | Table 4 'CL2 6.13kg' |
-| `e_wt_cl_form` (EXF) | 0.85 | Table 4 'EXF' |
+| `cov_wt_cl_form` (EXF) | 0.85 | Table 4 'EXF' |
 | `lcl_m3g` (CL3) | log(0.0086) L/min at 6.13 kg | Table 4 'CL3 6.13kg' |
 | `lcl_m6g` (CL4) | log(0.0053) L/min at 6.13 kg | Table 4 'CL4 6.13kg' |
-| `e_wt_cl_metab` (EXE) | 1.25 | Table 4 'EXE' |
+| `cov_wt_cl_metab` (EXE) | 1.25 | Table 4 'EXE' |
 | `lvc_m3g` | log(11.8/70) L/kg, fixed | Methods (11.8 L/70 kg, from Meineke 2002); Table 4 prints 0.17 L/kg |
 | `lvc_m6g` | log(16.6/70) L/kg, fixed | Methods (16.6 L/70 kg, from Lotsch 2002); Table 4 prints 0.24 L/kg |
 | `etalvc` | 0.576 | Table 4 IIV 'V1' (variance) |

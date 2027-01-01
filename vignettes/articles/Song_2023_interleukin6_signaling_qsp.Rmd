@@ -65,7 +65,7 @@ all 12 sets by passing them as a per-solve parameter table.
 | Species balances `d/dt(...)` | 62 states, order `y(1)`-`y(62)` | MATLAB `coreFile_IL6` `dsdt(1)`-`dsdt(62)` |
 | IL-6 and sIL-6R constant | `d/dt(IL6) <- 0`, `d/dt(sIL6R) <- 0` | `dsdt(1) = 0`, `dsdt(6) = 0`; Discussion ("IL-6 and sIL-6 levels are constant over four hours") |
 | Non-refitted rate constants (40) | `fixed()` | Supplementary Table 3, column 'Values' |
-| Refitted rate constants (15): `p2cl`, `p13`, `p6`, `p8`, `p9`, `p11`, `p12`, `kf35`, `k_dp_raf`, `k_amekraf`, `k_aerkmek`, `ked3`, `k_dperkp`, `k_apip2`, `k_aakt` | best-fit set 1 | Supplementary Table 6, column 1 |
+| Refitted rate constants (15): `koff_il6_il6r`, `slope_inhibition_socs3`, `k_Rcomplex_a_Rcomplex`, `k_dephosphorylation_stat3`, `ksyn_socs3_mrna`, `ksyn_socs3`, `kdeg_socs3`, `kon_rcomplex_ras_gdp`, `k_dp_raf`, `k_amekraf`, `k_aerkmek`, `k_dephosphorylation_erk`, `k_dperkp`, `k_apip2`, `k_aakt` | best-fit set 1 | Supplementary Table 6, column 1 |
 | Refitted initial concentrations (13) | best-fit set 1 | Supplementary Table 6, column 1 |
 | Non-refitted initial concentrations: Ptase1 66.4, Ptase2 370, Ptase3 1660, Raf 66.4, PDK1 1580 nM | `fixed()` | Supplementary Table 2 |
 | `gp130(0) = ratio4 * IL6R_0`, `ratio4 = 46.8059 / 1.8` | linked to the fitted IL-6R | Methods 'Model construction'; Supplementary Table 2 (gp130 46.8059 nM at IL-6R 1.8 nM; bounds written as `[IL6R]*ratio4`) |
@@ -148,13 +148,13 @@ fits <- data.frame(
     6.59059531855484, 6.99880898210505, 6.59922307369385, 6.87271457705372,
     6.59922307369385, 6.75896968115082, 6.9873278142681, 6.93736742527982
   ),
-  ked3 = c(
+  k_dephosphorylation_erk = c(
     0.00204137788213056, 0.855073922581846, 0.00112337201907457,
     4.10896960649732, 168.016737836046, 1.12458716249722, 0.0999918747406333,
     0.000638801624139502, 0.0999918747406333, 0.855073922581846,
     186.544200681944, 0.00114378545412736
   ),
-  kf35 = c(
+  kon_rcomplex_ras_gdp = c(
     1.28285315303545e-05, 1.79100951306064e-07, 2.30428830382081e-05,
     0.0010743187867767, 0.000815744421394932, 0.00379776010784741,
     0.00527011256302094, 2.28019940809387e-05, 0.00527011256302094,
@@ -172,7 +172,7 @@ fits <- data.frame(
     1.85127064694168e-05, 0.0048749387073998, 1.85127064694168e-05,
     2.68044555137786e-06, 2.59606159337675e-07, 0.00401738635065786
   ),
-  p12 = c(
+  kdeg_socs3 = c(
     0.996212917620227, 0.38070091085924, 0.374349214842326, 0.199049445636506,
     0.671776503845707, 0.20905901723391, 0.979117142103448, 0.836519809030452,
     0.979117142103448, 0.38070091085924, 0.536938784202558, 0.797073318722472
@@ -183,7 +183,7 @@ fits <- data.frame(
     0.0371373242577229, 0.000114380718682748, 0.0371373242577229,
     0.000323665167098127, 6.44422422490989e-08, 0.000102554163890632
   ),
-  p9 = c(
+  ksyn_socs3_mrna = c(
     0.731229606852497, 5.72420401807617e-05, 0.0822180658975459,
     0.0720232876357375, 0.00120773628286496, 0.0275025751325576,
     0.0180990773919273, 0.0570766140919189, 0.0180990773919273,
@@ -195,7 +195,7 @@ fits <- data.frame(
     0.000573684470748609, 2.57491303999712e-05, 0.000573684470748609,
     0.00348893322100285, 3.48895779605338e-06, 8.78270761052554e-06
   ),
-  p11 = c(
+  ksyn_socs3 = c(
     0.00206289607661848, 0.362155780281049, 6.60380334977723, 2.84377081082495,
     0.164599744437142, 0.000343416218043106, 0.0010840340061423,
     0.000250100547929198, 0.0010840340061423, 0.362155780281049,
@@ -207,12 +207,12 @@ fits <- data.frame(
     1.29983243128894e-05, 5.56949225805263e-05, 1.29983243128894e-05,
     0.0647396448911701, 0.966246205264506, 1.91709317558544e-05
   ),
-  p13 = c(
+  slope_inhibition_socs3 = c(
     4051.05998554777, 109053.404510896, 4.45240148774198, 6.48921021053538,
     20723.4149101953, 114062.655905335, 297519.268684676, 299885.733541289,
     297519.268684676, 109053.404510896, 3.63325333472494, 27776.4012042648
   ),
-  p8 = c(
+  k_dephosphorylation_stat3 = c(
     0.000394668883019857, 0.00106042475970079, 0.000395852265274602,
     0.000512711912073181, 0.000635787996622638, 0.00107759449781718,
     0.000534380685843269, 0.000436632875675572, 0.000534380685843269,
@@ -224,13 +224,13 @@ fits <- data.frame(
     9.96947377532356e-08, 0.000309999638272729, 9.96947377532356e-08,
     0.00368343124405594, 3.10836528342316e-08, 6.91583498628787e-06
   ),
-  p6 = c(
+  k_Rcomplex_a_Rcomplex = c(
     0.0159282770878098, 0.00577697841646736, 0.0159818811629664,
     0.0118020548826698, 0.00970259338734762, 0.00610748002673656,
     0.0118739052691326, 0.0158284914120806, 0.0118739052691326,
     0.00577697841646736, 0.0176281831529969, 0.0129455549426174
   ),
-  p2cl = c(
+  koff_il6_il6r = c(
     57.5841862440543, 60.9691523863754, 55.7441610661114, 55.9851898660742,
     58.5366682221046, 65.1037226364833, 58.587227000433, 62.3866061208742,
     58.587227000433, 60.9691523863754, 64.0603249841311, 63.2833920379876
@@ -297,17 +297,17 @@ times_4h <- seq(0, 4 * 3600, by = 30)
 # Dissociation constants (Supplementary Figure 6)
 
 The Results quote mean dissociation constants Kd = koff / kon for the four
-ligand-receptor reactions. Only the R1 off-rate `p2cl` was refitted, so R2-R4
+ligand-receptor reactions. Only the R1 off-rate `koff_il6_il6r` was refitted, so R2-R4
 follow directly from Supplementary Table 3 and R1 is a mean over the 12 fits.
 
 ```{r kd}
 kd <- data.frame(
   reaction = c("R1 IL-6 + IL-6R", "R2 IL-6:IL-6R + gp130", "R3 IL-6 + sIL-6R", "R4 IL-6:sIL-6R + gp130"),
   model = c(
-    mean(fits$p2cl / ini_vals[["p1cl"]]),
-    ini_vals[["p4cl"]] / ini_vals[["p3cl"]],
-    ini_vals[["p2tr"]] / ini_vals[["p1tr"]],
-    ini_vals[["p4tr"]] / ini_vals[["p3tr"]]
+    mean(fits$koff_il6_il6r / ini_vals[["kon_il6_il6r"]]),
+    ini_vals[["koff_il6_il6r_gp130"]] / ini_vals[["kon_il6_il6r_gp130"]],
+    ini_vals[["koff_il6_sil6r"]] / ini_vals[["kon_il6_sil6r"]],
+    ini_vals[["koff_il6_sil6r_gp130"]] / ini_vals[["kon_il6_sil6r_gp130"]]
   ),
   paper = c(479.6, 0.05, 17.9, 0.02)
 )
@@ -390,10 +390,10 @@ mod_rec <- rxode2::rxode2(readModelDb("Song_2023_interleukin6_signaling_qsp")) |
   model(d/dt(IL6R) <- 0)
 # 'Params': kinetic rates of R1/R2 set to those of R3/R4.
 same_rates <- function(p) {
-  p$p1cl <- ini_vals[["p1tr"]]
-  p$p2cl <- ini_vals[["p2tr"]]
-  p$p3cl <- ini_vals[["p3tr"]]
-  p$p4cl <- ini_vals[["p4tr"]]
+  p$kon_il6_il6r <- ini_vals[["kon_il6_sil6r"]]
+  p$koff_il6_il6r <- ini_vals[["koff_il6_sil6r"]]
+  p$kon_il6_il6r_gp130 <- ini_vals[["kon_il6_sil6r_gp130"]]
+  p$koff_il6_il6r_gp130 <- ini_vals[["koff_il6_sil6r_gp130"]]
   p
 }
 
@@ -477,11 +477,11 @@ to within about 1-2%. The larger gaps have identifiable causes:
   dominated by one fit whose maximum is about five times the next largest, and in
   this network the trans-only run is not independent of the classic arm:
   the shared complex can dissociate through the R2 reverse reaction into
-  IL-6:IL-6R and then release membrane IL-6R, so changing `p4cl` or holding
+  IL-6:IL-6R and then release membrane IL-6R, so changing `koff_il6_il6r_gp130` or holding
   IL-6R constant changes the trans response. Table 1 prints the same trans
   values (6.70, 2.70, 4.64) for all four variants, which the authors'
   network as published does not produce. Disabling the classic arm entirely
-  (`p1cl` = `p2cl` = `p3cl` = `p4cl` = 0) gives a trans maximum pERK of
+  (`kon_il6_il6r` = `koff_il6_il6r` = `kon_il6_il6r_gp130` = `koff_il6_il6r_gp130` = 0) gives a trans maximum pERK of
   4.70 nM, close to the printed 4.64 nM; the vignette keeps the literal
   reading (membrane IL-6R set to zero at time 0) because the paper does not
   describe any other change.

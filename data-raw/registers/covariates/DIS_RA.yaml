@@ -18,6 +18,7 @@ example_models:
 - Mohamed_2020_upadacitinib.R
 - Namour_2015_filgotinib.R
 - Passot_2016_infliximab.R
+- Meng_2022_tirabrutinib.R
 notes: 'Use when a population PK model pools adult RA patients with a non-RA reference
   population and RA disease status is retained as a covariate distinct from CD / SLE
   / other indications. Distinct from `DIS_PJIA` (polyarticular juvenile idiopathic

@@ -75,8 +75,8 @@ The same metadata is available programmatically via
 | `lka` | log(0.2 1/day), fixed | Table 5 'Ka (/d)' = 0.2 (fix); Discussion |
 | `lcl` | log(0.324 L/day) | Results CL/F equation (0.324); Table 5 'CL/F (L/d)' = 0.32 |
 | `lvc` | log(4.07 L) | Table 5 'V/F (L)' |
-| `e_ada_cl` | 3.14 | Table 5 'AAA-CL/F'; Results CL/F equation |
-| `e_regi_qw_cl` | 0.40 | Table 5 'Dosing-CL/F'; Results CL/F equation |
+| `cov_ada_cl` | 3.14 | Table 5 'AAA-CL/F'; Results CL/F equation |
+| `cov_regi_qw_cl` | 0.40 | Table 5 'Dosing-CL/F'; Results CL/F equation |
 | `etalcl` | log(1 + 0.491^2) | Table 5 'IIV-CL/F (%)' = 49.1% |
 | `propSd` | 0.30 | Table 5 'Proportional error' |
 | `addSd` | 1.02 mg/L | Table 5 'Additive error (mg/L)' |

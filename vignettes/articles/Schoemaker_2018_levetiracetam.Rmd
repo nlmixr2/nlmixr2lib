@@ -45,24 +45,24 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter            | NONMEM source           | .ctl $THETA / $OMEGA            | .res final estimate    |
 |------------------------------|-------------------------|---------------------------------|------------------------|
 | `lbase`         (-1.09)      | `THETA(1)` log E0       | -1                              | TH 1 = -1.09E+00       |
-| `es50`          (2.75)       | `THETA(2)` ES50         | (0, 3)                          | TH 2 = 2.75E+00        |
+| `ec50_previous_seizure_count`          (2.75)       | `THETA(2)` ES50         | (0, 3)                          | TH 2 = 2.75E+00        |
 | `lsmax`         (1.28)       | `THETA(3)` logP Smax    | 1.5                             | TH 3 = 1.28E+00        |
-| `lplac`         (-0.16)      | `THETA(4)` logP Placebo | -0.2                            | TH 4 = -1.60E-01       |
+| `lsf_seizure_rate_placebo`         (-0.16)      | `THETA(4)` logP Placebo | -0.2                            | TH 4 = -1.60E-01       |
 | `lemax`         (-3.13)      | `THETA(5)` logP Emax    | -3                              | TH 5 = -3.13E+00       |
 | `lec50`         (3.45)       | `THETA(6)` log EC50     | 4                               | TH 6 = 3.45E+00        |
-| `lovdp`         (-2.24)      | `THETA(7)` log alpha    | -2                              | TH 7 = -2.24E+00       |
+| `loverdispersion`         (-2.24)      | `THETA(7)` log alpha    | -2                              | TH 7 = -2.24E+00       |
 | `boxcox_baseline_rate`      (0.442)      | `THETA(8)` Box-Cox      | 0.5                             | TH 8 = 4.42E-01        |
-| `p_responder`   (0.335)      | `THETA(9)` mixture frac | (0.01, 0.4, 0.99)               | TH 9 = 3.35E-01        |
-| `p_responder_ped` (FIXED 0)  | `THETA(10)` peds on P1  | 0 FIXED                         | TH10 = 0 FIX           |
+| `prob_responder`   (0.335)      | `THETA(9)` mixture frac | (0.01, 0.4, 0.99)               | TH 9 = 3.35E-01        |
+| `cov_child_prob_responder` (FIXED 0)  | `THETA(10)` peds on P1  | 0 FIXED                         | TH10 = 0 FIX           |
 | `lbase_ped`     (0.420)      | `THETA(11)` peds on E0  | 0.4                             | TH11 = 4.20E-01        |
-| `lplac_ped`     (FIXED 0)    | `THETA(12)` peds on PLAC| 0 FIXED                         | TH12 = 0 FIX           |
+| `cov_child_sf_seizure_rate_placebo`     (FIXED 0)    | `THETA(12)` peds on PLAC| 0 FIXED                         | TH12 = 0 FIX           |
 | `lemax_ped`     (FIXED 0)    | `THETA(13)` peds on EMX | 0 FIXED                         | TH13 = 0 FIX           |
 | `lec50_ped`     (FIXED 0)    | `THETA(14)` peds on EC50| 0 FIXED                         | TH14 = 0 FIX           |
 | `etalbase`                   | `$OMEGA` ETA(1) (Box-Cox-iid) | 0.8                       | OMEGA(1,1) = 7.55E-01  |
 | `etalsmax`                   | `$OMEGA` ETA(2) on LSMAX      | 1.5                       | OMEGA(2,2) = 1.44E+00  |
-| `etalplac`                   | `$OMEGA` ETA(3) on LPLAC      | 0.2                       | OMEGA(3,3) = 1.66E-01  |
+| `etalsf_seizure_rate_placebo`                   | `$OMEGA` ETA(3) on LPLAC      | 0.2                       | OMEGA(3,3) = 1.66E-01  |
 | `etalemax`                   | `$OMEGA` ETA(4) multipl. on LEMAX | 0.7                   | OMEGA(4,4) = 6.40E-01  |
-| `etalovdp`                   | `$OMEGA` ETA(5) on lovdp (PED=1 only) | 10                | OMEGA(5,5) = 8.47E+00  |
+| `etaloverdispersion`                   | `$OMEGA` ETA(5) on lovdp (PED=1 only) | 10                | OMEGA(5,5) = 8.47E+00  |
 | Box-Cox baseline transform   | `.ctl $PRED` line 33: `TETA1 = (EXP(ETA(1))**SHP1 - 1) / SHP1` | | |
 | Markov amplitude term        | `.ctl $PRED` line 38: `LS0 = LS00 + PED*LSMAX*PDV/(ES50+PDV)`  | | |
 | Multiplicative Emax eta      | `.ctl $PRED` line 40: `LEMAX = TVLEMAX*EXP(ETA(4)) + PED*LEMAXP` | | |
@@ -97,7 +97,7 @@ $$
               (1 - \mathrm{p\_responder}) \cdot \lambda_\mathrm{nonresponder}
 $$
 
-with `p_responder = 0.335` (adults) per the .res TH 9. The peds offset on the mixture logit (`p_responder_ped` = TH 10) is FIXED to 0 in the source, so the mixture probability is the same in adults and pediatrics.
+with `p_responder = 0.335` (adults) per the .res TH 9. The peds offset on the mixture logit (`cov_child_prob_responder` = TH 10) is FIXED to 0 in the source, so the mixture probability is the same in adults and pediatrics.
 
 The drug-effect EC50 on the LEV scale is `exp(lec50) = exp(3.45)` approximately **31.5 mg/L**, broadly consistent with published LEV exposure-response in focal seizures.
 
@@ -140,7 +140,7 @@ result <- events_grid |>
     sim |>
       dplyr::select(id, log_rate_responder, log_rate_nonresponder,
                     expected_count_responder, expected_count_nonresponder,
-                    p_responder_subject, ovdp),
+                    p_responder_subject, overdispersion),
     by = "id"
   )
 
@@ -154,18 +154,18 @@ We reconstruct the same typical-value rates from the published parameter values 
 
 ```{r closed-form-check}
 TH <- list(
-  lbase = -1.09, es50 = 2.75, lsmax = 1.28, lplac = -0.16,
-  lemax = -3.13, lec50 = 3.45, lovdp = -2.24,
-  p_responder = 0.335, lbase_ped = 0.420
+  lbase = -1.09, ec50_previous_seizure_count = 2.75, lsmax = 1.28, lsf_seizure_rate_placebo = -0.16,
+  lemax = -3.13, lec50 = 3.45, loverdispersion = -2.24,
+  prob_responder = 0.335, lbase_ped = 0.420
 )
 
 closed_form <- function(CHILD, TRT_PHASE, CAV, PDV, NDAYS) {
   ls0 <- TH$lbase + CHILD * TH$lbase_ped
-  markov <- CHILD * exp(TH$lsmax) * PDV / (TH$es50 + PDV)
+  markov <- CHILD * exp(TH$lsmax) * PDV / (TH$ec50_previous_seizure_count + PDV)
   log_rate_base <- ls0 + markov
   leff <- TH$lemax * CAV / (exp(TH$lec50) + CAV)
-  log_rate_resp <- log_rate_base + TRT_PHASE * (TH$lplac + leff)
-  log_rate_nrsp <- log_rate_base + TRT_PHASE * TH$lplac
+  log_rate_resp <- log_rate_base + TRT_PHASE * (TH$lsf_seizure_rate_placebo + leff)
+  log_rate_nrsp <- log_rate_base + TRT_PHASE * TH$lsf_seizure_rate_placebo
   list(
     expected_count_responder    = exp(log_rate_resp) * NDAYS,
     expected_count_nonresponder = exp(log_rate_nrsp) * NDAYS
@@ -222,7 +222,7 @@ sim_emax <- rxode2::rxSolve(mod_typical, events = events_emax,
 
 ggplot(sim_emax, aes(CAV, expected_count_responder / 28)) +
   geom_line(colour = "steelblue", linewidth = 1) +
-  geom_hline(yintercept = exp(TH$lbase) * exp(TH$lplac),
+  geom_hline(yintercept = exp(TH$lbase) * exp(TH$lsf_seizure_rate_placebo),
              colour = "grey60", linetype = "dashed") +
   geom_vline(xintercept = exp(TH$lec50), colour = "grey60", linetype = "dotted") +
   labs(x = "CAV (LEV plasma concentration, mg/L)",
@@ -326,7 +326,7 @@ knitr::kable(
     bundle_snapshot,
     sim_bundle |>
       dplyr::select(id, expected_count_responder, expected_count_nonresponder,
-                    p_responder_subject, ovdp),
+                    p_responder_subject, overdispersion),
     by = "id"
   ),
   digits = 3,
@@ -337,12 +337,12 @@ knitr::kable(
 # Assumptions and deviations
 
 - **Filename uses `levetiracetam`, not `brivaracetam`.** Maintainer decision: the fitted compound is LEV; BRV is the publication's headline drug but appears only at the simulation step that consumes this LEV-fit model. The rename is reflected in `inst/modeldb/ddmore/`, this vignette, and the model file's `vignette` field.
-- **Two-output simulation model (responder + non-responder branches), no mixture estimator.** Maintainer decision: nlmixr2's mixture-model support is more limited than the source's NONMEM `$MIX` form, so the mixture is exposed as the parameter `p_responder` and the model emits two independent output branches `count_responder` and `count_nonresponder`. The mixture-weighted expected count is left to the user (vignette section "Mixture-weighted seizure-rate scan over LEV exposure" demonstrates how). The published 33.5% responder fraction is preserved verbatim as `p_responder = 0.335`.
-- **PDV exposed as a per-record covariate.** Maintainer decision: the source's Markov dependence on the previous-day count is preserved by carrying PDV as a per-record input column rather than as a model state. rxode2 cannot natively express observation-to-state Markov feedback. The user supplies PDV when constructing the simulation events table; for adult records the bundle convention `PDV = -99` is harmless because the Markov term is gated on `CHILD = 1`. The new canonical `PDV` covariate is registered in `inst/references/covariate-columns.md` alongside this model.
-- **`TRT_PHASE` covariate (renamed from source `Q2`).** The source column name `Q2` collides with the canonical PK parameter `q2` (inter-compartmental clearance to peripheral2), so the canonical column is `TRT_PHASE`. New entry registered in `inst/references/covariate-columns.md`.
-- **`NDAYS` covariate.** New canonical entry registered in `inst/references/covariate-columns.md` (general scope; the count-interval-length concept generalizes beyond this model).
+- **Two-output simulation model (responder + non-responder branches), no mixture estimator.** Maintainer decision: nlmixr2's mixture-model support is more limited than the source's NONMEM `$MIX` form, so the mixture is exposed as the parameter `prob_responder` and the model emits two independent output branches `count_responder` and `count_nonresponder`. The mixture-weighted expected count is left to the user (vignette section "Mixture-weighted seizure-rate scan over LEV exposure" demonstrates how). The published 33.5% responder fraction is preserved verbatim as `p_responder = 0.335`.
+- **PDV exposed as a per-record covariate.** Maintainer decision: the source's Markov dependence on the previous-day count is preserved by carrying PDV as a per-record input column rather than as a model state. rxode2 cannot natively express observation-to-state Markov feedback. The user supplies PDV when constructing the simulation events table; for adult records the bundle convention `PDV = -99` is harmless because the Markov term is gated on `CHILD = 1`. The new canonical `PDV` covariate is registered in `data-raw/registers/covariates/` alongside this model.
+- **`TRT_PHASE` covariate (renamed from source `Q2`).** The source column name `Q2` collides with the canonical PK parameter `q2` (inter-compartmental clearance to peripheral2), so the canonical column is `TRT_PHASE`. New entry registered in `data-raw/registers/covariates/`.
+- **`NDAYS` covariate.** New canonical entry registered in `data-raw/registers/covariates/` (general scope; the count-interval-length concept generalizes beyond this model).
 - **Source `PED` mapped to canonical `CHILD`.** The pre-existing canonical `CHILD` already encodes a binary pediatric-vs-adult indicator with the same orientation (1 = pediatric, 0 = adult); `PED` is added as a source alias to `CHILD`'s register entry.
-- **Negative-binomial -> Poisson observation likelihood.** The source likelihood is a negative-binomial with overdispersion alpha. The deterministic typical-value rate trajectory (which is what the mechanistic-sanity check above validates) is unaffected by this simplification; the difference is only in the dispersion of stochastic VPC samples. The source's overdispersion alpha is exposed as the model variable `ovdp` (= `exp(lovdp + CHILD * etalovdp)`) so a downstream user can post-process Poisson samples through a NB-correction step if they need it. This mirrors the Plan 2012 pain (DDMODEL00000194) precedent in this library.
+- **Negative-binomial -> Poisson observation likelihood.** The source likelihood is a negative-binomial with overdispersion alpha. The deterministic typical-value rate trajectory (which is what the mechanistic-sanity check above validates) is unaffected by this simplification; the difference is only in the dispersion of stochastic VPC samples. The source's overdispersion alpha is exposed as the model variable `overdispersion` (= `exp(lovdp + CHILD * etalovdp)`) so a downstream user can post-process Poisson samples through a NB-correction step if they need it. This mirrors the Plan 2012 pain (DDMODEL00000194) precedent in this library.
 - **Box-Cox transform on the baseline-rate eta is preserved.** The .ctl line `TETA1 = (EXP(ETA(1))**SHP1 - 1) / SHP1` with `SHP1 = 0.442` is reproduced verbatim in `model()` as `bc_eta_base <- (exp(etalbase)^boxcox_baseline_rate - 1) / boxcox_baseline_rate`. At `boxcox_baseline_rate -> 0` the Box-Cox term degenerates to `etalbase` (pure log-normal); at `boxcox_baseline_rate = 1` it becomes `exp(etalbase) - 1`. For simulation with `zeroRe(mod)` this is moot.
 - **Multiplicative Emax eta is preserved.** The .ctl line `LEMAX = TVLEMAX*EXP(ETA(4)) + PED*LEMAXP` is unusual -- `etalemax` scales the **magnitude** of the (negative) typical log Emax `lemax = -3.13`. At `etalemax > 0` the drug effect becomes more negative (greater suppression); at `etalemax < 0` less. This is reproduced verbatim; downstream users fitting on different cohorts may want to revisit the parameterization.
 - **Adult overdispersion has no IIV in the source.** The .ctl multiplies `ETA(5)` by `PED`, so adult records (CHILD = 0) have no IIV on the overdispersion alpha (typical adult alpha = `exp(-2.24)` approximately 0.106 with no spread); pediatrics carry IIV with omega^2 = 8.47 -- a very large dispersion on the log alpha scale, indicating the pediatric subset's overdispersion is poorly identified. The vignette does not exercise the stochastic side, so this is structural-only.

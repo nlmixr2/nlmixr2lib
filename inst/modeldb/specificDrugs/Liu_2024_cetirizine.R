@@ -61,21 +61,21 @@ Liu_2024_cetirizine <- function() {
   ini({
     # Re-estimated by Liu 2024 (Supplementary Table S1). The structure and
     # every value marked FIXED are the Pitsiu 2004 final model (Table 4):
-    #   CL/F (L/h) = e_age_cl * AGE + CL_M * (1 - SEXF) + CL_F * SEXF
-    #   V/F  (L)   = V + e_age_vc * AGE
+    #   CL/F (L/h) = cov_age_cl * AGE + CL_M * (1 - SEXF) + CL_F * SEXF
+    #   V/F  (L)   = V + cov_age_vc * AGE
     #   ka   (1/h) = theta_ka + CL/V
     lcl <- fixed(log(0.771)); label("CL/F intercept at AGE = 0, males (L/h)") # Table S1 'CL_SEX on Male' 0.771 FIXED (Pitsiu 2004 Table 4 theta_CL,M)
     lcl_female <- fixed(log(0.592)); label("CL/F intercept at AGE = 0, females (L/h)") # Table S1 'CL_SEX on Female' 0.592 FIXED (Pitsiu 2004 Table 4 theta_CL,F)
-    e_age_cl <- 0.28; label("Linear increase of CL/F per year of age (L/h/year)") # Table S1 'CL_AGE' 0.28 (RSE 17%)
+    cov_age_cl <- 0.28; label("Linear increase of CL/F per year of age (L/h/year)") # Table S1 'CL_AGE' 0.28 (RSE 17%)
     lvc <- log(23.1); label("V/F intercept at AGE = 0 (L)") # Table S1 'V' 23.1 (RSE 40%)
-    e_age_vc <- fixed(1.42); label("Linear increase of V/F per year of age (L/year)") # Table S1 'V_AGE' 1.42 FIXED (Pitsiu 2004 Table 4 theta_V,AGE)
-    lka <- fixed(log(2.14)); label("Additive term theta_ka in ka = theta_ka + CL/V (1/h)") # Table S1 'Ka' 2.14 FIXED (Pitsiu 2004 Table 4 theta_ka)
+    cov_age_vc <- fixed(1.42); label("Linear increase of V/F per year of age (L/year)") # Table S1 'V_AGE' 1.42 FIXED (Pitsiu 2004 Table 4 theta_V,AGE)
+    lka_minus_kel <- fixed(log(2.14)); label("Additive term theta_ka in ka = theta_ka + CL/V (1/h)") # Table S1 'Ka' 2.14 FIXED (Pitsiu 2004 Table 4 theta_ka)
 
     # IIV variances (exponential model). Table S1 reports OMEGA variances:
     # the fixed ka entry 2.1 equals the Pitsiu 2004 145% CV squared.
     etalcl ~ 0.378 # Table S1 'IIV_CL/F' 0.378 (RSE 34%, shrinkage 21.2%)
     etalvc ~ 0.445 # Table S1 'IIV_V/F' 0.445 (RSE 41%, shrinkage 47.1%)
-    etalka ~ fixed(2.1) # Table S1 'IIV_Ka' 2.1, held at the Pitsiu 2004 value
+    etalka_minus_kel ~ fixed(2.1) # Table S1 'IIV_Ka' 2.1, held at the Pitsiu 2004 value
 
     # Proportional error coded as a THETA with SIGMA fixed to 1, so the
     # THETA is the proportional SD.
@@ -83,9 +83,9 @@ Liu_2024_cetirizine <- function() {
   })
 
   model({
-    cl <- (e_age_cl * AGE + exp(lcl) * (1 - SEXF) + exp(lcl_female) * SEXF) * exp(etalcl)
-    vc <- (exp(lvc) + e_age_vc * AGE) * exp(etalvc)
-    ka <- exp(lka + etalka) + cl / vc
+    cl <- (cov_age_cl * AGE + exp(lcl) * (1 - SEXF) + exp(lcl_female) * SEXF) * exp(etalcl)
+    vc <- (exp(lvc) + cov_age_vc * AGE) * exp(etalvc)
+    ka <- exp(lka_minus_kel + etalka_minus_kel) + cl / vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

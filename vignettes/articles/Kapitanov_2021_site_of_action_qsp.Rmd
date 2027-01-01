@@ -304,21 +304,21 @@ every production and loss flux must cancel.
 ```{r mass-balance}
 p <- setNames(m_il33$iniDf$est, m_il33$iniDf$name)
 VP <- exp(p[["lvc"]])
-VS <- p[["vs"]]
+VS <- p[["v_soa"]]
 koff_st2 <- p[["kon_st2"]] * p[["kd_st2"]]
 IL33p0 <- p[["il33p0"]]
 IL33s0 <- p[["il33s0"]]
 sST2p0 <- p[["sst2p0"]]
-kpst <- p[["kpst"]]
+k_target_plasma_soa <- p[["k_target_plasma_soa"]]
 sST2_IL33p0 <- p[["kon_st2"]] * sST2p0 * IL33p0 / (koff_st2 + p[["kdeg_sst2_il33p"]])
 ksyn_sst2p <- p[["kdeg_sst2p"]] * sST2p0 + p[["kdeg_sst2_il33p"]] * sST2_IL33p0
 ksyn_il33s <- (p[["kdeg_il33p"]] * IL33p0 + p[["kdeg_sst2_il33p"]] * sST2_IL33p0) * (VP / VS)
-kspt <- (kpst * (VP / VS) * IL33p0 + ksyn_il33s) / IL33s0
+kspt <- (k_target_plasma_soa * (VP / VS) * IL33p0 + ksyn_il33s) / IL33s0
 
 bal <- c(
-  il33_plasma = kspt * (VS / VP) * IL33s0 - kpst * IL33p0 - p[["kdeg_il33p"]] * IL33p0 -
+  il33_plasma = kspt * (VS / VP) * IL33s0 - k_target_plasma_soa * IL33p0 - p[["kdeg_il33p"]] * IL33p0 -
     p[["kon_st2"]] * IL33p0 * sST2p0 + koff_st2 * sST2_IL33p0,
-  il33_soa = kpst * (VP / VS) * IL33p0 - kspt * IL33s0 + ksyn_il33s,
+  il33_soa = k_target_plasma_soa * (VP / VS) * IL33p0 - kspt * IL33s0 + ksyn_il33s,
   sst2_plasma = ksyn_sst2p - p[["kdeg_sst2p"]] * sST2p0 -
     p[["kon_st2"]] * sST2p0 * IL33p0 + koff_st2 * sST2_IL33p0,
   sst2_il33_plasma = p[["kon_st2"]] * sST2p0 * IL33p0 - koff_st2 * sST2_IL33p0 -
@@ -329,7 +329,7 @@ stopifnot(all(abs(bal) < 1e-9))
 ```
 
 The derived SoA-to-plasma IL-33 rate is `r round(kspt, 1)` /day, far larger than
-the plasma-to-SoA rate (`r kpst` /day) -- the non-physiological asymmetry the
+the plasma-to-SoA rate (`r k_target_plasma_soa` /day) -- the non-physiological asymmetry the
 authors flag in the Discussion, reproduced here.
 
 # Assumptions and deviations

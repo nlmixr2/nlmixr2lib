@@ -73,11 +73,11 @@ tumor did not grow).
 | Additive / proportional residual error | a = 11.22 mm^3, b = 0.22 | Table 1 |
 | Log-logistic hazard | `h(t) = (s/Te)(t/Te)^(s-1) / (1 + (t/Te)^s)` | Eq. 2 |
 | Covariate model on `Te` | `Te,pop * exp(b_l0 (l0/med - 1)) * exp(b_l1 (l1/med - 1)) * exp(b_Cavg Cavg/med) * exp(eta)` | Eq. 3 |
-| `Te,pop` (`llambda`) | 703.17 h, omega 0.043 | Table 2 |
-| `s` (`lgamma`) | 4, not estimated | Table 2; Table S6 note |
-| `beta_lambda0` (`e_tumorExpGrowth_lambda`) | -0.75 | Table 2 |
-| `beta_lambda1` (`e_tumorLinGrowth_lambda`) | -0.46 | Table 2 |
-| `beta_Cavg` (`e_cav_lambda`) | 0.63 | Table 2 |
+| `Te,pop` (`lscale_event_time`) | 703.17 h, omega 0.043 | Table 2 |
+| `s` (`lhaz_shape`) | 4, not estimated | Table 2; Table S6 note |
+| `beta_lambda0` (`cov_tumorExpGrowth_scale_event_time`) | -0.75 | Table 2 |
+| `beta_lambda1` (`cov_tumorLinGrowth_scale_event_time`) | -0.46 | Table 2 |
+| `beta_Cavg` (`cov_cav_scale_event_time`) | 0.63 | Table 2 |
 | PK: CL at 3 mg/kg, V, dose exponent | 39.18 mL/h/kg, 53.06 mL/kg, -0.30 | Niloy 2026 PK preprint Table 1 (reference [19] of the TGI-TTE paper) |
 | `Cavg` | regimen NCA of the simulated typical PK profile | Methods, TTE modeling |
 | Medians used to normalize `lambda0`, `lambda1`, `Cavg` | not printed; see Assumptions | -- |
@@ -336,7 +336,7 @@ at_te <- tte_typ |>
   ungroup()
 stopifnot(
   nrow(at_te) == nrow(regimens),
-  all(abs(at_te$lambda - te_typ) < 1e-6 * te_typ),
+  all(abs(at_te$scale_event_time - te_typ) < 1e-6 * te_typ),
   all(abs(at_te$sur - 0.5) < 1e-10)
 )
 
@@ -349,7 +349,7 @@ h_num <- function(te, t, dt = 1e-3) {
   (ch(t + dt) - ch(t - dt)) / (2 * dt)
 }
 h_600 <- tte_typ |> filter(time == 600)
-stopifnot(all(abs(h_600$hazard - h_num(h_600$lambda, 600)) <
+stopifnot(all(abs(h_600$hazard - h_num(h_600$scale_event_time, 600)) <
                 1e-6 * h_600$hazard))
 
 knitr::kable(

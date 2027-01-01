@@ -44,7 +44,7 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpmin")
+  paper_specific_parameters <- c("lparasitemia_min", "lparasitemia_max")
 
   compartmentData <- list(
     parasites = list(
@@ -79,9 +79,9 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
   )
 
   ini({
-    lpmin <- log(0.15)
+    lparasitemia_min <- log(0.15)
     label("Minimum percent parasitemia Pmin (%)") # Table 5, %T>TRE column, Pmin = 0.15 (0.12 to 0.20)
-    lpmax <- log(53.09)
+    lparasitemia_max <- log(53.09)
     label("Maximum percent parasitemia Pmax (%)") # Table 5, %T>TRE column, Pmax = 53.09 (32.28 to 87.50)
     lec50 <- log(32.06)
     label("Percent time above TRE producing half the maximal log10-parasitemia reduction EC50 (%)") # Table 5, %T>TRE column, EC50 = 32.06 (28.04 to 36.07)
@@ -95,14 +95,14 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
   })
 
   model({
-    pmin <- exp(lpmin)
-    pmax <- exp(lpmax)
+    parasitemia_min <- exp(lparasitemia_min)
+    parasitemia_max <- exp(lparasitemia_max)
     ec50 <- exp(lec50)
 
     # Equation 1 with x = %T>TRE entered untransformed (Methods: the
     # percentage index is not log-transformed), so the curve is a logistic
     # in x rather than a Hill function of x.
-    log10_par <- log10(pmin) + (log10(pmax) - log10(pmin)) / (1 + 10^((ec50 - FTTRE_CIPARGAMIN) * hill))
+    log10_par <- log10(parasitemia_min) + (log10(parasitemia_max) - log10(parasitemia_min)) / (1 + 10^((ec50 - FTTRE_CIPARGAMIN) * hill))
     parasites <- 10^log10_par
 
     parasites ~ lnorm(expSd)

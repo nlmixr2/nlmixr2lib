@@ -22,7 +22,7 @@ Liu_2026_dorzagliatinEmpagliflozin_cpeptide <- function() {
 
   paper_specific_compartments <- c("provision")
 
-  paper_specific_parameters <- c("lkdyn")
+  paper_specific_parameters <- c("lresponsivity_dynamic_glucose", "lresponsivity_static_glucose")
   units <- list(
     time = "min",
     dosing = "n/a (no exogenous C-peptide; the OGTT acts through the glucose forcing functions)",
@@ -157,14 +157,14 @@ Liu_2026_dorzagliatinEmpagliflozin_cpeptide <- function() {
   ini({
     # Table S2, 'Empagliflozin+ Dorzagliatin' estimate column (second column block). NONMEM code (Supplementary
     # Appendix B.6): KD, BETA and ALPH are THETA * EXP(ETA), so log-scale here.
-    lkdyn <- log(11) ; label("Dynamic (first-phase) secretion index Kd_GSIS (pmol/L/(mg/dL))") # Table S2 row 'KD_0' = 11 (RSE 31.3%)
-    lbeta <- log(1.14) ; label("Static (second-phase) secretion index beta (pmol/L/min/(mg/dL))") # Table S2 row 'BETA' = 1.14 (RSE 19.5%)
-    lalpha <- log(0.0238) ; label("Rate constant of the secretion provision delay Kt_cp (1/min)") # Table S2 row 'ALPHA' = 0.0238 (RSE 11.1%)
+    lresponsivity_dynamic_glucose <- log(11) ; label("Dynamic (first-phase) secretion index Kd_GSIS (pmol/L/(mg/dL))") # Table S2 row 'KD_0' = 11 (RSE 31.3%)
+    lresponsivity_static_glucose <- log(1.14) ; label("Static (second-phase) secretion index beta (pmol/L/min/(mg/dL))") # Table S2 row 'BETA' = 1.14 (RSE 19.5%)
+    lkout_provision <- log(0.0238) ; label("Rate constant of the secretion provision delay Kt_cp (1/min)") # Table S2 row 'ALPHA' = 0.0238 (RSE 11.1%)
 
     # IIV (variances).
-    etalkdyn ~ 1.02 # Table S2 row 'IIKD_0' = 1.02 (RSE 56.5%, shrinkage 22.2%)
-    etalbeta ~ 0.557 # Table S2 row 'IIVBETA' = 0.557 (RSE 37%, shrinkage 0.1%)
-    etalalpha ~ 0.136 # Table S2 row 'IIVALPHA' = 0.136 (RSE 45.1%, shrinkage 20.7%)
+    etalresponsivity_dynamic_glucose ~ 1.02 # Table S2 row 'IIKD_0' = 1.02 (RSE 56.5%, shrinkage 22.2%)
+    etalresponsivity_static_glucose ~ 0.557 # Table S2 row 'IIVBETA' = 0.557 (RSE 37%, shrinkage 0.1%)
+    etalkout_provision ~ 0.136 # Table S2 row 'IIVALPHA' = 0.136 (RSE 45.1%, shrinkage 20.7%)
 
     # Residual error: Y = IPRED + IPRED*ERR(1) + ERR(2). S2 = 0.1 is printed with no
     # RSE in every arm while S1 carries one, so the additive variance is fixed.
@@ -177,9 +177,9 @@ Liu_2026_dorzagliatinEmpagliflozin_cpeptide <- function() {
     # interval, as NONMEM does with $PK quantities used in $DES.
     nocb(GLU, GLU_RATE)
 
-    kdyn <- exp(lkdyn + etalkdyn)
-    beta <- exp(lbeta + etalbeta)
-    alpha <- exp(lalpha + etalalpha)
+    responsivity_dynamic_glucose <- exp(lresponsivity_dynamic_glucose + etalresponsivity_dynamic_glucose)
+    responsivity_static_glucose <- exp(lresponsivity_static_glucose + etalresponsivity_static_glucose)
+    kout_provision <- exp(lkout_provision + etalkout_provision)
 
     # Per-subject C-peptide kinetics (Cobelli notation: k12 peripheral -> central,
     # k21 central -> peripheral) and basal secretion SRb = k01 * CPb (Eq. 12).
@@ -191,7 +191,7 @@ Liu_2026_dorzagliatinEmpagliflozin_cpeptide <- function() {
     # Static secretion target (code Q3EF): basal secretion plus beta times the glucose
     # excess over basal, floored at 0. Dynamic secretion (code LLDER): the positive
     # rate of glucose rise, only while glucose is above basal (code CONS).
-    provision_ss <- max(beta * (GLU - FPG) + srb, 0)
+    provision_ss <- max(responsivity_static_glucose * (GLU - FPG) + srb, 0)
     glu_rise <- max(GLU_RATE, 0) * (GLU > FPG)
 
     # Eq. 6-9 in the published code's absolute form (code $DES). The printed code
@@ -199,16 +199,16 @@ Liu_2026_dorzagliatinEmpagliflozin_cpeptide <- function() {
     # conserve mass with its own peripheral equation DADT(2) = K21*A(4) - K12*A(2) and
     # misses the authors' tabulated predictions; the mass-conserving form below is the
     # one Eq. 6-7 print and the one that reproduces them.
-    d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + provision + kdyn * glu_rise
+    d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + provision + responsivity_dynamic_glucose * glu_rise
     d/dt(peripheral1) <- k21 * central - k12 * peripheral1
-    d/dt(provision) <- -alpha * (provision - provision_ss)
+    d/dt(provision) <- -kout_provision * (provision - provision_ss)
     central(0) <- CPEPTIDE_BL
     peripheral1(0) <- CPEPTIDE_BL * k21 / k12
     provision(0) <- srb
 
     # Beta-cell function indices (code $PK; Eq. 13-14), 1e-9 1/min.
-    phi_d <- kdyn * 18.016
-    phi_s <- beta * 18.016
+    phi_d <- responsivity_dynamic_glucose * 18.016
+    phi_s <- responsivity_static_glucose * 18.016
     phi_b <- srb / FPG * 18.016
 
     Cc <- central

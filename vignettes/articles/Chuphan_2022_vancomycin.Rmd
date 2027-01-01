@@ -68,9 +68,9 @@ below collects them in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL at WT 14 kg, eGFR 108.9) | 1.66 L/h (RSE 4.0%) | Table 2, Final Model, theta1 |
 | `lvc` (Vd at WT 14 kg) | 12.7 L (RSE 11.1%) | Table 2, Final Model, theta2 |
-| `e_wt_cl` | 0.75, fixed | Table 2 CL equation `(weight/14)^0.75`; Results: "fixed exponent of 0.75 for CL" |
-| `e_wt_vc` | 1, fixed | Table 2 Vd equation `(weight/14)`; Results: "1 for volume of distribution" |
-| `e_crcl_cl` | 1, fixed | Table 2 CL equation `(eGFR/108.9)`, printed with no exponent and no separate theta |
+| `cov_wt_cl` | 0.75, fixed | Table 2 CL equation `(weight/14)^0.75`; Results: "fixed exponent of 0.75 for CL" |
+| `cov_wt_vc` | 1, fixed | Table 2 Vd equation `(weight/14)`; Results: "1 for volume of distribution" |
+| `cov_crcl_cl` | 1, fixed | Table 2 CL equation `(eGFR/108.9)`, printed with no exponent and no separate theta |
 | `etalcl` | `log(1 + 0.348^2)` | Table 2, IIV of CL 34.8 %CV (RSE 14.5%) |
 | `etalvc` | `log(1 + 0.396^2)` | Table 2, IIV of Vd 39.6 %CV (RSE 33.1%) |
 | `addSd` | 1.4 mg/L | Table 2, RV additive SD (RSE 29.1%) |
@@ -497,7 +497,7 @@ rather than gated.
 
 - **eGFR enters CL with an exponent of 1.** Table 2 prints
   `CL = theta1 x (weight/14)^0.75 x (eGFR/108.9)` with no exponent on the eGFR
-  ratio and no third theta; the model encodes this as `e_crcl_cl = fixed(1)`.
+  ratio and no third theta; the model encodes this as `cov_crcl_cl = fixed(1)`.
   The PTA and Figure 3 replications above, which both depend on the eGFR
   scaling, agree with the published values, which supports this reading.
 - **IIV conversion.** Table 2 reports IIV as %CV without stating the

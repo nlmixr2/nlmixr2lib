@@ -31,9 +31,9 @@ The published model is a paediatric population PK/PD analysis of continuous
 IV norepinephrine in hypotensive critically ill children. It combines:
 
 * a one-compartment open PK sub-model with first-order elimination and an
-  endogenous zero-order norepinephrine production rate `q0` (Methods PK/PD
+  endogenous zero-order norepinephrine production rate `ksyn` (Methods PK/PD
   modelling),
-* allometric weight scaling on CL and `q0` with the exponent FIXED to 3/4
+* allometric weight scaling on CL and `ksyn` with the exponent FIXED to 3/4
   (Table 2; Results paragraph 1 of "Norepinephrine pharmacokinetics"),
 * a circulating-volume formula Vc = 0.08 * BW (Methods, cited from
   Linderkamp via the V_circ rule; Table 2 footnote),

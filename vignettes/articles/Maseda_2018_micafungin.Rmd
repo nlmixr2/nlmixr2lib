@@ -69,8 +69,8 @@ naming its origin. They are collected here for review.
 | `lvc` | `log(16.34)` L | Table 2, "Central volume (l)", mean column |
 | `lk12` (kcp) | `log(0.38)` 1/h | Table 2, "k cp (h-1)", mean column |
 | `lk21` (kpc) | `log(0.32)` 1/h | Table 2, "k pc (h-1)", mean column |
-| `e_wt_cl` | `fixed(0.75)` | Results, "Pharmacokinetic model": `CL = TVCL*(Wt/70)^0.75*(Age/60)^0.75` |
-| `e_age_cl` | `fixed(0.75)` | Results, same equation (second term) |
+| `cov_wt_cl` | `fixed(0.75)` | Results, "Pharmacokinetic model": `CL = TVCL*(Wt/70)^0.75*(Age/60)^0.75` |
+| `cov_age_cl` | `fixed(0.75)` | Results, same equation (second term) |
 | `etalcl` | `0.32330` | Table 2 clearance %CV 61.78; `log(0.6178^2+1)` |
 | `etalvc` | `0.12155` | Table 2 central-volume %CV 35.95; `log(0.3595^2+1)` |
 | `etalk12` | `0.67075` | Table 2 kcp %CV 97.76; `log(0.9776^2+1)` |

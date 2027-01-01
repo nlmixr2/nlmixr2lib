@@ -138,6 +138,8 @@ Siebinga_2023_ga68hadotatate <- function() {
     )
   )
 
+  paper_specific_compartments <- c("sstr")
+
   ini({
     # ------------------------------------------------------------------------
     # Structural rate constants -- Table 2, column "[68Ga]Ga-HA-DOTATATE". The
@@ -183,8 +185,8 @@ Siebinga_2023_ga68hadotatate <- function() {
     # ------------------------------------------------------------------------
     # Structural (covariate) effects, Equations 4 and 5. Both are fixed here.
     # ------------------------------------------------------------------------
-    e_tum_vol_total_kin_spleen <- fixed(0.4); label("Tumor-sink coefficient of total tumor volume (in L) on kin_spleen (1/L)")  # Equation 4: k12,cov = k12,pop * e^(0.4 * (-Vtumortotal,i)); Methods: "the extent of this effect was based on previous PBPK simulations [26]" -> fixed
-    e_tum_vol_target_kin_tumor <- fixed(1); label("Power exponent of target-lesion tumor volume on kin_tumor (unitless)")       # Equation 5 exponent; Table 2 "Tumor volume on k14" = 1; Methods: "structural effect of tumor volume on k14 ... fixed to ... 1"
+    cov_tum_vol_total_kin_spleen <- fixed(0.4); label("Tumor-sink coefficient of total tumor volume (in L) on kin_spleen (1/L)")  # Equation 4: k12,cov = k12,pop * e^(0.4 * (-Vtumortotal,i)); Methods: "the extent of this effect was based on previous PBPK simulations [26]" -> fixed
+    cov_tum_vol_target_kin_tumor <- fixed(1); label("Power exponent of target-lesion tumor volume on kin_tumor (unitless)")       # Equation 5 exponent; Table 2 "Tumor volume on k14" = 1; Methods: "structural effect of tumor volume on k14 ... fixed to ... 1"
 
     # ------------------------------------------------------------------------
     # Interindividual variability. Table 2 reports IIV as CV%; the log-normal
@@ -220,10 +222,10 @@ Siebinga_2023_ga68hadotatate <- function() {
     # mu-referenced model ("2+ single population parameters in a single
     # mu-referenced expression"); aliasing breaks the pattern and changes
     # nothing numerically (Siebinga_2023_lu177psma617.R precedent).
-    fup <- fu
+    fu_plasma <- fu
     mwt <- mw
-    esink <- e_tum_vol_total_kin_spleen
-    epow <- e_tum_vol_target_kin_tumor
+    esink <- cov_tum_vol_total_kin_spleen
+    epow <- cov_tum_vol_target_kin_tumor
 
     # Compartment volumes (L). Fixed for all patients from ICRP Publication 89
     # (Table 2), except the tumor compartment, whose volume is the individual
@@ -274,11 +276,11 @@ Siebinga_2023_ga68hadotatate <- function() {
     # its uptake is un-gated; the unbound-fraction restriction is still applied
     # there because "only unbound molecules were available for uptake into
     # compartments" is stated for uptake generally (see vignette Errata).
-    flux_spleen <- kin_spleen * fup * blood * (1 - spleen / bmax_amt_spleen)
-    flux_kidney <- kin_kidney * fup * blood * (1 - kidney / bmax_amt_kidney)
-    flux_tumor <- kin_tumor * fup * blood * (1 - tumor / bmax_amt_tumor)
-    flux_sstr <- kin_sstr * fup * blood * (1 - sstr / bmax_amt_sstr)
-    flux_other <- kin_other * fup * blood
+    flux_spleen <- kin_spleen * fu_plasma * blood * (1 - spleen / bmax_amt_spleen)
+    flux_kidney <- kin_kidney * fu_plasma * blood * (1 - kidney / bmax_amt_kidney)
+    flux_tumor <- kin_tumor * fu_plasma * blood * (1 - tumor / bmax_amt_tumor)
+    flux_sstr <- kin_sstr * fu_plasma * blood * (1 - sstr / bmax_amt_sstr)
+    flux_other <- kin_other * fu_plasma * blood
 
     # Six-compartment system (Figure 2). Transfers are unidirectional: Table 2
     # lists no return rate constants (k21, k31, k41, k51, k61) and every arrow

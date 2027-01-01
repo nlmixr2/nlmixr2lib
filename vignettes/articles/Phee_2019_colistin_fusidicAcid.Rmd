@@ -87,17 +87,17 @@ Time-kill assays ran in 10 mL Iso-Sensitest broth at 37 degrees C from about
 | Drug effect (`eff_col`, `eff_fus`, `tde`) | Eq 5 | sigmoidal Emax times `1 - beta * (1 - exp(-t * tau * C))` |
 | Growth with kill | Eq 6 | `(k - E) * cfu * (1 - cfu / cfumax)` |
 | Covariate form | Eq 7 | `theta * (1 + theta_cov)` |
-| Combination loss of effect (`tde`) | Eq 8 | `1 - beta * (1 - exp(-t * (tau_col C_col + tau_fus C_fus + tau_comb C_col C_fus)))` |
-| `ec50_col`, `emax_col`, `hill_col`, `tau_col`, `beta_col` | Table 2 | 9.86, 39.5 1/h, 0.855, 0.177, 0.895 |
-| `e_ab205_ec50_col` | Table 2 | 65.2 |
-| `ec50_fus`, `emax_fus`, `hill_fus`, `tau_fus` | Table 2 | 310, 23.2 1/h, 0.776, 0.0102 |
-| `beta_fus` | Table 2; Methods after Eq 6 | 0.895, fixed to the colistin value |
-| `e_ab205_tau_fus`, `e_ab205_beta_fus` | Table 2 | 2.12, -0.124 |
-| `e_fus_ec50_col`, `e_fus_ec50_col_ab205` | Table 2 | -0.826, -0.986 |
-| `e_col_emax_fus` | Table 2 | 0.579 |
-| `tau_comb` | Table 2 | 1.44 |
-| `beta_comb` | Table 2; Methods after Eq 6 | 0.895, fixed to the colistin value |
-| `e_ab12_beta_comb` | Table 2 | -0.0523 |
+| Combination loss of effect (`tde`) | Eq 8 | `1 - beta * (1 - exp(-t * (slope_kdecay_effect_col C_col + slope_kdecay_effect_fus C_fus + slope_kdecay_effect_comb C_col C_fus)))` |
+| `ec50_col`, `emax_col`, `hill_col`, `slope_kdecay_effect_col`, `imax_effect_loss_col` | Table 2 | 9.86, 39.5 1/h, 0.855, 0.177, 0.895 |
+| `cov_ab205_ec50_col` | Table 2 | 65.2 |
+| `ec50_fus`, `emax_fus`, `hill_fus`, `slope_kdecay_effect_fus` | Table 2 | 310, 23.2 1/h, 0.776, 0.0102 |
+| `imax_effect_loss_fus` | Table 2; Methods after Eq 6 | 0.895, fixed to the colistin value |
+| `cov_ab205_slope_kdecay_effect_fus`, `cov_ab205_imax_effect_loss_fus` | Table 2 | 2.12, -0.124 |
+| `cov_fus_ec50_col`, `cov_fus_ec50_col_ab205` | Table 2 | -0.826, -0.986 |
+| `cov_col_emax_fus` | Table 2 | 0.579 |
+| `slope_kdecay_effect_comb` | Table 2 | 1.44 |
+| `imax_effect_loss_comb` | Table 2; Methods after Eq 6 | 0.895, fixed to the colistin value |
+| `cov_ab12_imax_effect_loss_comb` | Table 2 | -0.0523 |
 | `addSd_growth`, `addSd_col`, `addSd_fus`, `addSd_comb` | Table 2 | 0.129, 2.8, 0.698, 5.14 (log10 CFU/mL) |
 | Broth model, `lkdeg` | Eq 2; Results, Drug degradation experiments | log(0.0175 1/h) |
 
@@ -185,7 +185,7 @@ ggplot(sim_205, aes(time, pmax(log_cfu, 0), colour = label)) +
 ```
 
 AB205 grows through colistin alone up to 64 mg/L (its colistin EC50 is
-`r signif(p[["ec50_col"]] * (1 + p[["e_ab205_ec50_col"]]), 3)` mg/L), and
+`r signif(p[["ec50_col"]] * (1 + p[["cov_ab205_ec50_col"]]), 3)` mg/L), and
 fusidic acid restores colistin activity at the higher colistin
 concentrations.
 
@@ -205,20 +205,20 @@ bound is tight.
 closed_form <- function(time, col, fus, ab205 = 0, ab12 = 0, inoc = 6) {
   on_col <- as.numeric(col > 0)
   on_fus <- as.numeric(fus > 0)
-  e_fus <- if (ab205 == 1) p[["e_fus_ec50_col_ab205"]] else p[["e_fus_ec50_col"]]
-  ec50c <- p[["ec50_col"]] * (1 + p[["e_ab205_ec50_col"]] * ab205) * (1 + e_fus * on_fus)
-  emaxf <- p[["emax_fus"]] * (1 + p[["e_col_emax_fus"]] * on_col)
-  tauf <- p[["tau_fus"]] * (1 + p[["e_ab205_tau_fus"]] * ab205)
+  e_fus <- if (ab205 == 1) p[["cov_fus_ec50_col_ab205"]] else p[["cov_fus_ec50_col"]]
+  ec50c <- p[["ec50_col"]] * (1 + p[["cov_ab205_ec50_col"]] * ab205) * (1 + e_fus * on_fus)
+  emaxf <- p[["emax_fus"]] * (1 + p[["cov_col_emax_fus"]] * on_col)
+  tauf <- p[["slope_kdecay_effect_fus"]] * (1 + p[["cov_ab205_slope_kdecay_effect_fus"]] * ab205)
   beta <- if (on_col && on_fus) {
-    p[["beta_comb"]] * (1 + p[["e_ab12_beta_comb"]] * ab12)
+    p[["imax_effect_loss_comb"]] * (1 + p[["cov_ab12_imax_effect_loss_comb"]] * ab12)
   } else if (on_fus) {
-    p[["beta_fus"]] * (1 + p[["e_ab205_beta_fus"]] * ab205)
+    p[["imax_effect_loss_fus"]] * (1 + p[["cov_ab205_imax_effect_loss_fus"]] * ab205)
   } else {
-    p[["beta_col"]]
+    p[["imax_effect_loss_col"]]
   }
   e0 <- p[["emax_col"]] * col^p[["hill_col"]] / (ec50c^p[["hill_col"]] + col^p[["hill_col"]]) +
     emaxf * fus^p[["hill_fus"]] / (p[["ec50_fus"]]^p[["hill_fus"]] + fus^p[["hill_fus"]])
-  a <- p[["tau_col"]] * col + tauf * fus + p[["tau_comb"]] * col * fus
+  a <- p[["slope_kdecay_effect_col"]] * col + tauf * fus + p[["slope_kdecay_effect_comb"]] * col * fus
   int_e <- if (a > 0) e0 * ((1 - beta) * time + beta * (1 - exp(-a * time)) / a) else 0 * time
   lagfun <- function(s) s^20 / (p[["tlag50"]]^20 + s^20)
   int_k <- -p[["kgrow"]] * time +
@@ -301,7 +301,7 @@ stopifnot(
 Table 2 prints both EC50 values in ng/mL, while the experimental concentrations
 are in mg/L. If the model were fitted with concentrations in ng/mL, the
 equivalent mg/L parameters would be an EC50 1000-fold lower and every `tau`
-1000-fold (and `tau_comb` 10^6-fold) higher. That reading contradicts the
+1000-fold (and `slope_kdecay_effect_comb` 10^6-fold) higher. That reading contradicts the
 paper in three independent ways:
 
 1. **Figure 2 colistin VPC.** The colistin median falls to about 6 h and then
@@ -310,7 +310,7 @@ paper in three independent ways:
 2. **AB205 MIC.** AB205 has a colistin MIC above 256 mg/L. Under the mg/L
    reading its colistin EC50 is 9.86 x 66.2 = 653 mg/L; under the ng/mL
    reading, 0.65 mg/L, far below its MIC.
-3. **`tau_comb`.** Under the ng/mL reading, `tau_comb * C_col * C_fus` at
+3. **`slope_kdecay_effect_comb`.** Under the ng/mL reading, `slope_kdecay_effect_comb * C_col * C_fus` at
    0.5 mg/L colistin and 32 mg/L fusidic acid would be 1.44 x 500 x 32000 =
    2.3e7 1/h, which removes the combination effect almost at once.
 
@@ -318,7 +318,7 @@ paper in three independent ways:
 mod_ng <- mod |>
   rxode2::ini(
     ec50_col = 9.86 / 1000, ec50_fus = 310 / 1000,
-    tau_col = 0.177 * 1000, tau_fus = 0.0102 * 1000, tau_comb = 1.44 * 1e6
+    slope_kdecay_effect_col = 0.177 * 1000, slope_kdecay_effect_fus = 0.0102 * 1000, slope_kdecay_effect_comb = 1.44 * 1e6
   )
 cond_u <- default_cov(col = 0.5, fus = 0)
 u_mg <- solve_typical(mod, make_events(cond_u, c(6, 24)))
@@ -446,7 +446,7 @@ of drug exposure, because the loss-of-effect term was estimated in static
 * **EC50 units.** Table 2 prints both EC50 values in ng/mL. The packaged
   model uses mg/L (the units of the experimental concentrations), for the
   three reasons shown in "EC50 units" above. The `tau` values are read in
-  L/mg/h (`tau_comb` in L^2/mg^2/h), consistently with the same
+  L/mg/h (`slope_kdecay_effect_comb` in L^2/mg^2/h), consistently with the same
   concentrations.
 * **Carrying capacity.** Table 2 prints theta_cfumax = 9.41 "cfu/mL". The
   value is log10 CFU/mL: the logistic model runs on the linear count
@@ -478,7 +478,7 @@ of drug exposure, because the loss-of-effect term was estimated in static
   equation. As printed, the growth rate is -theta_net before the lag time, so
   the count falls by about 0.3 log10 in the first 0.35 h.
 * **Broth model residual error.** The paper does not report the residual
-  error of the concentration model; `propSd` is held at zero, so the broth
+  error of the concentration model; `expSd` is held at zero, so the broth
   model simulates the typical profile only. Fusidic acid, which was stable,
   has no model of its own.
 * **Below the limit of quantification.** The fit used the M3 method for

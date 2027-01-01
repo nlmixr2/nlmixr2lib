@@ -109,9 +109,9 @@ Wang_2021_mycophenolic_acid <- function() {
     ltlag <- log(0.408); label("Absorption lag time (h)") # Table 2 'Tlag, h' 0.408
     lfdepot <- fixed(log(0.95)); label("Oral bioavailability of MMF as MPA, before the molecular-weight ratio (unitless)") # Table 2 'F 0.95 FIX'; Methods cites Bullingham 1996 and Armstrong 2005
 
-    e_conmed_ppi_f <- 0.724; label("Multiplicative factor on F with PPI co-medication; applied as factor^CONMED_PPI (unitless)") # Table 2 'theta PPI-F' 0.724
-    e_crcl_cl <- 0.00791; label("Linear slope of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table 2 'theta eGFR-CL' 0.00791
-    e_alb_vc <- -7.31; label("Power exponent of albumin on V2/F (unitless)") # Table 2 'theta ALB-V2' -7.31
+    cov_conmed_ppi_f <- 0.724; label("Multiplicative factor on F with PPI co-medication; applied as factor^CONMED_PPI (unitless)") # Table 2 'theta PPI-F' 0.724
+    cov_crcl_cl <- 0.00791; label("Linear slope of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table 2 'theta eGFR-CL' 0.00791
+    cov_alb_vc <- -7.31; label("Power exponent of albumin on V2/F (unitless)") # Table 2 'theta ALB-V2' -7.31
 
     # IIV: Table 2 prints each as a percentage; converted with
     # omega^2 = log(1 + CV^2). No covariances are reported, so the matrix is
@@ -132,8 +132,8 @@ Wang_2021_mycophenolic_acid <- function() {
     # Individual parameters (Equation 1 exponential IIV; covariate forms from
     # the Table 2 footnote and Equations 2-4).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + (CRCL - 57) * e_crcl_cl)
-    vc <- exp(lvc + etalvc) * (ALB / 40)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (1 + (CRCL - 57) * cov_crcl_cl)
+    vc <- exp(lvc + etalvc) * (ALB / 40)^cov_alb_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     tlag <- exp(ltlag + etaltlag)
@@ -143,7 +143,7 @@ Wang_2021_mycophenolic_acid <- function() {
     # are mg of MMF, so the molecular-weight ratio MPA/MMF = 320.3/433.5
     # converts them to mg of MPA and Cc comes out in mg/L.
     mw_ratio <- 320.3 / 433.5
-    fdepot <- exp(lfdepot + etalfdepot) * e_conmed_ppi_f^CONMED_PPI * mw_ratio
+    fdepot <- exp(lfdepot + etalfdepot) * cov_conmed_ppi_f^CONMED_PPI * mw_ratio
 
     kel <- cl / vc
     k12 <- q / vc

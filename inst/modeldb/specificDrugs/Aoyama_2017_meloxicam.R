@@ -106,12 +106,12 @@ Aoyama_2017_meloxicam <- function() {
     # Table 2 reports F, the fraction of the dose absorbed by the ZERO-order
     # process. The canonical logitffo is the complementary first-order
     # fraction, so logitffo = logit(1 - F) = -logit(F).
-    logitffo <- qlogis(1 - 0.425); label("Logit of the fraction of the dose absorbed by the lagged first-order route, 1 - F (unitless)") # Table 2 'F' 0.425 (0.367 to 0.483)
+    logitf_first_order <- qlogis(1 - 0.425); label("Logit of the fraction of the dose absorbed by the lagged first-order route, 1 - F (unitless)") # Table 2 'F' 0.425 (0.367 to 0.483)
 
     # Covariate effects (Eq. 5; Table 2 footnote equations).
-    e_cyp2c9s2_cl <- -0.147; label("Fractional change in CL/F per CYP2C9*2 allele (unitless)") # Table 2 'CYP2C9 *2 on CL' -0.147 (-0.234 to -0.0604)
-    e_cyp2c9s3_cl <- -0.400; label("Fractional change in CL/F per CYP2C9*3 allele (unitless)") # Table 2 'CYP2C9 *3 on CL' -0.400 (-0.488 to -0.312)
-    e_lbm_vc <- 1.05; label("Power exponent of (LBM/55.0) on Vc/F (unitless)") # Table 2 'LBM on Vd' 1.05 (0.695 to 1.40)
+    cov_cyp2c9s2_cl <- -0.147; label("Fractional change in CL/F per CYP2C9*2 allele (unitless)") # Table 2 'CYP2C9 *2 on CL' -0.147 (-0.234 to -0.0604)
+    cov_cyp2c9s3_cl <- -0.400; label("Fractional change in CL/F per CYP2C9*3 allele (unitless)") # Table 2 'CYP2C9 *3 on CL' -0.400 (-0.488 to -0.312)
+    cov_lbm_vc <- 1.05; label("Power exponent of (LBM/55.0) on Vc/F (unitless)") # Table 2 'LBM on Vd' 1.05 (0.695 to 1.40)
 
     # PD: indirect response with inhibition of TXB2 production (Eq. 7),
     # from the sequential PK/PD fit (Table 3, shared by both genotype groups).
@@ -132,20 +132,20 @@ Aoyama_2017_meloxicam <- function() {
     # as printed. Because logitffo = -logit(F), the eta on logitffo is the
     # negated eta on logit(F): same variance, covariance sign flipped:
     # -0.243 * sqrt(0.999203 * 2.03) = -0.346081.
-    etalka + etalogitffo ~ c(0.999203, -0.346081, 2.03) # Table 2 'omegaKa (CV%)' 131, 'omega2 F' 2.03, 'omegaKa-omegaF' 0.243
+    etalka + etalogitf_first_order ~ c(0.999203, -0.346081, 2.03) # Table 2 'omegaKa (CV%)' 131, 'omega2 F' 2.03, 'omegaKa-omegaF' 0.243
 
     propSd <- 0.123; label("Proportional residual error (fraction)") # Table 2 'sigma (CV%)' 12.3 (11.3 to 13.2); $ERROR Y = IPRED*(1+EPS(1))
   })
 
   model({
     # Individual PK parameters (Eq. 5 and Table 2 footnote; control stream $PK).
-    cl <- exp(lcl + etalcl) * (1 + e_cyp2c9s2_cl * CYP2C9_S2_COUNT + e_cyp2c9s3_cl * CYP2C9_S3_COUNT)
-    vc <- exp(lvc + etalvc) * (LBM / 55.0)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_cyp2c9s2_cl * CYP2C9_S2_COUNT + cov_cyp2c9s3_cl * CYP2C9_S3_COUNT)
+    vc <- exp(lvc + etalvc) * (LBM / 55.0)^cov_lbm_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -167,9 +167,9 @@ Aoyama_2017_meloxicam <- function() {
     # cmt = "central" with rate = -2 (the zero-order fraction F = 1 - ffo,
     # infused over d1) and one on cmt = "depot" (the first-order fraction ffo,
     # lagged by tlag = DT so it starts as the zero-order input ends).
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     dur(central) <- d1
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     alag(depot) <- d1
 
     Cc <- 1000 * central / vc

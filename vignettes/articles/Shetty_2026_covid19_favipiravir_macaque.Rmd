@@ -1,0 +1,268 @@
+---
+title: "SARS-CoV-2 viral dynamics in favipiravir-treated macaques (Shetty 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 viral dynamics in favipiravir-treated macaques (Shetty 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shetty_2026_covid19_tcle_macaque"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shetty_2026_covid19_tcle_macaque"))$description`
+* Article: [Pathogens 2026;15(10):1007](https://doi.org/10.3390/pathogens15101007)
+  (open access, MDPI; PMC13708454). Parameter estimates are in Tables 2 and 4;
+  the fitted trajectories are Figures 1-4 (individual) and Figure 7 (group
+  averaged).
+
+Shetty and Dobrovolny fitted a target-cell-limited viral dynamics model with an
+eclipse phase (TCLE) to longitudinal SARS-CoV-2 nasopharyngeal viral load from
+30 cynomolgus macaques treated with the oral antiviral favipiravir, re-analysing
+the challenge study of Marlin et al. (2022). The paper's purpose is
+methodological: it contrasts fitting the model **independently to each animal**
+(the primary analysis) with fitting it once to each treatment group's
+**geometric-mean-averaged** viral load curve, and shows that averaging can
+manufacture apparent, but spurious, drug effects.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Shetty_2026_covid19_tcle_macaque"))
+```
+
+# Population
+
+The data are from Marlin et al. (Nat Commun 2022): 30 cynomolgus macaques
+(*Macaca fascicularis*) challenged with 1e6 pfu of SARS-CoV-2
+(hCoV-19/France/lDF0372/2020) by the combined intranasal and intratracheal
+route, with nasopharyngeal swabs taken daily for 7 days. Animals were allocated
+to an untreated control group (n = 10) or to favipiravir at 100 mg/kg (n = 5),
+150 mg/kg (n = 10) or 180 mg/kg (n = 5) twice daily (each after a 200 mg/kg
+loading dose), with treatment started 2 days before challenge. Age, weight and
+sex are reported in the Marlin source publication, not in Shetty 2026.
+
+```{r population}
+str(readModelDb("Shetty_2026_covid19_tcle_macaque")()$population[
+  c("species", "n_subjects", "disease_state", "dose_range")
+])
+```
+
+# Source trace
+
+The shipped model carries the untreated-control **group-averaged** fit (Table 4,
+Control column). Every `ini()` value has an in-file comment naming its source;
+the table collects them, alongside the parameter sets for the other three dose
+groups (also Table 4) and the paper's primary **individual-fit medians**
+(Table 2).
+
+| Parameter (unit) | `ini()` name | Control (Table 4) | 100 mg/kg (Table 4) | 150 mg/kg (Table 4) | 180 mg/kg (Table 4) |
+|---|---|---|---|---|---|
+| Infection rate beta (mL copies^-1 d^-1) | `lkinfect` | 1.94e-6 | 2.72e-6 | 5.57e-6 | 4.74e-6 |
+| Eclipse transition k (1/day) | `lktr_eclipse` | 3.82 | 2.29 | 1.94 | 1.74 |
+| Infected-cell death delta (1/day) | `lkdeath_infected` | 3.82 | 1.45 | 0.74 | 0.65 |
+| Viral production p (copies mL^-1 cell^-1 d^-1) | `lprod_virus` | 2.77e8 | 1.63e8 | 1.87e8 | 2.09e8 |
+| Viral clearance c (1/day) | `lkel_virus` | 0.93 | 2.20 | 2.63 | 2.11 |
+| Day-0 viral load V(0) (copies/mL) | `lvirus0` | 10^2.4 | 10^2.5 | 10^2.4 | 10^2.4 |
+
+The individual-fit medians (Table 2) are given for reference; they are the
+**median across each group's per-animal fits**, not a single coherent
+trajectory, so they are documented here rather than shipped.
+
+| Parameter | Control (Table 2) | 100 mg/kg | 150 mg/kg | 180 mg/kg |
+|---|---|---|---|---|
+| beta (mL copies^-1 d^-1) | 2.43e-7 | 4.93e-7 | 2.61e-6 | 1.89e-6 |
+| k (1/day) | 18.5 | 3.47 | 1.72 | 2.01 |
+| delta (1/day) | 1.27 | 1.45 | 1.30 | 0.856 |
+| p (copies mL^-1 cell^-1 d^-1) | 1.06e9 | 5.88e8 | 7.74e8 | 6.96e8 |
+| c (1/day) | 11.9 | 3.47 | 1.75 | 1.98 |
+
+| Equation / assumption | Source |
+|---|---|
+| `d/dt(target) = -beta*T*V`; `d/dt(eclipse) = beta*T*V - k*E`; `d/dt(infected) = k*E - delta*I`; `d/dt(virus) = p*I - c*V` | Equation 1 |
+| T(0) = 1 (relative count), E(0) = I(0) = 0, V(0) = measured day-0 viral load | Section 2.3 |
+| Fit by minimising the SSR of log10 viral load (Nelder-Mead then L-BFGS-B) | Equation 2, Section 2.3 |
+| No mixed-effects IIV and no residual-error model estimated | Section 2.3 |
+
+Note that, unlike some TCLE formulations (e.g. `Agyeman_2022_covid19_tcle_neant`),
+Shetty's Equation 1 does **not** subtract the infection flux `beta*T*V` from the
+virus pool: `d/dt(virus) = p*I - c*V` exactly as printed.
+
+# Validation: reproducing the group-averaged fits (Figure 7)
+
+Each treatment group's group-averaged fit is a single parameter set applied to a
+single averaged curve, so it maps one-to-one to a panel of Figure 7. Overriding
+the shipped `ini()` with each group's Table 4 values must reproduce those panels:
+a steep rise from the day-0 load to a peak near 7.5 log10 copies/mL around days
+2-3, followed by decline.
+
+```{r figure7}
+group_pars <- tibble::tribble(
+  ~group,       ~lkinfect,          ~lktr_eclipse, ~lkdeath_infected,     ~lprod_virus,          ~lkel_virus, ~lvirus0,
+  "Control",    log(1.94e-6),    log(3.82),     log(3.82),   log(2.77e8),    log(0.93),   log(10^2.4),
+  "100 mg/kg",  log(2.72e-6),    log(2.29),     log(1.45),   log(1.63e8),    log(2.20),   log(10^2.5),
+  "150 mg/kg",  log(5.57e-6),    log(1.94),     log(0.74),   log(1.87e8),    log(2.63),   log(10^2.4),
+  "180 mg/kg",  log(4.74e-6),    log(1.74),     log(0.65),   log(2.09e8),    log(2.11),   log(10^2.4)
+)
+
+ev <- rxode2::et(seq(0, 7, by = 0.1))
+sim <- bind_rows(lapply(seq_len(nrow(group_pars)), function(i) {
+  pars <- unlist(group_pars[i, -1])
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame"))
+  tibble(group = group_pars$group[i], time = out$time,
+         log10_viral_load = out$log10_viral_load)
+}))
+stopifnot(!anyNA(sim$log10_viral_load))
+sim$group <- factor(sim$group, levels = group_pars$group)
+```
+
+```{r figure7-plot, fig.width = 7, fig.height = 5}
+ggplot(sim, aes(time, log10_viral_load)) +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  facet_wrap(~group) +
+  labs(
+    x = "Days post infection", y = expression(log[10] ~ "viral load"),
+    caption = "Group-averaged fits; compare with the four panels of Figure 7 of Shetty 2026."
+  )
+```
+
+The peak magnitude, timing and the day-7 level of each curve are checked against
+the published panels. The model is deterministic, so these bounds hold exactly
+and do not vary by machine.
+
+```{r figure7-check}
+chk <- sim |>
+  group_by(group) |>
+  summarise(
+    day0 = log10_viral_load[which.min(abs(time - 0))],
+    peak = max(log10_viral_load),
+    peak_day = time[which.max(log10_viral_load)],
+    day7 = log10_viral_load[which.min(abs(time - 7))],
+    .groups = "drop"
+  )
+chk |>
+  dplyr::rename(
+    "Group" = group, "Day-0 log10VL" = day0, "Peak log10VL" = peak,
+    "Peak day" = peak_day, "Day-7 log10VL" = day7
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated group-averaged trajectories vs Figure 7.")
+
+# Figure 7: all four panels peak near 7.5 log10 around days 2-3 and decline
+# afterwards; a mis-transcribed rate constant (an exponent slip in beta, p or c)
+# moves the peak by orders of magnitude or removes the decline.
+stopifnot(
+  all(chk$peak > 7.0 & chk$peak < 8.2),
+  all(chk$peak_day >= 1.5 & chk$peak_day <= 3.5),
+  all(chk$day7 < chk$peak),              # past the peak by day 7
+  all(abs(chk$day0 - c(2.4, 2.5, 2.4, 2.4)) < 1e-6)  # V(0) as set
+)
+```
+
+## Shipped control model reproduces the Figure 7 control panel
+
+The shipped parameters (no override) are the control column. At the daily
+sampling points they must match the control-panel fit: 2.40 at day 0, rising to
+about 7.6 at the day-2 peak and falling to about 5.7 by day 7.
+
+```{r control-known-answer}
+ctrl <- as.data.frame(rxode2::rxSolve(mod, rxode2::et(0:7), returnType = "data.frame"))
+expected <- c(2.40, 6.27, 7.59, 7.31, 6.91, 6.51, 6.11, 5.70)
+stopifnot(max(abs(round(ctrl$log10_viral_load, 2) - expected)) < 0.02)
+```
+
+# The methodological finding: individual vs averaged fitting
+
+The paper's central result is that the two fitting strategies disagree. Fitting
+each animal independently (Table 2) and comparing groups with Mann-Whitney U
+tests found **no** significant favipiravir effect on any parameter at any dose
+(Table 3: all mean p > 0.06). Fitting the group-averaged curves (Table 4) and
+repeating the comparison (Table 5) produced several apparently significant
+differences, which the authors attribute to averaging suppressing the large
+between-animal variability rather than to a genuine drug effect.
+
+```{r pvalues}
+pvals <- tibble::tribble(
+  ~parameter, ~comparison,  ~p_individual, ~p_averaged,
+  "kinfect", "100 mg/kg", 0.768, 0.105,
+  "kinfect", "150 mg/kg", 0.186, 0.413,
+  "kinfect", "180 mg/kg", 0.310, 0.061,
+  "k",    "100 mg/kg", 0.513, 0.146,
+  "k",    "150 mg/kg", 0.064, 0.336,
+  "k",    "180 mg/kg", 0.099, 0.155,
+  "kdeath_infected","100 mg/kg", 0.768, 0.012,
+  "kdeath_infected","150 mg/kg", 0.678, 0.034,
+  "kdeath_infected","180 mg/kg", 0.371, 0.546,
+  "p",    "100 mg/kg", 0.513, 0.003,
+  "p",    "150 mg/kg", 0.571, 0.003,
+  "p",    "180 mg/kg", 0.310, 0.068,
+  "c",    "100 mg/kg", 0.513, 0.107,
+  "c",    "150 mg/kg", 0.076, 0.389,
+  "c",    "180 mg/kg", 0.099, 0.035
+)
+pvals |>
+  dplyr::rename(
+    "Parameter" = parameter, "Control vs" = comparison,
+    "p (individual, Table 3)" = p_individual, "p (averaged, Table 5)" = p_averaged
+  ) |>
+  knitr::kable(digits = 3,
+    caption = "Mann-Whitney U p-values: no individual-level effect; spurious averaged-data effects.")
+
+# The paper's point in one assertion: the individual analysis finds nothing
+# significant, while the averaged analysis finds several apparent effects.
+stopifnot(
+  all(pvals$p_individual > 0.05),
+  any(pvals$p_averaged < 0.05)
+)
+```
+
+Accordingly, the library ships only the untreated-control natural-history model.
+The favipiravir dose groups are not shipped as separate models: the paper's
+primary (individual-level) analysis found them indistinguishable from control,
+and the averaged-data differences above are the artefact the paper warns
+against.
+
+# NCA
+
+The model describes untreated natural-history viral dynamics with no drug input
+(favipiravir enters only implicitly, as a change in the fitted rate constants),
+so there is no exposure for PKNCA to summarise and the paper reports no NCA
+metrics. Validation relies on the Figure 7 trajectory reproduction above.
+
+# Assumptions and deviations
+
+- **Group-averaged control fit shipped.** The individual-fit medians (Table 2)
+  are the paper's primary estimates but are medians across per-animal fits, not
+  a single coherent trajectory; plugging them into the ODE does not reproduce a
+  published curve. The group-averaged control fit (Table 4) is a single
+  parameter set fitted to a single curve and reproduces the Figure 7 control
+  panel, so it is the shipped parameterisation. The individual medians are
+  documented in the source-trace table for users who want them.
+- **V(0) digitised from Figure 7.** V(0) is set per animal to the measured day-0
+  viral load (Section 2.3) and is not tabulated. The day-0 geometric-mean values
+  used here were read from the Figure 7 panels (all near 10^2.4-10^2.5
+  copies/mL). V(0) is a model input, not a fitted parameter; override `lvirus0` with
+  an animal's own day-0 load.
+- **Relative cell counts.** The authors used a relative target-cell count with
+  T(0) = 1, so `target`, `eclipse` and `infected` carry relative counts and the
+  production rate p absorbs the absolute cell density. The compartments are not
+  in absolute cells/mL.
+- **No IIV, no residual error.** Parameters were estimated per animal by least
+  squares (Equation 2), not by mixed-effects estimation, so no IIV variances and
+  no residual-error SD are reported. The etas and `addSd` are carried as
+  `fixed(0)`; the model produces typical-value trajectories only. The paper's
+  parameter uncertainty came from a residual bootstrap, not from a reported
+  random-effects model.
+- **Virus equation.** Equation 1 is used exactly as printed:
+  `d/dt(virus) = p*I - c*V`, with no `-beta*T*V` virion-loss term.
+- **Favipiravir not modelled explicitly.** Favipiravir PK is not represented;
+  the drug effect, if any, is assumed to be a constant change in the
+  viral-dynamics parameters (Discussion), and the primary analysis found no
+  significant effect at the individual-animal level.
+```

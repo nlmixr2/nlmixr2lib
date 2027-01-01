@@ -68,21 +68,21 @@ naming its source. They are collected here for review.
 |----------------------|-------|-----------------|
 | Two-compartment disposition + three sequential first-order absorption compartments + Tlag | n/a | Results 3.2; Table 3 model 02-03-02-09 (selected at each step); Table 3 footnote *** defines Ka1 = dosing depot to depot 1, Ka2 = depot 1 to depot 2, Ka3 = depot 2 to central |
 | `d/dt(depot)`, `d/dt(transit1)`, `d/dt(transit2)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Supplementary Information S7 (parameter equations); Table 3 footnote *** (chain topology) |
-| `lka1` | 1.91 1/h | Table 5, tvKa1 (SE 0.40, CV 21.17%; bootstrap 1.89 [1.37-3.11]) |
-| `lka2` | 2.43 1/h | Table 5, tvKa2 (SE 0.93, CV 38.40%; bootstrap 2.03 [1.66-4.59]) |
-| `lka3` | 3.34 1/h | Table 5, tvKa3 (SE 0.82, CV 24.44%; bootstrap 3.26 [1.97-5.16]) |
+| `lk_depot_transit1` | 1.91 1/h | Table 5, tvKa1 (SE 0.40, CV 21.17%; bootstrap 1.89 [1.37-3.11]) |
+| `lk_transit1_transit2` | 2.43 1/h | Table 5, tvKa2 (SE 0.93, CV 38.40%; bootstrap 2.03 [1.66-4.59]) |
+| `lk_transit2_central` | 3.34 1/h | Table 5, tvKa3 (SE 0.82, CV 24.44%; bootstrap 3.26 [1.97-5.16]) |
 | `ltlag` | 1.56 h | Table 5, tvTlag (SE 0.21, CV 13.37%; bootstrap 1.55 [1.18-1.98]) |
 | `lvc` | 10.31 L | Table 5, tvVc/F (SE 1.85, CV 17.90%; bootstrap 10.06 [6.83-14.37]) |
 | `lcl` | 25.65 L/h | Table 5, tvCLc/F (SE 1.36, CV 5.30%; bootstrap 25.46 [23.26-28.03]) |
 | `lvp` | 11.46 L | Table 5, tvVp/F (SE 1.20, CV 10.49%; bootstrap 11.30 [9.43-13.94]) |
 | `lq` | 5.45 L/h | Table 5, tvCLp/F (SE 0.68, CV 12.54%; bootstrap 5.38 [4.02-6.88]) |
-| `e_sexf_tlag`, applied as `Tlag = tvTlag * (1 + 0.73 * SEXF)` | 0.73 | Table 5, dTlagdGender (SE 0.25, CV 34.57%; bootstrap 0.67 [0.32-1.24]); functional form from Supplementary Information S7 |
-| `e_bsa_ka3`, applied as `Ka3 = tvKa3 * (BSA / 1.75)^(-1.11)` | -1.11 | Table 5, dKa3dBSA (SE 0.48, CV 43.24%; bootstrap -0.95 [-1.89 to -0.01]); functional form from Supplementary Information S7; median BSA 1.75 m^2 from Table S1 |
+| `cov_sexf_tlag`, applied as `Tlag = tvTlag * (1 + 0.73 * SEXF)` | 0.73 | Table 5, dTlagdGender (SE 0.25, CV 34.57%; bootstrap 0.67 [0.32-1.24]); functional form from Supplementary Information S7 |
+| `cov_bsa_k_transit2_central`, applied as `Ka3 = tvKa3 * (BSA / 1.75)^(-1.11)` | -1.11 | Table 5, dKa3dBSA (SE 0.48, CV 43.24%; bootstrap -0.95 [-1.89 to -0.01]); functional form from Supplementary Information S7; median BSA 1.75 m^2 from Table S1 |
 | `etalvc` | 2.04 | Table 5, omega^2 Vc/F (SE 0.61; bootstrap 1.55 [0.35-2.75]) |
 | `etalcl` | 0.14 | Table 5, omega^2 CLc/F (SE 0.04; bootstrap 0.14 [0.07-0.20]) |
-| `etalka1` | fixed(0) | Table 5, omega^2 Ka1 reported as 0.00 (bootstrap 0.00 [0.00-0.00]); retained per Table 3 model 02-03-02-05 |
-| `etalka2` | fixed(0) | Table 5, omega^2 Ka2 reported as 0.00 (bootstrap 0.00 [0.00-0.00]); retained per Table 3 model 02-03-02-06 |
-| `etalka3` | 1.74 | Table 5, omega^2 Ka3 (SE 0.78; bootstrap 1.82 [0.30-3.34]) |
+| `etalk_depot_transit1` | fixed(0) | Table 5, omega^2 Ka1 reported as 0.00 (bootstrap 0.00 [0.00-0.00]); retained per Table 3 model 02-03-02-05 |
+| `etalk_transit1_transit2` | fixed(0) | Table 5, omega^2 Ka2 reported as 0.00 (bootstrap 0.00 [0.00-0.00]); retained per Table 3 model 02-03-02-06 |
+| `etalk_transit2_central` | 1.74 | Table 5, omega^2 Ka3 (SE 0.78; bootstrap 1.82 [0.30-3.34]) |
 | `etaltlag` | 0.23 | Table 5, omega^2 Tlag (SE 0.07; bootstrap 0.23 [0.08-0.38]) |
 | no IIV on Vp/F or CLp/F | n/a | Table 3 model 02-03-02-09 (removing both improved the model, d-2LL = -2.51) |
 | `expSd` (log-additive residual) | 0.37 | Table 5, epsilon (SE 0.10, CV 26.38%; bootstrap 0.35 [0.24-0.58]); model form selected in Table 3 model 02-03-02 |

@@ -117,6 +117,19 @@ Parmar_2023_spectinamide_1599_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkic_lung",
+    "lkci_lung",
+    "lkic_spleen",
+    "lkci_spleen",
+    "lkic_liver",
+    "lkci_liver",
+    "lkic_kidney",
+    "lkci_kidney",
+    "lkic_other",
+    "lkci_other"
+  )
+
   ini({
     # =========================================================================
     # Tissue distribution rate constants (Parmar 2023 Table 4, Intravenous

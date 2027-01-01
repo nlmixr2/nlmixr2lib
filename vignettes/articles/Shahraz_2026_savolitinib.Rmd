@@ -70,13 +70,13 @@ values:
 | `lka` (KA, all three absorption steps) | log(2.64) 1/h | Table 1 theta1; Figure S3 (Tr0 -> Tr1 -> Tr2 -> central, each at KA) |
 | `lvc` (V/F) | log(173) L | Table 1 theta2 |
 | `lcl` (CL/F) | log(31.7) L/h | Table 1 theta3 |
-| `e_wt_vc` | 0.364 on (WT/62.2) | Table 1 theta6; Data S1 Vd/F equation |
-| `e_alp_vc`, `e_alp_cl` | -0.0866, -0.0932 on (ALP/89) | Table 1 theta23, theta24; Data S1 |
-| `e_tbili_cl` | -0.118 on (TBILI/8.5) | Table 1 theta8; Data S1 |
-| `e_conmed_osimertinib_cl` | 0.119 | Table 1 theta10 (COMB); Data S1 |
-| `e_sexf_vc`, `e_sexf_cl` | -0.160, -0.197 | Table 1 theta11, theta12; Data S1; Figure 2 labels SEX = 1 female |
-| `e_race_white_vc`, `_cl`, `_ka` | 0.198, 0.212, 0.326 | Table 1 theta13, theta16, theta19; Data S1; Figure 2 labels RACE = 1 White |
-| `e_conmed_ppi_vc`, `e_conmed_ppi_ka` | 0.0981, -0.164 | Table 1 theta9, theta22; Data S1 |
+| `cov_wt_vc` | 0.364 on (WT/62.2) | Table 1 theta6; Data S1 Vd/F equation |
+| `cov_alp_vc`, `cov_alp_cl` | -0.0866, -0.0932 on (ALP/89) | Table 1 theta23, theta24; Data S1 |
+| `cov_tbili_cl` | -0.118 on (TBILI/8.5) | Table 1 theta8; Data S1 |
+| `cov_conmed_osimertinib_cl` | 0.119 | Table 1 theta10 (COMB); Data S1 |
+| `cov_sexf_vc`, `cov_sexf_cl` | -0.160, -0.197 | Table 1 theta11, theta12; Data S1; Figure 2 labels SEX = 1 female |
+| `cov_race_white_vc`, `_cl`, `_ka` | 0.198, 0.212, 0.326 | Table 1 theta13, theta16, theta19; Data S1; Figure 2 labels RACE = 1 White |
+| `cov_conmed_ppi_vc`, `cov_conmed_ppi_ka` | 0.0981, -0.164 | Table 1 theta9, theta22; Data S1 |
 | `etalka`, `etalvc`, `etalcl` | 0.435, 0.0560, 0.135 | Table 1 Omega(1,1)-(3,3) |
 | `addSd` | 1.07 ng/mL | Table 1 theta4 (err_add) |
 | `propSd` | 0.495 | Table 1 theta5 (err_prop) |
@@ -521,8 +521,8 @@ grade >= 1 hepatotoxicity (Figure S15a). Both packaged slopes are positive.
 ini_cmax <- rxode2::rxode(readModelDb("Shahraz_2026_savolitinib_safety_cmax"))$iniDf
 ini_auc <- rxode2::rxode(readModelDb("Shahraz_2026_savolitinib_safety_auc"))$iniDf
 stopifnot(
-  ini_cmax$est[ini_cmax$name == "e_logcmax_discont"] > 0.5,
-  ini_auc$est[ini_auc$name == "e_auc_heptox"] > 2e-5
+  ini_cmax$est[ini_cmax$name == "cov_logcmax_discont"] > 0.5,
+  ini_auc$est[ini_auc$name == "cov_auc_heptox"] > 2e-5
 )
 ```
 

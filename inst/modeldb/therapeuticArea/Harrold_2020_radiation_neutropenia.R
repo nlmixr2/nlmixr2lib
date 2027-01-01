@@ -49,7 +49,7 @@ Harrold_2020_radiation_neutropenia <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Allometric-like power effect on the maturation rate constant k_tr (Eq. 14 form), with reference body weight 5.9 kg (combined-studies median baseline weight from Harrold 2020 Table I). Fixed exponent e_wt_ktr = 0.629 (Table II: 'gamma_wt' Fixed).",
+      notes = "Allometric-like power effect on the maturation rate constant k_tr (Eq. 14 form), with reference body weight 5.9 kg (combined-studies median baseline weight from Harrold 2020 Table I). Fixed exponent cov_wt_ktr = 0.629 (Table II: 'gamma_wt' Fixed).",
       source_name = "BWT"
     ),
     STUDY_HARROLD_PEG = list(
@@ -77,6 +77,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     notes = "Two pivotal NHP studies: filgrastim pivotal (n = 22 placebo + n = 24 drug = 46; reference 14) and pegfilgrastim pivotal (n = 23 placebo + n = 23 drug = 46; reference 13). Median baseline ANC differs between studies (filgrastim 4.78, pegfilgrastim 1.77 x 10^9 cells/L; Table I and Results). Only the filgrastim pivotal study had female subjects (n = 4 per cohort). The ANC response model was fit to the combined 1346 placebo measurements; the OS model was fit separately per study (5000 bootstrap draws for the OS model)."
   )
 
+  paper_specific_parameters <- c("pow_boxcox_anc_filgrastim", "pow_boxcox_anc_pegfilgrastim", "lpow_radiation")
+
   ini({
     # ----------------------------------------------------------------------
     # ANC response model (Table II of Harrold 2020).
@@ -91,8 +93,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     lkout     <- log(1.34)    ; label("Circulating ANC turnover rate k_c (1/day)")                           # Table II: k_c  = 1.34  (95% CI 0.892, 1.79; RSE 16.9%)
     lkel      <- log(0.312)   ; label("K-PD radiation elimination rate k_PD,e (1/day)")                      # Table II: k_PD,e = 0.312 (95% CI 0.296, 0.329; RSE 2.69%)
     lkdecay   <- log(2.14)    ; label("K-PD radiation kill coefficient k_PD,kill; 1/(day * KPD^gamma) (not stated)")     # Table II: k_PD,kill = 2.14 (95% CI 1.43, 2.86; RSE 19.2%)
-    lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
-    e_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
+    lpow_radiation    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
+    cov_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
 
     # ----------------------------------------------------------------------
     # OS time-to-event sub-model (Table III of Harrold 2020).
@@ -105,10 +107,10 @@ Harrold_2020_radiation_neutropenia <- function() {
     # power parameter). k_e0 is strictly positive and is reported on the
     # log scale (lke0_*).
     # ----------------------------------------------------------------------
-    e_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
-    e_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
-    lambda_bc_filg <- -0.347    ; label("Filgrastim study: Box-Cox power parameter lambda_BC (unitless)")        # Table III filgrastim: lambda_BC = -0.347 (95% CI -0.616, -0.0772; RSE 40%)
-    lambda_bc_peg  <-  0.300    ; label("Pegfilgrastim study: Box-Cox power parameter lambda_BC (unitless)")     # Table III pegfilgrastim: lambda_BC = 0.300 (95% CI -0.107, 0.915; RSE 39%)
+    cov_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
+    cov_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
+    pow_boxcox_anc_filgrastim <- -0.347    ; label("Filgrastim study: Box-Cox power parameter lambda_BC (unitless)")        # Table III filgrastim: lambda_BC = -0.347 (95% CI -0.616, -0.0772; RSE 40%)
+    pow_boxcox_anc_pegfilgrastim  <-  0.300    ; label("Pegfilgrastim study: Box-Cox power parameter lambda_BC (unitless)")     # Table III pegfilgrastim: lambda_BC = 0.300 (95% CI -0.107, 0.915; RSE 39%)
     lke0_filg      <- log(0.668); label("Filgrastim study: effect-compartment equilibration rate k_e0 (1/day)")  # Table III filgrastim: k_e0 = 0.668 (95% CI 0.592, 0.745; RSE 6%)
     lke0_peg       <- log(0.156); label("Pegfilgrastim study: effect-compartment equilibration rate k_e0 (1/day)") # Table III pegfilgrastim: k_e0 = 0.156 (95% CI 0.0221, 0.374; RSE 46%)
 
@@ -128,22 +130,19 @@ Harrold_2020_radiation_neutropenia <- function() {
     etalkout    ~ log(1 + 0.368^2)  ; label("IIV variance on lkout (log-normal; CV 36.8%)")  # Table II: omega_kc %CV = 36.8
 
     # ----------------------------------------------------------------------
-    # Residual error (Eq. 13). The paper reports an exponential error model
-    # additive on the log scale; in nlmixr2 / rxode2 this is equivalent to
-    # a proportional residual on the linear scale with SD equal to the
-    # paper's reported CV fraction.
-    # ----------------------------------------------------------------------
-    propSd <- 0.620        ; label("Proportional residual error on ANC; 62% CV (fraction)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
+    # Residual error (Eq. 13): exponential error model, stated by the paper
+    # to be additive in the log domain.
+    expSd <- 0.620        ; label("Residual SD on the log scale, ANC (unitless)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
   })
 
   model({
     # Individual log-normal parameters
     rbase   <- exp(lrbase  + etalrbase)
-    ktr     <- exp(lktr)                * (WT / 5.9) ^ e_wt_ktr   # WT effect on k_tr (Eq. 14), ref body weight 5.9 kg (Table I combined median)
+    ktr     <- exp(lktr)                * (WT / 5.9) ^ cov_wt_ktr   # WT effect on k_tr (Eq. 14), ref body weight 5.9 kg (Table I combined median)
     kout    <- exp(lkout   + etalkout)
     kel     <- exp(lkel    + etalkel)
     kdecay  <- exp(lkdecay + etalkdecay)
-    gamma   <- exp(lgamma)
+    pow_radiation   <- exp(lpow_radiation)
 
     # Zero-order stem-cell production rate kp such that the system is at
     # homeostasis when RAD = 0: at steady state Eq. 8 gives ANC(0) = kp/k_c
@@ -153,8 +152,8 @@ Harrold_2020_radiation_neutropenia <- function() {
 
     # Study-specific OS hazard parameters selected by the STUDY_HARROLD_PEG
     # indicator (0 = filgrastim, 1 = pegfilgrastim; Table III).
-    lambda_anc <- e_anc_haz_filg  * (1 - STUDY_HARROLD_PEG) + e_anc_haz_peg  * STUDY_HARROLD_PEG
-    lambda_bc  <- lambda_bc_filg  * (1 - STUDY_HARROLD_PEG) + lambda_bc_peg  * STUDY_HARROLD_PEG
+    lambda_anc <- cov_anc_haz_filg  * (1 - STUDY_HARROLD_PEG) + cov_anc_haz_peg  * STUDY_HARROLD_PEG
+    lambda_bc  <- pow_boxcox_anc_filgrastim  * (1 - STUDY_HARROLD_PEG) + pow_boxcox_anc_pegfilgrastim  * STUDY_HARROLD_PEG
     ke0        <- exp(lke0_filg) * (1 - STUDY_HARROLD_PEG) + exp(lke0_peg) * STUDY_HARROLD_PEG
 
     # ------------------------------------------------------------------
@@ -172,7 +171,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     # follows the biologically- and Table-II-consistent interpretation
     # k_kill = +k_PD,kill * RAD^gamma; see vignette Errata for the
     # sign-convention discussion.
-    rad_kill <- kdecay * depot_kpd ^ gamma
+    # depot_kpd can dip just below zero in the solve, and a fractional pow_radiation then gives NaN.
+    rad_kill <- kdecay * max(depot_kpd, 0) ^ pow_radiation
 
     # ------------------------------------------------------------------
     # Granulopoiesis chain (Eqs. 3-7).
@@ -226,13 +226,10 @@ Harrold_2020_radiation_neutropenia <- function() {
     sur <- exp(-cumhaz)
 
     # ------------------------------------------------------------------
-    # Observation variable and residual error (Eq. 13).
-    # ANC is the observed circulating neutrophil count (10^9 cells/L);
-    # the paper's "exponential error additive on the log scale" maps
-    # one-to-one onto rxode2's `prop(propSd)` linear-space proportional
-    # error.
+    # Observation variable and residual error (Eq. 13): additive in the log
+    # domain. ANC is the observed circulating neutrophil count (10^9 cells/L).
     # ------------------------------------------------------------------
     ANC <- circ
-    ANC ~ prop(propSd)
+    ANC ~ lnorm(expSd)
   })
 }

@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_dose_interruption_adc_cavg <- function() {
 
   ini({
     logit_ref <- -3.373; label("Logit of the probability of dose interruption at CAV = 0 ug/mL (unitless)") # digitised from Figure S1Ac (fitted curve, slope fixed at the printed value; not printed)
-    e_cav_logit <- 0.63; label("Log-odds of dose interruption per ug/mL increase in ADC CavgLast (1/(ug/mL))") # Passey 2023 Table 1, 'dose interruption' base model: coefficient 0.630 (SE 0.319, p = 0.048); full covariate model 0.401 (SE 0.360, p = 0.266) not packaged
+    cov_cav_logit <- 0.63; label("Log-odds of dose interruption per ug/mL increase in ADC CavgLast (1/(ug/mL))") # Passey 2023 Table 1, 'dose interruption' base model: coefficient 0.630 (SE 0.319, p = 0.048); full covariate model 0.401 (SE 0.360, p = 0.266) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_dose_interruption_adc_cavg <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_dose_interruption <- logit_ref + e_cav_logit * CAV
+    logit_dose_interruption <- logit_ref + cov_cav_logit * CAV
     prob_dose_interruption <- expit(logit_dose_interruption)
     prob_dose_interruption ~ add(addSd_prob_dose_interruption)
   })

@@ -93,6 +93,8 @@ Kandala_2022_covid19Vaccine_clinical_mbma <- function() {
   # fraction (estimate 1.00). Reported 95% CIs are in the trailing comments.
   # The additive residual scale is not tabulated, so it is a placeholder.
   # ==========================================================================
+  paper_specific_parameters <- c("vemax", "titre_ratio_ve50")
+
   ini({
     vemax <- 1.00
     label("Maximum vaccine efficacy (fraction)")  # Kandala 2022 Figure 5 table, row 'VEmax': 1.00, 95% CI [0.94, 1.07]

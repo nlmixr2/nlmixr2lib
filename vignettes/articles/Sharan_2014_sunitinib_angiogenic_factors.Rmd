@@ -63,10 +63,10 @@ between-subject variability.
 | Emax,VEGF | `lemaxVegf` | 445.6 | Table 1 |
 | Kd,VEGF | `lkdVegf` | 131 pg/mL | Table 1 |
 | Kout,VEGF / PlGF / sVEGFR2 | `lkoutVegf` / `lkoutPlgf` / `lkoutSvegfr2` | 4.807 / 4.445 / 0.3729 1/day | Table 1 |
-| tau1 / tau2 | `ltau1` / `ltau2` | 0.001 / 1.327 day | Table 1 |
-| alpha / beta / gamma | `lalpha` / `lbeta` / `lgamma` | 10.2 / 21.87 / 0.6237 | Table 1 |
-| alpha50 / beta50 / gamma50 | `lalpha50` / `lbeta50` / `lgamma50` | 0.5297 / 0.5012 / 0.4247 | Table 1 |
-| n1 / n2 | `ln1` / `ln2` | 3.143 / 6 | Table 1 |
+| tau1 / tau2 | `lmtt_signal` / `lmtt_ang` | 0.001 / 1.327 day | Table 1 |
+| alpha / beta / gamma | `lemax_feedback_vegf` / `lemax_feedback_plgf` / `limax_feedback` | 10.2 / 21.87 / 0.6237 | Table 1 |
+| alpha50 / beta50 / gamma50 | `lec50_feedback_vegf` / `lec50_feedback_plgf` / `lic50_feedback` | 0.5297 / 0.5012 / 0.4247 | Table 1 |
+| n1 / n2 | `lhill_inhibition` / `lhill_feedback` | 3.143 / 6 | Table 1 |
 | IC50 | `lic50` | 2.065 ug/mL | Table 1 |
 | VEGF0 / PlGF0 / sVEGFR2_0 | `lvegf0` / `lplgf0` / `lsvegfr20` | 40 / 40 pg/mL / 70 ng/mL | Table 1 |
 
@@ -74,20 +74,20 @@ between-subject variability.
 
 | Parameter | File (`ini`) | Value | Source |
 |---|---|---|---|
-| k0 / k1 | `lk0` / `lk1` | 0.3602 1/day / 94.386 mm^3/day | Table 1 |
-| Wt0 | `lwt0` | 0.1 mm^3 | Table 1 |
-| k2 / k2_50 / k3 | `lk2` / `lk2_50` / `lk3` | 0.2719 1/day / 1.602 ug/mL / 4.942 1/day | Table 1 |
-| W1 | `lw1` | 0.4238 | Table 1 |
-| n3 / psi | `ln3` / `psi` | 5 / 20 | Table 1 / Methods |
+| k0 / k1 | `ltumor_exp_growth` / `ltumor_lin_growth` | 0.3602 1/day / 94.386 mm^3/day | Table 1 |
+| Wt0 | `lrbase_tumor_volume` | 0.1 mm^3 | Table 1 |
+| k2 / k2_50 / k3 | `lkkill` / `lec50_kill` / `ldamage_transit` | 0.2719 1/day / 1.602 ug/mL / 4.942 1/day | Table 1 |
+| W1 | `lslope_feedback` | 0.4238 | Table 1 |
+| n3 / psi | `lhill_kill` / `pow_growth_switch` | 5 / 20 | Table 1 / Methods |
 
 ## PK parameters
 
 | Layer | File (`ini`) | Value | Source |
 |---|---|---|---|
-| Mouse ka / ke / V/F | `lka` / `lke` / `lvf` | 7.58 / 2.11 1/day / 7.49 L/kg | Suppl. Table S2 (rat) |
+| Mouse ka / ke / V/F | `lka` / `lkel` / `lvc` | 7.58 / 2.11 1/day / 7.49 L/kg | Suppl. Table S2 (rat) |
 | Human sunitinib CL/F, Vc/F, Q/F, Vp/F, ka | `lclSun` ... `lkaSun` | 51.8 L/h, 2030 L, 7.22 L/h, 583 L, 0.195 1/h | Houk 2009 (clinical code) |
 | Human SU12662 CLm/F, Vcm/F, Qm/F, Vpm/F, kam | `lclMet` ... `lkaMet` | 29.6 L/h, 3080 L, 23.3 L/h, 289 L, 0.290 1/h | Houk 2009 (clinical code) |
-| Unbound fractions | `fuSun` / `fuMet` | 0.05 / 0.10 | Methods (95% / 90% binding) |
+| Unbound fractions | `fu_sunitinib` / `fu_su12662` | 0.05 / 0.10 | Methods (95% / 90% binding) |
 
 ## Units check
 
@@ -232,9 +232,9 @@ ev_hum <- et(amt = 50, cmt = "depot", ii = 1, addl = 27, time = 0) |>
   et(amt = 50, cmt = "depot_su12662", ii = 1, addl = 27, time = 0) |>
   et(seq(0, 84, by = 0.5))
 
-sd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(290), kge = 0), add_cov(ev_hum),
+sd_pat <- rxSolve(mhuman |> ini(lvegfBl_total = log(290), kge = 0), add_cov(ev_hum),
                   atol = 1e-8, rtol = 1e-8)
-pd_pat <- rxSolve(mhuman |> ini(lvegfTotalBl = log(270), kge = 0.006), add_cov(ev_hum),
+pd_pat <- rxSolve(mhuman |> ini(lvegfBl_total = log(270), kge = 0.006), add_cov(ev_hum),
                   atol = 1e-8, rtol = 1e-8)
 
 fig4 <- bind_rows(
@@ -280,7 +280,7 @@ scen <- expand.grid(
 )
 fig5 <- Map(function(vtm, kgv, lbl, olbl) {
   total_bl <- 80 + vtm   # host 80 pg/mL + tumour contribution
-  s <- rxSolve(mhuman |> ini(lvegfTotalBl = log(total_bl), kge = kgv),
+  s <- rxSolve(mhuman |> ini(lvegfBl_total = log(total_bl), kge = kgv),
                add_cov(ev_hum), atol = 1e-8, rtol = 1e-8)
   data.frame(time = s$time, VEGF = s$vegf,
              tumour = lbl, outcome = olbl)

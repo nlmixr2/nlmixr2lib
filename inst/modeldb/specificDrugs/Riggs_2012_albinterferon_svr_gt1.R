@@ -159,20 +159,22 @@ Riggs_2012_albinterferon_svr_gt1 <- function() {
     notes = "The exposure-response analysis set is the 1869 interferon-naive patients that remain after excluding phase 2 trial NCT00097435 (which enrolled prior interferon non-responders) from the 1984-patient population PK data set; the paper does not report how those 1869 split between the genotype 1 and genotype 2/3 analyses, so n_subjects is left NA rather than guessed. Reference individual for the Table II estimates, verbatim from footnote a and the Figure 2 caption: treatment duration 48 weeks; Cavg 75 ng/mL; baseline HCV RNA at or above 400,000 and below 800,000 IU/mL; white or other race; weight below 75 kg; and no dose reduction."
   )
 
+  paper_specific_parameters <- c("logitprob_svr")
+
   ini({
     # Every value below is recovered from the GENOTYPE 1 column of
     # Riggs 2012 Table II by the logit inversion described in the
     # SOURCING NOTE above. No coefficient is printed in the paper.
-    logitsvr <- 0.485306 ; label("Logit of the SVR probability for the reference individual (unitless)")  # Table II, genotype 1, row "None": 61.9% (95% CI 51.7-71.1) -> qlogis(0.619)
+    logitprob_svr <- 0.485306 ; label("Logit of the SVR probability for the reference individual (unitless)")  # Table II, genotype 1, row "None": 61.9% (95% CI 51.7-71.1) -> qlogis(0.619)
 
-    e_css_albifn_logitsvr    <- 0.0063627 ; label("Effect of average steady-state albIFN concentration on logit(SVR), per ng/mL above 75 ng/mL (1/(ng/mL))")  # Table II, genotype 1, rows "Cavg 60 ng/mL" 59.6% and "Cavg 90 ng/mL" 64.1%: (qlogis(0.641) - qlogis(0.596)) / 30
-    e_trtdur_reduced_logitsvr <- -2.235680 ; label("Effect of reduced (24 week rather than 48 week) treatment duration on logit(SVR) (unitless)")            # Table II, genotype 1, row "Reduced treatment duration" (footnote b: 24 weeks for genotype 1): 14.8% -> qlogis(0.148) - qlogis(0.619)
-    e_hcv_vload_lt400k_logitsvr <- 1.218261 ; label("Effect of baseline HCV RNA below 400,000 IU/mL on logit(SVR) (unitless)")                                # Table II, genotype 1, row "HCV RNA < 400 000 IU/mL": 84.6% -> qlogis(0.846) - qlogis(0.619)
-    e_hcv_vload_ge800k_logitsvr <- 0.046911 ; label("Effect of baseline HCV RNA at or above 800,000 IU/mL on logit(SVR) (unitless)")                          # Table II, genotype 1, row "HCV RNA >= 800 000 IU/mL": 63.0% -> qlogis(0.630) - qlogis(0.619)
-    e_race_asian_logitsvr    <- 0.555472 ; label("Effect of Asian race on logit(SVR) (unitless)")                                                             # Table II, genotype 1, row "Asian race": 73.9% -> qlogis(0.739) - qlogis(0.619)
-    e_race_black_logitsvr    <- -0.791680 ; label("Effect of Black race on logit(SVR) (unitless)")                                                            # Table II, genotype 1, row "Black race": 42.4% -> qlogis(0.424) - qlogis(0.619)
-    e_wt_ge75_logitsvr       <- -0.088167 ; label("Effect of body weight at or above 75 kg on logit(SVR) (unitless)")                                         # Table II, genotype 1, row "Weight >= 75 kg": 59.8% -> qlogis(0.598) - qlogis(0.619)
-    e_dose_reduced_logitsvr  <- 0.042623 ; label("Effect of having had a dose reduction on logit(SVR) (unitless)")                                            # Table II, genotype 1, row "Dose was reduced": 62.9% -> qlogis(0.629) - qlogis(0.619)
+    cov_css_albifn_logitprob_svr    <- 0.0063627 ; label("Effect of average steady-state albIFN concentration on logit(SVR), per ng/mL above 75 ng/mL (1/(ng/mL))")  # Table II, genotype 1, rows "Cavg 60 ng/mL" 59.6% and "Cavg 90 ng/mL" 64.1%: (qlogis(0.641) - qlogis(0.596)) / 30
+    cov_trtdur_reduced_logitprob_svr <- -2.235680 ; label("Effect of reduced (24 week rather than 48 week) treatment duration on logit(SVR) (unitless)")            # Table II, genotype 1, row "Reduced treatment duration" (footnote b: 24 weeks for genotype 1): 14.8% -> qlogis(0.148) - qlogis(0.619)
+    cov_hcv_vload_lt400k_logitprob_svr <- 1.218261 ; label("Effect of baseline HCV RNA below 400,000 IU/mL on logit(SVR) (unitless)")                                # Table II, genotype 1, row "HCV RNA < 400 000 IU/mL": 84.6% -> qlogis(0.846) - qlogis(0.619)
+    cov_hcv_vload_ge800k_logitprob_svr <- 0.046911 ; label("Effect of baseline HCV RNA at or above 800,000 IU/mL on logit(SVR) (unitless)")                          # Table II, genotype 1, row "HCV RNA >= 800 000 IU/mL": 63.0% -> qlogis(0.630) - qlogis(0.619)
+    cov_race_asian_logitprob_svr    <- 0.555472 ; label("Effect of Asian race on logit(SVR) (unitless)")                                                             # Table II, genotype 1, row "Asian race": 73.9% -> qlogis(0.739) - qlogis(0.619)
+    cov_race_black_logitprob_svr    <- -0.791680 ; label("Effect of Black race on logit(SVR) (unitless)")                                                            # Table II, genotype 1, row "Black race": 42.4% -> qlogis(0.424) - qlogis(0.619)
+    cov_wt_ge75_logitprob_svr       <- -0.088167 ; label("Effect of body weight at or above 75 kg on logit(SVR) (unitless)")                                         # Table II, genotype 1, row "Weight >= 75 kg": 59.8% -> qlogis(0.598) - qlogis(0.619)
+    cov_dose_reduced_logitprob_svr  <- 0.042623 ; label("Effect of having had a dose reduction on logit(SVR) (unitless)")                                            # Table II, genotype 1, row "Dose was reduced": 62.9% -> qlogis(0.629) - qlogis(0.619)
 
     # No random effects and no residual-error parameter. The source fits a
     # fixed-effects logistic regression with glm, one row per patient, so
@@ -201,15 +203,15 @@ Riggs_2012_albinterferon_svr_gt1 <- function() {
     #    the reference log-odds.
     # ----------------------------------------------------------------
     lpsvr <-
-      logitsvr +
-      e_css_albifn_logitsvr * (CSS_ALBIFN - 75) +
-      e_trtdur_reduced_logitsvr * trtReduced +
-      e_hcv_vload_lt400k_logitsvr * hcvLo +
-      e_hcv_vload_ge800k_logitsvr * hcvHi +
-      e_race_asian_logitsvr * RACE_ASIAN +
-      e_race_black_logitsvr * RACE_BLACK +
-      e_wt_ge75_logitsvr * wtGe75 +
-      e_dose_reduced_logitsvr * DOSE_REDUCED
+      logitprob_svr +
+      cov_css_albifn_logitprob_svr * (CSS_ALBIFN - 75) +
+      cov_trtdur_reduced_logitprob_svr * trtReduced +
+      cov_hcv_vload_lt400k_logitprob_svr * hcvLo +
+      cov_hcv_vload_ge800k_logitprob_svr * hcvHi +
+      cov_race_asian_logitprob_svr * RACE_ASIAN +
+      cov_race_black_logitprob_svr * RACE_BLACK +
+      cov_wt_ge75_logitprob_svr * wtGe75 +
+      cov_dose_reduced_logitprob_svr * DOSE_REDUCED
 
     # ----------------------------------------------------------------
     # 3. Probability of SVR, and the Bernoulli endpoint. psvr is exposed
@@ -218,6 +220,6 @@ Riggs_2012_albinterferon_svr_gt1 <- function() {
     # ----------------------------------------------------------------
     psvr <- expit(lpsvr)
 
-    svr ~ dbinom(1, psvr)
+    prob_svr ~ dbinom(1, psvr)
   })
 }

@@ -80,7 +80,7 @@ Duong_2022_gentamicin_rea <- function() {
     label("Hill exponent of the eGFR-clearance sigmoid (unitless)") # Table S2 equation GFR^1.2, unchanged from the original Rea model in Table S1
     lvc <- log(21.7)
     label("Volume of distribution at 70 kg (L)") # Table S2: thetaV = 21.7
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent of body weight on V (unitless)") # Table S2 equation V1 = thetaV x (BW/70)
 
     # IIV, Duong 2022 Table S2 as CV%; omega^2 = log(1 + CV^2).
@@ -102,7 +102,7 @@ Duong_2022_gentamicin_rea <- function() {
     crcl50 <- exp(lcrcl50 + etalcrcl50)
     hill <- exp(lhill)
     cl <- clmax * CRCL^hill / (crcl50^hill + CRCL^hill)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

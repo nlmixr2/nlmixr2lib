@@ -64,6 +64,8 @@ Pelligand_2020_torasemide_dog <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkres_on", "lkres_off", "lres_thres")
+
   ini({
     # ---- PK (Table 2) --------------------------------------------------------
     lfdepot <- fixed(log(0.98))
@@ -106,7 +108,7 @@ Pelligand_2020_torasemide_dog <- function() {
     # of diuresis': '-4.11 corresponds to 10^-4.11 mL/ug or 0.0000776 mL/ug'.
     # Carried on the natural-log scale: -4.11 x ln(10) = -9.4636.
 
-    lalpha <- log(2.05)
+    lpow_drug_effect <- log(2.05)
     label("Power exponent of the torasemide effect on diuresis (unitless)")
     # Table 3, alpha_Tora = 2.05 (RSE 9%)
 
@@ -152,7 +154,7 @@ Pelligand_2020_torasemide_dog <- function() {
     etalfe ~ 0.007369 # Table 2, Fu IIV 8.6% CV
     etalurprod ~ 0.0178 # Table 3, Baseline IIV 13.4% CV
     etalslope ~ 0.1904 # Table 3, slope IIV 45.8% CV, applied multiplicatively to the linear-scale slope (see vignette)
-    etalalpha ~ 0.00152 # Table 3, alpha_Tora IIV 3.9% CV
+    etalpow_drug_effect ~ 0.00152 # Table 3, alpha_Tora IIV 3.9% CV
     etalkin ~ 0.03695 # Table 4, kforNa IIV 19.4% CV
     etalemax ~ 0.3289 # Table 4, EmaxNa IIV 62.4% CV
 
@@ -189,7 +191,7 @@ Pelligand_2020_torasemide_dog <- function() {
 
     urprod <- exp(lurprod + etalurprod)
     slope <- exp(lslope + etalslope)
-    alpha <- exp(lalpha + etalalpha)
+    pow_drug_effect <- exp(lpow_drug_effect + etalpow_drug_effect)
 
     kin <- exp(lkin + etalkin)
     kout <- exp(lkout)
@@ -239,7 +241,7 @@ Pelligand_2020_torasemide_dog <- function() {
     # Daily urine volume (mL per 24-h collection) = Baseline + slope x Qurine^alpha,
     # meaningful at the END of each 24-h collection when Aurine is the daily
     # excreted amount.
-    urine_vol <- urprod + slope * Aurine^alpha
+    urine_vol <- urprod + slope * Aurine^pow_drug_effect
 
     # ---- Observations -------------------------------------------------------
     Cc <- 1000 * central / vc # ug/L

@@ -127,7 +127,7 @@ Ebihara_2025_tebipenem <- function() {
     # parameter values obtained from clinical trials [15]' (= Nakashima
     # 2009). The paper is a Monte Carlo simulation of these fixed inputs.
     #
-    # Stratum suffixes follow parameter-names.md section 'Stratum-suffixed
+    # Stratum suffixes follow data-raw/registers/parameters/ section 'Stratum-suffixed
     # parameters': every stratum carries a suffix, none keeps the bare
     # canonical, and the suffix names the stratum rather than the paper's
     # symbol. Only CL/F, Vd/F and ka are stratum-specific; fu and all three
@@ -235,7 +235,7 @@ Ebihara_2025_tebipenem <- function() {
     #    concentration that drives the source's PK/PD target
     #    fAUC(0-24)/MIC/tau >= 34.58 (Methods 4.3).
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

@@ -10,5 +10,10 @@ source_aliases:
 example_models: Liu_2026_vancomycin.R
 notes: Member of the `lv_<compartment>` family (`lv_elf`, `lv_vitreous`). Ratified
   2026-12-23 with the Liu 2026 extraction.
+former_names:
+- name: lvsf
+  now: lv_synovial
+  models: 1
+  step: short-names
 gloss: canonical log-transformed synovial-fluid volume
 section: Paper-named mechanistic parameters

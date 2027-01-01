@@ -1,0 +1,9 @@
+names:
+- striatum
+role: The striatum, a brain region.
+example_models:
+- Grimm_2023_gantenerumab.R
+- Kozielska_2012_risperidone_rat.R
+- Zheng_2012_cocaine.R
+gloss: 'place word: striatum'
+section: Whole-organ and tissue places

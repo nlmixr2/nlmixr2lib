@@ -56,6 +56,8 @@ Wang_2020_lanadelumab_attackfree <- function() {
     )
   )
 
+  paper_specific_compartments <- c("hae_attackfree_days")
+
   ini({
     e0 <- 14.0
     label("Attack-free days at zero lanadelumab AUC, E0 (day)") # Table S22 'E0 (Number of Days)' = 14.0

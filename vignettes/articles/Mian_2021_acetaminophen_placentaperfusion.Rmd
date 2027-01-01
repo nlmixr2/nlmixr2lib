@@ -103,13 +103,13 @@ model 2 and is out of scope.
 | Interstitial and perfusate water content (`fwater_int`, `fwater_perf`) | 0.935 / 0.926 | Text below Equation 5 |
 | Interstitial-to-perfusate protein ratio (`fprot_int_perf`) | 0.37 | Text below Equation 5 |
 | Interstitial partition coefficients (`kp_mint`, `kp_fint`) | Equation 5 (Schmitt) | Equation 5 |
-| Endothelial permeability (`p_endo`) | 100 cm/min | Text below Equation 4 |
+| Endothelial permeability (`perm_endothelium`) | 100 cm/min | Text below Equation 4 |
 | Endothelial surface areas | 9500 1/dm x fraction vascular x volume | MoBi project (not printed); paper: "scaling the local surface area from the cotyledon volume" |
 | Basolateral surface area (`sa_fint_cell`) | (V [mL] / 1.2)^0.75 x 7.54 x 100 dm^2 | MoBi project (not printed); paper: "calculated as already described above" |
-| Trophoblast permeability (`p_tro`) | 4.29 x 10^-2 cm/min | Text below Equation 11 |
+| Trophoblast permeability (`perm_trophoblast`) | 4.29 x 10^-2 cm/min | Text below Equation 11 |
 | Apical villous surface area (`sa_villi`) | 1178 dm^2 / 35 cotyledons | Text below Equation 11 |
-| `f_in` (`lfin`) | 0.060 (95% CI half-width 0.0058) | Results |
-| `f_out` (`lfout`) | 0.051 (95% CI half-width 0.0061) | Results |
+| `f_in` (`lsf_permeability_apical_influx`) | 0.060 (95% CI half-width 0.0058) | Results |
+| `f_out` (`lsf_permeability_apical_efflux`) | 0.051 (95% CI half-width 0.0061) | Results |
 | `K_FM_cell:perf` = `K_F_cell:perf` (`lkp_trophoblast`) | 4.31 (95% CI half-width 0.57) | Results |
 | Reservoir / cotyledon perfusate exchange | Equations 1-2 | Methods |
 | Endothelial exchange, maternal and fetal | Equations 3-4 | Methods |
@@ -317,8 +317,8 @@ fetal-to-maternal transfer.
 p <- setNames(ui$iniDf$est, ui$iniDf$name)
 p_cm_min <- 4.29e-2
 perm <- c(
-  influx = p_cm_min * exp(p[["lfin"]]),
-  efflux = p_cm_min * exp(p[["lfout"]])
+  influx = p_cm_min * exp(p[["lsf_permeability_apical_influx"]]),
+  efflux = p_cm_min * exp(p[["lsf_permeability_apical_efflux"]])
 )
 perm
 # 4.29e-2 x 0.060 = 2.57e-3 and 4.29e-2 x 0.051 = 2.19e-3; the paper's 2.56e-3
@@ -377,11 +377,11 @@ mb[, c("time", "total", "Cmaternal", "Cfetal", "Ctrophoblast")]
 # Numerical conservation error under rtol = 1e-10; measured about 1e-10.
 stopifnot(max(abs(mb$total / 18.5 - 1)) < 1e-7)
 
-fin <- exp(p[["lfin"]])
-fout <- exp(p[["lfout"]])
+sf_permeability_apical_influx <- exp(p[["lsf_permeability_apical_influx"]])
+sf_permeability_apical_efflux <- exp(p[["lsf_permeability_apical_efflux"]])
 kp_mint <- (p[["fwater_int"]] + p[["fprot_int_perf"]] * (1 / p[["fu"]] - p[["fwater_perf"]])) * p[["fu"]]
 kp_fint <- (p[["fwater_int"]] + p[["fprot_int_perf"]] * (1 / p[["fu_fetus"]] - p[["fwater_perf"]])) * p[["fu_fetus"]]
-r_fet <- (fin / fout) * (p[["fu"]] / p[["fu_fetus"]])
+r_fet <- (sf_permeability_apical_influx / sf_permeability_apical_efflux) * (p[["fu"]] / p[["fu_fetus"]])
 vol <- c(
   p[["v_mres"]] + p[["v_mperf"]],
   p[["fint_mcot"]] * p[["v_mcot"]],
@@ -389,13 +389,13 @@ vol <- c(
   p[["fint_fcot"]] * p[["v_fcot"]],
   p[["v_fperf"]] + p[["v_fres"]]
 )
-conc_rel <- c(1, kp_mint, exp(p[["lkp_trophoblast"]]) * fin / fout, kp_fint * r_fet, r_fet)
+conc_rel <- c(1, kp_mint, exp(p[["lkp_trophoblast"]]) * sf_permeability_apical_influx / sf_permeability_apical_efflux, kp_fint * r_fet, r_fet)
 c_m_ss <- 18.5 / sum(vol * conc_rel)
 ss <- mb[mb$time == 20000, ]
 cmp_ss <- c(
   maternal = ss$Cmaternal / c_m_ss,
   fetal = ss$Cfetal / (r_fet * c_m_ss),
-  trophoblast = ss$Ctrophoblast / (exp(p[["lkp_trophoblast"]]) * fin / fout * c_m_ss)
+  trophoblast = ss$Ctrophoblast / (exp(p[["lkp_trophoblast"]]) * sf_permeability_apical_influx / sf_permeability_apical_efflux * c_m_ss)
 )
 cmp_ss
 # At 20000 min the slowest mode has decayed completely; measured agreement ~1e-9.

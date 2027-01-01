@@ -68,7 +68,7 @@ mice) solely as an initial value for numerical optimization. Using the
 three-ODE glucose-insulin homeostasis model of Lombarte et al. (2013)
 implemented in Arena/OptQuest, the authors minimized the sum of squared errors
 (SSE) separately for each individual mouse to estimate nine parameters per
-mouse (basal insulin, `Ipi`, `k0`, `k1`, `k2`, `k3`, `k4`, `k6`, and `ka`).
+mouse (basal insulin, `Ipi`, `k_depot_ip_glucose`, `k_secretion_insulin`, `k_uptake_glucose_insulin_dependent`, `k_uptake_glucose_insulin_independent`, `k_hepatic_glucose`, `kel_insulin`, and `ka`).
 Table 2 reports the cohort arithmetic mean +/- SEM for each diet group and
 Table 3 reports the 9x9 Pearson correlation matrices across the 12 individual
 fits per group. Because the two cohorts were fitted independently without a
@@ -98,20 +98,20 @@ param_trace <- tibble::tribble(
     "213.08 +/- 10.35", unname(th_hfd["lrbase_glucose"]), "< 0.0001", "mg/dL", "Abstract, Results, Fig. 1B",
   "Basal Insulin", "lrbase_insulin", "218.13 +/- 51.58", unname(th_lean["lrbase_insulin"]),
     "790.95 +/- 83.65", unname(th_hfd["lrbase_insulin"]), "0.0001", "pmol/L", "Table 2, Fig. 6A",
-  "Ipi", "lipi", "490.53 +/- 62.34", unname(th_lean["lipi"]),
-    "850.37 +/- 105.13", unname(th_hfd["lipi"]), "0.0083", "pmol/L", "Table 2, Fig. 6B",
-  "k0", "lk0", "0.658 +/- 0.042", unname(th_lean["lk0"]),
-    "0.611 +/- 0.049", unname(th_hfd["lk0"]), "0.4423", "1/(dL*min)", "Table 2, Fig. 6C",
-  "k1", "lk1", "0.714 +/- 0.073", unname(th_lean["lk1"]),
-    "0.665 +/- 0.086", unname(th_hfd["lk1"]), "0.7449", "pmol*dL/(min*mg*L)", "Table 2, Fig. 6D",
-  "k2", "lk2", "0.04 +/- 0.007", unname(th_lean["lk2"]),
-    "0.01 +/- 0.003", unname(th_hfd["lk2"]), "0.0165", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6E",
-  "k3", "lk3", "6.039 +/- 0.881", unname(th_lean["lk3"]),
-    "8.561 +/- 0.443", unname(th_hfd["lk3"]), "0.0447", "mg/(dL*min)", "Table 2, Fig. 6F",
-  "k4", "lk4", "0.057 +/- 0.008", unname(th_lean["lk4"]),
-    "0.029 +/- 0.006", unname(th_hfd["lk4"]), "0.0067", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6G",
-  "k6", "lk6", "0.440 +/- 0.063", unname(th_lean["lk6"]),
-    "0.508 +/- 0.067", unname(th_hfd["lk6"]), "0.6197", "1/min", "Table 2, Fig. 6H",
+  "Ipi", "lthreshold_insulin_liver", "490.53 +/- 62.34", unname(th_lean["lthreshold_insulin_liver"]),
+    "850.37 +/- 105.13", unname(th_hfd["lthreshold_insulin_liver"]), "0.0083", "pmol/L", "Table 2, Fig. 6B",
+  "k_depot_ip_glucose", "lk_depot_ip_glucose", "0.658 +/- 0.042", unname(th_lean["lk_depot_ip_glucose"]),
+    "0.611 +/- 0.049", unname(th_hfd["lk_depot_ip_glucose"]), "0.4423", "1/(dL*min)", "Table 2, Fig. 6C",
+  "k_secretion_insulin", "lk_secretion_insulin", "0.714 +/- 0.073", unname(th_lean["lk_secretion_insulin"]),
+    "0.665 +/- 0.086", unname(th_hfd["lk_secretion_insulin"]), "0.7449", "pmol*dL/(min*mg*L)", "Table 2, Fig. 6D",
+  "k_uptake_glucose_insulin_dependent", "lk_uptake_glucose_insulin_dependent", "0.04 +/- 0.007", unname(th_lean["lk_uptake_glucose_insulin_dependent"]),
+    "0.01 +/- 0.003", unname(th_hfd["lk_uptake_glucose_insulin_dependent"]), "0.0165", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6E",
+  "k_uptake_glucose_insulin_independent", "lk_uptake_glucose_insulin_independent", "6.039 +/- 0.881", unname(th_lean["lk_uptake_glucose_insulin_independent"]),
+    "8.561 +/- 0.443", unname(th_hfd["lk_uptake_glucose_insulin_independent"]), "0.0447", "mg/(dL*min)", "Table 2, Fig. 6F",
+  "k_hepatic_glucose", "lk_hepatic_glucose", "0.057 +/- 0.008", unname(th_lean["lk_hepatic_glucose"]),
+    "0.029 +/- 0.006", unname(th_hfd["lk_hepatic_glucose"]), "0.0067", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6G",
+  "kel_insulin", "lkel_insulin", "0.440 +/- 0.063", unname(th_lean["lkel_insulin"]),
+    "0.508 +/- 0.067", unname(th_hfd["lkel_insulin"]), "0.6197", "1/min", "Table 2, Fig. 6H",
   "ka", "lka", "0.060 +/- 0.016", unname(th_lean["lka"]),
     "0.042 +/- 0.012", unname(th_hfd["lka"]), "0.6598", "1/min", "Table 2, Fig. 6I"
 )
@@ -171,7 +171,7 @@ dim_tbl |>
 ```
 
 As an additional physiological sanity check on the dosing scale, dividing `ka`
-(`1/min`) by `k0` (`1/(dL*min)`) yields the apparent glucose distribution volume
+(`1/min`) by `k_depot_ip_glucose` (`1/(dL*min)`) yields the apparent glucose distribution volume
 `V_G / F = ka / k0`: `0.060 / 0.658 = 0.0912 dL = 9.12 mL` in a 29.86 g lean
 mouse (~31% of body mass, matching murine extracellular fluid volume) and
 `0.042 / 0.611 = 0.0687 dL = 6.87 mL` in a 49.97 g HFD mouse (reflecting the
@@ -201,25 +201,25 @@ values.
 
 ```{r mass-balance-ss}
 calc_ss <- function(th, label) {
-  k1 <- unname(th["lk1"]); k2 <- unname(th["lk2"]); k3 <- unname(th["lk3"])
-  k4 <- unname(th["lk4"]); k6 <- unname(th["lk6"]); ipi <- unname(th["lipi"])
-  Iss <- (k4 * ipi - k3) / (k4 + k2)
-  Gss <- (k6 / k1) * Iss
+  k_secretion_insulin <- unname(th["lk_secretion_insulin"]); k_uptake_glucose_insulin_dependent <- unname(th["lk_uptake_glucose_insulin_dependent"]); k_uptake_glucose_insulin_independent <- unname(th["lk_uptake_glucose_insulin_independent"])
+  k_hepatic_glucose <- unname(th["lk_hepatic_glucose"]); kel_insulin <- unname(th["lkel_insulin"]); threshold_insulin_liver <- unname(th["lthreshold_insulin_liver"])
+  Iss <- (k_hepatic_glucose * threshold_insulin_liver - k_uptake_glucose_insulin_independent) / (k_hepatic_glucose + k_uptake_glucose_insulin_dependent)
+  Gss <- (kel_insulin / k_secretion_insulin) * Iss
 
   # Individual fluxes at (Gss, Iss, D = 0)
-  flux_liver   <- -k4 * (Iss - ipi)
-  flux_ins_dep <- -k2 * Iss
-  flux_ins_ind <- -k3
+  flux_liver   <- -k_hepatic_glucose * (Iss - threshold_insulin_liver)
+  flux_ins_dep <- -k_uptake_glucose_insulin_dependent * Iss
+  flux_ins_ind <- -k_uptake_glucose_insulin_independent
   net_dG       <- flux_liver + flux_ins_dep + flux_ins_ind
 
-  flux_secr  <- k1 * Gss
-  flux_clear <- -k6 * Iss
+  flux_secr  <- k_secretion_insulin * Gss
+  flux_clear <- -kel_insulin * Iss
   net_dI     <- flux_secr + flux_clear
 
   # Eigenvalues of Jacobian J = [[0, -(k4+k2)], [k1, -k6]]
-  disc <- k6^2 - 4 * k1 * (k4 + k2)
+  disc <- kel_insulin^2 - 4 * k_secretion_insulin * (k_hepatic_glucose + k_uptake_glucose_insulin_dependent)
   regime <- if (disc < 0) "Underdamped (stable focus)" else "Overdamped (stable node)"
-  tau_slow <- if (disc < 0) 2 / k6 else 2 / (k6 - sqrt(disc))
+  tau_slow <- if (disc < 0) 2 / kel_insulin else 2 / (kel_insulin - sqrt(disc))
 
   tibble::tibble(
     Cohort = label,
@@ -343,7 +343,7 @@ equilibria `(G_ss, I_ss)` with `D = 0` confirms global stability and highlights
 the altered feedback dynamics in obesity: lean mice exhibit fast underdamped
 recovery (damping time constant `r round(ss_tbl$Slow_tau_min[1], 1)` min),
 whereas HFD mice become overdamped (slow time constant
-`r round(ss_tbl$Slow_tau_min[2], 1)` min) owing to reduced `k2` and `k4`.
+`r round(ss_tbl$Slow_tau_min[2], 1)` min) owing to reduced `k_uptake_glucose_insulin_dependent` and `k_hepatic_glucose`.
 
 ```{r perturbation-recovery}
 ev_pert <- rxode2::et(amt = 0, time = 0, cmt = "depot_ip") |>
@@ -587,9 +587,9 @@ as.data.frame(nca_inc) |>
 
 Figure 6 of Brenner et al. (2017) contrasts the nine individually estimated
 parameters between lean and HFD mice. Five parameters differed significantly:
-basal insulin (`P = 0.0001`), `Ipi` (`P = 0.0083`), and `k3` (`P = 0.0447`)
-increased in HFD mice, whereas insulin-dependent tissue uptake `k2`
-(`P = 0.0165`) and hepatic glucose transfer `k4` (`P = 0.0067`) decreased.
+basal insulin (`P = 0.0001`), `Ipi` (`P = 0.0083`), and `k_uptake_glucose_insulin_independent` (`P = 0.0447`)
+increased in HFD mice, whereas insulin-dependent tissue uptake `k_uptake_glucose_insulin_dependent`
+(`P = 0.0165`) and hepatic glucose transfer `k_hepatic_glucose` (`P = 0.0067`) decreased.
 
 ```{r figure-6, fig.height = 6.5}
 fig6_df <- tibble::tribble(
@@ -677,7 +677,7 @@ ggplot(fig6_df, aes(x = Cohort, y = Mean, color = Cohort)) +
   2. Figure 4 labels the peritoneal glucose y-axis `Min^-1` instead of `mg` and
      prints `(dI/dt)` / `(dG/dt)` in the titles of panels plotting `I(t)`
      (`pmole/L`) and `G(t)` (`mg/dL`).
-  3. Figure 6F prints `k3` units as `mg l dl^-1 min^-1`, whereas Table 1 and
+  3. Figure 6F prints `k_uptake_glucose_insulin_independent` units as `mg l dl^-1 min^-1`, whereas Table 1 and
      Table 2 correctly give `mg dl^-1 min^-1`.
   4. Figure 2A plots the mean IPGTT curves to 90 min, whereas Methods,
      Figure 2B, and Figure 5 span 0-120 min.

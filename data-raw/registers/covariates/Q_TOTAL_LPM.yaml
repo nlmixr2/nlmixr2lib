@@ -27,6 +27,7 @@ example_models:
 - Mann_2022_fentanyl_iv.R
 - Mann_2022_carfentanil_iv.R
 - Chakravartula_2024_fentanyl_pk_pediatric.R
+- Kurian_2026_fentanyl.R
 notes: 'Reference: 4.87 L/min (FDA delaymymod.c baseline Q_0; gives Q_Scale = 1, no
   amplification). Standalone PK use should leave Q_TOTAL_LPM at this baseline. Scope:
   specific because the 4.87 / 1.6 / 0.05 numerics are anchored to the FDA delaymymod.c

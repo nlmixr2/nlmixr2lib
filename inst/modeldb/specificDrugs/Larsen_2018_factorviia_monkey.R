@@ -83,10 +83,10 @@ Larsen_2018_factorviia_monkey <- function() {
     lq     <- log(42.3)          ; label("Inter-compartmental clearance (mL/h)")           # Table 2 Monkey Q  = 42.3 mL/h [RSE 19%]
     lrbase <- log(0.287)         ; label("Endogenous baseline FVIIa activity (IU/mL)")     # Table 2 Monkey Base FVIIa = 0.287 IU/mL [RSE 12%]
 
-    e_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_vp <- fixed(1)          ; label("Allometric exponent on Vp (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_q  <- fixed(0.75)       ; label("Allometric exponent on Q (unitless)")            # Larsen 2018 Eq. 2
+    cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_vp <- fixed(1)          ; label("Allometric exponent on Vp (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_q  <- fixed(0.75)       ; label("Allometric exponent on Q (unitless)")            # Larsen 2018 Eq. 2
 
     # IIV: V (54.7% CV), CL (35.1% CV), Base FVIIa (42.8% CV).
     # Variance on log scale = log(CV^2 + 1).
@@ -98,10 +98,10 @@ Larsen_2018_factorviia_monkey <- function() {
   })
 
   model({
-    vc    <- exp(lvc + etalvc) * (WT / 2.78)^e_wt_vc
-    cl    <- exp(lcl + etalcl) * (WT / 2.78)^e_wt_cl
-    vp    <- exp(lvp)          * (WT / 2.78)^e_wt_vp
-    q     <- exp(lq)           * (WT / 2.78)^e_wt_q
+    vc    <- exp(lvc + etalvc) * (WT / 2.78)^cov_wt_vc
+    cl    <- exp(lcl + etalcl) * (WT / 2.78)^cov_wt_cl
+    vp    <- exp(lvp)          * (WT / 2.78)^cov_wt_vp
+    q     <- exp(lq)           * (WT / 2.78)^cov_wt_q
     rbase <- exp(lrbase + etalrbase)
 
     kel <- cl / vc

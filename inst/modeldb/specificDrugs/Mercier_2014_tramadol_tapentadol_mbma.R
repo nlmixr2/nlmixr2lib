@@ -23,7 +23,7 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-arm baseline (pre-treatment). Enters the R equation as logit(PAIN/10) (see paper Table 3 covariate effect theta_Base = 0.158). Note the SCALE: the canonical PAIN register entry (inst/references/covariate-columns.md) documents PAIN in mm on a 0-100 VAS scale; this MBMA uses arm-level values already converted to the 0-10 normalized scale, so downstream users assembling covariate data for this model must supply PAIN on the 0-10 scale (multiply mm VAS values by 0.1). Mercier 2014 Results reports the mean baseline pain intensity across studies was 6.9 (SD 0.72). PAIN can equal 0 or 10 in edge cases; the logit(PAIN/10) form maps 0 -> -Inf and 10 -> +Inf, so simulation code should clamp PAIN to (0 + eps, 10 - eps) if extreme values are supplied. Units: 0-10.",
+      notes = "Per-arm baseline (pre-treatment). Enters the R equation as logit(PAIN/10) (see paper Table 3 covariate effect theta_Base = 0.158). Note the SCALE: the canonical PAIN register entry (data-raw/registers/covariates/) documents PAIN in mm on a 0-100 VAS scale; this MBMA uses arm-level values already converted to the 0-10 normalized scale, so downstream users assembling covariate data for this model must supply PAIN on the 0-10 scale (multiply mm VAS values by 0.1). Mercier 2014 Results reports the mean baseline pain intensity across studies was 6.9 (SD 0.72). PAIN can equal 0 or 10 in edge cases; the logit(PAIN/10) form maps 0 -> -Inf and 10 -> +Inf, so simulation code should clamp PAIN to (0 + eps, 10 - eps) if extreme values are supplied. Units: 0-10.",
       source_name = "PI0 (Mercier 2014 Eq. R and Table 3 theta_Base row)"
     ),
     TRAMADOL = list(
@@ -96,19 +96,19 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     emax_pla <- -0.819
     label("Placebo extent-of-reduction on the latent scale (paper: R_Pla). Negative because pain intensity decreases from baseline under placebo. Enters R additively before the drug and covariate modifiers. (unitless)")  # Mercier 2014 Table 3 RPla = -0.819 (SE 0.058)
 
-    e_pain_emax <- 0.158
+    cov_pain_emax <- 0.158
     label("Baseline-pain-intensity covariate coefficient on R (paper: theta_Base). Enters as theta_Base * logit(PAIN/10); positive value means subjects with higher baseline pain intensity have a greater reduction in pain intensity (Mercier 2014 Discussion; expected relationship also noted in Katz 2008 ref [27]). (unitless)")  # Mercier 2014 Table 3 thetaBase = 0.158 (SE 0.111)
 
-    e_tramadol_emax <- 0.980
+    cov_tramadol_emax <- 0.980
     label("Tramadol Emax-in-dose amplitude on R (paper: theta_Trm). Enters R as theta_Trm * CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ED50) * TRAMADOL. Together with theta_Base and TRAMADOL = 1 at Dose = 300 mg/day this gives the paper's 46% CFB reduction for tramadol 300 mg qd at week 12 assuming PAIN = 6.9. (unitless)")  # Mercier 2014 Table 3 thetaTrm = 0.980 (SE 0.144)
 
-    e_tapentadol_emax <- 0.259
+    cov_tapentadol_emax <- 0.259
     label("Tapentadol per-arm additive amplitude on R (paper: theta_Tap). Enters R as theta_Tap * TAPENTADOL; no dose-response was estimable for tapentadol because it was studied only over 100-250 mg bid (Mercier 2014 Results). Domain of validity: 100-250 mg bid. (unitless)")  # Mercier 2014 Table 3 thetaTap = 0.259 (SE 0.018)
 
     led50_tramadol <- log(184)
     label("Log tramadol ED50; Back-transformed value 184 mg/day is the dose at which the tramadol Emax-in-dose term reaches half its maximum amplitude (mg/day)")  # Mercier 2014 Table 3 ED50 = 184 mg (SE 66)
 
-    lkel <- log(0.571)
+    lkonset <- log(0.571)
     label("Log first-order approach-to-plateau rate constant; paper: k; The onset of the pain-intensity time course; 50% of the maximum effect is reached at ln(2)/k = 1.21 weeks (paper Results: t1/2 = 1.2 weeks). The paper's Methods paragraph describes drug-specific rates kdrug = kpbo - kDdrug but reports a single common k in Table 3 because 'the onset of effect was found to be as fast in the active groups (tapentadol and tramadol) as in placebo' (Results); this file therefore uses a single k for all treatment groups (1/week)")  # Mercier 2014 Table 3 k = 0.571 /week (SE 0.015)
 
     # ============================================================
@@ -148,7 +148,7 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     #   CONMED_TRAMADOL_DOSE    -- per-arm daily tramadol dose (mg/day; 0 for non-tramadol arms)
 
     # 1. Back-transform log-scale structural parameters.
-    kel  <- exp(lkel)                    # 1/week; paper's k
+    konset  <- exp(lkonset)                    # 1/week; paper's k
     ed50 <- exp(led50_tramadol)          # mg/day; paper's ED50
 
     # 2. Baseline pain-intensity covariate term inside R.
@@ -166,14 +166,14 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     # eta_study_emax random effect enters exponentially per paper Methods.
     r_arm_raw <- emax_pla * (
       1 +
-        e_pain_emax * logit_pain +
-        e_tramadol_emax * (CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ed50)) * TRAMADOL +
-        e_tapentadol_emax * TAPENTADOL
+        cov_pain_emax * logit_pain +
+        cov_tramadol_emax * (CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ed50)) * TRAMADOL +
+        cov_tapentadol_emax * TAPENTADOL
     )
     r_arm <- r_arm_raw * exp(eta_study_emax)
 
     # 5. Observed pain intensity on the 0-10 scale (paper Eq. 1).
-    latent  <- base_arm + r_arm * (1 - exp(-kel * time))
+    latent  <- base_arm + r_arm * (1 - exp(-konset * time))
     score   <- 10 * expit(latent)
 
     # 6. Additive residual on the observed 0-10 scale. Per-arm

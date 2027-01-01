@@ -255,12 +255,12 @@ Baklouti_2021_iohexol_dog <- function() {
     #   ln(Cl) = ln(theta_Cl) + theta_1 * 1[diseased dogs]
     #            + theta_2 * ccreatinine (mg/dL) + eta_Cl
     # ------------------------------------------------------------------------
-    e_dis_renal_cl <- -0.379
+    cov_dis_renal_cl <- -0.379
     label("Effect of chronic kidney disease on log(CL) (unitless)")
     # Table 2, row 'theta 1 (diseased dogs)' = -0.379 (SE 0.07002, RSE 18.49%);
     # exp(-0.379) = 0.685, i.e. CL 31.5% lower in CKD+ dogs.
 
-    e_creat_cl <- -0.421
+    cov_creat_cl <- -0.421
     label("Effect of centred serum creatinine on log(CL) (dL/mg)")
     # Table 2, row 'theta 2 (creatinine)' = -0.421 dl/mg (SE 0.05356, RSE 12.72%)
 
@@ -292,7 +292,7 @@ Baklouti_2021_iohexol_dog <- function() {
     # ---- Individual parameters (Results covariate equation) -----------------
     # Creatinine is centred on 1.47 mg/dL, the Table 1 cohort mean (the paper
     # says only 'centered around an average value'; see covariateData).
-    cl <- exp(lcl + e_dis_renal_cl * DIS_RENAL + e_creat_cl * (CREAT - 1.47) + etalcl)
+    cl <- exp(lcl + cov_dis_renal_cl * DIS_RENAL + cov_creat_cl * (CREAT - 1.47) + etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

@@ -19,6 +19,8 @@ example_models:
 - Gidal_2018_eslicarbazepine_dizziness.R
 - Gidal_2018_eslicarbazepine_ssf.R
 - Gidal_2018_eslicarbazepine_weekly_seizures.R
+- Usansky_2026_brensocatib_exac_rate.R
+- Usansky_2026_brensocatib_ttfpex.R
 notes: 'Pair with the other `REGION_*` indicators to encode multiregional study membership;
   the group with every indicator at 0 is the reference. The founding paper is a caution
   worth carrying: it uses TWO DIFFERENT region splits in the same publication -- a

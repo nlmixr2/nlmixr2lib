@@ -85,7 +85,7 @@ Every `ini()` value carries an in-file comment that points to its source.
 |---|---|---|
 | Organ volumes and blood flows (healthy) | Table 1, 18 rows | Table 1 'Health' columns |
 | CAD blood-flow scaling | 0.90 x every flow | Eq 18 and text (Rerych 1978); Table 1 'CAD' columns |
-| `fu`, `Rbp`, `fumic` (CLOP / 2-oxo / AM) | 0.02 / 0.0742 / 0.0791; 0.57 / 0.68 / 0.58; 0.015 / 0.180 / - | Table 2 |
+| `fu`, `Rbp`, `fu_microsomes` (CLOP / 2-oxo / AM) | 0.02 / 0.0742 / 0.0791; 0.57 / 0.68 / 0.58; 0.015 / 0.180 / - | Table 2 |
 | `Kt/p` for 11 tissues x 3 analytes | Table 2 | Table 2 (Schmitt 2008 method) |
 | Gastric emptying `Kt,0` | 4.8 1/h | Methods 'In stomach' |
 | Transit `Kt,1..5` | 4.2, 1.8, 2.4, 0.18, 0.06 1/h | Methods 'In gut lumen' |
@@ -575,16 +575,16 @@ through `params`.
 
 ```{r figure-7f}
 th <- rxode2::rxode(mod)$theta
-dm_neutral <- c(e_dm_cyp1a2 = 1, e_dm_cyp2b6 = 1, e_dm_cyp2c9 = 1,
-                e_dm_cyp2c19 = 1, e_dm_cyp3a4 = 1, e_dm_ces1 = 1)
+dm_neutral <- c(cov_dm_cyp1a2 = 1, cov_dm_cyp2b6 = 1, cov_dm_cyp2c9 = 1,
+                cov_dm_cyp2c19 = 1, cov_dm_cyp3a4 = 1, cov_dm_ces1 = 1)
 transit_healthy <- c(ktr_stomach_dm = th[["ktr_stomach"]], ktr_duodenum_dm = th[["ktr_duodenum"]],
                      ktr_jejunum_dm = th[["ktr_jejunum"]], ktr_ileum_dm = th[["ktr_ileum"]],
                      ktr_cecum_dm = th[["ktr_cecum"]], ktr_colon_dm = th[["ktr_colon"]])
 scenarios <- list(
   "Transit rates" = dm_neutral,
-  "CES1" = replace(c(dm_neutral, transit_healthy), "e_dm_ces1", th[["e_dm_ces1"]]),
-  "CYP2C19" = replace(c(dm_neutral, transit_healthy), "e_dm_cyp2c19", th[["e_dm_cyp2c19"]]),
-  "CYP3A4" = replace(c(dm_neutral, transit_healthy), "e_dm_cyp3a4", th[["e_dm_cyp3a4"]])
+  "CES1" = replace(c(dm_neutral, transit_healthy), "cov_dm_ces1", th[["cov_dm_ces1"]]),
+  "CYP2C19" = replace(c(dm_neutral, transit_healthy), "cov_dm_cyp2c19", th[["cov_dm_cyp2c19"]]),
+  "CYP3A4" = replace(c(dm_neutral, transit_healthy), "cov_dm_cyp3a4", th[["cov_dm_cyp3a4"]])
 )
 ev_cad <- make_subject(1, "CAD", 0, 300, IHD = 1, obs_times = seq(0, 24, by = 0.02))
 auc_h4 <- function(s) {

@@ -54,14 +54,7 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     "sst2_plasma",
     "sst2_il33_plasma"
   )
-  paper_specific_parameters <- c(
-    "fsc",
-    "il33p0",
-    "il33s0",
-    "kpst",
-    "sst2p0",
-    "vs"
-  )
+  paper_specific_parameters <- c("il33p0", "il33s0", "k_target_plasma_soa", "sst2p0")
 
   # Issue #482: what each ODE state holds. Drug/target/complex/decoy states are
   # concentrations in nM (the model is written in concentrations throughout, so
@@ -125,13 +118,13 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     lcl <- fixed(log(0.252)); label("Drug elimination clearance Cl (L/day)")     # Deposited SimBiology code (DataSheet1.ZIP) and Betts 2018: Cl = 0.252 L/d. Table 3 PRINTS Cl = 0.454 (swapped with Q); see vignette Errata.
     lq <- fixed(log(0.454)); label("Drug distributive clearance Q (L/day)")      # Deposited SimBiology code and Betts 2018: Q = 0.454 L/d. Table 3 PRINTS Q = 0.252 (swapped with Cl); see vignette Errata.
     lka <- fixed(log(0.26)); label("First-order SC absorption rate (1/day)")     # Table 3 ka = 0.26 1/d (assumed, Dirks and Meibohm 2010)
-    fsc <- fixed(0.60); label("SC bioavailability (fraction)")                   # Table 3 F = 60%
+    fdepot <- fixed(0.60); label("SC bioavailability (fraction)")                   # Table 3 F = 60%
 
     # --- SoA geometry / drug distribution inputs (Drug Distribution
     #     Parameters; Eqs 8-10). ratio is the steady-state SoA:plasma free-drug
     #     concentration ratio; vs is the interstitial SoA (lung) volume.
     kpuu_site_of_action <- fixed(0.30); label("SoA:plasma free-drug concentration ratio (fraction)") # Drug Distribution Parameters: 30% standard for non-brain/non-muscle tissue
-    vs <- fixed(0.3); label("Interstitial SoA (lung) volume VS (L)")             # IL-13 lung example: interstitial lung volume 0.3 L (Shah and Betts 2012)
+    v_soa <- fixed(0.3); label("Interstitial SoA (lung) volume VS (L)")             # IL-13 lung example: interstitial lung volume 0.3 L (Shah and Betts 2012)
 
     # --- Drug-target binding (Binding Parameters; Table 1). kon fixed at
     #     1e6 M^-1 s^-1 = 86.4 nM^-1 day^-1; koff = kon * KD is derived.
@@ -142,7 +135,7 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     #     zero: Figure 4 shows IL-33 degraded in plasma only.
     kdeg_il33p <- fixed(4.2); label("IL-33 degradation rate in plasma (1/day)")  # Table 5 kdeg_IL33p = 4.2 1/day (~4 h half-life, Cohen et al. 2015)
     kdeg_il33s <- fixed(0); label("IL-33 degradation rate at SoA (1/day)")       # Figure 4: IL-33 is degraded in plasma only, not at the SoA
-    kpst <- fixed(0.13); label("IL-33 distribution rate, plasma to SoA (1/day)") # Table 5 kps_IL33 = 0.13 1/day (= Qtarget/VP, Eq 22)
+    k_target_plasma_soa <- fixed(0.13); label("IL-33 distribution rate, plasma to SoA (1/day)") # Table 5 kps_IL33 = 0.13 1/day (= Qtarget/VP, Eq 22)
 
     # --- Drug-free initial target / decoy concentrations (Table 5; pM -> nM).
     il33p0 <- fixed(0.0015); label("Initial free IL-33 in plasma (nM)")          # Table 5 IL33p_0 = 1.5 pM = 0.0015 nM
@@ -178,7 +171,7 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     kel <- cl / vc
     ksp <- q / vp
     ktp <- q / vp
-    kps <- kpuu_site_of_action * (q / vp) * (vs / vc)
+    kps <- kpuu_site_of_action * (q / vp) * (v_soa / vc)
     kpt <- q / vc - kps
     kpsc <- kps
     kspc <- ksp
@@ -201,42 +194,42 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     ksyn_sst2p <- kdeg_sst2p * sst2p0 + kdeg_sst2_il33p * sst2_il33p0
     # SoA IL-33 synthesis replaces all plasma IL-33 losses (free degradation +
     # loss via complex degradation), converted to the SoA volume.
-    ksyn_il33s <- (kdeg_il33p * il33p0 + kdeg_sst2_il33p * sst2_il33p0) * (vc / vs)
+    ksyn_il33s <- (kdeg_il33p * il33p0 + kdeg_sst2_il33p * sst2_il33p0) * (vc / v_soa)
     # SoA->plasma IL-33 rate from the drug-free SoA balance (Eq 7, no drug,
     # kdeg_il33s = 0). With kpst << kspt this is the non-physiologic asymmetry
     # the Discussion flags.
-    kspt <- (kpst * (vc / vs) * il33p0 + ksyn_il33s) / il33s0
+    kspt <- (k_target_plasma_soa * (vc / v_soa) * il33p0 + ksyn_il33s) / il33s0
 
     # ===================================================================
     # 3. Free antibody: plasma (central), peripheral tissue (peripheral1),
     #    and SoA (drug_soa). Eqs 1-3. SC input is first-order from depot.
     # ===================================================================
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- fsc * ka * depot / vc +
-      ksp * (vs / vc) * drug_soa + ktp * (vt / vc) * peripheral1 -
+    d/dt(central) <- fdepot * ka * depot / vc +
+      ksp * (v_soa / vc) * drug_soa + ktp * (vt / vc) * peripheral1 -
       kps * central - kpt * central +
       koff * complex_plasma - kon * central * il33_plasma - kel * central # Eq 1
     d/dt(peripheral1) <- kpt * (vc / vt) * central - ktp * peripheral1 # Eq 3
-    d/dt(drug_soa) <- kps * (vc / vs) * central - ksp * drug_soa +
+    d/dt(drug_soa) <- kps * (vc / v_soa) * central - ksp * drug_soa +
       koff * complex_soa - kon * drug_soa * il33_soa # Eq 2
 
     # ===================================================================
     # 4. mAb:IL-33 complex in plasma and SoA. Eqs 4-5.
     # ===================================================================
-    d/dt(complex_plasma) <- kspc * (vs / vc) * complex_soa - kpsc * complex_plasma +
+    d/dt(complex_plasma) <- kspc * (v_soa / vc) * complex_soa - kpsc * complex_plasma +
       kon * central * il33_plasma - koff * complex_plasma - kelc * complex_plasma # Eq 4
-    d/dt(complex_soa) <- kpsc * (vc / vs) * complex_plasma - kspc * complex_soa +
+    d/dt(complex_soa) <- kpsc * (vc / v_soa) * complex_plasma - kspc * complex_soa +
       kon * drug_soa * il33_soa - koff * complex_soa # Eq 5
 
     # ===================================================================
     # 5. Free IL-33 in plasma and at the SoA. Eqs 6-7, with the sST2 decoy
     #    binding added to the plasma balance (Figure 4) and plasma synthesis 0.
     # ===================================================================
-    d/dt(il33_plasma) <- kspt * (vs / vc) * il33_soa - kpst * il33_plasma +
+    d/dt(il33_plasma) <- kspt * (v_soa / vc) * il33_soa - k_target_plasma_soa * il33_plasma +
       koff * complex_plasma - kon * central * il33_plasma -
       kdeg_il33p * il33_plasma -
       kon_st2 * il33_plasma * sst2_plasma + koff_st2 * sst2_il33_plasma # Eq 6 + sST2 binding
-    d/dt(il33_soa) <- kpst * (vc / vs) * il33_plasma - kspt * il33_soa +
+    d/dt(il33_soa) <- k_target_plasma_soa * (vc / v_soa) * il33_plasma - kspt * il33_soa +
       koff * complex_soa - kon * drug_soa * il33_soa +
       ksyn_il33s - kdeg_il33s * il33_soa # Eq 7
 

@@ -1,0 +1,10 @@
+names:
+- diffusion
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: diffusion.'
+example_models:
+- Bukkems_2022_doravirine_placentaperfusion_closedopen.R
+- Ho_2022_morphine_placentaperfusion.R
+- Ho_2024_nicotine_placentaperfusion.R
+gloss: process word
+section: Processes

@@ -106,11 +106,11 @@ ElKhateeb_2023_tacrolimus_ckdstage <- function() {
     # the reported stage-5 mean of 4754, and on the authors' dataset
     # (Supplementary File 1) the negative set lowers -2LL by 45 from the base
     # model (published 42) while the positive set raises it by 160.
-    e_ckd2_clint <- -0.047; label("Effect of CKD stage 2 vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 2 beta 0.047 (SE 0.096), sign restored
-    e_ckd3a_clint <- -0.011; label("Effect of CKD stage 3a vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 3a beta 0.011 (SE 0.11), sign restored
-    e_ckd3b_clint <- -0.1; label("Effect of CKD stage 3b vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 3b beta 0.1 (SE 0.11), sign restored
-    e_ckd4_clint <- -0.19; label("Effect of CKD stage 4 vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 4 beta 0.19 (SE 0.11), sign restored
-    e_ckd5_clint <- -0.31; label("Effect of CKD stage 5 vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 5 beta 0.31 (SE 0.11), sign restored
+    cov_ckd2_clint <- -0.047; label("Effect of CKD stage 2 vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 2 beta 0.047 (SE 0.096), sign restored
+    cov_ckd3a_clint <- -0.011; label("Effect of CKD stage 3a vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 3a beta 0.011 (SE 0.11), sign restored
+    cov_ckd3b_clint <- -0.1; label("Effect of CKD stage 3b vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 3b beta 0.1 (SE 0.11), sign restored
+    cov_ckd4_clint <- -0.19; label("Effect of CKD stage 4 vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 4 beta 0.19 (SE 0.11), sign restored
+    cov_ckd5_clint <- -0.31; label("Effect of CKD stage 5 vs stage 1 on log CLint (unitless)") # El-Khateeb 2023 Table 1: Stage 5 beta 0.31 (SE 0.11), sign restored
 
     fa <- fixed(1); label("Fraction of the oral dose absorbed (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fa = 1, held constant; Monolix script fa = 1
     egut <- fixed(0.86); label("Gut-wall extraction ratio, 1 - fg (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fg = 0.14, held constant; Monolix script fg = 0.14; egut = 1 - 0.14
@@ -140,8 +140,8 @@ ElKhateeb_2023_tacrolimus_ckdstage <- function() {
     bpr <- ep_ratio * hct + (1 - hct)
 
     # Plasma unbound fraction, Eq. 10: fup,healthy = 0.013, albumin 45 g/L.
-    fup <- 1 / (1 + (ALB / 45) * (1 - 0.013) / 0.013)
-    fub <- fup / bpr # Eq. 9
+    fu_plasma <- 1 / (1 + (ALB / 45) * (1 - 0.013) / 0.013)
+    fu_blood <- fu_plasma / bpr # Eq. 9
 
     # Total blood volume (L), Eq. 14 (male) and Eq. 15 (female), height in m.
     vb <- sexm * (0.3669 * (HT / 100)^3 + 0.03219 * WT + 0.6041) +
@@ -184,12 +184,12 @@ ElKhateeb_2023_tacrolimus_ckdstage <- function() {
     ckd4 <- (CRCL >= 15) * (CRCL < 30)
     ckd5 <- (CRCL < 15)
 
-    clint <- exp(lclint + e_ckd2_clint * ckd2 + e_ckd3a_clint * ckd3a +
-      e_ckd3b_clint * ckd3b + e_ckd4_clint * ckd4 + e_ckd5_clint * ckd5 +
+    clint <- exp(lclint + cov_ckd2_clint * ckd2 + cov_ckd3a_clint * ckd3a +
+      cov_ckd3b_clint * ckd3b + cov_ckd4_clint * ckd4 + cov_ckd5_clint * ckd5 +
       etalclint + etaiov_lclint)
 
-    clh <- qh * fub * clint / (qh + fub * clint) # Eq. 8, hepatic blood clearance
-    clr <- fub * CRCL * 60 / 1000 # Eq. 7, renal blood clearance
+    clh <- qh * fu_blood * clint / (qh + fu_blood * clint) # Eq. 8, hepatic blood clearance
+    clr <- fu_blood * CRCL * 60 / 1000 # Eq. 7, renal blood clearance
     eh <- clh / qh # Eq. 5, fh = 1 - eh
     fbio <- fa * (1 - egut) * (1 - eh) # Eq. 4
     kel <- (clh + clr) / vss_b # Eq. 6

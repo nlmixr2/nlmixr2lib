@@ -16,7 +16,7 @@ example_models:
 - Valitalo_2017_morphine.R
 - Knibbe_2009_morphine.R
 notes: 'Reference: enters linearly into the latent-pain equation `pain = pain_state
-  - e_morph_pain * CP_MORPH_NGML + e_time_pain * time` (Valitalo 2017). Reference
+  - cov_morph_pain * CP_MORPH_NGML + cov_time_pain * time` (Valitalo 2017). Reference
   values observed: most individual predicted concentrations in Valitalo 2017 were
   within 0-60 ng/mL (Figure 2a); the IRT linear morphine-effect slope is 0.0091 (ng/mL)^-1,
   so a 20 ng/mL morphine exposure reduces the latent pain by ~0.18 latent-variable

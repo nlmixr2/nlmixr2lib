@@ -18,7 +18,7 @@ Wade_2015_certolizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (anti-CZP antibody negative)",
-      notes = "Wade 2015 codes this time-varying at the per-concentration level (ATB present/absent per CZP concentration, not per subject). A concentration is classified ADA-positive if measured anti-CZP antibody > 2.4 units/mL; negative otherwise. Source column label 'ATB'; renamed to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Wade 2015 codes this time-varying at the per-concentration level (ATB present/absent per CZP concentration, not per subject). A concentration is classified ADA-positive if measured anti-CZP antibody > 2.4 units/mL; negative otherwise. Source column label 'ATB'; renamed to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ATB"
     ),
     BSA = list(
@@ -117,27 +117,27 @@ Wade_2015_certolizumab <- function() {
     lka       <- log(0.200); label("First-order SC absorption rate constant (1/day)")    # Wade 2015 Table 3 (theta1)
     lcl       <- log(0.685); label("Apparent clearance when ADA-negative (L/day)")     # Wade 2015 Table 3 (theta2)
     lvc       <- log(7.61);  label("Apparent volume of distribution (L)")               # Wade 2015 Table 3 (theta3)
-    lbaseline <- log(1.23);  label("Additive baseline concentration (ug/mL)")                # Wade 2015 Table 3 (theta4)
+    lc0 <- log(1.23);  label("Additive baseline concentration (ug/mL)")                # Wade 2015 Table 3 (theta4)
 
     # ADA-positive fractional-change factor on CL/F (Table 3 footnote:
     # CL/F = ((1 - ATB) * theta2 + ATB * theta5) * ...). theta5 / theta2 gives the
     # relative clearance of ADA-positive vs ADA-negative subjects (2.74 / 0.685 = 4.0x).
-    e_ada_cl <- 2.74 / 0.685 - 1;  label("ADA-positive fractional increase in CL/F (unitless)")  # Wade 2015 Table 3 (theta5 = 2.74 L/day; theta2 = 0.685 L/day)
+    cov_ada_cl <- 2.74 / 0.685 - 1;  label("ADA-positive fractional increase in CL/F (unitless)")  # Wade 2015 Table 3 (theta5 = 2.74 L/day; theta2 = 0.685 L/day)
 
     # Continuous covariate effects (Wade 2015 Table 3 footnotes).
     # Albumin piecewise-linear on CL/F with break at 41 g/L.
-    e_alb_lo_cl <- -0.0598;  label("Albumin effect on CL/F for ALB <= 41 g/L; centered at 41 (1/(g/L))")  # Wade 2015 Table 3 (theta7)
-    e_alb_hi_cl <- -0.0177;  label("Albumin effect on CL/F for ALB >  41 g/L; centered at 41 (1/(g/L))")  # Wade 2015 Table 3 (theta8)
+    cov_alb_lo_cl <- -0.0598;  label("Albumin effect on CL/F for ALB <= 41 g/L; centered at 41 (1/(g/L))")  # Wade 2015 Table 3 (theta7)
+    cov_alb_hi_cl <- -0.0177;  label("Albumin effect on CL/F for ALB >  41 g/L; centered at 41 (1/(g/L))")  # Wade 2015 Table 3 (theta8)
     # CRP piecewise-linear on CL/F with break at 8 mg/L.
-    e_crp_lo_cl <-  0.0205;   label("CRP effect on CL/F for CRP <= 8 mg/L; centered at 8 (1/(mg/L))")     # Wade 2015 Table 3 (theta10)
-    e_crp_hi_cl <-  0.000561; label("CRP effect on CL/F for CRP >  8 mg/L; centered at 8 (1/(mg/L))")     # Wade 2015 Table 3 (theta11)
+    cov_crp_lo_cl <-  0.0205;   label("CRP effect on CL/F for CRP <= 8 mg/L; centered at 8 (1/(mg/L))")     # Wade 2015 Table 3 (theta10)
+    cov_crp_hi_cl <-  0.000561; label("CRP effect on CL/F for CRP >  8 mg/L; centered at 8 (1/(mg/L))")     # Wade 2015 Table 3 (theta11)
     # BSA linear-deviation effects on CL/F and V/F with reference 1.76 m^2.
-    e_bsa_cl    <-  0.715;    label("BSA linear-deviation effect on CL/F; centered at 1.76 (1/m^2)")     # Wade 2015 Table 3 (theta9)
-    e_bsa_vc    <-  0.656;    label("BSA linear-deviation effect on V/F; centered at 1.76 (1/m^2)")      # Wade 2015 Table 3 (theta12)
+    cov_bsa_cl    <-  0.715;    label("BSA linear-deviation effect on CL/F; centered at 1.76 (1/m^2)")     # Wade 2015 Table 3 (theta9)
+    cov_bsa_vc    <-  0.656;    label("BSA linear-deviation effect on V/F; centered at 1.76 (1/m^2)")      # Wade 2015 Table 3 (theta12)
     # Race fractional-change effects on V/F (reference = White / Indian Asian / Hispanic / Other).
-    e_japanese_vc <- -0.250;  label("Japanese fractional change in V/F vs. pooled reference (unitless)")               # Wade 2015 Table 3 (theta13)
-    e_black_vc    <-  0.265;  label("Black fractional change in V/F vs. pooled reference (unitless)")                  # Wade 2015 Table 3 (theta14)
-    e_asian_vc    <-  0.415;  label("Asian fractional change in V/F vs. pooled reference; excludes Japanese / Indian Asian (unitless)")  # Wade 2015 Table 3 (theta15)
+    cov_japanese_vc <- -0.250;  label("Japanese fractional change in V/F vs. pooled reference (unitless)")               # Wade 2015 Table 3 (theta13)
+    cov_black_vc    <-  0.265;  label("Black fractional change in V/F vs. pooled reference (unitless)")                  # Wade 2015 Table 3 (theta14)
+    cov_asian_vc    <-  0.415;  label("Asian fractional change in V/F vs. pooled reference; excludes Japanese / Indian Asian (unitless)")  # Wade 2015 Table 3 (theta15)
 
     # Inter-individual variability. Wade 2015 reported IIV as %CV; the internal
     # variance on the log scale is omega^2 = log(1 + CV^2). The paper reports
@@ -150,38 +150,37 @@ Wade_2015_certolizumab <- function() {
     etalka       ~ log(1 + 0.501^2)  # Wade 2015 Table 3: IIV KA CV = 50.1%
     etalcl       ~ log(1 + 0.275^2)  # Wade 2015 Table 3: IIV CL/F (ADA-) CV = 27.5% (ADA+ CV = 83.6%)
     etalvc       ~ log(1 + 0.167^2)  # Wade 2015 Table 3: IIV V/F CV = 16.7%
-    etalbaseline ~ log(1 + 0.951^2)  # Wade 2015 Table 3: IIV baseline (ADA-) CV = 95.1% (ADA+ CV = 72.3%)
+    etalc0 ~ log(1 + 0.951^2)  # Wade 2015 Table 3: IIV baseline (ADA-) CV = 95.1% (ADA+ CV = 72.3%)
 
-    # Residual error. Wade 2015 used a proportional error model described as
-    # "additive on the Ln scale" with theta6 = 34.6%; this maps to a
-    # proportional error in linear concentration space for nlmixr2.
-    propSd <- 0.346;  label("Proportional residual error (fraction)")   # Wade 2015 Table 3 (theta6)
+    # Residual error. Wade 2015 log-transformed the data; Table 3 reports
+    # 'Proportional error (%) (additive on Ln scale)' theta6 = 34.6.
+    expSd <- 0.346;  label("Residual SD on the log scale (unitless)")   # Wade 2015 Table 3 (theta6)
   })
 
   model({
     # 1. Covariate-effect terms.
     # Piecewise-linear ALB effect on CL/F with break at 41 g/L.
-    alb_cl <- 1 + e_alb_lo_cl * (ALB - 41) * (ALB <= 41) +
-                  e_alb_hi_cl * (ALB - 41) * (ALB >  41)
+    alb_cl <- 1 + cov_alb_lo_cl * (ALB - 41) * (ALB <= 41) +
+                  cov_alb_hi_cl * (ALB - 41) * (ALB >  41)
     # Piecewise-linear CRP effect on CL/F with break at 8 mg/L.
-    crp_cl <- 1 + e_crp_lo_cl * (CRP - 8) * (CRP <= 8) +
-                  e_crp_hi_cl * (CRP - 8) * (CRP >  8)
+    crp_cl <- 1 + cov_crp_lo_cl * (CRP - 8) * (CRP <= 8) +
+                  cov_crp_hi_cl * (CRP - 8) * (CRP >  8)
     # BSA linear-deviation effects (reference 1.76 m^2).
-    bsa_cl <- 1 + e_bsa_cl * (BSA - 1.76)
-    bsa_vc <- 1 + e_bsa_vc * (BSA - 1.76)
+    bsa_cl <- 1 + cov_bsa_cl * (BSA - 1.76)
+    bsa_vc <- 1 + cov_bsa_vc * (BSA - 1.76)
     # Race fractional-change multiplier on V/F (at most one of the three
     # indicators is 1 per subject; all zero -> VRACE = 1 for the reference).
-    race_vc <- 1 + e_japanese_vc * RACE_JAPANESE +
-                   e_black_vc    * RACE_BLACK    +
-                   e_asian_vc    * RACE_ASIAN
+    race_vc <- 1 + cov_japanese_vc * RACE_JAPANESE +
+                   cov_black_vc    * RACE_BLACK    +
+                   cov_asian_vc    * RACE_ASIAN
     # ADA fractional-change multiplier on CL/F (time-varying ADA_POS).
-    ada_cl <- 1 + e_ada_cl * ADA_POS
+    ada_cl <- 1 + cov_ada_cl * ADA_POS
 
     # 2. Individual PK parameters.
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * ada_cl * alb_cl * crp_cl * bsa_cl
     vc <- exp(lvc + etalvc) * race_vc * bsa_vc
-    baseline <- exp(lbaseline + etalbaseline)
+    c0 <- exp(lc0 + etalc0)
 
     # 3. Micro-constant.
     kel <- cl / vc
@@ -192,7 +191,7 @@ Wade_2015_certolizumab <- function() {
 
     # 5. Observation: predicted concentration = central/V + baseline.
     # Dose in mg / V in L -> mg/L = ug/mL.
-    Cc <- central / vc + baseline
-    Cc ~ prop(propSd)
+    Cc <- central / vc + c0
+    Cc ~ lnorm(expSd)
   })
 }

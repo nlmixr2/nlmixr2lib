@@ -140,11 +140,11 @@ pk_tab <- bind_rows(lapply(names(pk_ui), function(l) {
   th <- pk_ui[[l]]$theta
   tibble::tibble(
     line = l,
-    kEF = exp(th[["lkef"]]),
-    kFE = exp(th[["lkfe"]]),
-    kFB = exp(th[["lkfb"]]),
-    vE = exp(th[["lvext"]]),
-    vI = exp(th[["lvint"]])
+    kEF = exp(th[["lk_conc_dox_intracellular_unbound"]]),
+    kFE = exp(th[["lk_intracellular_unbound_conc_dox"]]),
+    kFB = exp(th[["lkon_dna"]]),
+    vE = exp(th[["lv_medium"]]),
+    vI = exp(th[["lv_intracellular"]])
   )
 }))
 pk_tab |>
@@ -212,8 +212,8 @@ knots |>
     "kd,A (1/h)" = kda,
     "kd,B (1/h)" = kdb,
     "r (1/h)" = ron,
-    "theta_A (cells)" = thetaa,
-    "theta_B (cells)" = thetab,
+    "theta_A (cells)" = popmax_cells_a,
+    "theta_B (cells)" = popmax_cells_b,
     "w_B" = wb
   ) |>
   knitr::kable(caption = "SUM-149PT knot values (Fig 5, Fig S7, Fig S8). The other cell lines are in their model files.")
@@ -399,12 +399,12 @@ grid <- bind_rows(lapply(names(pd_ui), function(l) {
   out <- rxode2::rxSolve(pd_ui[[l]], ev, returnType = "data.frame")
   tibble::tibble(
     line = l, cbmax = cbs, kda = out$kd_a, kdb = out$kd_b, ron = out$ron,
-    thetaa = out$theta_a, thetab = out$theta_b, wb = out$w_b
+    popmax_cells_a = out$theta_a, popmax_cells_b = out$theta_b, wb = out$w_b
   )
 }))
 lab <- c(
   kda = "kd,A (1/h)", kdb = "kd,B (1/h)", ron = "r (1/h)",
-  thetaa = "theta_A (cells)", thetab = "theta_B (cells)", wb = "w_B"
+  popmax_cells_a = "theta_A (cells)", popmax_cells_b = "theta_B (cells)", wb = "w_B"
 )
 grid_long <- grid |> pivot_longer(-c(line, cbmax), names_to = "par")
 ggplot(grid_long, aes(cbmax, value)) +

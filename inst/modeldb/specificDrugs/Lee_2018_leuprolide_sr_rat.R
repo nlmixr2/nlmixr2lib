@@ -125,7 +125,7 @@ Lee_2018_leuprolide_sr_rat <- function() {
     # apparent first-order input rate constants, which is exactly what the
     # canonical ka2 (second parallel-absorption depot) and ktr (transit-chain
     # rate) denote.
-    lka2 <- log(0.08)
+    lka_depot2 <- log(0.08)
     label("Diffusive release rate constant kd out of the diffusion section (1/h)")
     # Table 2, column 'Wistar Rats (Group 4)', row 'k d (h - 1)' = 0.08 +/- 0.01 (SE, n = 5)
 
@@ -213,7 +213,7 @@ Lee_2018_leuprolide_sr_rat <- function() {
   model({
     # ---------------- Individual parameters ---------------------------------
     ka <- exp(lka)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     ktr <- exp(lktr)
     cl <- exp(lcl)
     vc <- exp(lvc)
@@ -247,12 +247,12 @@ Lee_2018_leuprolide_sr_rat <- function() {
     # transit compartments; therefore, the number of transit models was fixed
     # at 2.' The chain length is therefore structural, not a parameter.
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
+    d/dt(depot2) <- -ka_depot2 * depot2
     d/dt(transit1) <- -ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
 
     # Equation (9): d(Ap)/dt = ka*NS + kd*DS + kt*ES_n - CL/Vd * Ap
-    d/dt(central) <- ka * depot + ka2 * depot2 + ktr * transit2 - kel * central
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 + ktr * transit2 - kel * central
 
     # The `dose * NR`, `dose * DR` and `dose * ER` inputs of Equations (4)-(6)
     # are the instantaneous dose split; each section receives its share of the

@@ -33,7 +33,7 @@ long-term dynamics after treatment stops: tumor regrowth at a reduced rate,
 and eradication.
 
 * Untreated growth is **exponential**: proliferating cells `V1`
-  (`cycling_cells`) grow at `kg` and leave at `kk` into a three-stage
+  (`cycling_cells`) grow at `kg` and leave at `kdeath` into a three-stage
   natural-death transit chain `V2`-`V4` (`damaged_cells1`-`damaged_cells3`).
 * At each radiation fraction a fraction
   `F(D, C) = 1 - exp[-(1 + a C)(alpha D + beta D^2)]` of the proliferating cells
@@ -72,17 +72,17 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lkgrow` (growth rate kg) | 0.40 1/day | Table 1 |
-| `lkk` (kill rate kk) | 0.26 1/day | Table 1 |
-| `lv0` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
-| `lgamma_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
-| `lalpha` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
+| `lkdeath` (kill rate kk) | 0.26 1/day | Table 1 |
+| `lrbase_cycling_cells` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
+| `lslope_inhibition_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
+| `lradiosensitivity_linear` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
-| `lb_rad_tot` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
-| `lke` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
-| `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
+| `lb_rad_total` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
+| `lkel` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
+| `lvc` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
-| `etalv0`, `etalgamma_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
+| `etalrbase_cycling_cells`, `etalslope_inhibition_rad`, `etalradiosensitivity_linear` | BSV 50%, 46%, 42% | Table 1 |
 | `propSd`, `addSd` | 24%, 6.9 mm^3 | Table 1 (sigma a, sigma b) |
 | PK `dC/dt = -ke C`, `C(0) = D F / V` | n/a | Eq. 1 |
 | V1 growth and LQ transfer | n/a | Eqs. 2-3 |
@@ -121,14 +121,14 @@ solve_typ <- function(events, ...) {
 
 # Typical values used by the closed-form checks below
 kgrow <- 0.40
-kk <- 0.26
+kdeath <- 0.26
 gam <- 0.0040
-alpha <- 0.054
-beta <- alpha / 10
+radiosensitivity_linear <- 0.054
+beta <- radiosensitivity_linear / 10
 bRad <- 0.15
-bRadTot <- 0.42
-vf <- 11.95
-ke <- log(2) / 3 * 24
+bRad_total <- 0.42
+vc <- 11.95
+kel <- log(2) / 3 * 24
 
 tx_days <- unlist(lapply(0:5, function(w) 2 + 7 * w + 0:4))
 
@@ -258,9 +258,9 @@ ggplot(filter(typ, time <= 50), aes(time, knet, colour = label)) +
 end_knet <- typ |>
   filter(time == 50) |>
   select(arm, knet)
-c_peak <- c(A = 0, B = 0, C = 25 / vf, D = 100 / vf)
+c_peak <- c(A = 0, B = 0, C = 25 / vc, D = 100 / vc)
 irr <- c(A = 0, B = 1, C = 1, D = 1)
-closed <- kgrow * exp(-gam * 60 * irr * (1 + bRadTot * c_peak)) - kk
+closed <- kgrow * exp(-gam * 60 * irr * (1 + bRad_total * c_peak)) - kdeath
 fig5 <- tibble::tibble(
   arm = names(closed),
   simulated = end_knet$knet[match(names(closed), end_knet$arm)],
@@ -299,7 +299,7 @@ Setting `knet = 0` gives the TSE curve `D = log(kg / kk) / (gamma (1 + b C))`
 were digitized from the curve in Fig. 6 (left).
 
 ```{r figure-6}
-tse <- function(C) log(kgrow / kk) / (gam * (1 + bRadTot * C))
+tse <- function(C) log(kgrow / kdeath) / (gam * (1 + bRad_total * C))
 fig6 <- tibble::tibble(
   C = c(1, 2, 3, 4, 6, 8, 10, 12, 14.5),
   D_fig6 = c(74.6, 57.2, 46.7, 39.3, 30.0, 24.1, 20.0, 17.3, 14.7)
@@ -344,7 +344,7 @@ Fig. 6, right).
 ```{r tse-stasis}
 C_target <- 4
 d_tse <- tse(C_target)
-ev_stasis <- make_arm(1, C_target * vf, TRUE, obs = seq(0, 160, by = 0.5))
+ev_stasis <- make_arm(1, C_target * vc, TRUE, obs = seq(0, 160, by = 0.5))
 st <- as.data.frame(rxode2::rxSolve(mod_typ, ev_stasis,
   params = c(rad_dose = d_tse / 30), addDosing = FALSE
 ))
@@ -386,14 +386,14 @@ kill_one <- function(rs_dose) {
   s <- as.data.frame(rxode2::rxSolve(mod_typ, ev, addDosing = FALSE, atol = 1e-10, rtol = 1e-10))
   100 * (1 - s$cycling_cells[2] / s$cycling_cells[1])
 }
-f_closed <- function(C) 100 * (1 - exp(-(1 + bRad * C) * (alpha * 2 + beta * 4)))
+f_closed <- function(C) 100 * (1 - exp(-(1 + bRad * C) * (radiosensitivity_linear * 2 + beta * 4)))
 kill_tab <- tibble::tibble(
   scenario = c("2 Gy alone", "2 Gy + 25 mg/kg", "2 Gy + 100 mg/kg"),
   dose = c(0, 25, 100)
 ) |>
   mutate(
     simulated = sapply(dose, kill_one),
-    closed_form = f_closed(dose / vf),
+    closed_form = f_closed(dose / vc),
     paper_text = c(15, 19, 25)
   )
 kill_tab |>
@@ -416,7 +416,7 @@ alpha of 0.082 1/Gy that does not match Table 1 (see Assumptions).
 # Visual predictive check (Figure 9)
 
 For each arm, 100 virtual mice were simulated with between-subject variability
-on `V0`, `gamma` and `alpha`. The plot shows the 10th, 50th and 90th
+on `V0`, `gamma` and `radiosensitivity_linear`. The plot shows the 10th, 50th and 90th
 percentiles of tumor volume (individual predictions, no residual error).
 
 ```{r vpc}
@@ -441,7 +441,7 @@ vpc_sum <- vpc |>
     p90 = quantile(tumor_vol, 0.9), .groups = "drop"
   )
 ggplot(vpc_sum, aes(time)) +
-  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", radiosensitivity_linear = 0.3) +
   geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.8) +
   facet_wrap(~label, scales = "free_y") +
   coord_cartesian(ylim = c(0, NA)) +
@@ -464,8 +464,8 @@ compares it with the simulated cohort and with the outcomes the paper reports
 in all mice at 100 mg/kg).
 
 ```{r eradication}
-ir_tot <- c(B = 60, C = 60 * (1 + bRadTot * 25 / vf), D = 60 * (1 + bRadTot * 100 / vf))
-p_erad <- 1 - pnorm(log(log(kgrow / kk) / ir_tot / gam) / 0.46)
+ir_tot <- c(B = 60, C = 60 * (1 + bRad_total * 25 / vc), D = 60 * (1 + bRad_total * 100 / vc))
+p_erad <- 1 - pnorm(log(log(kgrow / kdeath) / ir_tot / gam) / 0.46)
 sim_erad <- vpc |>
   filter(time == 60, arm != "A") |>
   group_by(arm) |>
@@ -505,11 +505,11 @@ half to two-thirds are eradicated at 25 mg/kg, and nearly all at 100 mg/kg.
   15 ug/mL) and the end-of-treatment net growth rates of Fig. 5. With 0.15
   there, curve C would stay at about +0.03 1/day instead of turning slightly
   negative. The packaged model therefore uses 0.42 mL/ug on `IR_Tot`
-  (`lb_rad_tot`) and 0.15 mL/ug on the LQ kill (`lbRad`). This also matches
+  (`lb_rad_total`) and 0.15 mL/ug on the LQ kill (`lbRad`). This also matches
   the reported 25% kill per fraction at 100 mg/kg. The same Table 1 letter
   swap occurs in the authors' 2018 paper.
 - **Eqs. 9-13 typography.** Eq. 9 prints `exp(-alpha IR_Tot)` and Eq. 13
-  prints `alpha`. By Eq. 4 the long-term inhibition uses `gamma`, and only
+  prints `radiosensitivity_linear`. By Eq. 4 the long-term inhibition uses `gamma`, and only
   `gamma` reproduces the 107.7 Gy radiation-alone TSE (110 Gy in the abstract
   and Discussion). Eq. 11 also has a misplaced fraction bar.
 - **Results-section prose disagrees with Table 1.** The Results text quotes
@@ -527,7 +527,7 @@ half to two-thirds are eradicated at 25 mg/kg, and nearly all at 100 mg/kg.
   and Table 1.
 - **Radiosensitizer PK.** The paper gives no PK parameter estimates, only the
   one-compartment form without absorption (Eq. 1), a 3 h half-life, and peaks
-  of about 2 and 8 ug/mL. `ke` is ln(2)/3 per hour. `V/F` = 11.95 L/kg comes
+  of about 2 and 8 ug/mL. `kel` is ln(2)/3 per hour. `V/F` = 11.95 L/kg comes
   from the peaks drawn in Fig. 3 (2.09 and 8.39 ug/mL, digitized by the
   maintainers; their ratio is 4.0, consistent with linear PK). The text's
   rounded peaks would give 12.5 L/kg. Both PK parameters are fixed, because

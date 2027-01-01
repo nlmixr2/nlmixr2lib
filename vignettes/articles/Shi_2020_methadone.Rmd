@@ -75,7 +75,7 @@ used.
 | Parameter / equation | Value | Source location |
 |---|---|---|
 | `WT` (source `BW`) | 70 kg reference (64.7-90 kg in Table 4) | Table 1; Supplementary materials 2 (`BW = 70`); Table 4 |
-| `qc_per_kg`, `e_wt_flow` | 15 L/h/kg^0.74, 0.74 | Supplementary materials 2 (`QC = 15 * BW^0.74`); Table 1 (`Qc = 347.9 L/h` at 70 kg) |
+| `qc_per_kg`, `cov_wt_flow` | 15 L/h/kg^0.74, 0.74 | Supplementary materials 2 (`QC = 15 * BW^0.74`); Table 1 (`Qc = 347.9 L/h` at 70 kg) |
 | `fv_liver` (`VLc`) | 0.0257 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
 | `fv_fat` (`VFc`) | 0.2142 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
 | `fv_lung` (`VLuc`) | 0.0076 | Table 1; Supplementary materials 2 (Brown et al. 1997) |

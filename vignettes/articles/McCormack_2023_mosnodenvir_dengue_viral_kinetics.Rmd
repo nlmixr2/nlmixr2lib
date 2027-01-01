@@ -1,0 +1,370 @@
+---
+title: "In-vitro DENV-2 viral kinetics and mosnodenvir inhibition (McCormack 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{In-vitro DENV-2 viral kinetics and mosnodenvir inhibition (McCormack 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+McCormack et al. (2023) built a mechanistic within-host viral-kinetics model of
+dengue virus (DENV-2) infection of Vero cells in vitro, and used it to quantify
+the inhibitory effect of mosnodenvir (JNJ-1802 / JNJ-64281802), a first-in-class
+dengue antiviral that blocks the NS3-NS4B interaction required for viral
+replication. Two DENV-2 strains were studied -- the lab-adapted 16681 strain and
+the Rega Lab (RL) strain -- and the model was fitted separately to each. The
+DIC-selected model keeps a latent (eclipse) period between infection and virion
+production and lets the drug inhibit the eclipse-to-infectious transition.
+
+The paper contributes two models, one per strain (the structure is identical;
+only the five estimated parameters differ):
+
+| Model | Strain |
+|---|---|
+| `McCormack_2023_mosnodenvir_denv2_rl` | DENV-2/RL (Rega Lab) |
+| `McCormack_2023_mosnodenvir_denv2_16681` | DENV-2/16681 (lab-adapted) |
+
+* Citation: `r rxode2::rxode(readModelDb("McCormack_2023_mosnodenvir_denv2_rl"))$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1011662>
+
+```{r descriptions, echo = FALSE, results = "asis"}
+for (nm in c(
+  "McCormack_2023_mosnodenvir_denv2_rl",
+  "McCormack_2023_mosnodenvir_denv2_16681"
+)) {
+  cat("* **", nm, "**: ", rxode2::rxode(readModelDb(nm))$description, "\n", sep = "")
+}
+```
+
+```{r load-models}
+mod_rl <- rxode2::zeroRe(rxode2::rxode(readModelDb("McCormack_2023_mosnodenvir_denv2_rl")))
+mod_16681 <- rxode2::zeroRe(rxode2::rxode(readModelDb("McCormack_2023_mosnodenvir_denv2_16681")))
+```
+
+# Experimental design
+
+Vero cells (African green monkey kidney) were seeded at 5,000 cells/well in
+96-well plates and infected 24 h later with DENV-2 at a multiplicity of
+infection of 0.01. Mosnodenvir was added before seeding at one of six
+concentrations (0.00256, 0.0128, 0.064, 0.32, 1.6 and 8 nM) or omitted
+(control). Intracellular and extracellular viral RNA were measured daily for 10
+days by RT-qPCR. The model was fitted to the no-medium-refresh experiment by
+Metropolis-Hastings MCMC on the log10 scale; the values packaged here are the
+posterior medians (Table 1).
+
+# Source trace
+
+Structural equations are Eqs (1)-(2) of McCormack 2023; the fixed cell/viral
+kinetic constants and initial conditions are Table 3; the five estimated
+parameters are Table 1 (no medium refresh). The well carrying capacity `kwell`
+is derived from the disease-free equilibrium population N* = 14,000 cells by
+Eq (3), `Kw = kT*N*/(sN - kT)`.
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Symbol, ~Meaning, ~Source,
+  "kinfect", "Target-cell infection rate per virion", "Table 1 (per strain)",
+  "kprod_vrna", "Intracellular RNA production per infectious cell", "Table 1 (per strain)",
+  "p", "Proportion of intracellular RNA secreted", "Table 1 (per strain)",
+  "IC50", "Concentration for 50% inhibition", "Table 1 (per strain)",
+  "h", "Hill coefficient", "Table 1 (per strain)",
+  "sN = 1.7/day", "Target-cell growth rate", "Table 3 (fixed)",
+  "kT = 0.1/day", "Target-cell mortality rate", "Table 3 (fixed)",
+  "kI = 0.04/day", "Extra mortality from infection", "Table 3 (fixed)",
+  "tau = 2/day", "Eclipse-to-infectious transition (1/tau = 0.5 d)", "Table 3 (fixed)",
+  "epsilon = 2/day", "Intracellular-to-extracellular secretion", "Table 3 (fixed)",
+  "kV = 1/day", "Extracellular RNA decay", "Table 3 (fixed)",
+  "Imax = 1", "Maximum inhibitory effect", "Table 3 (fixed)",
+  "T0 = 10,000", "Initial target cells (70% confluency)", "Methods (fixed)",
+  "V0 = 200", "Initial extracellular RNA inoculum (copies/mL)", "Table 3 (fixed)",
+  "sigma_X = 0.91", "Residual SD, log10 intracellular RNA", "Table 1 (global)",
+  "sigma_V = 0.83", "Residual SD, log10 extracellular RNA", "Table 1 (global)"
+)
+knitr::kable(trace)
+```
+
+The parameter values packaged in each model file match the paper:
+
+```{r params-table, echo = FALSE}
+pars <- tibble::tribble(
+  ~Parameter, ~`DENV-2/RL (paper)`, ~`DENV-2/16681 (paper)`,
+  "beta (per virion/day)", "3.18e-08", "1.32e-08",
+  "omega (/cell/day)", "3.17e06", "1.36e07",
+  "p", "0.590", "0.228",
+  "IC50 (nM)", "0.0123", "0.0128",
+  "h", "1.28", "1.17"
+)
+knitr::kable(pars)
+```
+
+# Viral kinetics without drug
+
+The helper solves a model at a static mosnodenvir concentration and returns the
+full state trajectories. Intracellular and extracellular RNA are returned in
+copies/mL; we take log10 for display, matching the paper's measurement scale.
+
+```{r solve-helper}
+solve_conc <- function(mod, conc, times = seq(0, 10, by = 0.1)) {
+  # The model has two residual endpoints (log10 intracellular and
+  # extracellular RNA); the observation records carry dvid = 1 so rxode2 has
+  # an unambiguous endpoint to attach them to. The raw ODE-state columns
+  # (target, eclipse, infected, intracellular, virus) are returned regardless
+  # of the chosen endpoint, and are what we plot.
+  ev <- data.frame(id = 1L, time = times, amt = 0, evid = 0L, dvid = 1L)
+  rxode2::rxSolve(
+    mod, ev,
+    params = c(CONC_MOSNODENVIR_NM = conc),
+    returnType = "data.frame"
+  )
+}
+```
+
+Without drug, both strains reproduce the reported qualitative pattern
+(Figs 2-3): intracellular RNA rises first and peaks around days 5-7, with
+extracellular RNA lagging by about a day, and target cells are depleted within
+the first few days of infection (Figs E-F in S1 Text).
+
+```{r control-trajectory}
+ctrl <- bind_rows(
+  solve_conc(mod_rl, 0) |> mutate(strain = "DENV-2/RL"),
+  solve_conc(mod_16681, 0) |> mutate(strain = "DENV-2/16681")
+)
+stopifnot(!anyNA(ctrl$virus), !anyNA(ctrl$intracellular))
+stopifnot(all(ctrl$virus >= -1e-6 * max(ctrl$virus)))
+
+rna_long <- ctrl |>
+  transmute(
+    strain, time,
+    `intracellular (X)` = log10(pmax(intracellular, 1)),
+    `extracellular (V)` = log10(pmax(virus, 1))
+  ) |>
+  pivot_longer(c(`intracellular (X)`, `extracellular (V)`),
+    names_to = "species", values_to = "log10RNA"
+  )
+
+ggplot(rna_long, aes(time, log10RNA, colour = species)) +
+  geom_line() +
+  facet_wrap(~strain) +
+  labs(
+    x = "Day post-infection", y = "log10 viral RNA (copies/mL)",
+    colour = NULL,
+    caption = "Control (0 nM) viral RNA dynamics; cf. Figs 2-3 of McCormack 2023."
+  )
+```
+
+```{r control-checks}
+peak_day <- ctrl |>
+  group_by(strain) |>
+  summarise(
+    peak_intra_day = time[which.max(intracellular)],
+    peak_extra_day = time[which.max(virus)],
+    min_target = min(target),
+    .groups = "drop"
+  )
+knitr::kable(peak_day, digits = 2)
+# Intracellular RNA peaks between days 4 and 8 for both strains; the
+# extracellular peak lags it; target cells are substantially depleted.
+stopifnot(
+  all(peak_day$peak_intra_day >= 4 & peak_day$peak_intra_day <= 8),
+  all(peak_day$peak_extra_day >= peak_day$peak_intra_day),
+  all(peak_day$min_target < 0.5 * 10000)
+)
+```
+
+# Basic reproduction number R0
+
+The model reports R0 (Eq 4) as a derived quantity. Substituting the posterior
+*median* parameters into Eq 4 gives a value a few percent above the paper's
+reported R0, which is the *median of R0* computed over 1,000 posterior draws
+(the median of a non-linear function is not the function of the medians). We
+check the model's R0 against an independent R evaluation of Eq 4 (an exact
+known-answer check), and against the paper's reported value with a looser
+tolerance.
+
+```{r r0}
+kIstar <- function(kI, kT, T0, Kw) kI + kT * (1 + T0 / Kw)
+r0_eq4 <- function(omega, p, kinfect, T0, tau, kI, kV, Kw) {
+  ki <- kIstar(kI, kT = 0.1, T0 = T0, Kw = Kw)
+  (omega * p * kinfect * T0 / (ki * kV)) * (tau / (ki + tau))
+}
+Kw <- 0.1 * 14000 / (1.7 - 0.1) # Eq 3
+
+r0_check <- tibble::tribble(
+  ~strain, ~omega, ~p, ~kinfect,
+  "DENV-2/RL", 3.17e06, 0.590, 3.18e-08,
+  "DENV-2/16681", 1.36e07, 0.228, 1.32e-08
+) |>
+  mutate(
+    R0_closed_form = r0_eq4(omega, p, kinfect, T0 = 10000, tau = 2, kI = 0.04, kV = 1, Kw = Kw),
+    R0_model = c(solve_conc(mod_rl, 0)$R0[1], solve_conc(mod_16681, 0)$R0[1]),
+    R0_paper = c(277.01, 191.10)
+  )
+knitr::kable(r0_check |> select(strain, R0_closed_form, R0_model, R0_paper), digits = 1)
+
+# Exact: the model's derived R0 equals the independent Eq-4 evaluation.
+stopifnot(all(abs(r0_check$R0_model - r0_check$R0_closed_form) < 1e-6 * r0_check$R0_closed_form))
+# Structural: within 5% of the paper's posterior-median R0 (median-of-nonlinear
+# gap, not a transcription error). RL > 16681, the reported fitness ordering.
+stopifnot(
+  all(abs(r0_check$R0_model - r0_check$R0_paper) / r0_check$R0_paper < 0.05),
+  r0_check$R0_model[1] > r0_check$R0_model[2]
+)
+```
+
+# Mosnodenvir inhibition and viral suppression
+
+The drug enters through the Hill inhibition `f(C) = C^h / (IC50^h + C^h)`
+(Imax = 1), which multiplies the eclipse-to-infectious transition by
+`1 - f(C)`. The paper estimates near-complete inhibition and suppression of both
+intracellular and extracellular RNA below the limit of detection at
+concentrations of 1.6 nM or greater (Figs 2-4). We confirm that at 1.6 and 8 nM
+the extracellular RNA never grows above the inoculum (log10(200) ~ 2.3).
+
+```{r suppression}
+conc_grid <- c(0, 0.00256, 0.0128, 0.064, 0.32, 1.6, 8)
+peak_v <- function(mod) {
+  vapply(conc_grid, function(cc) max(solve_conc(mod, cc)$virus), numeric(1))
+}
+supp <- tibble(
+  conc_nM = conc_grid,
+  `DENV-2/RL` = log10(peak_v(mod_rl)),
+  `DENV-2/16681` = log10(peak_v(mod_16681))
+)
+knitr::kable(supp, digits = 2)
+
+log10_inoculum <- log10(200)
+# At >= 1.6 nM, peak extracellular RNA stays at the inoculum (no net growth).
+stopifnot(
+  all(supp$`DENV-2/RL`[supp$conc_nM >= 1.6] < log10_inoculum + 0.1),
+  all(supp$`DENV-2/16681`[supp$conc_nM >= 1.6] < log10_inoculum + 0.1),
+  # At 0 nM the virus grows by many logs above the inoculum.
+  all(supp[supp$conc_nM == 0, c("DENV-2/RL", "DENV-2/16681")] > log10_inoculum + 4)
+)
+```
+
+## Concentration-effect curve (Figure 4A)
+
+The inhibition percentage `f(C)` rises steeply around the (sub-nanomolar) IC50
+and approaches 100% by 1.6 nM for both strains.
+
+```{r conc-effect}
+fC <- function(C, ic50, h) 100 * C^h / (ic50^h + C^h)
+cc <- 10^seq(-4, 1, length.out = 200)
+ce <- bind_rows(
+  tibble(strain = "DENV-2/RL", conc = cc, inhib = fC(cc, 0.0123, 1.28)),
+  tibble(strain = "DENV-2/16681", conc = cc, inhib = fC(cc, 0.0128, 1.17))
+)
+ggplot(ce, aes(conc, inhib, colour = strain)) +
+  geom_line() +
+  scale_x_log10() +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  labs(
+    x = "Mosnodenvir concentration (nM)", y = "Inhibition f(C) (%)",
+    colour = NULL,
+    caption = "Replicates the inhibition curve of Figure 4A of McCormack 2023."
+  )
+
+# f(IC50) = 50% exactly, and f(>=1.6 nM) is near-complete.
+stopifnot(
+  abs(fC(0.0123, 0.0123, 1.28) - 50) < 1e-6,
+  abs(fC(0.0128, 0.0128, 1.17) - 50) < 1e-6,
+  fC(1.6, 0.0123, 1.28) > 99, fC(1.6, 0.0128, 1.17) > 99
+)
+```
+
+## Effective reproduction number and critical concentration (Figure 4C)
+
+The effective reproduction number `Re(C) = R0 * (1 - f(C))(kI* + tau) /
+(kI* + tau(1 - f(C)))` falls below 1 above a critical concentration. The paper
+estimates Re = 1 at approximately 2.02 nM (DENV-2/RL) and 2.43 nM
+(DENV-2/16681).
+
+```{r re-curve}
+ki_star <- kIstar(kI = 0.04, kT = 0.1, T0 = 10000, Kw = Kw)
+re_of_c <- function(C, R0, ic50, h, tau = 2) {
+  f <- C^h / (ic50^h + C^h)
+  R0 * (1 - f) * (ki_star + tau) / (ki_star + tau * (1 - f))
+}
+ccrit <- function(R0, ic50, h) {
+  uniroot(function(C) re_of_c(C, R0, ic50, h) - 1, c(1e-4, 50))$root
+}
+re_check <- tibble(
+  strain = c("DENV-2/RL", "DENV-2/16681"),
+  R0 = c(r0_check$R0_model[1], r0_check$R0_model[2]),
+  ic50 = c(0.0123, 0.0128),
+  h = c(1.28, 1.17)
+) |>
+  mutate(
+    Ccrit_model = mapply(ccrit, R0, ic50, h),
+    Ccrit_paper = c(2.02, 2.43)
+  )
+knitr::kable(re_check, digits = 2)
+
+re_long <- bind_rows(
+  tibble(strain = "DENV-2/RL", conc = cc, Re = re_of_c(cc, re_check$R0[1], 0.0123, 1.28)),
+  tibble(strain = "DENV-2/16681", conc = cc, Re = re_of_c(cc, re_check$R0[2], 0.0128, 1.17))
+)
+ggplot(re_long, aes(conc, Re, colour = strain)) +
+  geom_line() +
+  scale_x_log10() +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  labs(
+    x = "Mosnodenvir concentration (nM)", y = "Effective reproduction number Re",
+    colour = NULL,
+    caption = "Replicates Figure 4C of McCormack 2023."
+  )
+
+# The critical concentration (Re = 1) is within ~15% of the paper's value; the
+# small gap tracks the R0 median-of-nonlinear gap above.
+stopifnot(
+  all(abs(re_check$Ccrit_model - re_check$Ccrit_paper) / re_check$Ccrit_paper < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+* **Model selected.** Only the DIC-selected model is packaged: a latent
+  (eclipse) period is present and mosnodenvir acts on the eclipse-to-infectious
+  transition (`tau`). The two sensitivity-analysis variants (drug acting on
+  intracellular RNA production `kprod_vrna`, with or without the latent period;
+  Section 3 and Table C in S1 Text) are robustness checks the authors did not
+  carry as the final model and are not packaged.
+* **No-medium-refresh experiment.** The packaged estimates are from the
+  experiment without medium refresh on day 4 (Table 1). The with-refresh fits
+  (Table A, S1 Text) gave similar estimates and are not packaged.
+* **Two strains, two files.** The structure is identical; the strains differ
+  only in the five estimated parameters (`kinfect`, `kprod_vrna`, `p`, `IC50`, `h`).
+* **Carrying capacity.** `kwell` is computed in the model from the fixed
+  disease-free equilibrium population N* = 14,000 cells via Eq (3), rather than
+  hard-coded, so its provenance is explicit.
+* **Initial conditions.** Target cells start at 10,000 (about 70% confluency at
+  the time of infection); extracellular RNA starts at the inoculum
+  V0 = 200 copies/mL; eclipse, infectious and intracellular compartments start
+  empty. Intracellular RNA therefore starts at 0, so its log10 is undefined at
+  t = 0; display uses `log10(pmax(X, 1))` and the experimental measurements
+  begin on day 1.
+* **Residual error.** `sigma_X` and `sigma_V` are additive on the log10 scale
+  and were estimated globally across strains and experiments (Table 1); they are
+  carried in both files. Simulations here use `zeroRe()` typical-value
+  trajectories.
+* **R0 vs the paper.** Substituting the posterior-median parameters into Eq 4
+  gives R0 a few percent above the paper's reported R0, because the paper
+  reports the median of R0 over 1,000 posterior draws. The packaged model's
+  derived R0 matches an independent closed-form Eq-4 evaluation exactly.
+* **Mixed units.** The ODEs mix cell counts (per well) and RNA concentrations
+  (copies/mL) exactly as published; the model is internally consistent with the
+  paper (it reproduces the reported R0 and concentration-effect profiles).
+* **Units of the covariate.** `CONC_MOSNODENVIR_NM` is the static well
+  concentration of mosnodenvir in nM, constant over each experiment.
+```

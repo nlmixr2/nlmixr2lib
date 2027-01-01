@@ -175,46 +175,46 @@ Ide_2020_elotuzumab <- function() {
     # treatment time as drug binds.
     lvmax  <- log(12.2);      label("Maximum Michaelis-Menten elimination rate VMAX_REF at MCPROT = 0 (ug/mL/day)")    # Ide 2020 Table 2: VMAX,REF = 12.2 ug/mL/day; supplement S2 footnote: VMAX,REF reference includes MCPROT = 0 g/dL with >= 1 prior line of therapy
     lkm    <- log(298);       label("Michaelis-Menten constant KM (ug/mL)")                                            # Ide 2020 Table 2: KM = 298 ug/mL
-    lrmax  <- log(832);       label("Initial target concentration in peripheral compartment RMAX (ug/mL)")             # Ide 2020 Table 2: RMAX = 832 ug/mL
+    lrbase_target_peripheral1  <- log(832);       label("Initial target concentration in peripheral compartment RMAX (ug/mL)")             # Ide 2020 Table 2: RMAX = 832 ug/mL
     lkirrev  <- log(0.207e-3);  label("Second-order target-mediated elimination rate KINT_REF on the log scale (mL/ug/day)")          # Ide 2020 Table 2: KINT = 0.207 x 10^-3 /day/(ug/mL); supplement S2 footnote: reference includes Ld co-administration; the source NONMEM control stream rescales as KINT = exp(MU)/1000
 
     # Covariate effects on CL (Ide 2020 Table 2). Power exponents on continuous
     # covariates (multiplicative as (cov/ref)^theta). Exponential coefficients
     # on categorical / binary covariates (multiplicative as exp(theta * X) =
     # factor^X where Table 2 reports factor = exp(theta) directly).
-    e_wt_cl         <-  1.33;          label("Power exponent of WT on CL (unitless)")                                  # Ide 2020 Table 2: CLWT = 1.33
-    e_combo_len_dex_cl   <-  log(0.74);     label("Exponential coefficient of (COMBO_LEN_DEX - 1) on CL (unitless)")             # Ide 2020 Table 2: CLLd = 0.74; encoded as exp(log(0.74) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1 (Ld+) gives factor 1 and COMBO_LEN_DEX = 0 (Ld-) gives factor 1.35 (paper Discussion: 35% higher CL in Ld-free arm)
-    e_sexf_cl       <-  log(1.06);     label("Exponential coefficient of SEXF on CL (unitless)")                       # Ide 2020 Table 2: CLSEX = 1.06
-    e_race_asian_cl <-  log(0.897);    label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                 # Ide 2020 Table 2: CLRACE = 0.897
-    e_age_cl        <-  0.179;         label("Power exponent of AGE on CL (unitless)")                                 # Ide 2020 Table 2: CLAGE = 0.179
-    e_crcl_cl       <-  0.121;         label("Power exponent of CRCL (eGFR) on CL (unitless)")                         # Ide 2020 Table 2: CLeGFR = 0.121
-    e_ldh_cl        <-  0.0816;        label("Power exponent of LDH on CL (unitless)")                                 # Ide 2020 Table 2: CLLDH = 0.0816
-    e_hepimp_cl     <-  log(0.91);     label("Exponential coefficient of HEPIMP on CL (unitless)")                     # Ide 2020 Table 2: CLHEP = 0.91
-    e_alb_cl        <- -0.346;         label("Power exponent of ALB on CL (unitless)")                                 # Ide 2020 Table 2: CLALB = -0.346
-    e_ecog_ge1_cl   <-  log(1.03);     label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                   # Ide 2020 Table 2: CLECOG>0 = 1.03
-    e_ecog_ge2_cl   <-  log(1.15);     label("Exponential coefficient of ECOG_GE2 on CL (unitless)")                   # Ide 2020 Table 2: CLECOG>1 = 1.15
-    e_b2m_ge2_cl    <-  log(1.11);     label("Exponential coefficient of (B2M >= 2 mg/L) on CL (unitless)")            # Ide 2020 Table 2: CLB2MICG>=0.20 = 1.11 (mg/dL threshold; equivalent to >= 2 mg/L)
-    e_b2m_ge35_cl   <-  log(1.01);     label("Exponential coefficient of (B2M >= 3.5 mg/L) on CL (unitless)")          # Ide 2020 Table 2: CLB2MICG>=0.35 = 1.01 (mg/dL threshold; equivalent to >= 3.5 mg/L)
-    e_line_1l_cl    <-  log(0.921);    label("Exponential coefficient of LINE_1L on CL (unitless)")                    # Ide 2020 Table 2: CLLINE=0 = 0.921
+    cov_wt_cl         <-  1.33;          label("Power exponent of WT on CL (unitless)")                                  # Ide 2020 Table 2: CLWT = 1.33
+    cov_combo_len_dex_cl   <-  log(0.74);     label("Exponential coefficient of (COMBO_LEN_DEX - 1) on CL (unitless)")             # Ide 2020 Table 2: CLLd = 0.74; encoded as exp(log(0.74) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1 (Ld+) gives factor 1 and COMBO_LEN_DEX = 0 (Ld-) gives factor 1.35 (paper Discussion: 35% higher CL in Ld-free arm)
+    cov_sexf_cl       <-  log(1.06);     label("Exponential coefficient of SEXF on CL (unitless)")                       # Ide 2020 Table 2: CLSEX = 1.06
+    cov_race_asian_cl <-  log(0.897);    label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                 # Ide 2020 Table 2: CLRACE = 0.897
+    cov_age_cl        <-  0.179;         label("Power exponent of AGE on CL (unitless)")                                 # Ide 2020 Table 2: CLAGE = 0.179
+    cov_crcl_cl       <-  0.121;         label("Power exponent of CRCL (eGFR) on CL (unitless)")                         # Ide 2020 Table 2: CLeGFR = 0.121
+    cov_ldh_cl        <-  0.0816;        label("Power exponent of LDH on CL (unitless)")                                 # Ide 2020 Table 2: CLLDH = 0.0816
+    cov_hepimp_cl     <-  log(0.91);     label("Exponential coefficient of HEPIMP on CL (unitless)")                     # Ide 2020 Table 2: CLHEP = 0.91
+    cov_alb_cl        <- -0.346;         label("Power exponent of ALB on CL (unitless)")                                 # Ide 2020 Table 2: CLALB = -0.346
+    cov_ecog_ge1_cl   <-  log(1.03);     label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                   # Ide 2020 Table 2: CLECOG>0 = 1.03
+    cov_ecog_ge2_cl   <-  log(1.15);     label("Exponential coefficient of ECOG_GE2 on CL (unitless)")                   # Ide 2020 Table 2: CLECOG>1 = 1.15
+    cov_b2m_ge2_cl    <-  log(1.11);     label("Exponential coefficient of (B2M >= 2 mg/L) on CL (unitless)")            # Ide 2020 Table 2: CLB2MICG>=0.20 = 1.11 (mg/dL threshold; equivalent to >= 2 mg/L)
+    cov_b2m_ge35_cl   <-  log(1.01);     label("Exponential coefficient of (B2M >= 3.5 mg/L) on CL (unitless)")          # Ide 2020 Table 2: CLB2MICG>=0.35 = 1.01 (mg/dL threshold; equivalent to >= 3.5 mg/L)
+    cov_line_1l_cl    <-  log(0.921);    label("Exponential coefficient of LINE_1L on CL (unitless)")                    # Ide 2020 Table 2: CLLINE=0 = 0.921
 
     # Covariate effects on VC (Ide 2020 Table 2).
-    e_wt_vc         <-  0.348;         label("Power exponent of WT on VC (unitless)")                                  # Ide 2020 Table 2: VCWT = 0.348
-    e_sexf_vc       <-  log(0.808);    label("Exponential coefficient of SEXF on VC (unitless)")                       # Ide 2020 Table 2: VCSEX = 0.808
-    e_race_asian_vc <-  log(0.853);    label("Exponential coefficient of RACE_ASIAN on VC (unitless)")                 # Ide 2020 Table 2: VCRACE = 0.853
-    e_b2m_ge2_vc    <-  log(1.05);     label("Exponential coefficient of (B2M >= 2 mg/L) on VC (unitless)")            # Ide 2020 Table 2: VCB2MICG>=0.20 = 1.05
-    e_b2m_ge35_vc   <-  log(1.07);     label("Exponential coefficient of (B2M >= 3.5 mg/L) on VC (unitless)")          # Ide 2020 Table 2: VCB2MICG>=0.35 = 1.07
+    cov_wt_vc         <-  0.348;         label("Power exponent of WT on VC (unitless)")                                  # Ide 2020 Table 2: VCWT = 0.348
+    cov_sexf_vc       <-  log(0.808);    label("Exponential coefficient of SEXF on VC (unitless)")                       # Ide 2020 Table 2: VCSEX = 0.808
+    cov_race_asian_vc <-  log(0.853);    label("Exponential coefficient of RACE_ASIAN on VC (unitless)")                 # Ide 2020 Table 2: VCRACE = 0.853
+    cov_b2m_ge2_vc    <-  log(1.05);     label("Exponential coefficient of (B2M >= 2 mg/L) on VC (unitless)")            # Ide 2020 Table 2: VCB2MICG>=0.20 = 1.05
+    cov_b2m_ge35_vc   <-  log(1.07);     label("Exponential coefficient of (B2M >= 3.5 mg/L) on VC (unitless)")          # Ide 2020 Table 2: VCB2MICG>=0.35 = 1.07
 
     # Covariate effects on Q and VP - body-weight allometry only.
     # Q: exponent fixed at allometric value 0.75 because the estimated value
     # was imprecise (Ide 2020 Table 2 footnote c).
-    e_wt_q          <- fix(0.75);      label("Power exponent of WT on Q; allometric value (unitless)")           # Ide 2020 Table 2: QWT = 0.75 FIXED
-    e_wt_vp         <-  0.623;         label("Power exponent of WT on VP (unitless)")                                  # Ide 2020 Table 2: VPWT = 0.623
+    cov_wt_q          <- fix(0.75);      label("Power exponent of WT on Q; allometric value (unitless)")           # Ide 2020 Table 2: QWT = 0.75 FIXED
+    cov_wt_vp         <-  0.623;         label("Power exponent of WT on VP (unitless)")                                  # Ide 2020 Table 2: VPWT = 0.623
 
     # Covariate effects on VMAX and KINT (Ide 2020 Table 2). MCPROT enters
     # un-log-transformed (i.e., exp(theta * MCPROT) directly, NOT (MCPROT/ref)^theta).
-    e_mcprot_vmax   <-  0.277;         label("Exponential coefficient of MCPROT on VMAX (1/(g/dL))")                   # Ide 2020 Table 2: VMAXMCPROT = 0.277
-    e_line_1l_vmax  <-  log(1.01);     label("Exponential coefficient of LINE_1L on VMAX (unitless)")                  # Ide 2020 Table 2: VMAXLINE=0 = 1.01
-    e_combo_len_dex_kirrev <-  log(10.1);     label("Exponential coefficient of (COMBO_LEN_DEX - 1) on KINT (unitless)")           # Ide 2020 Table 2: KINTLd = 10.1; encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1 (Ld+) gives factor 1 and COMBO_LEN_DEX = 0 (Ld-) gives factor 1/10.1 (paper Discussion: ~10-fold lower KINT in Ld-free arm)
+    cov_mcprot_vmax   <-  0.277;         label("Exponential coefficient of MCPROT on VMAX (1/(g/dL))")                   # Ide 2020 Table 2: VMAXMCPROT = 0.277
+    cov_line_1l_vmax  <-  log(1.01);     label("Exponential coefficient of LINE_1L on VMAX (unitless)")                  # Ide 2020 Table 2: VMAXLINE=0 = 1.01
+    cov_combo_len_dex_kirrev <-  log(10.1);     label("Exponential coefficient of (COMBO_LEN_DEX - 1) on KINT (unitless)")           # Ide 2020 Table 2: KINTLd = 10.1; encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1 (Ld+) gives factor 1 and COMBO_LEN_DEX = 0 (Ld-) gives factor 1/10.1 (paper Discussion: ~10-fold lower KINT in Ld-free arm)
 
     # Inter-individual variability (Ide 2020 Table 2 omega^2 values).
     # All etas are independent log-normal in the source NONMEM control stream
@@ -226,7 +226,7 @@ Ide_2020_elotuzumab <- function() {
     etalvc   ~ 0.0355     # Ide 2020 Table 2: omega^2_VC    = 0.0355
     etalq    ~ 0.427      # Ide 2020 Table 2: omega^2_Q     = 0.427
     etalvp   ~ 0.137      # Ide 2020 Table 2: omega^2_VP    = 0.137
-    etalrmax ~ 0.193      # Ide 2020 Table 2: omega^2_Rmax  = 0.193
+    etalrbase_target_peripheral1 ~ 0.193      # Ide 2020 Table 2: omega^2_Rmax  = 0.193
     etalkirrev ~ 1.84       # Ide 2020 Table 2: omega^2_KINT  = 1.84
     etalvmax ~ fix(0.0001)  # Ide 2020 Table 2: omega^2_VMAX = 0.0001 (set near zero per IMPMAP requirement)
     etalkm   ~ 0.392      # Ide 2020 Table 2: omega^2_KM    = 0.392
@@ -240,9 +240,9 @@ Ide_2020_elotuzumab <- function() {
     # (SD50+Cc) directly; the study multiplier (THETA(16)^STOTHER) and the
     # IIV on residual magnitude (omega^2_EPS = 0.164) are intentionally
     # omitted (deviations documented in the vignette Assumptions section).
-    sdl  <- 2.78;    label("Log-scale residual SD at low concentrations (unitless)")                                   # Ide 2020 Table 2: SDL  = 2.78
-    sdh  <- 0.0984;  label("Log-scale residual SD at high concentrations (unitless)")                                  # Ide 2020 Table 2: SDH  = 0.0984
-    sd50 <- 5.56;    label("Concentration at which residual SD is (SDL+SDH)/2 (ug/mL)")                                # Ide 2020 Table 2: SD50 = 5.56
+    sd_resid_low  <- 2.78;    label("Log-scale residual SD at low concentrations (unitless)")                                   # Ide 2020 Table 2: SDL  = 2.78
+    sd_resid_high  <- 0.0984;  label("Log-scale residual SD at high concentrations (unitless)")                                  # Ide 2020 Table 2: SDH  = 0.0984
+    conc_sd_resid_50 <- 5.56;    label("Concentration at which residual SD is (SDL+SDH)/2 (ug/mL)")                                # Ide 2020 Table 2: SD50 = 5.56
   })
 
   model({
@@ -264,44 +264,44 @@ Ide_2020_elotuzumab <- function() {
     # Reference patient covariate values are listed in supplement S2; effects
     # match the NONMEM control-stream MU equations (Ide 2020 supplement 7).
     cl <- exp(lcl + etalcl) *
-      (WT   / 75)^e_wt_cl *
-      (AGE  / 65)^e_age_cl *
-      (CRCL / 100)^e_crcl_cl *
-      (LDH  / 200)^e_ldh_cl *
-      (alb_gdL  / 3.5)^e_alb_cl *
-      exp(e_combo_len_dex_cl   * (COMBO_LEN_DEX - 1)) *
-      exp(e_sexf_cl       * SEXF) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_hepimp_cl     * HEPIMP) *
-      exp(e_ecog_ge1_cl   * ECOG_GE1) *
-      exp(e_ecog_ge2_cl   * ECOG_GE2) *
-      exp(e_b2m_ge2_cl    * B2M_GE2) *
-      exp(e_b2m_ge35_cl   * B2M_GE35) *
-      exp(e_line_1l_cl    * LINE_1L)
+      (WT   / 75)^cov_wt_cl *
+      (AGE  / 65)^cov_age_cl *
+      (CRCL / 100)^cov_crcl_cl *
+      (LDH  / 200)^cov_ldh_cl *
+      (alb_gdL  / 3.5)^cov_alb_cl *
+      exp(cov_combo_len_dex_cl   * (COMBO_LEN_DEX - 1)) *
+      exp(cov_sexf_cl       * SEXF) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_hepimp_cl     * HEPIMP) *
+      exp(cov_ecog_ge1_cl   * ECOG_GE1) *
+      exp(cov_ecog_ge2_cl   * ECOG_GE2) *
+      exp(cov_b2m_ge2_cl    * B2M_GE2) *
+      exp(cov_b2m_ge35_cl   * B2M_GE35) *
+      exp(cov_line_1l_cl    * LINE_1L)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 75)^e_wt_vc *
-      exp(e_sexf_vc       * SEXF) *
-      exp(e_race_asian_vc * RACE_ASIAN) *
-      exp(e_b2m_ge2_vc    * B2M_GE2) *
-      exp(e_b2m_ge35_vc   * B2M_GE35)
+      (WT / 75)^cov_wt_vc *
+      exp(cov_sexf_vc       * SEXF) *
+      exp(cov_race_asian_vc * RACE_ASIAN) *
+      exp(cov_b2m_ge2_vc    * B2M_GE2) *
+      exp(cov_b2m_ge35_vc   * B2M_GE35)
 
-    q  <- exp(lq  + etalq)  * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    q  <- exp(lq  + etalq)  * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
 
     # Vmax: MCPROT enters un-log-transformed; LINE_1L enters as an exponential
     # coefficient on the un-transformed indicator.
     vmax <- exp(lvmax + etalvmax) *
-      exp(e_mcprot_vmax  * MCPROT) *
-      exp(e_line_1l_vmax * LINE_1L)
+      exp(cov_mcprot_vmax  * MCPROT) *
+      exp(cov_line_1l_vmax * LINE_1L)
 
     km   <- exp(lkm   + etalkm)
-    rmax <- exp(lrmax + etalrmax)
+    rbase_target_peripheral1 <- exp(lrbase_target_peripheral1 + etalrbase_target_peripheral1)
 
     # KINT: reference is COMBO_LEN_DEX = 1 (paper's "with Ld coadministration"
     # reference). Encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1
     # gives factor 1 and COMBO_LEN_DEX = 0 gives factor 1/10.1.
-    kirrev <- exp(lkirrev + etalkirrev) * exp(e_combo_len_dex_kirrev * (COMBO_LEN_DEX - 1))
+    kirrev <- exp(lkirrev + etalkirrev) * exp(cov_combo_len_dex_kirrev * (COMBO_LEN_DEX - 1))
 
     # ---- Micro-constants for the linear two-compartment skeleton ----------
     kel <- cl / vc
@@ -330,7 +330,7 @@ Ide_2020_elotuzumab <- function() {
 
     # Initial peripheral target concentration = RMAX (non-renewable target
     # pool; depletes monotonically over treatment time).
-    target(0) <- rmax
+    target(0) <- rbase_target_peripheral1
 
     # ---- Observation and saturable log-scale residual error ---------------
     # Ide 2020 supplement 7 $ERROR block:
@@ -342,7 +342,7 @@ Ide_2020_elotuzumab <- function() {
     # linear-space Cc, with W concentration-dependent. Floor is omitted in
     # the library model because rxode2 simulations of a positive-state PK
     # model do not produce non-positive concentrations.
-    W <- sdl - (sdl - sdh) * Cc / (sd50 + Cc)
+    W <- sd_resid_low - (sd_resid_low - sd_resid_high) * Cc / (conc_sd_resid_50 + Cc)
     Cc ~ lnorm(W)
   })
 }

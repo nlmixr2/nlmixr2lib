@@ -14,8 +14,6 @@ Solans_2023_TB_tscc <- function() {
     dosing = "(none; no drug-exposure term in the model)",
     concentration = "(none; output is the probability of remaining culture-positive, sur)"
   )
-  paper_specific_parameters <- c("lgam_haz")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of stable sputum culture conversion",
@@ -49,24 +47,24 @@ Solans_2023_TB_tscc <- function() {
   )
   ini({
     # Table 2, 'Time-to-culture-negative-status model'. Time in days.
-    llam_haz <- log(0.031); label("Weibull hazard rate BASEH at the median baseline TTP of 16.38 days (1/day)") # Table 2 'Base .031 (5.04) [.029-.035]'
-    lgam_haz <- log(1.61); label("Weibull shape beta at the median baseline TTP (unitless)") # Table 2 'Shape 1.61 (7.18) [1.48-1.90]'
+    lhaz_rate <- log(0.031); label("Weibull hazard rate BASEH at the median baseline TTP of 16.38 days (1/day)") # Table 2 'Base .031 (5.04) [.029-.035]'
+    lhaz_shape <- log(1.61); label("Weibull shape beta at the median baseline TTP (unitless)") # Table 2 'Shape 1.61 (7.18) [1.48-1.90]'
     # PsN stepwise-covariate linear form P * (1 + theta * (x - 16.38)); see
     # the vignette for the printed '(1 + theta) x (Baseline - 16.38)'.
-    e_ttp_lam_haz <- 0.0095; label("Baseline TTP effect on the Weibull hazard rate; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on base .0095 (24.89) [.0012-.019]'
-    e_ttp_gam_haz <- -0.018; label("Baseline TTP effect on the Weibull shape; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on shape -.018 (26.13) [-.019-.004]'
+    cov_ttp_haz_rate <- 0.0095; label("Baseline TTP effect on the Weibull hazard rate; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on base .0095 (24.89) [.0012-.019]'
+    cov_ttp_haz_shape <- -0.018; label("Baseline TTP effect on the Weibull shape; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on shape -.018 (26.13) [-.019-.004]'
   })
   model({
     # Supplementary 'Model Equations': baseline TTP modifies both Weibull
     # parameters, centred at the population median 16.38 days.
-    lam_haz <- exp(llam_haz) * (1 + e_ttp_lam_haz * (TTP_MGIT_BASE - 16.38))
-    gam_haz <- exp(lgam_haz) * (1 + e_ttp_gam_haz * (TTP_MGIT_BASE - 16.38))
+    haz_rate <- exp(lhaz_rate) * (1 + cov_ttp_haz_rate * (TTP_MGIT_BASE - 16.38))
+    haz_shape <- exp(lhaz_shape) * (1 + cov_ttp_haz_shape * (TTP_MGIT_BASE - 16.38))
 
     # Supplementary 'Model Equations': h(t) = BASEH * beta * (BASEH * t)^(beta - 1).
     # The 1e-6 offset keeps the term finite at t = 0 when beta < 1, which
     # happens for a baseline TTP above about 37.4 days.
     del <- 1e-6
-    hazard <- lam_haz * gam_haz * (lam_haz * t + del)^(gam_haz - 1)
+    hazard <- haz_rate * haz_shape * (haz_rate * t + del)^(haz_shape - 1)
     d/dt(cumhaz) <- hazard
     # Probability of not yet having reached stable culture conversion.
     sur <- exp(-cumhaz)

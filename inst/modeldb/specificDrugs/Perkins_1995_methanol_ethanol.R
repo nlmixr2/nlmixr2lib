@@ -42,14 +42,14 @@ Perkins_1995_methanol_ethanol <- function() {
   )
 
   paper_specific_parameters <- c(
-    "bl_meoh",
-    "cinh",
+    "conc_inhaled_methanol",
     "inhib_hi",
     "inhib_lo",
     "inhib_max",
     "inhib_mid",
-    "texp",
-    "vvent"
+    "dur_exposure",
+    "vvent",
+    "f_absorption_lung"
   )
 
   compartmentData <- list(
@@ -109,16 +109,16 @@ Perkins_1995_methanol_ethanol <- function() {
     # Methods: ethanol Vd = 0.54 L/kg (ref 19)
 
     # --- Inhalation exposure scenario (override per simulation) ---
-    phi <- fixed(0.75)
+    f_absorption_lung <- fixed(0.75)
     label("Fraction of inhaled methanol absorbed systemically (fraction)")
     # Discussion: phi = 0.75 used in the ethanol co-administration model
     vvent <- fixed(10.5)
     label("Minute ventilation (L/min)")
     # Discussion: V = 10.5 L/min used in the ethanol co-administration model
-    cinh <- fixed(0)
+    conc_inhaled_methanol <- fixed(0)
     label("Inhaled methanol vapour concentration (ppm)")
     # Exposure-scenario input; set per simulation
-    texp <- fixed(8)
+    dur_exposure <- fixed(8)
     label("Daily inhalation exposure duration (h)")
     # Methods/Results: 8-h workday exposures
     bl_meoh <- fixed(1)
@@ -154,11 +154,11 @@ Perkins_1995_methanol_ethanol <- function() {
     vc_ethanol <- vd_ethanol * WT
 
     # Inhaled vapour ppm -> mg/L air (24.45 L/mol at 25 C; methanol 32.04 g/mol)
-    cinhAir <- cinh * 32.04 / 24.45 / 1000
+    cinhAir <- conc_inhaled_methanol * 32.04 / 24.45 / 1000
     vmin <- vvent * 60
     tDay <- t - 24 * floor(t / 24)
-    onExp <- (tDay < texp)
-    rateInh <- phi * vmin * cinhAir * onExp
+    onExp <- (tDay < dur_exposure)
+    rateInh <- f_absorption_lung * vmin * cinhAir * onExp
 
     Cc <- central / vc
     Cc_ethanol <- central_ethanol / vc_ethanol

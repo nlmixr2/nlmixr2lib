@@ -1,0 +1,45 @@
+names:
+- f_elimination
+type: paper-named-param
+role: 'Fraction of the drug taken up into a cell that is eliminated there instead of returning to blood, in the extended-clearance models: `(CLint,met + CLint,bile) / (PSeff + CLint,met + CLint,bile)`. Unitless, between 0 and 1. Always suffixed with the organ (`f_elimination_liver`, `f_elimination_kidney`), then the drug when a model carries more than one (`f_elimination_liver_rifampicin`).'
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2019_glibenclamide_rifampicin_pbpk.R
+- Asaumi_2019_pioglitazone_rifampicin_pbpk.R
+- Asaumi_2019_pravastatin_rifampicin_pbpk.R
+- Asaumi_2019_repaglinide_rifampicin_pbpk.R
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+- Asaumi_2022_talinolol_rifampicin_pbpk.R
+- Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R
+notes: 'Papers write it `beta`. Paired with `ps_dif_ratio_<organ>`.'
+former_names:
+- name: beta
+  now: f_elimination_liver
+  models: 4
+  step: grandfathered-list
+- name: beta_hep
+  now: f_elimination_liver
+  models: 3
+  step: greek-letters
+- name: beta_kidney
+  now: f_elimination_kidney
+  models: 1
+  step: greek-letters
+- name: beta_kidney_met
+  now: f_elimination_kidney_met
+  models: 1
+  step: greek-letters
+- name: beta_liver
+  now: f_elimination_liver
+  models: 6
+  step: greek-letters
+- name: beta_liver_met
+  now: f_elimination_liver_met
+  models: 1
+  step: greek-letters
+- name: beta_rif
+  now: f_elimination_liver_rifampicin
+  models: 7
+  step: greek-letters
+gloss: canonical fraction of intracellular drug that is eliminated
+section: Paper-named mechanistic parameters

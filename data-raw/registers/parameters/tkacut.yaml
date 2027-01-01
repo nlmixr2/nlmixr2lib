@@ -21,5 +21,10 @@ notes: 'Carried on the LINEAR scale, so a held-constant value is written `tkacut
   and rxode2 warns accordingly; that is expected and affects re-estimation, not simulation.
   Reach for `tkacut` only when the switch time is itself a reported parameter -- for
   study-design window boundaries use literals as in `Othman_2007_carvedilol.R`.'
+former_names:
+- name: lmtime
+  now: ltkacut
+  models: 2
+  step: one-meaning
 gloss: canonical sequential-absorption switch time
 section: Log-transformed structural PK parameters

@@ -79,14 +79,14 @@ Chae_2019_bloodPressure <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lamp12_dbp",
-    "lamp12_dbp_nondip",
-    "lamp12_sbp",
-    "lamp12_sbp_nondip",
-    "lamp24_dbp",
-    "lamp24_dbp_nondip",
-    "lamp24_sbp",
-    "lamp24_sbp_nondip",
+    "le0_circ_famp2_dbp",
+    "le0_circ_famp2_dbp_nondip",
+    "le0_circ_famp2_sbp",
+    "le0_circ_famp2_sbp_nondip",
+    "le0_circ_famp1_dbp",
+    "le0_circ_famp1_dbp_nondip",
+    "le0_circ_famp1_sbp",
+    "le0_circ_famp1_sbp_nondip",
     "phase12_dbp",
     "phase12_dbp_nondip",
     "phase12_sbp",
@@ -135,15 +135,15 @@ Chae_2019_bloodPressure <- function() {
     le0_dbp <- log(69.5)
     label("24 h mean diastolic blood pressure (mesor) (mmHg)")
     # Table 2, 'Mesor (mmHg) DBP' = 69.5 (RSE 2%)
-    e_wt_e0_sbp <- 0.0067
+    cov_wt_e0_sbp <- 0.0067
     label("Exponential effect of body weight on the SBP mesor, centred on 70 kg (1/kg)")
     # Table 2, 'theta' = 0.0067 (RSE 22%); Equation 4
 
     # Dippers (MIX_NONDIPPER = 0)
-    lamp24_sbp <- log(0.0294)
+    le0_circ_famp1_sbp <- log(0.0294)
     label("Amplitude of the 24 h SBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp24 (%) SBP Dippers' = 2.94 (RSE 23%)
-    lamp24_dbp <- log(0.0214)
+    le0_circ_famp1_dbp <- log(0.0214)
     label("Amplitude of the 24 h DBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp24 (%) DBP Dippers' = 2.14 (RSE 33%)
     phase24_sbp <- 14.6
@@ -152,10 +152,10 @@ Chae_2019_bloodPressure <- function() {
     phase24_dbp <- 14.3
     label("Peak clock time of the 24 h DBP harmonic in hours after midnight, dippers (h)")
     # Table 2, 'Phase24 (h) DBP Dippers' = 14.3 (RSE 4%)
-    lamp12_sbp <- log(0.0298)
+    le0_circ_famp2_sbp <- log(0.0298)
     label("Amplitude of the 12 h SBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp12 (%) SBP Dippers' = 2.98 (RSE 14%)
-    lamp12_dbp <- log(0.0593)
+    le0_circ_famp2_dbp <- log(0.0593)
     label("Amplitude of the 12 h DBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp12 (%) DBP Dippers' = 5.93 (RSE 7%)
     phase12_sbp <- 9.81
@@ -166,10 +166,10 @@ Chae_2019_bloodPressure <- function() {
     # Table 2, 'Phase12 (h) DBP Dippers' = 9.18 (RSE 3%)
 
     # Non-dippers (MIX_NONDIPPER = 1)
-    lamp24_sbp_nondip <- log(0.0272)
+    le0_circ_famp1_sbp_nondip <- log(0.0272)
     label("Amplitude of the 24 h SBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp24 (%) SBP Non-dippers' = 2.72 (RSE 29%)
-    lamp24_dbp_nondip <- log(0.0731)
+    le0_circ_famp1_dbp_nondip <- log(0.0731)
     label("Amplitude of the 24 h DBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp24 (%) DBP Non-dippers' = 7.31 (RSE 20%)
     phase24_sbp_nondip <- 24.7
@@ -178,10 +178,10 @@ Chae_2019_bloodPressure <- function() {
     phase24_dbp_nondip <- 27.3
     label("Peak clock time of the 24 h DBP harmonic in hours after midnight, non-dippers (h)")
     # Table 2, 'Phase24 (h) DBP Non-dippers' = 27.3 (RSE 1%)
-    lamp12_sbp_nondip <- log(0.0205)
+    le0_circ_famp2_sbp_nondip <- log(0.0205)
     label("Amplitude of the 12 h SBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp12 (%) SBP Non-dippers' = 2.05 (RSE 31%)
-    lamp12_dbp_nondip <- log(0.0148)
+    le0_circ_famp2_dbp_nondip <- log(0.0148)
     label("Amplitude of the 12 h DBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp12 (%) DBP Non-dippers' = 1.48 (RSE 46%)
     phase12_sbp_nondip <- 12.8
@@ -201,8 +201,8 @@ Chae_2019_bloodPressure <- function() {
     ) # Table 2, omega2 Mesor CV% SBP 5.6, DBP 9.6, correlation 0.47
     # 24 h amplitude IIV applies to dippers only; Table 2 prints '0 FIX' for
     # non-dippers, which the model reproduces by not applying the eta there.
-    etalamp24_sbp ~ log(1 + 0.703^2) # Table 2, omega2 AMP24 CV% SBP dippers 70.3
-    etalamp24_dbp ~ log(1 + 1.037^2) # Table 2, omega2 AMP24 CV% DBP dippers 103.7
+    etale0_circ_famp1_sbp ~ log(1 + 0.703^2) # Table 2, omega2 AMP24 CV% SBP dippers 70.3
+    etale0_circ_famp1_dbp ~ log(1 + 1.037^2) # Table 2, omega2 AMP24 CV% DBP dippers 103.7
 
     # Residual error. Table 2 prints one proportional and one additive term
     # shared by SBP and DBP: sigma2 Pro = 0.26 in percent (variance 0.0026)
@@ -224,27 +224,27 @@ Chae_2019_bloodPressure <- function() {
 
   model({
     # Mesors (Equation 4 for the weight effect on SBP)
-    e0_sbp <- exp(le0_sbp + e_wt_e0_sbp * (WT - 70) + etale0_sbp)
+    e0_sbp <- exp(le0_sbp + cov_wt_e0_sbp * (WT - 70) + etale0_sbp)
     e0_dbp <- exp(le0_dbp + etale0_dbp)
 
     # Class-specific cosinor parameters; the amplitude etas act on dippers only
     dip <- 1 - MIX_NONDIPPER
-    amp24_sbp <- dip * exp(lamp24_sbp + etalamp24_sbp) +
-      MIX_NONDIPPER * exp(lamp24_sbp_nondip)
-    amp24_dbp <- dip * exp(lamp24_dbp + etalamp24_dbp) +
-      MIX_NONDIPPER * exp(lamp24_dbp_nondip)
-    amp12_sbp <- dip * exp(lamp12_sbp) + MIX_NONDIPPER * exp(lamp12_sbp_nondip)
-    amp12_dbp <- dip * exp(lamp12_dbp) + MIX_NONDIPPER * exp(lamp12_dbp_nondip)
+    e0_circ_famp1_sbp <- dip * exp(le0_circ_famp1_sbp + etale0_circ_famp1_sbp) +
+      MIX_NONDIPPER * exp(le0_circ_famp1_sbp_nondip)
+    e0_circ_famp1_dbp <- dip * exp(le0_circ_famp1_dbp + etale0_circ_famp1_dbp) +
+      MIX_NONDIPPER * exp(le0_circ_famp1_dbp_nondip)
+    e0_circ_famp2_sbp <- dip * exp(le0_circ_famp2_sbp) + MIX_NONDIPPER * exp(le0_circ_famp2_sbp_nondip)
+    e0_circ_famp2_dbp <- dip * exp(le0_circ_famp2_dbp) + MIX_NONDIPPER * exp(le0_circ_famp2_dbp_nondip)
     ph24_sbp <- dip * phase24_sbp + MIX_NONDIPPER * phase24_sbp_nondip
     ph24_dbp <- dip * phase24_dbp + MIX_NONDIPPER * phase24_dbp_nondip
     ph12_sbp <- dip * phase12_sbp + MIX_NONDIPPER * phase12_sbp_nondip
     ph12_dbp <- dip * phase12_dbp + MIX_NONDIPPER * phase12_dbp_nondip
 
     # Equation 1: circadian rhythm, t = 0 at midnight
-    circ_sbp <- amp24_sbp * cos(2 * pi / 24 * (t - ph24_sbp)) +
-      amp12_sbp * cos(2 * pi / 12 * (t - ph12_sbp))
-    circ_dbp <- amp24_dbp * cos(2 * pi / 24 * (t - ph24_dbp)) +
-      amp12_dbp * cos(2 * pi / 12 * (t - ph12_dbp))
+    circ_sbp <- e0_circ_famp1_sbp * cos(2 * pi / 24 * (t - ph24_sbp)) +
+      e0_circ_famp2_sbp * cos(2 * pi / 12 * (t - ph12_sbp))
+    circ_dbp <- e0_circ_famp1_dbp * cos(2 * pi / 24 * (t - ph24_dbp)) +
+      e0_circ_famp2_dbp * cos(2 * pi / 12 * (t - ph12_dbp))
 
     # Equation 2
     sbp <- e0_sbp * (1 + circ_sbp)

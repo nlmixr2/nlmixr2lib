@@ -92,7 +92,7 @@ Klunder_2019_upadacitinib <- function() {
         "Multiplicative effect on CL/F: RA patients have 0.754 times the ",
         "clearance of healthy subjects (about 25% lower, giving about 33% ",
         "higher AUC; Klunder 2019 Table 3 and Discussion). Encoded on the log ",
-        "scale as e_ra_cl = log(0.754) applied as e_ra_cl * DIS_RA. The source ",
+        "scale as cov_ra_cl = log(0.754) applied as cov_ra_cl * DIS_RA. The source ",
         "control stream carries the identical polarity -- 'pref1 = 1; ",
         "IF(RA.EQ.1) pref1 = THETA(12)' with THETA(12) = 0.754 (Bhatnagar 2024 ",
         "Appendix S1) -- so the source column maps onto the canonical ",
@@ -266,7 +266,7 @@ Klunder_2019_upadacitinib <- function() {
     label("Absorption lag time of the extended-release tablet (h)")
     # Table 3 'Extended-release absorption lag time (h)' = 0.154 (%RSE 7.7). Applied to BOTH extended-release arms: the source control stream sets ALAG1 = ALAG2 = LAG (Bhatnagar 2024 Appendix S1).
 
-    logitffo <- log(0.255 / 0.745)
+    logitf_first_order <- log(0.255 / 0.745)
     label("Logit of the fraction of the absorbed extended-release dose taking the FIRST-ORDER depot route (unitless)")
     # Complement of Table 3 'Fraction of extended-release dose absorbed through zero-order process (%)' = 74.5 (%RSE 1.7), so the first-order share is 1 - 0.745 = 0.255 and logit(0.255) = -1.0721. The source estimates this on the logit scale: the control stream sets INFRAC = EXP(THETA(5))/(1+EXP(THETA(5))) with THETA(5) = 1.07, and expit(1.07) = 0.7446 (Bhatnagar 2024 Appendix S1). logit(1-x) = -logit(x), so carrying the first-order share is the same parameter with the sign flipped.
 
@@ -292,19 +292,19 @@ Klunder_2019_upadacitinib <- function() {
     #   MU_1 = THETA(1) + THETA(13)*LOG(CRCL/108.70) + THETA(15)*LOG(WTKG/74)
     #   MU_2 = THETA(2) + THETA(14)*LOG(WTKG/74)
     #   pref1 = 1; IF(RA.EQ.1) pref1 = THETA(12); CL = EXP(MU_1 + ETA(1))*pref1
-    e_crcl_cl <- 0.256
+    cov_crcl_cl <- 0.256
     label("Power exponent: baseline creatinine clearance on CL/F (unitless)")
     # Table 3 'Covariate exponent of creatinine clearance on CL/F' = 0.256 (%RSE 10.0).
 
-    e_wt_cl <- 0.132
+    cov_wt_cl <- 0.132
     label("Power exponent: bodyweight on CL/F (unitless)")
     # Table 3 'Covariate exponent of weight on CL/F' = 0.132 (%RSE 28.7) -- the least precisely estimated fixed effect in the model.
 
-    e_wt_vc <- 0.804
+    cov_wt_vc <- 0.804
     label("Power exponent: bodyweight on Vc/F (unitless)")
     # Table 3 'Covariate exponent of weight on Vc/F' = 0.804 (%RSE 8.0).
 
-    e_ra_cl <- log(0.754)
+    cov_ra_cl <- log(0.754)
     label("Log ratio of CL/F in rheumatoid arthritis patients relative to healthy volunteers (unitless)")
     # Table 3 'CL/F ratio of RA patients compared with healthy subjects' = 0.754 (%RSE 1.7). Discussion: 'RA subjects were estimated to have 25% lower upadacitinib clearance (leading to 33% higher estimated upadacitinib AUC) compared with healthy subjects.'
 
@@ -382,7 +382,7 @@ Klunder_2019_upadacitinib <- function() {
     ka <- exp((lka_er + etalka_er) * FORM_UPA_ER + lka_ir * (1 - FORM_UPA_ER))
     tlag <- exp(ltlag_er * FORM_UPA_ER + ltlag_ir * (1 - FORM_UPA_ER))
     frel <- exp(lfrel_er * FORM_UPA_ER)
-    ffo <- expit(logitffo) * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- expit(logitf_first_order) * FORM_UPA_ER + (1 - FORM_UPA_ER)
 
     # ----------------------------------------------------------------------
     # 3. Phase-stratified interindividual variability.
@@ -399,11 +399,11 @@ Klunder_2019_upadacitinib <- function() {
     # ----------------------------------------------------------------------
     cl <- exp(
       lcl + etalcl_eff +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_wt_cl * log(WT / ref_wt) +
-        e_ra_cl * DIS_RA
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_wt_cl * log(WT / ref_wt) +
+        cov_ra_cl * DIS_RA
     )
-    vc <- exp(lvc + etalvc_eff + e_wt_vc * log(WT / ref_wt))
+    vc <- exp(lvc + etalvc_eff + cov_wt_vc * log(WT / ref_wt))
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)
@@ -439,8 +439,8 @@ Klunder_2019_upadacitinib <- function() {
     #    Control stream: F1 = TBIO*(1-INFRAC), F2 = TBIO*INFRAC, D2 = INDUR,
     #    ALAG1 = ALAG2 = LAG. Here ffo = 1 - INFRAC.
     # ----------------------------------------------------------------------
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

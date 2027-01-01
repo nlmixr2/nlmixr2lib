@@ -1,0 +1,31 @@
+names:
+- lkshrink_drug
+- lkshrink_il18
+- kshrink_drug_smoke_never
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkshrink_drug: Log of the tumour shrinkage rate constant per unit of drug exposure (cycle AUC).
+  lkshrink_il18: Log of the tumour shrinkage rate constant per unit relative change of IL-18.
+  kshrink_drug_smoke_never: Drug-exposure shrinkage rate constant in never-smokers (natural scale).
+example_models:
+- Netterberg_2019_atezolizumab_il18_tgi.R
+- Netterberg_2020_atezolizumab_os_aad.R
+- Netterberg_2020_atezolizumab_os_c2yasot.R
+- Netterberg_2020_atezolizumab_os_c2ye.R
+- Netterberg_2020_atezolizumab_os_c5mald.R
+former_names:
+- name: kshr_drug_smoke_never
+  now: kshrink_drug_smoke_never
+  models: 5
+  step: grandfathered-list
+- name: lkshr_drug
+  now: lkshrink_drug
+  models: 5
+  step: grandfathered-list
+- name: lkshr_il18
+  now: lkshrink_il18
+  models: 5
+  step: grandfathered-list
+gloss: tumour shrinkage rate constant
+section: Parameters shared within one model lineage

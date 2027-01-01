@@ -77,16 +77,16 @@ Table 5.
 | `lcl` (CLTOT, total apparent clearance) | 1.96 L/h | Table 5 |
 | `lvc` (V1, parent central volume) | 161 L | Table 5 |
 | `lkastar` (KAstar absorption offset) | 0.409 /h | Table 5; Eq 9 |
-| `lfm1` (FM1, fraction to hydroxy metabolites) | 0.64 (FIXED) | Table 5 + Methods 2.8 |
+| `lfm_hydroxy` (FM1, fraction to hydroxy metabolites) | 0.64 (FIXED) | Table 5 + Methods 2.8 |
 | `lcl_cbze` (CL2E, CBZE elimination) | 9.71 L/h | Table 5 |
 | `lcl_2oh` (CL3E, 2OH-CBZ elimination) | 726 L/h | Table 5 |
 | `lcl_3oh` (CL4E, 3OH-CBZ elimination) | 543 L/h | Table 5 |
 | `lvc_met` (V2, shared metabolite volume) | 39.2 L | Table 5 |
-| `e_autoind_cl` (autoinduction on CLTOT) | 1.73 | Table 5; Eq 17 |
-| `e_autoind_cl_2oh` (autoinduction on CL3E) | 1.63 | Table 5; Eq 18 |
-| `e_pht_cl` (phenytoin on CLTOT) | 1.93 | Table 5; Eq 17 |
-| `e_dose_cl` (daily dose on CLTOT, additive ln term) | 1.36 | Table 5; Eqs 13, 17 |
-| `e_ephx1_hom_cl_cbze` (EPHX1 416G/G on CBZE elim) | 0.502 | Table 5; see Errata re Eq 18 |
+| `cov_autoind_cl` (autoinduction on CLTOT) | 1.73 | Table 5; Eq 17 |
+| `cov_autoind_cl_2oh` (autoinduction on CL3E) | 1.63 | Table 5; Eq 18 |
+| `cov_pht_cl` (phenytoin on CLTOT) | 1.93 | Table 5; Eq 17 |
+| `cov_dose_cl` (daily dose on CLTOT, additive ln term) | 1.36 | Table 5; Eqs 13, 17 |
+| `cov_ephx1_hom_cl_cbze` (EPHX1 416G/G on CBZE elim) | 0.502 | Table 5; see Errata re Eq 18 |
 | IIV CV% (Table 5) | CLTOT 25.3, FM1 6.3, CL2E 27.9, CL3E 42.3, CL4E 34.5, KASTAR 75.3, V1 13.6, V2 149.7 | Table 5; converted via omega^2 = log(1 + CV^2) |
 | Exponential residual SD | CBZ 0.221, CBZE 0.310, 2OH-CBZ 0.297, 3OH-CBZ 0.362 | Table 5 |
 | `d/dt(central)` + 3 metabolite ODEs | n/a | Eqs 1-9, Figure 2 |
@@ -256,16 +256,16 @@ aucinf_of <- function(df, conc_col) {
 # Reference (non-induced, no PHT, wild-type, 400 mg/day) --------------------
 ref <- solve_typ(autoind = 0, pht = 0, ephx_hom = 0, dose_mgd = 400)
 
-fm1 <- 0.64
+fm_hydroxy <- 0.64
 auc_parent_obs <- aucinf_of(ref, "Cc")
 auc_cbze_obs <- aucinf_of(ref, "Cc_cbze")
 auc_2oh_obs <- aucinf_of(ref, "Cc_2oh")
 auc_3oh_obs <- aucinf_of(ref, "Cc_3oh")
 
 auc_parent_cf <- dose_mmol / 1.96
-auc_cbze_cf <- (1 - fm1) * dose_mmol / 9.71
-auc_2oh_cf <- (fm1 / 2) * dose_mmol / 726
-auc_3oh_cf <- (fm1 / 2) * dose_mmol / 543
+auc_cbze_cf <- (1 - fm_hydroxy) * dose_mmol / 9.71
+auc_2oh_cf <- (fm_hydroxy / 2) * dose_mmol / 726
+auc_3oh_cf <- (fm_hydroxy / 2) * dose_mmol / 543
 
 closed_form <- tibble(
   Analyte = c("CBZ (parent)", "CBZE", "2OH-CBZ", "3OH-CBZ"),

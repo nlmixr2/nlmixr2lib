@@ -82,9 +82,9 @@ Badawi_2024_venetoclax_neutropenia_grade3 <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S4, 'AUCss Grade >=3 neutropenia' block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    #   logit(p) = logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     logit_ref <- -2.4734; label("Logit of the probability of grade >= 3 neutropenia at zero venetoclax exposure (Kd control) (unitless)") # Table S4 'AUCss Grade >=3 neutropenia' Intercept = -2.4734
-    e_auc_logit <- 0.8111; label("Log-odds of grade >= 3 neutropenia per 1 ug*day/mL of venetoclax AUCss (mL/(ug*day))") # Table S4 'AUCss Grade >=3 neutropenia' AUCss = 0.8111, p = 0.0257
+    cov_auc_logit <- 0.8111; label("Log-odds of grade >= 3 neutropenia per 1 ug*day/mL of venetoclax AUCss (mL/(ug*day))") # Table S4 'AUCss Grade >=3 neutropenia' AUCss = 0.8111, p = 0.0257
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -94,7 +94,7 @@ Badawi_2024_venetoclax_neutropenia_grade3 <- function() {
   })
 
   model({
-    logit_neutropenia_grade3 <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    logit_neutropenia_grade3 <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)
 
     prob_neutropenia_grade3 ~ add(addSd_prob_neutropenia_grade3)

@@ -143,6 +143,8 @@ Nguyen_2025_valbenazine_tmc <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tmccfb")
+
   ini({
     # ---------------------------------------------------------------------
     # Placebo model -- Nguyen 2025 Methods, 'Exposure-Efficacy Modeling':

@@ -21,7 +21,7 @@ library(ggplot2)
 * Citation: Ouerdani A, Struemper H, Suttle AB, Ouellet D, Ribba B. Preclinical modeling of tumor growth and angiogenesis inhibition to describe pazopanib clinical effects in renal cell carcinoma. *CPT Pharmacometrics Syst Pharmacol.* 2015;4(11):660-668. doi:[10.1002/psp4.12001](https://doi.org/10.1002/psp4.12001).
 * The PDF used is the corrected version of the article (revised online 2015-11-12); the paper's first-page footnote states that Table 1 was replaced after the initial publication. All parameter values used here come from the corrected Table 1.
 
-This vignette validates the clinical fit of the semi-mechanistic tumour-growth and angiogenesis-inhibition (TGI) model in renal-cell carcinoma patients. The paired preclinical (CAKI-2 xenograft mouse) fit lives in `Ouerdani_2015_pazopanib_mouse` and is covered by a separate vignette. The clinical fit differs from the preclinical fit in two model-structure ways: (a) the empirical capacity-growth exponent `n` is fixed at `0.5` (vs `1` in the mouse fit), and (b) both AUC exponents on the drug-effect rates (`b_a` cytotoxic and `b_c` antiangiogenic) are estimated (vs `b_a` fixed to 0 in the mouse fit).
+This vignette validates the clinical fit of the semi-mechanistic tumour-growth and angiogenesis-inhibition (TGI) model in renal-cell carcinoma patients. The paired preclinical (CAKI-2 xenograft mouse) fit lives in `Ouerdani_2015_pazopanib_mouse` and is covered by a separate vignette. The clinical fit differs from the preclinical fit in two model-structure ways: (a) the empirical capacity-growth exponent `pow_tumor_capacity` is fixed at `0.5` (vs `1` in the mouse fit), and (b) both AUC exponents on the drug-effect rates (`b_a` cytotoxic and `b_c` antiangiogenic) are estimated (vs `b_a` fixed to 0 in the mouse fit).
 
 # Population
 
@@ -40,14 +40,14 @@ Equations from Ouerdani 2015 Methods Equation 1 (clinical fit with `n = 0.5`); p
 | `a = a0 * AUC_PAZO^b_a`        | n/a                  | Ouerdani 2015 Methods Equation 2                                              |
 | `c = c0 * AUC_PAZO^b_c`        | n/a                  | Ouerdani 2015 Methods Equation 3                                              |
 | `lk_tumor`                     | `log(0.0021)`        | Table 1 clinical k = 0.0021 (RSE 6%)                                          |
-| `lk_cap` (b)                   | `log(0.0392)`        | Table 1 clinical b = 0.0392 (RSE 22%); IIV fixed to 0                         |
+| `lkgrow_carrying_capacity` (b)                   | `log(0.0392)`        | Table 1 clinical b = 0.0392 (RSE 22%); IIV fixed to 0                         |
 | `lk_aa0` (c0)                  | `log(0.0023)`        | Table 1 clinical c = 0.0023 (RSE 9%)                                          |
 | `lk_cyto0` (a0)                | `log(0.0032)`        | Table 1 clinical a = 0.0032 (RSE 2%)                                          |
 | `lk_res` (d)                   | `log(0.0153)`        | Table 1 clinical d = 0.0153 (RSE 3%)                                          |
 | `lK0`                          | `log(329)`           | Table 1 clinical K0 = 329 (RSE 25%); IIV fixed to 0                           |
-| `e_auc_pazo_k_aa` (b_c)        | `0.142`              | Table 1 clinical b_c = 0.142 (RSE 7%)                                         |
-| `e_auc_pazo_k_cyto` (b_a)      | `0.125`              | Table 1 clinical b_a = 0.125 (RSE 14%)                                        |
-| `n`                            | `fixed(0.5)`         | Results: clinical fit uses n = 0.5 (vs n = 1 in the paired mouse fit)         |
+| `cov_auc_pazo_k_aa` (b_c)        | `0.142`              | Table 1 clinical b_c = 0.142 (RSE 7%)                                         |
+| `cov_auc_pazo_k_cyto` (b_a)      | `0.125`              | Table 1 clinical b_a = 0.125 (RSE 14%)                                        |
+| `pow_tumor_capacity`                            | `fixed(0.5)`         | Results: clinical fit uses n = 0.5 (vs n = 1 in the paired mouse fit)         |
 | `etalk_tumor`                  | `0.6724` (= 0.82^2)  | Table 1 clinical IIV on k = 82% (RSE 35%)                                     |
 | `etalk_aa0`                    | `0.0961` (= 0.31^2)  | Table 1 clinical IIV on c0 = 31% (RSE 51%)                                    |
 | `etalk_cyto0`                  | `0.3844` (= 0.62^2)  | Table 1 clinical IIV on a0 = 62% (RSE 29%)                                    |
@@ -207,7 +207,7 @@ ggplot(sim_clin_typ, aes(time)) +
 | `k_cap * tumor_size^n`               | `(mm^0.5 / day) * mm^0.5`      | `mm / day` (clinical n = 0.5)|
 | `aa_rate * carrying_capacity`        | `1/day * mm`                   | `mm / day`                   |
 
-Both ODE right-hand sides reduce to `mm / day`, consistent with `d/dt(state)` where `state` is in `mm` (SLD scale) and `t` is in days. The clinical fit's `n = 0.5` shifts the units burden onto `k_cap`, whose effective unit becomes `mm^(0.5) / day`; that absorbs the source paper's preclinical-to-clinical re-parameterisation.
+Both ODE right-hand sides reduce to `mm / day`, consistent with `d/dt(state)` where `state` is in `mm` (SLD scale) and `t` is in days. The clinical fit's `n = 0.5` shifts the units burden onto `kgrow_carrying_capacity`, whose effective unit becomes `mm^(0.5) / day`; that absorbs the source paper's preclinical-to-clinical re-parameterisation.
 
 # Assumptions and deviations
 

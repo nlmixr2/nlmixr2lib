@@ -76,15 +76,15 @@ below collects them in one place for review.
 | `lvc_cysmer` = V_cys&mercap      | 15.6 L (fixed)       | Methods p. 836, citing Liukas 2011 (ref 31)  |
 | `lktr_cysmer` = Ktr_CYP2E1       | 0.0057 1/min         | Table 2, RSE 12.2% (MTT = 175.4 min, n = 1)  |
 | `lcle_cysmer` = CLE_cys&mercap   | 0.329 L/min          | Table 2, RSE 14.5%                           |
-| `e_lbm_vc` = S                   | 0.90                 | Table 2, RSE 17.4%                           |
-| `e_lbm_cl_gluc` = T              | 1.33                 | Table 2, RSE 17%                             |
-| `e_lbm_cl_sulf` = U              | 0.92                 | Table 2, RSE 19.9%                           |
-| `e_lbm_cl_cysmer` = W            | 0.67                 | Table 2, RSE 27.4%                           |
-| `e_wt_vc_gluc` = X               | 0.55                 | Table 2, RSE 23.3%                           |
-| `e_lbm_ktr_cysmer` = Y           | 1.1                  | Table 2, RSE 33%                             |
-| `e_lbm_cle_gluc` = Z             | 0.89                 | Table 2, RSE 31%                             |
+| `cov_lbm_vc` = S                   | 0.90                 | Table 2, RSE 17.4%                           |
+| `cov_lbm_cl_gluc` = T              | 1.33                 | Table 2, RSE 17%                             |
+| `cov_lbm_cl_sulf` = U              | 0.92                 | Table 2, RSE 19.9%                           |
+| `cov_lbm_cl_cysmer` = W            | 0.67                 | Table 2, RSE 27.4%                           |
+| `cov_wt_vc_gluc` = X               | 0.55                 | Table 2, RSE 23.3%                           |
+| `cov_lbm_ktr_cysmer` = Y           | 1.1                  | Table 2, RSE 33%                             |
+| `cov_lbm_cle_gluc` = Z             | 0.89                 | Table 2, RSE 31%                             |
 | IIV CV% on V, CL_gluc, ...       | 14.4-34.9%           | Table 2, IIV section                         |
-| Proportional residual error      | 17.1-25.0%           | Table 2, residual variability section        |
+| Residual SD, log scale (`lnorm`) | 17.1-25.0%           | Table 2, residual variability section        |
 | ODE structure (Fig. 1)           | n/a                  | Figure 1 schematic, Methods p. 836-837       |
 | Transit compartments n = 1       | n/a                  | Methods p. 836 / Results p. 838              |
 

@@ -172,13 +172,13 @@ Carrothers_2023_dalbavancin <- function() {
     lfcentral <- fixed(log(1)); label("Typical relative bioavailability F1 of the IV dose (fraction)") # FDA review p.92 'ALB was parameterized via F (fixed to 1)'; the theta7 gap in SDC 2
 
     # Allometric exponents fixed a priori.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q and Q2 (unitless)") # Methods / SDC 2 footnote 'fixed exponents of 0.75 for all clearances'
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1, V2 and V3 (unitless)") # Methods / SDC 2 footnote 'and 1 for all volumes'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q and Q2 (unitless)") # Methods / SDC 2 footnote 'fixed exponents of 0.75 for all clearances'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1, V2 and V3 (unitless)") # Methods / SDC 2 footnote 'and 1 for all volumes'
 
     # Covariate exponents.
-    e_alb_fcentral <- 0.385; label("Power exponent of albumin (g/dL / 4.4) on F1 (unitless)") # SDC 2 theta8 F1,ALB = 0.385
-    e_crcl_cl_lt2y <- 0.167; label("Power exponent of maturation eGFR (/74.06) on CL, age < 2 years (unitless)") # SDC 2 theta9 CL,eGFR = 0.167
-    e_crcl_cl <- 0.0681; label("Power exponent of Schwartz CLcr (/100.88) on CL, age >= 2 years (unitless)") # SDC 2 theta10 CL,CrCLN = 0.0681
+    cov_alb_fcentral <- 0.385; label("Power exponent of albumin (g/dL / 4.4) on F1 (unitless)") # SDC 2 theta8 F1,ALB = 0.385
+    cov_crcl_cl_lt2y <- 0.167; label("Power exponent of maturation eGFR (/74.06) on CL, age < 2 years (unitless)") # SDC 2 theta9 CL,eGFR = 0.167
+    cov_crcl_cl <- 0.0681; label("Power exponent of Schwartz CLcr (/100.88) on CL, age >= 2 years (unitless)") # SDC 2 theta10 CL,CrCLN = 0.0681
 
     # IIV: SDC 2 reports SDs (CV% = sqrt(exp(SD^2) - 1)) and correlations; converted
     # here to a variance-covariance block. Variances 0.319^2, 0.454^2, 0.321^2;
@@ -201,18 +201,18 @@ Carrothers_2023_dalbavancin <- function() {
     # Age-switched renal function on CL: maturation eGFR below 2 years, bedside
     # Schwartz CLcr from 2 years, each centred on its stratum median.
     lt2y <- (AGE < 2)
-    renal_cl <- lt2y * (CRCL / 74.06)^e_crcl_cl_lt2y + (1 - lt2y) * (CRCL / 100.88)^e_crcl_cl
+    renal_cl <- lt2y * (CRCL / 74.06)^cov_crcl_cl_lt2y + (1 - lt2y) * (CRCL / 100.88)^cov_crcl_cl
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * renal_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * renal_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
 
     # Albumin enters as a relative bioavailability of the IV dose, which divides
     # every apparent clearance and volume by the same factor.
-    fcentral <- exp(lfcentral) * (alb_gdL / 4.4)^e_alb_fcentral
+    fcentral <- exp(lfcentral) * (alb_gdL / 4.4)^cov_alb_fcentral
 
     kel <- cl / vc
     k12 <- q / vc

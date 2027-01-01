@@ -2,7 +2,6 @@ Baston_2016_levodopa_stable2 <- function() {
   description <- "Individual levodopa pharmacokinetic-pharmacodynamic model of patient 2 of group 1 ('stable' responder: no motor fluctuations, no return to baseline tapping within the 4-h test) from Baston 2016 (Parkinson's disease, alternate finger tapping test after a single oral 100 mg levodopa / 25 mg benserazide dose). Plasma levodopa follows a two-compartment model with central and peripheral volumes fixed at 12 and 32 L, asymmetric inter-compartmental clearances (central-to-peripheral k21 and peripheral-to-central k12) and a total body clearance ketot. Oral absorption is represented, as in the paper, by a constant (zero-order) input into the central compartment lasting the period over which plasma levodopa rises; the dose is therefore given as an infusion into central. A Sheiner effect compartment receives levodopa at the fixed rate k31/V3 = 0.01 1/min and loses it at ke3/V3, and its concentration acts on the striatum after a pure delay T. The delayed effect-site concentration sets the dopaminergic input D of the basal ganglia network through a Hill law. D starts at D0 and saturates at Dmax: the paper's printed equation 6 adds Dmax to D0, but every fitted curve in Figures 7 and 8 is reproduced only when Dmax is the level D reaches (see the vignette). D is mapped to the alternate finger tapping frequency by the paper's basal ganglia network (modellib('Baston_2016_basalGanglia'), and the D-to-tapping curve of Figure 6). Parameters are this patient's individual estimates (Tables 2 and 3); the paper fitted each of six patients separately, so there is no between-subject variability, and no residual error model is reported."
   reference <- "Baston C, Contin M, Calandra Buonaura G, Cortelli P, Ursino M. A Mathematical Model of Levodopa Medication Effect on Basal Ganglia in Parkinson's Disease: An Application to the Alternate Finger Tapping Task. Front Hum Neurosci. 2016;10:280. doi:10.3389/fnhum.2016.00280"
   vignette <- "Baston_2016_levodopa"
-  paper_specific_parameters <- c("tdelay")
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
 
   dosing <- "central"
@@ -35,7 +34,7 @@ Baston_2016_levodopa_stable2 <- function() {
     lq_p1_c <- log(7.4); label("Peripheral-to-central inter-compartmental clearance k12 (L/min)") # Table 2, Group 1 Subject 2, k12 = 7.4 L/min (Equations 1 and 2)
 
     # Effect compartment and delay (Table 3, set by hand to fit the tapping frequency)
-    lk1e <- fixed(log(0.01)); label("Effect-compartment input rate k31/V3 (1/min)") # Table 3 footnote 'The absorption rate (k31/V3) was maintained at the same value (0.01) for all patients'
+    lkin_effect <- fixed(log(0.01)); label("Effect-compartment input rate k31/V3 (1/min)") # Table 3 footnote 'The absorption rate (k31/V3) was maintained at the same value (0.01) for all patients'
     lke0 <- log(0.02); label("Effect-compartment removal rate ke3/V3 (1/min)") # Table 3, Group 1 Subject 2, ke3/V3 = 0.02 1/min
     tdelay <- 0; label("Pure delay T between effect-compartment concentration and its action on the striatum (min)") # Table 3, Group 1 Subject 2, T = 0 min (Equation 5)
 
@@ -52,7 +51,7 @@ Baston_2016_levodopa_stable2 <- function() {
     vp <- exp(lvp)
     q_c_p1 <- exp(lq_c_p1)
     q_p1_c <- exp(lq_p1_c)
-    k1e <- exp(lk1e)
+    kin_effect <- exp(lkin_effect)
     ke0 <- exp(lke0)
     e0 <- exp(le0)
     rmax_dopaminergic_input <- exp(lrmax_dopaminergic_input)
@@ -67,7 +66,7 @@ Baston_2016_levodopa_stable2 <- function() {
 
     # Equation 3 divided by V3; the effect state is a concentration (ug/mL) and
     # does not feed back on plasma (ke1 + k31 is lumped in ketot).
-    d/dt(effect) <- k1e * Cc - ke0 * effect
+    d/dt(effect) <- kin_effect * Cc - ke0 * effect
     Ce <- effect
 
     # Equation 5: pure delay T

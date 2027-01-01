@@ -19,10 +19,7 @@ Bergen_2017_meropenem <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "mgt_r",
-    "mgt_s"
-  )
+  paper_specific_parameters <- c("mgt_r", "mgt_s", "mgt_i", "log10mf_i", "log10mf_r")
 
   compartmentData <- list(
     bact_susceptible1 = list(

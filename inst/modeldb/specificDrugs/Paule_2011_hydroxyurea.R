@@ -54,6 +54,8 @@ Paule_2011_hydroxyurea <- function() {
     notes = "Two pooled datasets: a 30-month sparse-sampling observational PK/PD study (n=81, up to 9 samples/patient, baseline + every 15 days or month) and a 24-hour bioequivalence rich-sampling PK study (n=16, 10 samples/patient). Females 57/81 (sparse) and 11/16 (rich); combined 68/97 (70.1%). Baseline demographics from Paule 2011 Table 1. HbF/MCV summary statistics from Table 3."
   )
 
+  paper_specific_parameters <- c("lb_mcv")
+
   ini({
     # ---------------------------------------------------------------------
     # PK structural parameters (reference 70 kg adult; Paule 2011 Table 2).
@@ -70,8 +72,8 @@ Paule_2011_hydroxyurea <- function() {
 
     # Allometric exponents (Paule 2011 Methods; held fixed at the canonical
     # values reported in the paper)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Paule 2011 Methods (allometric scaling exponent 0.75 on CL)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)")  # Paule 2011 Methods (weight-proportional Vc)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Paule 2011 Methods (allometric scaling exponent 0.75 on CL)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)")  # Paule 2011 Methods (weight-proportional Vc)
 
     # ---------------------------------------------------------------------
     # HbF percentage PD parameters (Paule 2011 Table 4)
@@ -88,7 +90,7 @@ Paule_2011_hydroxyurea <- function() {
     lkin_mcv  <- log(3.71);  label("Typical zero-order production rate of MCV (fL/day)")  # Paule 2011 Table 5
     lkout_mcv <- log(0.042); label("Typical first-order elimination rate of MCV (1/day)")  # Paule 2011 Table 5
     lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition; units of (L/mg)^gamma (not stated)")  # Paule 2011 Table 5 (b)
-    gamma_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
+    pow_drug_effect_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Paule 2011 Tables 2, 4, 5)
@@ -153,8 +155,8 @@ Paule_2011_hydroxyurea <- function() {
     # follows the paper's standard log-normal IIV: ka_i = theta_ka * exp(eta_ka).
     # -------------------------------------------------------------------
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)
     kel <- cl / vc
@@ -211,7 +213,7 @@ Paule_2011_hydroxyurea <- function() {
     kout_mcv <- exp(lkout_mcv + etalkout_mcv)
     b_mcv    <- exp(lb_mcv    + etalb_mcv)
 
-    inhib_mcv <- b_mcv * (Cc + 1e-9)^gamma_mcv - b_mcv * (1e-9)^gamma_mcv
+    inhib_mcv <- b_mcv * (Cc + 1e-9)^pow_drug_effect_mcv - b_mcv * (1e-9)^pow_drug_effect_mcv
 
     d/dt(effect2) <- kin_mcv - kout_mcv * (1 - inhib_mcv) * effect2
     effect2(0)    <- kin_mcv / kout_mcv

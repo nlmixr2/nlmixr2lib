@@ -71,6 +71,8 @@ Dahan_2026_naloxone <- function() {
     )
   )
 
+  paper_specific_parameters <- c("wd_thres", "wd_weight", "lki_naloxone")
+
   ini({
     # Naloxone pharmacokinetics (Table 1, 'Naloxone pharmacokinetic and antagonism model parameters')
     lvc <- fixed(log(128))
@@ -79,7 +81,7 @@ Dahan_2026_naloxone <- function() {
     label("Naloxone elimination rate constant ke (1/min)") # Table 1: ke = 0.0077 min-1 (FDA 2022)
     lke0 <- fixed(log(0.087))
     label("Naloxone blood-effect-site equilibration rate constant ke0N (1/min)") # Table 1: ke0 = 0.087 min-1 (van Lemmen 2025b)
-    lkd <- fixed(log(1.5))
+    lki_naloxone <- fixed(log(1.5))
     label("Naloxone competitive inhibition constant Ki (ng/mL)") # Table 1: Ki = 1.5 ng/mL (Moss 2020; Stolbach 2023); Equation 1
 
     # Fentanyl ventilatory pharmacodynamics (Table 1, 'Fentanyl pharmacokinetic and pharmacodynamic model parameters')
@@ -107,7 +109,7 @@ Dahan_2026_naloxone <- function() {
     vc <- exp(lvc)
     kel <- exp(lkel)
     ke0 <- exp(lke0)
-    kd <- exp(lkd)
+    ki_naloxone <- exp(lki_naloxone)
 
     # Ventilatory and receptor parameters; C50 is the only parameter with IIV
     e0 <- exp(le0)
@@ -125,7 +127,7 @@ Dahan_2026_naloxone <- function() {
     d/dt(effect) <- ke0 * (Cc - effect)
 
     # Competitive antagonism: effective fentanyl concentration at the receptor (Equation 1)
-    ceff_fent <- ce_fent / (1 + effect / kd)
+    ceff_fent <- ce_fent / (1 + effect / ki_naloxone)
 
     # Isohypercapnic minute ventilation, inhibitory sigmoid Emax (Equations 2-3)
     vent <- e0 / (1 + (ceff_fent / ec50)^hill)

@@ -83,15 +83,15 @@ Chandasana_2024b_abacavir <- function() {
     # Allometric weight exponents; both reported as FIX in Chandasana 2024
     # Table 1, so they are encoded with fixed(). Table 1 lists weight exponents
     # only for CL/F and V2/F - Q/F and V3/F carry no weight effect.
-    e_wt_cl <- fixed(0.794); label("Power exponent of body weight on CL/F, reference 15.6 kg (unitless)")   # Chandasana 2024 Table 1: CL/F~(WT/15.6) = 0.794 FIX
-    e_wt_vc <- fixed(0.698); label("Power exponent of body weight on V2/F, reference 15.6 kg (unitless)")   # Chandasana 2024 Table 1: V/2F~(WT/15.6) = 0.698 FIX
+    cov_wt_cl <- fixed(0.794); label("Power exponent of body weight on CL/F, reference 15.6 kg (unitless)")   # Chandasana 2024 Table 1: CL/F~(WT/15.6) = 0.794 FIX
+    cov_wt_vc <- fixed(0.698); label("Power exponent of body weight on V2/F, reference 15.6 kg (unitless)")   # Chandasana 2024 Table 1: V/2F~(WT/15.6) = 0.698 FIX
 
     # Study-specific relative bioavailability for the ARROW PK Substudy Part 2,
     # encoded on the log scale so model() uses exp(effect * indicator), matching
     # the canonical (theta^indicator) parameterisation. Reference (every other
     # pooled study, including IMPAACT 2019) is relative bioavailability 1.
-    e_arrow_tab_fdepot <- log(1.62); label("log relative bioavailability of the ARROW PK Substudy Part 2 tablet; exp = 1.62 (unitless)")   # Chandasana 2024 Table 1: F, tablet ARROW PK Substudy Part 2 = 1.62 (%RSE 8.02)
-    e_arrow_sol_fdepot <- log(1.75); label("log relative bioavailability of the ARROW PK Substudy Part 2 oral solution; exp = 1.75 (unitless)") # Chandasana 2024 Table 1: F, solution ARROW PK Substudy Part 2 = 1.75 (%RSE 8.23)
+    cov_arrow_tab_fdepot <- log(1.62); label("log relative bioavailability of the ARROW PK Substudy Part 2 tablet; exp = 1.62 (unitless)")   # Chandasana 2024 Table 1: F, tablet ARROW PK Substudy Part 2 = 1.62 (%RSE 8.02)
+    cov_arrow_sol_fdepot <- log(1.75); label("log relative bioavailability of the ARROW PK Substudy Part 2 oral solution; exp = 1.75 (unitless)") # Chandasana 2024 Table 1: F, solution ARROW PK Substudy Part 2 = 1.75 (%RSE 8.23)
 
     # IIV - Chandasana 2024 Table 1 reports interindividual variability as CV%,
     # converted to log-scale variance with omega^2 = log(1 + CV^2).
@@ -122,13 +122,13 @@ Chandasana_2024b_abacavir <- function() {
     # Study- and formulation-specific relative bioavailability. Both indicators
     # are 0 for IMPAACT 2019 and for every pooled study other than the ARROW PK
     # Substudy Part 2, giving relative bioavailability 1.
-    frel <- exp(e_arrow_tab_fdepot * STUDY_ARROW_PART2 * (1 - FORM_SOLUTION) +
-                e_arrow_sol_fdepot * STUDY_ARROW_PART2 * FORM_SOLUTION)
+    frel <- exp(cov_arrow_tab_fdepot * STUDY_ARROW_PART2 * (1 - FORM_SOLUTION) +
+                cov_arrow_sol_fdepot * STUDY_ARROW_PART2 * FORM_SOLUTION)
 
     # Individual PK parameters. Reference body weight 15.6 kg.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 15.6)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 15.6)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 15.6)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 15.6)^cov_wt_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

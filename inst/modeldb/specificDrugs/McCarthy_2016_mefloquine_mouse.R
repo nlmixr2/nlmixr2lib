@@ -27,7 +27,7 @@ McCarthy_2016_mefloquine_mouse <- function() {
 
   # Doses in mg/kg and volumes in L/kg (the paper's mL/kg / 1000), so
   # amount / volume is mg/L = ug/mL, the unit of the Table 2 IC50.
-  paper_specific_parameters <- c("lklag")
+  paper_specific_parameters <- c("lkkill_lag")
   units <- list(time = "h", dosing = "mg/kg", concentration = "ug/mL")
   dosing <- c("depot")
 
@@ -92,7 +92,7 @@ McCarthy_2016_mefloquine_mouse <- function() {
     label("First-order parasite growth rate G (1/h)")
     lemax <- log(0.189) # Table 2 'Dmax = 0.189/h' (RSE 22%); derived log10 death 3.94 per 48 h
     label("Maximum first-order parasite kill rate Dmax (1/h)")
-    lklag <- log(0.00892) # Table 2 'k = 0.00892/h' (RSE 30%, 95% CI 0.0036-0.014); onset of the kill lag phase
+    lkkill_lag <- log(0.00892) # Table 2 'k = 0.00892/h' (RSE 30%, 95% CI 0.0036-0.014); onset of the kill lag phase
     label("First-order onset rate constant of the parasite kill lag phase klag (1/h)")
     lic50 <- log(0.768) # Table 2 'IC50 = 0.768 ug/ml' (RSE 8.3%, 95% CI 0.64-0.89); 2 uM
     label("Blood mefloquine concentration for half-maximal parasite kill IC50 (ug/mL)")
@@ -131,7 +131,7 @@ McCarthy_2016_mefloquine_mouse <- function() {
     # ---- Individual PD parameters ----------------------------------------
     kgrow <- exp(lkgrow + etalkgrow)
     emax <- exp(lemax)
-    klag <- exp(lklag)
+    kkill_lag <- exp(lkkill_lag)
     ic50 <- exp(lic50)
     hill <- exp(lhill)
     rbase <- exp(lrbase + etalrbase)
@@ -153,7 +153,7 @@ McCarthy_2016_mefloquine_mouse <- function() {
     # prints the sigmoid denominator as 'IC50 + Cc^H'; the standard Hill form
     # 'IC50^H + Cc^H' is used (reproduces Figures 1B and 1C). See vignette
     # Errata.
-    kkill <- emax * (1 - exp(-klag * t)) * Cc^hill / (ic50^hill + Cc^hill)
+    kkill <- emax * (1 - exp(-kkill_lag * t)) * Cc^hill / (ic50^hill + Cc^hill)
     d/dt(parasites) <- parasites * (kgrow - kkill)
     parasites(0) <- rbase
 

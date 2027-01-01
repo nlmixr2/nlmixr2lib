@@ -56,7 +56,7 @@ Boonsathorn_2019_posaconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no diarrhoea)",
-      notes = "Time-varying per sampling occasion, recorded from electronic records and case notes irrespective of cause (Boonsathorn 2019 Methods, Patients and Data Collection); present at 20 percent of samples in the PK dataset (Table 1). Acts on suspension bioavailability only: F * (1 + e_ae_diarrhea_fdepot * AE_DIARRHEA) with e_ae_diarrhea_fdepot = -0.333. Source column DIARRHOEA coded 1 = no diarrhoea, 2 = diarrhoea (ESM NONMEM $PK comment '; No diarrhoea'); AE_DIARRHEA = DIARRHOEA - 1.",
+      notes = "Time-varying per sampling occasion, recorded from electronic records and case notes irrespective of cause (Boonsathorn 2019 Methods, Patients and Data Collection); present at 20 percent of samples in the PK dataset (Table 1). Acts on suspension bioavailability only: F * (1 + cov_ae_diarrhea_fdepot * AE_DIARRHEA) with cov_ae_diarrhea_fdepot = -0.333. Source column DIARRHOEA coded 1 = no diarrhoea, 2 = diarrhoea (ESM NONMEM $PK comment '; No diarrhoea'); AE_DIARRHEA = DIARRHOEA - 1.",
       source_name = "DIARRHOEA"
     ),
     CONMED_PPI = list(
@@ -64,7 +64,7 @@ Boonsathorn_2019_posaconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not on a PPI)",
-      notes = "Time-varying per sampling occasion (68 percent of samples in the PK dataset were taken while on a PPI, Table 1). Acts on suspension bioavailability only: F * (1 + e_conmed_ppi_fdepot * CONMED_PPI) with e_conmed_ppi_fdepot = -0.417. Source column PPI coded 1 = on a PPI, 2 = not on a PPI (ESM NONMEM $PK comment '; Not on PPI'); CONMED_PPI = 2 - PPI.",
+      notes = "Time-varying per sampling occasion (68 percent of samples in the PK dataset were taken while on a PPI, Table 1). Acts on suspension bioavailability only: F * (1 + cov_conmed_ppi_fdepot * CONMED_PPI) with cov_conmed_ppi_fdepot = -0.417. Source column PPI coded 1 = on a PPI, 2 = not on a PPI (ESM NONMEM $PK comment '; Not on PPI'); CONMED_PPI = 2 - PPI.",
       source_name = "PPI"
     )
   )
@@ -115,16 +115,16 @@ Boonsathorn_2019_posaconazole <- function() {
     lka_tablet <- fixed(log(0.588)); label("Absorption rate constant for the tablet at 70 kg (1/h)") # ESM $THETA(4) 0.588 FIX 'Ka tab from Petitcollin et al'; Table 2 'Ka tablet/h' 0.588 (fixed)
 
     # Allometric exponents fixed a priori (Methods; ESM $PK hard-codes them).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Methods 'exponents of 0.75, 1 and -0.25 on clearance (CL), central volume and absorption rate constant (Ka) were added a priori'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Methods, allometric exponent 1 on central volume
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent of WT/70 on ka (unitless)") # Methods, allometric exponent -0.25 on Ka
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Methods 'exponents of 0.75, 1 and -0.25 on clearance (CL), central volume and absorption rate constant (Ka) were added a priori'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Methods, allometric exponent 1 on central volume
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent of WT/70 on ka (unitless)") # Methods, allometric exponent -0.25 on Ka
 
     # Bioavailability. Tablet is the reference (Ftab fixed to 1, Methods);
     # suspension F = Ftab - D/(D + beta_dose) with D the dose in mg/m^2.
     lfdepot <- fixed(log(1)); label("Apparent tablet bioavailability Ftab, reference (unitless)") # Methods 'F_tab is the apparent tablet bioavailability that was fixed to 1'
     lfdepot_dose50 <- log(99.0449); label("Suspension dose per BSA giving half the tablet bioavailability, beta_dose (mg/m^2)") # ESM $THETA(5) 99.0449 'D50'; Table 2 'beta_dose, mg/m2' 99 (RSE 44.4%)
-    e_ae_diarrhea_fdepot <- -0.332839; label("Fractional change in suspension bioavailability with diarrhoea (unitless)") # ESM $THETA(6) -0.332839 'F1DIARRHOEA1'; Table 2 'theta_D' -0.33 (RSE 28%)
-    e_conmed_ppi_fdepot <- -0.416551; label("Fractional change in suspension bioavailability with a proton pump inhibitor (unitless)") # ESM $THETA(7) -0.416551 'F1PPI1'; Table 2 'theta_P' -0.42 (RSE 14.9%)
+    cov_ae_diarrhea_fdepot <- -0.332839; label("Fractional change in suspension bioavailability with diarrhoea (unitless)") # ESM $THETA(6) -0.332839 'F1DIARRHOEA1'; Table 2 'theta_D' -0.33 (RSE 28%)
+    cov_conmed_ppi_fdepot <- -0.416551; label("Fractional change in suspension bioavailability with a proton pump inhibitor (unitless)") # ESM $THETA(7) -0.416551 'F1PPI1'; Table 2 'theta_P' -0.42 (RSE 14.9%)
 
     # IIV -- ESM $OMEGA 0.400179 (variance); Table 2 reports 63 %CV = 100*sqrt(0.400179).
     etalcl ~ 0.400179 # ESM $OMEGA 0.400179 'CL'; Table 2 'IIV %CV' 63 (RSE 23.9%)
@@ -139,9 +139,9 @@ Boonsathorn_2019_posaconazole <- function() {
 
   model({
     # Individual PK parameters (ESM NONMEM $PK), allometry centred on 70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    ka <- exp(lka_tablet * FORM_TABLET + lka_susp * (1 - FORM_TABLET)) * (WT / 70)^e_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka_tablet * FORM_TABLET + lka_susp * (1 - FORM_TABLET)) * (WT / 70)^cov_wt_ka
     kel <- cl / vc
 
     # Bioavailability of the current dose (Methods equation; ESM $PK
@@ -152,8 +152,8 @@ Boonsathorn_2019_posaconazole <- function() {
     fdepot_dose50 <- exp(lfdepot_dose50)
     dose_bsa <- DOSE_POSACONAZOLE_MG / BSA
     f_susp <- (fdepot - dose_bsa / (dose_bsa + fdepot_dose50)) *
-      (1 + e_ae_diarrhea_fdepot * AE_DIARRHEA) *
-      (1 + e_conmed_ppi_fdepot * CONMED_PPI)
+      (1 + cov_ae_diarrhea_fdepot * AE_DIARRHEA) *
+      (1 + cov_conmed_ppi_fdepot * CONMED_PPI)
     f_dose <- fdepot * FORM_TABLET + f_susp * (1 - FORM_TABLET)
 
     d/dt(depot) <- -ka * depot

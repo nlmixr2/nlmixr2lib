@@ -26,7 +26,7 @@ Ahlberg_2019_MAB04_mouse <- function() {
     depot = list(analyte = "MAB04", units = "nmol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "MAB04 (free)", units = "nmol", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "MAB04", units = "nmol", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "IL-36R (total, free + MAB04-bound)",
       units = "nmol/L",
       specimen = "not applicable",
@@ -88,10 +88,10 @@ Ahlberg_2019_MAB04_mouse <- function() {
     # the A2 equation (A1*K12 - A2*K21) requires for mass balance.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1 -
-      total_target * kint / (kd + Cc) * central
+      target_total * kint / (kd + Cc) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_target) <- kin - kdeg * total_target - (kint - kdeg) * total_target / (kd + Cc) * Cc
-    total_target(0) <- rbase_target
+    d/dt(target_total) <- kin - kdeg * target_total - (kint - kdeg) * target_total / (kd + Cc) * Cc
+    target_total(0) <- rbase_target
     f(depot) <- fdepot
   })
 }

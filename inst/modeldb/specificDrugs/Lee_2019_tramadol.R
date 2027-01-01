@@ -202,7 +202,7 @@ Lee_2019_tramadol <- function() {
     lka <- log(0.095); label("First-order absorption rate constant, depot to central (1/h)") # Table 2 row 'ka (hr-1)' = 0.095 (RSE 25.6%; bootstrap median 0.09, 95% CI 0.083-0.109)
     ld1 <- log(1.93); label("Duration of the zero-order input into the central compartment, D2 (h)") # Table 2 row 'D2 (hr)' = 1.93 (RSE 48.8%; bootstrap median 1.94, 95% CI 1.51-2.41)
     ltlag <- log(1.63); label("Lag time before the zero-order input into the central compartment starts, ALAG2 (h)") # Table 2 row 'ALAG2 (hr)' = 1.63 (RSE 47.1%; bootstrap median 1.65, 95% CI 1.24-2.02)
-    logitffo <- qlogis(0.88); label("Logit of the fraction of the dose absorbed by the first-order route, Fr (unitless)") # Table 2 row 'Fr' = 0.88 (RSE 7.2%; bootstrap median 0.83, 95% CI 0.84-0.94)
+    logitf_first_order <- qlogis(0.88); label("Logit of the fraction of the dose absorbed by the first-order route, Fr (unitless)") # Table 2 row 'Fr' = 0.88 (RSE 7.2%; bootstrap median 0.83, 95% CI 0.84-0.94)
 
     # -----------------------------------------------------------------------
     # O-desmethyltramadol (M1). Lee 2019 Results: "The metabolite, M1, was well
@@ -218,8 +218,8 @@ Lee_2019_tramadol <- function() {
     # multiplicatively as (1 - theta * G), exactly as printed in Lee 2019
     # Results 'Covariate analysis'.
     # -----------------------------------------------------------------------
-    e_cyp2d6_star10_hom_cl <- 0.351; label("Fractional reduction in CL/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CL/F, CYP2D6*10/*10' = 0.351 (RSE 81.4%; bootstrap median 0.34, 95% CI 0.191-0.498); Results equation 'CL/F = 16.9 (1 - 0.351 G)'
-    e_cyp2d6_star10_hom_cl_form_m1 <- 0.528; label("Fractional reduction in CLPM/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CLPM/F, CYP2D6*10/*10' = 0.528 (RSE 34.1%; bootstrap median 0.52, 95% CI 0.439-0.610); Results equation 'CLPM/F = 4.11 (1 - 0.528 G)'
+    cov_cyp2d6_star10_hom_cl <- 0.351; label("Fractional reduction in CL/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CL/F, CYP2D6*10/*10' = 0.351 (RSE 81.4%; bootstrap median 0.34, 95% CI 0.191-0.498); Results equation 'CL/F = 16.9 (1 - 0.351 G)'
+    cov_cyp2d6_star10_hom_cl_form_m1 <- 0.528; label("Fractional reduction in CLPM/F for CYP2D6*10/*10 subjects (unitless)") # Table 2 row 'CLPM/F, CYP2D6*10/*10' = 0.528 (RSE 34.1%; bootstrap median 0.52, 95% CI 0.439-0.610); Results equation 'CLPM/F = 4.11 (1 - 0.528 G)'
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Lee 2019 Methods states the exponential
@@ -258,16 +258,16 @@ Lee_2019_tramadol <- function() {
     # Fr is bounded in (0, 1) and is reported on the natural scale; it is
     # carried on the logit scale here so that a re-fit cannot leave the
     # feasible region. No IIV was reported on Fr.
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
 
     # --- 2. Disposition ----------------------------------------------------
     # Lee 2019 Results 'Covariate analysis':
     #   CL/F   = 16.9 * (1 - 0.351 * G_CYP2D6*10/*10)
     #   CLPM/F = 4.11 * (1 - 0.528 * G_CYP2D6*10/*10)
-    cl <- exp(lcl + etalcl) * (1 - e_cyp2d6_star10_hom_cl * CYP2D6_STAR10_HOM)
+    cl <- exp(lcl + etalcl) * (1 - cov_cyp2d6_star10_hom_cl * CYP2D6_STAR10_HOM)
     vc <- exp(lvc + etalvc)
     cl_form_m1 <- exp(lcl_form_m1 + etalcl_form_m1) *
-      (1 - e_cyp2d6_star10_hom_cl_form_m1 * CYP2D6_STAR10_HOM)
+      (1 - cov_cyp2d6_star10_hom_cl_form_m1 * CYP2D6_STAR10_HOM)
     cl_m1 <- exp(lcl_m1)
     vc_m1 <- exp(lvc_m1)
 
@@ -288,8 +288,8 @@ Lee_2019_tramadol <- function() {
     # after tlag. The central dose record MUST carry rate = -2 for rxode2 to
     # honour the modelled duration; without it the record becomes a bolus and
     # dur(central) is silently ignored.
-    f(depot) <- ffo
-    f(central) <- 1 - ffo
+    f(depot) <- f_first_order
+    f(central) <- 1 - f_first_order
     dur(central) <- d1
     alag(central) <- tlag
 

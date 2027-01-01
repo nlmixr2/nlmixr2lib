@@ -156,6 +156,18 @@ Jiang_2019_iopamidol <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kperf_kidney_eh",
+    "tdelay_kidney_eh",
+    "kgfr_kidney_eh",
+    "kperf_kidney_sten",
+    "tdelay_kidney_sten",
+    "kgfr_kidney_sten",
+    "kperf_kidney_contra",
+    "tdelay_kidney_contra",
+    "kgfr_kidney_contra"
+  )
+
   ini({
     # Jiang 2019 Table 2 'Kidney volume and model-fitted parameters'. Each kidney was fitted
     # individually; Table 2 summarises the fits per kidney group as mean +/- SD (f, kGFR) or

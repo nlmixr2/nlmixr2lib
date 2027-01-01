@@ -78,6 +78,8 @@ Tsamandouras_2024_brepocitinib <- function() {
     notes = "Tsamandouras 2024 Results 'Data description': 212 randomized patients, 148 men (69.8%), 170 completed the 12-week treatment period. Only PASI scores from weeks 0-12 entered the analysis; no covariates were tested."
   )
 
+  paper_specific_parameters <- c("lprecision_pasi")
+
   ini({
     # Tsamandouras 2024 Table 2 (final model, NONMEM 7.3 Laplacian) and
     # Online Resource 1 control stream run6.mod.
@@ -96,9 +98,9 @@ Tsamandouras_2024_brepocitinib <- function() {
     lkplacebo <- log(0.047); label("First-order rate constant of onset of the placebo effect, kp (1/day)") # Table 2 kp = 0.047 Day-1 (RSE 6.48%)
 
     # Zero-inflated beta likelihood: THETA(7)-THETA(9), Eq. 3-8 and 13.
-    lphi <- log(31.25); label("Precision phi of the beta distribution of PASI/72 (unitless)") # Table 2 phi = 31.25 (RSE 8.74%)
+    lprecision_pasi <- log(31.25); label("Precision phi of the beta distribution of PASI/72 (unitless)") # Table 2 phi = 31.25 (RSE 8.74%)
     logite0_pasi0 <- 2.228; label("Intercept zeta1 of the logit of the probability of PASI = 0 (unitless)") # Table 2 zeta1 = 2.228 (RSE 39.95%)
-    e_mu_pasi0 <- 62.67; label("Slope zeta2 by which the logit of the probability of PASI = 0 falls per unit of the beta mean mu (unitless)") # Table 2 zeta2 = 62.67 (RSE 20.24%)
+    cov_mu_pasi0 <- 62.67; label("Slope zeta2 by which the logit of the probability of PASI = 0 falls per unit of the beta mean mu (unitless)") # Table 2 zeta2 = 62.67 (RSE 20.24%)
 
     # Online Resource 1 $OMEGA: only ETA(1) on BASE is estimated; the etas on
     # IMAX, IC50, KOUT, PMAX and KP are '0 FIX' and are omitted here.
@@ -114,7 +116,7 @@ Tsamandouras_2024_brepocitinib <- function() {
     kin <- kout
     pmax <- expit(logitpmax)
     kpbo <- exp(lkplacebo)
-    phi <- exp(lphi)
+    precision_pasi <- exp(lprecision_pasi)
 
     # Type I indirect response on the latent variable R, Eq. 12, with
     # R(0) = 1 and kin = kout. CAV is in ng/mL and t is days since the
@@ -130,15 +132,15 @@ Tsamandouras_2024_brepocitinib <- function() {
     mu_pasi <- pasi_pred / 72
 
     # Beta shapes (Eq. 6-7) and the probability of PASI = 0 (Eq. 13).
-    alpha_pasi <- mu_pasi * phi
-    beta_pasi <- (1 - mu_pasi) * phi
-    p0_pasi <- expit(logite0_pasi0 - e_mu_pasi0 * mu_pasi)
+    alpha_pasi <- mu_pasi * precision_pasi
+    beta_pasi <- (1 - mu_pasi) * precision_pasi
+    p0_pasi <- expit(logite0_pasi0 - cov_mu_pasi0 * mu_pasi)
 
     # Log of the gamma function by the Nemes approximation (Eq. 5), written
     # as in Online Resource 1, including its 3.1415 for pi. alpha + beta
     # equals phi.
-    lgam_phi <- phi * (log(phi) - 1) + 0.5 * (log(2 * 3.1415) - log(phi)) +
-      1.25 * phi * log(1 + 1 / (15 * phi^2))
+    lgam_phi <- precision_pasi * (log(precision_pasi) - 1) + 0.5 * (log(2 * 3.1415) - log(precision_pasi)) +
+      1.25 * precision_pasi * log(1 + 1 / (15 * precision_pasi^2))
     lgam_alpha <- alpha_pasi * (log(alpha_pasi) - 1) +
       0.5 * (log(2 * 3.1415) - log(alpha_pasi)) +
       1.25 * alpha_pasi * log(1 + 1 / (15 * alpha_pasi^2))

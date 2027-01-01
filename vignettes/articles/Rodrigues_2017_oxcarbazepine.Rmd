@@ -86,20 +86,20 @@ final-model equation block).
 | `lvp` (Vp_OXC/F)                | log(60.7) -> 60.7 L (no WT scaling)      | Table 3 + final-model equation; RSE 25% |
 | `lcl_mhd` (CL_MHD/F, EIAED+)    | log(4.11) -> 4.11 L/h/70 kg              | Table 3 + final-model equation; RSE 14% |
 | `lvc_mhd` (Vc_MHD/F at 70 kg)   | log(54.8) -> 54.8 L/70 kg                | Table 3 + final-model equation; RSE 16% |
-| `lkbt` (KBT)                    | log(0.0622) -> 0.0622 1/h                | Table 3 + final-model equation; RSE 15% |
+| `lk_central_mhd_central` (KBT)                    | log(0.0622) -> 0.0622 1/h                | Table 3 + final-model equation; RSE 15% |
 | `lfdepot` (F)                   | fixed(log(1)) -> 1                       | Methods page 2697; cited Flesch 2011 absolute F = 0.99 |
-| `e_wt_cl`                       | 0.798                                    | Table 3, empirical model; RSE 26% |
-| `e_wt_vc`                       | 2.4                                      | Table 3, empirical model; RSE 17% |
-| `e_wt_cl_mhd`                   | 0.549                                    | Table 3, empirical model; RSE 21% |
-| `e_wt_vc_mhd`                   | 1.09                                     | Table 3, empirical model; RSE 13% |
-| `e_eiaed_cl_mhd`                | -0.257                                   | Table 3, empirical model; theta_nEIAEDs_CLMHD, RSE 42% |
+| `cov_wt_cl`                       | 0.798                                    | Table 3, empirical model; RSE 26% |
+| `cov_wt_vc`                       | 2.4                                      | Table 3, empirical model; RSE 17% |
+| `cov_wt_cl_mhd`                   | 0.549                                    | Table 3, empirical model; RSE 21% |
+| `cov_wt_vc_mhd`                   | 1.09                                     | Table 3, empirical model; RSE 13% |
+| `cov_eiaed_cl_mhd`                | -0.257                                   | Table 3, empirical model; theta_nEIAEDs_CLMHD, RSE 42% |
 | `etalcl` variance               | 0.393^2 = 0.1544                         | Table 3, empirical model; omega_CLOXC = 0.393, RSE 15% |
 | `etalvc` variance               | 0.601^2 = 0.3612                         | Table 3, empirical model; omega_VcOXC = 0.601, RSE 22% |
 | `etalq` variance                | 0.919^2 = 0.8446                         | Table 3, empirical model; omega_QOXC = 0.919, RSE 18% |
 | `etalvp` variance               | 1.26^2 = 1.5876                          | Table 3, empirical model; omega_VpOXC = 1.26, RSE 15% |
 | `etalcl_mhd` variance           | 0.235^2 = 0.0552                         | Table 3, empirical model; omega_CLMHD = 0.235, RSE 14% |
 | `etalvc_mhd` variance           | 0.211^2 = 0.0445                         | Table 3, empirical model; omega_VcMHD = 0.211, RSE 25% |
-| `etalkbt` variance              | 0.63^2 = 0.3969                          | Table 3, empirical model; omega_KBT = 0.63, RSE 16% |
+| `etalk_central_mhd_central` variance              | 0.63^2 = 0.3969                          | Table 3, empirical model; omega_KBT = 0.63, RSE 16% |
 | `propSd` (OXC proportional)     | 0.32                                     | Table 3, empirical model; sigma_OXC = 0.32, RSE 7% |
 | `addSd_mhd` (MHD additive)      | 0.993 mg/L                               | Table 3, empirical model; sigma_MHD a = 0.993, RSE 13% |
 | `propSd_mhd` (MHD prop)         | 0.0398                                   | Table 3, empirical model; sigma_MHD b = 0.0398, RSE 21% |
@@ -569,7 +569,7 @@ allometrically) are reproduced.
   flux requires that the same first-order rate be subtracted from the
   MHD compartment and added to the OXC central compartment, which is
   what the packaged ODE does. The paper reports an IIV on KBT
-  (omega = 0.63), so the packaged `ini()` carries an `etalkbt`.
+  (omega = 0.63), so the packaged `ini()` carries an `etalk_central_mhd_central`.
 - **Steady-state validation cohort is virtual.** Rodrigues 2017's
   Tables 4 and 5 are themselves Monte-Carlo predictions at 1000
   subjects per cell, so the `published_table4` / `published_table5`

@@ -42,7 +42,7 @@ measured in-vitro release, `R = M_Released / T * exp(-t/T)` (Eqs. 12-13), of
 which a fraction `F` crosses the cornea into the aqueous humour and the rest
 enters the tears (Eqs. 10-11). That validated form is the one packaged here.
 The lens is a `depot` dosed with the released amount `M_Released`; first-order
-release from it with rate constant `ka = 1/T` reproduces Eq. 13 exactly.
+release from it with rate constant `krel = 1/T` reproduces Eq. 13 exactly.
 
 # Population
 
@@ -63,18 +63,18 @@ str(ui$population)
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `d/dt(depot)`, release `ka * depot` | n/a | Eqs. 12-13 |
+| `d/dt(depot)`, release `krel * depot` | n/a | Eqs. 12-13 |
 | `d/dt(tear)` | n/a | Eq. 10 |
 | `d/dt(sclera_choroid)` | n/a | Eq. 3 |
 | `d/dt(retina)` | n/a | Eq. 4 |
 | `d/dt(vitreous)` | n/a | Eq. 5 |
 | `d/dt(aqueous_humour)` | n/a | Eq. 11 |
-| `lka` (`1/T`) | log(1/2.55 day) | Supplementary Fig. S1, right panel, exponential fit (digitised) |
+| `lkrel` (`1/T`) | log(1/2.55 day) | Supplementary Fig. S1, right panel, exponential fit (digitised) |
 | dose `M_Released` | 1047 ug | Supplementary Fig. S1, right panel, exponential fit (digitised) |
 | `f_aqueous_humour` (`F`) | 0.0208 | Table III, 2.08 percent (Eq. 14) |
-| `p_conj` | 2.5e-6 cm/s | Table III |
-| `p_rpe` (`P_ScCh-Ret`) | 10e-6 cm/s | Table III |
-| `p_ilm` (`P_Ret-Vit`) | 13e-6 cm/s | Table III |
+| `perm_conjunctiva` | 2.5e-6 cm/s | Table III |
+| `perm_retinal_pigment_epithelium` (`P_ScCh-Ret`) | 10e-6 cm/s | Table III |
+| `perm_inner_limiting_membrane` (`P_Ret-Vit`) | 13e-6 cm/s | Table III |
 | `kp_sclera_choroid` | 15 | Table III |
 | `kp_retina` | 10 | Table III |
 | `kp_vitreous`, `kp_tear` | 1 | Table IV |
@@ -390,7 +390,7 @@ packaged model with `rxode2::ini()` once a release profile is available.
 
 ```{r table-s1}
 table_s1 <- tibble::tribble(
-  ~drug,                          ~p_conj, ~p_rpe, ~p_ilm, ~kp_sclera_choroid, ~kp_retina, ~f_aqueous_humour,
+  ~drug,                          ~perm_conjunctiva, ~perm_retinal_pigment_epithelium, ~perm_inner_limiting_membrane, ~kp_sclera_choroid, ~kp_retina, ~f_aqueous_humour,
   "Dexamethasone (Bengani 2020)", 2.5e-6,  10e-6,  13e-6,  15,                 10,         0.0349,
   "Melatonin",                    2.5e-6,  10e-6,  13e-6,  15,                 10,         0.0293,
   "Latanoprost",                  3.0e-6,  10e-6,  13e-6,  17,                 11,         0.0208,
@@ -398,13 +398,13 @@ table_s1 <- tibble::tribble(
   "Pravastatin",                  2.5e-7,   3e-6,   4e-6,   3,                  3,         0.0787
 )
 table_s1 |>
-  dplyr::mutate(dplyr::across(c(p_conj, p_rpe, p_ilm), function(x) formatC(x, format = "e", digits = 1))) |>
+  dplyr::mutate(dplyr::across(c(perm_conjunctiva, perm_retinal_pigment_epithelium, perm_inner_limiting_membrane), function(x) formatC(x, format = "e", digits = 1))) |>
   knitr::kable(caption = "Supplementary Table S1 drug-specific inputs (permeabilities in cm/s).")
 
 # Example: the ofloxacin inputs, ready for a user-supplied release profile.
 mod_oflox <- rxode2::rxode(mod) |>
   rxode2::ini(
-    p_conj = 2.5e-7, p_rpe = 5e-6, p_ilm = 7e-6,
+    perm_conjunctiva = 2.5e-7, perm_retinal_pigment_epithelium = 5e-6, perm_inner_limiting_membrane = 7e-6,
     kp_sclera_choroid = 7, kp_retina = 5, f_aqueous_humour = 0.0707
   )
 stopifnot(isTRUE(all.equal(unname(mod_oflox$theta["kp_retina"]), 5)))

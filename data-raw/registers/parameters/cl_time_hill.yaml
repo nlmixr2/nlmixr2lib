@@ -13,5 +13,14 @@ example_models:
 - Fau_2020_isatuximab.R
 - Lee_2023_patritumab.R
 notes: This is the one member where `hill` is the correct role token -- it names the
+former_names:
+- name: gamma_cl
+  now: cl_time_hill
+  models: 1
+  step: gamma-x
+- name: gamma_ns
+  now: cl_time_hill
+  models: 2
+  step: gamma-x
 gloss: canonical Hill coefficient of a sigmoidal-in-time clearance change
 section: Bare structural PK parameters

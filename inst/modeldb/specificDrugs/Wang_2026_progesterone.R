@@ -75,10 +75,10 @@ Wang_2026_progesterone <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the Lubion reference product (unitless)") # Table 2 Frel = 1 (fixed)
 
     # Covariate effects: Table 2; equations in Online Resource 1 Eq. 1-3.
-    e_form_progesterone_gensci070_fdepot <- -0.0461; label("Log relative bioavailability of GenSci070 vs Lubion (unitless)") # Table 2 'Form x Frel' = -0.0461 (RSE 28.2%); Frel = exp(-0.0461) = 0.9549
-    e_wt_vp <- 1.36; label("Power exponent of body weight on V2/F (unitless)") # Table 2 'Weight x V2' = 1.36 (RSE 15.9%)
-    e_wt_q <- 2.45; label("Power exponent of body weight on CL2/F (unitless)") # Table 2 'Weight x CL2' = 2.45 (RSE 23.7%)
-    e_ht_cl <- 2.26; label("Power exponent of height on CL/F (unitless)") # Table 2 'Height x CL' = 2.26 (RSE 21.6%)
+    cov_form_progesterone_gensci070_fdepot <- -0.0461; label("Log relative bioavailability of GenSci070 vs Lubion (unitless)") # Table 2 'Form x Frel' = -0.0461 (RSE 28.2%); Frel = exp(-0.0461) = 0.9549
+    cov_wt_vp <- 1.36; label("Power exponent of body weight on V2/F (unitless)") # Table 2 'Weight x V2' = 1.36 (RSE 15.9%)
+    cov_wt_q <- 2.45; label("Power exponent of body weight on CL2/F (unitless)") # Table 2 'Weight x CL2' = 2.45 (RSE 23.7%)
+    cov_ht_cl <- 2.26; label("Power exponent of height on CL/F (unitless)") # Table 2 'Height x CL' = 2.26 (RSE 21.6%)
 
     # IIV: Table 2 omega^2 values (variances, log-normal, diagonal OMEGA).
     # IIV on V/F was fixed to zero (Results, Model Evaluation) and is omitted.
@@ -95,10 +95,10 @@ Wang_2026_progesterone <- function() {
   model({
     # Online Resource 1 final-model equations (Supplementary Figure 1).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + e_ht_cl * log(HT / 156) + etalcl)
+    cl <- exp(lcl + cov_ht_cl * log(HT / 156) + etalcl)
     vc <- exp(lvc)
-    q <- exp(lq + e_wt_q * log(WT / 56) + etalq)
-    vp <- exp(lvp + e_wt_vp * log(WT / 56) + etalvp)
+    q <- exp(lq + cov_wt_q * log(WT / 56) + etalq)
+    vp <- exp(lvp + cov_wt_vp * log(WT / 56) + etalvp)
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc
@@ -110,7 +110,7 @@ Wang_2026_progesterone <- function() {
     d / dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Online Resource 1 Eq. 3: Frel = 1 for Lubion, exp(theta) for GenSci070.
-    f(depot) <- exp(lfdepot + e_form_progesterone_gensci070_fdepot * FORM_PROGESTERONE_GENSCI070)
+    f(depot) <- exp(lfdepot + cov_form_progesterone_gensci070_fdepot * FORM_PROGESTERONE_GENSCI070)
     alag(depot) <- tlag
 
     # Dose in mg and volume in L give mg/L; x 1000 reports ug/L as in the paper.

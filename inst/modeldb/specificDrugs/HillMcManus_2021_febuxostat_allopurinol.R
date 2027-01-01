@@ -46,10 +46,7 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "bx",
-    "vx"
-  )
+  paper_specific_parameters <- c("bua_ref")
 
   compartmentData <- list(
     depot_febx = list(analyte = "febuxostat", units = "mg", specimen = "administration site", verified = TRUE),
@@ -90,8 +87,8 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     lvc_febx <- log(322); label("Febuxostat apparent central volume Vc/F (dL)") # Supplement Table 3: VC_F 322 dL
     lvp_febx <- log(222); label("Febuxostat apparent peripheral volume Vp/F (dL)") # Supplement Table 3: VP_F 222 dL
     lq_febx <- log(55.7); label("Febuxostat apparent intercompartmental clearance Q/F (dL/h)") # Supplement Table 3: Q_F 55.7 dL/h
-    e_crcl_cl_febx <- 0.142; label("Additive CrCl effect on febuxostat CL/F ((dL/h)/(mL/min))") # Supplement Table 3: theta_CRCL 0.142
-    e_wt_cl_febx <- 0.155; label("Additive body-weight effect on febuxostat CL/F ((dL/h)/kg)") # Supplement Table 3: theta_WT 0.155
+    cov_crcl_cl_febx <- 0.142; label("Additive CrCl effect on febuxostat CL/F ((dL/h)/(mL/min))") # Supplement Table 3: theta_CRCL 0.142
+    cov_wt_cl_febx <- 0.155; label("Additive body-weight effect on febuxostat CL/F ((dL/h)/kg)") # Supplement Table 3: theta_WT 0.155
 
     # ============================================================
     # Apparent oxypurinol 1-compartment PK after oral allopurinol
@@ -108,9 +105,9 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     lcl_oxy <- log(13.2); label("Apparent oxypurinol clearance CL/F at CrCl 100 mL/min and 70 kg (dL/h)") # Supplement Table 2: CL_A 13.2 dL/h
     lvc_oxy <- log(416); label("Apparent oxypurinol volume V/F at 70 kg (dL)") # Supplement Table 2: VC_A 416 dL
     lka_oxy <- log(1.09); label("Absorption rate constant for the allopurinol dose (1/h)") # Supplement Table 2: KA_A 1.09 h^-1
-    e_crcl_cl_oxy <- 0.587; label("Power exponent of CrCl / 100 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_CRCL 0.587 (CRCL_ref 100)
-    e_wt_cl_oxy <- 0.74; label("Power exponent of WT / 70 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_WT 0.74 (WT_ref 70 kg)
-    e_wt_vc_oxy <- fixed(1); label("Power exponent of WT / 70 on apparent oxypurinol V/F (unitless)") # Supplement equation VCA_i = VCA * (WT_i / WT_ref): linear, no exponent printed
+    cov_crcl_cl_oxy <- 0.587; label("Power exponent of CrCl / 100 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_CRCL 0.587 (CRCL_ref 100)
+    cov_wt_cl_oxy <- 0.74; label("Power exponent of WT / 70 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_WT 0.74 (WT_ref 70 kg)
+    cov_wt_vc_oxy <- fixed(1); label("Power exponent of WT / 70 on apparent oxypurinol V/F (unitless)") # Supplement equation VCA_i = VCA * (WT_i / WT_ref): linear, no exponent printed
 
     # ============================================================
     # Xanthine / uric-acid system (not reprinted in the 2021 supplement;
@@ -120,10 +117,10 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     # Table 1, mu_VUA 154 dL) and varies between subjects (etalvua).
     # The baseline urate amount is per subject: BUA = URIC_ACID * VUA_i.
     # ============================================================
-    bx <- 8.94; label("Baseline amount of xanthine in serum BX (mg)") # Value Health 2018 Suppl. Table 7: BX 8.94 mg (Estimated)
-    vx <- 333; label("Volume of xanthine distribution VX (dL)") # Value Health 2018 Suppl. Table 7: VX 333 dL (Estimated)
+    rbase_xanthine <- 8.94; label("Baseline amount of xanthine in serum BX (mg)") # Value Health 2018 Suppl. Table 7: BX 8.94 mg (Estimated)
+    v_xanthine <- 333; label("Volume of xanthine distribution VX (dL)") # Value Health 2018 Suppl. Table 7: VX 333 dL (Estimated)
     cl_renal_x <- fixed(10.6); label("Renal clearance of xanthine CLX (dL/h)") # Value Health 2018 Suppl. Table 7: CLX 10.6 dL/h (Literature)
-    lvua <- log(154); label("Volume of uric acid distribution VUA (dL)") # Supplement Table 1: mu_VUA 154 dL (= Value Health 2018 Suppl. Table 7 VUA 154)
+    lv_urate <- log(154); label("Volume of uric acid distribution VUA (dL)") # Supplement Table 1: mu_VUA 154 dL (= Value Health 2018 Suppl. Table 7 VUA 154)
     cl_renal_ua <- fixed(4.11); label("Renal clearance of uric acid CLUA in a subject with the reference urate amount (dL/h)") # Value Health 2018 Suppl. Table 7: CLUA 4.11 dL/h (Literature)
     bua_ref <- fixed(703); label("Reference (healthy-subject) baseline amount of uric acid BUA (mg)") # Value Health 2018 Suppl. Table 7: BUA 703 mg (Estimated); under-excreter scaling of CLUA by BUA_ref / BUA_i as in Hill-McManus 2018 Br J Clin Pharmacol
 
@@ -170,7 +167,7 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     etalic50_2_oxy ~ 0.04 # Supplement Table 4: omega_IC50_2A 0.2 -> 0.2^2
     etalic50_1_febx ~ 0.04 # Supplement Table 5: omega_IC50_1F 0.2 -> 0.2^2
     etalic50_2_febx ~ 0.04 # Supplement Table 5: omega_IC50_2F 0.2 -> 0.2^2
-    etalvua ~ 0.01 # Supplement Table 1: omega_VUA 0.1 -> 0.1^2
+    etalv_urate ~ 0.01 # Supplement Table 1: omega_VUA 0.1 -> 0.1^2
   })
 
   model({
@@ -179,7 +176,7 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     ref_wt <- 70
 
     # --- Febuxostat PK ---
-    cl_febx <- (exp(lcl_febx) + e_crcl_cl_febx * CRCL + e_wt_cl_febx * WT) * exp(etalcl_febx)
+    cl_febx <- (exp(lcl_febx) + cov_crcl_cl_febx * CRCL + cov_wt_cl_febx * WT) * exp(etalcl_febx)
     ka_febx <- exp(lka_febx + etalka_febx)
     vc_febx <- exp(lvc_febx)
     vp_febx <- exp(lvp_febx)
@@ -189,8 +186,8 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     k21_febx <- q_febx / vp_febx
 
     # --- Apparent oxypurinol PK after allopurinol ---
-    cl_oxy <- exp(lcl_oxy + etalcl_oxy) * (CRCL / ref_crcl)^e_crcl_cl_oxy * (WT / ref_wt)^e_wt_cl_oxy
-    vc_oxy <- exp(lvc_oxy) * (WT / ref_wt)^e_wt_vc_oxy
+    cl_oxy <- exp(lcl_oxy + etalcl_oxy) * (CRCL / ref_crcl)^cov_crcl_cl_oxy * (WT / ref_wt)^cov_wt_cl_oxy
+    vc_oxy <- exp(lvc_oxy) * (WT / ref_wt)^cov_wt_vc_oxy
     ka_oxy <- exp(lka_oxy + etalka_oxy)
     kel_oxy <- cl_oxy / vc_oxy
 
@@ -229,28 +226,28 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     # --- System rate constants at the drug-free steady state ---
     # r = M_UA / M_X (Value Health 2018 Appendix A: 168.1103 / 152.1109)
     r_ua_x <- 168.1103 / 152.1109
-    vua <- exp(lvua + etalvua)
-    bua <- URIC_ACID * vua
-    k2 <- cl_renal_x / vx
+    v_urate <- exp(lv_urate + etalv_urate)
+    bua <- URIC_ACID * v_urate
+    k2 <- cl_renal_x / v_xanthine
     # Hyperuricaemia as renal under-excretion: urate clearance falls in
     # proportion to the raised baseline (Hill-McManus 2018 Br J Clin
     # Pharmacol phenotype scaling), so k1 stays at its healthy value and the
     # fractional sUA reduction does not depend on the baseline. The 2021
     # supplement prints k3 = CLUA / VUA without this factor; with it the model
     # reproduces the paper's Table 3 response rates (see the vignette).
-    k3 <- cl_renal_ua * (bua_ref / bua) / vua
-    k1 <- k3 * bua / (bx * r_ua_x)
-    k0 <- k1 * bx + k2 * bx
+    k3 <- cl_renal_ua * (bua_ref / bua) / v_urate
+    k1 <- k3 * bua / (rbase_xanthine * r_ua_x)
+    k0 <- k1 * rbase_xanthine + k2 * rbase_xanthine
 
     d/dt(xanthine) <- k0 * inh2 - k1 * inh1 * xanthine - k2 * stim1 * xanthine
     d/dt(urate) <- k1 * inh1 * xanthine * r_ua_x - k3 * urate
     d/dt(xanthine_urine) <- k2 * stim1 * xanthine
     d/dt(urate_urine) <- k3 * urate
 
-    xanthine(0) <- bx
+    xanthine(0) <- rbase_xanthine
     urate(0) <- bua
 
-    sUA <- urate / vua
-    sX <- xanthine / vx
+    sUA <- urate / v_urate
+    sX <- xanthine / v_xanthine
   })
 }

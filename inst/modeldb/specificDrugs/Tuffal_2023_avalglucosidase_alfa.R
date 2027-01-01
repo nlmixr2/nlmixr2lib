@@ -185,7 +185,7 @@ Tuffal_2023_avalglucosidase_alfa <- function() {
     lvc   <- log(3.35);   label("Central compartment volume V1 (L)")                                 # Table 2: V1 = 3.35 L (RSE 0.07%, 95% CI 3.35-3.36; bootstrap median 3.44)
     lvmax <- log(9.82);   label("Michaelis-Menten maximum elimination rate Vmax (mg/h)")             # Table 2: Vmax = 9.82 mg/h (RSE 0.19%, 95% CI 9.79-9.86; bootstrap median 10.6)
     lkm   <- log(0.451);  label("Michaelis-Menten half-saturation constant Km (ug/mL)")              # Table 2: Km = 0.451 ug/mL (RSE 0.12%, 95% CI 0.450-0.452; bootstrap median 0.493)
-    lqpc  <- log(0.0206); label("Back-redistribution clearance peripheral2 -> central Qpc (L/h)")    # Table 2: Qpc = 0.0206 L/h (RSE 0.330%, 95% CI 0.0204-0.0207; bootstrap median 0.0183)
+    lq_peripheral2_central  <- log(0.0206); label("Back-redistribution clearance peripheral2 -> central Qpc (L/h)")    # Table 2: Qpc = 0.0206 L/h (RSE 0.330%, 95% CI 0.0204-0.0207; bootstrap median 0.0183)
 
     # Fixed parameters. Results, "Population Pharmacokinetic Model": "To avoid
     # identifiability issues in the model, Q2, Q3, V2, and V3 values were fixed
@@ -211,7 +211,7 @@ Tuffal_2023_avalglucosidase_alfa <- function() {
     etalvc   ~ 0.0160   # Table 2: omega^2 V1   = 0.0160 (CV 12.7%), RSE 32.1%
     etalvmax ~ 0.125    # Table 2: omega^2 Vmax = 0.125  (CV 36.6%), RSE 34.8%
     etalkm   ~ 0.171    # Table 2: omega^2 Km   = 0.171  (CV 43.1%), RSE 10.1%
-    etalqpc  ~ 1.87     # Table 2: omega^2 Qpc  = 1.87   (CV 234%),  RSE 1.21%
+    etalq_peripheral2_central  ~ 1.87     # Table 2: omega^2 Qpc  = 1.87   (CV 234%),  RSE 1.21%
 
     # Residual error. Results: "the residual variability was best described
     # using a proportional error model". Table 2 reports sigma^2 = 0.125
@@ -228,7 +228,7 @@ Tuffal_2023_avalglucosidase_alfa <- function() {
     vc   <- exp(lvc + etalvc)
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm + etalkm)
-    qpc  <- exp(lqpc + etalqpc)
+    q_peripheral2_central  <- exp(lq_peripheral2_central + etalq_peripheral2_central)
     q    <- exp(lq)
     vp   <- exp(lvp)
     q2   <- exp(lq2)
@@ -262,9 +262,9 @@ Tuffal_2023_avalglucosidase_alfa <- function() {
     d/dt(central) <- -cl * Cc -
                       vmax * Cc / (km + Cc) -
                       q * Cc + q * Cp1 +
-                      qpc * Cp2
+                      q_peripheral2_central * Cp2
     d/dt(peripheral1) <- q * Cc - q * Cp1 - q2 * Cp1
-    d/dt(peripheral2) <- q2 * Cp1 - qpc * Cp2
+    d/dt(peripheral2) <- q2 * Cp1 - q_peripheral2_central * Cp2
 
     Cc ~ prop(propSd)
   })

@@ -1,0 +1,253 @@
+---
+title: "Anti-thrombin DNA aptamer RA-36 (Zavyalova 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-thrombin DNA aptamer RA-36 (Zavyalova 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zavyalova_2017_RA36"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zavyalova_2017_RA36"))$description`
+* Article: [Front Pharmacol 2017;8:922](https://doi.org/10.3389/fphar.2017.00922)
+* Supplement: [Supplementary Material (coagulation and thrombosis raw data)](https://www.frontiersin.org/articles/10.3389/fphar.2017.00922/full#supplementary-material)
+
+RA-36 is a bimodular anti-thrombin DNA aptamer (sequence
+`dGGTTGGTGTGGTTGGTGGTTGGTGTGGTTGG`). Zavyalova et al. labelled it with a
+`32P` radionuclide, injected 7.0 mg/kg as a single intravenous bolus into
+Sprague-Dawley rats, and tracked whole-blood radioactivity. The blood
+elimination was described by a two-compartment biexponential,
+`C = A * exp(-alpha * t) + B * exp(-beta * t)` (Table 2 of the paper); the
+packaged model reproduces that fit.
+
+The paper's pharmacodynamic endpoints (thrombin / prothrombin / activated
+partial thromboplastin times, and thrombus area in a murine model) are
+reported descriptively only, with no concentration-effect model linking them
+to the aptamer's pharmacokinetics, so only the pharmacokinetic model is
+packaged here.
+
+# Population
+
+The pharmacokinetic study used adult male Sprague-Dawley rats (about 6 months
+old, 450-500 g). Ten rats were catheterised in the femoral vein two days
+before the experiment; `32P`-labelled RA-36 was then injected as a single
+7.0 mg/kg intravenous bolus into the tail vein, and 200 uL blood samples were
+drawn from the catheter at 1, 3, 5, 7, 10, 15, 20, 30 and 40 min. The
+biexponential blood-elimination fit (Figure 4A, Tables 1 and 2) is from eight
+rats. A separate ten-rat arm was euthanised 3 min after injection for
+tissue/organ uptake (Figure 4B), which is not part of the kinetic model.
+See Methods, "Experiments with Blood Sampling" and "Pharmacokinetic Data
+Treatment".
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("Zavyalova_2017_RA36")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Zavyalova_2017_RA36.R`. The model is
+parameterised in clearance form (`cl`, `vc`, `q`, `vp`), derived from the
+micro-rate constants and central volume that Table 2 reports. The table below
+collects the provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V1)           | 110 mL | Table 2, `V1, ml` = 110 |
+| `lcl` = kel * V1     | 0.21 * 110 = 23.1 mL/min | Table 2, `kel, min-1` = 0.21 (reported `Cl, ml/min` = 22) |
+| `lq` = k12 * V1      | 0.42 * 110 = 46.2 mL/min | Table 2, `k12, min-1` = 0.42 |
+| `lvp` = k12 * V1 / k21 | 0.42 * 110 / 0.10 = 462 mL | Table 2, `k21, min-1` = 0.10 (gives Vss = V1 + V2 = 572 ~ Table 2 Vss 550) |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Two-compartment IV bolus; "Pharmacokinetic Data Treatment", `C = A*exp(-alpha*t) + B*exp(-beta*t)` |
+| Reference biexponential | A = 59, B = 6.9 ug/mL; alpha = 0.70, beta = 0.030 min-1 | Table 2 |
+| Reference integrals | AUC0-inf = 320 ug*min/mL; Tbeta = 23 min | Table 2 |
+
+```{r model-constants}
+# Reported Table 2 biexponential coefficients and eigenvalues, used below as
+# the closed-form validation target.
+A_ref <- 59
+B_ref <- 6.9
+alpha_ref <- 0.70
+beta_ref <- 0.030
+C0_ref <- A_ref + B_ref # initial blood concentration (ug/mL)
+V1_ref <- 110 # mL, Table 2
+```
+
+# Simulation
+
+This is a deterministic typical-value model: the paper fit a single pooled
+biexponential by weighted (`1/y^2`) least squares and reported no
+inter-individual or residual error, so one typical-value trajectory reproduces
+the published curve (there is no virtual cohort or VPC to draw).
+
+The fitted initial blood concentration is `C0 = A + B = 65.9 ug/mL`. With the
+apparent central volume `V1 = 110 mL`, that corresponds to an apparent dose of
+`C0 * V1 = 7.25 mg` into the central compartment; dosing the model with this
+amount reproduces Figure 4A on its published absolute scale (see Assumptions
+and deviations for why this differs from the nominal 7 mg/kg physical dose).
+
+```{r simulate}
+mod <- readModelDb("Zavyalova_2017_RA36")
+
+dose_amt <- C0_ref * V1_ref # ug; reproduces the published C0
+
+# Sampling times of the study (1-40 min), extended to 60 min so the terminal
+# (beta) phase is fully resolved for the half-life fit.
+obs_times <- sort(unique(c(0, 1, 3, 5, 7, 10, 15, 20, 30, 40, 45, 50, 55, 60)))
+
+events <- rxode2::et(amt = dose_amt, cmt = "central", time = 0) |>
+  rxode2::et(obs_times)
+
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame")
+# A failed subject comes back as NA with only a warning; fail here instead.
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+## Closed-form check (Table 2 biexponential)
+
+Because the model is the Table 2 fit re-expressed in clearance form, the
+simulated blood concentration must equal the published biexponential to within
+numerical and rounding error. This pins the structural transcription: a
+mis-entered rate constant or volume moves the whole curve.
+
+```{r closed-form}
+closed_form <- A_ref * exp(-alpha_ref * sim$time) +
+  B_ref * exp(-beta_ref * sim$time)
+rel_err <- abs(sim$Cc[sim$time > 0] - closed_form[sim$time > 0]) /
+  closed_form[sim$time > 0]
+max_rel_err <- max(rel_err)
+max_rel_err
+
+# The two sides use the same (fixed) parameters, so the only difference is
+# numerical integration plus the two-significant-figure rounding of the
+# reported micro-constants versus A, B, alpha, beta. A tight bound is correct.
+stopifnot(max_rel_err < 0.01)
+```
+
+# Replicate Figure 4A
+
+```{r figure-4A, fig.width = 6, fig.height = 4}
+# Replicates Figure 4A of Zavyalova 2017: blood elimination of RA-36 after a
+# single 7.0 mg/kg i.v. bolus in rats, on a semi-log axis.
+ggplot(sim, aes(time, Cc)) +
+  geom_line() +
+  geom_point(
+    data = subset(sim, time %in% c(1, 3, 5, 7, 10, 15, 20, 30, 40)),
+    size = 2
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "RA-36 in blood (ug/mL)",
+    title = "Figure 4A - RA-36 blood elimination (7.0 mg/kg i.v. bolus)",
+    caption = "Replicates Figure 4A of Zavyalova 2017."
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated profile should recover the
+integral parameters the paper reports. For an intravenous bolus, `Cmax` is the
+initial concentration `C0`, `Tmax` is 0, the terminal half-life is the
+beta-phase half-life `Tbeta`, and `AUC0-inf` is the model area.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::mutate(id = 1L, treatment = "RA-36 7 mg/kg") |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- data.frame(
+  id = 1L, time = 0, amt = dose_amt, treatment = "RA-36 7 mg/kg"
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against the published model
+
+The reference column is the two-compartment model of Table 2 (the fit the
+packaged model reproduces): `Cmax = A + B = 65.9 ug/mL`, `AUC0-inf = 320
+ug*min/mL`, and terminal half-life `Tbeta = 23 min`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,      ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "RA-36 7 mg/kg", 65.9,  0,     320,         23
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", aucinf.obs = "ug*min/mL",
+    tmax = "min", half.life = "min"
+  ),
+  tolerance_pct = 20
+)
+
+cmp |>
+  knitr::kable(
+    caption = "Simulated vs. Table 2 model NCA. * differs from reference by >20%."
+  )
+```
+
+The simulated integrals agree with the Table 2 model values. The integral NCA
+of Table 1 reports a higher `AUC0-inf` (400 ug*min/mL) and `kel` of 0.027
+min-1; those come from a separate raw-data extrapolation and are not the
+compartmental fit this model reproduces.
+
+# Assumptions and deviations
+
+- **Deterministic typical-value model.** The pharmacokinetics were fit by
+  pooled weighted (`1/y^2`) least squares with no mixed-effects structure, so
+  the paper reports no inter-individual variability and no residual-error
+  model. The packaged model is therefore the deterministic typical-value
+  structure, with every parameter held `fixed()`; no etas or error model are
+  encoded.
+- **Clearance parameterisation from the reported micro-constants.** Table 2
+  reports the central volume `V1 = 110 mL` and the micro-rate constants
+  `kel = 0.21`, `k12 = 0.42`, `k21 = 0.10` min-1. The model uses the
+  internally consistent clearance form derived from these
+  (`cl = kel*V1 = 23.1`, `q = k12*V1 = 46.2`, `vp = k12*V1/k21 = 462`), which
+  reproduces the Table 2 coefficients `A = 59`, `B = 6.9` and eigenvalues
+  `alpha = 0.70`, `beta = 0.030` exactly. The maintainers used the
+  micro-constant-consistent values because the separately tabulated summary
+  figures are mutually inconsistent: Table 2 also lists `Cl = 22 mL/min`
+  (versus `kel * V1 = 23.1`) and `V2 = 750 mL`, the latter of which is
+  incompatible with the reported micro-constants and with the tabulated
+  `Vss = 550 mL` (the derived `V1 + V2 = 572 mL` matches that `Vss`, so the
+  tabulated `V2 = 750` is treated as the anomalous entry).
+- **Dose used to reproduce Figure 4A.** The published fit has an initial blood
+  concentration `C0 = A + B = 65.9 ug/mL`; with the apparent central volume
+  `V1 = 110 mL` this implies an apparent dose of `C0 * V1 = 7.25 mg` into the
+  central compartment, which the vignette uses so the simulated curve overlays
+  Figure 4A on its published absolute scale. This is about twice the nominal
+  physical dose (7.0 mg/kg times ~0.475 kg body weight ~ 3.3 mg per rat); the
+  gap reflects that the compartmental volumes are apparent values from the
+  radiotracer fit, not physiological volumes (`V1 = 110 mL` is roughly total
+  body water for a 0.5 kg rat). The structural kinetics (half-lives, biexponential
+  shape, clearance) are independent of this absolute-scale choice.
+- **No correction notice** for this article was found as of 2026-12-31.

@@ -13,8 +13,8 @@ Xia_2024_warfarin <- function() {
   vignette <- "Xia_2024_warfarin"
   paper_specific_compartments <- c("coag_s1", "coag_s2", "coag_s3", "coag_l1", "coag_l2", "coag_l3")
   paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2"
+    "lmtt_coag_fast",
+    "lmtt_coag_slow"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -88,7 +88,7 @@ Xia_2024_warfarin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant amiodarone)",
-      notes = "Multiplicative piecewise effect on EC50: ec50 *= (1 + e_amio_ec50 * CONMED_AMIO) per Xia 2024 supplement Section 1.3 Eq 9 with e_amio_ec50 = -0.602. Xia 2024 Han cohort prevalence (Table 1): 25.7% on amiodarone.",
+      notes = "Multiplicative piecewise effect on EC50: ec50 *= (1 + cov_amio_ec50 * CONMED_AMIO) per Xia 2024 supplement Section 1.3 Eq 9 with cov_amio_ec50 = -0.602. Xia 2024 Han cohort prevalence (Table 1): 25.7% on amiodarone.",
       source_name = "CM1"
     ),
     INR_BASE = list(
@@ -127,19 +127,19 @@ Xia_2024_warfarin <- function() {
     lcl_cyp2c9_s1 <- fixed(log(0.174))  ; label("CL per CYP2C9*1 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lcl_cyp2c9_s2 <- fixed(log(0.0879)) ; label("CL per CYP2C9*2 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lcl_cyp2c9_s3 <- fixed(log(0.0422)) ; label("CL per CYP2C9*3 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
-    e_age_cl      <- fixed(-0.00571)    ; label("Age effect on CL; reference age 71 y (1/year)")  # Xia 2024 Table 3 / supplement Eq 7 (fixed)
+    cov_age_cl      <- fixed(-0.00571)    ; label("Age effect on CL; reference age 71 y (1/year)")  # Xia 2024 Table 3 / supplement Eq 7 (fixed)
     lvc           <- fixed(log(14.3))   ; label("Apparent volume of distribution V/F at effect site (L)")             # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lemax         <- fixed(log(1))      ; label("Maximum anticoagulant effect Emax; 1 = 100% (fraction)")              # Xia 2024 supplement Section 1.1 (fixed)
     lhill        <- fixed(log(1.39))   ; label("Hill coefficient gamma for the sigmoid Emax effect (unitless)")      # Xia 2024 Table 3 (fixed)
-    lmtt1         <- fixed(log(27.2))   ; label("Mean transit time of fast coagulation-factor chain MTT1 (h)")        # Xia 2024 Table 3 (fixed)
-    lmtt2         <- fixed(log(110.9))  ; label("Mean transit time of slow coagulation-factor chain MTT2 (h)")        # Xia 2024 Table 3 (fixed)
+    lmtt_coag_fast         <- fixed(log(27.2))   ; label("Mean transit time of fast coagulation-factor chain MTT1 (h)")        # Xia 2024 Table 3 (fixed)
+    lmtt_coag_slow         <- fixed(log(110.9))  ; label("Mean transit time of slow coagulation-factor chain MTT2 (h)")        # Xia 2024 Table 3 (fixed)
     linrmax       <- fixed(log(20))     ; label("Maximum INR increment above baseline (unitless)")                    # Xia 2024 Table 3 / supplement Section 1.1 (fixed)
 
     # ---- PD parameters (re-estimated for Han Chinese cohort) ----
     lec50_vkorc1_g <- log(4.3)          ; label("Typical EC50 per VKORC1 -1639G allele (mg/L)")    # Xia 2024 Table 3 (estimated, RSE 16.3%)
     lec50_vkorc1_a <- log(1.14)         ; label("Typical EC50 per VKORC1 -1639A allele (mg/L)")    # Xia 2024 Table 3 (estimated, RSE 7.7%)
-    e_wt_ec50      <- 1.34              ; label("Power exponent of body weight on EC50; reference 60 kg (unitless)")  # Xia 2024 Table 3 (estimated, RSE 34.3%)
-    e_amio_ec50    <- -0.602            ; label("Fractional multiplicative effect of amiodarone on EC50 (unitless)")   # Xia 2024 Table 3 (estimated, RSE 46.7%); piecewise per supplement Eq 9
+    cov_wt_ec50      <- 1.34              ; label("Power exponent of body weight on EC50; reference 60 kg (unitless)")  # Xia 2024 Table 3 (estimated, RSE 34.3%)
+    cov_amio_ec50    <- -0.602            ; label("Fractional multiplicative effect of amiodarone on EC50 (unitless)")   # Xia 2024 Table 3 (estimated, RSE 46.7%); piecewise per supplement Eq 9
 
     # ---- IIV: only EC50 has IIV in the final Xia 2024 model (Table 3) ----
     # omega^2 = log(CV^2 + 1) with CV(EC50) = 55.8% from Table 3
@@ -157,14 +157,14 @@ Xia_2024_warfarin <- function() {
 
     # Individual CL: per-allele sum scaled by age effect (Hamberg form; ref age 71 y)
     cl <- (CYP2C9_S1_COUNT * cl_s1 + CYP2C9_S2_COUNT * cl_s2 + CYP2C9_S3_COUNT * cl_s3) *
-          (1 + e_age_cl * (AGE - 71))
+          (1 + cov_age_cl * (AGE - 71))
 
     # Volume and derived constants
     vc      <- exp(lvc)
     emax    <- exp(lemax)
     hill <- exp(lhill)
-    mtt1    <- exp(lmtt1)
-    mtt2    <- exp(lmtt2)
+    mtt_coag_fast    <- exp(lmtt_coag_fast)
+    mtt_coag_slow    <- exp(lmtt_coag_slow)
     inrmax  <- exp(linrmax)
 
     # Individual typical EC50 from VKORC1 genotype (G allele dosage + complementary A count)
@@ -174,8 +174,8 @@ Xia_2024_warfarin <- function() {
 
     # Apply weight (power) and amiodarone (piecewise multiplicative) covariate effects, then IIV
     ec50 <- ec50_typ_geno *
-            (WT / 60)^e_wt_ec50 *
-            (1 + e_amio_ec50 * CONMED_AMIO) *
+            (WT / 60)^cov_wt_ec50 *
+            (1 + cov_amio_ec50 * CONMED_AMIO) *
             exp(etalec50)
 
     # K-PD elimination of administered dose from a single virtual depot
@@ -186,8 +186,8 @@ Xia_2024_warfarin <- function() {
     e_anticoag <- emax * cdr^hill / (ec50^hill + cdr^hill)
 
     # Hamberg transit-chain rate constants: ktr = N / MTT_total with N = 3 transit compartments
-    ktr_s <- 3 / mtt1
-    ktr_l <- 3 / mtt2
+    ktr_s <- 3 / mtt_coag_fast
+    ktr_l <- 3 / mtt_coag_slow
 
     # ODE system
     d/dt(depot_kpd)   <- -kel * depot_kpd

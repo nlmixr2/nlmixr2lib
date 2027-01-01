@@ -61,7 +61,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()`
 entry in `inst/modeldb/specificDrugs/Uno_2018_talaporfin_dog.R`. The table
 below collects every parameter and structural equation in one place for audit.
 Notably, the five optimized first-order rate constants (`k10`, `k12`, `k21`,
-`k23`, `k32`) are printed inside the Figure 5 plot panel rather than in a
+`k_peripheral1_peripheral2`, `k_peripheral2_peripheral1`) are printed inside the Figure 5 plot panel rather than in a
 separate text table.
 
 | Equation / parameter | Value | Source location |
@@ -69,15 +69,15 @@ separate text table.
 | `lkel` (`k10`, plasma elimination rate constant) | `log(1.18)` (1.18 1/h) | Figure 5 plot panel (optimized via MATLAB `fmincon`, Section 2.4 & 3.2) |
 | `lk12` (`k12`, plasma to interstitial space) | `log(4.37)` (4.37 1/h) | Figure 5 plot panel (optimized) |
 | `lk21` (`k21`, interstitial space to plasma) | `log(7.85)` (7.85 1/h) | Figure 5 plot panel (optimized) |
-| `lk23` (`k23`, interstitial space to cell) | `log(6.41)` (6.41 1/h) | Figure 5 plot panel (optimized) |
-| `lk32` (`k32`, cell to interstitial space) | `log(0.75)` (0.75 1/h) | Figure 5 plot panel (optimized) |
+| `lk_peripheral1_peripheral2` (`k_peripheral1_peripheral2`, interstitial space to cell) | `log(6.41)` (6.41 1/h) | Figure 5 plot panel (optimized) |
+| `lk_peripheral2_peripheral1` (`k_peripheral2_peripheral1`, cell to interstitial space) | `log(0.75)` (0.75 1/h) | Figure 5 plot panel (optimized) |
 | `lvc` (`V1`, plasma compartment volume) | `fixed(log(394))` (394 mL) | Sections 2.3 & 3.1, Figure 4 (7.7% blood volume of 9.3 kg x 55% plasma) |
 | `lvp` (`V2`, interstitial compartment volume) | `fixed(log(251))` (251 mL) | Sections 2.3 & 3.1, Figure 4 (functional canine glucose tissue volume 1221 mL split by histology) |
 | `lvp2` (`V3`, cell compartment volume) | `fixed(log(970))` (970 mL) | Sections 2.3 & 3.1, Figure 4 (`V2 + V3 = 1221 mL`) |
 | `r1` (`R1`, plasma fluorescence volume ratio) | `fixed(0.08)` (fraction) | Sections 2.2 & 3.1, Eq. (6), Figure 4 |
 | `r2` (`R2`, interstitial fluorescence volume ratio) | `fixed(0.189)` (fraction) | Sections 2.2 & 3.1, Eq. (6), Figure 4 |
 | `r3` (`R3`, cell fluorescence volume ratio) | `fixed(0.731)` (fraction) | Sections 2.2 & 3.1, Eq. (6), Figure 4 (`R1 + R2 + R3 = 1`) |
-| `rmyo` (`Rmyo`, fluorescence conversion constant) | `fixed(189)` (ug/(mL*count)) | Sections 2.1, 2.4 & 3.1, Eqs. (1) & (7), Appendix A, Figure 4 |
+| `sf_fluorescence_myocardium` (`Rmyo`, fluorescence conversion constant) | `fixed(189)` (ug/(mL*count)) | Sections 2.1, 2.4 & 3.1, Eqs. (1) & (7), Appendix A, Figure 4 |
 | `d/dt(central)` (`V1 * dC1/dt`) | `-(kel + k12)*central + k21*peripheral1` | Equation (2), Section 2.4, Figures 3 & 4 |
 | `d/dt(peripheral1)` (`V2 * dC2/dt`) | `k12*central - (k21 + k23)*peripheral1 + k32*peripheral2` | Equation (3), Section 2.4, Figures 3 & 4 |
 | `d/dt(peripheral2)` (`V3 * dC3/dt`) | `k23*peripheral1 - k32*peripheral2` | Equation (4), Section 2.4, Figures 3 & 4 |

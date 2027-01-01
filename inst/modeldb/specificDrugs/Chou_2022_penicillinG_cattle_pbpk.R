@@ -141,6 +141,8 @@ Chou_2022_penicillinG_cattle_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdiss_im", "lkdiss_sc")
+
   ini({
     # ---------------------------------------------------------------
     # Cattle physiology (Table 2, mean (SD); Lin 2020b except QFC, which is

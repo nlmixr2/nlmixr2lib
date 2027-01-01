@@ -100,13 +100,13 @@ ElMessaoudi_2024_bulevirtide <- function() {
 
   ini({
     # Disease parameters (Table 2; log-normal between-subject variability)
-    ldelta <- log(3.04e-2)
+    lkdeath_infected <- log(3.04e-2)
     label("Loss rate of HDV-infected cells delta (1/day)") # Table 2: delta = 3.04 10-2 day-1 (RSE 11.2%)
     lrbase <- log(10^5.93)
     label("Pre-treatment HDV RNA V0; source 5.93 log10 IU/mL (IU/mL)") # Table 2: V0 = 5.93 log IU/ml (RSE 1.90%), estimated on the log10 scale
     lkel_virus <- fixed(log(0.24))
     label("Clearance rate of free HDV virions c (1/day)") # Methods: c fixed to 0.24 day-1
-    lp <- fixed(log(10))
+    lprod_virus <- fixed(log(10))
     label("HDV RNA production rate per infected cell p (IU/cell/day)") # Methods: p fixed to 10 RNA cell-1 day-1
 
     # ALT dynamics (Table 2)
@@ -116,15 +116,15 @@ ElMessaoudi_2024_bulevirtide <- function() {
     label("ALT value at baseline A0 (U/L)") # Table 2: A0 = 102 U/L (RSE 8.11%)
     lrmin_alt <- log(43.4)
     label("ALT value in absence of infection Ainf, males younger than 42 years (U/L)") # Table 2: Ainf-young = 43.4 IU/L (RSE 7.17%)
-    e_sexf_rmin_alt <- log(33.1 / 43.4)
+    cov_sexf_rmin_alt <- log(33.1 / 43.4)
     label("Log-ratio of Ainf in females to males (unitless)") # Table 2: Ainf-Females = 33.1 IU/L (RSE 8.74%) vs Ainf-young 43.4; log(33.1/43.4) = -0.2710
-    e_age_rmin_alt <- log(58.2 / 43.4)
+    cov_age_rmin_alt <- log(58.2 / 43.4)
     label("Log-ratio of Ainf at age 42 years or older to younger (unitless)") # Table 2: Ainf-elderly = 58.2 IU/L (RSE 6.64%) vs Ainf-young 43.4; log(58.2/43.4) = 0.2934
 
     # Drug effects (Table 2; logit-normal between-subject variability)
-    logiteps_blv <- log(0.903 / (1 - 0.903))
+    logitefficacy_blv <- log(0.903 / (1 - 0.903))
     label("Logit of bulevirtide effectiveness in blocking infection (unitless)") # Table 2: eps_beta BLV = 0.903 (RSE 15.7%); log(0.903/0.097) = 2.2311
-    logiteps_pegifn <- log(0.924 / (1 - 0.924))
+    logitefficacy_pegifn <- log(0.924 / (1 - 0.924))
     label("Logit of Peg-IFN effectiveness in blocking viral production (unitless)") # Table 2: eps_p PEG = 0.924 (RSE 5.75%); log(0.924/0.076) = 2.4980
 
     # Treatment discontinuation (Table 2 survival analysis; exponential model, Supplement 'Survival analysis')
@@ -135,13 +135,13 @@ ElMessaoudi_2024_bulevirtide <- function() {
 
     # Between-subject variability. Table 2 reports the SD of each random
     # effect; the variances below are their squares.
-    etaldelta ~ 0.515524 # Table 2: SD 0.718 (RSE 12.8%); 0.718^2
+    etalkdeath_infected ~ 0.515524 # Table 2: SD 0.718 (RSE 12.8%); 0.718^2
     etalrbase ~ (1.39 * log(10))^2 # Table 2: SD 1.39 log10 IU/mL (RSE 6.24%), normal on log10 V0; (1.39 * log(10))^2 on the natural-log scale
     etalkout_alt ~ 0.082944 # Table 2: SD 0.288 (RSE 29.3%); 0.288^2
     etalrbase_alt ~ 0.525625 # Table 2: SD 0.725 (RSE 8.9%); 0.725^2
     etalrmin_alt ~ 0.293764 # Table 2: SD 0.542 (RSE 6.0%), shared by the three Ainf strata; 0.542^2
-    etalogiteps_blv ~ 30.0304 # Table 2: SD 5.48 (RSE 43.1%) on the logit scale; 5.48^2
-    etalogiteps_pegifn ~ 19.8916 # Table 2: SD 4.46 (RSE 23.2%) on the logit scale; 4.46^2
+    etalogitefficacy_blv ~ 30.0304 # Table 2: SD 5.48 (RSE 43.1%) on the logit scale; 5.48^2
+    etalogitefficacy_pegifn ~ 19.8916 # Table 2: SD 4.46 (RSE 23.2%) on the logit scale; 4.46^2
 
     # Residual error (Table 2)
     addSd_log10_viral_load <- 0.807
@@ -152,25 +152,25 @@ ElMessaoudi_2024_bulevirtide <- function() {
 
   model({
     # Individual disease parameters
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     v0 <- exp(lrbase + etalrbase)
     kel_virus <- exp(lkel_virus)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
 
     # Logit-normal drug effectiveness, active only while on treatment
-    eps_blv <- expit(logiteps_blv + etalogiteps_blv)
-    eps_pegifn <- expit(logiteps_pegifn + etalogiteps_pegifn)
-    eps_infection <- eps_blv * TRT_BULEVIRTIDE
-    eps_production <- eps_pegifn * TRT_PEGINTERFERON_ALFA
+    efficacy_blv <- expit(logitefficacy_blv + etalogitefficacy_blv)
+    efficacy_pegifn <- expit(logitefficacy_pegifn + etalogitefficacy_pegifn)
+    eps_infection <- efficacy_blv * TRT_BULEVIRTIDE
+    eps_production <- efficacy_pegifn * TRT_PEGINTERFERON_ALFA
 
     # Target cells are held at their steady state T0 = c * delta / (beta * p),
     # so the infection term beta * T0 * V reduces to (c * delta / p) * V and the
     # fixed infectivity beta = 1e-7 mL/(IU*day) cancels (Methods).
-    d/dt(infected) <- (1 - eps_infection) * (kel_virus * delta / p) * virus - delta * infected
-    d/dt(virus) <- p * (1 - eps_production) * infected - kel_virus * virus
+    d/dt(infected) <- (1 - eps_infection) * (kel_virus * kdeath_infected / prod_virus) * virus - kdeath_infected * infected
+    d/dt(virus) <- prod_virus * (1 - eps_production) * infected - kel_virus * virus
 
     # Pre-treatment steady state (Monolix code: IC_0 = beta*V0*T0/delta = c*V0/p)
-    infected(0) <- kel_virus * v0 / p
+    infected(0) <- kel_virus * v0 / prod_virus
     virus(0) <- v0
 
     # ALT: closed form of Eq. 4, written exactly as in the supplementary Monolix
@@ -180,9 +180,9 @@ ElMessaoudi_2024_bulevirtide <- function() {
     kout_alt <- exp(lkout_alt + etalkout_alt)
     rbase_alt <- exp(lrbase_alt + etalrbase_alt)
     age_ge42 <- AGE >= 42
-    rmin_alt <- exp(lrmin_alt + e_sexf_rmin_alt * SEXF + e_age_rmin_alt * age_ge42 + etalrmin_alt)
-    alt <- rmin_alt * (1 - (rbase_alt - rmin_alt) / (rmin_alt * (kout_alt - delta)) *
-      (delta * exp(-kout_alt * t) - exp(-delta * t)))
+    rmin_alt <- exp(lrmin_alt + cov_sexf_rmin_alt * SEXF + cov_age_rmin_alt * age_ge42 + etalrmin_alt)
+    alt <- rmin_alt * (1 - (rbase_alt - rmin_alt) / (rmin_alt * (kout_alt - kdeath_infected)) *
+      (kdeath_infected * exp(-kout_alt * t) - exp(-kdeath_infected * t)))
 
     # Probability of still being on each treatment (exponential model, no
     # random effects); used for the paper's intention-to-treat projections.

@@ -241,7 +241,7 @@ stopifnot(max(abs(ipd_ref_tab[[3]] - ipd_ref_tab[[2]])) < 1e-6)
 
 The combined model applies one further multiplier before the effect reaches the
 prediction: the predicted baseline scales the bronchodilator and
-anti-inflammatory effects through `rel_bd` and `rel_ai`. At the reference
+anti-inflammatory effects through `rel_bronchodilator` and `rel_ai`. At the reference
 covariate values the arm-mean baseline is below the 1.2 L centring point, so
 every drug's effect is attenuated by the same factor -- which makes the
 identity below an exact test of all 13 dose-response drugs at once.
@@ -281,7 +281,7 @@ w24 <- sim_adipd_ref[sim_adipd_ref$time == 24, ]
 
 # rel_bd / rel_ai are model outputs, so the expected value is read from the
 # solve rather than hand-recomputed.
-rel_bd <- w24$rel_bd[1]; rel_ai <- w24$rel_ai[1]
+rel_bronchodilator <- w24$rel_bronchodilator[1]; rel_ai <- w24$rel_ai[1]
 tc_at_24 <- function(nm) if (is.na(nm)) 1 else w24[[nm]][1]
 
 adipd_ref_tab <- data.frame(
@@ -290,14 +290,14 @@ adipd_ref_tab <- data.frame(
   `Published reference efficacy (L)` = vapply(ref_doses, function(x) x$effref, numeric(1)),
   `Onset fraction at week 24` = vapply(ref_doses, function(x) tc_at_24(x$tc), numeric(1)),
   `Expected effect (L)` = vapply(ref_doses, function(x)
-    x$effref * tc_at_24(x$tc) * if (x$cls == "bd") rel_bd else rel_ai, numeric(1)),
+    x$effref * tc_at_24(x$tc) * if (x$cls == "bd") rel_bronchodilator else rel_ai, numeric(1)),
   `Simulated effect vs placebo (L)` = w24$FEV1[-1] - w24$FEV1[1],
   check.names = FALSE, row.names = NULL
 )
 knitr::kable(adipd_ref_tab, digits = 6)
 
 cat(sprintf("Baseline scaling at the reference arm: rel_bd = %.6f, rel_ai = %.6f\n",
-            rel_bd, rel_ai))
+            rel_bronchodilator, rel_ai))
 stopifnot(
   nrow(adipd_ref_tab) == 12L,
   max(abs(adipd_ref_tab[["Simulated effect vs placebo (L)"]] -
@@ -322,12 +322,12 @@ eff_ol  <- w_smi$FEV1[3] - w_smi$FEV1[1]
 tc_laac_24 <- w_smi$tc_laac[1]
 
 cat(sprintf("Respimat 5 ug/day:    simulated %.6f L, expected %.6f L\n",
-            eff_smi, 0.120457 * tc_laac_24 * rel_bd))
+            eff_smi, 0.120457 * tc_laac_24 * rel_bronchodilator))
 cat(sprintf("Open-label 18 ug/day: simulated %.6f L, expected %.6f L (0.918377 x blinded)\n",
-            eff_ol, 0.918377 * 0.122236 * tc_laac_24 * rel_bd))
+            eff_ol, 0.918377 * 0.122236 * tc_laac_24 * rel_bronchodilator))
 stopifnot(
-  abs(eff_smi - 0.120457 * tc_laac_24 * rel_bd) < 1e-9,
-  abs(eff_ol - 0.918377 * 0.122236 * tc_laac_24 * rel_bd) < 1e-9
+  abs(eff_smi - 0.120457 * tc_laac_24 * rel_bronchodilator) < 1e-9,
+  abs(eff_ol - 0.918377 * 0.122236 * tc_laac_24 * rel_bronchodilator) < 1e-9
 )
 ```
 
@@ -775,7 +775,7 @@ whose single consumer is commented out of the final control stream
 Section 2.3.1 removed, and `THETA(31)` itself likewise has no surviving
 equation. None appears in any prediction, so none is encoded; the three
 severity-covariate thetas that the source *does* keep as live-but-fixed-to-zero
-structure (`e_gold_lo_rbase`, `e_gold_hi_rbase`, `e_gold_dps`) are retained so a
+structure (`cov_gold_lo_rbase`, `cov_gold_hi_rbase`, `cov_gold_slope_decline_fev1`) are retained so a
 user can un-fix them.
 
 **Missing-value sentinels.** The imputation branches are reached through the

@@ -89,14 +89,14 @@ Xiong_2021_infliximab <- function() {
 
     # Covariate exponents (power form on reference-normalised covariates;
     # Table 2 footnote equation).
-    e_wt_cl <- 0.594; label("Power exponent of body weight on CL (unitless)")                                              # Table 2 'Weight for CL' 0.594 (RSE 10.2%)
-    e_alb_cl <- -1.07; label("Power exponent of serum albumin on CL (unitless)")                                           # Table 2 'ALB for CL' -1.07 (RSE 9.6%)
-    e_erythrocyte_sedimentation_rate_cl <- 0.101; label("Power exponent of erythrocyte sedimentation rate on CL (unitless)") # Table 2 'ESR for CL' 0.101 (RSE 27.7%)
-    e_neutrophil_cd64_ratio_cl <- 0.168; label("Power exponent of neutrophil CD64 activity ratio on CL (unitless)")        # Table 2 'nCD64 for CL' 0.168 (RSE 16%)
-    e_conc_ada_cl <- 0.134; label("Power exponent of antibody-to-infliximab concentration above 22 ng/mL on CL (unitless)") # Table 2 'ATI for CL' 0.134 (RSE 9.6%)
-    e_wt_vc <- 0.55; label("Power exponent of body weight on V1 (unitless)")                                               # Table 2 'Weight for V1' 0.55 (RSE 20.2%)
-    e_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)")                                             # Table 2 'Weight for Q' 1 FIXED
-    e_wt_vp <- fixed(0.586); label("Power exponent of body weight on V2 (unitless)")                                       # Table 2 'Weight for V2' 0.586 FIXED
+    cov_wt_cl <- 0.594; label("Power exponent of body weight on CL (unitless)")                                              # Table 2 'Weight for CL' 0.594 (RSE 10.2%)
+    cov_alb_cl <- -1.07; label("Power exponent of serum albumin on CL (unitless)")                                           # Table 2 'ALB for CL' -1.07 (RSE 9.6%)
+    cov_erythrocyte_sedimentation_rate_cl <- 0.101; label("Power exponent of erythrocyte sedimentation rate on CL (unitless)") # Table 2 'ESR for CL' 0.101 (RSE 27.7%)
+    cov_neutrophil_cd64_ratio_cl <- 0.168; label("Power exponent of neutrophil CD64 activity ratio on CL (unitless)")        # Table 2 'nCD64 for CL' 0.168 (RSE 16%)
+    cov_conc_ada_cl <- 0.134; label("Power exponent of antibody-to-infliximab concentration above 22 ng/mL on CL (unitless)") # Table 2 'ATI for CL' 0.134 (RSE 9.6%)
+    cov_wt_vc <- 0.55; label("Power exponent of body weight on V1 (unitless)")                                               # Table 2 'Weight for V1' 0.55 (RSE 20.2%)
+    cov_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)")                                             # Table 2 'Weight for Q' 1 FIXED
+    cov_wt_vp <- fixed(0.586); label("Power exponent of body weight on V2 (unitless)")                                       # Table 2 'Weight for V2' 0.586 FIXED
 
     # Inter-individual variability on CL only (Discussion: IIV on the other
     # PK parameters was near the boundary and fixed at zero). 25.1% CV is
@@ -113,20 +113,20 @@ Xiong_2021_infliximab <- function() {
     # limit (model default 'undetectable level', Figure 2 caption).
     cl_ada <- 1
     if (CONC_ADA_NGML > 22) {
-      cl_ada <- (CONC_ADA_NGML / 22)^e_conc_ada_cl
+      cl_ada <- (CONC_ADA_NGML / 22)^cov_conc_ada_cl
     }
 
     alb_gdl <- ALB * 0.1 # SI g/L -> g/dL, the scale of the 3.5 g/dL reference
 
     cl <- exp(lcl + etalcl) *
-      (WT / 65)^e_wt_cl *
-      (alb_gdl / 3.5)^e_alb_cl *
-      (ERYTHROCYTE_SEDIMENTATION_RATE / 9)^e_erythrocyte_sedimentation_rate_cl *
-      (NEUTROPHIL_CD64_RATIO / 4.6)^e_neutrophil_cd64_ratio_cl *
+      (WT / 65)^cov_wt_cl *
+      (alb_gdl / 3.5)^cov_alb_cl *
+      (ERYTHROCYTE_SEDIMENTATION_RATE / 9)^cov_erythrocyte_sedimentation_rate_cl *
+      (NEUTROPHIL_CD64_RATIO / 4.6)^cov_neutrophil_cd64_ratio_cl *
       cl_ada
-    vc <- exp(lvc) * (WT / 65)^e_wt_vc
-    q <- exp(lq) * (WT / 65)^e_wt_q
-    vp <- exp(lvp) * (WT / 65)^e_wt_vp
+    vc <- exp(lvc) * (WT / 65)^cov_wt_vc
+    q <- exp(lq) * (WT / 65)^cov_wt_q
+    vp <- exp(lvp) * (WT / 65)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

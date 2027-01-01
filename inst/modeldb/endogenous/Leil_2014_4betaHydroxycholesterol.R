@@ -15,8 +15,12 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
   paper_specific_parameters <- c(
-    "lki",
-    "tind"
+    "lki_ketoconazole_unbound",
+    "duration_induction",
+    "lsf_cl_gut_first_pass",
+    "lki_hydroxycholesterol_4beta",
+    "lfoldind_liver",
+    "lfoldind_gut"
   )
 
   compartmentData <- list(
@@ -33,7 +37,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     ),
     central_ketoconazole = list(analyte = "ketoconazole", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1_ketoconazole = list(analyte = "ketoconazole", units = "mg", specimen = "tissue", verified = TRUE),
-    total_cholesterol = list(analyte = "total cholesterol", units = "umol/L", specimen = "plasma", verified = TRUE),
+    cholesterol_total = list(analyte = "total cholesterol", units = "umol/L", specimen = "plasma", verified = TRUE),
     hydroxycholesterol_4beta = list(
       analyte = "4beta-hydroxycholesterol",
       units = "nmol/L",
@@ -89,7 +93,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # Midazolam PK -- Table 1 posterior means; structure from the
     # Supplementary NONMEM $PK / $DES blocks.
     # ---------------------------------------------------------------
-    lfpe <- log(1.0)
+    lsf_cl_gut_first_pass <- log(1.0)
     label("Midazolam gut first-pass scaling factor FPE (unitless)")
     # Table 1 'F_M MDZ bioavailability' posterior mean 1.0 (SD 0.1). In the
     # control stream this parameter (FPE) multiplies the gut-wall
@@ -143,9 +147,9 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     label("Baseline 4beta-hydroxycholesterol B_BHCH (nmol/L)") # Table 1 B_BHCH 81.2 (4.7)
     lthalf_hydroxycholesterol_4beta <- log(124)
     label("Half-life of 4beta-hydroxycholesterol BHC_HL (h)") # Table 1 BHC_HL 124 (7.6)
-    lthalf_total_cholesterol <- fixed(log(192))
+    lthalf_cholesterol_total <- fixed(log(192))
     label("Half-life of total cholesterol CH_HL (h)") # Table 1 CH_HL 192 (0); THETA 192 FIX in the control stream
-    lrbase_total_cholesterol <- log(4244)
+    lrbase_cholesterol_total <- log(4244)
     label("Baseline total cholesterol BCH (umol/L)") # Table 1 BCH 4,244 (127)
     lrbase_hydroxycholesterol_4alpha <- log(10.6)
     label("Baseline 4alpha-hydroxycholesterol B_AHCH (nmol/L)") # Table 1 B_AHCH 10.6 (0.53)
@@ -155,7 +159,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # ---------------------------------------------------------------
     lthalf_enzyme <- fixed(log(70))
     label("CYP3A4 half-life CYP_HL (h)") # Table 1 CYP_HL 70 (0); THETA 70 FIX in the control stream
-    lki <- log(0.125)
+    lki_ketoconazole_unbound <- log(0.125)
     label("Ketoconazole unbound Ki for midazolam intrinsic clearance (nmol/L)")
     # Table 1 Ki 0.125 (0.226) nmol/L; Results text 'Ki = 0.125 nmol/l'.
     lki_hydroxycholesterol_4beta <- log(50)
@@ -165,7 +169,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     label("Rifampin fold induction of hepatic (systemic) CYP3A4 FOLDINDS (unitless)") # Table 1 FOLDINDS 3.43 (0.46)
     lfoldind_gut <- log(29.6)
     label("Rifampin fold induction of gut CYP3A4 FOLDINDG (unitless)") # Table 1 FOLDINDG 29.6 (1.5)
-    tind <- fixed(312)
+    duration_induction <- fixed(312)
     label("Duration of the rifampin induction window TIND (h)")
     # Control stream: TIND = INDEND - INDSTART = 360 - 48 = 312 h (fixed design constant).
 
@@ -174,7 +178,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # SD of the eta (omega); squared here to give the variance. All etas
     # are log-normal except FK, which is additive on the logit scale.
     # ---------------------------------------------------------------
-    etalfpe ~ 0.1764 # Table 1 posterior ISV F_M 0.42 -> 0.42^2
+    etalsf_cl_gut_first_pass ~ 0.1764 # Table 1 posterior ISV F_M 0.42 -> 0.42^2
     etalka ~ 0.3721 # Table 1 posterior ISV K_Am 0.61 -> 0.61^2
     etalq ~ 0.2704 # Table 1 posterior ISV Q_m 0.52 -> 0.52^2
     etalvc ~ 0.7569 # Table 1 posterior ISV V_Cm 0.87 -> 0.87^2
@@ -194,11 +198,11 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     etalfu_ketoconazole ~ 0.001024 # Table 1 posterior ISV F_uk 0.032 -> 0.032^2
     etalrbase_hydroxycholesterol_4beta ~ 0.1024 # Table 1 posterior ISV B_BHCH 0.32 -> 0.32^2
     etalthalf_hydroxycholesterol_4beta ~ 0.04 # Table 1 posterior ISV BHC_HL 0.20 -> 0.20^2
-    etalthalf_total_cholesterol ~ fixed(0.001) # $OMEGA 0.001 FIX; Table 1 posterior ISV CH_HL 0.031
-    etalrbase_total_cholesterol ~ 0.0225 # Table 1 posterior ISV BCH 0.15 -> 0.15^2
+    etalthalf_cholesterol_total ~ fixed(0.001) # $OMEGA 0.001 FIX; Table 1 posterior ISV CH_HL 0.031
+    etalrbase_cholesterol_total ~ 0.0225 # Table 1 posterior ISV BCH 0.15 -> 0.15^2
     etalrbase_hydroxycholesterol_4alpha ~ 0.0484 # Table 1 posterior ISV B_AHCH 0.22 -> 0.22^2
     etalthalf_enzyme ~ fixed(0.001) # $OMEGA 0.001 FIX; Table 1 posterior ISV CYP_HL 0.032
-    etalki ~ 4.84 # Table 1 posterior ISV Ki 2.2 -> 2.2^2
+    etalki_ketoconazole_unbound ~ 4.84 # Table 1 posterior ISV Ki 2.2 -> 2.2^2
     etalki_hydroxycholesterol_4beta ~ 0.49 # Table 1 posterior ISV K_i4B 0.70 -> 0.70^2
     etalfoldind_liver ~ 0.1764 # Table 1 posterior ISV FOLDINDS 0.42 -> 0.42^2
     etalfoldind_gut ~ 0.001024 # Table 1 posterior ISV FOLDINDG 0.032 -> 0.032^2
@@ -210,7 +214,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     label("Proportional residual SD, midazolam (fraction)") # Table 1 sigma_1 0.36 (0.077)
     addSd <- 0.046
     label("Additive residual SD, midazolam (nmol/L)") # Table 1 sigma_2 0.046 (0.037)
-    addSd_total_cholesterol <- 1170
+    addSd_cholesterol_total <- 1170
     label("Additive residual SD, total cholesterol (umol/L)")
     # Table 1 sigma_3 1,170 (284); printed unit 'nmol/l' must be umol/L -- see vignette.
     addSd_hydroxycholesterol_4beta <- 28.3
@@ -220,7 +224,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   })
   model({
     # Individual parameters ------------------------------------------------
-    fpe <- exp(lfpe + etalfpe)
+    sf_cl_gut_first_pass <- exp(lsf_cl_gut_first_pass + etalsf_cl_gut_first_pass)
     ka <- exp(lka + etalka)
     q <- exp(lq + etalq)
     vc <- exp(lvc + etalvc)
@@ -243,37 +247,37 @@ Leil_2014_4betaHydroxycholesterol <- function() {
 
     rbase_hydroxycholesterol_4beta <- exp(lrbase_hydroxycholesterol_4beta + etalrbase_hydroxycholesterol_4beta)
     thalf_hydroxycholesterol_4beta <- exp(lthalf_hydroxycholesterol_4beta + etalthalf_hydroxycholesterol_4beta)
-    thalf_total_cholesterol <- exp(lthalf_total_cholesterol + etalthalf_total_cholesterol)
-    rbase_total_cholesterol <- exp(lrbase_total_cholesterol + etalrbase_total_cholesterol)
+    thalf_cholesterol_total <- exp(lthalf_cholesterol_total + etalthalf_cholesterol_total)
+    rbase_cholesterol_total <- exp(lrbase_cholesterol_total + etalrbase_cholesterol_total)
     rbase_hydroxycholesterol_4alpha <- exp(lrbase_hydroxycholesterol_4alpha + etalrbase_hydroxycholesterol_4alpha)
 
     thalf_enzyme <- exp(lthalf_enzyme + etalthalf_enzyme)
-    ki <- exp(lki + etalki)
+    ki_ketoconazole_unbound <- exp(lki_ketoconazole_unbound + etalki_ketoconazole_unbound)
     ki_hydroxycholesterol_4beta <- exp(lki_hydroxycholesterol_4beta + etalki_hydroxycholesterol_4beta)
     foldind_liver <- exp(lfoldind_liver + etalfoldind_liver)
     foldind_gut <- exp(lfoldind_gut + etalfoldind_gut)
 
     # Turnover rates (the control stream uses 0.693 for log(2)) --------------
     kout_hydroxycholesterol_4beta <- 0.693 / thalf_hydroxycholesterol_4beta
-    kout_total_cholesterol <- 0.693 / thalf_total_cholesterol
-    kin_total_cholesterol <- rbase_total_cholesterol * kout_total_cholesterol
+    kout_cholesterol_total <- 0.693 / thalf_cholesterol_total
+    kin_cholesterol_total <- rbase_cholesterol_total * kout_cholesterol_total
     # The control stream sets the 4alphaHC elimination rate from the
     # cholesterol half-life (KELA = 0.693/CH_HL), not from AHC_HL.
-    kout_hydroxycholesterol_4alpha <- 0.693 / thalf_total_cholesterol
-    kform_hydroxycholesterol_4beta <- kout_hydroxycholesterol_4beta * rbase_hydroxycholesterol_4beta / rbase_total_cholesterol
-    kform_hydroxycholesterol_4alpha <- kout_hydroxycholesterol_4alpha * rbase_hydroxycholesterol_4alpha / rbase_total_cholesterol
+    kout_hydroxycholesterol_4alpha <- 0.693 / thalf_cholesterol_total
+    kform_hydroxycholesterol_4beta <- kout_hydroxycholesterol_4beta * rbase_hydroxycholesterol_4beta / rbase_cholesterol_total
+    kform_hydroxycholesterol_4alpha <- kout_hydroxycholesterol_4alpha * rbase_hydroxycholesterol_4alpha / rbase_cholesterol_total
     kdeg_enzyme <- 0.693 / thalf_enzyme
 
     # Ketoconazole concentrations and CYP3A4 inhibition ----------------------
     Cc_ketoconazole <- central_ketoconazole / vc_ketoconazole # ug/mL
     # unbound ketoconazole in nmol/L (MW 531 g/mol)
-    cu_ketoconazole <- Cc_ketoconazole * 1000 / 531 * fu_ketoconazole * 1000
-    inh <- 1 + cu_ketoconazole / ki
-    inh_hydroxycholesterol_4beta <- 1 - cu_ketoconazole / (cu_ketoconazole + ki_hydroxycholesterol_4beta)
+    Cc_ketoconazole_unbound <- Cc_ketoconazole * 1000 / 531 * fu_ketoconazole * 1000
+    inh <- 1 + Cc_ketoconazole_unbound / ki_ketoconazole_unbound
+    inh_hydroxycholesterol_4beta <- 1 - Cc_ketoconazole_unbound / (Cc_ketoconazole_unbound + ki_hydroxycholesterol_4beta)
 
     # Rifampin induction drive on CYP3A4 synthesis --------------------------
-    ind_liver <- 1 + foldind_liver * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * tind))
-    ind_gut <- 1 + foldind_gut * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * tind))
+    ind_liver <- 1 + foldind_liver * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * duration_induction))
+    ind_gut <- 1 + foldind_gut * CONMED_RIFAMPICIN * (1 - exp(-kdeg_enzyme * duration_induction))
 
     # Midazolam clearance (well-stirred, Michaelis-Menten intrinsic) ---------
     cmdz_um <- central / vc * 1000 / 326 # midazolam in umol/L (MW 326 g/mol)
@@ -288,7 +292,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
 
     # ODEs -------------------------------------------------------------------
     d/dt(depot) <- -ktr * depot
-    d/dt(transit1) <- ktr * depot - ktr * transit1 - cl_gut * fpe * transit1
+    d/dt(transit1) <- ktr * depot - ktr * transit1 - cl_gut * sf_cl_gut_first_pass * transit1
     d/dt(transit2) <- ktr * transit1 - ka * transit2
     d/dt(central) <- ka * transit2 + q / vp * peripheral1 - q / vc * central - cl_liver / vc * central
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
@@ -303,15 +307,15 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     d/dt(peripheral1_ketoconazole) <- q_ketoconazole / vc_ketoconazole * depot_ketoconazole -
       q_ketoconazole / vp_ketoconazole * peripheral1_ketoconazole
 
-    d/dt(total_cholesterol) <- kin_total_cholesterol - kout_total_cholesterol * total_cholesterol
-    d/dt(hydroxycholesterol_4beta) <- kform_hydroxycholesterol_4beta * enzyme_liver * inh_hydroxycholesterol_4beta * total_cholesterol - kout_hydroxycholesterol_4beta * hydroxycholesterol_4beta
-    d/dt(hydroxycholesterol_4alpha) <- kform_hydroxycholesterol_4alpha * total_cholesterol - kout_hydroxycholesterol_4alpha * hydroxycholesterol_4alpha
+    d/dt(cholesterol_total) <- kin_cholesterol_total - kout_cholesterol_total * cholesterol_total
+    d/dt(hydroxycholesterol_4beta) <- kform_hydroxycholesterol_4beta * enzyme_liver * inh_hydroxycholesterol_4beta * cholesterol_total - kout_hydroxycholesterol_4beta * hydroxycholesterol_4beta
+    d/dt(hydroxycholesterol_4alpha) <- kform_hydroxycholesterol_4alpha * cholesterol_total - kout_hydroxycholesterol_4alpha * hydroxycholesterol_4alpha
     d/dt(enzyme_liver) <- kdeg_enzyme * ind_liver - kdeg_enzyme * enzyme_liver
     d/dt(enzyme_gut) <- kdeg_enzyme * ind_gut - kdeg_enzyme * enzyme_gut
 
     f(depot_ketoconazole) <- fdepot_ketoconazole
 
-    total_cholesterol(0) <- rbase_total_cholesterol
+    cholesterol_total(0) <- rbase_cholesterol_total
     hydroxycholesterol_4beta(0) <- rbase_hydroxycholesterol_4beta
     hydroxycholesterol_4alpha(0) <- rbase_hydroxycholesterol_4alpha
     enzyme_liver(0) <- 1
@@ -320,7 +324,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # Observations -----------------------------------------------------------
     Cc <- central / vc * 1000 / 0.326 # midazolam, nmol/L
     Cc ~ add(addSd) + prop(propSd)
-    total_cholesterol ~ add(addSd_total_cholesterol)
+    cholesterol_total ~ add(addSd_cholesterol_total)
     hydroxycholesterol_4beta ~ add(addSd_hydroxycholesterol_4beta)
     hydroxycholesterol_4alpha ~ add(addSd_hydroxycholesterol_4alpha)
   })

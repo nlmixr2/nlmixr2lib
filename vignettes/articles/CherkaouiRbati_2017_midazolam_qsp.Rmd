@@ -329,7 +329,7 @@ recip <- function(x) ifelse(is.infinite(x), 0, 1 / x)
 perp_params <- function(nm) {
   d <- drugs[drugs$drug == nm, ]
   c(
-    fub_perp = d$fub, fuh_perp = d$fuh, fug_perp = d$fugw, rbp_perp = d$RBP,
+    fu_blood_perp = d$fub, fu_hepatocyte_perp = d$fuh, fu_gut_wall_perp = d$fugw, rbp_perp = d$RBP,
     kp_remainder_perp = d$KpRB, kp_kidney_perp = d$KpK, kp_lung_perp = d$KpLungs,
     perm_perp = d$P, km2_perp = d$Km,
     rkm1_perp = if (d$fm3A4 > 0) 1 / d$Km else 0,

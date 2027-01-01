@@ -1,0 +1,15 @@
+names:
+- k3off
+- k4off
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k3off: EGF:EGFR/HER2 dephosphorylation rate constant in a HER2-signalling tumour
+    model.
+  k4off: HER2/HER2 dissociation rate constant in a HER2-signalling tumour model.
+example_models:
+- Hu_2026_trametinib_qsp.R
+- Zhou_2024_HER2breastCancer_qsp.R
+gloss: canonical parameters shared by the Hu 2026 and Zhou 2024 models, part 1 of
+  2
+section: Parameters shared within one model lineage

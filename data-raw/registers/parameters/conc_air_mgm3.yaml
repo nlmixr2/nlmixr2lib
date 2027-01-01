@@ -1,0 +1,12 @@
+names:
+- conc_air_mgm3
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  conc_air_mgm3: 'Concentration of the inhaled chemical in air (mg/m^3), held as a model constant.'
+example_models:
+- Campbell_2023_manganese_human_pbpk.R
+- Campbell_2023_manganese_monkey_pbpk.R
+- HuynhDelerme_2012_ethanol_pbpk.R
+gloss: inhaled air concentration (mg/m^3)
+section: Parameters shared within one model lineage

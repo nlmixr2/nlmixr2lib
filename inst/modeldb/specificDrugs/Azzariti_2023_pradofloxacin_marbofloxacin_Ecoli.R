@@ -19,11 +19,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
   # growing subpopulations of Figure 2; P (non-growing, drug-insensitive
   # persisters) is bact_resting, as in Nielsen_2007_semimechanistic_antibiotic_pd.R.
   paper_specific_compartments <- c("bact_susceptible1", "bact_susceptible2", "bact_resting")
-  paper_specific_parameters <- c(
-    "fold_ec50_marbo",
-    "fold_ec50_prado",
-    "fsusc1"
-  )
+  paper_specific_parameters <- c("fold_ec50_marbo", "fold_ec50_prado", "fsusc1")
 
   compartmentData <- list(
     bact_susceptible1 = list(
@@ -94,7 +90,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
 
   ini({
     # ---- Experimental design input -----------------------------------------
-    inoc <- fixed(5e5); label("Starting inoculum SLoad; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
+    inoculum <- fixed(5e5); label("Starting inoculum SLoad; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
 
     # ---- Bacterial growth system (Table 1, E. coli) ------------------------
     lkgrow <- log(2.00); label("Growth rate constant kgrowthmax, constant from time 0 (1/h)") # Table 1: KGROWTHMAX = 2.00 1/h (CV 2.57%, 1.90-2.10); no alpha for E. coli (Results 2.3)
@@ -136,7 +132,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
     expSd <- 2.17; label("Exponential residual error SD on the natural-log viable count (unitless)") # Supplementary Table S5: 'Error term stdev (Ln domain)' = 2.17
   })
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
 
@@ -174,17 +170,17 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
     kdrug_s2 <- kdrug_prado_s2 + kdrug_marbo_s2
 
     # Text S1: density-dependent transfer from S1 and S2 to P.
-    ksp <- (kgrowth - kdeath) * (bact_susceptible1 + bact_susceptible2 + bact_resting) / bmax
+    ksp <- (kgrow - kdeath) * (bact_susceptible1 + bact_susceptible2 + bact_resting) / bmax
 
-    d/dt(bact_susceptible1) <- kgrowth * bact_susceptible1 - (kdeath + kdrug_s1) * bact_susceptible1 -
+    d/dt(bact_susceptible1) <- kgrow * bact_susceptible1 - (kdeath + kdrug_s1) * bact_susceptible1 -
       ksp * bact_susceptible1
-    d/dt(bact_susceptible2) <- kgrowth * bact_susceptible2 - (kdeath + kdrug_s2) * bact_susceptible2 -
+    d/dt(bact_susceptible2) <- kgrow * bact_susceptible2 - (kdeath + kdrug_s2) * bact_susceptible2 -
       ksp * bact_susceptible2
     d/dt(bact_resting) <- ksp * (bact_susceptible1 + bact_susceptible2) - kdeath * bact_resting
 
     # Text S1: S1 = SLoad x F1 and S2 = SLoad x (1 - F1).
-    bact_susceptible1(0) <- inoc * fsusc1
-    bact_susceptible2(0) <- inoc * (1 - fsusc1)
+    bact_susceptible1(0) <- inoculum * fsusc1
+    bact_susceptible2(0) <- inoculum * (1 - fsusc1)
 
     # Viable count (S1 + S2 + P) in CFU/mL; Phoenix fitted the exponential
     # error Y = F * exp(eps) as an additive error on log(CFU/mL) (Text S1).

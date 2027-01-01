@@ -179,6 +179,8 @@ Chudasama_2026_enfortumab_mmae <- function() {
     notes = "EV-103 (NCT03288545; dose escalation / cohort A and cohort K EV + P arm, n = 121) and EV-302 (NCT04223856; EV + P arm, n = 432); exposure-response analysis population, Chudasama 2026 Table 1. Baseline albumin median 40 g/L, hemoglobin 122 g/L, tumour size 51.2 mm; ECOG PS 0 / 1 / 2 in 48% / 46% / 6%. The MMAE model was fitted to EV-103 / EV-302 PK data (Table S1); the ADC model (Zuo 2024) was fitted to 748 patients from five 2L+ monotherapy studies and externally validated on EV-103 / EV-302."
   )
 
+  paper_specific_parameters <- c("form_time_max", "lform_t50")
+
   ini({
     # ADC (enfortumab vedotin): Zuo 2024 Table 1, final model, adopted
     # unchanged by Chudasama 2026 (Table S1, EV ADC row). Clearances L/h,
@@ -190,17 +192,17 @@ Chudasama_2026_enfortumab_mmae <- function() {
     lq2 <- log(0.0397); label("ADC intercompartmental clearance to the second peripheral compartment Q3 (L/h)") # Zuo 2024 Table 1 final: Q3 = 0.0397 L/h
     lvp2 <- log(3.42); label("ADC second peripheral volume V3 (L)") # Zuo 2024 Table 1 final: V3 = 3.42 L
 
-    e_wt_cl <- 0.572; label("Power exponent of body weight on CLA, Q2 and Q3 (unitless)") # Zuo 2024 Table 1 final: Weight ~ CLA, Q2, Q3 = 0.572
-    e_wt_vc <- 0.607; label("Power exponent of body weight on V1, V2 and V3 (unitless)") # Zuo 2024 Table 1 final: Weight ~ V1, V2, V3 = 0.607
-    e_age_cl <- -0.325; label("Power exponent of age on CLA (unitless)") # Zuo 2024 Table 1 final: Age ~ CLA = -0.325
-    e_alb_cl <- -0.507; label("Power exponent of albumin on CLA (unitless)") # Zuo 2024 Table 1 final: Albumin ~ CLA = -0.507
-    e_form_processa_cl <- -0.110; label("Proportional change in CLA for manufacturing process A (unitless)") # Zuo 2024 Table 1 final: Manufacturer process (A) ~ CLA = -0.110
-    e_sexf_cl <- -0.138; label("Proportional change in CLA for female sex (unitless)") # Zuo 2024 Table 1 final: Sex (female) ~ CLA = -0.138
-    e_tumsz_cl <- 0.0555; label("Power exponent of baseline tumour SOD on CLA (unitless)") # Zuo 2024 Table 1 final: SOD ~ CLA = 0.0555
-    e_hgb_vc <- -0.380; label("Power exponent of hemoglobin on V1 (unitless)") # Zuo 2024 Table 1 final: Hemoglobin ~ V1 = -0.380
-    e_sexf_vc <- -0.148; label("Proportional change in V1 for female sex (unitless)") # Zuo 2024 Table 1 final: Sex (female) ~ V1 = -0.148
-    e_assay_intertek_vp2 <- -0.355; label("Proportional change in V3 for the Intertek analytical laboratory (unitless)") # Zuo 2024 Table 1 final: Analytic laboratory (Intertek) ~ V3 = -0.355
-    e_sexf_vp2 <- -0.139; label("Proportional change in V3 for female sex (unitless)") # Zuo 2024 Table 1 final: Sex (female) ~ V3 = -0.139
+    cov_wt_cl <- 0.572; label("Power exponent of body weight on CLA, Q2 and Q3 (unitless)") # Zuo 2024 Table 1 final: Weight ~ CLA, Q2, Q3 = 0.572
+    cov_wt_vc <- 0.607; label("Power exponent of body weight on V1, V2 and V3 (unitless)") # Zuo 2024 Table 1 final: Weight ~ V1, V2, V3 = 0.607
+    cov_age_cl <- -0.325; label("Power exponent of age on CLA (unitless)") # Zuo 2024 Table 1 final: Age ~ CLA = -0.325
+    cov_alb_cl <- -0.507; label("Power exponent of albumin on CLA (unitless)") # Zuo 2024 Table 1 final: Albumin ~ CLA = -0.507
+    cov_form_processa_cl <- -0.110; label("Proportional change in CLA for manufacturing process A (unitless)") # Zuo 2024 Table 1 final: Manufacturer process (A) ~ CLA = -0.110
+    cov_sexf_cl <- -0.138; label("Proportional change in CLA for female sex (unitless)") # Zuo 2024 Table 1 final: Sex (female) ~ CLA = -0.138
+    cov_tumsz_cl <- 0.0555; label("Power exponent of baseline tumour SOD on CLA (unitless)") # Zuo 2024 Table 1 final: SOD ~ CLA = 0.0555
+    cov_hgb_vc <- -0.380; label("Power exponent of hemoglobin on V1 (unitless)") # Zuo 2024 Table 1 final: Hemoglobin ~ V1 = -0.380
+    cov_sexf_vc <- -0.148; label("Proportional change in V1 for female sex (unitless)") # Zuo 2024 Table 1 final: Sex (female) ~ V1 = -0.148
+    cov_assay_intertek_vp2 <- -0.355; label("Proportional change in V3 for the Intertek analytical laboratory (unitless)") # Zuo 2024 Table 1 final: Analytic laboratory (Intertek) ~ V3 = -0.355
+    cov_sexf_vp2 <- -0.139; label("Proportional change in V3 for female sex (unitless)") # Zuo 2024 Table 1 final: Sex (female) ~ V3 = -0.139
 
     # Unconjugated MMAE: Chudasama 2026 Supplementary Table S1, final model
     # (run52.lst; credited to Zhang et al 2026, unpublished data).
@@ -209,7 +211,7 @@ Chudasama_2026_enfortumab_mmae <- function() {
     lq_mmae <- log(6.78); label("MMAE intercompartmental clearance QM (L/h)") # Table S1: QM 6.78 L/hr
     lvp_mmae <- log(44.1); label("MMAE peripheral volume VMP (L)") # Table S1: VMP 44.1 L
     mdar <- fixed(3.8); label("Drug-to-antibody ratio at the time of dosing DAR0 (unitless)") # Table S1: DAR0 3.8 (fixed); Zuo 2024 Figure S1: DAR(t) = 3.8 * exp(-BETA * TAD)
-    lkdar <- log(0.000432); label("Decline rate of the time-varying drug-to-antibody ratio BETA (1/h)") # Table S1: BETA 0.000432 (1/h)
+    lkdecay_dar <- log(0.000432); label("Decline rate of the time-varying drug-to-antibody ratio BETA (1/h)") # Table S1: BETA 0.000432 (1/h)
     form_time_max <- -0.6; label("Asymptotic change in log MMAE formation rate TMAX (unitless)") # Table S1: TMAX -0.6
     lform_t50 <- log(309); label("Time since first dose to half of the maximal formation decline TC50 (h)") # Table S1: TC50 309 hr
 
@@ -218,12 +220,12 @@ Chudasama_2026_enfortumab_mmae <- function() {
     mw <- fixed(146664.1); label("Enfortumab vedotin molecular weight (Da)") # Choules 2024 Table 1: 146,664.1 Da
     mw_mmae <- fixed(717.98); label("MMAE molecular weight (Da)") # Choules 2024 Table 2: 717.98 Da
 
-    e_wt_cl_mmae <- 0.369; label("Power exponent of body weight on CLM (unitless)") # Table S1: WTCLM 0.369
-    e_crcl_cl_mmae <- 0.228; label("Power exponent of creatinine clearance on CLM (unitless)") # Table S1: CrCLCLM 0.228
-    e_alb_cl_mmae <- 1.16; label("Power exponent of albumin on CLM (unitless)") # Table S1: ALBCLM 1.16
-    e_ecog_cl_mmae <- -0.143; label("Proportional change in CLM for ECOG PS >= 1 (unitless)") # Table S1: ECOG PS on CLM -0.143
-    e_alb_vc_mmae <- 0.861; label("Power exponent of albumin on VM (unitless)") # Table S1: ALBVM 0.861
-    e_wt_vc_mmae <- fixed(1); label("Exponent of body weight on VM (unitless)") # Table S1: WTVM 1 (fixed)
+    cov_wt_cl_mmae <- 0.369; label("Power exponent of body weight on CLM (unitless)") # Table S1: WTCLM 0.369
+    cov_crcl_cl_mmae <- 0.228; label("Power exponent of creatinine clearance on CLM (unitless)") # Table S1: CrCLCLM 0.228
+    cov_alb_cl_mmae <- 1.16; label("Power exponent of albumin on CLM (unitless)") # Table S1: ALBCLM 1.16
+    cov_ecog_cl_mmae <- -0.143; label("Proportional change in CLM for ECOG PS >= 1 (unitless)") # Table S1: ECOG PS on CLM -0.143
+    cov_alb_vc_mmae <- 0.861; label("Power exponent of albumin on VM (unitless)") # Table S1: ALBVM 0.861
+    cov_wt_vc_mmae <- fixed(1); label("Exponent of body weight on VM (unitless)") # Table S1: WTVM 1 (fixed)
 
     # ADC IIV: Zuo 2024 Table 1 reports CV%; omega^2 = log(1 + CV^2).
     etalcl ~ 0.040383 # Zuo 2024 Table 1 final: omega CLA 20.3 CV%
@@ -243,20 +245,20 @@ Chudasama_2026_enfortumab_mmae <- function() {
   model({
     # ADC covariates centred on the Zuo 2024 reference population (Figure 2
     # legend); categoric effects are proportional changes (1 + theta * x).
-    cov_cl <- (WT / 75)^e_wt_cl * (AGE / 68)^e_age_cl * (ALB / 39)^e_alb_cl *
-      (1 + e_form_processa_cl * FORM_ENFORTUMAB_PROCESSA) *
-      (1 + e_sexf_cl * SEXF) * (TUMSZ / 65)^e_tumsz_cl
-    cov_q <- (WT / 75)^e_wt_cl
-    cov_vc <- (WT / 75)^e_wt_vc * (HGB / 112)^e_hgb_vc * (1 + e_sexf_vc * SEXF)
-    cov_vp <- (WT / 75)^e_wt_vc
-    cov_vp2 <- (WT / 75)^e_wt_vc * (1 + e_assay_intertek_vp2 * ASSAY_LAB_INTERTEK) *
-      (1 + e_sexf_vp2 * SEXF)
+    cov_cl <- (WT / 75)^cov_wt_cl * (AGE / 68)^cov_age_cl * (ALB / 39)^cov_alb_cl *
+      (1 + cov_form_processa_cl * FORM_ENFORTUMAB_PROCESSA) *
+      (1 + cov_sexf_cl * SEXF) * (TUMSZ / 65)^cov_tumsz_cl
+    cov_q <- (WT / 75)^cov_wt_cl
+    cov_vc <- (WT / 75)^cov_wt_vc * (HGB / 112)^cov_hgb_vc * (1 + cov_sexf_vc * SEXF)
+    cov_vp <- (WT / 75)^cov_wt_vc
+    cov_vp2 <- (WT / 75)^cov_wt_vc * (1 + cov_assay_intertek_vp2 * ASSAY_LAB_INTERTEK) *
+      (1 + cov_sexf_vp2 * SEXF)
 
     # MMAE covariates (Table S1). Power models on continuous covariates;
     # references (75 kg, 60 mL/min, 40 g/L) are not printed, see covariateData.
-    cov_cl_mmae <- (WT / 75)^e_wt_cl_mmae * (CRCL / 60)^e_crcl_cl_mmae *
-      (ALB / 40)^e_alb_cl_mmae * (1 + e_ecog_cl_mmae * ECOG_GE1)
-    cov_vc_mmae <- (WT / 75)^e_wt_vc_mmae * (ALB / 40)^e_alb_vc_mmae
+    cov_cl_mmae <- (WT / 75)^cov_wt_cl_mmae * (CRCL / 60)^cov_crcl_cl_mmae *
+      (ALB / 40)^cov_alb_cl_mmae * (1 + cov_ecog_cl_mmae * ECOG_GE1)
+    cov_vc_mmae <- (WT / 75)^cov_wt_vc_mmae * (ALB / 40)^cov_alb_vc_mmae
 
     cl <- exp(lcl + etalcl) * cov_cl
     vc <- exp(lvc + etalvc) * cov_vc
@@ -269,7 +271,7 @@ Chudasama_2026_enfortumab_mmae <- function() {
     vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_vc_mmae
     q_mmae <- exp(lq_mmae)
     vp_mmae <- exp(lvp_mmae)
-    kdar <- exp(lkdar)
+    kdecay_dar <- exp(lkdecay_dar)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -288,7 +290,7 @@ Chudasama_2026_enfortumab_mmae <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- mdar * exp(-kdar * tad_dar)
+    dar <- mdar * exp(-kdecay_dar * tad_dar)
 
     # Table S1: EMPIR(t) = TMAX * t / (TC50 + t) applied to the formation
     # rate, with t the time since the first dose. Entered as exp(EMPIR),

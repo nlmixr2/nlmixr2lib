@@ -55,29 +55,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     "Ma",
     "IL6"
   )
-  paper_specific_parameters <- c(
-    "lasat",
-    "lbetab",
-    "lbetac",
-    "lbetak",
-    "lbsat",
-    "lci0",
-    "lcsat",
-    "ldeltai",
-    "ldeltam",
-    "leta",
-    "lg0",
-    "lil60",
-    "lkappa",
-    "lmi0",
-    "lmue",
-    "lmui",
-    "lmup",
-    "lsigmai",
-    "lsigmam",
-    "ltn0",
-    "ltp0"
-  )
+  paper_specific_parameters <- c("lk_ci_ce", "lsf_kkill_antigen_negative", "lk_cp_ce", "lk_memory_formation")
 
   compartmentData <- list(
     CI = list(analyte = "injected CAR-T cells", units = "cells", specimen = "blood cell", verified = TRUE),
@@ -123,102 +101,102 @@ Santurio_2025_cart_crs_qsp <- function() {
     # CAR-T and tumor layer (Eqs 1-7). Patient M44 fitted values, S3 Table.
     # All rate/magnitude parameters are log-transformed to stay positive.
     # -------------------------------------------------------------------
-    leta <- log(0.0011)
+    lk_ci_ce <- log(0.0011)
     label("Activation (engraftment) rate of injected CAR-T cells; eta (1/day)") # S3 Table, patient M44 eta = 0.0011
-    lkappa <- log(3.9881)
+    lkgrow_expander <- log(3.9881)
     label("Expansion rate of CAR-T expander cells; kappa (1/day)") # S3 Table, patient M44 kappa = 3.9881
     lk_memory_formation <- log(0.0101)
     label("Rate of long-term (persister) memory formation; epsilon (1/day)") # S3 Table, patient M44 epsilon = 0.0101
-    lmui <- log(7.4764)
+    lkdeath_cart_injected <- log(7.4764)
     label("Death/distribution rate of injected CAR-T cells; muI (1/day)") # S3 Table, patient M44 muI = 7.4764
-    lmue <- log(0.3697)
+    lkdeath_cart_expander <- log(0.3697)
     label("Death and exhaustion rate of CAR-T expander cells; muE (1/day)") # S3 Table, patient M44 muE = 0.3697
-    lmup <- log(0.0046)
+    lkdeath_cart_persister <- log(0.0046)
     label("Death rate of CAR-T persister cells; muP (1/day)") # S3 Table, patient M44 muP = 0.0046
-    lrho <- log(0.0871)
+    lkgrow <- log(0.0871)
     label("Tumor cell proliferation (growth) rate; rho (1/day)") # S3 Table, patient M44 rho = 0.0871
-    lgamma <- log(0.6668)
+    lkkill <- log(0.6668)
     label("Kill rate of antigen-positive tumor cells by CAR-T expanders; gamma (1/day)") # S3 Table, patient M44 gamma = 0.6668
-    lasat <- log(2.18e7)
+    lec50_antigen_binding <- log(2.18e7)
     label("Half-saturation constant for antigen-receptor binding F(TP); A (cells)") # S3 Table, patient M44 A = 2.18e7
-    lbsat <- log(6.12e5)
+    lec50_kill_effector <- log(6.12e5)
     label("Half-saturation constant for the tumor-kill functional response; B (cells)") # S3 Table, patient M44 B = 6.12e5
-    lg0 <- log(0.0160)
+    lsf_kkill_antigen_negative <- log(0.0160)
     label("Reduction factor for killing of antigen-negative tumor cells; g0 (unitless)") # S3 Table, patient M44 g0 = 0.0160
 
     # Universal (same for all patients), held fixed (S3 Table footnote, S2 Table)
     ltsmax <- fixed(log(4.25e12))
     label("Carrying capacity of tumor cells; K (cells)") # S3 Table footnote K = 4.25e12 (= 100% of blasts)
-    ltheta <- fixed(log(1e-8))
+    lk_cp_ce <- fixed(log(1e-8))
     label("Recruitment rate of persister CAR-T cells; theta (1/day)") # S3 Table footnote theta = 1e-8 (fixed; S2 Table note B)
 
     # -------------------------------------------------------------------
     # Macrophage and IL-6 layer (Eqs 8-11). Patient M44 fitted values, S3 Table.
     # -------------------------------------------------------------------
-    lsigmam <- log(1.04e8)
+    lkprod_macrophage_naive <- log(1.04e8)
     label("Basal production rate of naive macrophages; sigmaM (cells/day)") # S3 Table, patient M44 sigmaM = 1.04e8
-    ldeltam <- log(0.6286)
+    lkdeath_macrophage <- log(0.6286)
     label("Macrophage death rate (naive and activated); deltaM (1/day)") # S3 Table, patient M44 deltaM = 0.6286
-    lsigmai <- log(29.901)
+    lkprod_il6 <- log(29.901)
     label("Endogenous IL-6 production rate; sigmaI (ng/(L*day))") # S3 Table, patient M44 sigmaI = 29.901 (= deltaI * min IL-6; S2 Table note G)
-    ldeltai <- log(5.9801)
+    lkdeg_il6 <- log(5.9801)
     label("IL-6 natural decay rate; deltaI (1/day)") # S3 Table, patient M44 deltaI = 5.9801
-    lalpha <- log(1.621e-6)
+    lksyn_il6_macrophage <- log(1.621e-6)
     label("IL-6 release rate by activated macrophages; alpha (ng/(L*day*cell))") # S3 Table, patient M44 alpha = 1.621e-6
-    lbetab <- log(9.777e-12)
+    lkact_macrophage_antigen_binding <- log(9.777e-12)
     label("Macrophage activation rate, antigen-binding mechanism; betaB (1/(day*cell))") # S3 Table, patient M44 betaB = 9.777e-12
-    lbetak <- log(7.038e-15)
+    lkact_macrophage_damps <- log(7.038e-15)
     label("Macrophage activation rate, DAMPs-release mechanism; betaK (1/(day*cell))") # S3 Table, patient M44 betaK = 7.038e-15
-    lbetac <- log(6.92e-9)
+    lkact_macrophage_cd40_contact <- log(6.92e-9)
     label("Macrophage activation rate, CD40-CD40L contact mechanism; betaC (1/(day*cell))") # S3 Table, patient M44 CD40 term (row 'betaM') = 6.92e-9
-    lcsat <- fixed(log(1e10))
+    lec50_cd40_contact <- fixed(log(1e10))
     label("Half-saturation constant for CD40-contact activation; C (cells)") # S2/S3 Table C = 1e10 (fixed; within [1e9, 1e11] macrophage range)
 
     # -------------------------------------------------------------------
     # Initial conditions (patient M44, S3 Table / S1 Table). CE(0), CP(0) and
     # Ma(0) are fixed at zero (S3 Table footnote) and set in model().
     # -------------------------------------------------------------------
-    lci0 <- log(1.85e7)
+    lrbase_cart_injected <- log(1.85e7)
     label("Initial injected CAR-T cells = CAR-T dose; CI(0) (cells)") # S3 Table CI(0) = 1.85e7 (S1 Table: 0.5e6 cells/kg x 37 kg)
-    ltp0 <- log(1.11e8)
+    lrbase_tumor_antigen_positive <- log(1.11e8)
     label("Initial antigen-positive tumor burden; TP(0) (cells)") # S3 Table TP(0) = 1.11e8
-    ltn0 <- log(2.34e3)
+    lrbase_tumor_antigen_negative <- log(2.34e3)
     label("Initial antigen-negative tumor burden; TN(0) (cells)") # S3 Table TN(0) = 2.34e3
-    lmi0 <- log(9.27e10)
+    lrbase_macrophage_naive <- log(9.27e10)
     label("Initial naive macrophage count; Mi(0) (cells)") # S3 Table Mi(0) = 9.27e10
-    lil60 <- log(4.89)
+    lrbase_il6 <- log(4.89)
     label("Initial IL-6 concentration; IL6(0) (ng/L)") # S3 Table IL6(0) = 4.89 (first observed point; S2 Table)
   })
 
   model({
-    eta <- exp(leta)
-    kappa <- exp(lkappa)
+    k_ci_ce <- exp(lk_ci_ce)
+    kgrow_expander <- exp(lkgrow_expander)
     k_memory_formation <- exp(lk_memory_formation)
-    muI <- exp(lmui)
-    muE <- exp(lmue)
-    muP <- exp(lmup)
-    rho <- exp(lrho)
-    gamma <- exp(lgamma)
-    Asat <- exp(lasat)
-    Bsat <- exp(lbsat)
-    g0 <- exp(lg0)
+    muI <- exp(lkdeath_cart_injected)
+    muE <- exp(lkdeath_cart_expander)
+    muP <- exp(lkdeath_cart_persister)
+    kgrow <- exp(lkgrow)
+    kkill <- exp(lkkill)
+    Asat <- exp(lec50_antigen_binding)
+    Bsat <- exp(lec50_kill_effector)
+    sf_kkill_antigen_negative <- exp(lsf_kkill_antigen_negative)
     tsmax <- exp(ltsmax)
-    theta <- exp(ltheta)
-    sigmaM <- exp(lsigmam)
-    deltaM <- exp(ldeltam)
-    sigmaI <- exp(lsigmai)
-    deltaI <- exp(ldeltai)
-    alpha <- exp(lalpha)
-    betaB <- exp(lbetab)
-    betaK <- exp(lbetak)
-    betaC <- exp(lbetac)
-    Csat <- exp(lcsat)
+    k_cp_ce <- exp(lk_cp_ce)
+    sigmaM <- exp(lkprod_macrophage_naive)
+    deltaM <- exp(lkdeath_macrophage)
+    sigmaI <- exp(lkprod_il6)
+    deltaI <- exp(lkdeg_il6)
+    ksyn_il6_macrophage <- exp(lksyn_il6_macrophage)
+    betaB <- exp(lkact_macrophage_antigen_binding)
+    betaK <- exp(lkact_macrophage_damps)
+    betaC <- exp(lkact_macrophage_cd40_contact)
+    Csat <- exp(lec50_cd40_contact)
 
-    CI(0) <- exp(lci0)
-    TP(0) <- exp(ltp0)
-    TN(0) <- exp(ltn0)
-    Mi(0) <- exp(lmi0)
-    IL6(0) <- exp(lil60)
+    CI(0) <- exp(lrbase_cart_injected)
+    TP(0) <- exp(lrbase_tumor_antigen_positive)
+    TN(0) <- exp(lrbase_tumor_antigen_negative)
+    Mi(0) <- exp(lrbase_macrophage_naive)
+    IL6(0) <- exp(lrbase_il6)
 
     # Antigen-receptor binding response (Eq 5); antigen-negative cells do not
     # contribute to the antigen-mediated CAR-T processes, so F uses TP only.
@@ -230,29 +208,29 @@ Santurio_2025_cart_crs_qsp <- function() {
     # Zero-limit guard (Methods, "Model setup"): proliferation is set to zero
     # for any population below one cell, preventing artificial regrowth from
     # sub-cell numerical residuals. (CI and CP have no self-proliferation term.)
-    prolif_CE <- kappa * Ftp * CE * (CE >= 1)
-    grow_TP <- rho * TP * (1 - (TP + TN) / tsmax) * (TP >= 1)
-    grow_TN <- rho * TN * (1 - (TP + TN) / tsmax) * (TN >= 1)
+    prolif_CE <- kgrow_expander * Ftp * CE * (CE >= 1)
+    grow_TP <- kgrow * TP * (1 - (TP + TN) / tsmax) * (TP >= 1)
+    grow_TN <- kgrow * TN * (1 - (TP + TN) / tsmax) * (TN >= 1)
 
     # CAR-T cell phenotypes (Eqs 1-3)
-    d/dt(CI) <- -eta * Ftp * CI - muI * CI
-    d/dt(CE) <- eta * Ftp * CI + prolif_CE -
-      k_memory_formation * (1 - Ftp) * CE + theta * Ftp * CP - muE * CE
-    d/dt(CP) <- k_memory_formation * (1 - Ftp) * CE - theta * Ftp * CP - muP * CP
+    d/dt(CI) <- -k_ci_ce * Ftp * CI - muI * CI
+    d/dt(CE) <- k_ci_ce * Ftp * CI + prolif_CE -
+      k_memory_formation * (1 - Ftp) * CE + k_cp_ce * Ftp * CP - muE * CE
+    d/dt(CP) <- k_memory_formation * (1 - Ftp) * CE - k_cp_ce * Ftp * CP - muP * CP
 
     # Antigen-positive and antigen-negative tumor cells (Eqs 6-7)
-    d/dt(TP) <- grow_TP - gamma * satB * TP
-    d/dt(TN) <- grow_TN - g0 * gamma * satB * TN
+    d/dt(TP) <- grow_TP - kkill * satB * TP
+    d/dt(TN) <- grow_TN - sf_kkill_antigen_negative * kkill * satB * TN
 
     # Macrophage activation rate h (Eq 11): antigen-binding + DAMPs + CD40 contact
     hact <- betaB * Ftp * CE +
-      betaK * satB * (TP + g0 * TN) +
+      betaK * satB * (TP + sf_kkill_antigen_negative * TN) +
       betaC * (Ma / (Csat + Ma)) * CE
 
     # Macrophages and IL-6 (Eqs 8-10)
     d/dt(Mi) <- sigmaM - hact * Mi - deltaM * Mi
     d/dt(Ma) <- hact * Mi - deltaM * Ma
-    d/dt(IL6) <- sigmaI + alpha * Ma - deltaI * IL6
+    d/dt(IL6) <- sigmaI + ksyn_il6_macrophage * Ma - deltaI * IL6
 
     # Observations
     carT_total <- CI + CE + CP

@@ -106,17 +106,17 @@ and are cross-checked against Sahota 2015 Table 2.**
 | `lvc`                  | THETA(3)    | 2.78       | Vc = 16.12 L           | 16.15 L (5%)           |
 | `lq`                   | THETA(4)    | 0.542      | Q = 1.72 L/h           | 1.72 L/h (38%)         |
 | `lvp`                  | THETA(5)    | 2.87       | Vp = 17.64 L           | 17.57 L (16%)          |
-| `e_crcl_cl`            | THETA(15)   | 0.0153     | -                      | 0.015 (5%)             |
+| `cov_crcl_cl`            | THETA(15)   | 0.0153     | -                      | 0.015 (5%)             |
 | `lka`  (FIXED)         | THETA(14)   | 0.4055     | ka = 1.50 1/h          | 1.5 FIX                |
 | `lfdepot` (FIXED)      | THETA(13)   | 0 (log)    | F = 1                  | (paper: SC F fixed = 1)|
 | `lkout`                | THETA(1)    | -3.07      | kout = 0.0464 1/h      | 0.046 1/h (13%)        |
 | `lsap0`                | THETA(6)    | 3.44       | sap0 = 31.19 mg/L      | 31.10 mg/L (4%)        |
 | `lvp_sap`              | THETA(16)   | 2.50       | Vp_sap_ref = 12.18 L   | 12.15 L (17%)          |
 | `lq_sap`               | THETA(17)   | 1.05       | Q_sap_ref = 2.86 L/h   | 2.84 L/h (19%)         |
-| `e_amliver_q4`         | THETA(18)   | 4.01       | -                      | 4.01 (26%)             |
-| `e_sexf_sap0`          | THETA(19)   | -0.30      | -                      | -0.30 (23%)            |
-| `e_amload2_vp_sap`     | THETA(20)   | 6.39       | -                      | 6.39 (39%)             |
-| `e_amload3_vp_sap`     | THETA(21)   | 26.4       | -                      | 26.39 (26%)            |
+| `cov_amliver_q4`         | THETA(18)   | 4.01       | -                      | 4.01 (26%)             |
+| `cov_sexf_sap0`          | THETA(19)   | -0.30      | -                      | -0.30 (23%)            |
+| `cov_amload2_vp_sap`     | THETA(20)   | 6.39       | -                      | 6.39 (39%)             |
+| `cov_amload3_vp_sap`     | THETA(21)   | 26.4       | -                      | 26.39 (26%)            |
 | `lkon`                 | THETA(7)    | 14.5       | kon = 1.98e6 L/(mol h) | 1.94e6 L/(M h) (12%)   |
 | `lkint`                | THETA(8)    | 5.78 (lin) | kint = 5.78 1/h        | 5.78 1/h (11%)         |
 | `propSd`               | THETA(9)    | 0.286      | -                      | PK 28.62% (28%)        |
@@ -186,11 +186,11 @@ make_cohort <- function(subjects, id_offset = 0L) {
     # plasma concentration over the depletion phase.
     ev <- rxode2::et(amt = 240, rate = 10, cmt = "central", time = 0) |>
       rxode2::et(obs_times, cmt = "central") |>
-      rxode2::et(obs_times, cmt = "total_target")
+      rxode2::et(obs_times, cmt = "target_total")
     df <- as.data.frame(ev)
     # Observation rows sit on the ODE states the outputs are computed from;
     # dvid names the output (1 = Cc, 2 = sap, the order of the model's ~ lines).
-    df$dvid    <- ifelse(df$evid == 0L, match(df$cmt, c("central", "total_target")), NA_integer_)
+    df$dvid    <- ifelse(df$evid == 0L, match(df$cmt, c("central", "target_total")), NA_integer_)
     df$id      <- id_offset + s$id
     df$CRCL    <- s$CRCL
     df$DIS_AMYLOID_LOAD  <- s$DIS_AMYLOID_LOAD
@@ -442,7 +442,7 @@ all 21 THETAs and 11 OMEGAs. Notable cell-level matches:
   encodes SEX as 1 = male, 2 = female. The canonical SEXF column is
   1 = female, 0 = male, so users feeding the bundle's CSV into this
   model must derive `SEXF = as.integer(SEX == 2)`. This is documented
-  in `inst/references/covariate-columns.md` as a SEXF source alias.
+  in `data-raw/registers/covariates/` as a SEXF source alias.
 - **Bundle "FSC = 1 FIXED".** Sahota 2015 Methods notes the SC
   bioavailability was estimated at 1.06 +/- 0.18 from previous studies
   in a small cohort, "we therefore assumed complete bioavailability
@@ -454,7 +454,7 @@ all 21 THETAs and 11 OMEGAs. Notable cell-level matches:
   flags it as a warning. The deviation is justified: the source model
   has a target (SAP) with its own central + peripheral distribution,
   and the registered names (`target` for free, `complex` for bound,
-  `total_target` for total under QSS / MM TMDD) do not cover the
+  `target_total` for total under QSS / MM TMDD) do not cover the
   "free target peripheral compartment" concept.
 - **`KOFF` is computed in the `.ctl` but not used in the `$DES`.** The
   bundle defines `KD = 10 nM` and `KOFF = KON * KD` (.ctl lines
@@ -469,7 +469,7 @@ all 21 THETAs and 11 OMEGAs. Notable cell-level matches:
   nlmixr2 model for the same reason.
 - **Mixed-units compartments.** Following the source `.ctl`, the
   CPHPC compartments (`depot`, `central`, `peripheral1`) carry mass in
-  mg, while the SAP / complex compartments (`total_target`,
+  mg, while the SAP / complex compartments (`target_total`,
   `target_peripheral`, `complex`) carry concentration in mol/L. Unit
   conversions between the two systems use the molecular weights
   `MOLCPH = 340.37 kDa` (CPHPC) and `MOLSAP = 5 * 25 kDa` (SAP

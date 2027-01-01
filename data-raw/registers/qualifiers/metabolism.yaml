@@ -1,0 +1,10 @@
+names:
+- metabolism
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: metabolism.'
+example_models:
+- Carter_2020_pitavastatin_eltrombopag_pbpk.R
+- Chairat_2016_oseltamivir.R
+- Chen_2016_deoxypodophyllotoxin_dog_pbpk.R
+gloss: process word
+section: Processes

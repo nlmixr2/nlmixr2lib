@@ -6,11 +6,6 @@ names:
 - f_alvrt
 - f_seg_airway
 - f_seg_lobe
-- fvll
-- fvlt
-- fvrl
-- fvrm
-- fvrt
 - peff_lung
 - ph_fluid
 - ph_mass
@@ -28,11 +23,6 @@ name_notes:
   f_alvrt: alveolar air volume fraction of the right top lung lobe.
   f_seg_airway: fraction of pulmonary blood, tissue mass, and ELF in each airway segment.
   f_seg_lobe: fraction of pulmonary blood, tissue mass, and ELF in each lung lobe.
-  fvll: ventilation fraction of the left lower lung lobe.
-  fvlt: ventilation fraction of the left top lung lobe.
-  fvrl: ventilation fraction of the right lower lung lobe.
-  fvrm: ventilation fraction of the right middle lung lobe.
-  fvrt: ventilation fraction of the right top lung lobe.
   peff_lung: effective lung permeability.
   ph_fluid: pH of the lung epithelial-lining-fluid compartment in a multi-compartment
     lung model.

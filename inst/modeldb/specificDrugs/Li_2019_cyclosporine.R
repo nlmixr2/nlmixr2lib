@@ -170,20 +170,20 @@ Li_2019_cyclosporine <- function() {
     lvc <- log(3100); label("Typical volume of distribution V at 70 kg, POD 9 d (L)") # Li 2019 Table 3: V = 3100 L (RSE 13.1%)
 
     # Allometric exponents fixed (Li 2019 Eq. 3 and text).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70) on CL (unitless)") # Li 2019 Methods 'Covariate analysis': PWR fixed at 0.75 for clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT / 70) on V (unitless)") # Li 2019 Methods 'Covariate analysis': PWR fixed at 1 for distribution volume
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70) on CL (unitless)") # Li 2019 Methods 'Covariate analysis': PWR fixed at 0.75 for clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT / 70) on V (unitless)") # Li 2019 Methods 'Covariate analysis': PWR fixed at 1 for distribution volume
 
     # Covariate effects, Li 2019 Eq. 4 and Eq. 5:
     #   CL = CLpop * (WT/70)^0.75 * (1 - theta_TAF * TAF) * (1 - (POD - 9) * theta_POD_CL)
     #        * (eGFR / 172.46)^theta_eGFR * exp(eta), then * 0.984 (CC) or * 1.22 (CT, TT)
     #   V  = Vpop * (WT/70) * (1 - (POD - 9) * theta_POD_V) * exp(eta)
-    e_azole_cl <- 0.36; label("Fractional decrease in CL with a concomitant triazole antifungal (unitless)") # Li 2019 Table 3: theta TAF-CL = 0.36 (RSE 16.3%)
-    e_pod_cl <- 0.00703; label("Fractional decrease in CL per post-operative day above 9 d (1/day)") # Li 2019 Table 3: theta POD-CL = 0.00703 (RSE 21.5%)
-    e_pod_vc <- 0.0197; label("Fractional decrease in V per post-operative day above 9 d (1/day)") # Li 2019 Table 3: theta POD-V = 0.0197 (RSE 29.8%)
-    e_crcl_cl <- 0.545; label("Power exponent of (eGFR / 172.46) on CL (unitless)") # Li 2019 Table 3: theta eGFR-CL = 0.545 (RSE 29.9%)
-    e_cyp3a4_wild_cl <- 0.984; label("CL multiplier for CYP3A4*1G (rs2242480) CC (unitless)") # Li 2019 Table 3: Gene-1 ON CL = 0.984 (RSE 8.1%); Gene 1 = CC
-    e_cyp3a4_varhom_cl <- 1.22; label("CL multiplier for CYP3A4*1G (rs2242480) TT (unitless)") # Li 2019 Table 3: Gene-2 ON CL = 1.22 (RSE 10.1%); Gene 2 = TT
-    e_cyp3a4_het_cl <- 1.22; label("CL multiplier for CYP3A4*1G (rs2242480) CT (unitless)") # Li 2019 Table 3: Gene-3 ON CL = 1.22 (RSE 8.9%); Gene 3 = CT
+    cov_azole_cl <- 0.36; label("Fractional decrease in CL with a concomitant triazole antifungal (unitless)") # Li 2019 Table 3: theta TAF-CL = 0.36 (RSE 16.3%)
+    cov_pod_cl <- 0.00703; label("Fractional decrease in CL per post-operative day above 9 d (1/day)") # Li 2019 Table 3: theta POD-CL = 0.00703 (RSE 21.5%)
+    cov_pod_vc <- 0.0197; label("Fractional decrease in V per post-operative day above 9 d (1/day)") # Li 2019 Table 3: theta POD-V = 0.0197 (RSE 29.8%)
+    cov_crcl_cl <- 0.545; label("Power exponent of (eGFR / 172.46) on CL (unitless)") # Li 2019 Table 3: theta eGFR-CL = 0.545 (RSE 29.9%)
+    cov_cyp3a4_wild_cl <- 0.984; label("CL multiplier for CYP3A4*1G (rs2242480) CC (unitless)") # Li 2019 Table 3: Gene-1 ON CL = 0.984 (RSE 8.1%); Gene 1 = CC
+    cov_cyp3a4_varhom_cl <- 1.22; label("CL multiplier for CYP3A4*1G (rs2242480) TT (unitless)") # Li 2019 Table 3: Gene-2 ON CL = 1.22 (RSE 10.1%); Gene 2 = TT
+    cov_cyp3a4_het_cl <- 1.22; label("CL multiplier for CYP3A4*1G (rs2242480) CT (unitless)") # Li 2019 Table 3: Gene-3 ON CL = 1.22 (RSE 8.9%); Gene 3 = CT
 
     # Inter-individual variability, exponential (Li 2019 Eq. 1). Table 3
     # labels the rows 'omega^2', so they are variances:
@@ -203,14 +203,14 @@ Li_2019_cyclosporine <- function() {
   model({
     # 1. CYP3A4*1G genotype multiplier (Li 2019 Results text below Eq. 5):
     # CC -> 0.984, CT or TT -> 1.22.
-    cyp3a4_cl <- e_cyp3a4_wild_cl * (SNP_CYP3A4_RS2242480_VAR_COUNT == 0) +
-      e_cyp3a4_het_cl * (SNP_CYP3A4_RS2242480_VAR_COUNT == 1) +
-      e_cyp3a4_varhom_cl * (SNP_CYP3A4_RS2242480_VAR_COUNT == 2)
+    cyp3a4_cl <- cov_cyp3a4_wild_cl * (SNP_CYP3A4_RS2242480_VAR_COUNT == 0) +
+      cov_cyp3a4_het_cl * (SNP_CYP3A4_RS2242480_VAR_COUNT == 1) +
+      cov_cyp3a4_varhom_cl * (SNP_CYP3A4_RS2242480_VAR_COUNT == 2)
 
     # 2. Individual parameters (Li 2019 Eq. 4 and Eq. 5)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 - e_azole_cl * CONMED_AZOLE) *
-      (1 - (POD - 9) * e_pod_cl) * (CRCL / 172.46)^e_crcl_cl * cyp3a4_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 - (POD - 9) * e_pod_vc)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 - cov_azole_cl * CONMED_AZOLE) *
+      (1 - (POD - 9) * cov_pod_cl) * (CRCL / 172.46)^cov_crcl_cl * cyp3a4_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 - (POD - 9) * cov_pod_vc)
 
     # 3. Micro-constant and ODE. All modelled troughs followed intravenous
     # 2 h infusions (Li 2019 'CsA administration'), so doses enter central.

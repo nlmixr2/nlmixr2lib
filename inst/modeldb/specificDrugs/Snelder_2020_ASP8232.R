@@ -12,7 +12,7 @@ Snelder_2020_ASP8232 <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lsl")
+  paper_specific_parameters <- c("lsvap1c", "f_mvap1c", "f_mvap1p1", "f_mvap1p2", "pow_act", "factor_res_phase2")
 
   compartmentData <- list(
     depot = list(analyte = "ASP8232", units = "nmol", specimen = "administration site", verified = FALSE),
@@ -103,7 +103,7 @@ Snelder_2020_ASP8232 <- function() {
     # ------------------------------------------------------------------
     # VAP-1 activity model -- power function on free (unbound) sVAP-1c.
     # ------------------------------------------------------------------
-    lsl     <- log(851);   label("Slope for VAP-1 plasma activity power model SL (1/h)")       # Snelder 2020 Table 4 (SL = 851 1/h, RSE 2.99%)
+    lslope_vap1_activity     <- log(851);   label("Slope for VAP-1 plasma activity power model SL (1/h)")       # Snelder 2020 Table 4 (SL = 851 1/h, RSE 2.99%)
     pow_act <- 0.851;                label("Power exponent for VAP-1 plasma activity power model (unitless)")   # Snelder 2020 Table 4 (POW = 0.851, RSE 1.76%)
 
     # ------------------------------------------------------------------
@@ -112,8 +112,8 @@ Snelder_2020_ASP8232 <- function() {
     emax_egfr_cl  <- 1.3;                     label("Emax of the sigmoid-Emax effect of baseline eGFR on CL (fraction)")     # Snelder 2020 Table 4 (Emax eGFR on CL/F1 = 1.3, RSE 15.5%)
     lec50_egfr_cl <- log(77);                 label("EC50 of the sigmoid-Emax effect of baseline eGFR on CL (mL/min/1.73 m^2)")  # Snelder 2020 Table 4 (EC50 eGFR on CL/F1 = 77 mL/min/1.73 m^2, RSE 3.95%)
     hill_egfr_cl  <- fixed(10);               label("Hill exponent of the sigmoid-Emax effect of baseline eGFR on CL (unitless)")    # Snelder 2020 Table 4 (POW eGFR on CL/F1 = 10 fixed; nearly-step-function around EC50)
-    e_egfr_fdepot <- -0.257;                  label("Power exponent of baseline eGFR on F1; centred at 90 mL/min/1.73 m^2 (unitless)")  # Snelder 2020 Table 4 (eGFR on F1 = -0.257, RSE 32.8%)
-    e_sexf_vap1   <- 0.125;                   label("Fractional increase in all VAP-1 concentrations for females (unitless)")   # Snelder 2020 Table 4 (SEX on VAP-1 concentrations = 0.125, RSE 28.4%; direction confirmed by paper text 'VAP-1 concentrations were found to be 12.5% higher for females')
+    cov_egfr_fdepot <- -0.257;                  label("Power exponent of baseline eGFR on F1; centred at 90 mL/min/1.73 m^2 (unitless)")  # Snelder 2020 Table 4 (eGFR on F1 = -0.257, RSE 32.8%)
+    cov_sexf_vap1   <- 0.125;                   label("Fractional increase in all VAP-1 concentrations for females (unitless)")   # Snelder 2020 Table 4 (SEX on VAP-1 concentrations = 0.125, RSE 28.4%; direction confirmed by paper text 'VAP-1 concentrations were found to be 12.5% higher for females')
 
     # ------------------------------------------------------------------
     # Study-level residual-error factor for phase-2 studies (VIDI +
@@ -136,7 +136,7 @@ Snelder_2020_ASP8232 <- function() {
     # Encoded on the log parameters as etalcl, etalsvap1c, etalsl per
     # the log-normal transform convention.
     # ------------------------------------------------------------------
-    etalcl + etalsvap1c + etalsl ~ c(0.128,
+    etalcl + etalsvap1c + etalslope_vap1_activity ~ c(0.128,
                                      0.0213, 0.0735,
                                      -0.0301, -0.0222, 0.0574)
 
@@ -179,14 +179,14 @@ Snelder_2020_ASP8232 <- function() {
     q      <- exp(lq)
     q2     <- exp(lq2)
     vp2    <- exp(lvp2)
-    fdepot <- exp(lfdepot) * (CRCL / 90)^e_egfr_fdepot
+    fdepot <- exp(lfdepot) * (CRCL / 90)^cov_egfr_fdepot
 
     # ------------------------------------------------------------------
     # 2. Individual VAP-1 pool concentrations (nmol/L). sVAP-1c
     #    carries the only VAP-1 IIV; the mVAP-1 pools are proportional
     #    factors on sVAP-1c and inherit the 12.5% female shift.
     # ------------------------------------------------------------------
-    sex_vap1_mult <- 1 + e_sexf_vap1 * SEXF
+    sex_vap1_mult <- 1 + cov_sexf_vap1 * SEXF
     svap1c        <- exp(lsvap1c + etalsvap1c) * sex_vap1_mult
     mvap1c        <- svap1c * f_mvap1c
     mvap1p1       <- svap1c * f_mvap1p1
@@ -272,7 +272,7 @@ Snelder_2020_ASP8232 <- function() {
     # VAP1_activity   (arb.  ) : Eq 12 -- power function of free
     #                                     sVAP-1 concentration.
     # ------------------------------------------------------------------
-    sl_i         <- exp(lsl + etalsl)
+    sl_i         <- exp(lslope_vap1_activity + etalslope_vap1_activity)
     Cc           <- phi_drug_c * asp_c + (1 - phi_drug_c) * asp_c * svap1c / tvap1c
     svap1        <- svap1c
     vap1activity <- sl_i * (phi_tvap1_c * svap1c)^pow_act

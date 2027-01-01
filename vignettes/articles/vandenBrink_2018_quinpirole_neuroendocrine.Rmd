@@ -1,0 +1,368 @@
+---
+title: "Quinpirole neuroendocrine multi-biomarker PK/PD in rat (van den Brink 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quinpirole neuroendocrine multi-biomarker PK/PD in rat (van den Brink 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+van den Brink et al. (2018) gave male Wistar rats intravenous quinpirole, a
+dopamine D2/3 agonist, and measured quinpirole in plasma and in striatal brain
+extracellular fluid (brain ECF, by microdialysis) together with 13 plasma
+hormones and neuropeptides. Four anterior-pituitary hormones responded:
+adrenocorticotropic hormone (ACTH), growth hormone (GH), prolactin and
+thyroid-stimulating hormone (TSH). Each was described by an indirect-response
+PK/PD model driven by the quinpirole concentration at its target site, and the
+experiments were repeated after 7 days of daily dosing to capture
+repeat-treatment (day-8) changes.
+
+```{r model}
+mod <- readModelDb("vandenBrink_2018_quinpirole_rat")
+```
+
+* `r rxode2::rxode(mod)$description`
+* Citation: `r rxode2::rxode(mod)$reference`
+* Article: <https://doi.org/10.1111/bph.14452> (open access; the equations are
+  Data S2 and the day-8 covariate estimates are Table S1)
+
+The quinpirole plasma / brain ECF PK block is shared with
+`vandenBrink_2019_quinpirole_rat_plasma` and `_brain` (same parameter names and
+Table 1 values); this file adds the four neuroendocrine PK/PD models and their
+day-8 covariate effects, which the 2019 cluster-metabolomics files do not carry.
+
+# Population
+
+```{r population}
+str(rxode2::rxode(mod)$population)
+```
+
+Forty-four rats received 0 (n = 12), 0.17 (n = 16) or 0.86 (n = 16) mg/kg
+quinpirole IV on experiment day 1 and again on day 8, with the same dose given
+SC daily in between. Plasma hormones were sampled at -5, 5, 7.5, 10, 15, 25,
+45, 90, 120 and 180 min. Pharmacokinetics was fixed before the PD models were
+developed (two-stage approach); the PK parameters therefore carry `fixed()`.
+
+# Model structure and target sites
+
+Each hormone is an indirect-response model (van den Brink 2018 Data S2):
+
+| Hormone | Target site | Drug effect on release | Placebo baseline |
+| --- | --- | --- | --- |
+| ACTH | plasma | slope stimulation, `E = 1 + slope * Cplasma` (Eq. 9) in a pool model (Eq. 16) | flat (Eq. 4) |
+| GH | brain ECF | Emax inhibition, `E = 1 + Emax * C / (EC50 + C)` (Eq. 11/10), turnover (Eq. 15) | flat (Eq. 4) |
+| Prolactin | brain ECF | Emax inhibition, turnover | Bateman (Eq. 6) |
+| TSH | brain ECF | Emax inhibition (day-8 dose-dependent EC50), turnover | exponential decay (Eq. 7) |
+
+The ACTH pool / precursor model fills a releasable pool (`precursor1`) at rate
+`kDEG * baseline` and releases into plasma at `kREL * E`; GH, prolactin and TSH
+are single-pool turnover models whose production is `kDEG * baseline(t) * E`.
+
+# Source trace
+
+Every `ini()` value is traced to the source here, in addition to the in-file
+comments.
+
+| Parameter(s) | Value | Source |
+| --- | --- | --- |
+| `lcl`, `lcl_brain_influx`, `lcl_brain_efflux`, `lvc`, `lv_brain_ecf` | 0.71, 2.5, 0.52 L/h; 1.0, 0.12 L | Table 1 (fixed, two-stage PK) |
+| `etalcl`, `expSd`, `expSd_Cbrain_striatum` | 0.12; sqrt(0.08), sqrt(0.12) | Table 1 (fixed) |
+| ACTH `lrbase`, `lkdeg`, `lkrel`, `slope` | 2.80 pg/mL, 0.0150, 0.0055 1/min, 0.79 /(ng/mL) | Table S1 (with covariate) |
+| ACTH `etalrbase`, `expSd` | 0.71; sqrt(0.22) | Table S1 (with covariate) |
+| GH `lrbase`, `lkdeg`, `emax`, `lec50`, `expSd` | 992 pg/mL, 0.0282 1/min, -1, 101 ng/mL (calc EMAX/S0), sqrt(2.45) | Table 3 brainECF |
+| Prolactin `lrbase`, `lkdeg`, `emax`, `lec50`, `expSd` | 296 pg/mL, 0.068 1/min, -0.963, 0.556 ng/mL, sqrt(0.63) | Table S1 (with covariate) |
+| Prolactin placebo `extent`, `kin`, `kdec` | 8.72, 1.65, 1.55 1/min (all fixed) | Table S1 |
+| TSH `lrbase`, `lkdeg`, `emax`, `lec50`, `expSd` | 384 pg/mL, 0.070 1/min, -0.948, 27.1 ng/mL, sqrt(0.14) | Table S1 (with covariate) |
+| TSH placebo `kdec` | 0.00489 1/min (fixed) | Table S1 |
+| `etalrbase_prolactin`, `etalrbase_tsh` | 0.69, 0.071 | Table S1 (with covariate) |
+| Day-8 ACTH baseline, kREL | x1.85; x(1 + 2.1 * dose) | Table S1 (Eq. 17, 18) |
+| Day-8 prolactin baseline, extent | x(1 + 0.34 * dose); x0.34 | Table S1 (Eq. 18, 17) |
+| Day-8 TSH baseline, EC50 | x0.61; x(1 + 2.84 * dose) | Table S1 (Eq. 17, 18) |
+
+# Virtual cohort and simulation
+
+Each dose arm gets 100 virtual rats (the study had 12-16). Body weight was not
+reported, so every rat is assumed to weigh 0.25 kg; the dose in ug is
+`mg/kg x 0.25 x 1000`, given as an IV bolus into `central` at time 0. The two
+covariates are `DAY8` (0 = day 1, 1 = day 8) and `DOSE_QUINPIROLE_MGKG` (the
+mg/kg value, which drives the dose-dependent day-8 effects). Observation rows
+sit on `central`; `rxSolve` returns every state and endpoint column.
+
+```{r cohort}
+wt_kg <- 0.25
+obs_times <- sort(unique(c(seq(0, 180, by = 5), 7.5)))
+arms <- tibble::tribble(
+  ~label,           ~dose_mgkg, ~day8,
+  "0 mg/kg day 1",       0,       0L,
+  "0.17 mg/kg day 1",    0.17,    0L,
+  "0.86 mg/kg day 1",    0.86,    0L,
+  "0 mg/kg day 8",       0,       1L,
+  "0.17 mg/kg day 8",    0.17,    1L,
+  "0.86 mg/kg day 8",    0.86,    1L
+)
+
+make_arm <- function(n, dose_mgkg, day8, label, id_offset = 0L, times = obs_times) {
+  ids <- id_offset + seq_len(n)
+  dose <- tibble(
+    id = ids, time = 0, amt = dose_mgkg * wt_kg * 1000, evid = 1L,
+    cmt = "central", dvid = NA_integer_, DAY8 = day8, DOSE_QUINPIROLE_MGKG = dose_mgkg
+  )
+  # Observations sit on central with dvid = 1; rxSolve returns every state and
+  # endpoint column for this multi-endpoint model regardless of the dvid used.
+  obs <- tidyr::expand_grid(id = ids, time = times) |>
+    mutate(
+      amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+      DAY8 = day8, DOSE_QUINPIROLE_MGKG = dose_mgkg
+    )
+  bind_rows(dose, obs) |>
+    mutate(treatment = label) |>
+    arrange(id, time, desc(evid))
+}
+
+n_per_arm <- 100L
+events <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(n_per_arm, arms$dose_mgkg[i], arms$day8[i], arms$label[i],
+    id_offset = (i - 1L) * n_per_arm)
+}))
+
+# Typical-value (no random effects) solves, one rat per arm
+events_typ <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(1L, arms$dose_mgkg[i], arms$day8[i], arms$label[i], id_offset = i - 1L)
+}))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(20180725)
+keep_cols <- c("treatment", "DAY8", "DOSE_QUINPIROLE_MGKG")
+sim <- rxode2::rxSolve(mod, events, keep = keep_cols, useLinCmt = FALSE) |>
+  as.data.frame()
+typ <- rxode2::rxSolve(mod, events_typ,
+  keep = keep_cols, omega = NA, sigma = NA, useLinCmt = FALSE
+) |> as.data.frame()
+
+# No subject should fail to solve
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$prolactin), !anyNA(sim$tsh))
+```
+
+# Quinpirole PK (Figure 1)
+
+A two-compartment model with net active influx keeps unbound quinpirole in brain
+ECF about five-fold above plasma (kp,uu = 5; Table 1). The PK is unchanged by
+8-day dosing (Results), so day 1 and day 8 overlay.
+
+```{r pk-figure}
+sim |>
+  filter(DOSE_QUINPIROLE_MGKG > 0, DAY8 == 0, time >= 5) |>
+  select(id, time, treatment, Plasma = Cc, BrainECF = Cbrain_striatum) |>
+  pivot_longer(c(Plasma, BrainECF), names_to = "matrix", values_to = "conc") |>
+  group_by(treatment, matrix, time) |>
+  summarise(
+    Q05 = quantile(conc, 0.05), Q50 = median(conc), Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~matrix) +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Unbound quinpirole (ng/mL)",
+    title = "Quinpirole in plasma and brain ECF (median, 90% interval)",
+    caption = "Replicates Figure 1 of van den Brink 2018 (0.17 and 0.86 mg/kg arms)."
+  )
+```
+
+# Placebo baseline check (0 mg/kg arm)
+
+With no quinpirole the drug effect is 1, so each hormone follows its placebo
+baseline only: ACTH and GH are flat, prolactin shows the fast Bateman bump
+(peak at a few minutes), and TSH decays slowly. The flat hormones must hold
+their baseline to within rounding.
+
+```{r placebo-check}
+pl <- typ |> filter(DOSE_QUINPIROLE_MGKG == 0, DAY8 == 0)
+# ACTH and GH are flat baselines (Eq. 4): they must not move from baseline.
+stopifnot(
+  max(abs(pl$adrenocorticotropic_hormone / pl$adrenocorticotropic_hormone[1] - 1)) < 1e-4,
+  max(abs(pl$growth_hormone / pl$growth_hormone[1] - 1)) < 1e-4
+)
+# Prolactin Bateman placebo rises ~1.3x then returns toward baseline.
+prl_peak <- max(pl$prolactin) / pl$prolactin[1]
+stopifnot(prl_peak > 1.1, prl_peak < 1.6)
+prl_peak
+```
+
+# Hormone profiles, day 1 versus day 8 (Figure 4)
+
+Figure 4 contrasts the ACTH, prolactin and TSH responses after one versus eight
+days of treatment, baseline-normalised. We reproduce the 0.86 mg/kg arm with the
+typical-value solves.
+
+```{r figure-4, fig.height = 4}
+hormone_long <- function(df) {
+  df |>
+    select(time, treatment, DAY8, DOSE_QUINPIROLE_MGKG,
+      ACTH = adrenocorticotropic_hormone, Prolactin = prolactin, TSH = tsh) |>
+    pivot_longer(c(ACTH, Prolactin, TSH), names_to = "hormone", values_to = "conc")
+}
+
+fig4 <- typ |>
+  filter(DOSE_QUINPIROLE_MGKG == 0.86) |>
+  hormone_long() |>
+  group_by(hormone, DAY8) |>
+  mutate(rel = conc / conc[which.min(time)]) |>
+  ungroup() |>
+  mutate(day = factor(DAY8, levels = c(0, 1), labels = c("Day 1", "Day 8")))
+
+ggplot(fig4, aes(time, rel, colour = day)) +
+  geom_line() +
+  facet_wrap(~hormone, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Hormone / baseline",
+    title = "Neuroendocrine response at 0.86 mg/kg, day 1 vs day 8",
+    caption = "Replicates Figure 4B of van den Brink 2018 (ACTH, prolactin, TSH)."
+  )
+```
+
+The directions match the paper (Table S1, Results): ACTH rises (positive slope
+stimulation of release), prolactin and TSH fall (Emax inhibition). The day-8
+changes follow Table S1 -- a higher ACTH baseline and release, a higher
+prolactin baseline with smaller placebo bump, and a lower TSH baseline with
+reduced potency.
+
+```{r figure-4-direction}
+nadir_or_peak <- fig4 |>
+  group_by(hormone, day) |>
+  summarise(
+    extreme = if (hormone[1] == "ACTH") max(rel) else min(rel),
+    .groups = "drop"
+  )
+# ACTH goes up (>1), prolactin and TSH go down (<1) at 0.86 mg/kg
+stopifnot(
+  all(nadir_or_peak$extreme[nadir_or_peak$hormone == "ACTH"] > 1),
+  all(nadir_or_peak$extreme[nadir_or_peak$hormone == "Prolactin"] < 1),
+  all(nadir_or_peak$extreme[nadir_or_peak$hormone == "TSH"] < 1)
+)
+nadir_or_peak
+```
+
+# Concentration-effect relations (Figure 3)
+
+Figure 3 shows the simulated concentration-effect relationship of each hormone
+against the brain ECF quinpirole concentration (plasma for ACTH). We draw the
+drug-effect functions `E(C)` directly from the model parameters.
+
+```{r figure-3}
+p <- rxode2::rxode(mod)$theta
+conc <- 10^seq(-3, 4, length.out = 241)
+emax_fun <- function(emax, ec50) 1 + emax * conc / (ec50 + conc)
+curves <- bind_rows(
+  tibble(hormone = "ACTH (plasma)", conc = conc,
+    eff = 1 + p[["slope_adrenocorticotropic_hormone"]] * conc),
+  tibble(hormone = "GH", conc = conc,
+    eff = emax_fun(p[["emax_growth_hormone"]], exp(p[["lec50_growth_hormone"]]))),
+  tibble(hormone = "Prolactin", conc = conc,
+    eff = emax_fun(p[["emax_prolactin"]], exp(p[["lec50_prolactin"]]))),
+  tibble(hormone = "TSH", conc = conc,
+    eff = emax_fun(p[["emax_tsh"]], exp(p[["lec50_tsh"]])))
+)
+ggplot(curves, aes(conc, eff, colour = hormone)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "Quinpirole at target site (ng/mL)", y = "Relative release rate E(C)",
+    title = "Concentration-effect relations for the four hormones",
+    caption = "Replicates Figure 3 of van den Brink 2018 (day-1 parameters)."
+  )
+
+# Prolactin is the most potent (lowest EC50); TSH, GH, ACTH less so.
+ec50_tab <- c(
+  Prolactin = exp(p[["lec50_prolactin"]]),
+  TSH = exp(p[["lec50_tsh"]]),
+  GH = exp(p[["lec50_growth_hormone"]])
+)
+stopifnot(ec50_tab[["Prolactin"]] < ec50_tab[["TSH"]],
+  ec50_tab[["TSH"]] < ec50_tab[["GH"]])
+ec50_tab
+```
+
+# PKNCA check on quinpirole exposure
+
+The paper reports structural PK parameters (Table 1) rather than an NCA table,
+so this is an internal consistency check: NCA exposure of the simulated unbound
+plasma quinpirole must scale about dose-proportionally between the two active
+arms (linear elimination).
+
+```{r pknca}
+nca_in <- sim |>
+  filter(DOSE_QUINPIROLE_MGKG > 0, DAY8 == 0) |>
+  select(id, time, Cc, treatment, DOSE_QUINPIROLE_MGKG)
+stopifnot(!anyNA(nca_in$Cc), all(nca_in$Cc >= -1e-6 * max(nca_in$Cc)))
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_df <- nca_in |>
+  group_by(id, treatment, DOSE_QUINPIROLE_MGKG) |>
+  summarise(time = 0, dose_ug = DOSE_QUINPIROLE_MGKG[1] * wt_kg * 1000, .groups = "drop")
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose_ug ~ time | treatment + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 180, cmax = TRUE, auclast = TRUE)))
+res <- as.data.frame(nca$result)
+
+exposure <- res |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  left_join(distinct(nca_in, id, DOSE_QUINPIROLE_MGKG), by = "id") |>
+  group_by(PPTESTCD, DOSE_QUINPIROLE_MGKG) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = DOSE_QUINPIROLE_MGKG, values_from = median)
+exposure
+
+# Dose-normalised exposure should be similar across the two active arms
+auc <- exposure |> filter(PPTESTCD == "auclast")
+ratio <- (auc[["0.86"]] / 0.86) / (auc[["0.17"]] / 0.17)
+stopifnot(ratio > 0.8, ratio < 1.25)
+ratio
+```
+
+# Assumptions and deviations
+
+* **Prolactin Bateman placebo baseline (Data S2 Eq. 6).** The printed equation
+  is additive, `BSL + D * k_e / (k_DEC - k_IN) * (exp(-k_IN t) - exp(-k_DEC t))`,
+  and its numerator constant `k_e` is undefined (only `k_IN` and `k_DEC` are
+  tabulated). Integrated through the prolactin turnover ODE the additive form
+  produces a placebo rise of about +0.13% of baseline, which is invisible in
+  Figure 4 and leaves the day-8 extent multiplier (0.34, 11% RSE)
+  unidentifiable. The multiplicative form used here,
+  `BSL * (1 + D * k_IN / (k_DEC - k_IN) * (exp(-k_IN t) - exp(-k_DEC t)))`,
+  reproduces Figure 4 quantitatively (a ~1.3x peak at 2-5 min on day 1, ~1.1x on
+  day 8) and matches the 11% RSE. The maintainers encode the multiplicative
+  form.
+* **Day-8 prolactin baseline slope and extent factor.** Table S1 prints the
+  prolactin day-8 baseline slope (0.34) and extent factor (0.34) with no `(fix)`
+  tag, whereas every fixed parameter in Table S1 is explicitly tagged `(fix)`;
+  they are therefore encoded as estimated.
+* **GH drug effect.** The paper parameterises GH with the alternative Emax model
+  (EMAX, S0); this is algebraically identical to a standard Emax with
+  `EC50 = EMAX / S0 = 101 ng/mL` (Table 3 `calc`), which is how it is encoded.
+* **Two-stage PK.** PK was fixed before the PD models were developed, so the PK
+  parameters (structural, IIV and residual) carry `fixed()`.
+* **Placebo clock.** The prolactin Bateman and TSH exponential-decay placebo
+  baselines are functions of `time`; the clock is taken to start at the
+  injection (`time = 0`), the stress stimulus the placebo response reflects.
+* **Body weight.** Not reported; assumed 0.25 kg to convert mg/kg to the ug dose
+  amount. The mg/kg value is carried separately as `DOSE_QUINPIROLE_MGKG` for
+  the dose-dependent day-8 effects.
+* **GH baseline IIV.** Not identified in the paper (no IIV on the GH baseline),
+  so GH carries a typical baseline with no `eta`.
+```

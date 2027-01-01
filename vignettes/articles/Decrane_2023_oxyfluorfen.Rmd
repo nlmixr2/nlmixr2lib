@@ -252,7 +252,7 @@ iniDf <- rxode2::as.rxUi(mod_rat)$iniDf
 th <- setNames(iniDf$est, iniDf$name)
 
 f0 <- solve_pair(mod_rat, amt = 0, days = 2, covs = list(WT = RAT_WT), step = 12)$control[1, ]
-fr <- th[["fr_t4_t3"]]
+fr <- th[["f_conversion_t4_t3"]]
 
 flux <- data.frame(
   State = c("t4_thyroid", "t3_thyroid", "t4_serum", "t3_serum", "tsh_serum"),

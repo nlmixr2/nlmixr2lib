@@ -131,8 +131,8 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
     # (S5)-(S6) require both reflection coefficients to lie in (0, 1); a
     # beta(1, 1) prior enforced these bounds on the mean-group values during
     # estimation (Section 2.4).
-    sigma_tight <- 0.9504; label("Mean-group vascular reflection coefficient for tight tissues (unitless)")  # Karakitsios 2024 Table 4: rc1_mean = 0.9504 (95% CrI 0.895-0.990)
-    sigma_leaky <- 0.7674; label("Mean-group vascular reflection coefficient for leaky tissues (unitless)")  # Karakitsios 2024 Table 4: rc2_mean = 0.7674 (95% CrI 0.647-0.896)
+    reflection_vascular_tight <- 0.9504; label("Mean-group vascular reflection coefficient for tight tissues (unitless)")  # Karakitsios 2024 Table 4: rc1_mean = 0.9504 (95% CrI 0.895-0.990)
+    reflection_vascular_leaky <- 0.7674; label("Mean-group vascular reflection coefficient for leaky tissues (unitless)")  # Karakitsios 2024 Table 4: rc2_mean = 0.7674 (95% CrI 0.647-0.896)
     lcl         <- log(0.0064); label("Mean-group plasma clearance (L/h)")                                   # Karakitsios 2024 Table 4: CLp_mean = 0.0064 L/h (95% CrI 0.006-0.007)
 
     # Plasma volume is a fixed physiologic constant for a 70 kg person, not
@@ -147,8 +147,8 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
     # rather than a t distribution -- see vignette Assumptions and
     # deviations. Variance entered here is the reported SD squared.
     eta_study_lcl         ~ 0.01572516  # Karakitsios 2024 Table 4: gamma_CLp = 0.1254 -> 0.1254^2 = 0.01572516
-    eta_study_sigma_tight ~ 0.00114244  # Karakitsios 2024 Table 4: gamma_rc1 = 0.0338 -> 0.0338^2 = 0.00114244
-    eta_study_sigma_leaky ~ 0.03276100  # Karakitsios 2024 Table 4: gamma_rc2 = 0.1810 -> 0.1810^2 = 0.032761
+    eta_study_reflection_vascular_tight ~ 0.00114244  # Karakitsios 2024 Table 4: gamma_rc1 = 0.0338 -> 0.0338^2 = 0.00114244
+    eta_study_reflection_vascular_leaky ~ 0.03276100  # Karakitsios 2024 Table 4: gamma_rc2 = 0.1810 -> 0.1810^2 = 0.032761
 
     # Residual error. The paper's sigma_1 is an EXPONENTIAL error between the
     # model-predicted and observed MEAN concentrations (an aggregate-data
@@ -181,8 +181,8 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
     # exponential IGV is applied on the log scale, reproducing the paper's
     # log_CLp[i], log_rc1[i] and log_rc2[i] group parameters (Table 4).
     cl           <- exp(lcl + eta_study_lcl)
-    sigma_tightI <- sigma_tight * exp(eta_study_sigma_tight)
-    sigma_leakyI <- sigma_leaky * exp(eta_study_sigma_leaky)
+    sigma_tightI <- reflection_vascular_tight * exp(eta_study_reflection_vascular_tight)
+    sigma_leakyI <- reflection_vascular_leaky * exp(eta_study_reflection_vascular_leaky)
 
     cp     <- plasma / vplasma
     ctight <- tight / vtight

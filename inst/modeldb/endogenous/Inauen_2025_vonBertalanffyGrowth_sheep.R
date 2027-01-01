@@ -47,7 +47,7 @@ Inauen_2025_vonBertalanffyGrowth_sheep <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Sheep / Bertpool': A (kg) = 64.0 +/- 4.1
     bw0 <- 5.4
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Sheep / Bertpool': W0 (kg) = 5.4 +/- 1.1
-    lku <- log(0.0039)
+    lkgrow_max_relative <- log(0.0039)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Sheep / Bertpool': kU (10^-3 day^-1) = 3.9 +/- 0.3
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_vonBertalanffyGrowth_sheep <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, VonBertalanffy curve, weight W(t)
-    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 3) - 1) * exp(-9 / 4 * ku * age))^3
+    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 3) - 1) * exp(-9 / 4 * kgrow_max_relative * age))^3
 
     bw ~ pow(propSd, powExp)
   })

@@ -75,6 +75,8 @@ Saporta_2026_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ir_neu", "ir_int", "ir_com")
+
   ini({
     # ---- Plasma PK (Table 1) ---------------------------------------------
     lcl <- log(5.33); label("Log apparent meropenem clearance (L/h/kg)")                                       # Table 1: CL = 5.33 L/(h.kg), RSE 11%
@@ -121,9 +123,9 @@ Saporta_2026_meropenem <- function() {
     # bacterial count from control groups at 2 h after infection" (Materials
     # and Methods); the three medians are reported in Results. Observed data
     # summaries, not estimated parameters, hence fixed().
-    linoc_neu <- fixed(log(10^7.56)); label("Log initial susceptible bacterial count, neutropenic mice; per lung (CFU)")        # Results: median observed 7.56 log10 CFU/lung at 2 h after infection
-    linoc_int <- fixed(log(10^7.80)); label("Log initial susceptible bacterial count, intermediate suppression; per lung (CFU)") # Results: median observed 7.80 log10 CFU/lung at 2 h after infection
-    linoc_com <- fixed(log(10^7.52)); label("Log initial susceptible bacterial count, immunocompetent mice; per lung (CFU)")     # Results: median observed 7.52 log10 CFU/lung at 2 h after infection
+    linoculum_neutropenic <- fixed(log(10^7.56)); label("Log initial susceptible bacterial count, neutropenic mice; per lung (CFU)")        # Results: median observed 7.56 log10 CFU/lung at 2 h after infection
+    linoculum_intermediate <- fixed(log(10^7.80)); label("Log initial susceptible bacterial count, intermediate suppression; per lung (CFU)") # Results: median observed 7.80 log10 CFU/lung at 2 h after infection
+    linoculum_immunocompetent <- fixed(log(10^7.52)); label("Log initial susceptible bacterial count, immunocompetent mice; per lung (CFU)")     # Results: median observed 7.52 log10 CFU/lung at 2 h after infection
 
     # ---- Residual error --------------------------------------------------
     # PK was fitted log-transform-both-sides with additive terms on the
@@ -149,15 +151,15 @@ Saporta_2026_meropenem <- function() {
     if (IMMUNE_STATE < 0.5) {
       vc <- exp(lvc_neu)
       kphag <- ir_neu
-      inoc <- exp(linoc_neu)
+      inoc <- exp(linoculum_neutropenic)
     } else if (IMMUNE_STATE < 1.5) {
       vc <- exp(lvc_int)
       kphag <- ir_neu + ir_int
-      inoc <- exp(linoc_int)
+      inoc <- exp(linoculum_intermediate)
     } else {
       vc <- exp(lvc_com)
       kphag <- ir_neu + ir_int + ir_com
-      inoc <- exp(linoc_com)
+      inoc <- exp(linoculum_immunocompetent)
     }
     # "The digestion rate kdig was not significantly different from kphag"
     # (Results), so the final model constrains the two to be equal. No
@@ -171,7 +173,7 @@ Saporta_2026_meropenem <- function() {
     v_lung <- exp(lv_lung)
     q_elf <- exp(lq_elf)
     q_elf_lung <- exp(lq_elf_lung)
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)
@@ -201,8 +203,8 @@ Saporta_2026_meropenem <- function() {
     # the ELF concentration-time profile, was driving the bacterial killing"
     # (Results). Power and Emax models performed similarly (dOFV = -1.8) and
     # the Emax model was selected for biological plausibility.
-    cu <- fu * Cc
-    kdrug <- emax * cu / (ec50 + cu)
+    Cc_unbound <- fu * Cc
+    kdrug <- emax * Cc_unbound / (ec50 + Cc_unbound)
 
     # ---- 6. Bacterial system (equations 1-3) ------------------------------
     # kSD is linear in the S + D burden with proportionality
@@ -211,9 +213,9 @@ Saporta_2026_meropenem <- function() {
     # this term: they "contribute to the total CFU counts but not to Bmax, as
     # phagocytic cells were lysed prior to the counting procedure".
     bactSD <- bact_susceptible + bact_resting
-    kSD <- (kgrowth - kdeath) * bactSD / bmax
+    kSD <- (kgrow - kdeath) * bactSD / bmax
 
-    d/dt(bact_susceptible) <- kgrowth * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow * bact_susceptible -
       (kdeath + kdrug) * bact_susceptible -
       kSD * bact_susceptible -
       kphag * bact_susceptible

@@ -211,8 +211,8 @@ Ren_2026_rivaroxaban <- function() {
     # decreased with age") and the bootstrap CI (-0.391 to -0.070) all
     # agree that it is negative.
     # =================================================================
-    e_age_vc  <- -0.231; label("Age power exponent on V/F (unitless)")                    # Table 2 / Equation 13: -0.231 (CV 34.7%, bootstrap -0.391 to -0.070)
-    e_crcl_cl <-  0.270; label("Creatinine clearance power exponent on CL/F (unitless)")  # Table 2 / Equation 14: 0.270 (CV 23.9%, bootstrap 0.142-0.391)
+    cov_age_vc  <- -0.231; label("Age power exponent on V/F (unitless)")                    # Table 2 / Equation 13: -0.231 (CV 34.7%, bootstrap -0.391 to -0.070)
+    cov_crcl_cl <-  0.270; label("Creatinine clearance power exponent on CL/F (unitless)")  # Table 2 / Equation 14: 0.270 (CV 23.9%, bootstrap 0.142-0.391)
 
     # =================================================================
     # PD structural parameters (Ren 2026 Table 3). Methods Equation 5
@@ -238,7 +238,7 @@ Ren_2026_rivaroxaban <- function() {
     # age exponent above; Equation 15, the Results prose ("the
     # coefficient (theta) of ALT on slope was -0.201") and the bootstrap
     # CI (-0.305 to -0.100) all agree.
-    e_alt_slope <- -0.201; label("Alanine aminotransferase power exponent on the PT slope (unitless)")  # Table 3 / Equation 15: -0.201 (CV 26.1%, bootstrap -0.305 to -0.100)
+    cov_alt_slope <- -0.201; label("Alanine aminotransferase power exponent on the PT slope (unitless)")  # Table 3 / Equation 15: -0.201 (CV 26.1%, bootstrap -0.305 to -0.100)
 
     # =================================================================
     # Interindividual variability. Methods Equation 1 is exponential
@@ -289,8 +289,8 @@ Ren_2026_rivaroxaban <- function() {
     # normalized power terms of Equations 13 and 14.
     # =================================================================
     ka <- exp(lka)
-    vc <- exp(lvc + etalvc) * (AGE  / 63)^e_age_vc      # Equation 13
-    cl <- exp(lcl + etalcl) * (CRCL / 88.3)^e_crcl_cl   # Equation 14
+    vc <- exp(lvc + etalvc) * (AGE  / 63)^cov_age_vc      # Equation 13
+    cl <- exp(lcl + etalcl) * (CRCL / 88.3)^cov_crcl_cl   # Equation 14
 
     kel <- cl / vc
 
@@ -313,7 +313,7 @@ Ren_2026_rivaroxaban <- function() {
     # (Methods 2.4).
     # =================================================================
     rbase <- exp(lrbase + etalrbase)
-    slope <- exp(lslope + etalslope) * (ALT / 19)^e_alt_slope   # Equation 15
+    slope <- exp(lslope + etalslope) * (ALT / 19)^cov_alt_slope   # Equation 15
 
     PT <- rbase + slope * Cc
 

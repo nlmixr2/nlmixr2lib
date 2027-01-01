@@ -29,10 +29,7 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c(
-    "lgam",
-    "lsynt"
-  )
+  paper_specific_parameters <- c("lpow_moderator")
 
   compartmentData <- list(
     depot = list(analyte = "nicotinic acid", units = "umol/kg", specimen = "administration site", verified = TRUE),
@@ -120,7 +117,7 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
     lvc <- fixed(log(0.393)); label("Central volume Vc (L/kg)") # Table 1 SD: Vc = 0.393 (RSE 5.29%)
     lvp <- fixed(log(0.172)); label("Peripheral volume Vt (L/kg)") # Table 1 SD: Vt = 0.172 (RSE 35.2%)
     lq <- fixed(log(0.000852)); label("Intercompartmental clearance Cld (L/min/kg)") # Table 1 SD: Cld = 0.000852 (RSE 27.8%)
-    lsynt <- fixed(log(0.00355)); label("Endogenous NiAc synthesis rate Synt (umol/min/kg)") # Table 1 SD: Synt = 0.00355 (RSE 23.3%)
+    lksyn_niacin <- fixed(log(0.00355)); label("Endogenous NiAc synthesis rate Synt (umol/min/kg)") # Table 1 SD: Synt = 0.00355 (RSE 23.3%)
     lka <- fixed(log(0.00477)); label("First-order gut absorption rate ka (1/min)") # Table 1 SD: ka = 0.00477 (RSE 33.5%)
     ltmax_abs <- fixed(log(2.96)); label("Maximum saturable gut absorption rate Vmax,g (umol/min/kg)") # Table 1 SD: Vmax,g = 2.96 (RSE 21.3%)
     lkt_abs <- fixed(log(20.5)); label("Gut amount at half-maximal saturable absorption Km,g (umol/kg)") # Table 1 SD: Km,g = 20.5 (RSE 29.6%)
@@ -129,16 +126,16 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
     lrbase <- log(0.739); label("Baseline NEFA R0 (mmol/L)") # Table 4 separate SD: R0 = 0.739 (RSE 3.50%)
     lkout <- log(0.316); label("Fractional NEFA turnover kout (L/mmol/min)") # Table 4 separate SD: kout = 0.316 (RSE 9.83%)
     lktol <- log(0.0239); label("Moderator turnover rate ktol (1/min)") # Table 4 separate SD: ktol = 0.0239 (RSE 1.92%)
-    lkcap <- log(0.0281); label("NiAc-independent NEFA formation kcap (mmol/L/min)") # Table 4 separate SD: kcap = 0.0281 (RSE 9.85%)
-    lpmod <- log(1.15); label("Amplification factor p on moderator1 (unitless)") # Table 4 separate SD: p = 1.15 (RSE 2.61%)
+    lkprod_nefa_capillary <- log(0.0281); label("NiAc-independent NEFA formation kcap (mmol/L/min)") # Table 4 separate SD: kcap = 0.0281 (RSE 9.85%)
+    lpow_moderator <- log(1.15); label("Amplification factor p on moderator1 (unitless)") # Table 4 separate SD: p = 1.15 (RSE 2.61%)
     lic50 <- log(0.0757); label("NiAc IC50 of NEFA-formation inhibition (umol/L)") # Table 4 separate SD: IC50 = 0.0757 (RSE 14.9%)
-    lgam <- log(2.19); label("Sigmoidicity gamma of NiAc inhibition (unitless)") # Table 4 separate SD: gamma = 2.19 (RSE 4.33%)
+    lhill <- log(2.19); label("Sigmoidicity gamma of NiAc inhibition (unitless)") # Table 4 separate SD: gamma = 2.19 (RSE 4.33%)
     imax <- fixed(1); label("Maximal NiAc inhibition of NEFA formation Imax (fraction)") # Table 4: Imax = 1 (fixed, Initial Parameter Estimates)
 
     # ---- IIV: the paper's IIV % is taken as 100 * sqrt(omega) (CV^2 below); see vignette ----
     etalvmax_hi ~ fixed(0.927^2) # Table 1 SD: IIV Vmax1 92.7%
     etalvmax_lo ~ fixed(0.291^2) # Table 1 SD: IIV Vmax2 29.1%
-    etalsynt ~ fixed(1.09^2) # Table 1 SD: IIV Synt 109%
+    etalksyn_niacin ~ fixed(1.09^2) # Table 1 SD: IIV Synt 109%
     etalka ~ fixed(0.108^2) # Table 1 SD: IIV ka 10.8%
     etaltmax_abs ~ fixed(0.108^2) # Table 1 SD: IIV Vmax,g 10.8%
     etalrbase ~ 0.199^2 # Table 4 separate SD: IIV R0 19.9%
@@ -158,7 +155,7 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    synt <- exp(lsynt + etalsynt)
+    ksyn_niacin <- exp(lksyn_niacin + etalksyn_niacin)
     ka <- exp(lka + etalka)
     tmax_abs <- exp(ltmax_abs + etaltmax_abs)
     kt_abs <- exp(lkt_abs)
@@ -166,13 +163,13 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout + etalkout)
     ktol <- exp(lktol)
-    kcap <- exp(lkcap)
-    pmod <- exp(lpmod)
+    kprod_nefa_capillary <- exp(lkprod_nefa_capillary)
+    pow_moderator <- exp(lpow_moderator)
     ic50 <- exp(lic50 + etalic50)
-    gam <- exp(lgam)
+    hill <- exp(lhill)
 
     # Eq. 10: kin from the baseline steady state R = M1 = M8 = R0.
-    kin <- (kout * rbase^2 - kcap) * rbase^pmod
+    kin <- (kout * rbase^2 - kprod_nefa_capillary) * rbase^pow_moderator
 
     Cp <- central / vc
     Ct <- peripheral1 / vp
@@ -182,23 +179,23 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
     absSat <- tmax_abs * depot / (kt_abs + depot)
     d/dt(depot) <- -absLin - absSat
     # Eqs. 2-3 written as amounts per kg (Vc * dCp/dt); IV infusions dose central.
-    d/dt(central) <- absLin + absSat + synt - vmax_hi * Cp / (km_hi + Cp) - vmax_lo * Cp / (km_lo + Cp) - q * Cp + q * Ct
+    d/dt(central) <- absLin + absSat + ksyn_niacin - vmax_hi * Cp / (km_hi + Cp) - vmax_lo * Cp / (km_lo + Cp) - q * Cp + q * Ct
     d/dt(peripheral1) <- q * Cp - q * Ct
 
     # Endogenous NiAc steady state of Eqs. 2-3 with no dose: the single
     # positive root of a*Cp^2 + b*Cp + c = 0 (a < 0 < c).
-    aq <- synt - vmax_hi - vmax_lo
-    bq <- synt * (km_hi + km_lo) - vmax_hi * km_lo - vmax_lo * km_hi
-    cq <- synt * km_hi * km_lo
+    aq <- ksyn_niacin - vmax_hi - vmax_lo
+    bq <- ksyn_niacin * (km_hi + km_lo) - vmax_hi * km_lo - vmax_lo * km_hi
+    cq <- ksyn_niacin * km_hi * km_lo
     Cp0 <- (-bq - sqrt(bq * bq - 4 * aq * cq)) / (2 * aq)
     central(0) <- Cp0 * vc
     peripheral1(0) <- Cp0 * vp
 
     # Eq. 6: fraction of NEFA formation remaining, driven by total NiAc.
-    icp <- 1 - imax * Cp^gam / (ic50^gam + Cp^gam)
+    icp <- 1 - imax * Cp^hill / (ic50^hill + Cp^hill)
 
     # Eqs. 5 and 7-9.
-    d/dt(nefa) <- kin * icp / moderator1^pmod + kcap - kout * nefa * moderator8
+    d/dt(nefa) <- kin * icp / moderator1^pow_moderator + kprod_nefa_capillary - kout * nefa * moderator8
     d/dt(moderator1) <- ktol * (nefa - moderator1)
     d/dt(moderator2) <- ktol * (moderator1 - moderator2)
     d/dt(moderator3) <- ktol * (moderator2 - moderator3)

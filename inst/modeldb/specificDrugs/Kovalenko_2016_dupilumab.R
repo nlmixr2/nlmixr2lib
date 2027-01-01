@@ -36,7 +36,7 @@ Kovalenko_2016_dupilumab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lk32")
+  paper_specific_parameters <- c("lk21")
 
   compartmentData <- list(
     depot = list(analyte = "dupilumab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -74,15 +74,15 @@ Kovalenko_2016_dupilumab <- function() {
     # Structural PK parameters - final estimates from Table 2, "BLQ data included" column
     lvc     <- log(2.74);   label("central volume at 75 kg (L)")                     # Table 2: V2 = 2.74 L
     lkel     <- log(0.0459); label("linear elimination rate constant (1/day)")           # Table 2: kel = 0.0459 1/d
-    lk23    <- log(0.0652); label("central-to-peripheral rate constant (1/day)")        # Table 2: k23 = 0.0652 1/d
-    lk32    <- log(0.129);  label("peripheral-to-central rate constant (1/day)")        # Table 2: k32 = 0.129 1/d
+    lk12    <- log(0.0652); label("central-to-peripheral rate constant (1/day)")        # Table 2: k23 = 0.0652 1/d
+    lk21    <- log(0.129);  label("peripheral-to-central rate constant (1/day)")        # Table 2: k32 = 0.129 1/d
     lka     <- log(0.254);  label("first-order absorption rate constant (1/day)")       # Table 2: ka = 0.254 1/d
     lvmax   <- log(0.968);  label("Maximum target-mediated elimination rate Vmax (mg/L/day)")# Table 2: Vm = 0.968 mg/L/d
     km      <- fixed(0.01); label("Michaelis-Menten constant (mg/L)")                 # Table 2: km = 0.01 (fixed)
     lfdepot <- log(0.607);  label("subcutaneous bioavailability (fraction)")          # Table 2: F = 0.607
 
     # Covariate effect - allometric power of weight on central volume (Eq. 1: V2 = theta1 * (WT/75)^theta2)
-    e_wt_vc <- 0.705; label("weight exponent on central volume (unitless)")           # Table 2: V2 ~ weight = 0.705
+    cov_wt_vc <- 0.705; label("weight exponent on central volume (unitless)")           # Table 2: V2 ~ weight = 0.705
 
     # Inter-individual variability - Table 2 reports omega^2 directly
     etalvc ~ 0.0225  # Table 2: omega^2(V2) = 0.0225
@@ -97,17 +97,17 @@ Kovalenko_2016_dupilumab <- function() {
   })
   model({
     # Individual PK parameters; weight-adjusted central volume per Eq. 1
-    vc  <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    vc  <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     kel  <- exp(lkel + etalkel)
-    k23 <- exp(lk23)
-    k32 <- exp(lk32)
+    k12 <- exp(lk12)
+    k21 <- exp(lk21)
     ka  <- exp(lka + etalka)
     vmax <- exp(lvmax + etalvmax)
 
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central - k23 * central + k32 * peripheral1 -
+    d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1 -
                           central * (vmax / (km + central / vc))
-    d/dt(peripheral1) <-                              k23 * central - k32 * peripheral1
+    d/dt(peripheral1) <-                              k12 * central - k21 * peripheral1
 
     # Subcutaneous bioavailability; IV doses bypass the depot via the event record
     f(depot) <- exp(lfdepot)

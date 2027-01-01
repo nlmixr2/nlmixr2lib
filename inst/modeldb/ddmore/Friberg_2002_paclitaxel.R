@@ -65,6 +65,8 @@ Friberg_2002_paclitaxel <- function() {
     notes = "Population demographic detail (age, weight, sex, race) is not reproduced in the DDMORE bundle for DDMODEL00000186, and the original Friberg 2002 publication was not available when this model was built. n_subjects = 46 is the count of distinct IDs in the bundle's simulated dataset (`Simulated_WBC_pacl_ddmore.csv`); the bundle's NMTRAN re-fit on those data reports 45 individuals contributing to the eta shrinkage statistics, consistent with one subject having no usable observations after EVID filtering. The Friberg 2002 paper itself characterises the model on six drugs for both neutrophils and leukocytes; this DDMORE entry implements only the paclitaxel + leukocyte fit. See the validation vignette's Errata section for the full list of bundle-versus-publication caveats."
   )
 
+  paper_specific_parameters <- c("lslopu")
+
   ini({
     # Structural PD parameters - Executable_Myelosuppression.{mdl,xml} STRUCTURAL block
     # mirrored as the rendered NMTRAN $THETA in Output_simulated_SEE_NONMEM.lst lines 99-104.
@@ -77,7 +79,7 @@ Friberg_2002_paclitaxel <- function() {
     lcirc0 <- log(7.21);  label("Baseline circulating leukocyte count CIRC0 (10^9 cells/L)")             # POP_CIRC0 in .mdl PARAMETERS / STRUCTURAL
     lmtt   <- log(124);   label("Mean transit time MTT through the proliferation->circulation chain (h)") # POP_MTT
     lslopu <- log(28.9);  label("Linear drug-effect slope SLOPU on paclitaxel concentration (L/umol)")   # POP_SLOPU
-    gamma  <- 0.239;      label("Feedback exponent gamma on (CIRC0 / circ) (unitless)")                  # POP_GAMMA - no IIV in source
+    pow_feedback  <- 0.239;      label("Feedback exponent gamma on (CIRC0 / circ) (unitless)")                  # POP_GAMMA - no IIV in source
 
     # Inter-individual variability - diagonal $OMEGA in the rendered NMTRAN
     # (Output_simulated_SEE_NONMEM.lst lines 106-109). Each PPV is reported as a variance on
@@ -109,7 +111,7 @@ Friberg_2002_paclitaxel <- function() {
 
     # Drug effect on proliferation rate and feedback from circulating cells
     edrug <- 1 - slopu * Cc
-    feed  <- (circ0 / circ)^gamma
+    feed  <- (circ0 / circ)^pow_feedback
 
     # Transit-rate constant; the chain has 3 transit compartments (NN = 3 in the .mod) plus a
     # single proliferation compartment, so KTR = (NN + 1) / MTT = 4 / MTT.

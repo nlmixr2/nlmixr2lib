@@ -49,34 +49,47 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lktrans")
+  paper_specific_parameters <- c(
+    "lk_transcytosis",
+    "ltfr0_bbb_unbound",
+    "ltfr0_bcsfb_unbound",
+    "ltfr_neuron_total",
+    "ltfrpt",
+    "lfacq_becf",
+    "lfacbr"
+  )
 
   compartmentData <- list(
     central = list(analyte = "mab", units = NA_character_, specimen = "plasma", verified = FALSE),
     tissue_vasc = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
-    tissue_endo_u = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
-    tissue_endo_b = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
+    tissue_endosome_unbound = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
+    tissue_endosome_bound = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
     tissue_isf = list(analyte = "mab", units = NA_character_, specimen = "brain ISF", verified = FALSE),
     brain_vascular = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
-    bbb_endo_u = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
-    bbb_endo_b = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
+    bbb_endosome_unbound = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
+    bbb_endosome_bound = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
     brain_isf = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
-    bcsfb_endo_u = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
-    bcsfb_endo_b = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
+    bcsfb_endosome_unbound = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
+    bcsfb_endosome_bound = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
     csf = list(analyte = "mab", units = NA_character_, specimen = "CSF", verified = FALSE),
     lymph = list(analyte = "mab", units = NA_character_, specimen = "lymph", verified = FALSE),
     tissue_fcrn = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
     bbb_fcrn = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
     bcsfb_fcrn = list(analyte = "mab", units = NA_character_, specimen = "tissue", verified = FALSE),
     complex_plasma = list(analyte = "mab-TfR complex", units = NA_character_, specimen = "plasma", verified = FALSE),
-    delta_utfr_bbb = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
+    delta_tfr_bbb_unbound = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
     complex_bbb_lum = list(analyte = "mab-TfR complex", units = NA_character_, specimen = "tissue", verified = FALSE),
     complex_bbb_abl = list(analyte = "mab-TfR complex", units = NA_character_, specimen = "tissue", verified = FALSE),
-    utfr_bbb_abl = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
-    delta_utfr_bcsfb = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
+    tfr_bbb_abl_unbound = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
+    delta_tfr_bcsfb_unbound = list(
+      analyte = "TfR",
+      units = NA_character_,
+      specimen = "not applicable",
+      verified = FALSE
+    ),
     complex_bcsfb_lum = list(analyte = "mab-TfR complex", units = NA_character_, specimen = "tissue", verified = FALSE),
     complex_bcsfb_abl = list(analyte = "mab-TfR complex", units = NA_character_, specimen = "tissue", verified = FALSE),
-    utfr_bcsfb_abl = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
+    tfr_bcsfb_abl_unbound = list(analyte = "TfR", units = NA_character_, specimen = "not applicable", verified = FALSE),
     complex_neuron = list(analyte = "mab-TfR complex", units = NA_character_, specimen = "tissue", verified = FALSE)
   )
 
@@ -129,6 +142,18 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     )
   )
 
+  paper_specific_compartments <- c(
+    "delta_tfr_bbb_unbound",
+    "complex_bbb_lum",
+    "complex_bbb_abl",
+    "tfr_bbb_abl_unbound",
+    "delta_tfr_bcsfb_unbound",
+    "complex_bcsfb_lum",
+    "complex_bcsfb_abl",
+    "tfr_bcsfb_abl_unbound",
+    "complex_neuron"
+  )
+
   ini({
     # ============================================================
     # Population structural parameters: TfRpt, uTFR0_BBB, FACQ_BECF
@@ -137,8 +162,8 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     # multiplied by 3 = 0.768 nM per paper Results recalibration.
     # ============================================================
     ltfrpt          <- log(1672);    label("Total plasma TfR concentration TfRpt (nM)")                              # Muliaditan 2025 Table 2 (NHP, assumed same in human)
-    lutfr0_bbb      <- log(175);     label("Baseline luminal unbound TfR on BBB, uTFR0_BBB (nM)")                    # Muliaditan 2025 Table 2 (NHP, assumed same in human)
-    lutfr0_bcsfb    <- log(0.768);   label("Baseline luminal unbound TfR on BCSFB, uTFR0_BCSFB; 3x NHP value (nM)")  # Muliaditan 2025 Results (0.256 * 3 = 0.768; recalibrated for CSF prediction)
+    ltfr0_bbb_unbound      <- log(175);     label("Baseline luminal unbound TfR on BBB, uTFR0_BBB (nM)")                    # Muliaditan 2025 Table 2 (NHP, assumed same in human)
+    ltfr0_bcsfb_unbound    <- log(0.768);   label("Baseline luminal unbound TfR on BCSFB, uTFR0_BCSFB; 3x NHP value (nM)")  # Muliaditan 2025 Results (0.256 * 3 = 0.768; recalibrated for CSF prediction)
     lkint_pop1      <- log(0.0179);  label("Allometrically scaled kint POP1, fast subpop (h^-1)")                    # Muliaditan 2025 Methods (0.0329 * (70/6.2)^(-0.25) = 0.0179)
     lkint_pop2      <- log(0.0125 * (6.2 / 70)^(0.25)); label("Allometrically scaled kint POP2, slow subpop (h^-1)") # Muliaditan 2025 Methods (0.0125 * 0.546 = 0.00683; same allometric exponent)
     lfacq_becf      <- log(0.00814); label("Correction factor on Q_BECF for ISF -> CSF distribution (unitless)")     # Muliaditan 2025 Table 2 (NHP, assumed same in human)
@@ -146,10 +171,10 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     # ============================================================
     # Fixed structural parameters (NHP and human identical).
     # ============================================================
-    ltfrtotn         <- fixed(log(559));  label("Total neuronal TfR in brain ISF TfRtotn (nM)")        # Muliaditan 2025 Table 2 / Chang 2022 (559 nM, FIXED)
-    lktrans          <- fixed(log(6));    label("Transcytosis rate ktrans across BBB and BCSFB (h^-1)") # Muliaditan 2025 Table 2 / Chang 2022 (6 h^-1, FIXED)
-    lkdeg_utfr_bbb   <- fixed(log(20));   label("Degradation rate of luminal unbound TfR on BBB (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED)
-    lkdeg_utfr_bcsfb <- fixed(log(20));   label("Degradation rate of luminal unbound TfR on BCSFB (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED)
+    ltfr_neuron_total         <- fixed(log(559));  label("Total neuronal TfR in brain ISF TfRtotn (nM)")        # Muliaditan 2025 Table 2 / Chang 2022 (559 nM, FIXED)
+    lk_transcytosis          <- fixed(log(6));    label("Transcytosis rate ktrans across BBB and BCSFB (h^-1)") # Muliaditan 2025 Table 2 / Chang 2022 (6 h^-1, FIXED)
+    lkdeg_tfr_bbb_unbound   <- fixed(log(20));   label("Degradation rate of luminal unbound TfR on BBB (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED)
+    lkdeg_tfr_bcsfb_unbound <- fixed(log(20));   label("Degradation rate of luminal unbound TfR on BCSFB (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED)
     lfacbr           <- fixed(log(0.05)); label("Brain-prediction correction factor FAC_BPRED (unitless)") # Muliaditan 2025 Table 2 (0.05, FIXED)
 
     # ============================================================
@@ -176,23 +201,23 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
   model({
     # Resolve parameters from log space.
     tfrpt        <- exp(ltfrpt)
-    utfr0_bbb    <- exp(lutfr0_bbb)
-    utfr0_bcsfb  <- exp(lutfr0_bcsfb)
+    tfr0_bbb_unbound    <- exp(ltfr0_bbb_unbound)
+    tfr0_bcsfb_unbound  <- exp(ltfr0_bcsfb_unbound)
     kint_pop1    <- exp(lkint_pop1)
     kint_pop2    <- exp(lkint_pop2)
     facq_becf    <- exp(lfacq_becf)
-    tfrtotn      <- exp(ltfrtotn)
-    ktrans       <- exp(lktrans)
-    kdeg_utfr_bbb   <- exp(lkdeg_utfr_bbb)
-    kdeg_utfr_bcsfb <- exp(lkdeg_utfr_bcsfb)
+    tfr_neuron_total      <- exp(ltfr_neuron_total)
+    k_transcytosis       <- exp(lk_transcytosis)
+    kdeg_tfr_bbb_unbound   <- exp(lkdeg_tfr_bbb_unbound)
+    kdeg_tfr_bcsfb_unbound <- exp(lkdeg_tfr_bcsfb_unbound)
     facbr        <- exp(lfacbr)
     kon_t        <- exp(lkon_t)
     koff_t       <- exp(lkoff_t)
 
     kint <- kint_pop2 + (kint_pop1 - kint_pop2) * MIX_FAST_ELIM
-    krec_utfr       <- kint
-    ksyn_utfr_bbb   <- kdeg_utfr_bbb   * utfr0_bbb
-    ksyn_utfr_bcsfb <- kdeg_utfr_bcsfb * utfr0_bcsfb
+    krec_tfr_unbound       <- kint
+    ksyn_tfr_bbb_unbound   <- kdeg_tfr_bbb_unbound   * tfr0_bbb_unbound
+    ksyn_tfr_bcsfb_unbound <- kdeg_tfr_bcsfb_unbound * tfr0_bcsfb_unbound
 
     # ============================================================
     # Bloomingdale 2017 human physiology (Muliaditan 2025 Supp Table
@@ -248,42 +273,42 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     # Concentrations from amounts.
     c_plasma          <- central          / vp
     c_tissue_vasc     <- tissue_vasc      / v_tissue_v
-    c_tissue_endo_u   <- tissue_endo_u    / v_tissue_e
-    c_tissue_endo_b   <- tissue_endo_b    / v_tissue_e
+    c_tissue_endosome_unbound   <- tissue_endosome_unbound    / v_tissue_e
+    c_tissue_endosome_bound   <- tissue_endosome_bound    / v_tissue_e
     c_tissue_isf      <- tissue_isf       / v_tissue_i
     c_brain_vascular      <- brain_vascular       / v_brain_v
-    c_bbb_endo_u      <- bbb_endo_u       / v_bbb_e
-    c_bbb_endo_b      <- bbb_endo_b       / v_bbb_e
+    c_bbb_endosome_unbound      <- bbb_endosome_unbound       / v_bbb_e
+    c_bbb_endosome_bound      <- bbb_endosome_bound       / v_bbb_e
     c_brain_isf       <- brain_isf        / v_brain_i
-    c_bcsfb_endo_u    <- bcsfb_endo_u     / v_bcsfb_e
-    c_bcsfb_endo_b    <- bcsfb_endo_b     / v_bcsfb_e
+    c_bcsfb_endosome_unbound    <- bcsfb_endosome_unbound     / v_bcsfb_e
+    c_bcsfb_endosome_bound    <- bcsfb_endosome_bound     / v_bcsfb_e
     c_csf             <- csf              / v_csf
     c_lymph           <- lymph            / v_lymph
     c_tissue_fcrn     <- tissue_fcrn      / v_tissue_e
     c_bbb_fcrn        <- bbb_fcrn         / v_bbb_e
     c_bcsfb_fcrn      <- bcsfb_fcrn       / v_bcsfb_e
     c_complex_plasma  <- complex_plasma   / vp
-    c_delta_utfr_bbb  <- delta_utfr_bbb   / v_brain_v
+    c_delta_tfr_bbb_unbound  <- delta_tfr_bbb_unbound   / v_brain_v
     c_complex_bbb_lum <- complex_bbb_lum  / v_brain_v
     c_complex_bbb_abl <- complex_bbb_abl  / v_brain_i
-    c_utfr_bbb_abl    <- utfr_bbb_abl     / v_brain_i
-    c_delta_utfr_bcsfb<- delta_utfr_bcsfb / v_brain_v
+    c_tfr_bbb_abl_unbound    <- tfr_bbb_abl_unbound     / v_brain_i
+    c_delta_tfr_bcsfb_unbound<- delta_tfr_bcsfb_unbound / v_brain_v
     c_complex_bcsfb_lum <- complex_bcsfb_lum / v_brain_v
     c_complex_bcsfb_abl <- complex_bcsfb_abl / v_csf
-    c_utfr_bcsfb_abl    <- utfr_bcsfb_abl    / v_csf
+    c_tfr_bcsfb_abl_unbound    <- tfr_bcsfb_abl_unbound    / v_csf
     c_complex_neuron    <- complex_neuron    / v_brain_i
 
-    utfr_bbb_lum    <- utfr0_bbb   + c_delta_utfr_bbb
-    utfr_bcsfb_lum  <- utfr0_bcsfb + c_delta_utfr_bcsfb
-    utfr_plasma     <- tfrpt   - c_complex_plasma
-    utfr_neuron     <- tfrtotn - c_complex_neuron
+    tfr_bbb_lum_unbound    <- tfr0_bbb_unbound   + c_delta_tfr_bbb_unbound
+    tfr_bcsfb_lum_unbound  <- tfr0_bcsfb_unbound + c_delta_tfr_bcsfb_unbound
+    tfr_plasma_unbound     <- tfrpt   - c_complex_plasma
+    tfr_neuron_unbound     <- tfr_neuron_total - c_complex_neuron
 
-    tfrb_plasma_rate    <- -kon_t * c_plasma     * utfr_plasma  + koff_t * c_complex_plasma
-    tfrb_bbb_lum_rate   <- -kon_t * c_brain_vascular * utfr_bbb_lum    + koff_t * c_complex_bbb_lum
-    tfrb_bcsfb_lum_rate <- -kon_t * c_brain_vascular * utfr_bcsfb_lum  + koff_t * c_complex_bcsfb_lum
-    tfrb_bbb_abl_rate   <- -kon_t * c_brain_isf  * c_utfr_bbb_abl  + koff_t * c_complex_bbb_abl
-    tfrb_neuron_rate    <- -kon_t * c_brain_isf  * utfr_neuron     + koff_t * c_complex_neuron
-    tfrb_bcsfb_abl_rate <- -kon_t * c_csf        * c_utfr_bcsfb_abl+ koff_t * c_complex_bcsfb_abl
+    tfrb_plasma_rate    <- -kon_t * c_plasma     * tfr_plasma_unbound  + koff_t * c_complex_plasma
+    tfrb_bbb_lum_rate   <- -kon_t * c_brain_vascular * tfr_bbb_lum_unbound    + koff_t * c_complex_bbb_lum
+    tfrb_bcsfb_lum_rate <- -kon_t * c_brain_vascular * tfr_bcsfb_lum_unbound  + koff_t * c_complex_bcsfb_lum
+    tfrb_bbb_abl_rate   <- -kon_t * c_brain_isf  * c_tfr_bbb_abl_unbound  + koff_t * c_complex_bbb_abl
+    tfrb_neuron_rate    <- -kon_t * c_brain_isf  * tfr_neuron_unbound     + koff_t * c_complex_neuron
+    tfrb_bcsfb_abl_rate <- -kon_t * c_csf        * c_tfr_bcsfb_abl_unbound+ koff_t * c_complex_bcsfb_abl
 
     # ODE system (same structural form as NHP file).
     d/dt(central) <- (qt - lt) * c_tissue_vasc + (qb - lb) * c_brain_vascular +
@@ -294,59 +319,59 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     d/dt(tissue_vasc) <- qt * c_plasma - (qt - lt) * c_tissue_vasc -
                          (1 - sig_tv) * lt * c_tissue_vasc -
                          clup_t * c_tissue_vasc +
-                         clup_t * fr_tissue * c_tissue_endo_b
+                         clup_t * fr_tissue * c_tissue_endosome_bound
 
-    d/dt(tissue_endo_u) <- clup_t * (c_tissue_vasc + c_tissue_isf) -
-                           (kon_fcrn * c_tissue_endo_u * c_tissue_fcrn -
-                            koff_fcrn * c_tissue_endo_b) * v_tissue_e -
-                           kdeg_endo * c_tissue_endo_u * v_tissue_e
+    d/dt(tissue_endosome_unbound) <- clup_t * (c_tissue_vasc + c_tissue_isf) -
+                           (kon_fcrn * c_tissue_endosome_unbound * c_tissue_fcrn -
+                            koff_fcrn * c_tissue_endosome_bound) * v_tissue_e -
+                           kdeg_endo * c_tissue_endosome_unbound * v_tissue_e
 
-    d/dt(tissue_endo_b) <- (kon_fcrn * c_tissue_endo_u * c_tissue_fcrn -
-                            koff_fcrn * c_tissue_endo_b) * v_tissue_e -
-                           clup_t * c_tissue_endo_b
+    d/dt(tissue_endosome_bound) <- (kon_fcrn * c_tissue_endosome_unbound * c_tissue_fcrn -
+                            koff_fcrn * c_tissue_endosome_bound) * v_tissue_e -
+                           clup_t * c_tissue_endosome_bound
 
     d/dt(tissue_isf) <- (1 - sig_tv) * lt * c_tissue_vasc -
                         (1 - sig_tl) * lt * c_tissue_isf +
-                        clup_t * (1 - fr_tissue) * c_tissue_endo_b -
+                        clup_t * (1 - fr_tissue) * c_tissue_endosome_bound -
                         clup_t * c_tissue_isf
 
     d/dt(brain_vascular) <- qb * c_plasma - (qb - lb) * c_brain_vascular -
                         (1 - sig_bbb)   * qb_ecf * c_brain_vascular -
                         (1 - sig_bcsfb) * qb_csf * c_brain_vascular -
                         k_clupb * c_brain_vascular * v_brain_v +
-                        clup_bbb   * fr_brain * c_bbb_endo_b +
-                        clup_bcsfb * fr_brain * c_bcsfb_endo_b +
+                        clup_bbb   * fr_brain * c_bbb_endosome_bound +
+                        clup_bcsfb * fr_brain * c_bcsfb_endosome_bound +
                         (tfrb_bbb_lum_rate + tfrb_bcsfb_lum_rate) * v_brain_v
 
-    d/dt(bbb_endo_u) <- clup_bbb * (c_brain_vascular + c_brain_isf) -
-                        (kon_fcrn * c_bbb_endo_u * c_bbb_fcrn -
-                         koff_fcrn * c_bbb_endo_b) * v_bbb_e -
-                        kdeg_endo * c_bbb_endo_u * v_bbb_e
+    d/dt(bbb_endosome_unbound) <- clup_bbb * (c_brain_vascular + c_brain_isf) -
+                        (kon_fcrn * c_bbb_endosome_unbound * c_bbb_fcrn -
+                         koff_fcrn * c_bbb_endosome_bound) * v_bbb_e -
+                        kdeg_endo * c_bbb_endosome_unbound * v_bbb_e
 
-    d/dt(bbb_endo_b) <- (kon_fcrn * c_bbb_endo_u * c_bbb_fcrn -
-                         koff_fcrn * c_bbb_endo_b) * v_bbb_e -
-                        clup_bbb * c_bbb_endo_b
+    d/dt(bbb_endosome_bound) <- (kon_fcrn * c_bbb_endosome_unbound * c_bbb_fcrn -
+                         koff_fcrn * c_bbb_endosome_bound) * v_bbb_e -
+                        clup_bbb * c_bbb_endosome_bound
 
     d/dt(brain_isf) <- (1 - sig_bbb)  * qb_ecf * c_brain_vascular -
                        (1 - sig_isf) * qb_ecf * c_brain_isf +
-                       clup_bbb * (1 - fr_brain) * c_bbb_endo_b -
+                       clup_bbb * (1 - fr_brain) * c_bbb_endosome_bound -
                        clup_bbb * c_brain_isf -
                        qb_ecf * facq_becf * c_brain_isf +
                        qb_ecf * c_csf +
                        (tfrb_bbb_abl_rate + tfrb_neuron_rate) * v_brain_i
 
-    d/dt(bcsfb_endo_u) <- clup_bcsfb * (c_brain_vascular + c_csf) -
-                          (kon_fcrn * c_bcsfb_endo_u * c_bcsfb_fcrn -
-                           koff_fcrn * c_bcsfb_endo_b) * v_bcsfb_e -
-                          kdeg_endo * c_bcsfb_endo_u * v_bcsfb_e
+    d/dt(bcsfb_endosome_unbound) <- clup_bcsfb * (c_brain_vascular + c_csf) -
+                          (kon_fcrn * c_bcsfb_endosome_unbound * c_bcsfb_fcrn -
+                           koff_fcrn * c_bcsfb_endosome_bound) * v_bcsfb_e -
+                          kdeg_endo * c_bcsfb_endosome_unbound * v_bcsfb_e
 
-    d/dt(bcsfb_endo_b) <- (kon_fcrn * c_bcsfb_endo_u * c_bcsfb_fcrn -
-                           koff_fcrn * c_bcsfb_endo_b) * v_bcsfb_e -
-                          clup_bcsfb * c_bcsfb_endo_b
+    d/dt(bcsfb_endosome_bound) <- (kon_fcrn * c_bcsfb_endosome_unbound * c_bcsfb_fcrn -
+                           koff_fcrn * c_bcsfb_endosome_bound) * v_bcsfb_e -
+                          clup_bcsfb * c_bcsfb_endosome_bound
 
     d/dt(csf) <- (1 - sig_bcsfb) * qb_csf * c_brain_vascular -
                  clup_bcsfb * c_csf +
-                 clup_bcsfb * (1 - fr_brain) * c_bcsfb_endo_b +
+                 clup_bcsfb * (1 - fr_brain) * c_bcsfb_endosome_bound +
                  qb_ecf * facq_becf * c_brain_isf -
                  (1 - sig_csf) * qb_csf * c_csf -
                  qb_ecf * c_csf +
@@ -357,51 +382,51 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
                    (1 - sig_isf) * qb_ecf * c_brain_isf -
                    (lt + lb) * c_lymph
 
-    d/dt(tissue_fcrn) <- -(kon_fcrn * c_tissue_endo_u * c_tissue_fcrn -
-                           koff_fcrn * c_tissue_endo_b) * v_tissue_e +
-                          clup_t * c_tissue_endo_b
+    d/dt(tissue_fcrn) <- -(kon_fcrn * c_tissue_endosome_unbound * c_tissue_fcrn -
+                           koff_fcrn * c_tissue_endosome_bound) * v_tissue_e +
+                          clup_t * c_tissue_endosome_bound
 
-    d/dt(bbb_fcrn) <- -(kon_fcrn * c_bbb_endo_u * c_bbb_fcrn -
-                        koff_fcrn * c_bbb_endo_b) * v_bbb_e +
-                       clup_bbb * c_bbb_endo_b
+    d/dt(bbb_fcrn) <- -(kon_fcrn * c_bbb_endosome_unbound * c_bbb_fcrn -
+                        koff_fcrn * c_bbb_endosome_bound) * v_bbb_e +
+                       clup_bbb * c_bbb_endosome_bound
 
-    d/dt(bcsfb_fcrn) <- -(kon_fcrn * c_bcsfb_endo_u * c_bcsfb_fcrn -
-                          koff_fcrn * c_bcsfb_endo_b) * v_bcsfb_e +
-                         clup_bcsfb * c_bcsfb_endo_b
+    d/dt(bcsfb_fcrn) <- -(kon_fcrn * c_bcsfb_endosome_unbound * c_bcsfb_fcrn -
+                          koff_fcrn * c_bcsfb_endosome_bound) * v_bcsfb_e +
+                         clup_bcsfb * c_bcsfb_endosome_bound
 
     d/dt(complex_plasma) <- -tfrb_plasma_rate * vp - kint * complex_plasma
 
-    d/dt(delta_utfr_bbb) <- (ksyn_utfr_bbb -
-                             kdeg_utfr_bbb * utfr_bbb_lum +
+    d/dt(delta_tfr_bbb_unbound) <- (ksyn_tfr_bbb_unbound -
+                             kdeg_tfr_bbb_unbound * tfr_bbb_lum_unbound +
                              tfrb_bbb_lum_rate +
-                             krec_utfr * (v_brain_i / v_brain_v) * c_utfr_bbb_abl) * v_brain_v
+                             krec_tfr_unbound * (v_brain_i / v_brain_v) * c_tfr_bbb_abl_unbound) * v_brain_v
 
     d/dt(complex_bbb_lum) <- (-tfrb_bbb_lum_rate -
-                              ktrans * c_complex_bbb_lum -
+                              k_transcytosis * c_complex_bbb_lum -
                               kint   * c_complex_bbb_lum) * v_brain_v
 
-    d/dt(complex_bbb_abl) <- ( ktrans * (v_brain_v / v_brain_i) * c_complex_bbb_lum -
+    d/dt(complex_bbb_abl) <- ( k_transcytosis * (v_brain_v / v_brain_i) * c_complex_bbb_lum -
                               tfrb_bbb_abl_rate -
                               kint   * c_complex_bbb_abl) * v_brain_i
 
-    d/dt(utfr_bbb_abl) <- ( tfrb_bbb_abl_rate -
-                            krec_utfr * c_utfr_bbb_abl) * v_brain_i
+    d/dt(tfr_bbb_abl_unbound) <- ( tfrb_bbb_abl_rate -
+                            krec_tfr_unbound * c_tfr_bbb_abl_unbound) * v_brain_i
 
-    d/dt(delta_utfr_bcsfb) <- (ksyn_utfr_bcsfb -
-                               kdeg_utfr_bcsfb * utfr_bcsfb_lum +
+    d/dt(delta_tfr_bcsfb_unbound) <- (ksyn_tfr_bcsfb_unbound -
+                               kdeg_tfr_bcsfb_unbound * tfr_bcsfb_lum_unbound +
                                tfrb_bcsfb_lum_rate +
-                               krec_utfr * (v_csf / v_brain_v) * c_utfr_bcsfb_abl) * v_brain_v
+                               krec_tfr_unbound * (v_csf / v_brain_v) * c_tfr_bcsfb_abl_unbound) * v_brain_v
 
     d/dt(complex_bcsfb_lum) <- (-tfrb_bcsfb_lum_rate -
-                                ktrans * c_complex_bcsfb_lum -
+                                k_transcytosis * c_complex_bcsfb_lum -
                                 kint   * c_complex_bcsfb_lum) * v_brain_v
 
-    d/dt(complex_bcsfb_abl) <- ( ktrans * (v_brain_v / v_csf) * c_complex_bcsfb_lum -
+    d/dt(complex_bcsfb_abl) <- ( k_transcytosis * (v_brain_v / v_csf) * c_complex_bcsfb_lum -
                                 tfrb_bcsfb_abl_rate -
                                 kint   * c_complex_bcsfb_abl) * v_csf
 
-    d/dt(utfr_bcsfb_abl) <- ( tfrb_bcsfb_abl_rate -
-                              krec_utfr * c_utfr_bcsfb_abl) * v_csf
+    d/dt(tfr_bcsfb_abl_unbound) <- ( tfrb_bcsfb_abl_rate -
+                              krec_tfr_unbound * c_tfr_bcsfb_abl_unbound) * v_csf
 
     d/dt(complex_neuron) <- (-tfrb_neuron_rate - kint * c_complex_neuron) * v_brain_i
 
@@ -414,9 +439,9 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     Cc      <- c_plasma + c_complex_plasma             # plasma total drug
     Ccsf    <- c_csf                                   # CSF unbound
 
-    homo_num <- (c_bbb_endo_u   + c_bbb_endo_b)   * v_bbb_e   +
+    homo_num <- (c_bbb_endosome_unbound   + c_bbb_endosome_bound)   * v_bbb_e   +
                  c_brain_isf                      * v_brain_i +
-                (c_bcsfb_endo_u + c_bcsfb_endo_b) * v_bcsfb_e
+                (c_bcsfb_endosome_unbound + c_bcsfb_endosome_bound) * v_bcsfb_e
     homo_den <- v_bbb_e + v_brain_i + v_bcsfb_e
     Cbrain   <- facbr * homo_num / homo_den
 

@@ -78,6 +78,8 @@ Langdon_2010_PF00821385_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltime_peak_neutrophil_surge")
+
   ini({
     # =====================================================================
     # PK structural parameters -- Langdon 2010 Table 2 (human final NONMEM
@@ -97,7 +99,7 @@ Langdon_2010_PF00821385_human <- function() {
     # =====================================================================
     lrbase  <- log(61.5); label("Baseline supine pulse rate (beats/min)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
     lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (beats/min)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
-    lpeak  <- log(14.3); label("Time of circadian peak post morning dose (h)")                # Table 2: PEAK = 14.3 h (SE 0.55; bootstrap 95% CI 13.3 - 15.2)
+    ltime_peak_neutrophil_surge  <- log(14.3); label("Time of circadian peak post morning dose (h)")                # Table 2: PEAK = 14.3 h (SE 0.55; bootstrap 95% CI 13.3 - 15.2)
     lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration; per uM free (beats/min/uM)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
 
     # Reference unbound fraction. FIXED via back-calculation from the
@@ -128,7 +130,7 @@ Langdon_2010_PF00821385_human <- function() {
     # structural parameters: baseline HR and peak time of the circadian
     # effect'). The text and Table 2 agree.
     etalrbase ~ 0.0094  # Table 2: Variance for BASE = 0.0094 (SE 0.0026; bootstrap 95% CI 0.0050 - 0.0133); CV approx 9.7% (matches text 'approximately 10%')
-    etalpeak ~ 0.0206  # Table 2: Variance for PEAK = 0.0206 (SE 0.0055; bootstrap 95% CI 0.0099 - 0.0299); CV approx 14.5%
+    etaltime_peak_neutrophil_surge ~ 0.0206  # Table 2: Variance for PEAK = 0.0206 (SE 0.0055; bootstrap 95% CI 0.0099 - 0.0299); CV approx 14.5%
 
     # =====================================================================
     # Residual error.
@@ -164,7 +166,7 @@ Langdon_2010_PF00821385_human <- function() {
     # Individual PD parameters.
     base_i  <- exp(lrbase + etalrbase)
     amp_i   <- exp(lamp)
-    peak_i  <- exp(lpeak + etalpeak)
+    peak_i  <- exp(ltime_peak_neutrophil_surge + etaltime_peak_neutrophil_surge)
     slope_i <- exp(lslope)
 
     # PK ODE -- 2-compartment disposition with first-order absorption.
@@ -183,13 +185,13 @@ Langdon_2010_PF00821385_human <- function() {
     # Free plasma concentration in micromolar (the argument of the SLOPE
     # in Equation 2 of Langdon 2010). Cc_free_uM = fu * Cc_ng_per_mL / MW
     # (g/mol).
-    Cc_free_uM <- fu * Cc / mw
+    Cc_unbound_uM <- fu * Cc / mw
 
     # Equation 1: placebo pulse-rate cosine circadian rhythm.
     HR_placebo <- base_i + amp_i * cos(2 * pi / 24 * (t - peak_i))
 
     # Equation 2: HR = HR_placebo + SLOPE * Cc_free.
-    HR <- HR_placebo + slope_i * Cc_free_uM
+    HR <- HR_placebo + slope_i * Cc_unbound_uM
 
     # Multi-output residual error.
     Cc ~ lnorm(expSd)

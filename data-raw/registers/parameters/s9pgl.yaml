@@ -16,5 +16,34 @@ notes: Registered 2026-12-26. The S9 sibling of `mppgl` (microsomal protein per 
   of liver); a model that scales from both fractions carries both. Named for the fraction,
   not for the enzyme, so a cytosolic yield would take its own name rather than reuse
   this one.
+former_names:
+- name: MSL
+  now: s9pgl
+  models: 1
+  step: short-names
+- name: VLS9
+  now: s9pgl
+  models: 1
+  step: short-names
+- name: ls9
+  now: s9pgl
+  models: 4
+  step: short-names
+- name: msl
+  now: s9pgl
+  models: 1
+  step: short-names
+- name: s9l
+  now: s9pgl
+  models: 1
+  step: short-names
+- name: s9p
+  now: s9pgl
+  models: 6
+  step: short-names
+- name: vls9
+  now: s9pgl
+  models: 13
+  step: short-names
 gloss: canonical S9 protein per gram of liver
 section: Paper-named mechanistic parameters

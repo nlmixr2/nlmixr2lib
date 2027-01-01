@@ -82,7 +82,7 @@ the packaged models carry no etas and no error model.
 | Mouse QSP ODEs (virus, tumour Ni/I, nTeff, dTeff, PD-L1, anti-PD-1 depot/central, distant tumour) | Supplement eqs 1-10 |
 | Mouse QSP PD-L1 equation numerator (`dTeff`) | Kosinsky 2018 (Ref 3) eq 16; Table S2 `K_pdl` definition |
 | Mouse QSP algebraic rules (TCD, DCm, Agsys, PD_L1free, ISC, IAR) | Supplementary Table S2 (Rules) |
-| Mouse QSP 28 parameters, per-experiment growth rate `r` | Supplementary Table S2 |
+| Mouse QSP 28 parameters, per-experiment growth rate `kgrow` | Supplementary Table S2 |
 | Mouse QSP baseline tumour volume (100 mm^3) | Supplementary Methods S1 (randomisation at > 100 mm^3) |
 | Mouse dosing regimens | Supplementary Table S1 |
 | Human QSP reactions R1-R158 | Supplementary Table S3 |
@@ -99,7 +99,7 @@ noninfected and infected cells) and a distant noninjected tumour
 (`tumour_volume_distant`). Virus is injected intratumorally (into `virus`, pfu)
 and the anti-PD-1 antibody intraperitoneally (into `mAbDep`, nmol; 100 ug of a
 ~150 kDa antibody is `r signif(100e-6 / 150000 * 1e9, 3)` nmol). The
-tumour-growth rate constant `r` was fitted separately for each experiment, so
+tumour-growth rate constant `kgrow` was fitted separately for each experiment, so
 each experiment is simulated with its own value.
 
 ```{r mouse-design}
@@ -137,7 +137,7 @@ solve_mouse <- function(d, tmax = 21) {
   if (!is.null(d$mdays)) {
     ev <- rxode2::et(ev, time = d$mdays[d$mdays <= tmax], amt = mab_nmol, cmt = "mAbDep")
   }
-  s <- rxode2::rxSolve(mod_mouse, ev, params = c(r = r_exp[[d$exp]]),
+  s <- rxode2::rxSolve(mod_mouse, ev, params = c(kgrow = r_exp[[d$exp]]),
                        method = "liblsoda", returnType = "data.frame")
   data.frame(exp = d$exp, arm = d$arm, time = s$time,
              injected = s$tumour_volume, distant = s$tumour_volume_distant)
@@ -182,7 +182,7 @@ d14 |>
 ```
 
 ```{r mouse-checks}
-v14 <- function(e, a, site = "injected") d14[[site]][d14$exp == e & d14$arm == a]
+v14 <- function(kkill_dteff, a, site = "injected") d14[[site]][d14$exp == kkill_dteff & d14$arm == a]
 
 # Exp1: tumour-growth inhibition is ordered by virus dose.
 exp1 <- vapply(c("vehicle", "2e4", "2e5", "2e6", "2e7"),
@@ -451,9 +451,9 @@ stopifnot(abs(cmax_h / (pembro_nmol / 6) - 1) < 0.01)
   arm). Below one tumour cell (`1e-6` mm^3) the packaged model freezes the two
   injected-tumour volumes and floors the ratio denominators at one cell. This
   changes nothing while the tumour is larger than one cell.
-* **Mouse QSP growth rate.** `r` was fitted per experiment (0.36, 0.284, 0.348
+* **Mouse QSP growth rate.** `kgrow` was fitted per experiment (0.36, 0.284, 0.348
   and 0.394 1/day for Exp1-Exp4). The model default is the Exp1 value; this
-  vignette overrides `r` for each experiment.
+  vignette overrides `kgrow` for each experiment.
 * **Mouse QSP control virus.** The unmodified control virus (Exp1) has no IL-7
   or IL-12 genes, but the model ties IL-7 and IL-12 stimulation to infected
   cells, so it cannot distinguish the two viruses; the control-virus arm is

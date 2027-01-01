@@ -5,5 +5,10 @@ role: Reversible pooled CYP3A inhibition constant.
 example_models:
 - He_2022_schizandrolB_cyp3a.R
 - Zhang_2018_schisandrinA_cyp3a.R
+former_names:
+- name: kic
+  now: ki_3a_competitive
+  models: 1
+  step: one-meaning
 gloss: canonical reversible pooled CYP3A inhibition constant
 section: Paper-named mechanistic parameters

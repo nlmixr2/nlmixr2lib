@@ -64,15 +64,17 @@ Aksenov_2018_uricAcid <- function() {
     notes = "Estimation dataset D1: 278 subjects from 9 Phase I lesinurad studies (Studies 101, 102, 103, 105, 109, 110, 111, 117, 125) with 4455 serum-UA samples and 3058 urine-UA samples in 18 treatment groups (Aksenov 2018 Table 4). Mean baseline values per treatment group given in Aksenov 2018 Table 5; GFR range 108-151 mL/min in healthy cohorts and 22-164 mL/min when including renal-impaired qualification cohorts (Studies 104 and 120). Qualification datasets D3 (renal impairment, Studies 104 and 120, n = 39) and D4 (Phase III gout patients, Studies 301-304, n = 647 in active arms) used to qualify the final model under reduced GFR and in hyperuricemic patients (Aksenov 2018 Methods p. 4-6, Appendix 3). Reference subject characteristics for typical-value parameter estimates: 75 kg, BMI 22, male, GFR 130 mL/min (Appendix 2 Table 2)."
   )
 
+  paper_specific_parameters <- c("rmax_oxy", "p50_oxy", "rmax_fbx", "p50_fbx", "fmax_lsn", "p50_lsn")
+
   ini({
     # ----- UA disposition (mechanistic) -----
     cl_intestine <- 0.27;   label("Intestinal clearance of UA (L/h)")           # Aksenov 2018 Table 1
-    v_ua <- 19;     label("Volume of distribution of UA (L)")           # Aksenov 2018 Table 1
+    v_uric_acid <- 19;     label("Volume of distribution of UA (L)")           # Aksenov 2018 Table 1
 
     # Typical-value baseline production rate and fractional excretion (Appendix 2 Table 2;
     # used to derive the steady-state baseline serum UA via Eq. 5).
-    kp0 <- 50.5;    label("Baseline UA production rate, typical 75-kg adult (mg/h)")  # Aksenov 2018 Appendix 2 Table 2
-    fe0 <- 0.07;    label("Baseline fractional excretion of UA in urine (unitless)")  # Aksenov 2018 Appendix 2 Table 2
+    kprod_uric_acid <- 50.5;    label("Baseline UA production rate, typical 75-kg adult (mg/h)")  # Aksenov 2018 Appendix 2 Table 2
+    rbase_fractional_excretion_uric_acid <- 0.07;    label("Baseline fractional excretion of UA in urine (unitless)")  # Aksenov 2018 Appendix 2 Table 2
 
     # ----- Drug-effect parameters (Eq. 9 and 10) -----
     # XOI -- allopurinol (via oxypurinol).
@@ -108,13 +110,13 @@ Aksenov_2018_uricAcid <- function() {
     # collapses exactly to Eq. 9 with that single drug.
     pin_oxy <- rmax_oxy * CP_OXY_NGML / (CP_OXY_NGML + p50_oxy)
     pin_fbx <- rmax_fbx * CP_FBX_NGML / (CP_FBX_NGML + p50_fbx)
-    kp <- kp0 * (1 - pin_oxy) * (1 - pin_fbx)
+    kp <- kprod_uric_acid * (1 - pin_oxy) * (1 - pin_fbx)
 
     # Increase in fractional excretion by lesinurad (Eq. 10).
-    fe <- fe0 + fmax_lsn * CP_LSN_NGML / (CP_LSN_NGML + p50_lsn)
+    fe <- rbase_fractional_excretion_uric_acid + fmax_lsn * CP_LSN_NGML / (CP_LSN_NGML + p50_lsn)
 
     # Serum concentration of UA (Eq. 3).
-    sua_mgL <- serum / v_ua
+    sua_mgL <- serum / v_uric_acid
     sUA <- sua_mgL / 10
 
     # ODE system (Eq. 1 and Eq. 2).
@@ -122,8 +124,8 @@ Aksenov_2018_uricAcid <- function() {
     d/dt(urine) <- gfr_lh * fe * sua_mgL
 
     # Drug-free steady-state baseline serum UA from Eq. 5 used as the initial condition.
-    bl_sua_mgL <- kp0 / (cl_intestine + gfr_lh * fe0)
-    serum(0) <- bl_sua_mgL * v_ua
+    bl_sua_mgL <- kprod_uric_acid / (cl_intestine + gfr_lh * rbase_fractional_excretion_uric_acid)
+    serum(0) <- bl_sua_mgL * v_uric_acid
     urine(0) <- 0
 
     # Output: cumulative urinary UA in mg.

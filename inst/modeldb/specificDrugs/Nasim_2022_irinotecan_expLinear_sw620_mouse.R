@@ -69,7 +69,7 @@ Nasim_2022_irinotecan_expLinear_sw620_mouse <- function() {
     probitdrug_slope <- -3.03567; label("Irinotecan potency Kkill on proliferating cells, probit-transformed on (0, 1) (kg/(mg*day))") # Table 2 EL 'Drug potency (kg mg-1 day-1)' = 0.0012; qnorm(0.0012)
     probitrbase_tumor <- -0.553385; label("Initial tumour volume V0, probit-transformed on (0, 1) (cm^3)") # Table 2 EL 'Initial volume (cm3)' = 0.29; qnorm(0.29)
     lkel <- fixed(log(1.39)); label("Irinotecan exposure decay rate alpha (1/day)") # Methods: alpha = 1.39 day-1 (irinotecan half-life 12 h), not estimated
-    psi <- fixed(20); label("Sharpness of the exponential-to-linear switch psi (unitless)") # Table 2 footnote b: psi = 20 as fixed parameter
+    pow_growth_switch <- fixed(20); label("Sharpness of the exponential-to-linear switch psi (unitless)") # Table 2 footnote b: psi = 20 as fixed parameter
     addSd_tumor_vol <- 0.142; label("Additive residual error on tumour volume (cm^3)") # Table 2 EL rmse = 0.142 (MATLAB constant error model)
 
     # IIV: the source reports the SD of the individual parameters on the natural
@@ -99,7 +99,7 @@ Nasim_2022_irinotecan_expLinear_sw620_mouse <- function() {
     cycling_cells(0) <- rbase_tumor
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     kill <- drugSlope * depot_kpd
-    d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi) - kill * cycling_cells
+    d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) - kill * cycling_cells
     d/dt(damaged_cells1) <- kill * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * (damaged_cells2 - damaged_cells3)

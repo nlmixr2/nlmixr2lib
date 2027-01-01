@@ -96,6 +96,8 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' and Results 'PK-TGI modeling of mouse tumors'. Groups of 4-6 animals randomised at mean tumour volumes of approximately 150-400 mm^3. Vehicle-only Gompertz fit: 13 animals, 110 tumour-volume observations; PK-TGI fit: 24 animals, 616 observations, 71 doses (Supplementary Material Monolix output). Flat, unmeasurable tumours at 3 and 6 mg/kg were censored as BLOQ."
   )
 
+  paper_specific_parameters <- c("f_inactive_adc", "f_dar0_inactive_adc")
+
   ini({
     # PK layer: values held constant in the PK-TGI Monolix run (Supplement
     # 'Mouse PK-TGI model results summary', 04_TS0CatCov_...mlxtran), i.e.
@@ -107,18 +109,18 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     label("Central-to-peripheral distribution rate constant k12 (1/h)") # Supplement PK-TGI Monolix output k12_pop = 0.035 (no SE); Table 1
     lk21 <- fixed(log(0.036))
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Supplement PK-TGI Monolix output k21_pop = 0.036 (no SE); Table 1
-    lkdec <- fixed(log(0.013))
+    lkdeg_payload <- fixed(log(0.013))
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Supplement PK-TGI Monolix output kia1_pop = 0.013 (no SE); Table 1
     lvc <- fixed(log(1.53))
     label("Plasma volume of distribution Vc (mL)") # Supplement PK-TGI Monolix output Vc_pop = 1.53 (no SE); Table 1
-    fr <- fixed(0.027)
+    f_inactive_adc <- fixed(0.027)
     label("Fraction of inactive ADC in the dose fr (fraction)") # Supplement PK-TGI Monolix output fr_pop = 0.027 (no SE); Table 1
-    xfr <- fixed(0.99)
+    f_dar0_inactive_adc <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplement PK-TGI Monolix output xfr_pop = 0.99 (no SE)
 
     # Tumour growth (Gompertz), from the vehicle-only fit and held constant
     # in the PK-TGI run (Table 3, upper block).
-    lbeta <- fixed(log(0.0059))
+    lkgrow <- fixed(log(0.0059))
     label("Gompertz tumour growth rate constant beta (1/h)") # Table 3, beta = 0.0059 1/h (RSE 17.2%, vehicle fit); PK-TGI Monolix output beta_pop = 0.0059 (no SE)
     ltsmax <- fixed(log(929))
     label("Maximum tumour volume TSmax (mm^3)") # PK-TGI Monolix output TSmax_pop = 929 (no SE); Table 3 928.39 mm^3 (RSE 8.48%, vehicle fit)
@@ -127,11 +129,11 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     # Monolix output).
     lkkill <- log(0.000165)
     label("Tumour kill rate constant per nM of conjugated active payload kkill, 1.5 mg/kg reference (1/(nM*h))") # PK-TGI Monolix output kkill_pop = 0.000165 (RSE 47.4%); Table 3 0.00016
-    e_dose3_kkill <- 0.719
+    cov_dose3_kkill <- 0.719
     label("Log-scale shift in kkill for the 3 mg/kg dose level (unitless)") # PK-TGI Monolix output beta_kkill_Dose_3 = 0.719 (RSE 75.3%); Table 3 0.72
-    e_dose6_kkill <- 1.18
+    cov_dose6_kkill <- 1.18
     label("Log-scale shift in kkill for the 6 mg/kg dose level (unitless)") # PK-TGI Monolix output beta_kkill_Dose_6 = 1.18 (RSE 51.7%); Table 3 1.18
-    ltau <- log(699)
+    lmtt_effect <- log(699)
     label("Signal-distribution transit time tau (h)") # PK-TGI Monolix output tau_pop = 699 (RSE 0.0182%); Table 3 698.87 h
 
     # IIV (Monolix SD of the log-scale random effect; variances = omega^2).
@@ -142,10 +144,10 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     etalkel ~ fixed(0.2025) # PK-TGI Monolix output omega_kel = 0.45 (no SE)
     etalk12 ~ fixed(0.0225) # PK-TGI Monolix output omega_k12 = 0.15 (no SE)
     etalk21 ~ fixed(0.0676) # PK-TGI Monolix output omega_k21 = 0.26 (no SE)
-    etalkdec ~ fixed(0.005625) # PK-TGI Monolix output omega_kia1 = 0.075 (no SE)
+    etalkdeg_payload ~ fixed(0.005625) # PK-TGI Monolix output omega_kia1 = 0.075 (no SE)
     etalvc ~ fixed(0.0009) # PK-TGI Monolix output omega_Vc = 0.03 (no SE)
     etalkkill ~ 0.804609 # PK-TGI Monolix output omega_kkill = 0.897 (RSE 19.4%); Table 3 IISD 0.9
-    etaltau ~ fixed(0.01) # PK-TGI Monolix output omega_tau = 0.1 (no SE); Table 3 IISD 0.1
+    etalmtt_effect ~ fixed(0.01) # PK-TGI Monolix output omega_tau = 0.1 (no SE); Table 3 IISD 0.1
 
     # Residual error: Monolix constant error on the log scale (lognormal).
     expSd <- 0.734
@@ -156,11 +158,11 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     kel <- exp(lkel + etalkel)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kdec <- exp(lkdec + etalkdec)
+    kdeg_payload <- exp(lkdeg_payload + etalkdeg_payload)
     vc <- exp(lvc + etalvc)
-    beta <- exp(lbeta)
+    kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
-    tau <- exp(ltau + etaltau)
+    mtt_effect <- exp(lmtt_effect + etalmtt_effect)
 
     # Categorical dose-level covariate on log(kkill) (Monolix: lognormal
     # kkill with categorical covariate Dose, reference 1.5 mg/kg).
@@ -168,19 +170,19 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     if (DOSE_DYP688_MGKG == 3) dose3 <- 1
     dose6 <- 0
     if (DOSE_DYP688_MGKG == 6) dose6 <- 1
-    kkill <- exp(lkkill + e_dose3_kkill * dose3 + e_dose6_kkill * dose6 + etalkkill)
+    kkill <- exp(lkkill + cov_dose3_kkill * dose3 + cov_dose6_kkill * dose6 + etalkkill)
 
     # PK (Supplement 'Mouse PK-TGI model structure file', TGI model).
-    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdec * dar2_central - kel * dar2_central
-    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdec * dar2_central - kdec * dar1_central - kel * dar1_central
-    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdec * dar1_central - kel * dar0_central
-    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdec * dar2_peripheral1
-    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
-    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
+    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_central - kel * dar2_central
+    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_central - kdeg_payload * dar1_central - kel * dar1_central
+    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdeg_payload * dar1_central - kel * dar0_central
+    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_peripheral1
+    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_peripheral1 - kdeg_payload * dar1_peripheral1
+    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdeg_payload * dar1_peripheral1
 
-    f(dar2_central) <- 1 - fr
-    f(dar1_central) <- (1 - xfr) * fr
-    f(dar0_central) <- xfr * fr
+    f(dar2_central) <- 1 - f_inactive_adc
+    f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc
+    f(dar0_central) <- f_dar0_inactive_adc * f_inactive_adc
 
     # Conjugated active payload in plasma, nM (EXPOSURE = Active_P =
     # 2 * ADC_2P_C / Vc + ADC_1P_C / Vc; states in nmol, vc in mL).
@@ -189,12 +191,12 @@ Khera_2024_dyp688_mouse_tgi <- function() {
 
     # Signal distribution: one transit compartment from the kill rate
     # kkill * max(0, EXPOSURE) to the effective kill rate K1 (K1_0 = 0).
-    d/dt(effect) <- (kkill * max(0, active_payload) - effect) / tau
+    d/dt(effect) <- (kkill * max(0, active_payload) - effect) / mtt_effect
 
     # Gompertz growth with first-order kill. The authors bound log() away
     # from zero with max(1e-6, TS) and stop growth above 1e12 mm^3.
     tumor_size(0) <- TUM_VOL
-    ts_rate <- tumor_size * beta * log(tsmax / max(1e-6, tumor_size)) - effect * tumor_size
+    ts_rate <- tumor_size * kgrow * log(tsmax / max(1e-6, tumor_size)) - effect * tumor_size
     if (tumor_size > 1e12) ts_rate <- 0
     d/dt(tumor_size) <- ts_rate
 

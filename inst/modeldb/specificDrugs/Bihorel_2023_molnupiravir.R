@@ -195,13 +195,13 @@ Bihorel_2023_molnupiravir <- function() {
     # continuous Savic 2007 analytical form (lgamma(nn + 1)), so the published
     # non-integer value is carried as-is rather than rounded.
 
-    e_highfat_mtt <- 4.22
+    cov_highfat_mtt <- 4.22
     label("Proportional shift in MTT after a high-fat meal (unitless)")
     # Table 2 row 'Proportional shift due to high-fat meal' = 4.22 (RSE 6.29%);
     # Results: "422% increase in MTT following a high-fat meal compared with
     # fasting or a standard meal"
 
-    e_solution_mtt <- -0.616
+    cov_solution_mtt <- -0.616
     label("Proportional shift in MTT for oral solution vs capsule (unitless)")
     # Table 2 row 'Proportional shift in oral solution' = -0.616 (RSE 5.49%);
     # Results: "61.6% decrease in MTT for oral solution compared with capsule
@@ -219,7 +219,7 @@ Bihorel_2023_molnupiravir <- function() {
     # Table 2 row 'CL/F / Apparent central clearance in 80kg participants, L/h'
     # = 70.6 (RSE 1.97%)
 
-    e_wt_cl <- 0.412
+    cov_wt_cl <- 0.412
     label("Power of body weight on CL/F (unitless)")
     # Table 2 row 'Power of body weight effect' = 0.412 (RSE 14.0%)
 
@@ -228,11 +228,11 @@ Bihorel_2023_molnupiravir <- function() {
     # Table 2 row 'V C /F / Apparent central volume in 28kg/m 2 BMI male
     # participants, L' = 63.9 (RSE 5.07%)
 
-    e_bmi_vc <- 0.997
+    cov_bmi_vc <- 0.997
     label("Power of BMI on Vc/F (unitless)")
     # Table 2 row 'Power of BMI effect' = 0.997 (RSE 13.1%)
 
-    e_sexf_vc <- -0.330
+    cov_sexf_vc <- -0.330
     label("Proportional shift in Vc/F in women vs men (unitless)")
     # Table 2 row 'Proportional shift in female participants' = -0.330
     # (RSE 11.8%); Results: "33% decrease in V C /F in women compared with men"
@@ -289,12 +289,12 @@ Bihorel_2023_molnupiravir <- function() {
     # --- 1. Individual disposition parameters ----------------------------
     # CL/F rises less-than-proportionally with body weight about the 80 kg
     # reference stated in the Table 2 row label.
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl
 
     # Vc/F rises with BMI about the 28 kg/m2 male reference and is shifted down
     # proportionally in women. Both effects enter as reported: a power function
     # for the continuous covariate and a linear proportional shift for sex.
-    vc <- exp(lvc + etalvc) * (BMI / 28)^e_bmi_vc * (1 + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc) * (BMI / 28)^cov_bmi_vc * (1 + cov_sexf_vc * SEXF)
 
     # No covariate acts on Q/F or Vp/F (Limitations).
     q  <- exp(lq)
@@ -313,8 +313,8 @@ Bihorel_2023_molnupiravir <- function() {
     # source data: the oral solution was given only in the phase I trial, whose
     # high-fat arm used capsules.
     mtt <- exp(lmtt + iov_mtt) *
-      (1 + e_highfat_mtt * FED_HIGHFAT) *
-      (1 + e_solution_mtt * FORM_SOLUTION)
+      (1 + cov_highfat_mtt * FED_HIGHFAT) *
+      (1 + cov_solution_mtt * FORM_SOLUTION)
 
     ka     <- exp(lka)
     fdepot <- exp(lfdepot)

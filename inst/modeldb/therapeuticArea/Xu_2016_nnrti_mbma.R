@@ -153,7 +153,7 @@ Xu_2016_nnrti_mbma <- function() {
     emax <- -3.81
     label("Maximal drug effect relative to placebo at baseline viral load 4.55 log10 copies/mL, Emax,drug (log10 copies/mL)") # Xu 2016 Table 2, NNRTI 'Emax (log10 copies/mL)' = -3.81 (RSE 14.4%)
 
-    e_hiv_vload_emax <- 1.81
+    cov_hiv_vload_emax <- 1.81
     label("Power exponent of (log10 baseline viral load / 4.55) on Emax (unitless)") # Xu 2016 Table 2, NNRTI 'Baseline effect on Emax' = 1.81 (RSE 21.5%); footnote a: Emax = (-3.81)*(Baseline/4.55)^1.81
 
     lec50 <- log(0.458)
@@ -172,7 +172,7 @@ Xu_2016_nnrti_mbma <- function() {
 
     # Table 2 footnote a: the baseline covariate is on the log10 scale
     # centred at 4.55 log10 copies/mL.
-    emaxBl <- emax * (log10(HIV_VLOAD) / 4.55)^e_hiv_vload_emax
+    emaxBl <- emax * (log10(HIV_VLOAD) / 4.55)^cov_hiv_vload_emax
 
     # Eq. 3: maximal effect attained by time t on treatment (t in days from
     # the first monotherapy dose).

@@ -104,9 +104,9 @@ Xiang_2025_tacrolimus_fpg <- function() {
     lvc <- fixed(log(2248)); label("Apparent volume of distribution V/F (L)")           # Xiang 2025 Eq. 5 and Table 2: V/F = 2248 L
     lcl <- fixed(log(33.7)); label("Apparent clearance CL/F at POD 34 d, CYP3A5 expresser, no Wuzhi capsule (L/h)")  # Xiang 2025 Eq. 6 and Table 2: CL/F = 33.7 L/h
 
-    e_pod_cl          <- fixed(0.109);  label("Power exponent of (POD / 34 days) on CL/F (unitless)")                                  # Xiang 2025 Table 2: POD on CL/F = 0.109
-    e_conmed_wuzhi_cl <- fixed(-0.211); label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)")                    # Xiang 2025 Table 2: WZ on CL/F = -0.211
-    e_cyp3a5_expr_cl  <- fixed(-0.381); label("Exponential effect of CYP3A5 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)")  # Xiang 2025 Table 2: CYP3A5*3/*3 on CL/F = -0.381
+    cov_pod_cl          <- fixed(0.109);  label("Power exponent of (POD / 34 days) on CL/F (unitless)")                                  # Xiang 2025 Table 2: POD on CL/F = 0.109
+    cov_conmed_wuzhi_cl <- fixed(-0.211); label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)")                    # Xiang 2025 Table 2: WZ on CL/F = -0.211
+    cov_cyp3a5_expr_cl  <- fixed(-0.381); label("Exponential effect of CYP3A5 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)")  # Xiang 2025 Table 2: CYP3A5*3/*3 on CL/F = -0.381
 
     # -------------------------------------------------------------------------
     # Fasting plasma glucose. Xiang 2025 Eq. 2:  FPG = FPG0 + beta * Cp,t
@@ -123,7 +123,7 @@ Xiang_2025_tacrolimus_fpg <- function() {
     # -------------------------------------------------------------------------
     lrbase_fpg      <- log(4.2);          label("Baseline fasting plasma glucose FPG0 before transplantation, at age 38 years (mmol/L)")  # Xiang 2025 Eq. 7 and Table 2: FPG0 = 4.2 mmol/L (RSE 2.3%; bootstrap median 4.2, 95% CI 4.1-4.3)
     lslope          <- fixed(log(0.264)); label("Slope of the linear tacrolimus effect on fasting plasma glucose (mmol/L/(ng/mL))")     # Xiang 2025 Table 2: beta = 0.264 FIX; set from the published 6-month cumulative PTDM incidence, not estimated
-    e_age_rbase_fpg <- 0.232;             label("Power exponent of (AGE / 38 years) on FPG0 (unitless)")                                  # Xiang 2025 Eq. 7 and Table 2: Age on FPG0 = 0.232 (RSE 23.9%; bootstrap 95% CI 0.131-0.345)
+    cov_age_rbase_fpg <- 0.232;             label("Power exponent of (AGE / 38 years) on FPG0 (unitless)")                                  # Xiang 2025 Eq. 7 and Table 2: Age on FPG0 = 0.232 (RSE 23.9%; bootstrap 95% CI 0.131-0.345)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability. The PK IIVs are carried over fixed from the
@@ -158,9 +158,9 @@ Xiang_2025_tacrolimus_fpg <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl) *
-      (POD / 34)^e_pod_cl *
-      exp(e_conmed_wuzhi_cl * CONMED_WUZHI) *
-      exp(e_cyp3a5_expr_cl * (1 - CYP3A5_EXPR))
+      (POD / 34)^cov_pod_cl *
+      exp(cov_conmed_wuzhi_cl * CONMED_WUZHI) *
+      exp(cov_cyp3a5_expr_cl * (1 - CYP3A5_EXPR))
 
     kel <- cl / vc
 
@@ -173,7 +173,7 @@ Xiang_2025_tacrolimus_fpg <- function() {
     # -----------------------------------------------------------------------
     # Individual baseline fasting plasma glucose, Xiang 2025 Eq. 7.
     # -----------------------------------------------------------------------
-    rbase_fpg <- exp(lrbase_fpg + etalrbase_fpg) * (AGE / 38)^e_age_rbase_fpg
+    rbase_fpg <- exp(lrbase_fpg + etalrbase_fpg) * (AGE / 38)^cov_age_rbase_fpg
 
     slope <- exp(lslope)
 

@@ -46,7 +46,7 @@ concentrations, and free / monomer-coated / fibril-bound lipid vesicles.
 
 The model is **deterministic** -- there is no between-subject variability and
 no residual error. The "experimental inputs" of an aggregation assay (the
-initial monomer concentration `m0`, the preformed pure fibril seed mass
+initial monomer concentration `monomer0`, the preformed pure fibril seed mass
 `seedMass`, and the total DMPS lipid concentration `dmps0`) are exposed as
 model parameters so a cohort can sweep them.
 
@@ -101,36 +101,36 @@ solve is compared against its own conservation law (pure numerical integration
 error), the bound is tight.
 
 ```{r conservation}
-solve_one <- function(mod, tmax = 120, n = 1000, ...) {
+solve_one <- function(mod, tmax = 120, monomers_per_nucleus = 1000, ...) {
   pars <- c(...)
-  ev <- et(seq(0, tmax, length.out = n))
+  ev <- et(seq(0, tmax, length.out = monomers_per_nucleus))
   s <- rxSolve(mod, ev, params = pars, returnType = "data.frame")
   s
 }
 
 cons <- function(mod, label, ...) {
   s <- solve_one(mod, ...)
-  m_dev <- max(abs(s$mtotCheck - s$mtotCheck[1])) / s$mtotCheck[1]
-  v_dev <- if (s$vtotCheck[1] > 0) {
-    max(abs(s$vtotCheck - s$vtotCheck[1])) / s$vtotCheck[1]
+  m_dev <- max(abs(s$monomer_total_check - s$monomer_total_check[1])) / s$monomer_total_check[1]
+  v_dev <- if (s$ves_total_check[1] > 0) {
+    max(abs(s$ves_total_check - s$ves_total_check[1])) / s$ves_total_check[1]
   } else {
-    max(abs(s$vtotCheck))
+    max(abs(s$ves_total_check))
   }
   data.frame(
     scenario = label,
-    m_tot0 = round(s$mtotCheck[1], 4),
+    m_tot0 = round(s$monomer_total_check[1], 4),
     m_rel_drift = signif(m_dev, 3),
-    v_tot0 = signif(s$vtotCheck[1], 4),
+    v_tot0 = signif(s$ves_total_check[1], 4),
     v_rel_drift = signif(v_dev, 3)
   )
 }
 
 cons_tab <- rbind(
-  cons(mod_agit, "agitation", m0 = 50),
-  cons(mod_acid, "acidic + seeding", m0 = 50, seed_mass = 1),
-  cons(mod_lip, "lipidic", m0 = 50, dmps0 = 500),
-  cons(mod_unified, "unified pure+lipidic", m0 = 50, dmps0 = 500),
-  cons(mod_phys, "physiological", m0 = 100, seed_mass = 1)
+  cons(mod_agit, "agitation", monomer0 = 50),
+  cons(mod_acid, "acidic + seeding", monomer0 = 50, seed_mass = 1),
+  cons(mod_lip, "lipidic", monomer0 = 50, dmps0 = 500),
+  cons(mod_unified, "unified pure+lipidic", monomer0 = 50, dmps0 = 500),
+  cons(mod_phys, "physiological", monomer0 = 100, seed_mass = 1)
 )
 knitr::kable(cons_tab)
 
@@ -150,22 +150,22 @@ monomer concentration.
 m0_grid <- c(10, 25, 50)
 ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(m0_grid))
 agit <- rxSolve(mod_agit, ev,
-  params = data.frame(m0 = m0_grid),
+  params = data.frame(monomer0 = m0_grid),
   returnType = "data.frame"
 ) |>
-  mutate(m0 = m0_grid[id])
+  mutate(monomer0 = m0_grid[id])
 
-ggplot(agit, aes(time, oligMassTot, colour = factor(m0))) +
+ggplot(agit, aes(time, olig_mass_total, colour = factor(monomer0))) +
   geom_line(linewidth = 1) +
   labs(
-    x = "Time (h)", y = "Total oligomer mass MO,TOT (uM)",
+    x = "Time (h)", monomers_per_vesicle_binding = "Total oligomer mass MO,TOT (uM)",
     colour = "Initial\nmonomer (uM)",
     title = "Fig 2-I: oligomer kinetics under constant agitation"
   ) +
   theme_bw()
 
 # Type-A peaks before type-B (on-pathway ordering), m0 = 50.
-one <- dplyr::filter(agit, m0 == 50)
+one <- dplyr::filter(agit, monomer0 == 50)
 tA <- one$time[which.max(one$oligA)]
 tB <- one$time[which.max(one$oligB)]
 stopifnot(tA < tB)
@@ -181,15 +181,15 @@ initial monomer gives a faster rise and a higher plateau.
 m0_grid <- c(10, 25, 50)
 ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(m0_grid))
 acid <- rxSolve(mod_acid, ev,
-  params = data.frame(m0 = m0_grid, seed_mass = 1),
+  params = data.frame(monomer0 = m0_grid, seed_mass = 1),
   returnType = "data.frame"
 ) |>
-  mutate(m0 = m0_grid[id])
+  mutate(monomer0 = m0_grid[id])
 
-ggplot(acid, aes(time, pureFibMass, colour = factor(m0))) +
+ggplot(acid, aes(time, pureFibMass, colour = factor(monomer0))) +
   geom_line(linewidth = 1) +
   labs(
-    x = "Time (h)", y = "Pure fibril mass MF,p (uM)",
+    x = "Time (h)", monomers_per_vesicle_binding = "Pure fibril mass MF,p (uM)",
     colour = "Initial\nmonomer (uM)",
     title = "Fig 2-II: seeded fibrillation at mildly acidic pH"
   ) +
@@ -197,7 +197,7 @@ ggplot(acid, aes(time, pureFibMass, colour = factor(m0))) +
 
 # Monotone dose-response of the plateau in initial monomer.
 plateau <- acid |>
-  group_by(m0) |>
+  group_by(monomer0) |>
   summarise(fib = max(pureFibMass), .groups = "drop")
 stopifnot(all(diff(plateau$fib) > 0))
 ```
@@ -214,7 +214,7 @@ faster than they can be converted to fibrils.
 dmps_grid <- c(100, 250, 500, 1000, 2000)
 ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(dmps_grid))
 lip <- rxSolve(mod_lip, ev,
-  params = data.frame(m0 = 50, dmps0 = dmps_grid),
+  params = data.frame(monomer0 = 50, dmps0 = dmps_grid),
   returnType = "data.frame"
 ) |>
   mutate(dmps0 = dmps_grid[id], R = dmps0 / 50)
@@ -222,7 +222,7 @@ lip <- rxSolve(mod_lip, ev,
 ggplot(lip, aes(time, massLip - massNew, colour = factor(round(R, 0)))) +
   geom_line(linewidth = 1) +
   labs(
-    x = "Time (h)", y = "Lipidic fibril mass (uM)",
+    x = "Time (h)", monomers_per_vesicle_binding = "Lipidic fibril mass (uM)",
     colour = "Lipid-to-aSyn\nratio R",
     title = "Fig 2-III: lipid-mediated fibrillation vs lipid-to-aSyn ratio"
   ) +
@@ -242,7 +242,7 @@ R_grid <- c(0, 1, 2, 5, 10, 20, 40, 60, 100)
 scan_one <- function(mod) {
   ev <- et(seq(0, 120, length.out = 300)) |> et(id = seq_along(R_grid))
   s <- rxSolve(mod, ev,
-    params = data.frame(m0 = 50, dmps0 = R_grid * 50),
+    params = data.frame(monomer0 = 50, dmps0 = R_grid * 50),
     returnType = "data.frame"
   )
   s |>
@@ -250,7 +250,7 @@ scan_one <- function(mod) {
     group_by(R) |>
     summarise(
       lipidic = (massLip - massNew)[which.max(time)],
-      total = massFibTot[which.max(time)],
+      total = mass_fib_total[which.max(time)],
       .groups = "drop"
     )
 }
@@ -262,7 +262,7 @@ ggplot(scan, aes(R, lipidic, colour = model)) +
   geom_line(linewidth = 1) +
   geom_point() +
   labs(
-    x = "Initial lipid-to-aSyn ratio R", y = "Lipidic fibril mass at t = 120 h (uM)",
+    x = "Initial lipid-to-aSyn ratio R", monomers_per_vesicle_binding = "Lipidic fibril mass at t = 120 h (uM)",
     colour = NULL,
     title = "Fig 4: lipidic aggregation peaks near R ~ 10, then falls"
   ) +
@@ -290,7 +290,7 @@ calibrations.
 seed_grid <- c(0, 0.1, 1) # 0%, 0.1%, 1% seeds of m_tot = 100 uM
 ev <- et(seq(0, 50, length.out = 400)) |> et(id = seq_along(seed_grid))
 phys <- rxSolve(mod_phys, ev,
-  params = data.frame(m0 = 100, seed_mass = seed_grid),
+  params = data.frame(monomer0 = 100, seed_mass = seed_grid),
   returnType = "data.frame"
 ) |>
   mutate(seed_pct = c("0%", "0.1%", "1%")[id])
@@ -298,7 +298,7 @@ phys <- rxSolve(mod_phys, ev,
 ggplot(phys, aes(time, pureFibMass / 100, colour = seed_pct)) +
   geom_line(linewidth = 1) +
   labs(
-    x = "Time (h)", y = "Fibril mass MF,p / m_tot",
+    x = "Time (h)", monomers_per_vesicle_binding = "Fibril mass MF,p / m_tot",
     colour = "Seeds",
     title = "Fig 3: physiological fibrillation vs seed level"
   ) +
@@ -307,8 +307,8 @@ ggplot(phys, aes(time, pureFibMass / 100, colour = seed_pct)) +
 # Short-lived oligomers reach a far higher relative abundance than the
 # long-lived (agitation) calibration: a structural signature of the Xu 2025
 # recalibration (45-65 fold higher oligomer abundance per the paper).
-phys_olig_peak <- max(phys$oligMassTot) / 100
-agit_olig_peak <- max(solve_one(mod_agit, m0 = 50)$oligMassTot) / 50
+phys_olig_peak <- max(phys$olig_mass_total) / 100
+agit_olig_peak <- max(solve_one(mod_agit, monomer0 = 50)$olig_mass_total) / 50
 stopifnot(phys_olig_peak > 10 * agit_olig_peak)
 ```
 

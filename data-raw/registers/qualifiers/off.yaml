@@ -1,0 +1,10 @@
+names:
+- 'off'
+type_qualifier: direction
+role: 'Direction of a reversible step: dissociation, or the offset of a state (`k_<x>_off`).'
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arav_2023_levodopa.R
+gloss: direction word
+section: Directions

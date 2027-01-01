@@ -116,7 +116,7 @@ Shekhtman_2024_bulevirtide <- function() {
   ini({
     # Fixed physiological and treatment constants (Methods, Model parameter
     # estimations and initial conditions; Table 1 footnote)
-    lbeta_infect <- fixed(log(1e-8))
+    lkinfect_fast <- fixed(log(1e-8))
     label("Infection rate of target cells into fast HDV-clearing cells beta1 (mL/(IU*day))") # Methods: 'beta1=1e-8 virions-1 day-1' fixed
     lprod_virus_fast <- fixed(log(10))
     label("HDV production rate of fast-clearing infected cells p1 (IU/cell/day)") # Methods: 'p2=p1=10 virions cell-1 day-1' fixed
@@ -177,7 +177,7 @@ Shekhtman_2024_bulevirtide <- function() {
   })
 
   model({
-    beta_fast <- exp(lbeta_infect)
+    beta_fast <- exp(lkinfect_fast)
     prod_fast <- exp(lprod_virus_fast)
     prod_slow <- exp(lprod_virus_slow)
     kdeg_infected <- exp(lkdeg_infected)

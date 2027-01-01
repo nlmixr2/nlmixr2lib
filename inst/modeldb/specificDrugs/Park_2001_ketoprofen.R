@@ -46,7 +46,7 @@ Park_2001_ketoprofen <- function() {
     lka  <- log(0.80);  label("Absorption rate constant ka (1/h)")           # Park 2001 Table 2: ka = 0.80 +/- 0.69 1/h (WinNONLIN individual fits, n=12)
     lcl  <- log(12.44); label("Apparent oral clearance CL/F (L/h)")          # Park 2001 Table 2: CL/F = 0.20 +/- 0.13 L/kg/h * 62.2 kg = 12.44 L/h
     lvc  <- log(24.26); label("Apparent oral central volume Vd/F (L)")       # Park 2001 Table 2: Vd/F = 0.39 +/- 0.25 L/kg * 62.2 kg = 24.26 L
-    lkeo <- log(0.16);  label("Synovial fluid equilibration rate keo (1/h)") # Park 2001 Table 3: keo = 0.16 1/h (95% CI 0.14-0.19); NONMEM population estimate
+    lke0 <- log(0.16);  label("Synovial fluid equilibration rate keo (1/h)") # Park 2001 Table 3: keo = 0.16 1/h (95% CI 0.14-0.19); NONMEM population estimate
 
     # IIV - log-normal; omega^2 = log(CV^2 + 1).
     # ka, CL/F, Vd/F CVs are derived from the Table 2 SD/mean ratios across the
@@ -56,7 +56,7 @@ Park_2001_ketoprofen <- function() {
     etalka  ~ log(1 + 0.8625^2)  # CV(ka)  = 0.69/0.80 = 86.3 percent (Park 2001 Table 2)
     etalcl  ~ log(1 + 0.65^2)  # CV(CL)  = 0.13/0.20 = 65.0 percent (Park 2001 Table 2)
     etalvc  ~ log(1 + 0.641^2)  # CV(Vc)  = 0.25/0.39 = 64.1 percent (Park 2001 Table 2)
-    etalkeo ~ 0.0583   # CV(keo) = 24.5 percent             -> omega^2 = log(1 + 0.245^2) = 0.0583 (Park 2001 Table 3; paper used (1+eta) proportional eta model)
+    etalke0 ~ 0.0583   # CV(keo) = 24.5 percent             -> omega^2 = log(1 + 0.245^2) = 0.0583 (Park 2001 Table 3; paper used (1+eta) proportional eta model)
 
     # Residual error
     # Park 2001 NONMEM fit (Eq. 3) reports CV_sigma = 40% on the synovial fluid
@@ -73,7 +73,7 @@ Park_2001_ketoprofen <- function() {
     ka  <- exp(lka  + etalka)
     cl  <- exp(lcl  + etalcl)
     vc  <- exp(lvc  + etalvc)
-    keo <- exp(lkeo + etalkeo)
+    ke0 <- exp(lke0 + etalke0)
 
     # Micro-rate constant
     kel <- cl / vc
@@ -87,7 +87,7 @@ Park_2001_ketoprofen <- function() {
     # Park 2001 Eq. 1: dCsf/dt = k1e * Cp - keo * Csf.
     # Holford-Sheiner steady-state mass-balance assumption k1e = keo
     # (Methods, after Eq. 1) gives the standard effect-compartment form:
-    d/dt(effect) <- keo * (Cc - effect)
+    d/dt(effect) <- ke0 * (Cc - effect)
     Csf          <- effect
 
     # Observations (Park 2001 Eq. 3 for synovial; plasma error assumed -- see ini())

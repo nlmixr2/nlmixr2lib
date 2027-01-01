@@ -3,7 +3,7 @@
 #' Reads each effect of a continuous covariate in `model()` and returns the
 #' covariate value at which that effect is neutral: the value at which a
 #' multiplicative factor equals 1 or an additive term equals 0. For a centred
-#' effect such as `(WT / 70)^e_wt_cl` or `exp(e_age_cl * (AGE - 40))` this is
+#' effect such as `(WT / 70)^cov_wt_cl` or `exp(cov_age_cl * (AGE - 40))` this is
 #' the reference subject's value (70, 40). The reference is read from the
 #' equations rather than stored as metadata, so it cannot drift from them.
 #'

@@ -83,8 +83,8 @@ the Results and Methods text.
 | `lmtt_crushed` | fixed(log(0.001)) h | Table 2 'Mean transit time for crushed tablet' 0.001, fixed; Results |
 | 4 transit compartments | `transit1`-`transit4` plus absorption compartment `transit5`, `ktr = 5 / mtt` | Table 2 'No. of transit compartments' 4, fixed |
 | `lfdepot` | fixed(log(1)) | Table 2 'Bioavailability' 100%, fixed |
-| `e_ffm_cl_nonrenal`, `e_ffm_vc` | fixed 0.75, fixed 1 | Methods, Data analysis: allometric exponents fixed to 0.75 and 1; Results: FFM on the non-renal arm and the volume |
-| `e_smoke_cl_nonrenal` | 0.411 | Table 2 'Change in nonrenal clearance due to smoking' +41.1% |
+| `cov_ffm_cl_nonrenal`, `cov_ffm_vc` | fixed 0.75, fixed 1 | Methods, Data analysis: allometric exponents fixed to 0.75 and 1; Results: FFM on the non-renal arm and the volume |
+| `cov_smoke_cl_nonrenal` | 0.411 | Table 2 'Change in nonrenal clearance due to smoking' +41.1% |
 | Renal arm `cl_renal = exp(lcl_renal) * CRCL / 100` | linear | Results ('the latter being modulated by creatinine clearance'); Table 2 footnote c. Functional form not printed (see Assumptions) |
 | `etalcl` | 0.327^2, on both arms | Table 2 BSV clearance 32.7%, footnote d 'Estimated jointly for nonrenal and renal pathways' |
 | `etabvv_cl_*` | 0.180^2 | Table 2 between-visit variability for clearance 18.0% |

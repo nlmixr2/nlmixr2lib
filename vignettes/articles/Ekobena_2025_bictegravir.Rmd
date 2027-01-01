@@ -70,8 +70,8 @@ in the adjacent column agree with all of them to within 3%.
 | `lka` (fixed)  | `log(0.64)` 1/h | Table 2, row `ka (h-1)` = "0.64 FIX"; Methods explains it was fixed because of sparse early post-dose data (initial RSE 38%) and bootstrap instability |
 | `lcl`          | `log(0.46)` L/h | Table 2, row `CL (L/h)` = 0.46 (RSE 1%); bootstrap 0.46 [0.44-0.47] |
 | `lvc`          | `log(10.9)` L | Table 2, row `V (L)` = 10.9 (RSE 5%); bootstrap 11.2 [10.1-12.4] |
-| `e_wt_cl`      | 0.35 | Table 2, row `beta Bodyweight` = 0.35 (RSE 19%); bootstrap 0.36 [0.22-0.49] |
-| `e_age_cl`     | -0.20 | Table 2, row `beta Age` = -0.20 (RSE 28%); bootstrap -0.19 [-0.31 to -0.08] |
+| `cov_wt_cl`      | 0.35 | Table 2, row `beta Bodyweight` = 0.35 (RSE 19%); bootstrap 0.36 [0.22-0.49] |
+| `cov_age_cl`     | -0.20 | Table 2, row `beta Age` = -0.20 (RSE 28%); bootstrap -0.19 [-0.31 to -0.08] |
 | `etalcl`       | 0.04727 (variance) | Table 2, row `omega CL (CV%)` = 22 (RSE 6%); `log(1 + 0.22^2)` |
 | `propSd`       | 0.27 | Table 2, row `sigma prop (CV%)` = 27 (RSE 4%) |
 | Reference body weight `BWRef` | 70 kg | Results, sentence immediately below the final covariate equation |

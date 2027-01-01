@@ -40,12 +40,17 @@ Pin_2026_poziotinib_human <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
-    "g0",
-    "g2",
-    "gam",
     "hillarrest",
     "hillkill",
-    "karrest"
+    "karrest",
+    "r_inj",
+    "inj50_0",
+    "inj50_2",
+    "kdetach_dead",
+    "pow_crypt_villus_crowding",
+    "n_stem_ss",
+    "n_proliferative_ss",
+    "n_nonproliferative_ss"
   )
 
   units <- list(
@@ -114,23 +119,23 @@ Pin_2026_poziotinib_human <- function() {
     # Human epithelial cell dynamics. Values from the authors' deposited
     # MATLAB code (Data S2, GI_human_Integr_Abema.m), which reproduces the
     # Table 2 villus injury; Table S3 prints a different set (see vignette).
-    lambda_s <- fixed(log(2) / (21 / 12 * 29.7))
+    kgrow_stem <- fixed(log(2) / (21 / 12 * 29.7))
     label("Stem-cell proliferation rate lambda_S (1/h)") # Table S3 and deposited code: ln(2)/(21/12 x 29.7)
-    lambda_p <- fixed(log(2) / 29.7)
+    kgrow_proliferative <- fixed(log(2) / 29.7)
     label("Proliferative-cell proliferation rate lambda_P (1/h)") # Table S3 and deposited code: ln(2)/29.7
-    tau_dead <- fixed(log(2) / 12)
+    kdetach_dead <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_Dead (1/h)") # deposited code tau_A = log(2)/12 (Table S3 prints 1/12)
-    gam <- fixed(3.41394)
+    gain_feedback_villus <- fixed(3.41394)
     label("Villus-to-crypt proliferation feedback strength gamma (unitless)") # deposited code gamma = 3.41394 (Table S3 prints 5.31)
-    mm <- fixed(1.468566)
+    pow_crypt_villus_crowding <- fixed(1.468566)
     label("Crypt-to-villus transfer shape coefficient m (unitless)") # deposited code m = 1.468566 (Table S3 prints 1.46)
-    sss <- fixed(2)
+    n_stem_ss <- fixed(2)
     label("Steady-state stem-cell number s_ss (cells)") # deposited code S_ss = 2 (Table S3 prints 4)
-    pss <- fixed(19.446)
+    n_proliferative_ss <- fixed(19.446)
     label("Steady-state proliferative-progenitor number p_ss (cells)") # deposited code P_ss = 19.446 (Table S3 prints 17.446)
-    dss <- fixed(11.154)
+    n_nonproliferative_ss <- fixed(11.154)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table S3 and deposited code: 11.154
-    vss <- fixed(4 * 32.6)
+    n_villus_ss <- fixed(4 * 32.6)
     label("Steady-state villus-cell number v_ss (cells)") # Table S3 and deposited code: 4 x 32.6
 
     # Poziotinib toxicity function -- hSIO estimates (Table 1, Poziotinib
@@ -151,9 +156,9 @@ Pin_2026_poziotinib_human <- function() {
     # Probability of diarrhea (Eqs E16-E17). Estimates from the SAS NLMIXED
     # output in the Supporting Information, which match the deposited code
     # and reproduce Table 2; Table S3 prints different values.
-    g0 <- 1.7535
+    logite0_diarrhea_grade0 <- 1.7535
     label("Logit intercept of grade-0 (no) diarrhea g_0 (unitless)") # Supporting Information SAS 'Parameter Estimates': g0 = 1.7535 (Table S3 prints 2.94)
-    g2 <- 6.2109
+    logite0_diarrhea_grade2 <- 6.2109
     label("Logit intercept of grade <= 2 diarrhea g_2 (unitless)") # SAS 'Parameter Estimates': g12 = 6.2109 (Table S3 prints 7.047)
     r_inj <- -5.1074
     label("Slope of the diarrhea logits on the injury Hill term r (unitless)") # SAS 'Parameter Estimates': r_inj = -5.1074 (Table S3 prints -5.56)
@@ -166,10 +171,10 @@ Pin_2026_poziotinib_human <- function() {
   })
   model({
     # Steady-state-derived transfer and shedding rates (Table S3).
-    delta_sp <- lambda_s
-    delta_pd <- lambda_p * (1 + gam / 2) + delta_sp * sss / pss
-    delta_dv <- delta_pd * pss / dss
-    tau_v <- delta_dv * dss / vss
+    delta_sp <- kgrow_stem
+    delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
+    delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
+    tau_v <- delta_dv * n_nonproliferative_ss / n_villus_ss
 
     # Drug-induced arrest and killing of proliferative cells (Eqs 5-6).
     farrest <- karrest * CEFFECT^hillarrest / (CEFFECT^hillarrest + c50arrest^hillarrest)
@@ -178,33 +183,33 @@ Pin_2026_poziotinib_human <- function() {
     # Villus-to-crypt feedback and crypt-to-villus crowding. The crowding term
     # follows the deposited code; Eq E15 prints the arrested and dead cells in
     # the numerator instead (see vignette).
-    feedback <- gam * vss / (vss + villus)
-    crowd <- ((stem + prolif + nonprolif) / (sss + pss + dss + carr + cdead))^mm
+    feedback <- gain_feedback_villus * n_villus_ss / (n_villus_ss + villus)
+    crowd <- ((stem + prolif + nonprolif) / (n_stem_ss + n_proliferative_ss + n_nonproliferative_ss + carr + cdead))^pow_crypt_villus_crowding
 
     # Epithelial cell dynamics (Eqs E7-E14).
-    d/dt(stem) <- lambda_s * stem * (1 - farrest - fkill) - delta_sp * stem * stem / sss
-    d/dt(prolif) <- delta_sp * stem * stem / sss +
-      lambda_p * prolif * (1 + feedback - farrest - fkill) - delta_pd * prolif
+    d/dt(stem) <- kgrow_stem * stem * (1 - farrest - fkill) - delta_sp * stem * stem / n_stem_ss
+    d/dt(prolif) <- delta_sp * stem * stem / n_stem_ss +
+      kgrow_proliferative * prolif * (1 + feedback - farrest - fkill) - delta_pd * prolif
     d/dt(nonprolif) <- delta_pd * prolif - delta_dv * nonprolif * crowd
     d/dt(villus) <- delta_dv * nonprolif * crowd - tau_v * villus
-    d/dt(carr) <- farrest * (lambda_s * stem + lambda_p * prolif) - delta_dv * carr * crowd
-    d/dt(cdead) <- fkill * (lambda_s * stem + lambda_p * prolif) -
-      delta_dv * cdead * crowd - tau_dead * cdead
+    d/dt(carr) <- farrest * (kgrow_stem * stem + kgrow_proliferative * prolif) - delta_dv * carr * crowd
+    d/dt(cdead) <- fkill * (kgrow_stem * stem + kgrow_proliferative * prolif) -
+      delta_dv * cdead * crowd - kdetach_dead * cdead
     d/dt(varr) <- delta_dv * carr * crowd - tau_v * varr
-    d/dt(vdead) <- delta_dv * cdead * crowd - tau_v * vdead - tau_dead * vdead
+    d/dt(vdead) <- delta_dv * cdead * crowd - tau_v * vdead - kdetach_dead * vdead
 
-    stem(0) <- sss
-    prolif(0) <- pss
-    nonprolif(0) <- dss
-    villus(0) <- vss
+    stem(0) <- n_stem_ss
+    prolif(0) <- n_proliferative_ss
+    nonprolif(0) <- n_nonproliferative_ss
+    villus(0) <- n_villus_ss
 
     # Villus injury, the fraction of missing villus cells (Eq E16).
-    injury <- max(0, min(1, 1 - (villus + varr + vdead) / vss))
+    injury <- max(0, min(1, 1 - (villus + varr + vdead) / n_villus_ss))
 
     # Cumulative-logit diarrhea model (Eq E17): P(grade <= k) for k = 0, 2.
     hill0 <- injury^hill_inj / (injury^hill_inj + inj50_0^hill_inj)
     hill2 <- injury^hill_inj / (injury^hill_inj + inj50_2^hill_inj)
-    prob_diarrhea <- 1 - expit(g0 + r_inj * hill0)
-    prob_diarrhea_grade3 <- 1 - expit(g2 + r_inj * hill2)
+    prob_diarrhea <- 1 - expit(logite0_diarrhea_grade0 + r_inj * hill0)
+    prob_diarrhea_grade3 <- 1 - expit(logite0_diarrhea_grade2 + r_inj * hill2)
   })
 }

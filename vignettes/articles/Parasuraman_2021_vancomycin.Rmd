@@ -76,8 +76,8 @@ them.
 | `lvc` (plasma V per 70 kg) | log(54.4) L | Table 3, V = 54.4 L/70 kg |
 | `lcl_csf` (CSF clearance) | log(0.002) L/h | Table 3, CLCSF = 0.002 L/h |
 | `lv_csf` (CSF volume) | log(0.109) L | Table 3, VCSF = 0.109 L |
-| `e_wt_cl` | 0.632 (fixed) | Methods 'NLME modelling': weight standardised to 70 kg, allometric exponent 0.632 |
-| `e_wt_vc` | 1 (fixed) | Table 3 reports V per 70 kg (linear scaling) |
+| `cov_wt_cl` | 0.632 (fixed) | Methods 'NLME modelling': weight standardised to 70 kg, allometric exponent 0.632 |
+| `cov_wt_vc` | 1 (fixed) | Table 3 reports V per 70 kg (linear scaling) |
 | `tmat50` | 55.4 weeks (fixed) | Not printed; Germovsek 2017 Table 1 model 9b (the 0.632-exponent pairing), cited by the paper for its a priori size-and-age scaling |
 | `hill` | 3.33 (fixed) | As `tmat50` |
 | `etalcl` | 0.0676 | Table 3, IIV CL 26% CV; footnote CV = 100 x omega |
@@ -189,9 +189,9 @@ sim_typ <- rxode2::rxSolve(
   atol = 1e-10, rtol = 1e-10
 )
 
-cl_typ <- exp(th[["lcl"]]) * (1.6 / 70)^th[["e_wt_cl"]] *
+cl_typ <- exp(th[["lcl"]]) * (1.6 / 70)^th[["cov_wt_cl"]] *
   34.4^th[["hill"]] / (th[["tmat50"]]^th[["hill"]] + 34.4^th[["hill"]])
-v_typ <- exp(th[["lvc"]]) * (1.6 / 70)^th[["e_wt_vc"]]
+v_typ <- exp(th[["lvc"]]) * (1.6 / 70)^th[["cov_wt_vc"]]
 k_typ <- cl_typ / v_typ
 vcsf_typ <- exp(th[["lv_csf"]])
 kcsf_typ <- exp(th[["lcl_csf"]]) / vcsf_typ
@@ -444,7 +444,7 @@ mat <- tibble(PAGE = seq(28, 50, by = 0.5)) |>
   mutate(
     WT = pmax(0.6, 1.6 + 0.18 * (PAGE - 34.4)),
     fmat = PAGE^th[["hill"]] / (th[["tmat50"]]^th[["hill"]] + PAGE^th[["hill"]]),
-    cl_per_kg = exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]] * fmat / WT
+    cl_per_kg = exp(th[["lcl"]]) * (WT / 70)^th[["cov_wt_cl"]] * fmat / WT
   )
 ggplot(mat, aes(PAGE, cl_per_kg)) +
   geom_line() +

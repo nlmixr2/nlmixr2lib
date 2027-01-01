@@ -165,7 +165,7 @@ packaged model is deterministic and the simulations below use one typical
 | `peff_lung` | 0.00617e-4 cm/s | Table S2 "Lung effective permeability" |
 | `fu_mass` | 0.999 | Table S2 "fu mass" |
 | `henry` | 2.95e-33 Pa*m^3/mol | Table S2 "Henry's Constant" |
-| `kaf` | `henry / (8.314 * tempK)` | Gaohua 2015 Appendix S1 eq 1 |
+| `kp_air_fluid` | `henry / (8.314 * tempK)` | Gaohua 2015 Appendix S1 eq 1 |
 | `tempK` | 310.15 K | not printed; 37 degC assumed |
 | `fu_fluid` | 1 | not printed; Gaohua 2015 Table S2 value |
 | `ratio_pdbasal` | 1 | not printed; basal = apical permeability, as for Gaohua 2015 |

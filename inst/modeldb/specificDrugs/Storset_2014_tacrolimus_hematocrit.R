@@ -118,15 +118,15 @@ Storset_2014_tacrolimus_hematocrit <- function() {
     lvp <- log(450); label("Apparent peripheral volume V2/Fn at FFM 60 kg (L)") # Table 3 V2/Fn = 450 L (bootstrap 424)
 
     # Theory-based allometric exponents on fat-free mass (Methods 'Covariate model').
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM/60 on CL/F and Q/F (unitless)") # Methods: theory-based 3/4 for clearances
-    e_ffm_vc <- fixed(1); label("Allometric exponent of FFM/60 on V1/F and V2/F (unitless)") # Methods: theory-based 1 for volumes
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM/60 on CL/F and Q/F (unitless)") # Methods: theory-based 3/4 for clearances
+    cov_ffm_vc <- fixed(1); label("Allometric exponent of FFM/60 on V1/F and V2/F (unitless)") # Methods: theory-based 1 for volumes
 
     # Population bioavailability is defined as 1 (Methods 'Structural model');
     # subgroup and occasion values are relative to it.
     lfdepot <- fixed(log(1)); label("Population relative bioavailability at the day-5 nadir (fraction)") # Methods: 'The population value of bioavailability (F) was defined as 1'
 
     # Bioavailability covariates (Table 3 'Covariates on F'; Eqs. 7 and 8).
-    e_cyp3a5_expr_fdepot <- 0.51; label("Bioavailability factor for CYP3A5 expressers (unitless)") # Table 3 'CYP3A5 *1/*3' factor = 0.51 (bootstrap 0.51)
+    cov_cyp3a5_expr_fdepot <- 0.51; label("Bioavailability factor for CYP3A5 expressers (unitless)") # Table 3 'CYP3A5 *1/*3' factor = 0.51 (bootstrap 0.51)
     fdepot_agemin_female <- 0.44; label("Low-age asymptote of relative bioavailability, females (fraction)") # Table 3 'Fmin age, females' = 0.44 (bootstrap 0.43)
     fdepot_agemin_male <- 0.68; label("Low-age asymptote of relative bioavailability, males (fraction)") # Table 3 'Fmin age, males' = 0.68 (bootstrap 0.66)
     age50_fdepot <- 44; label("Age at half of the age effect on bioavailability (year)") # Table 3 Fage50 = 44 years (bootstrap 47)
@@ -153,8 +153,8 @@ Storset_2014_tacrolimus_hematocrit <- function() {
 
     # Residual error: proportional, scaled per sub-study (Eq. 3; Table 3).
     propSd <- 0.167; label("Proportional residual SD, sub-studies 1 and 4 (fraction)") # Table 3 proportional error 16.7%
-    e_amundsen2009_propsd <- 0.57; label("Factor on the proportional residual SD, sub-study 2 (unitless)") # Table 3 'Study 2' factor = 0.57 (bootstrap 0.56)
-    e_midtvedt2011_propsd <- 0.73; label("Factor on the proportional residual SD, sub-study 3 (unitless)") # Table 3 'Study 3' factor = 0.73 (bootstrap 0.72)
+    cov_amundsen2009_propsd <- 0.57; label("Factor on the proportional residual SD, sub-study 2 (unitless)") # Table 3 'Study 2' factor = 0.57 (bootstrap 0.56)
+    cov_midtvedt2011_propsd <- 0.73; label("Factor on the proportional residual SD, sub-study 3 (unitless)") # Table 3 'Study 3' factor = 0.73 (bootstrap 0.72)
   })
 
   model({
@@ -166,10 +166,10 @@ Storset_2014_tacrolimus_hematocrit <- function() {
     tlag <- exp(ltlag * (1 - STUDY_AMUNDSEN2009) + ltlag_amundsen2009 * STUDY_AMUNDSEN2009)
 
     # Disposition, allometric on fat-free mass (reference 60 kg).
-    cl <- exp(lcl + etalcl) * (FFM / 60)^e_ffm_cl
-    vc <- exp(lvc + etalvc) * (FFM / 60)^e_ffm_vc
-    q <- exp(lq + etalq) * (FFM / 60)^e_ffm_cl
-    vp <- exp(lvp + etalvp) * (FFM / 60)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 60)^cov_ffm_cl
+    vc <- exp(lvc + etalvc) * (FFM / 60)^cov_ffm_vc
+    q <- exp(lq + etalq) * (FFM / 60)^cov_ffm_cl
+    vp <- exp(lvp + etalvp) * (FFM / 60)^cov_ffm_vc
 
     # Relative bioavailability (population value 1 at the day-5 nadir).
     # Eq. 7: sex-specific sigmoid in age, tending to 1 at high age.
@@ -179,7 +179,7 @@ Storset_2014_tacrolimus_hematocrit <- function() {
     f_early <- fdepot_time_max_early + (1 - fdepot_time_max_early) / (1 + (txt / fdepot_t50_early)^(-fdepot_time_hill_early))
     fdepot_time_max_late_i <- fdepot_time_max_late * exp(etafdepot_time_max_late)
     f_late <- 1 + fdepot_time_max_late_i / (1 + (txt / fdepot_t50_late)^(-fdepot_time_hill_late))
-    f_cyp <- e_cyp3a5_expr_fdepot^CYP3A5_EXPR
+    f_cyp <- cov_cyp3a5_expr_fdepot^CYP3A5_EXPR
     fdepot <- f_early * f_late * f_age * f_cyp * exp(lfdepot + etalfdepot)
 
     kel <- cl / vc
@@ -198,7 +198,7 @@ Storset_2014_tacrolimus_hematocrit <- function() {
     Cstd <- 1000 * central / vc
     Cc <- Cstd * HCT / 45
 
-    propSd_study <- propSd * e_amundsen2009_propsd^STUDY_AMUNDSEN2009 * e_midtvedt2011_propsd^STUDY_MIDTVEDT2011
+    propSd_study <- propSd * cov_amundsen2009_propsd^STUDY_AMUNDSEN2009 * cov_midtvedt2011_propsd^STUDY_MIDTVEDT2011
     Cc ~ prop(propSd_study)
   })
 }

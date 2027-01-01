@@ -32,7 +32,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     sep = " "
   )
   vignette <- "Li_2026_CES1_prodrugs_age"
-  paper_specific_parameters <- c("lfup_met", "lfup_pro")
+  paper_specific_parameters <- c("lfu_plasma_met", "lfu_plasma_pro")
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
   dosing <- c("stomach", "venous")
 
@@ -191,7 +191,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     # ================= OSELTAMIVIR (parent prodrug), Table 2 =================
     lmw_pro <- fixed(log(312.40))
     label("Oseltamivir molecular weight (g/mol)") # Table 2, oseltamivir MW
-    lfup_pro <- fixed(log(0.58))
+    lfu_plasma_pro <- fixed(log(0.58))
     label("Oseltamivir adult fraction unbound in plasma (unitless)") # Table 2, oseltamivir fup [35]
     bpr_pro <- fixed(1)
     label("Oseltamivir blood:plasma concentration ratio Rb (unitless)") # Table 2, oseltamivir Rb (assumed 1)
@@ -228,7 +228,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     # ============== OSELTAMIVIR CARBOXYLATE (active metabolite), Table 2 =====
     lmw_met <- fixed(log(284.35))
     label("Oseltamivir carboxylate molecular weight (g/mol)") # Table 2, OSC MW
-    lfup_met <- fixed(log(0.97))
+    lfu_plasma_met <- fixed(log(0.97))
     label("Oseltamivir carboxylate adult fraction unbound in plasma (unitless)") # Table 2, OSC fup [35]
     bpr_met <- fixed(1)
     label("Oseltamivir carboxylate blood:plasma concentration ratio Rb (unitless)") # Table 2, OSC Rb (assumed 1)
@@ -263,8 +263,8 @@ Li_2026_oseltamivir_pbpk <- function() {
     # effects (variance = log(1 + 0.20^2) = 0.0392) applied multiplicatively;
     # these are an uncertainty distribution, NOT fitted between-subject BSV.
     etalpeff_pro ~ fixed(0.0392) # Section 2.2, 20% CV on Peff
-    etalfup_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug fub
-    etalfup_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite fub
+    etalfu_plasma_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug fub
+    etalfu_plasma_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite fub
     etalclint_h_pro ~ fixed(0.0392) # Section 2.2, 20% CV on CLint,CES1
     etalclint_r_pro ~ fixed(0.0392) # Section 2.2, 20% CV on prodrug CLint,r
     etalclint_r_met ~ fixed(0.0392) # Section 2.2, 20% CV on metabolite CLint,r
@@ -323,13 +323,13 @@ Li_2026_oseltamivir_pbpk <- function() {
     alb_ger <- 51.4 - 0.107 * AGE # Eq 10 geriatric albumin
     alb_adult <- 37.7 # adult reference albumin (Johnson 2006; shared with Eq 5 asymptote)
     alb <- (AGE < 19) * alb_ped + i_ad * alb_adult + i_ger * alb_ger
-    fup_pro_a <- exp(lfup_pro)
-    fup_met_a <- exp(lfup_met)
+    fu_plasma_pro_a <- exp(lfu_plasma_pro)
+    fu_plasma_met_a <- exp(lfu_plasma_met)
     # Eq 4: fup,age = 1 / (1 + ALB,age * (1 - fup,adult) / (ALB,adult * fup,adult))
-    fup_pro <- 1 / (1 + alb * (1 - fup_pro_a) / (alb_adult * fup_pro_a))
-    fup_met <- 1 / (1 + alb * (1 - fup_met_a) / (alb_adult * fup_met_a))
-    fub_pro <- fup_pro / bpr_pro * exp(etalfup_pro)
-    fub_met <- fup_met / bpr_met * exp(etalfup_met)
+    fu_plasma_pro <- 1 / (1 + alb * (1 - fu_plasma_pro_a) / (alb_adult * fu_plasma_pro_a))
+    fu_plasma_met <- 1 / (1 + alb * (1 - fu_plasma_met_a) / (alb_adult * fu_plasma_met_a))
+    fu_blood_pro <- fu_plasma_pro / bpr_pro * exp(etalfu_plasma_pro)
+    fu_blood_met <- fu_plasma_met / bpr_met * exp(etalfu_plasma_met)
 
     # =====================================================================
     # HEPATIC CES1 INTRINSIC CLEARANCE (L/min)
@@ -354,14 +354,14 @@ Li_2026_oseltamivir_pbpk <- function() {
     qr_adult <- 1.202 # Table 1 kidney blood flow, L/min
     qr <- qr_adult * sf
     # Adult plasma renal clearances from Table 2 CLint,r via well-stirred Eq S12.
-    clr_pro_adult <- qr_adult * fup_pro_a * exp(lclint_r_pro) / (qr_adult + fup_pro_a * exp(lclint_r_pro))
-    clr_met_adult <- qr_adult * fup_met_a * exp(lclint_r_met) / (qr_adult + fup_met_a * exp(lclint_r_met))
+    clr_pro_adult <- qr_adult * fu_plasma_pro_a * exp(lclint_r_pro) / (qr_adult + fu_plasma_pro_a * exp(lclint_r_pro))
+    clr_met_adult <- qr_adult * fu_plasma_met_a * exp(lclint_r_met) / (qr_adult + fu_plasma_met_a * exp(lclint_r_met))
     # Age scaling of CLr by (GFR * fup), Eq 8/11, then back to CLint,r (Eq S12
     # inverse). fup,adult cancels in the ratio so only GFR*fup(age) is carried.
-    clr_pro <- clr_pro_adult * (gfr * fup_pro) / (gfr_adult * fup_pro_a) * exp(etalclint_r_pro)
-    clr_met <- clr_met_adult * (gfr * fup_met) / (gfr_adult * fup_met_a) * exp(etalclint_r_met)
-    clint_r_pro <- qr * clr_pro / (fub_pro * (qr - clr_pro))
-    clint_r_met <- qr * clr_met / (fub_met * (qr - clr_met))
+    clr_pro <- clr_pro_adult * (gfr * fu_plasma_pro) / (gfr_adult * fu_plasma_pro_a) * exp(etalclint_r_pro)
+    clr_met <- clr_met_adult * (gfr * fu_plasma_met) / (gfr_adult * fu_plasma_met_a) * exp(etalclint_r_met)
+    clint_r_pro <- qr * clr_pro / (fu_blood_pro * (qr - clr_pro))
+    clint_r_met <- qr * clr_met / (fu_blood_met * (qr - clr_met))
 
     # =====================================================================
     # GUT LUMEN TRANSIT (1/min) and ABSORPTION RATE (1/min)
@@ -424,7 +424,7 @@ Li_2026_oseltamivir_pbpk <- function() {
     q_wcol <- 0.230 * sf
     q_gutwall <- q_wsto + q_wduo + q_wjej + q_wile + q_wcec + q_wcol
     q_liver <- q_ha + q_spleen + q_gutwall # S7 liver outflow = HA + spleen + gut walls
-    q_tot <- q_heart + q_brain + q_muscle + q_adipose + q_skin + q_kidney +
+    q_total <- q_heart + q_brain + q_muscle + q_adipose + q_skin + q_kidney +
       q_spleen + q_rob + q_ha + q_gutwall # cardiac output (= lung flow)
 
     # =====================================================================
@@ -471,7 +471,7 @@ Li_2026_oseltamivir_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min), Eq S7 loss / Eq S8 gain. The
     # metabolite gain is mass-corrected by the molecular-weight ratio.
-    hydrolysis <- clint_h * fub_pro * eff_liver
+    hydrolysis <- clint_h * fu_blood_pro * eff_liver
     mw_ratio <- exp(lmw_met) / exp(lmw_pro)
 
     # =====================================================================
@@ -499,18 +499,18 @@ Li_2026_oseltamivir_pbpk <- function() {
       q_wsto * eff_wsto + q_wduo * eff_wduo + q_wjej * eff_wjej +
       q_wile * eff_wile + q_wcec * eff_wcec + q_wcol * eff_wcol -
       q_liver * eff_liver - hydrolysis # Eq S7
-    d/dt(kidney) <- q_kidney * c_art - (q_kidney + fub_pro * clint_r_pro) * eff_kidney # Eq S11
+    d/dt(kidney) <- q_kidney * c_art - (q_kidney + fu_blood_pro * clint_r_pro) * eff_kidney # Eq S11
     d/dt(heart) <- q_heart * (c_art - eff_heart)
     d/dt(brain) <- q_brain * (c_art - eff_brain)
     d/dt(muscle) <- q_muscle * (c_art - eff_muscle)
     d/dt(adipose) <- q_adipose * (c_art - eff_adipose)
     d/dt(skin) <- q_skin * (c_art - eff_skin)
     d/dt(rob) <- q_rob * (c_art - eff_rob)
-    d/dt(lung) <- q_tot * c_ven - q_tot * eff_lung
-    d/dt(arterial) <- q_tot * eff_lung - q_tot * c_art # Eq S13
+    d/dt(lung) <- q_total * c_ven - q_total * eff_lung
+    d/dt(arterial) <- q_total * eff_lung - q_total * c_art # Eq S13
     d/dt(venous) <- q_heart * eff_heart + q_brain * eff_brain + q_muscle * eff_muscle +
       q_adipose * eff_adipose + q_skin * eff_skin + q_kidney * eff_kidney +
-      q_rob * eff_rob + q_liver * eff_liver - q_tot * c_ven # Eq S14
+      q_rob * eff_rob + q_liver * eff_liver - q_total * c_ven # Eq S14
 
     # ---- oseltamivir carboxylate: formed in liver, no gut lumen ----
     d/dt(wall_stomach_oselcarb) <- q_wsto * (c_art_m - eff_wsto_m)
@@ -524,19 +524,19 @@ Li_2026_oseltamivir_pbpk <- function() {
       q_wsto * eff_wsto_m + q_wduo * eff_wduo_m + q_wjej * eff_wjej_m +
       q_wile * eff_wile_m + q_wcec * eff_wcec_m + q_wcol * eff_wcol_m -
       q_liver * eff_liver_m + mw_ratio * hydrolysis # Eq S8
-    d/dt(kidney_oselcarb) <- q_kidney * c_art_m - (q_kidney + fub_met * clint_r_met) * eff_kidney_m
+    d/dt(kidney_oselcarb) <- q_kidney * c_art_m - (q_kidney + fu_blood_met * clint_r_met) * eff_kidney_m
     d/dt(heart_oselcarb) <- q_heart * (c_art_m - eff_heart_m)
     d/dt(brain_oselcarb) <- q_brain * (c_art_m - eff_brain_m)
     d/dt(muscle_oselcarb) <- q_muscle * (c_art_m - eff_muscle_m)
     d/dt(adipose_oselcarb) <- q_adipose * (c_art_m - eff_adipose_m)
     d/dt(skin_oselcarb) <- q_skin * (c_art_m - eff_skin_m)
     d/dt(rob_oselcarb) <- q_rob * (c_art_m - eff_rob_m)
-    d/dt(lung_oselcarb) <- q_tot * c_ven_m - q_tot * eff_lung_m
-    d/dt(arterial_oselcarb) <- q_tot * eff_lung_m - q_tot * c_art_m
+    d/dt(lung_oselcarb) <- q_total * c_ven_m - q_total * eff_lung_m
+    d/dt(arterial_oselcarb) <- q_total * eff_lung_m - q_total * c_art_m
     d/dt(venous_oselcarb) <- q_heart * eff_heart_m + q_brain * eff_brain_m +
       q_muscle * eff_muscle_m + q_adipose * eff_adipose_m + q_skin * eff_skin_m +
       q_kidney * eff_kidney_m + q_rob * eff_rob_m + q_liver * eff_liver_m -
-      q_tot * c_ven_m
+      q_total * c_ven_m
 
     # =====================================================================
     # OBSERVATIONS: venous PLASMA concentrations (blood / Rb), in mg/L = ug/mL.

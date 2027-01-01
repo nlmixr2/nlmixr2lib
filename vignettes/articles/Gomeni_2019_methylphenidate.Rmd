@@ -87,10 +87,10 @@ available programmatically via `rxode2::rxode(mod_ivivc)$population`.
 | `lvc` (IR and IVIVC) | V = 1.2 kL = 1200 L | Table S1 `V = 1.20`; control stream `S1=1.2` with dose in mg and concentrations in ng/mL |
 | `addSd` (IR) | 0.60 ng/mL | Table S1 `err_add` |
 | In vitro release | double Weibull, unreleased fraction `ff*exp(-(t/td)^ss) + (1-ff)*exp(-(t/td1)^ss1)` | Eq. 9; control stream `$PK` |
-| `lra_<form>` | ra = 1/td: slow 1/0.186, medium 1/0.159, fast 1/0.17 1/h | Control stream `TD`; Table S2 td 0.19 / 0.16 / 0.17 h |
-| `lgam1_<form>` | ss: 1.7 / 6.55 / 1.79 | Control stream `SS`; Table S2 |
-| `lra2_<form>` | ra2 = 1/td1: 1/9.91, 1/7.55, 1/5.42 1/h | Control stream `TD1`; Table S2 |
-| `lgam2_<form>` | ss1: 3.59 / 2.63 / 1.75 | Control stream `SS1`; Table S2 |
+| `lrate_weibull_<form>` | ra = 1/td: slow 1/0.186, medium 1/0.159, fast 1/0.17 1/h | Control stream `TD`; Table S2 td 0.19 / 0.16 / 0.17 h |
+| `lshape_weibull_<form>` | ss: 1.7 / 6.55 / 1.79 | Control stream `SS`; Table S2 |
+| `lrate_weibull_extended_<form>` | ra2 = 1/td1: 1/9.91, 1/7.55, 1/5.42 1/h | Control stream `TD1`; Table S2 |
+| `lshape_weibull_extended_<form>` | ss1: 3.59 / 2.63 / 1.75 | Control stream `SS1`; Table S2 |
 | `logitfrel_<form>` | ff: 0.5 / 0.502 / 0.471 | Control stream `FF`; Table S2 0.50 / 0.50 / 0.47 |
 | IVIVC time scaling | rvivo(t) = a1 + a2 rvitro(tt), tt = b1 + b2 t^b3 | Eq. 3 / Eq. 10; control stream `$DES` |
 | `ivivc_int`, `ivivc_slope`, `ivivc_tshift` | a1 = 0, a2 = 1, b1 = 0, all fixed | Table S3 Scenario 2 |
@@ -162,10 +162,10 @@ ini_ivivc <- rxode2::rxode(mod_ivivc)$theta
 weibull_set <- function(form) {
   sfx <- tolower(form)
   list(
-    ra = exp(ini_ivivc[[paste0("lra_", sfx)]]),
-    gam1 = exp(ini_ivivc[[paste0("lgam1_", sfx)]]),
-    ra2 = exp(ini_ivivc[[paste0("lra2_", sfx)]]),
-    gam2 = exp(ini_ivivc[[paste0("lgam2_", sfx)]]),
+    ra = exp(ini_ivivc[[paste0("lrate_weibull_", sfx)]]),
+    gam1 = exp(ini_ivivc[[paste0("lshape_weibull_", sfx)]]),
+    ra2 = exp(ini_ivivc[[paste0("lrate_weibull_extended_", sfx)]]),
+    gam2 = exp(ini_ivivc[[paste0("lshape_weibull_extended_", sfx)]]),
     frel = plogis(ini_ivivc[[paste0("logitfrel_", sfx)]])
   )
 }

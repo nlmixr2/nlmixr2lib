@@ -34,7 +34,7 @@ MilenkovicGrisic_2024_pembrolizumab_nsclc <- function() {
     # cross-checked against the Results text for ks and kg.
     lrbase <- log(80.4)   ; label("Typical baseline tumor size BTS (mm)")                         # Table 2 pembrolizumab: Baseline TS (mm) = 80.4, RSE 4.91
     lkse   <- log(0.0307) ; label("Typical exponential tumor-shrinkage rate constant ks (1/week)") # Table 2 pembrolizumab: ks (week-1) = 0.0307, RSE 9.06; Results text 0.0307
-    lp     <- log(0.643)  ; label("Typical linear tumor-growth rate constant kg (mm/week)")        # Table 2 pembrolizumab: kg (mm/week) = 0.643, RSE 12.9; Results text 0.643
+    lkgrow_linear     <- log(0.643)  ; label("Typical linear tumor-growth rate constant kg (mm/week)")        # Table 2 pembrolizumab: kg (mm/week) = 0.643, RSE 12.9; Results text 0.643
 
     # IIV: Table 2 reports %CV; omega^2 = log(1 + CV^2). Off-diagonals are
     # corr * sqrt(omega_i^2 * omega_j^2) from the Table 2 correlations.
@@ -42,7 +42,7 @@ MilenkovicGrisic_2024_pembrolizumab_nsclc <- function() {
     #   cov(BTS, ks) = -0.0228 * sqrt(0.2685 * 0.3997) = -0.00747
     #   cov(BTS, kg) =  0.288  * sqrt(0.2685 * 0.6202) =  0.1175
     #   cov(ks, kg)  = -0.0834 * sqrt(0.3997 * 0.6202) = -0.04153
-    etalrbase + etalkse + etalp ~ c(0.2685,
+    etalrbase + etalkse + etalkgrow_linear ~ c(0.2685,
                                     -0.00747, 0.3997,
                                     0.1175, -0.04153, 0.6202) # Table 2 pembrolizumab: IIV BTS 55.5, ks 70.1, kg 92.7 %CV; Corr(BTS,ks) -0.0228, Corr(BTS,kg) 0.288, Corr(ks,kg) -0.0834
 
@@ -52,11 +52,11 @@ MilenkovicGrisic_2024_pembrolizumab_nsclc <- function() {
   model({
     rbase <- exp(lrbase + etalrbase)
     kse <- exp(lkse + etalkse)
-    p <- exp(lp + etalp)
+    kgrow_linear <- exp(lkgrow_linear + etalkgrow_linear)
 
     # Milenkovic-Grisic 2024 Eq 1: TS(t) = BTS * exp(-ks * t) + kg * t, with t
     # in weeks from the first pembrolizumab dose.
-    tumor_size <- rbase * exp(-kse * t) + p * t
+    tumor_size <- rbase * exp(-kse * t) + kgrow_linear * t
     tumor_size ~ lnorm(expSd)
   })
 }

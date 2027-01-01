@@ -90,6 +90,8 @@ Na_2025_hosu53_mouse <- function() {
     notes = "Study-level detail is in Na 2025 Supplementary Table S1. Modelling was performed with the SAEM algorithm in Monolix 2024R1; PK and PD parameters were estimated simultaneously (Section 2.6) and parameter precision was assessed by nonparametric bootstrap. Section 3.2 notes that mouse elimination was slower than in rats and dogs (mean NCA half-life 30 h vs 6-8 h), possibly because of higher plasma protein binding."
   )
 
+  paper_specific_compartments <- c("dho")
+
   ini({
     # ------------------------------------------------------------------
     # PK structural parameters (Na 2025 Supplementary Table S3).

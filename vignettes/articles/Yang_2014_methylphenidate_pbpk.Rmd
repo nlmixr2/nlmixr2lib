@@ -169,7 +169,7 @@ cmp_tbl <- bind_rows(
 shared_params <- c(
   "qcc", "fq_fat", "fq_fat_f", "fq_brain", "fq_heart", "fq_heart_f", "fq_liver",
   "fvol_plasma", "fvol_fat", "fvol_fat_f", "fvol_brain", "fvol_heart", "fvol_heart_f", "fvol_liver",
-  "fvol_body", "ge_dc", "ge_lc", "k3_dc", "k3_lc", "k5_dc", "k5_lc", "f_hydrol_gut",
+  "fvol_body", "ge_dc", "ge_lc", "k3_dc", "k3_lc", "kdeg_gut_dexmethylphenidate", "kdeg_gut_levomethylphenidate", "f_hydrolysis_gut",
   "vmax_liver_dc", "vmax_liver_lc", "kmet_dc", "kmet_lc"
 )
 
@@ -627,8 +627,8 @@ beyond the 20% tolerance.
 # Verify exact mass conservation over 24 h after a 20 mg oral dose in the adult human model.
 # Track cumulative hepatic oxidation and non-hydrolytic gut oxidation by augmenting the model.
 mod_mb <- rxode2::model(rxode2::rxode(mod_adult), {
-  d/dt(cum_ox_d) <- rmet_ox_d + rx_d * (1 - f_hydrol_gut)
-  d/dt(cum_ox_l) <- rmet_ox_l + rx_l * (1 - f_hydrol_gut)
+  d/dt(cum_ox_d) <- rmet_ox_d + rx_d * (1 - f_hydrolysis_gut)
+  d/dt(cum_ox_l) <- rmet_ox_l + rx_l * (1 - f_hydrolysis_gut)
 }, append = TRUE)
 
 ev_mb <- make_subject(1L, "Mass balance 20 mg oral", 0, 20, wt = 75, sexf = 0,

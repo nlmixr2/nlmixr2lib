@@ -110,8 +110,8 @@ abstract:
   pair).
 - IOV on KA, KM, MTT, BIO across the two HIGHRIF1 sampling
   occasions (study days 7 and 14 of the QD regimen).
-- Residual error: log-additive on the observation
-  (== proportional in linear space), `propSd ~= 0.236` (fraction).
+- Residual error: log-additive on the observation (`lnorm()`),
+  `expSd ~= 0.236`.
 
 NONMEM listing reports `TOT. NO. OF INDIVIDUALS: 83` and the bundle's
 single-subject `Simulated_Rif_PK_data.csv` is a smoke-test, not a
@@ -150,7 +150,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `etaiov_mtt_<k>` | 0.318 (each, OCC 1-2)  | `.lst` OMEGA(9,9) / OMEGA(10,10); IOV log-MTT variance per occasion. |
 | `etaiov_km_<k>`  | 0.0355 (each, OCC 1-2) | `.lst` OMEGA(11,11) / OMEGA(12,12); IOV log-KM variance per occasion. |
 | `etaiov_ka_<k>`  | 0.0985 (each, OCC 1-2) | `.lst` OMEGA(13,13) / OMEGA(14,14); IOV log-KA variance per occasion. |
-| `propSd`        | 0.2356      | `.lst` SIGMA(1,1) = 0.0555 = 0.2356^2; NONMEM `Y = LOG(F) + EPS(1)` == proportional in linear space (the package's residual-error convention). |
+| `expSd`        | 0.2356      | `.lst` SIGMA(1,1) = 0.0555 = 0.2356^2; NONMEM `Y = LOG(F) + EPS(1)`, additive on the log scale. |
 | `transit(ntr, mtt, bio)` | n/a | `.mod` `$DES` lines 117-124: `CUMUL = LOG(BIO*PD) + LOG(KTR) - L`, `DADT(1) = EXP(CUMUL + NN*LOG(KTR*TEMPO) - KTR*TEMPO) - KA*A(1)` with `L` the Stirling approximation of `log(gamma(NN+1))`; rxode2's `transit()` is the same closed-form gamma-density input using `podo()` and `tad()` internally. |
 | `bio` (saturable f(DOSE))  | n/a | `.mod` `$PK` line 96: `TVBIO = 1 * (1 + FEMAX*(DOSE-450)/(FED50+(DOSE-450)))`; reference dose 450 mg gives bio = 1. |
 | `d/dt(central)`  | n/a | `.mod` `$DES` line 126: `DADT(2) = KA*A(1) - (((VMAX/(KM+CP))*ALLMCL)/V2)*A(2)*A(3)`; collected to `ka * depot - vmax * Cc / (km + Cc) * enzyme` because `VMAX*ALLMCL` is the FFM-scaled vmax in the model file and `A(2)/V2` is `Cc`. |
@@ -639,14 +639,12 @@ ggplot(iov_summary, aes(tad, Q50, colour = occasion)) +
   observations) using a `F_FLAG` switch. M3 is an estimation-time
   construct (changes the likelihood for BLOQ rows), not part of
   the structural model. The packaged nlmixr2 model encodes only
-  the residual-error form `Cc ~ prop(propSd)`; consumers fitting
+  the residual-error form `Cc ~ lnorm(expSd)`; consumers fitting
   to BLOQ-rich data should add their own M3 / M6 / left-censored
   treatment at fit time.
-- **`propSd = 0.2356 = sqrt(0.0555)`.** NONMEM `Y = LOG(F) + EPS(1)`
-  with `SIGMA(1,1) = 0.0555` is the linearized form of a
-  proportional residual error in nlmixr2's linear space (CV ~= 24%
-  on Cc); the package's residual-error back-transformation rule gives
-  `propSd = sqrt(SIGMA(1,1))`.
+- **`expSd = 0.2356 = sqrt(0.0555)`.** NONMEM `Y = LOG(F) + EPS(1)`
+  with `SIGMA(1,1) = 0.0555` is a log-normal residual with log-scale SD
+  `sqrt(SIGMA(1,1))`.
 - **2-occasion IOV `$OMEGA BLOCK(1) SAME` was unrolled into pairs of
   independent etas with `fix(.)` after the first.** nlmixr2 has no
   `SAME` shortcut, so each occasion-by-parameter pair becomes its

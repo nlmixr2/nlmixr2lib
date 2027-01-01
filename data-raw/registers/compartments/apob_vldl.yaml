@@ -1,0 +1,7 @@
+names:
+- apob_vldl
+role: 'Apolipoprotein B carried on VLDL particles (mg/dL); one ApoB molecule per particle, so it tracks VLDL particle number.'
+example_models: Lu_2015_RG7232_qsp.R
+notes: 'Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it. Total plasma ApoB is the sum over the ApoB-carrying particle classes.'
+gloss: canonical VLDL ApoB state
+section: Lab values and endogenous biomarker compartments

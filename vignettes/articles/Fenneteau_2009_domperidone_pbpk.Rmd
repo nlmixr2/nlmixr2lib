@@ -82,10 +82,10 @@ items:
 | Effluent-blood concentration `Cv = C * BP / Ptp` | Equation 9 |
 | MTB extravascular tissue / vascular blood | Equations 16-17 |
 | Intrinsic clearance `CLint = Vmax/Km * NCYP450` | Equation 2 |
-| Microsomal unbound fraction `fumic` | Equation 3 |
+| Microsomal unbound fraction `fu_microsomes` | Equation 3 |
 | Tissue composition, blood flows, volumes, `Ptp`, `fut` | Table 1 |
 | MTB `Vbl`, `PSA`, `CLPgp`, `CLout,OT` (brain, heart) | Table 3 |
-| Domperidone MW, `fup`, `BP`, `LogP` | Table 4 |
+| Domperidone MW, `fu_plasma`, `BP`, `LogP` | Table 4 |
 | Metabolic `Vmax` (4.6), `Km` (130 uM), `NCYP450` (14 nmol) | Results ("Estimation of metabolic parameters") |
 
 # Units and dimensional check
@@ -93,7 +93,7 @@ items:
 The ODE states are amounts of domperidone in mg. Tissue volumes are in L (density
 1 kg/L, so a volume fraction of body weight in kg gives L); blood flows are in
 L/min; clearances (`CLint`, `CLPgp`, `CLout,OT`, `PSA`) are in L/min; partition
-coefficients, `BP`, `fup` and `fut` are unitless. A flow-limited tissue term
+coefficients, `BP`, `fu_plasma` and `fut` are unitless. A flow-limited tissue term
 `Q * (Cab - Cv)` carries `[L/min] * [mg/L] = mg/min`, matching
 `d/dt(amount) = mg/min`. The hepatic loss `(fup/fumic) * CLint * Cv,li` carries
 `[L/min] * [mg/L] = mg/min`. In the metabolic clearance, `Vmax/Km * NCYP450`

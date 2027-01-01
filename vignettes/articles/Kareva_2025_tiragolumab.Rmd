@@ -1,0 +1,388 @@
+---
+title: "Tiragolumab and M6223 TIGIT occupancy in the tumour (Kareva 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tiragolumab and M6223 TIGIT occupancy in the tumour (Kareva 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kareva_2025_tiragolumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kareva_2025_tiragolumab"))$description`
+* Article: [Clin Pharmacol Ther 2025;117(5):1451-1459](https://doi.org/10.1002/cpt.3590)
+  (open access, with one supplementary file, Data S1, holding the model
+  equations and parameter table)
+
+Kareva 2025 built a fit-for-purpose model of antibody binding to a receptor
+in plasma and in the tumour microenvironment (TME). The TME relationships
+(the plasma-to-tumour distribution rate constant, the ten-fold slower
+association in the TME, the four-fold higher baseline target in the TME) were
+calibrated to published mouse anti-PD-1 data, carried unchanged to TIGIT,
+checked against the published PK, blood occupancy and recommended phase 2
+dose of the anti-TIGIT antibody tiragolumab, and then used to project the
+M6223 Q2W dose needed for 95% trough occupancy in the TME. The analysis
+supported the 1,600 mg Q2W dose for expansion of M6223.
+
+The packaged model carries the tiragolumab parameterisation, the only human
+parameter set the paper prints in full. Its structure and binding parameters
+are those of Supplementary Table 1, which the paper also uses for M6223; the
+M6223 projections are reproduced below by changing the clearance.
+
+# Population
+
+No subject-level data were fitted. The tiragolumab V1, V2, CL and Q were
+calculated by the authors from published concentration-time curves of the
+phase 1a/1b study in patients with advanced solid tumours (Kim 2023, JAMA
+Oncology; 30-1,200 mg IV every 3 weeks). M6223 was given to 40 monotherapy
+participants with metastatic or locally advanced solid tumours in
+NCT04457778 (10-2,400 mg Q2W and 2,400 mg Q3W); non-compartmental clearance
+had a median of 21.4 mL/h (range 9.5-45.1 mL/h).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Kareva_2025_tiragolumab"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(central)` ... `d/dt(target_tumor)` | system (1) | Supplementary Data S1, Model Description, system of equations |
+| `lcl` (Cl1) | 8.95 mL/h | Results, 'Model validation for TIGIT' (printed as L/h; see deviations) |
+| `lvc` (V1) | 2.58 L | Results, 'Model validation for TIGIT' |
+| `lq` (Cl2) | 34.9 mL/h | Results, 'Model validation for TIGIT' (printed as L/h) |
+| `lvp` (V2) | 1.84 L | Results, 'Model validation for TIGIT' |
+| `lv_tumor` (Vtum) | 65 mL | Supp. Table 1 (range 2-1,383 mL, median 65 mL) |
+| `lkin_tumor` (k1T) | 0.01 1/h | Supp. Table 1 |
+| `lkout_tumor` (kT1) | 0.14 1/h | Supp. Table 1 |
+| `lkon` (kon) | 1.1 1/(nM h) | Supp. Table 1 |
+| `f_kon_tumor` (konT/kon) | 0.1 | Supp. Table 1 |
+| `lkd` (KD) | 4.0 nM | Supp. Table 1 (Biacore); Results: 'other parameters were kept fixed at values reported in Table S1' |
+| `koff` | KD x kon | Supp. Table 1 |
+| `lkint` (kint) | 0.002 1/h | Supp. Table 1 |
+| `lrbase_target` (Tp(0)) | 1 nM | Supp. Table 1 |
+| `ratio_target_tumor` (Ttme(0)/Tp(0)) | 4 | Supp. Table 1 |
+| `ksyn`, `ksyn_tumor` | Tp(0) kint, Ttme(0) kint | Supp. Table 1 |
+| `ro_blood`, `ro_tumor` | DT/(DT+Tp), DTtme/(DTtme+Ttme) | Results, first paragraph of 'Model validation' |
+| `mw` | 150 kDa | not printed (assumed; see deviations) |
+
+# Simulation helpers
+
+Every simulation here is a deterministic typical-value solve: the model has no
+random effects, so no seed is needed and every assertion is exact up to solver
+tolerance. Doses are IV boluses into `central`. A scenario's clearance, KD or
+tumour volume is passed as an event-data column, which overrides the
+`ini()` value of the same name for that subject.
+
+```{r helpers}
+mod <- readModelDb("Kareva_2025_tiragolumab")
+
+# One subject per row of `scen` (columns dose, tau and optional parameter
+# overrides such as lcl); `n_dose` doses, observations every `step` hours.
+make_events <- function(scen, n_dose, step = 4) {
+  scen$id <- seq_len(nrow(scen))
+  bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+    s <- scen[i, , drop = FALSE]
+    tend <- s$tau * n_dose
+    dose <- data.frame(
+      id = s$id, time = s$tau * (seq_len(n_dose) - 1), amt = s$dose,
+      evid = 1L, cmt = "central"
+    )
+    obs <- data.frame(
+      id = s$id, time = seq(0, tend, by = step), amt = 0,
+      evid = 0L, cmt = "central"
+    )
+    out <- bind_rows(dose, obs)
+    extra <- setdiff(names(s), c("id", "dose", "tau"))
+    for (nm in extra) out[[nm]] <- s[[nm]]
+    out$dose <- s$dose
+    out$tau <- s$tau
+    out
+  })) |>
+    arrange(id, time, desc(evid))
+}
+
+solve_scen <- function(scen, n_dose, step = 4) {
+  ev <- make_events(scen, n_dose, step)
+  keep <- setdiff(names(scen), "id")
+  sim <- as.data.frame(rxode2::rxSolve(mod, events = ev, keep = keep))
+  if (is.null(sim$id)) sim$id <- 1L
+  stopifnot(
+    !anyNA(sim$Cc), !anyNA(sim$ro_tumor), !anyNA(sim$ro_blood),
+    all(sim$Cc >= -1e-6 * max(sim$Cc))
+  )
+  sim
+}
+
+# Trough occupancy over the last dosing interval (steady state).
+ss_trough <- function(sim, n_dose) {
+  sim |>
+    filter(time >= tau * (n_dose - 1), time <= tau * n_dose) |>
+    group_by(id, dose, tau) |>
+    summarise(
+      ro_tumor_trough = min(ro_tumor),
+      ro_blood_trough = min(ro_blood),
+      Cc_trough = min(Cc),
+      .groups = "drop"
+    )
+}
+```
+
+# Tiragolumab: Figure 3
+
+```{r tiragolumab-sim}
+tira <- data.frame(dose = c(30, 100, 400, 600, 1200), tau = 504)
+n_tira <- 10
+sim_tira <- solve_scen(tira, n_dose = n_tira, step = 6)
+```
+
+```{r figure-3, fig.height = 7}
+# Replicates Figure 3 of Kareva 2025: plasma PK, TME PK, and occupancy in
+# plasma and in the TME for tiragolumab 30-1,200 mg Q3W.
+sim_tira |>
+  mutate(Dose = factor(paste(dose, "mg"), levels = paste(tira$dose, "mg"))) |>
+  select(time, Dose, `Plasma (ug/mL)` = Cc, `TME (ug/mL)` = Ctumor,
+         `Occupancy in plasma (%)` = ro_blood, `Occupancy in TME (%)` = ro_tumor) |>
+  pivot_longer(-c(time, Dose)) |>
+  ggplot(aes(time, value, colour = Dose)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL,
+       caption = "Replicates Figure 3 of Kareva 2025 (tiragolumab, Q3W).")
+```
+
+```{r figure-3-table}
+tira_ss <- ss_trough(sim_tira, n_tira) |>
+  mutate(paper_ro_tumor = c(40, NA, 88, 92, NA))
+tira_ss |>
+  transmute(
+    "Dose (mg Q3W)" = dose,
+    "Plasma trough (ug/mL)" = signif(Cc_trough, 3),
+    "Plasma occupancy trough (%)" = round(ro_blood_trough, 1),
+    "TME occupancy trough (%)" = round(ro_tumor_trough, 1),
+    "Paper, TME occupancy (%)" = paper_ro_tumor
+  ) |>
+  knitr::kable(caption = "Steady-state troughs (10th dosing interval). Paper values: Results text and Figure 3d.")
+```
+
+The plasma profiles follow Figure 3a: the steady-state trough at 30 mg is
+about 3.8 ug/mL, against roughly 3-4 ug/mL read from the figure, and plasma
+occupancy is near complete at every dose (Figure 3c). The TME occupancy is
+higher than the paper reports for tiragolumab (64% against about 40% at
+30 mg; 96% against "over 88%" at 400 mg; 97% against 92% at 600 mg). The
+discrepancy is discussed under *Figure 3 TME panels* below.
+
+```{r figure-3-checks}
+stopifnot(
+  # Plasma: linear above the target-saturating range, so the trough per mg
+  # is the same at 400, 600 and 1200 mg to within 1%.
+  diff(range(tira_ss$Cc_trough[3:5] / tira_ss$dose[3:5])) /
+    mean(tira_ss$Cc_trough[3:5] / tira_ss$dose[3:5]) < 0.01,
+  # Figure 3a: 30 mg Q3W steady-state trough between 2.5 and 5 ug/mL.
+  tira_ss$Cc_trough[1] > 2.5, tira_ss$Cc_trough[1] < 5,
+  # Figure 3c vs 3d: full engagement in plasma does not mean full engagement
+  # in the TME; occupancy in the TME is lower at every dose.
+  all(tira_ss$ro_blood_trough > tira_ss$ro_tumor_trough),
+  # TME occupancy rises monotonically with dose.
+  all(diff(tira_ss$ro_tumor_trough) > 0)
+)
+```
+
+# M6223: Table 1 and Figure 4
+
+Table 1 of the paper gives the Q2W dose needed for 95% steady-state trough
+occupancy in the TME at four clearances. The paper does not print the M6223
+V1, V2 or Q point values (Supplementary Table 1 gives ranges only:
+V1 2-5 L, V2 1-3 L, Cl2 10-45 mL/h). Here the tiragolumab V1, V2 and Q are
+kept and only the clearance is changed; the KD of 4.0 nM in Supplementary
+Table 1 is the M6223 Biacore value.
+
+```{r table-1}
+m6223 <- data.frame(
+  dose = c(300, 900, 1600, 2400), tau = 336,
+  lcl = log(c(12, 25, 33, 39) / 1000)
+)
+n_m <- 10
+tab1 <- ss_trough(solve_scen(m6223, n_dose = n_m, step = 2), n_m) |>
+  mutate(cl_mL_h = c(12, 25, 33, 39))
+tab1 |>
+  transmute(
+    "Clearance (mL/h)" = cl_mL_h,
+    "Q2W dose (mg)" = dose,
+    "TME occupancy trough (%)" = round(ro_tumor_trough, 1),
+    "Paper (%)" = 95
+  ) |>
+  knitr::kable(caption = "Replicates Table 1 of Kareva 2025.")
+
+# Each Table 1 pair is the 95% contour of Figure 4. A deterministic solve,
+# so the bound is a modelling tolerance, not a sampling one: the M6223 V1,
+# V2 and Q are not printed, and the tiragolumab values stand in for them.
+stopifnot(all(abs(tab1$ro_tumor_trough - 95) < 1.5))
+```
+
+All four Table 1 pairs give 94.7-95.6% trough occupancy in the TME. The
+recommended dose for expansion of 1,600 mg Q2W was chosen for the 90th
+percentile of clearance in the first-in-human study (31.4 mL/h):
+
+```{r rde}
+rde <- ss_trough(solve_scen(
+  data.frame(dose = 1600, tau = 336, lcl = log(31.4 / 1000)), n_dose = n_m, step = 2
+), n_m)
+rde$ro_tumor_trough
+stopifnot(rde$ro_tumor_trough > 95)
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Kareva 2025: trough steady-state occupancy in the
+# TME over clearance and Q2W flat dose.
+grid <- expand.grid(cl = seq(10, 40, by = 5), dose = c(100, 200, 300, 600, 900, 1200, 1600, 2000, 2400))
+grid_scen <- data.frame(dose = grid$dose, tau = 336, lcl = log(grid$cl / 1000))
+grid_res <- ss_trough(solve_scen(grid_scen, n_dose = n_m, step = 4), n_m)
+grid$ro_tumor <- grid_res$ro_tumor_trough[order(grid_res$id)]
+ggplot(grid, aes(cl, dose, z = ro_tumor)) +
+  geom_raster(aes(fill = ro_tumor), interpolate = TRUE) +
+  geom_contour(breaks = c(80, 85, 90, 95), colour = "black") +
+  geom_text(data = data.frame(cl = c(12, 25, 33, 39), dose = c(300, 900, 1600, 2400)),
+            aes(cl, dose, label = "x"), inherit.aes = FALSE, size = 5) +
+  scale_fill_viridis_c(name = "TME\noccupancy (%)") +
+  labs(x = "Clearance (mL/h)", y = "Q2W flat dose (mg)",
+       caption = "Replicates Figure 4 of Kareva 2025; contours at 80, 85, 90, 95%; x = Table 1 pairs.")
+```
+
+The simulated 95% contour runs through the Table 1 pairs. The lower contours
+sit at somewhat higher doses than in Figure 4 (at 40 mL/h the 90% contour is
+near 1,350 mg here against about 1,050 mg in the figure), which is consistent
+with M6223 volumes that differ from the tiragolumab values used here.
+
+# PKNCA check of the linear disposition
+
+The paper reports no NCA. Above the target-saturating range the binding
+terms remove almost no drug, so a single high dose must satisfy
+AUC(0-inf) x CL = Dose. PKNCA computes the AUC on the 1,200 mg tiragolumab
+profile and a 1,200 mg profile with clearance doubled.
+
+```{r pknca}
+nca_scen <- data.frame(dose = 1200, tau = 10000, lcl = log(c(8.95, 17.9) / 1000))
+sim_nca <- solve_scen(nca_scen, n_dose = 1, step = 6) |>
+  mutate(treatment = paste0("CL ", round(exp(lcl) * 1000, 2), " mL/h")) |>
+  select(id, time, Cc, treatment, lcl) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+stopifnot(all(sim_nca$time[!duplicated(sim_nca$id)] == 0))
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- sim_nca |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = 1200)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(cl_L_h = c(0.00895, 0.0179)[match(treatment, c("CL 8.95 mL/h", "CL 17.9 mL/h"))],
+         dose_recovered = aucinf.obs * cl_L_h / 1200)
+nca_tab |>
+  transmute(
+    Scenario = treatment,
+    "Cmax (ug/mL)" = signif(cmax, 4),
+    "AUC0-inf (ug*h/mL)" = signif(aucinf.obs, 4),
+    "Terminal t1/2 (h)" = signif(half.life, 3),
+    "AUC x CL / Dose" = round(dose_recovered, 4)
+  ) |>
+  knitr::kable(caption = "PKNCA on single 1,200 mg doses (6-h sampling).")
+stopifnot(all(abs(nca_tab$dose_recovered - 1) < 0.02))
+```
+
+# Figure 3 TME panels
+
+The packaged model reproduces Table 1 and Figure 4 but not the TME panels of
+Figure 3 (nor Figure 5e, the virtual-population median). Figure 3b shows TME
+concentrations about one fifth of the plasma concentration (roughly
+700 ng/mL at the 30 mg trough, against about 3,500 ng/mL in plasma). With the
+printed equations and Supplementary Table 1 the free-drug ratio of TME to
+plasma is k1T V1 / (kT1 Vtum) = 0.01 x 2,580 / (0.14 x 65), or about 2.8, so
+the TME concentration is about 15 times higher than Figure 3b. Figure 5c
+also centres the virtual-population kT1 near 0.17 1/h, not the tabulated
+0.14 1/h.
+
+As a diagnostic only, the solve below uses a tumour volume of 1,000 mL
+(inside the printed 2-1,383 mL range) and the literature tiragolumab KD of
+0.57 nM (Supplementary Figure S2). That combination puts the TME trough
+concentration at the Figure 3b level and the TME occupancy within a few
+points of the reported 40%, 88% and 92%. The paper does not say which values
+it used for Figure 3, so the packaged model keeps the tabulated ones, which
+reproduce the dose recommendation of Table 1.
+
+```{r figure-3-diagnostic}
+diag_scen <- data.frame(dose = c(30, 400, 600), tau = 504,
+                        lv_tumor = log(1.0), lkd = log(0.57))
+diag_ss <- ss_trough(solve_scen(diag_scen, n_dose = n_tira, step = 6), n_tira)
+diag_ss |>
+  transmute(
+    "Dose (mg Q3W)" = dose,
+    "TME occupancy trough (%)" = round(ro_tumor_trough, 1),
+    "Paper (%)" = c(40, 88, 92)
+  ) |>
+  knitr::kable(caption = "Diagnostic only (Vtum = 1,000 mL, KD = 0.57 nM); not the packaged parameters.")
+```
+
+# Assumptions and deviations
+
+- **Tiragolumab clearance units.** The Results print "Cl1 = 8.95 L/h and
+  Cl2 = 34.9 L/h". The unit is mL/h: Supplementary Table 1 gives Cl1 and Cl2
+  as 10-45 mL/h, Supplementary Figure S2 gives tiragolumab clearance as about
+  12-15 mL/h, and 8.95 mL/h reproduces the plasma profiles of Figure 3a.
+- **Sign of the elimination term.** Supplementary system (1) prints
+  `dDp/dt = k10 Dp - ...`; elimination is a loss and enters with a minus
+  sign.
+- **Units of kon.** Supplementary Table 1 lists kon and konT in "nM/h"; for
+  `koff = KD x kon` to be in 1/h, as the table states, kon is in 1/(nM h).
+- **KD for tiragolumab.** The Results say that for tiragolumab only the PK
+  parameters and the internalisation rate were changed and that the other
+  parameters were kept at Supplementary Table 1, so the packaged KD is the
+  table's 4.0 nM (the M6223 Biacore value), not the literature tiragolumab
+  KD of about 0.57 nM shown in Supplementary Figure S2.
+- **Internalisation rate.** The Results say the internalisation rate was
+  changed from the PD-1 value to represent TIGIT; the only printed value is
+  Supplementary Table 1's 0.002 1/h, in the table that carries the TIGIT and
+  M6223 parameters, and it is used here.
+- **Tumour volume.** Supplementary Table 1 gives Vtum as 2-1,383 mL with a
+  median of 65 mL; the median is used. Users can set `lv_tumor` for a given
+  tumour burden.
+- **Molecular weight.** Not printed. A standard IgG molecular weight of
+  150 kDa converts the mg dose to nM for the binding terms; plasma
+  concentrations in ug/mL do not depend on it in the linear range.
+- **Dosing.** The paper does not give the infusion duration; doses are
+  simulated as IV boluses.
+- **M6223.** The M6223 V1, V2 and Q point values are not printed (ranges
+  only), so no separate M6223 model is packaged. The Table 1 and Figure 4
+  reproductions use the tiragolumab V1, V2 and Q with the M6223 clearance.
+  The virtual-population analysis (Figure 5) is not reproduced: the
+  standard deviations of the sampled clearance, k1T, kT1 and baseline TIGIT
+  distributions are not printed.
+- **Mouse anti-PD-1 calibration (Figure 2).** The mouse PK is printed
+  (V1 = 70 mL/kg, V2 = 33 mL/kg, Cl1 = 0.83 mL/h/kg, Cl2 = 0.92 mL/h/kg), but
+  the mouse tumour volume, body weight, PD-1 KD and PD-1 internalisation
+  rate are not, so the calibration step is not packaged as a model.
+- **Vibostolimab (Supplementary Figure S2).** Only V1 = 3 L, a clearance
+  range and the KD are given; V2 and Q are not, so the figure is not
+  reproduced.
+- **Figure 3 TME panels and Figure 5e** are not reproduced with the
+  tabulated parameters (see *Figure 3 TME panels*). The parameters were not
+  changed to match them.
+- **Variability.** The model is deterministic; no inter-individual or
+  residual variability was estimated. `propSd` is fixed to 0.
+- No correction notice for the article was found in Crossref as of
+  2026-12-30.

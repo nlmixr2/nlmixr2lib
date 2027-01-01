@@ -6,5 +6,14 @@ example_models:
 - Deng_2025_mpxv_id_macaque_qsp.R
 - Dodds_2021_covid19_viralkinetic.R
 - Zhang_2023_covid19_tcle_immune.R
+former_names:
+- name: t_treat
+  now: t_intervention
+  models: 1
+  step: one-meaning
+- name: tdose
+  now: t_intervention
+  models: 1
+  step: one-meaning
 gloss: canonical time of treatment or intervention initiation
 section: Paper-named mechanistic parameters

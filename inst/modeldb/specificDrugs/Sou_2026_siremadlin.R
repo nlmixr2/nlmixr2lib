@@ -94,6 +94,8 @@ Sou_2026_siremadlin <- function() {
     notes = "First-in-human phase I study CHDM201X2101 (NCT02143635). Patients who received any blood-product transfusion were excluded from the analysis. The 153 subjects are those contributing platelet observations; the PK subset is not counted separately in the source. External validation used 8 post-allogeneic-HSCT AML patients in remission from study CHDM201K12201 (NCT05447663), whose observations were not used in fitting. No baseline-demographics table is published."
   )
 
+  paper_specific_parameters <- c("lk_sensitive_nonresponsive")
+
   ini({
     # PK (Table 1, 'PK' block). Monolix reports V/F in 'L/h', a typo for L.
     lktr <- log(6.69); label("Transit absorption rate constant Ktr (1/h)") # Table 1 'Ktr' = 6.69 1/h
@@ -101,7 +103,7 @@ Sou_2026_siremadlin <- function() {
     lka <- log(3.69); label("First-order absorption rate constant ka (1/h)") # Table 1 'Ka' = 3.69 1/h
     lvc <- log(115); label("Apparent volume of distribution V/F at 70 kg (L)") # Table 1 'V/F' = 115
     lcl <- log(5.9); label("Apparent clearance CL/F (L/h)") # Table 1 'Cl/F' = 5.9 L/h
-    e_wt_vc <- 0.883; label("Power exponent of body weight on V/F (unitless)") # Table 1 'beta_V_tBWKG' = 0.883
+    cov_wt_vc <- 0.883; label("Power exponent of body weight on V/F (unitless)") # Table 1 'beta_V_tBWKG' = 0.883
 
     # PD (Table 1, 'PD' block). The reference (unsuffixed) typical values
     # are the solid-tumour ones; the _heme values apply when
@@ -110,7 +112,7 @@ Sou_2026_siremadlin <- function() {
     lcirc0_heme <- log(30.8); label("Baseline platelet count Circ0 in haematological-malignancy patients (10^9/L)") # Table 1 'PLTZ_HEM' = 30.8 G/L
     lmtt_plt <- log(844); label("Platelet mean maturation time MMTP in solid-tumour patients (h)") # Table 1 'MMTP_SOL' = 844 h
     lmtt_plt_heme <- log(142); label("Platelet mean maturation time MMTP in haematological-malignancy patients (h)") # Table 1 'MMTP_HEM' = 142 h
-    lgamma <- log(0.113); label("Exponent gamma of the (Circ0/circ) feedback on proliferation (unitless)") # Table 1 'gam' = 0.113
+    lpow_feedback <- log(0.113); label("Exponent gamma of the (Circ0/circ) feedback on proliferation (unitless)") # Table 1 'gam' = 0.113
     lslope <- log(0.00184); label("Linear slope SLP of the siremadlin effect on sensitive-precursor apoptosis (mL/ng)") # Table 1 'SLP' = 0.00184
     lk_sensitive_nonresponsive <- log(1.31e-5); label("First-order transition rate constant kSR of precursors from drug-sensitive to non-responsive (1/h)") # Table 1 'kSR' = 1.31e-05 1/h
 
@@ -125,7 +127,7 @@ Sou_2026_siremadlin <- function() {
     etalcirc0_heme ~ 0.606841 # Table 1 'PLTZ_HEM' IIV SD 0.779
     etalmtt_plt ~ 0.4356 # Table 1 'MMTP_SOL' IIV SD 0.66
     etalmtt_plt_heme ~ 1 # Table 1 'MMTP_HEM' IIV SD 1
-    etalgamma ~ 1.1449 # Table 1 'gam' IIV SD 1.07
+    etalpow_feedback ~ 1.1449 # Table 1 'gam' IIV SD 1.07
     etalslope ~ 0.835396 # Table 1 'SLP' IIV SD 0.914
     etalk_sensitive_nonresponsive ~ 23.04 # Table 1 'kSR' IIV SD 4.8
 
@@ -141,7 +143,7 @@ Sou_2026_siremadlin <- function() {
     ktr <- exp(lktr + etalktr)
     mtt <- exp(lmtt + etalmtt)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     cl <- exp(lcl + etalcl)
     kel <- cl / vc
 
@@ -157,7 +159,7 @@ Sou_2026_siremadlin <- function() {
       (lmtt_plt + etalmtt_plt) * (1 - DIS_HEME_MALIG) +
         (lmtt_plt_heme + etalmtt_plt_heme) * DIS_HEME_MALIG
     )
-    gamma <- exp(lgamma + etalgamma)
+    pow_feedback <- exp(lpow_feedback + etalpow_feedback)
     slope <- exp(lslope + etalslope)
     k_sensitive_nonresponsive <- exp(lk_sensitive_nonresponsive + etalk_sensitive_nonresponsive)
 
@@ -196,9 +198,9 @@ Sou_2026_siremadlin <- function() {
 
     # Data S1 ODEs (ProlS -> prol, ProlR -> prol_res, T1..T3 ->
     # transit1..3, Circ -> circ)
-    d/dt(prol) <- kprol * prol * (circ0 / circ)^gamma -
+    d/dt(prol) <- kprol * prol * (circ0 / circ)^pow_feedback -
       ktr_plt * (1 + edrug) * prol - k_sensitive_nonresponsive * prol
-    d/dt(prol_res) <- kprol * prol_res * (circ0 / circ)^gamma -
+    d/dt(prol_res) <- kprol * prol_res * (circ0 / circ)^pow_feedback -
       ktr_plt * prol_res + k_sensitive_nonresponsive * prol
     d/dt(transit1) <- ktr_plt * (prol + prol_res) - ktr_plt * transit1
     d/dt(transit2) <- ktr_plt * transit1 - ktr_plt * transit2

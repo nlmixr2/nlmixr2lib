@@ -52,7 +52,7 @@ The NEFA model is the feedback model of Ahlstrom et al. (see also
 formation through `I(Cp) = 1 - Imax Cp^gamma / (IC50^gamma + Cp^gamma)`.
 A chain of eight moderator compartments, all turning over at `ktol`, provides
 the feedback: the first moderator divides the formation rate (raised to the
-power `p`), and the eighth multiplies the loss rate. `kcap` is a NiAc-independent
+power `p`), and the eighth multiplies the loss rate. `kprod_nefa_capillary` is a NiAc-independent
 formation term (Eqs. 5-10):
 
 ```
@@ -94,7 +94,7 @@ Every `ini()` value carries an in-file comment that points to its table cell.
 | `R0` (mmol/L) | 0.741 / 1.07 | 0.739 | 1.04 | Table 4 |
 | `kout` (L/mmol/min) | 0.290 / 0.343 | 0.316 | 0.0683 | Table 4 |
 | `ktol` (1/min) | 0.0245 | 0.0239 | 0.0697 | Table 4 |
-| `kcap` (mmol/L/min) | 0.0245 | 0.0281 | 4.94e-8 | Table 4 |
+| `kprod_nefa_capillary` (mmol/L/min) | 0.0245 | 0.0281 | 4.94e-8 | Table 4 |
 | `p` | 1.20 | 1.15 | 3.19 | Table 4 |
 | `IC50` (umol/L) | 0.0820 | 0.0757 | 0.0433 | Table 4 |
 | `gamma` | 2.16 / 0.298 | 2.19 | 0.563 | Table 4 |
@@ -112,7 +112,7 @@ Every `ini()` value carries an in-file comment that points to its table cell.
 The derived `kin` values match the secondary parameters that Table 4 prints:
 
 ```{r kin-check}
-kin_of <- function(r0, kout, kcap, p) (kout * r0^2 - kcap) * r0^p
+kin_of <- function(r0, kout, kprod_nefa_capillary, p) (kout * r0^2 - kprod_nefa_capillary) * r0^p
 kin_tab <- data.frame(
   model = c("joint normal", "joint obese", "separate normal", "separate obese"),
   kin_model = c(
@@ -239,10 +239,10 @@ paper's model is driven by total NiAc and starts the NEFA states at `R0`.
 # with kout * R0^2 < kcap has kin < 0. The balance then rises and falls, and
 # the larger root is the one where it falls (the stable one, which is R0 when
 # there is no drug). NA if no root exists.
-ss_nefa <- function(cp, r0, kout, kcap, p, ic50, gam) {
-  kin <- (kout * r0^2 - kcap) * r0^p
-  icp <- 1 - cp^gam / (ic50^gam + cp^gam)
-  f <- function(r) kin * icp / r^p + kcap - kout * r^2
+ss_nefa <- function(cp, r0, kout, kprod_nefa_capillary, p, ic50, hill) {
+  kin <- (kout * r0^2 - kprod_nefa_capillary) * r0^p
+  icp <- 1 - cp^hill / (ic50^hill + cp^hill)
+  f <- function(r) kin * icp / r^p + kprod_nefa_capillary - kout * r^2
   lower <- 1e-6
   if (kin < 0) {
     lower <- optimize(f, c(1e-6, 10), maximum = TRUE)$maximum
@@ -288,19 +288,19 @@ the band width depends on the `kout` IIV alone (71.4%):
 
 ```{r fig5}
 conc <- c(10^seq(-3, 1.8, by = 0.2), 100)
-draw_band <- function(n, r0, kout, kcap, p, ic50, gam, om_r0, om_kout, om_ic50) {
+draw_band <- function(n, r0, kout, kprod_nefa_capillary, p, ic50, hill, om_r0, om_kout, om_ic50) {
   set.seed(20140701)
   er0 <- rnorm(n, 0, sqrt(om_r0))
   ekout <- rnorm(n, 0, sqrt(om_kout))
   eic50 <- rnorm(n, 0, sqrt(om_ic50))
   dplyr::bind_rows(lapply(conc, function(cp) {
     r <- vapply(seq_len(n), function(i) {
-      ss_nefa(cp, r0 * exp(er0[i]), kout * exp(ekout[i]), kcap, p, ic50 * exp(eic50[i]), gam)
+      ss_nefa(cp, r0 * exp(er0[i]), kout * exp(ekout[i]), kprod_nefa_capillary, p, ic50 * exp(eic50[i]), hill)
     }, numeric(1))
     data.frame(
-      conc = cp, typical = ss_nefa(cp, r0, kout, kcap, p, ic50, gam),
+      conc = cp, typical = ss_nefa(cp, r0, kout, kprod_nefa_capillary, p, ic50, hill),
       lo = unname(quantile(r, 0.05, na.rm = TRUE)), hi = unname(quantile(r, 0.95, na.rm = TRUE)),
-      pct_kin_negative = 100 * mean(kout * exp(ekout) * (r0 * exp(er0))^2 < kcap),
+      pct_kin_negative = 100 * mean(kout * exp(ekout) * (r0 * exp(er0))^2 < kprod_nefa_capillary),
       pct_no_steady_state = 100 * mean(is.na(r))
     )
   }))
@@ -396,7 +396,7 @@ below by reproducing it:
 # NEFA random effects only: the NiAc PK random effects are set to zero.
 mod_pd <- mod_joint |>
   rxode2::ini(
-    etalvmax_hi = 0, etalvmax_lo = 0, etalsynt = 0, etalka = 0, etaltmax_abs = 0,
+    etalvmax_hi = 0, etalvmax_lo = 0, etalksyn_niacin = 0, etalka = 0, etaltmax_abs = 0,
     etalvmax_hi_obese = 0, etalsynt_obese = 0
   )
 rxode2::rxSetSeed(2014)
@@ -428,17 +428,17 @@ stopifnot(
   all(is.finite(sim7_solved$rbase)),
   all(is.finite(sim7_solved$Cp0)),
   all(is.finite(sim7_solved$kout)),
-  all(is.finite(sim7_solved$kcap)),
-  all(is.finite(sim7_solved$pmod)),
+  all(is.finite(sim7_solved$kprod_nefa_capillary)),
+  all(is.finite(sim7_solved$pow_moderator)),
   all(is.finite(sim7_solved$ic50)),
-  all(is.finite(sim7_solved$gam))
+  all(is.finite(sim7_solved$hill))
 )
 per_id <- sim7 |>
   group_by(id, dose, DIS_OBESE) |>
   summarise(
     failed = any(!is.finite(NEFA)) || any(NEFA < 0),
     kin = first(kin), rbase = first(rbase), Cp0 = first(Cp0), kout = first(kout),
-    kcap = first(kcap), pmod = first(pmod), ic50 = first(ic50), gam = first(gam),
+    kprod_nefa_capillary = first(kprod_nefa_capillary), pow_moderator = first(pow_moderator), ic50 = first(ic50), hill = first(hill),
     peak = max(NEFA[time >= 300]), .groups = "drop"
   )
 per_id |>
@@ -459,7 +459,7 @@ stopifnot(sum(unsolved$unsolved) == 2L, all(unsolved$kin[unsolved$unsolved] < 0)
 rebound <- per_id |>
   filter(!failed) |>
   rowwise() |>
-  mutate(drug_free = ss_nefa(Cp0, rbase, kout, kcap, pmod, ic50, gam)) |>
+  mutate(drug_free = ss_nefa(Cp0, rbase, kout, kprod_nefa_capillary, pow_moderator, ic50, hill)) |>
   ungroup() |>
   filter(!is.na(drug_free)) |>
   mutate(
@@ -617,7 +617,7 @@ in normal rats, where two eliminations act in parallel.
   normal and obese rats; those settings are used. The medians from
   200 simulated animals per arm are compared with medians read off Figure 7,
   which used 1000 animals per arm.
-- **Negative `kin`.** `kin` is derived from `R0`, `kout` and `kcap`
+- **Negative `kin`.** `kin` is derived from `R0`, `kout` and `kprod_nefa_capillary`
   (Eq. 10). With the published IIV, about 1% of normal and 3% of obese
   joint-model draws have `kout R0^2 < kcap` and so a negative `kin`. Such
   an animal still sits at `R0` without drug, but NiAc then raises its NEFA

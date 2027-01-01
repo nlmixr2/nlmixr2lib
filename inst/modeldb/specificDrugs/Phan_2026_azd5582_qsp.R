@@ -40,19 +40,11 @@ Phan_2026_azd5582_qsp <- function() {
     "virus"
   )
   paper_specific_parameters <- c(
-    "a_react",
-    "alphapop",
-    "bzetan803",
-    "bzetarhmab",
-    "deltai",
-    "dlatent",
-    "eps_apop",
-    "gammapop",
-    "kelz",
-    "l0init",
-    "omegarpop",
-    "pprod10",
-    "zeta10pop"
+    "k_latent_infected",
+    "ratio_reactivated_infected_pop",
+    "latent0",
+    "log10_prod_virus",
+    "log10_scale_cadna_pop"
   )
 
   units <- list(
@@ -260,47 +252,47 @@ Phan_2026_azd5582_qsp <- function() {
     #      Monolix logit-normal distribution between the Table B fitting bounds;
     #      the bounds are applied in model() via rxode2 logit()/expit(x, lo, hi),
     #      so the typical subject (eta = 0) reproduces the value below exactly. ----
-    pprod10 <- 4.22663
+    log10_prod_virus <- 4.22663
     label("log10 of viral production rate p, bounds [3, 5] (copies/cell/day)")  # Table E 'log10 p' = 4.23 (populationParameters.txt p_power_pop)
-    l0init <- 9.9639
+    latent0 <- 9.9639
     label("Initial latent reservoir L0(0), bounds [0.01, 10], no between-animal variability (cells/mL)")  # Table E 'L0(0)' = 9.96 (L0_pop); rode the upper bound (S3 Text identifiability)
-    alphapop <- 4.5561
+    emax_reactivation_pop <- 4.5561
     label("Maximum AZD reactivation rate alpha, bounds [0.01, 100] (1/day)")  # Table E 'alpha' = 4.56 (alpha_pop)
-    gammapop <- 2.2534
+    ktr_activation_pop <- 2.2534
     label("Activation transit rate gamma, bounds [0.1, 10] (1/day)")  # Table E 'gamma' = 2.25 (gamma_pop)
-    omegarpop <- 0.040016
+    ktr_refractory_pop <- 0.040016
     label("Refractory transit rate omega, bounds [0.01, 10] (1/day)")  # Table E 'omega' = 0.0400 (omega_pop); least well determined (RSE 398%)
-    eps_apop <- 0.158653
+    ratio_reactivated_infected_pop <- 0.158653
     label("Relative reactivation efficiency ratio epsA, bounds [0.01, 1] (unitless)")  # Table E 'epsA' = 0.159 (eps_A_pop)
-    zeta10pop <- 1.28224
+    log10_scale_cadna_pop <- 1.28224
     label("log10 of CA-DNA scaling zeta, reference cohort (anti-CD8alpha + AZD), bounds [1, 3] (unitless)")  # Table E 'log10 zeta1' = 1.28 (L_scale_exp_pop)
-    bzetarhmab <- 1.08398
+    cov_conmed_rhmab_scale_cadna <- 1.08398
     label("CONMED_RHMAB effect on the logit of log10 zeta (unitless)")  # populationParameters.txt beta_L_scale_exp_Group_RhmAb_AZD5582 = 1.084
-    bzetan803 <- -0.506349
+    cov_conmed_n803_scale_cadna <- -0.506349
     label("Additional CONMED_N803 effect on the logit of log10 zeta (unitless)")  # beta_RhmAb_N803 (0.5776) - beta_RhmAb (1.084): additive decomposition of the 3-level Monolix Group covariate
 
     # ---- Fixed structural constants (S1 Appendix Table B; not estimated) ----
-    a_react <- fixed(0.001)
+    k_latent_infected <- fixed(0.001)
     label("Natural reactivation rate of latently infected cells a (1/day)")  # Table B a = 0.001 [ref 9]
-    dlatent <- fixed(0.004)
+    kdeath_latent <- fixed(0.004)
     label("Death rate of the latent reservoir dL (1/day)")  # Table B dL = 0.004 (= 4*a) [refs 64,100]
     kel_virus <- fixed(23)
     label("Viral clearance rate c (1/day)")  # Table B c = 23 [ref 101]
-    deltai <- fixed(1)
+    kdeath_infected <- fixed(1)
     label("Death rate of productively infected cells deltaI (1/day)")  # Table B deltaI = 1 [refs 71,102]
     ec50 <- fixed(7.5)
     label("AZD5582 half-maximal effective concentration EC50 (nM)")  # Table B EC50 = 7.5 [ref 31, Sampey]
-    kelz <- fixed(90)
+    kel <- fixed(90)
     label("AZD5582 plasma elimination (tissue-distribution) rate k (1/day)")  # Table A/B k = 90 (median of 3 macaque fits), Nixon data
 
     # ---- Between-animal variability (SD on the logit-normal scale;
     #      Table E 'standard deviation of the random effects') ----
-    etapprod10 ~ 1.775673  # omega_p = 1.333 -> 1.333^2
-    etaalpha ~ 0.187008    # omega_alpha = 0.432 -> 0.432^2 (pairs with alphapop)
-    etagamma ~ 0.380325    # omega_gamma = 0.617 -> 0.617^2 (pairs with gammapop)
-    etaomegar ~ 1.155690   # omega_omega = 1.075 -> 1.075^2 (pairs with omegarpop)
-    etaepsA ~ 0.057513     # omega_eps_A = 0.240 -> 0.240^2
-    etazeta ~ 0.040347     # omega_L_scale_exp = 0.201 -> 0.201^2
+    etalog10_prod_virus ~ 1.775673  # omega_p = 1.333 -> 1.333^2
+    etaemax_reactivation ~ 0.187008    # omega_alpha = 0.432 -> 0.432^2 (pairs with alphapop)
+    etaktr_activation ~ 0.380325    # omega_gamma = 0.617 -> 0.617^2 (pairs with gammapop)
+    etaktr_refractory ~ 1.155690   # omega_omega = 1.075 -> 1.075^2 (pairs with omegarpop)
+    etaratio_reactivated_infected ~ 0.057513     # omega_eps_A = 0.240 -> 0.240^2
+    etalog10_scale_cadna ~ 0.040347     # omega_L_scale_exp = 0.201 -> 0.201^2
 
     # ---- Residual error (Monolix constant error model, additive on log10) ----
     addSd_vl <- 0.515713
@@ -311,14 +303,14 @@ Phan_2026_azd5582_qsp <- function() {
   model({
     # ---- Individual parameters: Monolix logit-normal between the fitting
     #      bounds; covariate on log10 zeta enters on the logit scale ----
-    pprod10i <- expit(logit(pprod10, 3, 5) + etapprod10, 3, 5)
+    pprod10i <- expit(logit(log10_prod_virus, 3, 5) + etalog10_prod_virus, 3, 5)
     pprod <- 10^pprod10i
-    alphar <- expit(logit(alphapop, 0.01, 100) + etaalpha, 0.01, 100)
-    kact <- expit(logit(gammapop, 0.1, 10) + etagamma, 0.1, 10)
-    kref <- expit(logit(omegarpop, 0.01, 10) + etaomegar, 0.01, 10)
-    epsA <- expit(logit(eps_apop, 0.01, 1) + etaepsA, 0.01, 1)
+    alphar <- expit(logit(emax_reactivation_pop, 0.01, 100) + etaemax_reactivation, 0.01, 100)
+    kact <- expit(logit(ktr_activation_pop, 0.1, 10) + etaktr_activation, 0.1, 10)
+    kref <- expit(logit(ktr_refractory_pop, 0.01, 10) + etaktr_refractory, 0.01, 10)
+    epsA <- expit(logit(ratio_reactivated_infected_pop, 0.01, 1) + etaratio_reactivated_infected, 0.01, 1)
     zeta10i <- expit(
-      logit(zeta10pop, 1, 3) + bzetarhmab * CONMED_RHMAB + bzetan803 * CONMED_N803 + etazeta,
+      logit(log10_scale_cadna_pop, 1, 3) + cov_conmed_rhmab_scale_cadna * CONMED_RHMAB + cov_conmed_n803_scale_cadna * CONMED_N803 + etalog10_scale_cadna,
       1, 3
     )
     zeta <- 10^zeta10i
@@ -326,20 +318,20 @@ Phan_2026_azd5582_qsp <- function() {
     # Latent-reservoir net turnover: proliferation balances natural death and
     # reactivation up to the slow 44-month reservoir half-life (rho = a + dL -
     # ln(2)/t_half; t_half = 44 months * 30 days).
-    rho <- a_react + dlatent - log(2) / (44 * 30)
+    rho <- k_latent_infected + kdeath_latent - log(2) / (44 * 30)
 
     # ---- Pre-dose steady-state initial conditions (deposited code) ----
-    latent(0) <- l0init
-    infected(0) <- a_react * l0init / deltai
-    virus(0) <- (pprod / kel_virus) * (a_react * l0init / deltai)
+    latent(0) <- latent0
+    infected(0) <- k_latent_infected * latent0 / kdeath_infected
+    virus(0) <- (pprod / kel_virus) * (k_latent_infected * latent0 / kdeath_infected)
 
     # ---- AZD5582 plasma PK and EC50-saturated latency-reversal drive ----
-    d/dt(central) <- -kelz * central
+    d/dt(central) <- -kel * central
     Cc <- central
     drive <- central / (central + ec50)
 
     # ---- Susceptible latent reservoir and 10-stage activation chain ----
-    d/dt(latent) <- rho * latent - dlatent * latent - a_react * latent -
+    d/dt(latent) <- rho * latent - kdeath_latent * latent - k_latent_infected * latent -
       alphar * drive * latent + kref * rstage10
     d/dt(lstage1) <- alphar * drive * latent - kact * lstage1
     d/dt(lstage2) <- kact * (lstage1 - lstage2)
@@ -353,7 +345,7 @@ Phan_2026_azd5582_qsp <- function() {
     d/dt(lstage10) <- kact * (lstage9 - lstage10)
 
     # ---- AZD-reactivated virus-producing cells and 10-stage refractory chain ----
-    d/dt(reactivated) <- kact * lstage10 - kref * reactivated - epsA * deltai * reactivated
+    d/dt(reactivated) <- kact * lstage10 - kref * reactivated - epsA * kdeath_infected * reactivated
     d/dt(rstage1) <- kref * (reactivated - rstage1)
     d/dt(rstage2) <- kref * (rstage1 - rstage2)
     d/dt(rstage3) <- kref * (rstage2 - rstage3)
@@ -366,7 +358,7 @@ Phan_2026_azd5582_qsp <- function() {
     d/dt(rstage10) <- kref * (rstage9 - rstage10)
 
     # ---- Naturally reactivated productively infected cells and plasma virus ----
-    d/dt(infected) <- a_react * latent - deltai * infected
+    d/dt(infected) <- k_latent_infected * latent - kdeath_infected * infected
     d/dt(virus) <- pprod * (infected + epsA * reactivated) - kel_virus * virus
 
     # ---- Outputs: log10 plasma viral load and log10 CA-DNA-scaled reservoir ----

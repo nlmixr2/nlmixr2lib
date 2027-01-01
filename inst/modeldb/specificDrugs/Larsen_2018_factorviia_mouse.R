@@ -97,16 +97,16 @@ Larsen_2018_factorviia_mouse <- function() {
     lq  <- log(0.244)            ; label("Inter-compartmental clearance (mL/h)")           # Table 2 Mouse Q = 0.244 mL/h [RSE 21%]
 
     # Allometric exponents (fixed at theory-based values; Larsen 2018 Sec 2.5 Eq. 2).
-    e_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_vp <- fixed(1)          ; label("Allometric exponent on Vp (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_q  <- fixed(0.75)       ; label("Allometric exponent on Q (unitless)")            # Larsen 2018 Eq. 2
+    cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_vp <- fixed(1)          ; label("Allometric exponent on Vp (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_q  <- fixed(0.75)       ; label("Allometric exponent on Q (unitless)")            # Larsen 2018 Eq. 2
 
     # Strain covariate effects: V_C57BI6 = V * 0.588; CL_C57BI6 = CL * 0.87
     # (Larsen 2018 Table 2 Mouse footnote). Encoded as fractional multipliers
     # applied when STRAIN_C57BI6 == 1.
-    e_strain_c57bi6_vc <- 0.588  ; label("V multiplier for C57BI/6 vs NMRI (fraction)")    # Table 2 Mouse Cov V,C57BI/6 = 0.588 [RSE 4%]
-    e_strain_c57bi6_cl <- 0.87   ; label("CL multiplier for C57BI/6 vs NMRI (fraction)")   # Table 2 Mouse Cov CL,C57BI/6 = 0.87 [RSE 4%]
+    cov_strain_c57bi6_vc <- 0.588  ; label("V multiplier for C57BI/6 vs NMRI (fraction)")    # Table 2 Mouse Cov V,C57BI/6 = 0.588 [RSE 4%]
+    cov_strain_c57bi6_cl <- 0.87   ; label("CL multiplier for C57BI/6 vs NMRI (fraction)")   # Table 2 Mouse Cov CL,C57BI/6 = 0.87 [RSE 4%]
 
     # IIV: only CL was reported (Table 2 Mouse column).
     # 7.4 %CV -> variance on log scale = log(0.074^2 + 1) = 0.005461
@@ -118,14 +118,14 @@ Larsen_2018_factorviia_mouse <- function() {
 
   model({
     # Strain-fractional multipliers (STRAIN_C57BI6 == 0 -> multiplier = 1 = NMRI reference).
-    strain_vc <- 1 + (e_strain_c57bi6_vc - 1) * STRAIN_C57BI6
-    strain_cl <- 1 + (e_strain_c57bi6_cl - 1) * STRAIN_C57BI6
+    strain_vc <- 1 + (cov_strain_c57bi6_vc - 1) * STRAIN_C57BI6
+    strain_cl <- 1 + (cov_strain_c57bi6_cl - 1) * STRAIN_C57BI6
 
     # Individual PK parameters (within-species allometric scaling around 0.026 kg).
-    vc <- exp(lvc)          * (WT / 0.026)^e_wt_vc * strain_vc
-    cl <- exp(lcl + etalcl) * (WT / 0.026)^e_wt_cl * strain_cl
-    vp <- exp(lvp)          * (WT / 0.026)^e_wt_vp
-    q  <- exp(lq)           * (WT / 0.026)^e_wt_q
+    vc <- exp(lvc)          * (WT / 0.026)^cov_wt_vc * strain_vc
+    cl <- exp(lcl + etalcl) * (WT / 0.026)^cov_wt_cl * strain_cl
+    vp <- exp(lvp)          * (WT / 0.026)^cov_wt_vp
+    q  <- exp(lq)           * (WT / 0.026)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q  / vc

@@ -1,0 +1,742 @@
+---
+title: "Competing-risks dynamic exposure-response for binary endpoints (Lin 2027)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Competing-risks dynamic exposure-response for binary endpoints (Lin 2027)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Lin_2027_sc1cmt_competingRisk_s1")()$meta$reference`
+* Article: <https://doi.org/10.1002/psp4.70399>
+
+Lin 2027 is a **methodology** paper. It argues that a binary clinical endpoint
+(did the patient have the event of interest during follow-up?) is a poor basis
+for exposure-response (ER) analysis when exposure also changes the hazard of a
+*competing* event that ends follow-up first, and it proposes a time-to-event
+("dynamic ER") analysis with cause-specific hazards instead.
+
+To show this the authors specify a complete data-generating model for a
+**hypothetical** subcutaneous drug and simulate trials from it. There is no
+molecule and there are no patients; every value is a simulation constant the
+authors chose, so every value in `ini()` is wrapped in `fixed()`. That
+data-generating model is what `nlmixr2lib` packages, as it does for the sibling
+paper `modellib("Lin_2026_sc1cmt_coxTte")` from the same group and the
+founding `modellib("Beal_2001_iv1cmt_bql")`.
+
+The data-generating model is the same in all four simulation scenarios of
+Table 1 except for the two exposure-effect coefficients, so there is one model
+file per scenario:
+
+| Model | Scenario | beta1 (event of interest) | beta2 (competing event) |
+|---|---|---|---|
+| `Lin_2027_sc1cmt_competingRisk_s1` | S1 | 0.25 | 0.00 |
+| `Lin_2027_sc1cmt_competingRisk_s2` | S2 | 0.25 | 0.20 |
+| `Lin_2027_sc1cmt_competingRisk_s3` | S3 | 0.00 | 0.20 |
+| `Lin_2027_sc1cmt_competingRisk_s4` | S4 | 0.00 | -0.20 |
+
+The paper's fitted models -- logistic regression on `Cavg,ss`, and Cox
+partial-likelihood hazard models on ten exposure metrics -- are estimation
+methods applied to data drawn from this model. Their results are reported only
+as distributions over 100 replicates (Figures 3-6), and a Cox model has no
+baseline hazard, so none of them is a model that can be simulated forward and
+none is packaged.
+
+The supplement deposits the authors' own `rxode2` simulation code (S1 for Part 1
+Scenario 1, S5 for Part 2 Scenario 4), one simulated NONMEM dataset for each (S2
+and S6), and the two NONMEM Cox estimation streams (S3, S7). The code and the
+datasets are used below as known-answer gates.
+
+# Population and trial design
+
+There is no population in the clinical sense. Three dose groups receive 10, 30
+or 100 mg subcutaneously every 4 weeks; times are generated over a
+3528-day horizon, after which a subject with no event is administratively
+censored (Methods, "Simulation Design"). Part 1 simulates 40, 100 and 250
+subjects per arm under full compliance; Part 2 simulates 250 per arm with each
+post-baseline dose omitted with probability 0.15 and dose times jittered by
+N(0, 3 days) truncated to +/- 7 days. Each setting has 100 replicates.
+
+```{r population-meta}
+str(readModelDb("Lin_2027_sc1cmt_competingRisk_s1")()$meta$population, max.level = 1)
+```
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  tibble::tribble(
+    ~Quantity, ~Encoding, ~Source,
+    "PK structure", "one compartment, first-order absorption from `depot`", "Methods 'Simulation Design'; S1/S5 `d/dt(A1)`, `d/dt(A2)`",
+    "Concentration", "Cc = central / vc", "S1/S5 `C2 = A2/VC`",
+    "ka = 0.3 /day", "lka = fixed(log(0.3))", "Methods 'Simulation Design'; S1 `PK_PAR$KA`",
+    "CL/F = 0.09 L/day", "lcl = fixed(log(0.09))", "Methods 'Simulation Design'; S1 `CL_i <- PK_PAR$KE * PK_PAR$VC * exp(ETA_CL)` = 0.03 x 3",
+    "V/F = 3 L", "lvc = fixed(log(3))", "Methods 'Simulation Design'; S1 `PK_PAR$VC`",
+    "IIV 50% on CL and V", "omega = 0.5 (SD), variance 0.25", "Methods 'Simulation Design'; S1 `omega_CL <- 0.5`, `omega_VC <- 0.5`",
+    "CL-V correlation 0.3", "covariance 0.075", "S1/S5 `rho_CLVC <- 0.3` (text says none; see Errata)",
+    "Hazard form", "h_k(t) = h_k,0 * exp(beta_k * log(1 + Cc(t)))", "Eqs. 1-3; S1/S5 `HR_* = exp(BETA_*log(1+C2))`",
+    "h1,0 = 0.001 /day", "lhaz_base_event", "Methods 'Simulation Design'; S1/S5 `LAM_EVT`",
+    "h2,0 = 0.002 /day", "lhaz_base_compete", "Methods 'Simulation Design'; S1/S5 `LAM_CPEVT`",
+    "h3,0 = 0.0001 /day", "lhaz_base_cens", "Methods 'Simulation Design'; S1/S5 `LAM_CNSR`",
+    "beta1, beta2", "cov_conc_haz_event, cov_conc_haz_compete", "Table 1 (per scenario); S1 (S1 values), S5 (S4 values)",
+    "beta3 = 0", "cov_conc_haz_cens = fixed(0)", "Methods 'Simulation Design'; S1/S5 `BETA_CNSR = 0`",
+    "Cumulative hazards", "d/dt(cumhaz_*) = hazard_*", "S1/S5 `d/dt(CHZ_*)`",
+    "First-outcome cumulative incidence", "d/dt(cuminc_k) = hazard_k * sur_all", "Standard competing-risks identity; the analytical counterpart of the first-occurrence rule in Methods",
+    "Dosing", "10, 30, 100 mg into `depot` every 28 days", "Methods 'Simulation Design'; S1 `add.dosing(..., dosing.interval = 28)`"
+  )
+)
+```
+
+# Assumptions, deviations and errata
+
+**1. Erratum: the CL-V correlation.** The text says the simulation assumed "no
+correlation between clearance and volume". Both deposited simulation scripts
+(S1 and S5) draw the etas from a bivariate normal with `rho_CLVC = 0.3`, and the
+deposited S2 dataset carries that correlation (tested below: the 95% confidence
+interval of the correlation between log CL and log V excludes zero and contains
+0.3). The code is what generated
+every dataset the paper analysed, so the model encodes the code: covariance
+0.3 x 0.5 x 0.5 = 0.075.
+
+**2. "50% log-normal variability" is a log-scale SD of 0.5**, not a CV of 50%
+and not a variance of 0.5: the scripts use `omega_CL <- 0.5` as the standard
+deviation in `Sigma`.
+
+**3. The binary endpoint as an ODE state.** The authors draw one uniform
+threshold per cause and record the first crossing of `exp(-cumhaz_k) < u_k`.
+The packaged model carries the expected value of that construction instead:
+`cuminc_event`, `cuminc_compete` and `cuminc_cens` are the probabilities that
+each cause is the first outcome by time `t`, and `sur_all` is the probability
+that no outcome has occurred. They sum to 1 (checked below), and
+`cuminc_event` at the end of follow-up is the expected binary endpoint. To draw
+individual event times, compare `exp(-cumhaz)`, `exp(-cumhaz_compete)` and
+`exp(-cumhaz_cens)` with three uniform draws, as the scripts do.
+
+**4. Administrative censoring at 3528 days is not a model state.** In the
+deposited code a subject with no outcome by 3528 days gets all three times
+equal to the horizon and is labelled an event of interest by the tie rule,
+although the paper calls such a subject administratively censored. For a
+typical subject in every arm and scenario the probability of reaching the
+horizon event-free is below 0.001 (computed below), so the difference has no
+visible effect.
+
+**5. Placeholder residual error.** `sur ~ add(addSd)` with a fixed
+`addSd = 0.001` exists only so that the nlmixr2 machinery accepts the model;
+the source fits use the -2 log partial likelihood, which has no
+observation-error model.
+
+**6. Bioavailability.** The paper gives apparent clearance and volume and no
+bioavailability; the dose enters `depot` in full.
+
+**7. Literature check.** No erratum or correction notice for this article was
+found on 2026-12-30 (the article was published online on 2026-12-17).
+
+# Structural checks
+
+```{r model-setup}
+mod_names <- sprintf("Lin_2027_sc1cmt_competingRisk_s%d", 1:4)
+mods <- lapply(mod_names, function(nm) readModelDb(nm)())
+names(mods) <- paste0("S", 1:4)
+mods_typ <- lapply(mods, rxode2::zeroRe)
+
+# The four files differ only in the two exposure-effect coefficients.
+coef_tab <- bind_rows(lapply(names(mods), function(s) {
+  th <- mods[[s]]$theta
+  data.frame(scenario = s,
+             beta1 = unname(th["cov_conc_haz_event"]),
+             beta2 = unname(th["cov_conc_haz_compete"]))
+}))
+coef_tab
+stopifnot(
+  isTRUE(all.equal(coef_tab$beta1, c(0.25, 0.25, 0, 0))),
+  isTRUE(all.equal(coef_tab$beta2, c(0, 0.2, 0.2, -0.2)))
+)
+for (s in names(mods)[-1]) {
+  th1 <- mods$S1$theta
+  ths <- mods[[s]]$theta
+  keep <- setdiff(names(th1), c("cov_conc_haz_event", "cov_conc_haz_compete"))
+  stopifnot(isTRUE(all.equal(th1[keep], ths[keep])),
+            isTRUE(all.equal(mods$S1$omega, mods[[s]]$omega)))
+}
+mods$S1$omega
+
+tau <- 28
+t_max <- 3528
+dose_levels <- c(10, 30, 100)
+```
+
+## Mass balance of the first-outcome probabilities
+
+```{r mass-balance}
+ev_mb <- bind_rows(lapply(seq_along(dose_levels), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = dose_levels[i], evid = 1L, cmt = "depot",
+               ii = tau, addl = t_max / tau - 1),
+    data.frame(id = i, time = c(seq(0, 700, by = 7), seq(728, t_max, by = 28)),
+               amt = NA_real_, evid = 0L, cmt = "central", ii = NA_real_, addl = NA_real_)
+  )
+}))
+
+mb <- bind_rows(lapply(names(mods_typ), function(s) {
+  r <- rxode2::rxSolve(mods_typ[[s]], events = ev_mb, omega = NA,
+                       returnType = "data.frame", addDosing = FALSE)
+  r$scenario <- s
+  r
+}))
+stopifnot(!anyNA(mb$Cc), !anyNA(mb$cuminc_event))
+
+mb <- mb %>% mutate(total = cuminc_event + cuminc_compete + cuminc_cens + sur_all)
+# Deterministic solve of an identity; the residual is pure integration error.
+stopifnot(max(abs(mb$total - 1)) < 1e-5)
+max(abs(mb$total - 1))
+
+# Probability of reaching the 3528-day horizon event-free (Errata 4).
+end_free <- mb %>% filter(time == t_max) %>% pull(sur_all)
+max(end_free)
+stopifnot(max(end_free) < 1e-3)
+```
+
+The four cumulative incidences of the typical subject at 30 mg:
+
+```{r mass-balance-plot, fig.cap = "First-outcome cumulative incidence for a typical subject at 30 mg Q4W in each scenario. The event-of-interest curve shifts between scenarios even where beta1 = 0 (S3, S4), because the competing event changes who remains at risk."}
+mb %>%
+  filter(id == 2, time <= 1500) %>%
+  select(time, scenario, cuminc_event, cuminc_compete, cuminc_cens) %>%
+  pivot_longer(-c(time, scenario), names_to = "outcome", values_to = "p") %>%
+  ggplot(aes(time, p, colour = outcome)) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  labs(x = "Time (day)", y = "Cumulative incidence", colour = NULL)
+```
+
+# Known-answer gates against the deposited datasets
+
+The authors generate each subject's outcome by integrating the three
+cumulative hazards and recording the first time any `exp(-cumhaz_k)` falls
+below its own uniform threshold `u_k`. Because the three latent times are
+independent given the subject's parameters, the recorded time `T_i` is the
+first of them, and its survivor function is `sur_all`. So if this
+transcription is right, re-solving each deposited subject with its own `KE`,
+`VC`, dose and dose times must give
+
+* `Cc(T_i)` equal to the deposited `CONC_T` (the authors' own concentration at
+  that time), which checks the PK layer exactly;
+* `sur_all(T_i)` distributed Uniform(0, 1) across subjects (a
+  probability-integral transform), which checks all three hazards and both
+  exposure effects at once;
+* for each dose arm, the number of event-of-interest outcomes close to the sum
+  of `hazard_event(T_i) / (hazard_event + hazard_compete + hazard_cens)(T_i)`,
+  the probability that the outcome at `T_i` is of that cause.
+
+All three use fixed per-subject parameters and no random draws, so they
+reproduce exactly on any machine.
+
+```{r pit-helper}
+# Re-solve each deposited subject to its own outcome time.
+solve_deposit <- function(mod, subj, dose_times) {
+  ev <- bind_rows(
+    bind_rows(lapply(seq_len(nrow(subj)), function(i) {
+      data.frame(id = subj$ID[i], time = dose_times[[i]], amt = subj$DOSE[i],
+                 evid = 1L, cmt = "depot")
+    })),
+    data.frame(id = subj$ID, time = subj$TIME, amt = NA_real_, evid = 0L,
+               cmt = "central")
+  ) %>% arrange(id, time, desc(evid))
+  prm <- data.frame(id = subj$ID, lcl = log(subj$KE * subj$VC), lvc = log(subj$VC))
+  r <- withCallingHandlers(
+    rxode2::rxSolve(mod, params = prm, events = ev, returnType = "data.frame",
+                    addDosing = FALSE),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  stopifnot(!anyNA(r$Cc), !anyNA(r$sur_all))
+  r %>%
+    group_by(id) %>%
+    slice_tail(n = 1) %>%
+    ungroup() %>%
+    left_join(subj, by = c(id = "ID")) %>%
+    mutate(p_event = hazard_event / (hazard_event + hazard_compete + hazard_cens))
+}
+
+cause_table <- function(res) {
+  res %>%
+    group_by(DOSE) %>%
+    summarise(n = n(),
+              observed = sum(DV == 1),
+              expected = sum(p_event),
+              sd = sqrt(sum(p_event * (1 - p_event))),
+              .groups = "drop") %>%
+    mutate(z = (observed - expected) / sd)
+}
+```
+
+## Part 1, Scenario S1 (deposited dataset S2, 120 subjects)
+
+Each subject's outcome time `TIME`, outcome `DV` (1 = event of interest, 2 =
+competing event, 0 = censoring), `KE`, `VC`, dose and the concentration
+`CONC_T` at `TIME`, taken from the outcome record of S2. Doses are given every
+28 days from day 0 up to the outcome time (full compliance, as in S1).
+
+```{r s2-data}
+s2 <- tibble::tribble(
+  ~ID, ~TIME, ~DV, ~KE, ~VC, ~DOSE, ~CONC_T,
+  1L, 995.50923456, 1L, 0.0567, 1.2838,  10, 4.918982,
+  2L, 957.69930353, 2L, 0.0273, 5.4550,  30, 8.595506,
+  3L, 842.06997898, 2L, 0.0271, 3.8197,  30, 10.709452,
+  4L, 772.33216229, 1L, 0.0437, 2.2590, 100, 35.571735,
+  5L, 672.74597533, 2L, 0.0348, 3.5837,  30, 7.248065,
+  6L, 659.12584339, 1L, 0.0152, 4.3995,  30, 16.388717,
+  7L, 623.14875326, 1L, 0.0580, 2.2227,  30, 11.806403,
+  8L, 553.35830477, 2L, 0.0453, 3.5950, 100, 17.269670,
+  9L, 547.76295991, 1L, 0.0273, 4.2103, 100, 31.565456,
+  10L, 512.74742227, 1L, 0.0163, 7.2016,  30, 10.102655,
+  11L, 479.33714661, 2L, 0.0266, 5.1384,  10, 2.935971,
+  12L, 453.73302148, 1L, 0.0711, 2.4885,  10, 3.114431,
+  13L, 453.59352530, 2L, 0.0183, 8.9631,  30, 7.358159,
+  14L, 453.45551184, 2L, 0.0388, 2.7955,  30, 12.654395,
+  15L, 451.77945424, 2L, 0.0095, 3.7551,  30, 31.052686,
+  16L, 451.50975787, 1L, 0.0309, 1.7915,  30, 22.412122,
+  17L, 443.52564454, 2L, 0.0145, 5.2043, 100, 42.936899,
+  18L, 422.99907361, 2L, 0.0102, 5.1035,  10, 7.011535,
+  19L, 415.59833613, 2L, 0.0269, 3.1554, 100, 34.842842,
+  20L, 398.82664271, 2L, 0.0463, 3.3984,  30, 9.128109,
+  21L, 387.07416989, 2L, 0.0390, 4.3991,  30, 4.789098,
+  22L, 386.89783455, 1L, 0.0217, 4.3291,  10, 3.323930,
+  23L, 380.48969937, 1L, 0.0201, 2.5646, 100, 69.386524,
+  24L, 362.49961736, 1L, 0.0248, 1.6946, 100, 66.569886,
+  25L, 352.78772586, 2L, 0.1758, 0.7745,  30, 4.318540,
+  26L, 321.40529285, 1L, 0.0501, 2.4649, 100, 32.122471,
+  27L, 320.36406479, 1L, 0.0233, 1.7743,  10, 9.406306,
+  28L, 301.34098775, 1L, 0.0428, 1.1565, 100, 57.770980,
+  29L, 299.82610970, 1L, 0.0996, 2.6146, 100, 8.318599,
+  30L, 297.82866147, 2L, 0.0558, 3.2212,  10, 1.766193,
+  31L, 295.27799169, 2L, 0.0241, 3.5282, 100, 43.115649,
+  32L, 282.48594602, 1L, 0.0580, 1.5004,  10, 4.988702,
+  33L, 282.22082239, 1L, 0.0238, 4.1956,  10, 3.714621,
+  34L, 281.09128483, 2L, 0.0157, 2.8342,  10, 7.523194,
+  35L, 276.00918196, 1L, 0.0651, 2.2694, 100, 14.020525,
+  36L, 270.27058507, 1L, 0.0345, 2.2692, 100, 42.591786,
+  37L, 263.74078342, 2L, 0.0238, 5.5166, 100, 29.987421,
+  38L, 249.38932099, 2L, 0.0349, 2.4100,  10, 3.101350,
+  39L, 243.33249056, 1L, 0.0452, 2.1238,  30, 9.617777,
+  40L, 240.85678346, 2L, 0.0263, 3.3345,  10, 4.022299,
+  41L, 240.64933652, 1L, 0.0120, 4.8836, 100, 58.087474,
+  42L, 233.69241632, 2L, 0.0132, 5.8799, 100, 47.868630,
+  43L, 230.79107480, 1L, 0.0410, 1.9230,  30, 17.678011,
+  44L, 226.39419079, 2L, 0.0308, 4.3567,  30, 8.587964,
+  45L, 210.62764050, 1L, 0.0395, 1.5689,  10, 6.063683,
+  46L, 209.12263653, 2L, 0.1041, 1.7310, 100, 22.136366,
+  47L, 206.72001208, 2L, 0.0577, 2.5641,  10, 3.052971,
+  48L, 189.79810192, 2L, 0.0326, 2.0707, 100, 44.319097,
+  49L, 186.52582753, 1L, 0.0352, 3.8792,  10, 2.413650,
+  50L, 186.20005710, 1L, 0.0162, 6.5317, 100, 31.598047,
+  51L, 185.76442262, 2L, 0.0158, 3.5870,  10, 5.921805,
+  52L, 182.57964085, 1L, 0.0245, 3.8581,  30, 11.728903,
+  53L, 182.07392278, 1L, 0.0245, 3.2648, 100, 46.713540,
+  54L, 177.80325749, 1L, 0.0450, 1.5190, 100, 65.450859,
+  55L, 176.38334084, 2L, 0.0046, 8.1731,  30, 17.330232,
+  56L, 172.94337401, 1L, 0.0586, 2.2972,  30, 11.384156,
+  57L, 172.30147545, 1L, 0.0457, 2.2667,  10, 4.490148,
+  58L, 171.31065639, 2L, 0.0154, 5.0048,  10, 4.654572,
+  59L, 157.84246367, 2L, 0.0145, 2.1519, 100, 102.859381,
+  60L, 145.15082067, 0L, 0.0362, 5.4231,  30, 6.834207,
+  61L, 144.72930053, 1L, 0.0288, 1.3594,  30, 32.272230,
+  62L, 143.81598007, 1L, 0.0092, 2.1067, 100, 148.220520,
+  63L, 143.66925708, 2L, 0.0128, 4.3122,  10, 5.973858,
+  64L, 139.36764584, 1L, 0.0217, 2.0859, 100, 59.651833,
+  65L, 139.26651885, 1L, 0.0378, 3.1004,  10, 2.005090,
+  66L, 137.08252826, 2L, 0.0591, 1.8898,  10, 1.846099,
+  67L, 131.92337511, 1L, 0.0218, 6.1057,  10, 2.381050,
+  68L, 129.48545464, 1L, 0.0183, 4.8986, 100, 36.221854,
+  69L, 128.94037139, 1L, 0.0277, 6.0490, 100, 20.562973,
+  70L, 126.89699354, 2L, 0.0513, 4.8274,  10, 1.496919,
+  71L, 126.61500214, 1L, 0.0293, 2.0755,  10, 6.047102,
+  72L, 125.22525946, 1L, 0.0201, 2.5699,  30, 20.712064,
+  73L, 124.87777920, 1L, 0.0076, 3.2286,  30, 29.336151,
+  74L, 120.01634665, 1L, 0.0571, 2.1411, 100, 40.520440,
+  75L, 114.99052617, 1L, 0.0067, 2.8691,  30, 32.935454,
+  76L, 96.85946407, 2L, 0.0380, 2.0446,  10, 5.052968,
+  77L, 94.40875129, 1L, 0.1146, 1.1202,  10, 3.930164,
+  78L, 92.91667274, 1L, 0.0177, 2.8758,  10, 6.708360,
+  79L, 92.74564225, 1L, 0.0406, 1.9304,  30, 17.053917,
+  80L, 89.87016296, 1L, 0.0077, 6.0301,  30, 13.663540,
+  81L, 85.92755962, 2L, 0.0359, 2.3447, 100, 42.844811,
+  82L, 85.72270948, 2L, 0.0198, 2.8342, 100, 53.912149,
+  83L, 76.94850080, 1L, 0.0399, 3.0003, 100, 23.830523,
+  84L, 75.89610036, 1L, 0.0341, 2.4221, 100, 36.114414,
+  85L, 75.80915688, 0L, 0.0226, 2.2962,  10, 5.445418,
+  86L, 71.24491510, 2L, 0.0766, 2.5126,  10, 1.824784,
+  87L, 69.99712908, 2L, 0.0171, 2.2598, 100, 73.294235,
+  88L, 68.60705739, 2L, 0.0142, 7.3586,  10, 2.500024,
+  89L, 63.98891219, 1L, 0.0716, 0.9650, 100, 76.169363,
+  90L, 63.51824588, 2L, 0.0101, 6.3032,  10, 3.360821,
+  91L, 58.72971050, 2L, 0.0458, 1.5513,  10, 5.737192,
+  92L, 58.62151898, 1L, 0.0344, 2.2128,  10, 4.798589,
+  93L, 57.57606482, 2L, 0.0255, 2.2168,  10, 5.117195,
+  94L, 54.44482949, 1L, 0.0125, 5.3070,  10, 2.407640,
+  95L, 53.85369933, 2L, 0.0558, 1.7917,  30, 5.870902,
+  96L, 52.78277942, 1L, 0.0984, 2.9033,  30, 1.418352,
+  97L, 47.97162192, 2L, 0.0192, 2.7825,  30, 12.406996,
+  98L, 45.18776325, 2L, 0.0194, 3.7985,  30, 9.515142,
+  99L, 42.57019234, 2L, 0.0480, 1.0916,  10, 6.694512,
+  100L, 40.81977103, 2L, 0.0668, 2.5798,  30, 7.012658,
+  101L, 39.87711042, 1L, 0.0342, 3.0862, 100, 32.676979,
+  102L, 38.36709285, 2L, 0.0283, 1.6264,  10, 7.052131,
+  103L, 38.16633939, 2L, 0.0354, 3.4894,  30, 8.863950,
+  104L, 38.00977099, 1L, 0.0288, 3.3641,  10, 3.401823,
+  105L, 37.27305831, 2L, 0.0129, 6.9978,  10, 2.155620,
+  106L, 29.04077923, 2L, 0.0094, 4.6356,  30, 6.810560,
+  107L, 28.41111620, 2L, 0.0500, 3.6981,  30, 3.281255,
+  108L, 28.17749931, 2L, 0.0102, 2.4137,  30, 10.293706,
+  109L, 25.77289766, 1L, 0.0282, 5.1820, 100, 10.288139,
+  110L, 25.56368656, 1L, 0.0252, 3.7205,  30, 4.618101,
+  111L, 23.35045520, 1L, 0.0329, 4.1800, 100, 12.438923,
+  112L, 21.74015796, 1L, 0.0243, 3.2953, 100, 19.421077,
+  113L, 17.99932601, 1L, 0.0267, 7.3829,  10, 0.912760,
+  114L, 14.90894908, 1L, 0.0229, 1.4092, 100, 53.728536,
+  115L, 13.64081938, 2L, 0.0587, 1.9415, 100, 27.683274,
+  116L, 11.12679985, 1L, 0.0261, 4.4314,  30, 5.282802,
+  117L, 8.59854618, 2L, 0.0327, 4.2297,  30, 5.405824,
+  118L, 4.76407689, 1L, 0.0840, 0.3496, 100, 171.109376,
+  119L, 2.74110262, 1L, 0.0141, 2.2043,  30, 7.464397,
+  120L, 2.33408900, 2L, 0.0277, 2.9000,  30, 5.025223
+)
+stopifnot(nrow(s2) == 120L, all(table(s2$DOSE) == 40L))
+```
+
+```{r s2-gate}
+s2_doses <- lapply(s2$TIME, function(t) seq(0, t, by = tau))
+res_s2 <- solve_deposit(mods_typ$S1, s2, s2_doses)
+
+# PK layer: the authors' own concentration at the outcome time.
+pk_rel_s2 <- max(abs(res_s2$Cc - res_s2$CONC_T) / res_s2$CONC_T)
+pk_rel_s2
+
+ks_s2 <- suppressWarnings(stats::ks.test(res_s2$sur_all, "punif"))
+c(n = nrow(res_s2), mean_U = mean(res_s2$sur_all), KS_D = unname(ks_s2$statistic),
+  KS_p = ks_s2$p.value)
+cause_s2 <- cause_table(res_s2)
+knitr::kable(cause_s2, digits = 2)
+
+stopifnot(
+  pk_rel_s2 < 1e-4,
+  ks_s2$p.value > 0.05,
+  all(abs(cause_s2$z) < 3)
+)
+```
+
+The deposited per-subject parameters also settle the eta structure of
+Errata 1 and 2:
+
+```{r s2-iiv}
+lcl_i <- log(s2$KE * s2$VC)
+lvc_i <- log(s2$VC)
+ct <- stats::cor.test(lcl_i, lvc_i)
+c(sd_log_cl = sd(lcl_i), sd_log_v = sd(lvc_i), r = unname(ct$estimate),
+  ci_low = ct$conf.int[1], ci_high = ct$conf.int[2])
+stopifnot(
+  # A correlation of zero, as the text states, is excluded; 0.3 is inside.
+  ct$conf.int[1] > 0, ct$conf.int[1] < 0.3, ct$conf.int[2] > 0.3,
+  # Log-scale SDs near 0.5 (a variance of 0.5 would give SDs near 0.71).
+  abs(sd(lcl_i) - 0.5) < 0.1, abs(sd(lvc_i) - 0.5) < 0.1
+)
+```
+
+## Part 2, Scenario S4 (deposited dataset S6, every 10th of 750 subjects)
+
+S6 is the Part 2 design: missed doses and jittered dose times, so each subject's
+actual dose times (up to the outcome) are reproduced from the dataset's dose
+records. Seventy-five subjects (every tenth outcome record in the dataset's
+order, which is sorted by outcome time) keep the table to a readable size.
+
+```{r s6-data}
+s6 <- tibble::tribble(
+  ~ID, ~TIME, ~DV, ~KE, ~VC, ~DOSE, ~CONC_T, ~DOSE_TIMES,
+  5L, 2179.42645007, 1L, 0.0246, 4.5293,  10, 2.647919, "0.0000000 32.4889556 55.4368331 89.2575495 111.3787912 139.1858043 167.4722501 192.0089620 228.6410940 250.8669088 278.2085058 305.8543644 336.4185818 363.2494146 415.3227824 446.6778941 476.9098104 503.9120974 560.6469734 615.3941361 645.1942883 730.6746674 749.6488536 784.4322754 814.2574092 867.3698943 895.1397622 924.8981234 980.4295793 1007.3577556 1033.5998429 1060.0691448 1089.6741929 1151.9087066 1205.7871461 1225.0000000 1267.0000000 1289.6584849 1313.3644098 1338.7138365 1373.8687319 1400.9015071 1429.1280585 1479.9613966 1542.6635798 1571.1032039 1596.8033075 1627.3739581 1653.1055676 1675.1873128 1702.3565104 1760.9806251 1821.5353931 1845.3812009 1875.2730231 1907.3455181 1958.7931920 1989.4135868 2014.4725251 2044.3237380 2076.0263876 2102.7164392 2122.9790253 2155.3361392",
+  15L, 1776.64536165, 1L, 0.0164, 2.3737,  10, 7.598765, "0.0000000 23.8861343 54.5947188 81.6859183 113.6242125 144.8670787 167.9300755 194.7173089 281.5673925 308.4412629 336.6138341 360.3033497 421.4121152 443.9613949 477.1732814 530.8125183 561.7962883 587.5701742 615.6212307 644.6007623 673.4759090 693.8450915 729.0007342 756.2797409 784.6363592 812.4152448 841.7106036 899.9941418 921.6634394 948.0298412 981.5166032 1035.3776713 1065.9044704 1096.5460260 1118.9873468 1179.0438242 1206.4318895 1231.6048764 1261.7994645 1288.3128077 1317.7152509 1341.4036346 1374.2405831 1396.2389155 1430.6217388 1458.4611077 1483.7052954 1515.7982108 1536.2606226 1566.3612992 1595.3281661 1624.9846441 1653.3590238 1676.6791412 1714.2917143 1765.3306775",
+  25L, 1497.08406720, 1L, 0.0299, 2.9089,  10, 4.415473, "0.0000000 62.2578211 78.5924359 107.7535851 136.4470046 224.9134991 255.0351583 277.6728386 310.0802920 339.9067266 363.5859849 389.7780880 424.2418312 448.6891908 476.9408272 509.6525818 532.5659094 559.3879103 588.6221155 619.9359544 673.8876384 693.0000000 723.3378090 783.5851458 812.4921129 843.0412798 872.4370685 893.0055160 922.6995471 952.7268084 983.1482621 1009.0748449 1060.8798778 1095.0336495 1124.5218899 1147.5795310 1176.0407216 1206.0406780 1228.2249033 1287.0559596 1312.0303036 1341.6376655 1371.7039571 1429.2914930 1456.4617624 1490.1162221",
+  35L, 1367.69123854, 1L, 0.0125, 4.4656, 100, 65.730898, "0.0000000 77.4246312 139.5595668 194.5415552 220.2509749 248.6032663 308.3732299 339.0195612 364.9965974 390.7475601 423.7593078 453.5215851 471.9597233 561.6334175 642.0918847 672.1209201 701.7615687 725.5365226 752.3204517 809.3596651 844.5193925 871.6239652 891.5173529 952.7031342 1008.0408926 1038.5971141 1062.9203454 1088.2670823 1120.7668460 1151.8682147 1174.7640209 1201.0772696 1236.4831857 1260.6599565 1290.1381671 1315.1662648 1344.3753789 1366.4727354",
+  45L, 1203.01948630, 2L, 0.0282, 2.7933, 100, 38.711220, "0.0000000 27.3085339 51.1517597 115.3061133 136.0404312 168.4697251 189.0000000 226.2812414 249.8616553 277.8170393 308.0557072 334.8973652 360.2612254 393.8200886 416.2334913 451.1578177 480.3976900 501.4189403 532.6596845 563.4615640 587.2406463 617.9548517 669.8735490 700.9429038 730.0880951 781.5834927 815.3377076 842.1574310 861.0000000 903.0000000 954.9629443 980.2389138 1010.4639765 1030.9434919 1062.6663556 1092.2747450 1121.1445716 1145.1968690 1179.8202915 1202.6806411",
+  55L, 1107.15642169, 2L, 0.0079, 5.8967, 100, 52.562062, "0.0000000 27.1156311 55.5607055 86.6556233 108.2032542 141.8855390 166.7547114 199.7549303 220.6119201 283.0346686 310.3924082 333.5996229 366.0282016 390.9679424 444.8194422 473.4935391 508.0290567 534.0875820 553.0000000 595.0000000 617.8652433 644.0808524 667.0176041 727.7561099 756.1137875 783.9713459 805.8014199 842.1733584 864.0293142 894.0651727 917.9912503 950.3133025 975.8015946 1030.4617876 1063.8778916",
+  65L, 1010.16092813, 2L, 0.0226, 4.1469,  30, 13.129446, "0.0000000 26.8466507 51.4595404 80.1322254 114.2351177 142.1025059 169.6703365 222.9236619 252.9214152 280.2437826 337.7605815 358.3691064 392.4462154 425.3541920 446.1214296 474.7114067 533.2731490 561.0156896 582.9461173 620.9063485 640.9232718 671.9027028 701.4790823 725.9938156 760.0146982 786.3105366 810.9844323 864.3602020 897.0850291 924.5800059 947.8627425 979.6781269 1005.5963003",
+  75L, 977.39843164, 1L, 0.0097, 3.6819, 100, 96.335229, "0.0000000 30.3527675 112.7611738 139.8216830 167.5952241 203.0000000 226.0188203 255.3634452 283.4542919 307.9526209 337.8269321 361.0795401 389.4326602 422.6927098 444.4486335 479.0865010 505.4454394 530.5684366 562.3712648 582.0629525 610.6320426 645.3288751 670.9392723 702.2955541 729.8737699 749.1244500 812.0402563 840.7567489 866.4002385 896.4619544 926.2889235 951.8015618 976.1710788",
+  85L, 922.68524849, 2L, 0.0168, 2.2635, 100, 73.141144, "0.0000000 80.1077983 112.5049502 142.6852048 170.8205643 224.5865344 250.7438606 282.8946160 309.9031714 332.4445546 365.9678684 423.7418445 449.8509776 477.3412489 502.0180539 534.1543294 562.9869906 591.2355767 642.6127688 672.3276352 699.7327399 728.4740058 816.0766712 841.8865097 867.9858062 896.5328163",
+  95L, 873.51774686, 2L, 0.0882, 2.0319, 100, 29.368344, "0.0000000 26.2155569 53.5974846 80.7694678 108.4994281 136.3105927 168.0682140 199.7576520 222.9776902 254.4450575 275.7186773 304.3425094 338.2380038 360.9772545 391.0156342 424.6053225 449.1025240 476.7844873 498.3259647 531.2405450 560.2632546 587.2597171 618.7316056 640.6400064 671.8877132 700.2033595 726.2546480 783.8787221 810.0413251 868.7682727",
+  105L, 837.26223243, 2L, 0.0686, 1.8038,  10, 1.097341, "0.0000000 27.5984042 55.0190511 85.1630554 107.4719241 142.0032731 172.4755180 221.4680980 252.7973170 310.9359606 337.3538473 362.4495100 417.1233468 445.8928223 475.8176340 531.5681057 560.6226556 595.0000000 619.7767936 646.5641409 676.6292761 698.2449405 724.7095888 759.0764784 809.3812622",
+  115L, 799.24725021, 1L, 0.0793, 0.8828,  10, 4.135986, "0.0000000 22.8144150 51.1140117 107.5985147 144.0394378 172.0286514 224.1711589 256.7317007 301.0000000 335.6713584 364.7552538 392.1526082 416.5439924 479.6917274 500.9812752 532.2362038 564.3634342 590.6181858 616.9124701 646.9157173 676.1574132 699.5822163 735.0000000 754.0456140 781.1839400",
+  125L, 776.28613753, 1L, 0.0190, 3.9307, 100, 27.466175, "0.0000000 31.0442435 58.4949557 80.8536481 108.5437434 138.7472771 167.7410516 194.8876534 221.3574834 247.8643107 279.2867601 306.4568233 339.3844825 366.1285168 393.7744244 418.2702689 448.8609107 478.8665235 506.2583518 595.0000000 619.3310199 645.1420880 673.2047360 706.0434596 731.5397912",
+  135L, 739.16731090, 1L, 0.0347, 2.8220,  30, 11.741419, "0.0000000 25.5981933 85.4443536 115.4851984 143.8830642 173.2206080 193.5106824 219.9337529 248.5332457 279.2093170 305.6830109 336.1799972 362.7275732 388.0203567 420.2562887 448.6116195 475.1160601 504.6425672 532.4496601 556.5090205 589.4140157 612.7206303 639.8764055 700.0720248 730.6121481",
+  145L, 699.13824229, 2L, 0.0295, 3.8419, 100, 20.998982, "0.0000000 25.9467289 55.4851980 85.7250234 115.8986310 143.5919277 161.9470578 191.4179037 225.1534872 366.1028972 395.3720462 424.7123612 448.0184888 475.8466992 505.5984320 534.7205333 559.6349928 584.2184225 642.1146276 674.1432926",
+  155L, 669.97586719, 1L, 0.0702, 1.4194,  30, 4.180821, "0.0000000 58.3183171 86.5932776 107.8181099 139.0142463 170.8672943 194.6614260 219.0844219 254.8067972 278.0449158 303.5258674 334.0378751 358.3589004 392.9702731 420.0895025 450.5306826 532.8627955 556.8750766 587.3458464 617.9806085 640.0325766",
+  165L, 639.66111727, 2L, 0.0334, 2.8580, 100, 29.149255, "0.0000000 26.0058571 53.9854272 80.2126932 114.5443803 139.1088261 168.2180001 203.0000000 225.5522354 275.5189581 314.9750992 340.0197029 368.5594925 392.1024709 417.2871155 476.8944504 504.7017953 538.1523425 590.4073366 618.8585779",
+  175L, 609.32838015, 1L, 0.0278, 5.8307,  30, 5.759073, "0.0000000 23.8688167 57.6070329 84.0071699 108.8628807 138.6323377 170.2839477 195.0371447 217.1464153 250.9025131 275.4090557 307.6604625 336.6907395 368.7793607 420.7771362 450.6512887 471.7378762 531.3269431 560.8740043 591.2019580",
+  185L, 580.42387345, 1L, 0.0420, 1.8371,  30, 12.451711, "0.0000000 24.3227236 61.4355296 78.6493039 112.2486409 140.3674808 168.2617879 192.7491930 224.6623358 249.5276849 282.0155543 306.2049135 364.6022618 391.5180159 421.8165405 475.3307201 500.3337838 532.4942934 562.8932746",
+  195L, 558.66495085, 2L, 0.0501, 1.8593,  10, 5.516371, "0.0000000 27.3903688 84.7937455 107.6335902 142.0600232 198.3744999 227.1849269 254.1035251 278.8822567 305.3288402 333.7753730 365.0988986 389.8047458 419.0285669 453.5219999 472.7918876 499.3804658 536.4166144 555.6326581",
+  205L, 544.12424652, 1L, 0.0472, 3.4513,  30, 7.064237, "0.0000000 29.8703041 59.0703921 85.3034478 111.5009313 140.6844256 169.7549149 191.3227298 248.6024898 273.7970162 311.9075916 332.6694051 365.1188186 418.2861076 451.1536839 506.2575825 530.1569839",
+  215L, 527.50684099, 1L, 0.0222, 3.7024, 100, 38.864767, "0.0000000 30.1050370 54.5375162 87.6252361 108.3714046 134.7112639 197.6809541 220.5412989 249.7103652 283.8123682 303.3726017 334.0813641 367.4522349 399.0000000 416.1546035 448.9026497 475.7965799 507.6230128",
+  225L, 507.64559413, 2L, 0.0225, 5.3731, 100, 31.189134, "0.0000000 27.0812461 56.3620842 83.6745668 109.3406979 136.7521461 167.8234711 199.1484102 226.0025101 249.5020399 285.8585392 339.4499233 368.5093271 389.8588019 418.4378849 445.9435577 477.4954291 504.8351204",
+  235L, 495.61516666, 2L, 0.0374, 1.0998,  30, 23.570702, "0.0000000 31.9384363 54.2712789 86.2381303 110.0030888 140.9253619 165.9649081 199.3782487 222.1577966 252.9238450 283.8812256 305.9999439 332.7930474 363.4931640 394.5561200 417.1485592 451.7681501 475.8960856",
+  245L, 475.67596378, 2L, 0.0213, 2.2373, 100, 59.498748, "0.0000000 27.6419279 105.0000000 142.0581670 172.5083745 199.0542384 227.0467664 255.5051323 281.8055882 301.0430207 368.0943363 396.3443982 415.7057838 452.7036006",
+  255L, 461.99772970, 1L, 0.0289, 3.5482, 100, 16.745720, "0.0000000 31.8644644 50.1162844 115.2245192 167.8240477 195.0365036 227.5992950 276.7471635 308.4088386 336.9509170 360.8075627 392.0624321 420.9546888",
+  265L, 450.22544989, 1L, 0.0793, 2.3528,  10, 3.152238, "0.0000000 26.6126699 53.1842422 85.5239890 115.4295136 134.3854888 171.5283127 195.4888912 220.6438000 249.5107084 283.3516710 309.2827178 335.0563940 366.4995851 394.5418944 421.9212399 446.2457710",
+  275L, 434.23004481, 1L, 0.0281, 3.2567,  30, 8.955823, "0.0000000 55.1573609 86.9531998 117.3020120 170.5090340 199.1947068 226.4937139 254.5874960 283.5129346 315.0000000 335.8994245 367.4226099 416.5809290",
+  285L, 415.97108120, 1L, 0.0494, 2.0108,  10, 2.346863, "0.0000000 26.7059480 56.2260807 81.7470312 106.8608912 143.4543081 164.6106831 193.8486575 218.2102881 249.9515064 282.2746514 306.2708686 338.9474421 361.7862966 391.4399377",
+  295L, 406.91200266, 2L, 0.0355, 1.6482,  10, 5.850879, "0.0000000 27.6845064 56.3310843 85.4023934 109.8221007 169.2156708 193.4319303 223.6033024 252.3591996 277.6588349 311.4135194 333.6729636 361.6247557 389.0285487",
+  305L, 396.23167566, 2L, 0.0244, 8.8673,  30, 5.832453, "0.0000000 27.3460309 53.3941750 79.7619572 107.7455283 141.8451967 220.5956577 247.6115448 284.6148356 305.1900002 332.4152565 362.9423276 389.7374901",
+  315L, 378.41161031, 1L, 0.0218, 2.5975, 100, 65.502003, "0.0000000 23.7358012 59.9660072 83.8375137 110.8814358 138.9494202 193.5387575 225.2908690 253.7713892 283.2660606 309.7906215 339.4394098 360.3079098",
+  325L, 356.19254524, 1L, 0.0313, 2.1174,  10, 4.309988, "0.0000000 31.0806164 86.1681402 114.9367033 137.0387772 167.3524165 201.9086541 221.7683689 278.4509735 307.4375908 333.1267484",
+  335L, 337.40030039, 1L, 0.0227, 3.6018, 100, 33.604952, "0.0000000 31.5713374 57.8588621 85.4323156 141.4313695 169.4939160 194.8910284 222.3110201 247.3256015 273.8256592 315.0000000",
+  345L, 312.82665206, 2L, 0.0122, 2.6728,  30, 29.514167, "0.0000000 54.1263666 82.1923515 111.8086804 147.0000000 165.4164771 201.9810349 250.9162890 273.3218406 308.6042046",
+  355L, 304.59904658, 1L, 0.0104, 4.8911,  30, 14.338332, "0.0000000 25.5162609 55.9906034 142.9361261 165.4886472 226.8784878 279.4054169 302.4827768",
+  365L, 288.57957622, 1L, 0.0781, 2.0088,  30, 10.246347, "0.0000000 27.6095142 57.9230531 78.3701489 109.6896697 140.0901748 164.5818364 198.6694730 221.1642661 248.3503438 281.8109921",
+  375L, 279.02885823, 2L, 0.0334, 1.7825,  30, 13.100866, "0.0000000 26.6279443 58.0175765 88.0972042 111.0453398 141.1161846 167.5262232 198.5171647 223.7820880 253.4716542",
+  385L, 270.76242309, 1L, 0.0612, 3.7121, 100, 11.956334, "0.0000000 27.7893875 82.6685829 107.3217423 139.9864362 164.8176654 199.2599500 222.1393676 250.5416690",
+  395L, 257.10822455, 1L, 0.0408, 1.6997,  30, 20.441098, "0.0000000 26.2239536 52.9277756 88.8769065 137.1965047 169.4079862 193.1332203 224.0370071 249.6562575",
+  405L, 246.40832355, 2L, 0.0230, 2.4506, 100, 61.730428, "0.0000000 56.7845802 82.5794308 114.5917548 141.3149033 162.4235255 198.8899512 224.8710688 245.8901065",
+  415L, 234.91294811, 2L, 0.0359, 7.3984, 100, 6.226604, "0.0000000 25.3572426 55.0113292 82.4813768 110.2544670 137.2790039 165.5560984 198.9205798",
+  425L, 228.04805383, 1L, 0.0502, 2.1129, 100, 17.674908, "0.0000000 29.1657373 55.5548140 81.0022235 112.6534725 137.7442362 166.7270461 192.4807599 227.6965810",
+  435L, 212.98881471, 1L, 0.0188, 4.3549,  10, 4.411438, "0.0000000 33.4303626 61.4464967 83.4215270 108.5761649 145.6218403 170.2401206 197.0724176",
+  445L, 203.65232493, 1L, 0.0091, 2.7612,  10, 10.951723, "0.0000000 24.3436292 59.2621490 83.0296784 112.4989110 168.7195332 196.7299457",
+  455L, 197.80041080, 1L, 0.0110, 5.6644, 100, 25.818571, "0.0000000 27.4331132 55.8190551 113.6902716 195.0200444",
+  465L, 191.21642470, 1L, 0.0701, 1.2439,  30, 6.678711, "0.0000000 30.8259695 54.0788880 82.1261481 112.4793295 140.8424875 166.6758290",
+  475L, 182.70696981, 2L, 0.0321, 1.7407,  30, 20.172804, "0.0000000 24.4415523 52.6260633 112.1400056 140.3182041 171.2832866",
+  485L, 174.44623559, 1L, 0.0883, 2.6150,  10, 2.553189, "0.0000000 24.2038527 63.0000000 109.1176532 139.1493001 168.7026091",
+  495L, 165.84511735, 2L, 0.0242, 6.1822,  30, 5.660724, "0.0000000 32.0025713 54.1883900 88.2916816 110.2668514 139.9901285",
+  505L, 158.31219516, 1L, 0.0233, 3.8298,  10, 3.795732, "0.0000000 52.5970338 82.4585834 116.3726766 142.5264592",
+  515L, 148.89402042, 1L, 0.0307, 2.5084,  30, 15.855674, "0.0000000 22.9808922 52.3119453 83.2536029 110.2535480 137.2122681",
+  525L, 144.39315827, 2L, 0.0202, 4.8972,  30, 12.145267, "0.0000000 22.9862902 49.1205178 83.2586139 115.5459654 138.5940633",
+  535L, 135.43534404, 2L, 0.0824, 2.2071, 100, 2.064860, "0.0000000 28.8165599 84.3701035 135.3512386",
+  545L, 128.79969647, 1L, 0.0262, 2.9390,  10, 3.716056, "0.0000000 26.9391050 81.1224185 109.9286727",
+  555L, 122.74891208, 1L, 0.0185, 3.8410, 100, 50.636083, "0.0000000 27.0893118 58.0546478 82.4985152 114.4936683",
+  565L, 117.04130604, 1L, 0.1202, 2.0517,  30, 0.500312, "0.0000000 31.0750191 63.0000000 84.0750279",
+  575L, 110.74123089, 2L, 0.0128, 5.7700,  30, 5.822855, "0.0000000 27.5715049 54.2011381",
+  585L, 105.19945360, 2L, 0.0384, 3.2461,  30, 6.827106, "0.0000000 26.1358946 57.7648399 82.4741590",
+  595L, 99.48967123, 2L, 0.0640, 1.7185,  10, 3.741504, "0.0000000 29.1867166 56.4701463 87.1486956",
+  605L, 89.89227357, 1L, 0.0358, 2.4370,  30, 14.936459, "0.0000000 31.0793335 51.6301518 83.2061223",
+  615L, 83.34142471, 2L, 0.0571, 1.6913, 100, 3.213120, "0.0000000 24.8412534",
+  625L, 75.14960220, 2L, 0.0358, 3.4359,  10, 2.496786, "0.0000000 22.6569455 57.9749401",
+  635L, 66.93837802, 2L, 0.1059, 1.1109,  10, 4.139496, "0.0000000 25.4154553 56.3620036",
+  645L, 62.31007774, 1L, 0.0145, 2.5771,  30, 12.378269, "0.0000000 27.8604159",
+  655L, 56.95158794, 2L, 0.0431, 2.7518,  30, 9.034832, "0.0000000 25.3867911 54.9618939",
+  665L, 51.13300115, 1L, 0.0950, 1.1852, 100, 11.742209, "0.0000000 25.5245924",
+  675L, 43.51656065, 1L, 0.0234, 4.1094, 100, 27.153548, "0.0000000 26.6535601",
+  685L, 33.24572257, 2L, 0.0147, 3.4678,  10, 4.324801, "0.0000000 23.4685775",
+  695L, 24.61156260, 2L, 0.0360, 2.5698,  10, 1.820417, "0.0000000",
+  705L, 21.09112980, 2L, 0.0155, 2.5736, 100, 29.474351, "0.0000000",
+  715L, 15.81880772, 2L, 0.0172, 4.2387,  30, 5.654364, "0.0000000",
+  725L, 12.20770732, 2L, 0.0459, 2.2704,  30, 8.507601, "0.0000000",
+  735L, 7.57791089, 1L, 0.0721, 1.1440,  30, 16.434516, "0.0000000",
+  745L, 2.05529730, 2L, 0.0428, 2.1999,  10, 1.993634, "0.0000000"
+)
+stopifnot(nrow(s6) == 75L)
+s6_doses <- lapply(strsplit(s6$DOSE_TIMES, " "), as.numeric)
+# Part 2 design: first dose at day 0 and fewer doses than full compliance.
+stopifnot(all(vapply(s6_doses, function(x) x[1] == 0, logical(1))))
+s6_full <- floor(s6$TIME / tau) + 1
+c(doses_given = sum(lengths(s6_doses)), full_compliance = sum(s6_full))
+```
+
+```{r s6-gate}
+res_s6 <- solve_deposit(mods_typ$S4, s6 %>% select(-DOSE_TIMES), s6_doses)
+pk_rel_s6 <- max(abs(res_s6$Cc - res_s6$CONC_T) / res_s6$CONC_T)
+pk_rel_s6
+ks_s6 <- suppressWarnings(stats::ks.test(res_s6$sur_all, "punif"))
+c(n = nrow(res_s6), mean_U = mean(res_s6$sur_all), KS_p = ks_s6$p.value)
+
+# The same subjects under the Scenario S3 coefficients (beta2 = +0.2 instead
+# of -0.2) as a falsification control.
+res_s6_wrong <- solve_deposit(mods_typ$S3, s6 %>% select(-DOSE_TIMES), s6_doses)
+ks_s6_wrong <- suppressWarnings(stats::ks.test(res_s6_wrong$sur_all, "punif"))
+c(KS_p_S4 = ks_s6$p.value, KS_p_S3_control = ks_s6_wrong$p.value)
+
+stopifnot(
+  pk_rel_s6 < 1e-4,
+  ks_s6$p.value > 0.05,
+  ks_s6_wrong$p.value < 1e-3
+)
+```
+
+# Steady-state PK and PKNCA
+
+The paper reports no NCA, but its Part 1 exposure metric is the steady-state
+average concentration `Cavg,ss`, which for a linear model has the closed form
+`Dose / (CL * tau)`. A typical-value solve over twelve dosing intervals is run
+through PKNCA on the last one, days 308-336, which starts `r round(308 / (log(2) / 0.03), 1)` elimination
+half-lives (`r round(log(2) / 0.03, 1)` days) after the first dose.
+
+```{r pknca}
+ev_pk <- bind_rows(lapply(seq_along(dose_levels), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = dose_levels[i], evid = 1L, cmt = "depot",
+               ii = tau, addl = 11),
+    data.frame(id = i, time = c(0, seq(0.25, 336, by = 0.25)), amt = NA_real_,
+               evid = 0L, cmt = "central", ii = NA_real_, addl = NA_real_)
+  )
+})) %>% mutate(treatment = paste(dose_levels[id], "mg Q4W"))
+
+sim_pk <- rxode2::rxSolve(mods_typ$S1, events = ev_pk, omega = NA,
+                          returnType = "data.frame", addDosing = FALSE,
+                          keep = "treatment")
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+conc_df <- sim_pk %>%
+  distinct(id, time, .keep_all = TRUE) %>%
+  select(id, treatment, time, Cc)
+dose_df <- ev_pk %>%
+  filter(evid == 1) %>%
+  tidyr::uncount(addl + 1, .id = "k") %>%
+  mutate(time = time + (k - 1) * ii) %>%
+  select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 308, end = 336, auclast = TRUE, cav = TRUE,
+                        cmax = TRUE, tmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) %>%
+  select(treatment, PPTESTCD, PPORRES) %>%
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) %>%
+  mutate(dose = as.numeric(sub(" mg Q4W", "", treatment)),
+         cav_closed_form = dose / (0.09 * tau)) %>%
+  arrange(dose)
+nca_tab %>%
+  dplyr::rename("Dose group" = treatment, "Cmax (mg/L)" = cmax,
+                "Tmax (day)" = tmax, "Cavg PKNCA (mg/L)" = cav,
+                "AUCtau (mg*day/L)" = auclast,
+                "Cavg = Dose/(CL tau) (mg/L)" = cav_closed_form) %>%
+  select(-dose) %>%
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Linear-trapezoid AUC over a 0.25-day grid against the closed form.
+  all(abs(nca_tab$cav / nca_tab$cav_closed_form - 1) < 0.005),
+  # Linear model: exposure exactly dose-proportional, tmax dose-independent.
+  diff(range(nca_tab$cmax / nca_tab$dose)) / mean(nca_tab$cmax / nca_tab$dose) < 1e-6,
+  dplyr::n_distinct(nca_tab$tmax) == 1L
+)
+```
+
+# Replicating Figure 2: the binary endpoint is distorted by the competing event
+
+Figure 2 of Lin 2027 groups subjects by `Cavg,ss` quartile and shows that the
+observed event-of-interest proportion (the binary endpoint) tracks the
+event-of-interest hazard only when the competing event is exposure-independent
+(S1). In S2 the competing event attenuates the apparent ER; in S3 and S4,
+where exposure has **no** effect on the event-of-interest hazard, the binary
+proportion still falls (S3) or rises (S4) with exposure.
+
+The packaged model gives the expected value of each bar directly:
+`cuminc_event` and `cuminc_compete` at day 3528 for each virtual subject. One
+cohort of 200 subjects per arm (the paper used up to 250) is drawn once in base
+R and shared by all four scenarios, so the scenarios differ only in their
+coefficients.
+
+```{r cohort}
+n_arm <- 200
+set.seed(20261230)
+om <- mods$S1$omega[c("etalcl", "etalvc"), c("etalcl", "etalvc")]
+eta <- matrix(stats::rnorm(2 * n_arm * length(dose_levels)), ncol = 2) %*% chol(om)
+cohort <- data.frame(
+  id = seq_len(nrow(eta)),
+  DOSE = rep(dose_levels, each = n_arm),
+  etalcl = eta[, 1],
+  etalvc = eta[, 2]
+) %>%
+  mutate(cl_i = 0.09 * exp(etalcl),
+         cavg_ss = DOSE / (cl_i * tau),
+         quartile = paste0("Q", dplyr::ntile(cavg_ss, 4)))
+
+ev_coh <- bind_rows(
+  cohort %>% transmute(id, time = 0, amt = DOSE, evid = 1L, cmt = "depot",
+                       ii = tau, addl = t_max / tau - 1, etalcl, etalvc),
+  cohort %>% transmute(id, time = t_max, amt = NA_real_, evid = 0L,
+                       cmt = "central", ii = NA_real_, addl = NA_real_,
+                       etalcl, etalvc)
+) %>% arrange(id, time, desc(evid))
+
+fig2 <- bind_rows(lapply(names(mods_typ), function(s) {
+  r <- withCallingHandlers(
+    rxode2::rxSolve(mods_typ[[s]], events = ev_coh, omega = NA,
+                    returnType = "data.frame", addDosing = FALSE),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  r$scenario <- s
+  r
+}))
+stopifnot(!anyNA(fig2$cuminc_event), nrow(fig2) == 4L * nrow(cohort))
+
+# The base-R etas reached the solve: the solved clearance is 0.09 * exp(eta).
+chk_cl <- fig2 %>% filter(scenario == "S1") %>% left_join(cohort, by = "id")
+stopifnot(max(abs(chk_cl$cl / chk_cl$cl_i - 1)) < 1e-8)
+
+fig2 <- fig2 %>% left_join(cohort %>% select(id, quartile, cavg_ss), by = "id")
+by_q <- fig2 %>%
+  group_by(scenario, quartile) %>%
+  summarise(event_of_interest = mean(cuminc_event),
+            competing_event = mean(cuminc_compete),
+            censoring = mean(cuminc_cens),
+            .groups = "drop") %>%
+  left_join(coef_tab, by = "scenario")
+knitr::kable(by_q %>% select(-beta1, -beta2), digits = 3)
+
+```
+
+```{r fig2, fig.cap = "Replicates the stacked bars of Figure 2 of Lin 2027: expected first-outcome proportions by steady-state average concentration quartile (Q1 lowest) in each scenario, from the packaged models' cumulative incidences at day 3528."}
+by_q %>%
+  select(scenario, quartile, event_of_interest, competing_event, censoring) %>%
+  pivot_longer(c(event_of_interest, competing_event, censoring),
+               names_to = "outcome", values_to = "proportion") %>%
+  mutate(outcome = factor(outcome, levels = c("censoring", "competing_event", "event_of_interest"))) %>%
+  ggplot(aes(quartile, proportion, fill = outcome)) +
+  geom_col() +
+  facet_wrap(~scenario, nrow = 1) +
+  labs(x = "Cavg,ss quartile", y = "Expected proportion of subjects", fill = "First outcome")
+```
+
+The direction of each panel matches the paper's description of Figure 2:
+
+```{r fig2-assert}
+trend <- by_q %>%
+  group_by(scenario) %>%
+  summarise(q4_minus_q1 = event_of_interest[quartile == "Q4"] -
+              event_of_interest[quartile == "Q1"], .groups = "drop")
+knitr::kable(trend, digits = 3)
+tr <- setNames(trend$q4_minus_q1, trend$scenario)
+stopifnot(
+  # S1: the binary proportion rises with exposure, as the hazard does.
+  tr["S1"] > 0.05,
+  # S2: a positive competing-event effect attenuates the apparent ER.
+  tr["S2"] < tr["S1"] - 0.05,
+  # S3 / S4: no event-of-interest effect, yet the binary proportion falls
+  # (S3) or rises (S4) with exposure.
+  tr["S3"] < -0.03,
+  tr["S4"] > 0.02
+)
+```
+
+In S3 and S4 a logistic regression of the binary endpoint on `Cavg,ss` would
+therefore find an exposure effect that the event-of-interest hazard does not
+have, which is the paper's central point (Figure 3, lower panels). A
+cause-specific hazard analysis separates the two processes; the
+`hazard_event` output of the S3 and S4 models is independent of
+concentration by construction.
+
+```{r hazard-flat}
+s34 <- fig2 %>% filter(scenario %in% c("S3", "S4"))
+stopifnot(max(abs(s34$hazard_event - 0.001)) < 1e-12)
+```

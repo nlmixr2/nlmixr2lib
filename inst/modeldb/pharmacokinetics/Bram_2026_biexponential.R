@@ -27,6 +27,8 @@ Bram_2026_biexponential <- function() {
     notes = "Braem 2026 Section 2.3.2: PK data were simulated for 50 subjects from the intravenous two-compartment model of Equation 14 with log-normally distributed individual parameters. The generating parameter values are not reported. This entry is a sensitivity analysis in the source paper, testing whether the NODE-LASSO workflow recovers a usable structure for data arising from a model with a latent state."
   )
 
+  paper_specific_parameters <- c("lwdist")
+
   ini({
     # ---------------------------------------------------------------
     # Braem 2026 does not print the estimated parameters of Equation 20

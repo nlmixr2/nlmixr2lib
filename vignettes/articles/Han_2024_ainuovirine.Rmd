@@ -112,27 +112,27 @@ for review:
 | Model | Parameter | Value | Source location |
 |---|---|---|---|
 | PK | `lcl` (CL/F, first dose) | 6.46 L/h | Table 3, RSE 15.00%, 95% CI 4.56-8.36 |
-| PK | `e_md_cl` (Drugno on CL) | 1.47 | Table 3, RSE 21.40%; footnote "CL (steady-state) pop = CL typical x 2.47" |
+| PK | `cov_md_cl` (Drugno on CL) | 1.47 | Table 3, RSE 21.40%; footnote "CL (steady-state) pop = CL typical x 2.47" |
 | PK | `lvc` (Vc/F) | 11.5 L | Table 3, RSE 13.7% |
 | PK | `lvp` (Vp/F) | 293.0 L | Table 3, RSE 10.5% |
 | PK | `lq` (Q/F) | 17.6 L/h | Table 3, RSE 11.0% |
 | PK | `lka` (KA) | 0.0985 1/h, `fixed()` | Table 3 + footnote: carried from the ADYY-ACC007-103-only model; no RSE printed |
 | PK | `ltlag` (ALAG) | 0.208 h | Table 3, RSE 26.700% |
 | PK | `lfdepot` (F at 75 mg) | 1, `fixed()` | Table 3 footnote: the 150 / 300 mg rows are *relative to 75 mg* |
-| PK | `e_dose150_fdepot` | 0.716 | Table 3 "F 150 mg", RSE 10.600% |
-| PK | `e_dose300_fdepot` | 0.410 | Table 3 "F 300 mg", RSE 12.900% |
+| PK | `cov_dose150_fdepot` | 0.716 | Table 3 "F 150 mg", RSE 10.600% |
+| PK | `cov_dose300_fdepot` | 0.410 | Table 3 "F 300 mg", RSE 12.900% |
 | PK | `etalcl` (omega^2 on CL) | 0.0954 | Table 3 omega(CL) = 30.9% (an SD); 0.309^2 = 0.0954, the variance the Results prose quotes as "9.54%" |
 | PK | `propSd` | 0.279 | Table 3 sigma(Prop) = 27.9%, RSE 3.7% |
 | PK | `addSd` | 8.89 ng/mL | Table 3 sigma(Add), RSE 27.80% |
 | PK | ODEs, `f(depot)`, `alag(depot)` | n/a | Results: "a two-compartment model with first-order elimination", "first-order absorption rate with ... lag time" |
 | Virologic / Ctrough | `logit_ref` | 1.65 | Table 4 upper, SD 0.55, P = 0.003 |
-| Virologic / Ctrough | `e_ctrough_logit` | 0.0038 | Table 4 upper, printed 0.38x10^-2, SD 0.31x10^-2, P = 0.220 |
+| Virologic / Ctrough | `cov_ctrough_logit` | 0.0038 | Table 4 upper, printed 0.38x10^-2, SD 0.31x10^-2, P = 0.220 |
 | Virologic / AUCtau | `logit_ref` | 1.44 | Table 4 lower, SD 0.71, P = 0.042 |
-| Virologic / AUCtau | `e_auc_anv_logit` | 0.000012 | Table 4 lower, printed 0.12x10^-4, SD 1.02x10^-4, P = 0.222 |
+| Virologic / AUCtau | `cov_auc_anv_logit` | 0.000012 | Table 4 lower, printed 0.12x10^-4, SD 1.02x10^-4, P = 0.222 |
 | ADR / Ctrough | `logit_ref` | -0.0125 | Table 5 upper, printed -1.25x10^-2, SD 0.31, P = 0.968 |
-| ADR / Ctrough | `e_ctrough_logit` | 0.0040 | Table 5 upper, printed 0.40x10^-2, SD 0.17x10^-2, P = 0.019 |
+| ADR / Ctrough | `cov_ctrough_logit` | 0.0040 | Table 5 upper, printed 0.40x10^-2, SD 0.17x10^-2, P = 0.019 |
 | ADR / AUCtau | `logit_ref` | -0.27 | Table 5 lower, SD 0.40, P = 0.500 |
-| ADR / AUCtau | `e_auc_anv_logit` | 0.00014 | Table 5 lower, printed 0.14x10^-3, SD 5.69x10^-5, P = 0.015 |
+| ADR / AUCtau | `cov_auc_anv_logit` | 0.00014 | Table 5 lower, printed 0.14x10^-3, SD 5.69x10^-5, P = 0.015 |
 
 # Structural check: the printed steady-state half-life
 
@@ -155,7 +155,7 @@ th <- uis[["Han_2024_ainuovirine"]]$theta
 pk <- function(nm) unname(th[[nm]])
 
 cl_first <- exp(pk("lcl"))
-cl_ss    <- cl_first * (1 + pk("e_md_cl"))
+cl_ss    <- cl_first * (1 + pk("cov_md_cl"))
 vc       <- exp(pk("lvc"))
 vp       <- exp(pk("lvp"))
 q        <- exp(pk("lq"))
@@ -537,8 +537,8 @@ can be asserted tightly.
 
 ```{r auctau-closed-form}
 f_by_dose <- c("75"  = 1,
-               "150" = pk("e_dose150_fdepot"),
-               "300" = pk("e_dose300_fdepot"))
+               "150" = pk("cov_dose150_fdepot"),
+               "300" = pk("cov_dose300_fdepot"))
 
 # Trapezoidal AUC over the last dosing interval of the typical-value profile.
 auctau_typ <- sim_typ |>

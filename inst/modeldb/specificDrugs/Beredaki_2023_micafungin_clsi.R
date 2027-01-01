@@ -20,8 +20,8 @@ Beredaki_2023_micafungin_clsi <- function() {
   # fauc_0_24 -- unbound micafungin AUC accumulated over the FIRST 24 h
   #   dosing interval only; the numerator of the paper's PK/PD index. Follows
   #   the windowed-AUC accumulator precedent in Kuchimanchi_2018_evolocumab_ldlc.
-  paper_specific_compartments <- c("fauc_0_24", "bact")
-  paper_specific_parameters <- c("tcmax")
+  paper_specific_compartments <- c("auc_0_24_unbound", "bact")
+  paper_specific_parameters <- c("cmax_total", "dosing_interval")
 
   population <- list(
     species = "in vitro (four Candida albicans clinical isolates; two-compartment closed dialysis/diffusion PK/PD model)",
@@ -81,7 +81,12 @@ Beredaki_2023_micafungin_clsi <- function() {
   # means NOT checked against the source paper.
   compartmentData <- list(
     central = list(analyte = "micafungin", units = NA_character_, specimen = "plasma", verified = FALSE),
-    fauc_0_24 = list(analyte = "micafungin", units = NA_character_, specimen = "administration site", verified = FALSE),
+    auc_0_24_unbound = list(
+      analyte = "micafungin",
+      units = NA_character_,
+      specimen = "administration site",
+      verified = FALSE
+    ),
     bact = list(analyte = "Candida albicans", units = NA_character_, specimen = "not applicable", verified = FALSE)
   )
 
@@ -116,7 +121,7 @@ Beredaki_2023_micafungin_clsi <- function() {
 
     # Dosing interval. FIXED experimental design input. Also defines the
     # integration window of the paper's PK/PD index (fAUC0-24).
-    tau <- fixed(24)
+    dosing_interval <- fixed(24)
     label("Dosing interval and PK/PD index integration window; design (h)")  # Beredaki 2023 Methods: "Drug concentrations were added at the corresponding Cmax values in the in vitro model once daily"; the index is fAUC0-24/MIC
 
     # Target peak total micafungin concentration reached at the start of
@@ -125,7 +130,7 @@ Beredaki_2023_micafungin_clsi <- function() {
     # levels. Beredaki 2023 re-spiked the internal compartment to this
     # peak once daily, so the peak is constant across intervals
     # (Figure 2a: target 20 mg/L at 0, 24 and 48 h).
-    tcmax <- fixed(8)
+    cmax_total <- fixed(8)
     label("Target peak total micafungin concentration per 24 h interval; design (mg/L)")  # Beredaki 2023 Figure 4 legend: total Cmax arms of 0.25, 1, 4, 8, 16 and 32 mg/L with 10% serum; Methods: Cmax range 0.004-32 mg/L
 
     # ================================================================
@@ -226,7 +231,7 @@ Beredaki_2023_micafungin_clsi <- function() {
     # against the closed form used below (see the vignette's
     # self-consistency check). Windowed-accumulator idiom follows
     # Kuchimanchi_2018_evolocumab_ldlc.
-    d/dt(fauc_0_24) <- fu * Cc * (t < tau)
+    d/dt(auc_0_24_unbound) <- fu * Cc * (t < dosing_interval)
 
     # ---------------------------------------------------------------
     # PK/PD index. Closed form of the same integral for a mono-exponential
@@ -238,8 +243,8 @@ Beredaki_2023_micafungin_clsi <- function() {
     # available from t = 0 for the trajectory below to land on the fitted
     # endpoint. It equals fauc_0_24 at t = tau by construction.
     # ---------------------------------------------------------------
-    fauc24 <- fu * tcmax * (1 - exp(-kel * tau)) / kel
-    ei <- fauc24 / mic
+    auc24_unbound <- fu * cmax_total * (1 - exp(-kel * dosing_interval)) / kel
+    ei <- auc24_unbound / mic
 
     # ---------------------------------------------------------------
     # Exposure-response (Beredaki 2023 Methods, "PK/PD analysis").

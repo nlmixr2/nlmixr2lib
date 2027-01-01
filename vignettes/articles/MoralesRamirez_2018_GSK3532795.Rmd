@@ -1,0 +1,444 @@
+---
+title: "GSK3532795 (Morales-Ramirez 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GSK3532795 (Morales-Ramirez 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("MoralesRamirez_2018_GSK3532795"))$reference`
+* Description: `r rxode2::rxode(readModelDb("MoralesRamirez_2018_GSK3532795"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0205368> (open access, PMC6198970)
+
+GSK3532795 (formerly BMS-955176) is a second-generation HIV-1 maturation
+inhibitor; no INN was assigned before development stopped. The population PK
+model is reported only in the supporting information of Morales-Ramirez 2018:
+S1 Text names the method (NONMEM 7.2, stratified bootstrap with 500 samples)
+and S4 Table lists the final estimates. The main text gives the structure (a
+one-compartment model with first-order absorption) and reads the covariate
+effects in words.
+
+A related GSK3532795 model in the library, `Hwang_2017_GSK3532795`, is a
+static exposure-response model from the earlier phase 2a monotherapy study. It
+has no PK layer.
+
+# Population
+
+The phase 2b study AI468038 (205891; NCT02415595) randomised 206
+antiretroviral treatment-naive adults with HIV-1 at 58 sites in 12 countries
+1:1:1:1. Three arms received GSK3532795 60, 120 or 180 mg once daily with food
+(50, 52 and 51 participants) and one arm received efavirenz 600 mg (53), each
+with tenofovir disoproxil fumarate/emtricitabine 300/200 mg once daily. Across
+all arms the median age was 31 years (range 19-67), 85% were male and 77% were
+White (Table 1). The 151 GSK3532795-treated participants with PK data were
+about 77% White, 15% Black or African American, under 1% Asian and under 7%
+"other" (Results, population PK paragraph). PK was sampled intensively over
+one 24-hour dosing interval at the optional Week 2 visit, in a subset of 6-10
+evaluable participants per arm, and sparsely at Weeks 4-24 in everyone (S1
+Protocol, sections 5.5.1-5.5.2).
+
+The same information is available programmatically via
+`readModelDb("MoralesRamirez_2018_GSK3532795")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One compartment, first-order absorption | n/a | Results, population PK paragraph; Discussion |
+| `lcl` (CL/F, White, no diarrhea) | log(2.24 L/h) | S4 Table, `CL ~ theta1` |
+| `lvc` (V/F) | log(5.58 L) | S4 Table, `V ~ theta2` |
+| `lka` | log(0.0236 1/h) | S4 Table, `Ka ~ theta3` |
+| `lfdepot` | fixed log(1) | S4 Table: F1 has only between-occasion variability |
+| `cov_race_black_cl` | 0.768 | S4 Table, `ARCL ~ theta4`; "reduced by 23%" in the Discussion |
+| `cov_race_nbnw_cl` | 0.983 | S4 Table, `ORCL ~ theta5` |
+| `cov_ae_diarrhea_grade_1_cl` | 1.00 | S4 Table, `Dia1CL ~ theta6` |
+| `cov_ae_diarrhea_grade_ge2_cl` | 1.18 | S4 Table, `Dia2CL ~ theta7`; "increased clearance of 18% (1-40%)" in the Results |
+| `etalcl` | 0.0610 | S4 Table, `IIVCL ~ Omega1,1` (CV 25.1%) |
+| `etalvc` | 0.462 | S4 Table, `IIVV ~ Omega2,2` (CV 76.6%) |
+| `etalka` | 0.164 | S4 Table, `IIVKa ~ Omega3,3` (CV 42.2%) |
+| `etaiov_fdepot_1` ... `_6` | 0.0512 | S4 Table, `IOVF1 ~ Omega4,4` (CV 22.9%) |
+| `propSd` | sqrt(0.0165) = 0.128 | S4 Table, `errprop ~ Sigma1,1` (CV 12.9%) |
+| `addSd` | sqrt(37400) = 193 ng/mL | S4 Table, `erradd ~ Sigma2,2` (SD 193) |
+| `Cc = 1000 * central / vc` | n/a | dose in mg, V/F in L, concentrations in ng/mL (S2 Table units; additive SD 193 ng/mL) |
+
+The printed CVs are `sqrt(exp(omega^2) - 1)` of the variances (for example
+`sqrt(exp(0.0610) - 1) = 0.251`). That confirms log-normal between-subject and
+between-occasion variability and that S4 Table reports variances, not SDs.
+
+```{r cv-check}
+omega2 <- c(cl = 0.0610, v = 0.462, ka = 0.164, f1 = 0.0512)
+cv_printed <- c(cl = 25.1, v = 76.6, ka = 42.2, f1 = 22.9)
+cv_from_var <- 100 * sqrt(exp(omega2) - 1)
+stopifnot(all(abs(cv_from_var - cv_printed) < 0.1))
+stopifnot(abs(100 * sqrt(0.0165) - 12.9) < 0.1, abs(sqrt(37400) - 193) < 0.5)
+```
+
+# Typical-value steady state against the closed form
+
+At steady state of once-daily dosing, a one-compartment model with
+first-order absorption has the closed form
+
+`C(t) = F * D * ka / (V * (ka - k)) * (exp(-k t) / (1 - exp(-k tau)) - exp(-ka t) / (1 - exp(-ka tau)))`
+
+with `k = CL / V`. The packaged model, solved at steady state with the random
+effects zeroed, must reproduce it; that pins the ODE, the bioavailability
+target and the mg-to-ng/mL scaling.
+
+```{r closed-form}
+mod <- readModelDb("MoralesRamirez_2018_GSK3532795")
+mod_typ <- rxode2::zeroRe(mod)
+
+base_cov <- data.frame(
+  RACE_BLACK = 0, RACE_NONBLACK_NONWHITE = 0,
+  AE_DIARRHEA_GRADE_1 = 0, AE_DIARRHEA_GRADE_GE2 = 0, OCC = 1
+)
+
+ss_profile <- function(dose, cov = base_cov, grid = seq(0, 24, by = 0.25)) {
+  ev <- rbind(
+    data.frame(id = 1, time = 0, evid = 1, amt = dose, cmt = "depot", ss = 1, ii = 24),
+    data.frame(id = 1, time = grid, evid = 0, amt = 0, cmt = "central", ss = 0, ii = 0)
+  )
+  ev <- cbind(ev, cov[rep(1, nrow(ev)), , drop = FALSE])
+  as.data.frame(rxode2::rxSolve(mod_typ, ev,
+    rtol = 1e-10, atol = 1e-12,
+    ssRtol = 1e-10, ssAtol = 1e-12
+  ))
+}
+
+ka <- 0.0236
+cl <- 2.24
+v <- 5.58
+k <- cl / v
+closed_form <- function(t, dose) {
+  1000 * dose * ka / (v * (ka - k)) *
+    (exp(-k * t) / (1 - exp(-k * 24)) - exp(-ka * t) / (1 - exp(-ka * 24)))
+}
+
+typ <- ss_profile(120)
+stopifnot(!anyNA(typ$Cc))
+rel_err <- max(abs(typ$Cc / closed_form(typ$time, 120) - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+```
+
+The typical-value steady-state profile peaks about 5 h after the dose with a
+peak-to-trough ratio of about 1.46. The absorption half-life (29 h) is much
+longer than the elimination half-life (1.7 h), so the profile is
+absorption-limited ("flip-flop"). This is how the estimates are printed, and
+the maintainers have not swapped them.
+
+```{r typical-summary}
+typ_tab <- lapply(c(60, 120, 180), function(d) {
+  p <- ss_profile(d, grid = seq(0, 24, by = 0.05))
+  data.frame(
+    dose = d,
+    cmax = max(p$Cc),
+    tmax = p$time[which.max(p$Cc)],
+    ctau = p$Cc[p$time == 24],
+    auc_trapz = sum(diff(p$time) * (head(p$Cc, -1) + tail(p$Cc, -1)) / 2),
+    dose_over_cl = d * 1000 / cl
+  )
+}) |> bind_rows()
+stopifnot(all(abs(typ_tab$auc_trapz / typ_tab$dose_over_cl - 1) < 1e-4))
+typ_tab |>
+  dplyr::rename(
+    "Dose (mg)" = dose, "Cmax,ss (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "Ctau (ng/mL)" = ctau, "AUCtau, trapezoid (ng*h/mL)" = auc_trapz,
+    "Dose / CL (ng*h/mL)" = dose_over_cl
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value steady state (White, no diarrhea).")
+```
+
+# Covariate effects
+
+The four covariate effects act on CL/F only, so at steady state each changes
+AUCtau by exactly the reciprocal of its multiplier. Typical-value solves
+confirm the direction and size of each effect, including the 23% clearance
+reduction in Black participants and the 18% increase with Grade 2 or higher
+diarrhea.
+
+```{r covariates}
+cov_cases <- list(
+  "White, no diarrhea"           = base_cov,
+  "Black or African American"    = transform(base_cov, RACE_BLACK = 1),
+  "Other non-White race"         = transform(base_cov, RACE_NONBLACK_NONWHITE = 1),
+  "Grade 1 diarrhea"             = transform(base_cov, AE_DIARRHEA_GRADE_1 = 1),
+  "Grade 2 or higher diarrhea"   = transform(base_cov, AE_DIARRHEA_GRADE_GE2 = 1)
+)
+expected_cl_mult <- c(1, 0.768, 0.983, 1.00, 1.18)
+auc_tau <- vapply(cov_cases, function(cv) {
+  p <- ss_profile(120, cov = cv, grid = seq(0, 24, by = 0.05))
+  sum(diff(p$time) * (head(p$Cc, -1) + tail(p$Cc, -1)) / 2)
+}, numeric(1))
+cov_tab <- data.frame(
+  case = names(cov_cases),
+  cl_multiplier = expected_cl_mult,
+  auc_ratio = auc_tau / auc_tau[1],
+  row.names = NULL
+)
+stopifnot(all(abs(cov_tab$auc_ratio * cov_tab$cl_multiplier - 1) < 1e-4))
+cov_tab |>
+  dplyr::rename(
+    "Covariate case" = case, "CL/F multiplier (S4 Table)" = cl_multiplier,
+    "AUCtau ratio vs reference" = auc_ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value AUCtau at 120 mg once daily, relative to a White participant without diarrhea.")
+```
+
+# Virtual cohort
+
+Observed data are not public. Each GSK3532795 arm is simulated with 150
+virtual participants (below the 200-per-arm cap). Race is drawn with the PK
+population proportions (77% White, 15% Black, 8% other non-White). Nobody has
+diarrhea, because the noncompartmental reference in S2 Table comes from the
+Week 2 intensive visit and the source does not report diarrhea status for that
+subset. The intensive visit is occasion 1.
+
+```{r cohort}
+set.seed(20181024)
+n_per_arm <- 150
+doses <- c(60, 120, 180)
+# S1 Protocol Table 5.5.1-1: Week 2 intensive schedule, hours after the dose
+pk_grid <- c(0, 0.5, 1, 1.5, 2, 4, 4.5, 5, 6, 8, 12, 24)
+
+make_arm <- function(dose, n, id_offset) {
+  subj <- data.frame(
+    id = id_offset + seq_len(n),
+    race = sample(c("White", "Black", "Other"), n,
+      replace = TRUE, prob = c(0.77, 0.15, 0.08)
+    )
+  ) |>
+    mutate(
+      RACE_BLACK = as.integer(race == "Black"),
+      RACE_NONBLACK_NONWHITE = as.integer(race == "Other"),
+      AE_DIARRHEA_GRADE_1 = 0L,
+      AE_DIARRHEA_GRADE_GE2 = 0L,
+      OCC = 1L,
+      treatment = paste(dose, "mg")
+    )
+  doses_df <- subj |>
+    mutate(time = 0, evid = 1L, amt = dose, cmt = "depot", ss = 1L, ii = 24)
+  obs_df <- subj |>
+    tidyr::crossing(time = pk_grid) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", ss = 0L, ii = 0)
+  bind_rows(doses_df, obs_df) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_along(doses), function(i) {
+  make_arm(doses[i], n_per_arm, id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20181024)
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "race")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$sim))
+```
+
+`Cc` is the individual prediction and `sim` adds the residual error. The
+noncompartmental comparison below uses the individual predictions on the
+protocol's Week 2 sampling times, which is closest to what WinNonlin saw.
+
+```{r vpc, fig.width = 7, fig.height = 4}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "GSK3532795 plasma concentration (ng/mL)",
+    title = "Simulated steady-state profiles at the Week 2 sampling times",
+    caption = "Median and 90% prediction interval, with residual error; 150 virtual participants per arm."
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(all(table(sim_nca$id[sim_nca$time == 0]) == 1))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, ctrough = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_long <- as.data.frame(nca_res$result)
+stopifnot(!anyNA(nca_long$PPORRES))
+```
+
+## Comparison against published NCA
+
+S2 Table reports geometric means of the steady-state noncompartmental
+parameters from the Week 2 intensive visit. `ncaComparisonTable()` summarises
+the simulated participants by the median, which equals the geometric mean for
+a log-normal distribution.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax,    ~tmax, ~ctrough, ~auclast,
+  "60 mg",    1945.342, 3.669, 1100.138, 34226.751,
+  "120 mg",   3162.161, 4.422, 1656.578, 55251.956,
+  "180 mg",   4645.266, 4.881, 2705.751, 87128.359
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", ctrough = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median of 150 per arm) vs. S2 Table geometric means (n = 8, 6 and 10 for AUCtau). * differs by more than 20%."
+)
+```
+
+```{r nca_gate}
+sim_med <- nca_long |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "ctrough", "cmax")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop")
+ref_long <- published |>
+  tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref")
+chk <- inner_join(sim_med, ref_long, by = c("treatment", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim / ref - 1))
+stopifnot(nrow(chk) == 9)
+chk_auc <- chk[chk$PPTESTCD %in% c("auclast", "ctrough"), ]
+# Structural gate: across the three arms the median AUCtau and trough sit
+# within 35% of the published geometric means; a mis-transcribed CL, V, unit
+# or bioavailability target moves them by far more. The reference arms hold
+# 6-10 participants, so a tighter bound would test the reference noise.
+stopifnot(all(abs(chk_auc$pct_diff) < 35))
+# Cmax is under-predicted in every arm (see the next section); assert the
+# size of that shortfall stays within what the typical-value solve gives.
+stopifnot(all(chk$pct_diff[chk$PPTESTCD == "cmax"] > -45))
+```
+
+## Where the model and the noncompartmental results differ
+
+* **AUCtau and trough.** At 120 and 180 mg the simulated medians are within
+  about 12% of the published geometric means. At 60 mg they are about 20%
+  low: the typical-value AUCtau is Dose / CL = 26,786 ng*h/mL against 34,227
+  ng*h/mL observed in 8 participants. The noncompartmental analysis found
+  exposure rising less than dose-proportionally (S3 Table, power-model slope
+  0.843 for AUCtau, 90% CI 0.648-1.037). The population PK model has linear
+  clearance and cannot reproduce that, and the 90% CI of the slope includes 1.
+* **Cmax.** The simulated median Cmax is about 17-35% below the published
+  geometric means in every arm. The model's peak-to-trough ratio is about 1.5,
+  while the published Cmax / Ctau ratio is 1.7-1.9. With a first-order
+  absorption half-life of 29 h the one-compartment model cannot produce a
+  sharper peak 4-5 h after the dose. The source does not show an observed
+  peak-concentration diagnostic, so this is recorded as a limit of the
+  published model, not corrected.
+* **Tmax.** On the protocol's sampling times the simulated median Tmax is
+  5-6 h, about an hour later than the published 3.7-4.9 h. This matches the
+  flatter simulated peak described under Cmax, and the 5.25 h of the
+  typical-value profile.
+
+```{r dose-prop, fig.width = 5, fig.height = 4}
+nca_long |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  mutate(dose = as.numeric(sub(" mg", "", treatment))) |>
+  group_by(dose) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(
+    published |> mutate(dose = as.numeric(sub(" mg", "", treatment))) |>
+      dplyr::select(dose, observed = auclast),
+    by = "dose"
+  ) |>
+  tidyr::pivot_longer(c(sim, observed), names_to = "source", values_to = "auc") |>
+  mutate(source = recode(source,
+    sim = "Simulated median (model)",
+    observed = "S2 Table geometric mean"
+  )) |>
+  ggplot(aes(dose, auc, colour = source)) +
+  geom_point(size = 2) +
+  geom_line() +
+  labs(
+    x = "GSK3532795 dose (mg once daily)", y = "AUCtau at steady state (ng*h/mL)",
+    colour = NULL,
+    caption = "Compare S2 and S3 Tables of Morales-Ramirez 2018."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Covariate model form.** S4 Table names the covariate parameters (`ARCL`,
+  `ORCL`, `Dia1CL`, `Dia2CL`) but does not print the equation. They are
+  encoded as multipliers on CL/F that apply when the indicator is 1
+  (`theta^indicator`), with White race and no diarrhea as the reference. This
+  matches the text: "reduced by 23%" for Black participants (0.768) and
+  "increased clearance of 18%" for Grade 2 or higher diarrhea (1.18).
+- **"Other" race.** The `ORCL` group is encoded as `RACE_NONBLACK_NONWHITE`,
+  pooling the under-1% Asian and the under-7% "other" participants. The
+  source does not say whether the Asian participants were pooled with "other"
+  or with White; with under 1% of the data the choice has no visible effect.
+- **Diarrhea indicators.** Grade 1 and Grade 2 or higher treatment-emergent
+  diarrhea (DAIDS Toxicity Table) enter as two mutually exclusive indicators,
+  `AE_DIARRHEA_GRADE_1` and `AE_DIARRHEA_GRADE_GE2`, with no diarrhea as the
+  reference. The maintainers registered these as the grade in force on a
+  record. They are not the subject-level maximum grade of the
+  `DIARRHEA_MAX_GRADE_*` columns. The source does not say whether its
+  indicators changed within a participant. Supplying the same value on every
+  record of a participant reproduces a per-participant coding.
+- **Between-occasion variability.** S4 Table gives one variance for the
+  between-occasion variability on F1 but does not define an occasion. The
+  maintainers took an occasion to be a PK sampling visit: the Week 2
+  intensive visit and the five sparse visits at Weeks 4-24 (S1 Protocol
+  Table 5.1-2). That gives six occasion slots, each with the same variance.
+  A dose outside occasions 1-6 has no between-occasion variability. F1 has no
+  estimated typical value and is fixed at 1.
+- **Residual error.** S4 Table gives a proportional and an additive variance.
+  Both are encoded, as a combined error in which the variances add (NONMEM
+  `Y = F + F*EPS(1) + EPS(2)`).
+- **Virtual cohort.** Race proportions follow the PK population (Results).
+  No participant has diarrhea, and all are simulated at steady state with
+  the Week 2 sampling times. Food was given with every dose in the trial, and
+  the model does not include a food effect.
+- **Supplement 1** of the article is the CONSORT checklist and holds no model
+  information.
+- No correction notice for this article was found in Europe PMC (checked
+  2026-12-29).

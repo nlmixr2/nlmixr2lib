@@ -57,12 +57,12 @@ Li_2018_vancomycin <- function() {
 
     # Covariate effects on CL (Li 2018 Table 3 footnote final-model equation:
     #   CL = theta1 * (WT/2.9)^theta2 * (23.3/Scr)^theta3 )
-    e_wt_cl    <- 1.55;  label("Allometric exponent on WT for CL (unitless)")           # Li 2018 Table 3: theta2 = 1.55  (RSE 10%)
-    e_creat_cl <- 0.337; label("Power exponent on (CREAT_ref / CREAT) for CL (unitless)") # Li 2018 Table 3: theta3 = 0.337 (RSE 40%)
+    cov_wt_cl    <- 1.55;  label("Allometric exponent on WT for CL (unitless)")           # Li 2018 Table 3: theta2 = 1.55  (RSE 10%)
+    cov_creat_cl <- 0.337; label("Power exponent on (CREAT_ref / CREAT) for CL (unitless)") # Li 2018 Table 3: theta3 = 0.337 (RSE 40%)
 
     # Covariate effect on V (Li 2018 Table 3 footnote final-model equation:
     #   V = theta4 * (WT/2.9)^theta5 )
-    e_wt_vc    <- 1.05;  label("Allometric exponent on WT for V (unitless)")  # Li 2018 Table 3: theta5 = 1.05  (RSE 27%)
+    cov_wt_vc    <- 1.05;  label("Allometric exponent on WT for V (unitless)")  # Li 2018 Table 3: theta5 = 1.05  (RSE 27%)
 
     # Inter-individual variability (Li 2018 Table 3 final-model column reports
     # IIV as %CV; for log-normal etas omega^2 = log(CV^2 + 1)). V IIV was not
@@ -79,12 +79,12 @@ Li_2018_vancomycin <- function() {
     # Individual PK parameters. Encoding follows Table 3 footnote verbatim:
     # the typical-value subject (WT = 2.9 kg, CREAT = 23.3 umol/L) recovers
     # exp(lcl) and exp(lvc). The Scr factor is the inverse ratio
-    # (23.3 / CREAT)^e_creat_cl so that elevated SCr reduces CL.
+    # (23.3 / CREAT)^cov_creat_cl so that elevated SCr reduces CL.
     cl <- exp(lcl + etalcl) *
-          (WT / 2.9)^e_wt_cl *
-          (23.3 / CREAT)^e_creat_cl
+          (WT / 2.9)^cov_wt_cl *
+          (23.3 / CREAT)^cov_creat_cl
     vc <- exp(lvc) *
-          (WT / 2.9)^e_wt_vc
+          (WT / 2.9)^cov_wt_vc
 
     kel <- cl / vc
 

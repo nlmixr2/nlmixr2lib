@@ -172,9 +172,9 @@ trap <- function(x, y) c(0, cumsum(diff(x) * (head(y, -1) + tail(y, -1)) / 2))
 mb <- mb |>
   mutate(
     in_body = rowSums(across(all_of(setdiff(states, "a_feces")))),
-    met_liver = trap(time, clint_liver * ci_liver * fucel_liver),
+    met_liver = trap(time, clint_liver * ci_liver * fu_liver_intracellular),
     met_gut = trap(time, (clmet_duodenum * cent_duodenum + clmet_jejunum * cent_jejunum +
-      clmet_ileum * cent_ileum) * fucel_gut),
+      clmet_ileum * cent_ileum) * fu_gut_intracellular),
     renal = trap(time, cl_r * cv_kidney),
     total = in_body + a_feces + met_liver + met_gut + renal
   )

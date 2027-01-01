@@ -14,5 +14,10 @@ example_models:
 - Friberg_2002_paclitaxel.R
 - Centanni_2025_sunitinib_thrombocytopenia.R
 - Thorsted_2023_neutrophil_mouse.R
+former_names:
+- name: lplt0
+  now: lcirc0
+  models: 1
+  step: short-names
 gloss: canonical log-transformed baseline circulating blood-cell count
 section: Paper-named mechanistic parameters

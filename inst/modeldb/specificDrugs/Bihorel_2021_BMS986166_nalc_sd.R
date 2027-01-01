@@ -32,6 +32,8 @@ Bihorel_2021_BMS986166_nalc_sd <- function() {
     notes = "31 subjects (Bihorel 2021 Results): the single-ascending dose Study IM018001 (6 of them placebo recipients) plus 1 subject from Study IM018003 who received only one BMS-986166 dose. nALC is the lowest ALC observed at any time after the first BMS-986166 or placebo dose, sampled up to 816 h after dosing (Supplementary Table S1)."
   )
 
+  paper_specific_parameters <- c("placebo_effect")
+
   ini({
     # Bihorel 2021 Table 2, 'nALC after single dose' block, and the
     # 'Single dose' display equation in the Results section

@@ -22,7 +22,7 @@ Hasegawa_2018_denosumab_bmd_turnover <- function() {
     depot = list(analyte = "denosumab", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "denosumab (total, free + bound)", units = "ug", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "denosumab", units = "ug", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total RANKL (free + denosumab-bound)",
       units = "ng/mL",
       specimen = "serum",
@@ -64,7 +64,7 @@ Hasegawa_2018_denosumab_bmd_turnover <- function() {
     label("Peripheral volume of distribution (L)") # nonlinear_lumped.mod THETA(25) = 1360 FIX (mL)
     lka <- fixed(log(0.212 / 24))
     label("Subcutaneous absorption rate constant at 71.5 kg (1/h)") # nonlinear_lumped.mod THETA(26) = 0.212 FIX (1/day)
-    e_wt_ka <- fixed(-0.577)
+    cov_wt_ka <- fixed(-0.577)
     label("Power exponent of (WT/71.5) on ka, evaluated at a body weight of 66 kg (unitless)") # nonlinear_lumped.mod: KA = TVKA*(66/71.5)**(-0.577)
     lfdepot <- fixed(log(0.638))
     label("Subcutaneous bioavailability (fraction)") # nonlinear_lumped.mod THETA(27) = 0.638 FIX
@@ -95,24 +95,24 @@ Hasegawa_2018_denosumab_bmd_turnover <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    ka <- exp(lka) * (66 / 71.5)^e_wt_ka
+    ka <- exp(lka) * (66 / 71.5)^cov_wt_ka
     kint <- exp(lkint)
     kss <- exp(lkss)
     rbase_target <- exp(lrbase_target)
     kdeg <- exp(lkdeg)
     ksyn <- rbase_target * kdeg
 
-    ctot <- central / vc
-    qssdisc <- ctot - total_target - kss
-    Cc <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * ctot))
-    cltot <- cl + kint * vc * total_target / (kss + Cc)
+    Cc_total <- central / vc
+    qssdisc <- Cc_total - target_total - kss
+    Cc <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * Cc_total))
+    cl_total <- cl + kint * vc * target_total / (kss + Cc)
 
     d/dt(depot) <- -ka * depot
     f(depot) <- exp(lfdepot)
-    d/dt(central) <- ka * depot - cltot * Cc - q * (Cc - peripheral1 / vp)
+    d/dt(central) <- ka * depot - cl_total * Cc - q * (Cc - peripheral1 / vp)
     d/dt(peripheral1) <- q * (Cc - peripheral1 / vp)
-    d/dt(total_target) <- ksyn - (kdeg + (kint - kdeg) * Cc / (kss + Cc)) * total_target
-    total_target(0) <- rbase_target
+    d/dt(target_total) <- ksyn - (kdeg + (kint - kdeg) * Cc / (kss + Cc)) * target_total
+    target_total(0) <- rbase_target
 
     # Eq 12 with R_in = k_out * 100 (Methods: 'Rin is derived as kout times 100').
     imax <- exp(limax)

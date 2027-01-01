@@ -63,8 +63,8 @@ collects them in one place for review.
 | Equation / parameter | Value as published | Value in `ini()` | Source location |
 |---|---|---|---|
 | `lcl` | theta1 = 6.37 L/h (RSE 7.41%; bootstrap 6.32, 95% CI 5.42-7.23) | `log(6.37)` | Table 2, structural model |
-| `e_crcl_cl` | theta2 = 0.00925 (RSE 10.3%; bootstrap 0.00932, 95% CI 0.00680-0.0110) | `0.00925` | Table 2, structural model |
-| CL covariate form | `CL = theta1 * (1 + theta2 * (CE - 91.57))`, CE = CKD-EPI eGFR | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 91.57))` | Table 2, structural-model row |
+| `cov_crcl_cl` | theta2 = 0.00925 (RSE 10.3%; bootstrap 0.00932, 95% CI 0.00680-0.0110) | `0.00925` | Table 2, structural model |
+| CL covariate form | `CL = theta1 * (1 + theta2 * (CE - 91.57))`, CE = CKD-EPI eGFR | `exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 91.57))` | Table 2, structural-model row |
 | `lvc` | VC = 9.07 L (RSE 12.2%) | `log(9.07)` | Table 2 |
 | `lq` | Q = 10.7 L/h (RSE 21.5%) | `log(10.7)` | Table 2 |
 | `lvp` | VP = 7.91 L (RSE 13.6%) | `log(7.91)` | Table 2 |
@@ -418,7 +418,7 @@ ss_profiles <- do.call(dplyr::bind_rows, lapply(seq_len(nrow(shapes)), function(
                    evid = 0L, cmt = "central")
   )
   solve_cohort(cohort, ev) |>
-    dplyr::select(id, time, Cu, cl) |>
+    dplyr::select(id, time, Cc_unbound, cl) |>
     dplyr::mutate(tau = tau, dur = dur)
 }))
 ```
@@ -432,7 +432,7 @@ steady state takes longest to reach.
 ```{r pta-gates}
 auc_gate <- ss_profiles |>
   dplyr::group_by(id, tau, dur) |>
-  dplyr::summarise(auc = sum(Cu) * dt / 0.98, cl = cl[1], .groups = "drop") |>
+  dplyr::summarise(auc = sum(Cc_unbound) * dt / 0.98, cl = cl[1], .groups = "drop") |>
   dplyr::mutate(ratio = auc / (1000 / cl))
 stopifnot(all(abs(auc_gate$ratio - 1) < 0.01))
 
@@ -468,7 +468,7 @@ thr_grid <- tidyr::expand_grid(dose_g = c(0.5, 1, 2), MIC = mics, targets) |>
 # Per patient and shape, %fT>threshold is 1 - ECDF(threshold) over the
 # equally spaced steady-state grid; findInterval() gives all thresholds at once.
 prof_keys <- dplyr::distinct(ss_profiles, id, tau, dur)
-prof_split <- split(ss_profiles$Cu, list(ss_profiles$id, ss_profiles$tau, ss_profiles$dur),
+prof_split <- split(ss_profiles$Cc_unbound, list(ss_profiles$id, ss_profiles$tau, ss_profiles$dur),
                     drop = TRUE)
 prof_split <- prof_split[paste(prof_keys$id, prof_keys$tau, prof_keys$dur, sep = ".")]
 ft_mat <- vapply(prof_split, function(cu) {

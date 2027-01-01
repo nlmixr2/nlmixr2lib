@@ -83,8 +83,8 @@ Kim_2024_niclosamide_hamster_linear <- function() {
     # Absorption: Figure 1.
     lka <- log(0.04); label("Fast first-order absorption rate constant (1/h)") # Table S3: KA1 = 0.04 1/h
     lkamax <- log(0.002); label("Slow absorption rate constant reached once the Weibull switch is fully on (1/h)") # Table S3: KA2 final printed as 0.00 at two decimals; bootstrap median 0.002 (0.001, 0.002) used
-    lra <- log(1 / 164.60); label("Weibull time-scale of the slow-absorption switch, 1/lambda (1/h)") # Table S3: Lambda = 164.60 h; ra = 1/lambda
-    lgam1 <- log(22.08); label("Weibull shape of the slow-absorption switch (unitless)") # Table S3: Gamma = 22.08
+    lrate_weibull <- log(1 / 164.60); label("Weibull time-scale of the slow-absorption switch, 1/lambda (1/h)") # Table S3: Lambda = 164.60 h; ra = 1/lambda
+    lshape_weibull <- log(22.08); label("Weibull shape of the slow-absorption switch (unitless)") # Table S3: Gamma = 22.08
     lfdepot2 <- log(0.42); label("Fraction of the dose entering the slow (Weibull) depot (fraction)") # Table S3: F = 0.42
 
     # IIV: Table S3 'Inter-individual variability', read as exponential-model
@@ -109,8 +109,8 @@ Kim_2024_niclosamide_hamster_linear <- function() {
     kp_lung <- exp(lkp_lung)
     ka <- exp(lka)
     kamax <- exp(lkamax)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     # Exponential IIV on a fraction can exceed 1 (about 7% of animals at
     # omega^2 = 0.33); capped at 1 so the fast-depot fraction never goes
     # negative.
@@ -122,7 +122,7 @@ Kim_2024_niclosamide_hamster_linear <- function() {
 
     # Weibull switch on the slow depot, a function of time since the dose
     # (Figure 1, WB = 1 - exp(-(time / lambda)^gamma)).
-    ka2 <- kamax * (1 - exp(-(ra * t)^gam1))
+    ka2 <- kamax * (1 - exp(-(rate_weibull * t)^shape_weibull))
 
     # Concentrations in ng/mL (= ug/L) from amounts in mg and volumes in L.
     Cc <- 1000 * central / vc

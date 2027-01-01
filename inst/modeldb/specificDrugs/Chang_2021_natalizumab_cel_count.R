@@ -66,6 +66,8 @@ Chang_2021_natalizumab_cel_count <- function() {
     notes = "Fitted to RESTORE weeks 4, 8, 12 and 16 (Chang 2021 Methods). External validation against REFINE (NCT01405820) every-4-week (n = 51) and every-12-week (n = 45) arms through week 24 (Chang 2021 Table 1)."
   )
 
+  paper_specific_parameters <- c("lcel_ro0")
+
   ini({
     # Chang 2021 Results, Modeling Results: 'The estimates (+/- SE) for the
     # model parameter were beta0 = 1.22 +/- 0.36 and beta1 = -0.13 +/- 0.02
@@ -74,12 +76,12 @@ Chang_2021_natalizumab_cel_count <- function() {
     # saturation and about 0.9 at 10%, matching exp(1.22 - 0.13 * x).
     lcel_ro0 <- 1.22
     label("Log of the mean number of Gd+ lesions at zero alpha-4 integrin saturation (lesions)")
-    e_ro_cel_count <- -0.13
+    cov_ro_cel_count <- -0.13
     label("Change in the log mean Gd+ lesion count per percentage point of trough alpha-4 integrin saturation (1/%)")
   })
 
   model({
-    lambda <- exp(lcel_ro0 + e_ro_cel_count * ROTROUGH)
+    lambda <- exp(lcel_ro0 + cov_ro_cel_count * ROTROUGH)
     cel_count <- lambda
 
     # Marginal mean number of Gd+ lesions at a visit. Negative binomial in

@@ -148,15 +148,15 @@ below collect them.
 | `lq` | 300 L/h | 1 | Table S2 'kpt = Q/Vc', 'ktp = Q/Vp', 'Q' |
 | `lv_tissue_vasc`, `lv_endosome`, `lv_tissue_isf`, `lv_lymph` | 1.61, 0.08, 11.2, 0.2702 L | 2-4 | Table S2 'Vv', 'Ve', 'Vi', 'Vs' |
 | `lqc`, `lq_lymph` | 300, 0.119 L/h | 2-4 | Table S2 'Q', 'S' |
-| `sigma_v`, `sigma_i` | 0.9, 0.2 | 2-4 | Table S2 |
-| `lkup`, `delta_kup` | 0.0298 1/h, 1 | 2-4 | Table S2 'kup', 'delta' |
+| `reflection_vascular`, `sigma_i` | 0.9, 0.2 | 2-4 | Table S2 |
+| `lkup`, `sf_kup_isf` | 0.0298 1/h, 1 | 2-4 | Table S2 'kup', 'delta' |
 | `lclint` | 0.01751 L/h | 2-4 | Table S2 'CLint' |
 | `lc_fcrn_t` | 40,000 nM | 3-4 | Table S2 'FcRn' |
 | `lkon_fcrn`, `lkoff_fcrn` | 1 1/(nM h), 774 1/h | 3-4 | Table S2 'kon,F', 'koff,F' |
-| `fr`, `lkrec` | 0.715, 16.7 1/h | 3-4 | Table S2 'FR', 'krc' (Simcyp V21) |
+| `f_recycling_vascular`, `lk_recycling_fcrn` | 0.715, 16.7 1/h | 3-4 | Table S2 'FR', 'krc' (Simcyp V21) |
 | `lksyn_mem`, `lkdeg_mem`, `lkint_mem` | 0.83 nM/h, 0.1 1/h, 0.1 1/h | 4 | Table S2 'ksyn,m', 'kdeg,m', 'kint,m' |
-| `lksh`, `lkdeg_shed`, `lkint_shed` | 0.138, 0.1, 0.01 1/h | 4 | Table S2 'ksh', 'kdeg,sh', 'kint,sh' |
-| `llambda_shed`, `alpha_shed` | 0.01 1/h, 0 | 4 | Table S2 'lambda', 'alpha' |
+| `lk_shedding_target`, `lkdeg_shed`, `lkint_shed` | 0.138, 0.1, 0.01 1/h | 4 | Table S2 'ksh', 'kdeg,sh', 'kint,sh' |
+| `lk_target_isf_target`, `f_complex_shed_release` | 0.01 1/h, 0 | 4 | Table S2 'lambda', 'alpha' |
 
 # The authors' simulation code differs from the printed model
 
@@ -185,15 +185,15 @@ by `ini()` and `model()` overrides, wherever a figure is compared.
 # Deposited-code configurations (Data S1). Model 2's code equals the printed model.
 code_m1 <- m1 |> rxode2::ini(kel = 0.004)
 code_m3 <- m3 |>
-  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
+  rxode2::ini(f_recycling_vascular = 0.5, lkoff_fcrn = log(773), reflection_lymph = 0.19) |>
   rxode2::model(
-    d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e -
-      krec * lig_e_bound * v_endosome
+    d/dt(endosome) <- kup * tissue_vasc + sf_kup_isf * kup * tissue_isf - clint * lig_e -
+      k_recycling_fcrn * lig_e_bound * v_endosome
   )
 code_m4 <- m4 |>
-  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
+  rxode2::ini(f_recycling_vascular = 0.5, lkoff_fcrn = log(773), reflection_lymph = 0.19) |>
   rxode2::model(
-    d/dt(target) <- lambda_shed * target_isf * v_endosome / vc - kdeg * target -
+    d/dt(target) <- k_target_isf_target * target_isf * v_endosome / vc - kdeg * target -
       kon * lig_p * target + koff * complex
   ) |>
   rxode2::model(target(0) <- 0)
@@ -205,8 +205,8 @@ fig9_m3 <- code_m3 |> rxode2::model(target(0) <- 3.5)
 
 # Figure 9e-g adjustments (caption values; tmdd*_data_impulse_opt.m).
 fig9_m2_adj <- fig9_m2 |> rxode2::ini(lkup = log(0.00536))
-fig9_m3_adj <- fig9_m3 |> rxode2::ini(lkrec = log(1.7), lksyn = log(1))
-fig9_m4_adj <- code_m4 |> rxode2::ini(lkrec = log(3.13), llambda_shed = log(0.5), lkup = log(0.0298 * 1.7))
+fig9_m3_adj <- fig9_m3 |> rxode2::ini(lk_recycling_fcrn = log(1.7), lksyn = log(1))
+fig9_m4_adj <- code_m4 |> rxode2::ini(lk_recycling_fcrn = log(3.13), lk_target_isf_target = log(0.5), lkup = log(0.0298 * 1.7))
 
 tight <- list(rtol = 1e-8, atol = 1e-10, maxsteps = 1e6, returnType = "data.frame")
 solve_tight <- function(mod, ev) do.call(rxode2::rxSolve, c(list(mod, ev), tight))
@@ -224,8 +224,8 @@ s1 <- solve_tight(m1, ev_bolus)
 s2 <- solve_tight(m2, ev_bolus)
 s3 <- solve_tight(m3, ev_bolus)
 s4 <- solve_tight(m4, ev_bolus)
-s3_code <- solve_tight(code_m3 |> rxode2::ini(lkoff_fcrn = log(774), sigma_l = 0.2), ev_bolus) # tmdd3.m
-s4_code <- solve_tight(code_m4 |> rxode2::ini(lkint = log(0.1), lkoff_fcrn = log(774), sigma_l = 0.2), ev_bolus) # tmdd4.m
+s3_code <- solve_tight(code_m3 |> rxode2::ini(lkoff_fcrn = log(774), reflection_lymph = 0.2), ev_bolus) # tmdd3.m
+s4_code <- solve_tight(code_m4 |> rxode2::ini(lkint = log(0.1), lkoff_fcrn = log(774), reflection_lymph = 0.2), ev_bolus) # tmdd4.m
 ```
 
 ```{r bolus-plot-helper}
@@ -372,12 +372,12 @@ mb <- c(
   ),
   `Model 3` = closure(
     s3, with(s3, central + tissue_vasc + endosome + tissue_isf + lymph + 3 * complex),
-    with(s3, 0.01 * 3 * complex + 0.01751 * lig_e_free)
+    with(s3, 0.01 * 3 * complex + 0.01751 * lig_e_unbound)
   ),
   `Model 4` = closure(
     s4, with(s4, central + tissue_vasc + endosome + tissue_isf + lymph + 3 * complex +
       11.2 * (complex_isf + complex_mem_isf)),
-    with(s4, 0.01 * 3 * complex + 0.01751 * lig_e_free + 11.2 * (0.01 * complex_isf + 0.1 * complex_mem_isf))
+    with(s4, 0.01 * 3 * complex + 0.01751 * lig_e_unbound + 11.2 * (0.01 * complex_isf + 0.1 * complex_mem_isf))
   )
 )
 mb
@@ -645,7 +645,7 @@ values.
   tabulated value is zero, `kel` is carried untransformed in all four files
   (a log-scale `lkel` cannot hold 0), and the convention checker's
   log-transform warning on it is expected.
-* **Typographical points in the source.** Eq 20 prints `(1 - sigma_v) L * Lv`
+* **Typographical points in the source.** Eq 20 prints `(1 - reflection_vascular) L * Lv`
   where the lymph flow `S` is meant (as in Eqs 10 and 28). Table S2 labels both
   `Vc` and `Vp` "Volume of plasma compartment"; with `kpt = Q/Vc` and
   `ktp = Q/Vp`, `Vp` there is the Model 1 tissue volume. Table S2 gives `FR`

@@ -162,7 +162,7 @@ table2 <- tibble::tribble(
 ```{r figure-2, fig.width = 7.5, fig.height = 4.5}
 sim_ss <- sim |>
   dplyr::filter(tad >= 0, tad <= 6) |>
-  dplyr::select(tad, dose, CONMED_PROBENECID, Total = Cc, Free = Cu) |>
+  dplyr::select(tad, dose, CONMED_PROBENECID, Total = Cc, Free = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Free), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(
     arm = ifelse(CONMED_PROBENECID == 1L, "With probenecid", "Penicillin-V alone"),
@@ -198,7 +198,7 @@ pred_at <- function(t_after, d, pb, col) {
 cmp2 <- table2 |>
   dplyr::rowwise() |>
   dplyr::mutate(
-    model = pred_at(tad, dose, CONMED_PROBENECID, ifelse(analyte == "Total", "Cc", "Cu"))
+    model = pred_at(tad, dose, CONMED_PROBENECID, ifelse(analyte == "Total", "Cc", "Cc_unbound"))
   ) |>
   dplyr::ungroup() |>
   dplyr::mutate(ratio = model / median)
@@ -252,7 +252,7 @@ ft_mic <- ss |>
   dplyr::group_by(treatment, dose, CONMED_PROBENECID) |>
   dplyr::reframe(
     mic = mic_grid,
-    ft = vapply(mic_grid, function(m) mean(Cu > m), numeric(1))
+    ft = vapply(mic_grid, function(m) mean(Cc_unbound > m), numeric(1))
   )
 
 ggplot(ft_mic, aes(mic, 100 * ft, colour = treatment)) +
@@ -271,7 +271,7 @@ ggplot(ft_mic, aes(mic, 100 * ft, colour = treatment)) +
 mic40 <- ss |>
   dplyr::group_by(treatment, dose, CONMED_PROBENECID) |>
   dplyr::summarise(
-    mic40 = uniroot(function(m) mean(Cu > m) - 0.4, c(1e-4, 10))$root,
+    mic40 = uniroot(function(m) mean(Cc_unbound > m) - 0.4, c(1e-4, 10))$root,
     .groups = "drop"
   )
 
@@ -408,7 +408,7 @@ same factor at every dose.
   maintainers' stratum-suffix convention, the two separately estimated
   clearances are named `lcl_mono` (penicillin-V alone) and `lcl_combo` (with
   probenecid).
-- **Free concentration.** `Cu` is the total concentration times the observed
+- **Free concentration.** `Cc_unbound` is the total concentration times the observed
   mean free fraction of 18.6% (Results), which is how the paper computed free
   concentrations for its PTA simulations; the model was fitted to total
   concentrations only.

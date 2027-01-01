@@ -73,13 +73,13 @@ igg1()$population[c("species", "dose_range")]
 
 The state vector (14 ODEs) is: the free IgG concentration in a thin, depletable
 *surface compartment* (`igg_surf`, in M); the free, available DNP epitope
-surface density (`epi_free`, in 1/um^2); and twelve oligomer species. `olig_m1`
+surface density (`epi_unbound`, in 1/um^2); and twelve oligomer species. `olig_m1`
 is the monovalently antigen-bound monomer (paper's `y1`); `olig1b`-`olig11b` are
 the bivalently nucleated oligomer chain `y1b`-`y11b` of main-text Equation (5),
 growing from a bivalently bound monomer (`olig1b`) to a hexamer
 (`olig10b`/`olig11b`) by alternately recruiting an IgG from solution through an
-Fc-Fc interaction (rate `k2`) and binding that IgG to a surface epitope (rates
-`k3`, `k4`). A bulk-to-surface mass-transport term (`kT`) replenishes
+Fc-Fc interaction (rate `kon_fc`) and binding that IgG to a surface epitope (rates
+`kon_fab_recruited`, `kon_fab_oligomer_growth`). A bulk-to-surface mass-transport term (`kT`) replenishes
 `igg_surf`, which is partially depleted by binding -- this is the two-compartment
 feature that reproduces the mass-transport limitation of the real experiment.
 
@@ -94,24 +94,24 @@ the table below collects the structural equations and the IgG1 parameters.
 
 | Equation / parameter | Value (IgG1, 5% DNP) | Source |
 |---|---|---|
-| Oligomer rate equations `d/dt(olig*)`, `igg_surf`, `epi_free` | -- | Equation (5) |
+| Oligomer rate equations `d/dt(olig*)`, `igg_surf`, `epi_unbound` | -- | Equation (5) |
 | Epitope-screening weights `w1m`, `w1`-`w6` | -- | Equation (6) |
 | Screening diameters `d1`=8.8 nm, `d2`=23 nm, `gamma`=1.6, `Delta`=2.9 nm | -- | main text |
 | Surface-compartment factor `alpha` = 1/(6.022e8) M | -- | main text |
 | `kon_fab` (k1 = 1.7*kon,Fab) | 0.6e4 1/(M*s) | Table 1 |
-| `km1` = koff,Fab | 2.1e-1 1/s | Table 1 |
-| `km2` = koff,Fc | 1.5 1/s | Table 1 |
+| `koff_fab` = koff,Fab | 2.1e-1 1/s | Table 1 |
+| `koff_fc` = koff,Fc | 1.5 1/s | Table 1 |
 | `k1b` | 3.2e-4 um^2/s | Table 1 |
-| `k2` = kon,Fc | 5.7e5 1/(M*s) | Table 1 |
-| `k3` | 2.5e-4 um^2/s | Table 1 |
-| `k4` | 6.5e-4 um^2/s | Table 1 |
+| `kon_fc` = kon,Fc | 5.7e5 1/(M*s) | Table 1 |
+| `kon_fab_recruited` | 2.5e-4 um^2/s | Table 1 |
+| `kon_fab_oligomer_growth` | 6.5e-4 um^2/s | Table 1 |
 | `kT` | 3.5e-1 1/s | Table 1 |
 | `adens` (0.85% / 2.5% DNP prefactor) | 2.0 / 1.5 | Table 1 |
 | `nE430G` (E430G multiplier on k3, k4) | 1.9 | Table 1 |
 | `epi_density` (5% DNP) | 8.1e4 1/um^2 | Methods |
 
 IgG3 and IgG4 take their values from Table 2 (see each sibling file); notably
-IgG3 has a much lower `km2` = koff,Fc = 0.07/s (stronger, longer-lived Fc-Fc
+IgG3 has a much lower `koff_fc` = koff,Fc = 0.07/s (stronger, longer-lived Fc-Fc
 interaction) and both were fitted at 5% DNP only, under a larger-droplet setup
 with a slower mass transport `kT` = 0.093/s.
 
@@ -134,7 +134,7 @@ is a surface-density rate (1/(um^2 s)):
 
 The experiment is reproduced by solving the incubation with the bulk
 concentration held at `CIgG_bulk`. A tight solver tolerance is needed because
-`igg_surf` (~1e-9 M) and `epi_free` (~1e4 1/um^2) differ by ~13 orders of
+`igg_surf` (~1e-9 M) and `epi_unbound` (~1e4 1/um^2) differ by ~13 orders of
 magnitude.
 
 ```{r helper}
@@ -172,10 +172,10 @@ s0 <- run_condition(igg1, cigg_bulk = 0, epi_density = 8.1e4)
 e0 <- end_row(s0)
 stopifnot(
   abs(e0$olig_total) < 1e-9,
-  abs(e0$epi_free - 8.1e4) < 1e-6
+  abs(e0$epi_unbound - 8.1e4) < 1e-6
 )
 cat("Empty bilayer: olig_total =", signif(e0$olig_total, 3),
-    "  epi_free =", signif(e0$epi_free, 5), "\n")
+    "  epi_free =", signif(e0$epi_unbound, 5), "\n")
 ```
 
 ## 2. Epitope conservation (exact)
@@ -202,7 +202,7 @@ screened <- with(sim,
   w1m * olig_m1 + w1 * (olig1b + olig2b) + w2 * (olig3b + olig4b) +
     w3 * (olig5b + olig6b) + w4 * (olig7b + olig8b) +
     w5 * (olig9b + olig10b) + w6 * olig11b)
-rel_dev <- max(abs(sim$epi_free + screened - epi)) / epi
+rel_dev <- max(abs(sim$epi_unbound + screened - epi)) / epi
 stopifnot(rel_dev < 1e-9)
 cat("Max relative deviation of the epitope conservation law:",
     signif(rel_dev, 3), "\n")
@@ -296,7 +296,7 @@ sub_tab |>
 ## 6. The E430G Fc mutation enhances oligomerization (Figure 5)
 
 The hexamer-enhancing E430G point mutation increases the epitope-binding rates
-`k3`, `k4` (through `nE430G`), so wild type vs. E430G should raise the
+`kon_fab_recruited`, `kon_fab_oligomer_growth` (through `nE430G`), so wild type vs. E430G should raise the
 C1-activating fraction.
 
 ```{r e430g}
@@ -319,7 +319,7 @@ relax. Both phases solve without error over the full 60-minute window.
 inc <- run_condition(igg1, cigg_bulk = 33e-9, epi_density = 8.1e4, t_inc = 180)
 end_inc <- end_row(inc)
 # Continue from the end-of-incubation state with the bulk set to 0.
-inits_wo <- unlist(end_inc[c("igg_surf", "epi_free", "olig_m1", "olig1b",
+inits_wo <- unlist(end_inc[c("igg_surf", "epi_unbound", "olig_m1", "olig1b",
   "olig2b", "olig3b", "olig4b", "olig5b", "olig6b", "olig7b", "olig8b",
   "olig9b", "olig10b", "olig11b")])
 wo <- rxode2::rxSolve(
@@ -362,7 +362,7 @@ cat(sprintf("Washout: olig_total %.1f (t=180s) -> %.1f (t=3600s)\n",
   how the paper fitted the data.
 - **Starred rates.** Main-text Equation (5) uses `k3*` and `k4*` at the
   epitope-binding steps of the modelled upper branch; Table 1/2 report the
-  fitted upper-branch values as `k3` and `k4`, which the files use at those
+  fitted upper-branch values as `kon_fab_recruited` and `kon_fab_oligomer_growth`, which the files use at those
   positions (the un-starred lower-branch rates are not populated because the
   lower branch is neglected at these antigen densities).
 - **Units.** Surface densities in 1/um^2, `igg_surf` in M, time in seconds, as

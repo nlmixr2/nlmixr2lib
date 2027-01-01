@@ -66,6 +66,8 @@ Bhatnagar_2024_upadacitinib_asas40_nraxspa <- function() {
     notes = "ASAS40 response is defined in Bhatnagar 2024 Methods as at least 40% improvement and an absolute improvement of at least two units on a 0-10 numerical rating scale from baseline in at least three of four domains (patient global assessment of disease activity, patient assessment of back pain, Bath Ankylosing Spondylitis Functional Index, and inflammation taken as the mean of the two Bath Ankylosing Spondylitis Disease Activity Index morning-stiffness questions), with no worsening in the remaining domain. It was the primary end point of all three studies and was assessed at week 14 even though SELECT-AXIS 2 study 2 was a 52-week placebo-controlled study. The exposure-response analysis population is larger than the population PK analysis population (143 versus 71 patients with nr-axSpA) because PK samples were collected in only about 30% of SELECT-AXIS 2 patients. Fitted with the glm function in R 4.2.0; model selection by Akaike Information Criterion plus visual checks."
   )
 
+  paper_specific_parameters <- c("logitasas40")
+
   ini({
     # ======================================================================
     # Bhatnagar 2024 Table S4, "ASAS40 Response in nr-axSpA" block. The
@@ -94,7 +96,7 @@ Bhatnagar_2024_upadacitinib_asas40_nraxspa <- function() {
     label("Logit of the probability of an ASAS40 response at week 14 on placebo (unitless)")
     # Table S4, ASAS40 Response in nr-axSpA, "Intercept": -1.17 (95% CI -1.72, -0.630). expit(-1.17) = 0.237.
 
-    e_on_treatment_logitasas40 <- 0.745
+    cov_on_treatment_logitasas40 <- 0.745
     label("Increase in the ASAS40 log-odds for upadacitinib 15 mg once daily versus placebo (unitless)")
     # Table S4, ASAS40 Response in nr-axSpA, "Active treatment": 0.745 (95% CI 0.0224, 1.47), p = 0.0433. Odds ratio exp(0.745) = 2.11.
 
@@ -111,7 +113,7 @@ Bhatnagar_2024_upadacitinib_asas40_nraxspa <- function() {
 
   model({
     # Treatment-effect logistic regression, Bhatnagar 2024 Equation 3.
-    lpasas40    <- logitasas40 + e_on_treatment_logitasas40 * ON_TREATMENT
+    lpasas40    <- logitasas40 + cov_on_treatment_logitasas40 * ON_TREATMENT
     prob_asas40 <- expit(lpasas40)
 
     prob_asas40 ~ add(addSd)

@@ -26,7 +26,7 @@ Ni_2013_ciclosporin <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used in the renal-function factor RF = 1 - (CREAT/44) * e_creat_cl on CL/F. The denominator 44 umol/L is a cohort-derived scaling constant close to the cohort median CREAT of 44.2 umol/L (Ni 2013 Table 1).",
+      notes = "Used in the renal-function factor RF = 1 - (CREAT/44) * cov_creat_cl on CL/F. The denominator 44 umol/L is a cohort-derived scaling constant close to the cohort median CREAT of 44.2 umol/L (Ni 2013 Table 1).",
       source_name = "CREA"
     ),
     CONMED_STANOZOLOL = list(
@@ -34,7 +34,7 @@ Ni_2013_ciclosporin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no stanozolol coadministration)",
-      notes = "78 of 102 children were on stanozolol (Ni 2013 Table 1). Time-fixed per subject in the published analysis. Power-form multiplicative effect on CL/F: cl *= e_conmed_stanozolol_cl ^ CONMED_STANOZOLOL (Ni 2013 Table 2 'F comedication').",
+      notes = "78 of 102 children were on stanozolol (Ni 2013 Table 1). Time-fixed per subject in the published analysis. Power-form multiplicative effect on CL/F: cl *= cov_conmed_stanozolol_cl ^ CONMED_STANOZOLOL (Ni 2013 Table 2 'F comedication').",
       source_name = "stanozolol indicator (no specific NONMEM column reported)"
     )
   )
@@ -65,15 +65,15 @@ Ni_2013_ciclosporin <- function() {
     label("Apparent oral clearance at WT = 70 kg, CREA = 0, no stanozolol; Ni 2013 Table 2 theta2 (L/h)")  # Table 2 theta2
 
     # Allometric exponents fixed from West / Holford convention (Ni 2013 Methods; refs 11, 12)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric (WT) exponent on CL/F (unitless); Ni 2013 Methods (unitless)")  # Methods; Table 2 equation
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric (WT) exponent on V/F (unitless); Ni 2013 Methods (unitless)")  # Methods; Table 2 equation
 
     # Covariate effects on CL/F
-    e_creat_cl <- 0.0821
+    cov_creat_cl <- 0.0821
     label("Linear slope of (CREAT/44) inside the renal-function factor on CL/F; Ni 2013 Table 2 theta3 (unitless)")  # Table 2 theta3
-    e_conmed_stanozolol_cl <- 0.83
+    cov_conmed_stanozolol_cl <- 0.83
     label("Multiplicative CL/F factor when stanozolol is coadministered; Ni 2013 Table 2 (unitless)")  # Table 2 'F comedication'
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1))
@@ -91,12 +91,12 @@ Ni_2013_ciclosporin <- function() {
 
   model({
     # Renal-function multiplier on CL/F
-    cl_rf <- 1 - (CREAT / 44) * e_creat_cl
+    cl_rf <- 1 - (CREAT / 44) * cov_creat_cl
 
     # Individual PK parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * cl_rf * e_conmed_stanozolol_cl^CONMED_STANOZOLOL
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cl_rf * cov_conmed_stanozolol_cl^CONMED_STANOZOLOL
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

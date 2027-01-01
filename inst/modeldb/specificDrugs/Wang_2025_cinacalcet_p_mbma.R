@@ -97,7 +97,7 @@ Wang_2025_cinacalcet_p_mbma <- function() {
     # which is applied to the back-transformed typical value in model()
     # (kelArm <- exp(lkel) + eta_study_kel), so TVk = exp(lkel) = 2.4
     # exactly matches THETA(2). Half-maximal effect at ln(2)/k = 0.29 month.
-    lkel <- log(2.4)
+    lkonset <- log(2.4)
     label("Log first-order onset rate of the phosphorus effect (paper: K); back-transformed 2.4 /month; half-maximal at ln(2)/k = 0.29 month (1/month)")
     # Wang 2025 Table 1: K = 2.4 (RSE 22.4%); bootstrap median 2.2 (1.5, 2.9)
 
@@ -147,7 +147,7 @@ Wang_2025_cinacalcet_p_mbma <- function() {
 
     # Arm-level onset rate (ADDITIVE study-level random effect, per the
     # paper's P model k = TVk + ETA(2); TVk = exp(lkel) = 2.4).
-    kelArm <- exp(lkel) + eta_study_kel
+    kelArm <- exp(lkonset) + eta_study_kel
 
     # Study-arm mean CHANGE FROM BASELINE in serum phosphorus (mg/dL,
     # negative). Cc is the canonical observation name; here it is a

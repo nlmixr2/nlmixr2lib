@@ -50,8 +50,8 @@ Carral_2023_moxifloxacin <- function() {
     lvp <- log(44.2); label("Apparent peripheral volume V3/F at LBM = 60 kg (L)") # Appendix C THETA(3) = 44.2 '3.V3 L'
     lq <- log(4.91); label("Apparent intercompartmental clearance Q/F at LBM = 60 kg (L/h)") # Appendix C THETA(4) = 4.91 '4. Q'
     lka <- log(5.97); label("First-order absorption rate constant KA (1/h)") # Appendix C THETA(5) = 5.97 '6.KA 1/h'
-    e_lbm_cl_q <- fixed(0.75); label("Exponent of LBM/60 on CL/F and Q/F (unitless)") # Appendix C TVCL/F = THETA(1)*((SIMLBM/60)**0.75); TVQ likewise (hard-coded)
-    e_lbm_vc_vp <- fixed(1); label("Exponent of LBM/60 on V2/F and V3/F (unitless)") # Appendix C TV2/F = THETA(2)*(SIMLBM/60); TVV3/F = THETA(3)*SIMLBM/60
+    cov_lbm_cl_q <- fixed(0.75); label("Exponent of LBM/60 on CL/F and Q/F (unitless)") # Appendix C TVCL/F = THETA(1)*((SIMLBM/60)**0.75); TVQ likewise (hard-coded)
+    cov_lbm_vc_vp <- fixed(1); label("Exponent of LBM/60 on V2/F and V3/F (unitless)") # Appendix C TV2/F = THETA(2)*(SIMLBM/60); TVV3/F = THETA(3)*SIMLBM/60
 
     # Appendix C $OMEGA, in ETA order. ETA(1) (lean body mass, 0.00035)
     # generates the virtual covariate and is reproduced in the vignette
@@ -64,10 +64,10 @@ Carral_2023_moxifloxacin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (LBM / 60)^e_lbm_cl_q
-    vc <- exp(lvc + etalvc) * (LBM / 60)^e_lbm_vc_vp
-    vp <- exp(lvp) * (LBM / 60)^e_lbm_vc_vp
-    q <- exp(lq + etalq) * (LBM / 60)^e_lbm_cl_q
+    cl <- exp(lcl + etalcl) * (LBM / 60)^cov_lbm_cl_q
+    vc <- exp(lvc + etalvc) * (LBM / 60)^cov_lbm_vc_vp
+    vp <- exp(lvp) * (LBM / 60)^cov_lbm_vc_vp
+    q <- exp(lq + etalq) * (LBM / 60)^cov_lbm_cl_q
     ka <- exp(lka)
 
     kel <- cl / vc

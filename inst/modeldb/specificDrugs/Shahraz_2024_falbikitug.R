@@ -105,6 +105,8 @@ Shahraz_2024_falbikitug <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llifr_ss", "gp130_ss", "coef_qlif", "pow_mw_qlif")
+
   ini({
     # --- Fitted AZD0171 PK and LIF / LIFR parameters (medians of individual fits) ---
     lcl <- log(0.0135); label("AZD0171 clearance from the central compartment (L/h)") # Table 1 'AZD0171 clearance' 0.0135 [0.00877-0.0173]; Table S4 CL_AZD0171
@@ -133,8 +135,8 @@ Shahraz_2024_falbikitug <- function() {
     mw_drug <- fixed(150); label("Molecular weight of AZD0171 (kDa)") # Table S4 MW_Drug 150
     mw_lif <- fixed(25); label("Molecular weight of LIF (kDa)") # Table S4 MW_LIF 25
     mw_drug_lif <- fixed(175); label("Molecular weight of the AZD0171:LIF complex (kDa)") # Table S4 MW_DrugLIF 175
-    gamma_qlif <- fixed(2.25); label("Coefficient of the Li 2017 size-clearance relation for LIF intercompartmental clearance (L/h)") # Table S4 gamma 2.25, Li 2017
-    mu_qlif <- fixed(2.48); label("Exponent of the Li 2017 size-clearance relation for LIF intercompartmental clearance (unitless)") # Table S4 mu 2.48, Li 2017
+    coef_qlif <- fixed(2.25); label("Coefficient of the Li 2017 size-clearance relation for LIF intercompartmental clearance (L/h)") # Table S4 gamma 2.25, Li 2017
+    pow_mw_qlif <- fixed(2.48); label("Exponent of the Li 2017 size-clearance relation for LIF intercompartmental clearance (unitless)") # Table S4 mu 2.48, Li 2017
 
     # --- Between-patient variability for the virtual-patient simulations ---
     # Results: the five fitted parameters were 'taken from a log-normal
@@ -148,7 +150,7 @@ Shahraz_2024_falbikitug <- function() {
 
     # --- Residual error: not reported (individual SimBiology fits) ---
     propSd <- fixed(0); label("Proportional residual error on serum AZD0171; not reported in the source (fraction)") # not reported
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on serum total LIF; not reported in the source (fraction)") # not reported
+    propSd_Ctarget_total <- fixed(0); label("Proportional residual error on serum total LIF; not reported in the source (fraction)") # not reported
   })
 
   model({
@@ -178,7 +180,7 @@ Shahraz_2024_falbikitug <- function() {
     pcap_drug <- (-10.43 * log(mw_drug) + 53.46) * 3600 / 1000
     pcap_drug_lif <- (-10.43 * log(mw_drug) + 53.46) * 3600 / 1000
     # Li 2017 relation, Table S5 rule 7 (0.271 L/h)
-    q_lif <- gamma_qlif * mw_lif^(-mu_qlif) * (70 / 0.028)^0.75
+    q_lif <- coef_qlif * mw_lif^(-pow_mw_qlif) * (70 / 0.028)^0.75
     # Tumor radius from volume, Table S5 rule 8 (L -> cm^3)
     r_tumor <- (3 * v_tumor * 1000 / (4 * pi))^(1 / 3)
 
@@ -262,18 +264,18 @@ Shahraz_2024_falbikitug <- function() {
     gp130_tumor(0) <- gp130_ss
 
     # --- Derived outputs (Table S5 rules) ---
-    lif_free_serum_pgml <- c_lif * mw_lif * 1000 # rule 20
-    lif_free_tumor_pgml <- lif_tumor * mw_lif * 1000 # rule 24
-    lifr_total_tumor <- lifr_tumor + lif_lifr_tumor + drug_lif_lifr_tumor + signal_tumor # rule 18
-    active_lifr_pct_tumor <- signal_tumor * 100 / lifr_total_tumor # rule 19
+    lif_serum_unbound_pgml <- c_lif * mw_lif * 1000 # rule 20
+    lif_tumor_unbound_pgml <- lif_tumor * mw_lif * 1000 # rule 24
+    lifr_tumor_total <- lifr_tumor + lif_lifr_tumor + drug_lif_lifr_tumor + signal_tumor # rule 18
+    active_lifr_pct_tumor <- signal_tumor * 100 / lifr_tumor_total # rule 19
 
     # Serum AZD0171 (ug/mL; rule 11 equals central / vc in mg/L)
     Cc <- central / vc
     # Serum total LIF (pg/mL), rule 10 as printed: the complex is weighted by
     # MW_DrugLIF (175 kDa), not by the LIF mass alone.
-    Ctotal_target <- (c_lif * mw_lif + c_drug_lif * mw_drug_lif) * 1000
+    Ctarget_total <- (c_lif * mw_lif + c_drug_lif * mw_drug_lif) * 1000
 
     Cc ~ prop(propSd)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

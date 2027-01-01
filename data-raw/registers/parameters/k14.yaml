@@ -1,0 +1,10 @@
+names:
+- k14
+type: bare-pk
+role: First-order distribution rate constant from central to `peripheral3` (1 / time).
+  Used in rate-constant-parameterised 4-compartment models.
+example_models:
+- Peters_2016_ilofotaseAlfa.R
+- FDA_2007_terbinafine.R
+gloss: canonical bare central-to-third-peripheral rate constant
+section: Bare structural PK parameters

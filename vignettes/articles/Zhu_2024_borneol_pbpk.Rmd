@@ -122,8 +122,8 @@ flow_check <- lapply(names(uis), function(sp) {
   data.frame(
     Species             = sp,
     `Sum of tissue flows` = tissue_sum,
-    `Cardiac output (Table 1)` = unname(th["qtotal"]),
-    `Difference (%)`    = 100 * (tissue_sum - th["qtotal"]) / th["qtotal"],
+    `Cardiac output (Table 1)` = unname(th["q_total_ml"]),
+    `Difference (%)`    = 100 * (tissue_sum - th["q_total_ml"]) / th["q_total_ml"],
     `Total hepatic inflow` = liver_in,
     check.names = FALSE
   )

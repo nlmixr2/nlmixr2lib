@@ -1,5 +1,8 @@
 names:
 - medm4
 role: Me-DM4 (S-methyl DM4) ADC payload metabolite species suffix.
+example_models:
+- Pouzin_2022_tusamitamab.R
+- Pouzin_2023_tusamitamab.R
 gloss: canonical Me-DM4 payload suffix
 section: Metabolite / sibling-drug / payload suffixes

@@ -99,9 +99,9 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
     # The footnote prints the race-country terms after the closing
     # parenthesis of exp(); the table rows call them effects 'on intercept'
     # and Figure 4c is reproduced only with them inside the exponent.
-    e_auc_haz <- 0.00141; label("Log hazard ratio of any-grade ILD per unit of intact T-DXd AUCss (1/(ug*day/mL))") # Table S5 'Any-grade ILD, Exposure slope' = 1.41e-3 (SE 0.42e-3)
-    e_asian_japan_haz <- 0.621; label("Log hazard ratio of any-grade ILD for Asian-Japan versus non-Asian patients (unitless)") # Table S5 'Any-grade ILD, Asian-Japan on intercept' = 0.621 (SE 0.264)
-    e_asian_nonjapan_haz <- -1.60; label("Log hazard ratio of any-grade ILD for Asian-non-Japan versus non-Asian patients (unitless)") # Table S5 'Any-grade ILD, Asian-non-Japan on intercept' = -1.60 (SE 1.03)
+    cov_auc_haz <- 0.00141; label("Log hazard ratio of any-grade ILD per unit of intact T-DXd AUCss (1/(ug*day/mL))") # Table S5 'Any-grade ILD, Exposure slope' = 1.41e-3 (SE 0.42e-3)
+    cov_asian_japan_haz <- 0.621; label("Log hazard ratio of any-grade ILD for Asian-Japan versus non-Asian patients (unitless)") # Table S5 'Any-grade ILD, Asian-Japan on intercept' = 0.621 (SE 0.264)
+    cov_asian_nonjapan_haz <- -1.60; label("Log hazard ratio of any-grade ILD for Asian-non-Japan versus non-Asian patients (unitless)") # Table S5 'Any-grade ILD, Asian-non-Japan on intercept' = -1.60 (SE 1.03)
 
     # Baseline (non-Asian, zero exposure) cumulative hazards at the Figure
     # 4c landmarks, NOT printed. Each is -log(1 - P) / hr over the seven
@@ -121,9 +121,9 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
     asian_japan <- RACE_ASIAN * REGION_JAPAN
     asian_nonjapan <- RACE_ASIAN * (1 - REGION_JAPAN)
 
-    lhr <- e_auc_haz * AUC_TRASTUZUMAB_DERUXTECAN_SS +
-      e_asian_japan_haz * asian_japan +
-      e_asian_nonjapan_haz * asian_nonjapan
+    lhr <- cov_auc_haz * AUC_TRASTUZUMAB_DERUXTECAN_SS +
+      cov_asian_japan_haz * asian_japan +
+      cov_asian_nonjapan_haz * asian_nonjapan
     hr <- exp(lhr)
 
     # Probability of a first ILD event by each landmark. Valid at 100 and

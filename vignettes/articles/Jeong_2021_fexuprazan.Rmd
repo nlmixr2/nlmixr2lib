@@ -117,8 +117,8 @@ which is stored in mL/min.
 
 ```{r fm-check}
 ip <- rxode2::rxode(mod)$theta
-cl_m14 <- exp(ip[["lvmax_m14"]]) / (exp(ip[["lkm_m14"]]) * ip[["fumic"]])
-cl_m11 <- exp(ip[["lvmax_m11"]]) / (exp(ip[["lkm_m11"]]) * ip[["fumic"]])
+cl_m14 <- exp(ip[["lvmax_m14"]]) / (exp(ip[["lkm_m14"]]) * ip[["fu_microsomes"]])
+cl_m11 <- exp(ip[["lvmax_m11"]]) / (exp(ip[["lkm_m11"]]) * ip[["fu_microsomes"]])
 cl_add <- exp(ip[["lclint_add"]])
 clint_lin <- cl_m14 + cl_m11 + cl_add
 fm <- 100 * c(M14 = cl_m14, M11 = cl_m11, CLu_add = cl_add) / clint_lin

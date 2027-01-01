@@ -90,7 +90,7 @@ Gupta_2022_brigatinib_pulmonary_grade2 <- function() {
 
   ini({
     # ==================================================================
-    # Gupta 2022 Supporting Figure S7h: logit(p) = logit_ref + e_auc_logit *
+    # Gupta 2022 Supporting Figure S7h: logit(p) = logit_ref + cov_auc_logit *
     # AUC_BRIG_EVT.
     #
     # Recovered from Supporting Figure S7h, whose fitted curve (annotated
@@ -103,7 +103,7 @@ Gupta_2022_brigatinib_pulmonary_grade2 <- function() {
     logit_ref <- -4.257; label("Logit of the probability of a grade >= 2 pulmonary adverse event at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S7h fitted curve, intercept recovered; predicts 2.2 of 2 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- 0.01355; label("Log-odds of a grade >= 2 pulmonary adverse event per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S7h fitted curve (no coefficient printed); panel annotates P = 0.81
+    cov_auc_logit <- 0.01355; label("Log-odds of a grade >= 2 pulmonary adverse event per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S7h fitted curve (no coefficient printed); panel annotates P = 0.81
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,
@@ -116,7 +116,7 @@ Gupta_2022_brigatinib_pulmonary_grade2 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_pulmonary_ae_grade2 <- logit_ref + e_auc_logit * AUC_BRIG_EVT
+    logit_pulmonary_ae_grade2 <- logit_ref + cov_auc_logit * AUC_BRIG_EVT
 
     prob_pulmonary_ae_grade2 <- expit(logit_pulmonary_ae_grade2)
 

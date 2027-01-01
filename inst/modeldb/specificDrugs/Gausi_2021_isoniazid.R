@@ -213,16 +213,16 @@ Gausi_2021_isoniazid <- function() {
     fu <- fixed(0.95)
     label("Unbound fraction of isoniazid in plasma (fraction)")                               # Table 2 'fu, %' 95 FIXED; Methods 'fixed to ... 95%'
 
-    e_preg_clint <- 0.262
+    cov_preg_clint <- 0.262
     label("Fractional increase in intrinsic clearance during pregnancy (fraction)")           # Table 2 'Pregnancy effect on CL, %' +26.2 (19.8-33.2)
 
     # Allometric exponents: the paper states allometric scaling on all
     # clearance and volume parameters (Methods, ref 27) without printing
     # the exponents; 0.75 and 1 are the theory-based values the same group
     # fixes.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearances and hepatic flow (unitless)")   # Methods 'Allometric scaling was applied on all clearance and volume of distribution parameters'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volumes (unitless)")                         # Methods 'Allometric scaling was applied on all clearance and volume of distribution parameters'
 
     # Table 2 footnote b: 'approximate percentage CV' of a log-normal
@@ -245,11 +245,11 @@ Gausi_2021_isoniazid <- function() {
     nat2_int <- (1 - NAT2_SLOW) * (1 - NAT2_RAPID)
     lclint_typ <- NAT2_SLOW * lclint_slow + nat2_int * lclint_int + NAT2_RAPID * lclint_rapid
 
-    clint <- exp(lclint_typ + etalclint) * (FFM / 39)^e_ffm_cl * (1 + e_preg_clint * PREG)
-    vc <- exp(lvc) * (WT / 67)^e_wt_vc
-    vp <- exp(lvp) * (WT / 67)^e_wt_vc
-    q <- exp(lq) * (FFM / 39)^e_ffm_cl
-    q_liver <- exp(lq_liver) * (FFM / 39)^e_ffm_cl
+    clint <- exp(lclint_typ + etalclint) * (FFM / 39)^cov_ffm_cl * (1 + cov_preg_clint * PREG)
+    vc <- exp(lvc) * (WT / 67)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 67)^cov_wt_vc
+    q <- exp(lq) * (FFM / 39)^cov_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 39)^cov_ffm_cl
     ka <- exp(lka + etaiov_lka)
     mtt <- exp(lmtt + etaiov_lmtt)
     ntr <- exp(lntr)

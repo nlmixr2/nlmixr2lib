@@ -93,7 +93,7 @@ Hussein_1997_lamotrigine <- function() {
     # First-order rate constant for the auto-induction decay; defines how
     # fast cl_o approaches cl_ss after starting therapy. Reported in
     # 1/week; converted to 1/h inside model() via division by 168.
-    lkdes <- log(0.119);    label("Auto-induction first-order rate constant kdes (1/week)")                  # Table 4: theta_CL^TIME2 = 0.119 /wk (95% CI 0.035-0.203)
+    lkdecay_autoinduction <- log(0.119);    label("Auto-induction first-order rate constant kdes (1/week)")                  # Table 4: theta_CL^TIME2 = 0.119 /wk (95% CI 0.035-0.203)
 
     # Apparent volume of distribution and absorption rate constant.
     lvc <- log(77.4);       label("Apparent volume of distribution V/F (L)")                                  # Table 4: theta_V = 77.4 L (95% CI 67.4-87.4)
@@ -102,7 +102,7 @@ Hussein_1997_lamotrigine <- function() {
     # Multiplicative Asian-race effect on the composite CL_o.
     # Negative value indicates lower CL_o in Asians: CL_o (Asian) =
     # CL_o (Caucasian) x (1 + (-0.287)) = 0.713 x CL_o (Caucasian).
-    e_race_asian_cl <- -0.287; label("Race effect on CL_o: Asian vs Caucasian; applied as (1 + e * RACE_ASIAN) (fraction)")  # Table 4: theta_CL^ASIANS = -0.287 (95% CI -0.410 to -0.164)
+    cov_race_asian_cl <- -0.287; label("Race effect on CL_o: Asian vs Caucasian; applied as (1 + e * RACE_ASIAN) (fraction)")  # Table 4: theta_CL^ASIANS = -0.287 (95% CI -0.410 to -0.164)
 
     # Inter-individual variability. Hussein 1997 reports CV(CL_o) =
     # 32.1 % and CV(V/F) = 33.6 % as Table 4 omega^2 entries. The
@@ -132,7 +132,7 @@ Hussein_1997_lamotrigine <- function() {
     # lockstep, reproducing the paper's CL_o = TVCL(t) x exp(eta).
     cl_ss   <- exp(lcl_ss   + etalcl)
     cl_time <- exp(lcl_time + etalcl)
-    kdes    <- exp(lkdes)
+    kdecay_autoinduction    <- exp(lkdecay_autoinduction)
     vc      <- exp(lvc + etalvc)
     ka      <- exp(lka)
 
@@ -141,7 +141,7 @@ Hussein_1997_lamotrigine <- function() {
     # the Asian race factor. At time = 0: CL_o = (cl_ss - cl_time) x
     # (1 + e * RACE_ASIAN). As time -> infinity: CL_o -> cl_ss x
     # (1 + e * RACE_ASIAN).
-    cl <- (cl_ss - cl_time * exp(-kdes * time_wk)) * (1 + e_race_asian_cl * RACE_ASIAN)
+    cl <- (cl_ss - cl_time * exp(-kdecay_autoinduction * time_wk)) * (1 + cov_race_asian_cl * RACE_ASIAN)
 
     kel <- cl / vc
 

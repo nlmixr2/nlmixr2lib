@@ -1,0 +1,594 @@
+---
+title: "Piperacillin (Alarcia Lacalle 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin (Alarcia Lacalle 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("AlarciaLacalle_2023_piperacillin"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("AlarciaLacalle_2023_piperacillin"))$description`
+* Source: [PAGE 31 (2023) Abstr 10496](https://www.page-meeting.org/?abstract=10496)
+
+This model was extracted from a PAGE 2023 conference abstract reporting an
+interim population pharmacokinetic analysis of piperacillin administered as a
+4-hour extended intravenous infusion in critically ill adults. The conference
+abstract is the sole source on record; no companion journal article with a full
+parameter table has been used.
+
+# Population
+
+The interim analysis includes 10 critically ill adult patients (50 plasma
+samples, 5 samples per patient) enrolled in an ongoing prospective study at
+Araba University Hospital (Vitoria-Gasteiz, Spain; Basque Clinical Research
+Ethics Committee CEIm-E protocol EOM2021078). Patients received
+piperacillin/tazobactam 4/0.5 g (4000 mg piperacillin) every 6 hours as a
+4-hour extended intravenous infusion. Five plasma samples per patient were
+collected at steady state across a dosing interval and quantified for total
+piperacillin using a validated HPLC-UV assay.
+
+Population pharmacokinetic modelling was performed in Monolix (version 2023R1)
+using the SAEM algorithm. Candidate covariates screened via stepwise covariate
+modelling (SCM) -- age, creatinine clearance, albumin, glucose, gender, APACHE
+score, body weight, and other unspecified variables -- did not produce a
+relevant reduction in the objective function value and were not retained in the
+interim model. Baseline demographic summary statistics (age, weight, sex
+distribution, race/ethnicity, renal function) are not published in the
+abstract. The available metadata are accessible programmatically via
+`readModelDb("AlarciaLacalle_2023_piperacillin")()$population`.
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/AlarciaLacalle_2023_piperacillin.R` traces directly
+to the PAGE 31 (2023) Abstr 10496 text. Where the abstract states that a model
+component was included without reporting its numeric value (the CL-V IIV
+correlation and the combined residual error magnitudes), the value is encoded
+as `fixed(0)` rather than substituted with a placeholder.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | `log(15.36)` (15.36 L/h, RSE 17.1%) | PAGE 31 (2023) Abstr 10496, Results |
+| `lvc` (V) | `log(13.25)` (13.25 L, RSE 9.13%) | PAGE 31 (2023) Abstr 10496, Results |
+| `etalcl` (IIV on CL) | `0.224264` (50.14% CV, RSE 33.5%; `log(0.5014^2 + 1)`) | PAGE 31 (2023) Abstr 10496, Results |
+| `etalvc` (IIV on V) | `0.066931` (26.31% CV, RSE 30.5%; `log(0.2631^2 + 1)`) | PAGE 31 (2023) Abstr 10496, Results |
+| `cov(etalcl, etalvc)` | `fixed(0)` (correlation included in Monolix, value unreported) | PAGE 31 (2023) Abstr 10496, Results (see Assumptions and deviations) |
+| `propSd` | `fixed(0)` (combined error model used, value unreported) | PAGE 31 (2023) Abstr 10496, Results (see Assumptions and deviations) |
+| `addSd` | `fixed(0)` (combined error model used, value unreported) | PAGE 31 (2023) Abstr 10496, Results (see Assumptions and deviations) |
+| `d/dt(central) <- -kel * central` | One-compartment linear elimination (`kel <- cl / vc`) | PAGE 31 (2023) Abstr 10496, Methods & Results |
+| `Cc <- central / vc` | Total plasma piperacillin concentration (mg/L) | PAGE 31 (2023) Abstr 10496, Methods & Results |
+| `Cc ~ add(addSd) + prop(propSd)` | Combined residual error structure | PAGE 31 (2023) Abstr 10496, Results |
+
+# Virtual cohort
+
+Individual patient observations are not publicly available, and no covariates
+were retained in the interim model. We construct a two-arm virtual cohort (200
+virtual subjects per arm, with disjoint subject identifiers):
+
+1. **4 g q6h, 4-h infusion (steady state)** -- replicates the studied extended
+   infusion regimen (4000 mg piperacillin infused over 4 h every 6 h at steady
+   state, `ss = 1`, `ii = 6`), sampled every 0.05 h across one 6-hour dosing
+   interval.
+2. **4 g single dose, 4-h infusion** -- a single 4000 mg 4-hour infusion
+   sampled every 0.05 h from 0 to 12 h so that PKNCA can evaluate `AUC0-inf`
+   and terminal half-life alongside steady-state exposure metrics.
+
+```{r cohort}
+set.seed(202310496L)
+
+make_cohort <- function(n, treatment, obs_times, ss = 0L, ii = 0, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = 4000,
+    dur       = 4,
+    evid      = 1L,
+    cmt       = "central",
+    ss        = ss,
+    ii        = ii,
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt       = 0,
+      dur       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      ss        = 0L,
+      ii        = 0,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+events <- dplyr::bind_rows(
+  make_cohort(
+    n         = n_per_arm,
+    treatment = "4 g q6h, 4-h infusion (SS)",
+    obs_times = seq(0, 6, by = 0.05),
+    ss        = 1L,
+    ii        = 6,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n         = n_per_arm,
+    treatment = "4 g single dose, 4-h infusion",
+    obs_times = seq(0, 12, by = 0.05),
+    ss        = 0L,
+    ii        = 0,
+    id_offset = n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+events_typ <- dplyr::bind_rows(
+  make_cohort(
+    n         = 1L,
+    treatment = "4 g q6h, 4-h infusion (SS)",
+    obs_times = seq(0, 6, by = 0.05),
+    ss        = 1L,
+    ii        = 6,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n         = 1L,
+    treatment = "4 g single dose, 4-h infusion",
+    obs_times = seq(0, 12, by = 0.05),
+    ss        = 0L,
+    ii        = 0,
+    id_offset = 1L
+  )
+)
+```
+
+# Simulation
+
+We solve the stochastic cohort (with log-normal IIV on `cl` and `vc`) and a
+deterministic typical-value profile (`rxode2::zeroRe()`). Because `propSd` and
+`addSd` are `fixed(0)`, the simulated `Cc` trajectories represent noise-free
+individual predicted total plasma concentrations.
+
+```{r simulate}
+mod <- readModelDb("AlarciaLacalle_2023_piperacillin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events   = events,
+  keep     = c("treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events   = events_typ,
+  keep     = c("treatment"),
+  rtol     = 1e-10,
+  atol     = 1e-12,
+  ssRtol   = 1e-10,
+  ssAtol   = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Closed-form steady-state verification for a 1-compartment 4-h IV infusion
+# (4000 mg q6h, CL = 15.36 L/h, V = 13.25 L)
+cl_typ   <- 15.36
+vc_typ   <- 13.25
+kel_typ  <- cl_typ / vc_typ
+rate_typ <- 4000 / 4
+dur_inf  <- 4
+tau_ss   <- 6
+
+cmax_ss_exact <- (rate_typ / cl_typ) * (1 - exp(-kel_typ * dur_inf)) /
+  (1 - exp(-kel_typ * tau_ss))
+cmin_ss_exact <- cmax_ss_exact * exp(-kel_typ * (tau_ss - dur_inf))
+auc_exact     <- 4000 / cl_typ
+thalf_exact   <- log(2) / kel_typ
+
+ss_typ <- sim_typ |>
+  dplyr::filter(treatment == "4 g q6h, 4-h infusion (SS)")
+
+# Measured relative error under numeric ODE integration at rtol = 1e-10 is
+# ~1e-10; 1e-6 gives > 1000x headroom while catching any structural or unit bug.
+stopifnot(
+  abs(max(ss_typ$Cc) / cmax_ss_exact - 1) < 1e-6,
+  abs(min(ss_typ$Cc) / cmin_ss_exact - 1) < 1e-6
+)
+```
+
+For the typical patient (`CL = 15.36 L/h`, `V = 13.25 L`), the derived
+elimination rate constant is `kel = 1.159 1/h` (half-life `0.598 h`), and the
+4000 mg q6h 4-hour infusion yields a steady-state total plasma `Cmax,ss` of
+`r round(cmax_ss_exact, 2)` mg/L, `Cmin,ss` of `r round(cmin_ss_exact, 2)` mg/L,
+and `AUC0-6,ss` of `r round(auc_exact, 2)` mg*h/L (`Cavg,ss` =
+`r round(auc_exact / 6, 2)` mg/L).
+
+# Concentration-time profile and PK/PD target attainment
+
+The PAGE conference abstract does not contain printed figures to replicate.
+Instead, we show the simulated steady-state concentration-time profile for the
+studied 4 g q6h 4-hour infusion regimen and evaluate the abstract's reported
+PK/PD target attainment claims (`50% fT>MIC` and `100% fT>MIC`).
+
+```{r figure-ss-vpc}
+ss_vpc <- sim |>
+  dplyr::filter(treatment == "4 g q6h, 4-h infusion (SS)") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(ss_vpc, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(ggplot2::aes(y = Q50, colour = "Simulated median (n = 200)"), linewidth = 0.9) +
+  ggplot2::geom_line(
+    data = ss_typ,
+    ggplot2::aes(x = time, y = Cc, colour = "Typical patient (zeroRe)"),
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  ggplot2::scale_y_log10() +
+  ggplot2::scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Simulated median (n = 200)" = "steelblue4",
+      "Typical patient (zeroRe)" = "firebrick"
+    )
+  ) +
+  ggplot2::labs(
+    x = "Time within steady-state dosing interval (h)",
+    y = "Total plasma piperacillin Cc (mg/L)",
+    title = "Steady-state piperacillin profile (4 g q6h, 4-h IV infusion)",
+    caption = "Shaded band: 5th to 95th percentiles across 200 virtual subjects (CL-V correlation = 0)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+To evaluate the abstract's Monte Carlo target attainment claim -- PTA >= 85%
+for MIC values up to 16 mg/L (`50% fT>MIC`) and up to 2 mg/L (`100% fT>MIC`) --
+we compute free concentrations using a representative unbound fraction `fu =
+0.70` (30% plasma protein binding, the standard literature value for
+piperacillin, as the abstract does not publish the unbound fraction used in its
+Oracle Crystal Ball simulation).
+
+```{r figure-pta}
+fu_assumed <- 0.70
+mics <- c(0.5, 1, 2, 4, 8, 16, 32)
+
+sim_ss <- sim |>
+  dplyr::filter(treatment == "4 g q6h, 4-h infusion (SS)")
+
+pta_tbl <- dplyr::bind_rows(lapply(mics, function(mic) {
+  per_subj <- sim_ss |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      ft_pct = mean(fu_assumed * Cc > mic) * 100,
+      .groups = "drop"
+    )
+  tibble::tibble(
+    MIC       = mic,
+    PTA_50    = mean(per_subj$ft_pct >= 50) * 100,
+    PTA_100   = mean(per_subj$ft_pct >= 100) * 100
+  )
+}))
+
+# For 50% fT>MIC at MIC = 16 mg/L with fu = 0.70, the model's true PTA is
+# ~98% (binomial SE ~1.0% for n = 200), well above the abstract's 85%
+# threshold across any RNG stream or thread count.
+pta_50_16 <- pta_tbl$PTA_50[pta_tbl$MIC == 16]
+stopifnot(length(pta_50_16) == 1L, pta_50_16 >= 85)
+
+pta_tbl |>
+  dplyr::rename(
+    "MIC (mg/L)"          = MIC,
+    "PTA 50% fT>MIC (%)"  = PTA_50,
+    "PTA 100% fT>MIC (%)" = PTA_100
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = paste(
+      "Simulated steady-state PTA (n = 200) for piperacillin 4 g q6h as a 4-h",
+      "infusion assuming fu = 0.70 (30% protein binding) and uncorrelated",
+      "CL-V IIV (off-diagonal covariance fixed to 0 because unreported)."
+    )
+  )
+
+pta_long <- pta_tbl |>
+  tidyr::pivot_longer(
+    cols      = c(PTA_50, PTA_100),
+    names_to  = "target",
+    values_to = "pta"
+  ) |>
+  dplyr::mutate(
+    target = dplyr::if_else(target == "PTA_50", "50% fT>MIC", "100% fT>MIC")
+  )
+
+ggplot2::ggplot(pta_long, ggplot2::aes(x = factor(MIC), y = pta, colour = target, group = target)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_point(size = 2.4) +
+  ggplot2::geom_hline(yintercept = 85, linetype = "dashed", colour = "grey40") +
+  ggplot2::geom_hline(yintercept = 90, linetype = "dotted", colour = "grey40") +
+  ggplot2::ylim(0, 100) +
+  ggplot2::labs(
+    x = "MIC (mg/L)",
+    y = "Probability of target attainment (%)",
+    colour = "PK/PD target",
+    title = "Simulated PTA across MICs (4 g q6h, 4-h IV infusion, fu = 0.70)",
+    caption = "Dashed line: 85% threshold reported in abstract; dotted line: 90% optimal threshold."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+With `fu = 0.70`, the packaged model reproduces the abstract's `50% fT>MIC`
+breakpoint of 16 mg/L (`PTA` = `r round(pta_50_16, 1)`% at 16 mg/L, dropping
+below 85% at 32 mg/L). For `100% fT>MIC` at `MIC = 2 mg/L`, the packaged model
+yields a lower PTA (`r round(pta_tbl$PTA_100[pta_tbl$MIC == 2], 1)`%) than the
+abstract's reported >= 85%. This is an expected and documented deviation: the
+abstract notes that a positive CL-V correlation was estimated in Monolix (which
+narrows the distribution of `kel = CL / V` and raises the lower tail of
+`Cmin,ss`) but does not publish its value, so the packaged model sets the
+off-diagonal covariance to `fixed(0)`. Additionally, the abstract does not
+state the protein-binding fraction or whether Oracle Crystal Ball parameterised
+its log-normal draws by arithmetic mean rather than geometric median.
+
+# PKNCA validation
+
+We run PKNCA on both the deterministic typical-value simulation (for exact
+verification against the closed-form 1-compartment IV infusion equations) and
+the 200-subject virtual cohort per arm.
+
+```{r pknca}
+prep_nca_conc <- function(df) {
+  stopifnot(
+    !anyNA(df$Cc),
+    all(df$Cc >= -1e-6 * max(df$Cc))
+  )
+  out <- df |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row per (id, treatment) without overwriting existing
+  # non-zero steady-state trough concentrations at time = 0.
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+run_two_arm_nca <- function(sim_df, ev_df) {
+  conc_all <- prep_nca_conc(sim_df)
+  dose_all <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  # Steady-state interval [0, 6]
+  ss_conc <- conc_all |> dplyr::filter(treatment == "4 g q6h, 4-h infusion (SS)")
+  ss_dose <- dose_all |> dplyr::filter(treatment == "4 g q6h, 4-h infusion (SS)")
+  ss_int <- data.frame(
+    start   = 0,
+    end     = 6,
+    cmax    = TRUE,
+    tmax    = TRUE,
+    cmin    = TRUE,
+    auclast = TRUE,
+    cav     = TRUE
+  )
+  nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(ss_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(ss_dose, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = ss_int
+  ))
+
+  # Single-dose interval [0, Inf]
+  sd_conc <- conc_all |> dplyr::filter(treatment == "4 g single dose, 4-h infusion")
+  sd_dose <- dose_all |> dplyr::filter(treatment == "4 g single dose, 4-h infusion")
+  sd_int <- data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+  nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sd_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(sd_dose, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = sd_int
+  ))
+
+  list(ss = nca_ss, sd = nca_sd)
+}
+
+nca_typ <- run_two_arm_nca(sim_typ, events_typ)
+nca_pop <- run_two_arm_nca(sim, events)
+
+# Summarize stochastic cohort NCA (median and 5th-95th percentiles)
+pop_summary <- dplyr::bind_rows(
+  as.data.frame(nca_pop$ss$result),
+  as.data.frame(nca_pop$sd$result)
+) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES),
+    q05    = quantile(PPORRES, 0.05),
+    q95    = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    parameter = nlmixr2lib::ncaParamLabel(PPTESTCD)
+  ) |>
+  dplyr::select(treatment, parameter, median, q05, q95)
+
+pop_summary |>
+  dplyr::rename(
+    "Regimen"       = treatment,
+    "NCA parameter" = parameter,
+    "Median"        = median,
+    "5th pct"       = q05,
+    "95th pct"      = q95
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = paste(
+      "Simulated virtual-cohort NCA summary (n = 200 per arm; units: mg/L for",
+      "concentrations, h for time/half-life, mg*h/L for AUC)."
+    )
+  )
+```
+
+## Comparison against analytical NCA targets
+
+The PAGE 2023 conference abstract does not publish observed NCA summary tables
+(Cmax, AUC, or half-life) for the 10-patient cohort. To verify quantitative
+accuracy of the packaged model and ODE implementation, the combined table below
+compares the simulated typical-value PKNCA estimates against the exact
+closed-form one-compartment IV infusion solutions (`CL = 15.36 L/h`,
+`V = 13.25 L`, `Dose = 4000 mg`, `Tinf = 4 h`, `tau = 6 h`).
+
+```{r nca_compare}
+cmax_sd_exact <- (rate_typ / cl_typ) * (1 - exp(-kel_typ * dur_inf))
+
+ref_ss <- tibble::tibble(
+  treatment = "4 g q6h, 4-h infusion (SS)",
+  cmax      = cmax_ss_exact,
+  tmax      = dur_inf,
+  cmin      = cmin_ss_exact,
+  auclast   = auc_exact,
+  cav       = auc_exact / tau_ss
+)
+
+ref_sd <- tibble::tibble(
+  treatment  = "4 g single dose, 4-h infusion",
+  cmax       = cmax_sd_exact,
+  tmax       = dur_inf,
+  aucinf.obs = auc_exact,
+  half.life  = thalf_exact
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ$ss,
+  reference     = ref_ss,
+  by            = "treatment",
+  units         = c(cmax = "mg/L", tmax = "h", cmin = "mg/L",
+                    auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 5
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ$sd,
+  reference     = ref_sd,
+  by            = "treatment",
+  units         = c(cmax = "mg/L", tmax = "h",
+                    aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+cmp_all <- dplyr::bind_rows(cmp_ss, cmp_sd)
+
+# Every typical-value PKNCA metric should match the exact closed-form value
+# within 1% on the 0.05 h grid (numerical trapezoid discretization error is
+# < 0.1%).
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_all$`% diff`))
+stopifnot(!anyNA(pct_vals), all(abs(pct_vals) < 1))
+
+knitr::kable(
+  cmp_all,
+  caption = "Typical-value simulated PKNCA vs. exact closed-form analytical targets. * differs by > 5%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated typical-value NCA metric reproduces its closed-form analytical
+target within 1%, confirming the structural ODEs, units, and steady-state
+infusion implementation.
+
+# Assumptions and deviations
+
+* **Conference-abstract-only source and interim status.** The sole source for
+  this extraction is PAGE 31 (2023) Abstr 10496, which reports an interim
+  analysis of an ongoing study (`n = 10` critically ill patients, 50
+  steady-state plasma samples). As the authors explicitly note in their
+  Conclusions, additional patient recruitment is required to establish a final
+  model and evaluate covariate effects.
+* **Erratum -- unreported CL-V IIV correlation.** The abstract states that "The
+  model included correlation between CL and V" in Monolix 2023R1, but does not
+  report the estimated correlation coefficient or covariance. Per library
+  convention, no placeholder correlation was substituted; the off-diagonal
+  covariance is encoded as `fixed(0)` in the 2x2 OMEGA block
+  (`etalcl + etalvc ~ c(0.224264, fixed(0), 0.066931)`). Omitting a positive
+  CL-V correlation increases simulated variability in `kel = CL / V`, which
+  lowers the simulated `100% fT>MIC` PTA at `MIC = 2 mg/L` relative to the
+  abstract's >= 85% report.
+* **Erratum -- unreported combined residual error magnitudes.** The abstract
+  states that "The residual error was estimated using a combined error model"
+  but omits both the proportional and additive error estimates. Both `propSd`
+  and `addSd` are therefore encoded as `fixed(0)` rather than replaced with
+  class-typical placeholders. Simulations from the packaged model yield
+  noise-free individual predictions (`IPRED`).
+* **IIV CV% conversion.** The abstract reports IIV as `CV%` (`50.14%` on CL and
+  `26.31%` on V). Following standard log-normal parameterisation, these are
+  converted to variance on the log scale via `omega^2 = log(CV^2 + 1)`
+  (`0.224264` for CL and `0.066931` for V).
+* **Unstated unbound fraction in PTA simulations.** The abstract evaluates
+  `50% fT>MIC` and `100% fT>MIC` via Monte Carlo simulation in Oracle Crystal
+  Ball (10,000 subjects) without stating the piperacillin protein-binding
+  fraction applied. The PTA illustration in this vignette applies `fu = 0.70`
+  (30% protein binding, standard for piperacillin) to total plasma
+  concentrations `Cc`; `fu` is not built into the model file because the
+  underlying HPLC-UV assay measured total plasma piperacillin.
+* **Excluded covariates and missing demographics.** Age, creatinine clearance,
+  albumin, glucose, gender, APACHE, body weight, and other unspecified
+  variables were screened via SCM without retention. The five general canonical
+  covariates (`AGE`, `CRCL`, `ALB`, `SEXF`, `WT`) are documented in
+  `covariatesDataExcluded`; `glucose` and `APACHE` (whose exact definitions and
+  units are not stated in the abstract) are recorded in `population$notes`.
+  Baseline demographic ranges were not published in the abstract.
+* **Non-ASCII transliteration.** Author diacritics in the citation
+  (`Rodriguez Gascon`) are transliterated to plain ASCII to comply with R
+  package data and documentation checks.

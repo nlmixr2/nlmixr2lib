@@ -17,7 +17,16 @@ Betts_2019_pf_06671008_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkg0")
+  paper_specific_parameters <- c(
+    "lv1_perkg",
+    "lv2_perkg",
+    "lcld_perkg",
+    "d_diff",
+    "mpcad",
+    "tumor_cells_g",
+    "tcellst_tumor",
+    "permeability_tumor"
+  )
 
   compartmentData <- list(
     central = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -80,6 +89,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     notes = "Primary fit parameters (kmax, kc50, tau, kg0, kg, Mmax; Table II p6-7) are from HCT-116 T cell engrafted model (footnote a in Table II). Companion cell-line fits reported by the paper: HCT-116 adoptive transfer (kmax 1.32 /day, kc50 6.9e-5 nM, tau 3.99 d, TSC 0.011 pM) and SUM-149 adoptive transfer (kmax 0.74 /day, kc50 1.0e-4 nM, tau 4.78 d, TSC 0.0092 pM); see vignette narrative."
   )
 
+  paper_specific_compartments <- c("drug_cd3_tumor", "drug_pcad_tumor")
+
   ini({
     # Structural PK, per-kg values (Betts 2019 Table II p6, mouse HCT-116 engrafted PK fit; Monolix v4.3.3)
     lv1_perkg  <- log(49.6);  label("Central volume of distribution per kg body weight (mL/kg)")           # Table II p6: V1 = 49.6 (9% CV)
@@ -94,7 +105,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     koff_pcad  <- fixed(0.74);   label("Dissociation rate for PF-06671008 to P-cadherin (1/h)")            # Table II p6
 
     # Tumor-penetration system parameters (Betts 2019 Table II p6; source ref 19)
-    p_perm     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
+    permeability_tumor     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
     d_diff     <- fixed(0.022);  label("Drug diffusivity into tumor (cm^2/day)")                             # Table II p6
     void_frac  <- fixed(0.24);   label("Tumor void fraction for drug (unitless)")                            # Table II p6
     r_capillary      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
@@ -116,18 +127,18 @@ Betts_2019_pf_06671008_qsp <- function() {
     tcellst_tumor <- fixed(5e8);    label("Steady-state T cell density in tumor (cells/L)")                  # Betts 2019 Fig 3 baseline
 
     # Tumor growth (HCT-116 T-cell engrafted; Betts 2019 Table II p6 col a)
-    lkg0        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
+    ltumor_exp_growth        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
     lkgrow         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
-    lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
-    psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
+    lpopmax_tumor       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
+    pow_growth_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
     lkkill  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
     lkc50  <- log(2.0e-4);         label("Trimer concentration at half-maximum kill rate kc50 (nM)")          # Table II p7 col a: kC50 = 2.0e-4 (15% CV)
-    ltau   <- log(2.25);           label("Transduction time between tumor compartments tau (day)")            # Table II p7 col a: tau = 2.25 (3% CV)
+    lmtt_damaged_cells   <- log(2.25);           label("Transduction time between tumor compartments tau (day)")            # Table II p7 col a: tau = 2.25 (3% CV)
 
     # IIV - HCT-116 T-cell engrafted (Betts 2019 Table II p7 col a)
-    etalkg0 ~ 0.12   # Omega kg0 = 0.12 (25% CV)                                                              # Table II p7 col a
+    etaltumor_exp_growth ~ 0.12   # Omega kg0 = 0.12 (25% CV)                                                              # Table II p7 col a
     etalkgrow  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
 
     # Residual error - mouse serum PK (Betts 2019 Table II p6). Tumor-volume
@@ -156,12 +167,12 @@ Betts_2019_pf_06671008_qsp <- function() {
     # ============================================================
     # Individual PD parameters
     # ============================================================
-    kg0_i  <- exp(lkg0 + etalkg0)                    # 1/day
+    kg0_i  <- exp(ltumor_exp_growth + etaltumor_exp_growth)                    # 1/day
     kg_i   <- exp(lkgrow  + etalkgrow)                     # mm^3/day
-    mmax   <- exp(lmmax)                             # mm^3
+    popmax_tumor   <- exp(lpopmax_tumor)                             # mm^3
     kmax_i <- exp(lkkill)                             # 1/day
     kc50_i <- exp(lkc50)                             # nM
-    tau_i  <- exp(ltau)                              # day
+    tau_i  <- exp(lmtt_damaged_cells)                              # day
 
     # ============================================================
     # Tumor geometry - sphere radius from total tumor volume w (mm^3)
@@ -178,7 +189,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # (6 D / Rtumor^2)        units: cm^2/day / cm^2   = 1/day
     # Multiplied by (C1 - C3/eps) [nM] -> nM/day. C3 == state 'tumor'.
     # ============================================================
-    perm_term <- 2.0 * p_perm * r_capillary / (r_krogh * r_krogh)              # 1/day
+    perm_term <- 2.0 * permeability_tumor * r_capillary / (r_krogh * r_krogh)              # 1/day
     diff_term <- 6.0 * d_diff / (r_tumor_cm * r_tumor_cm)                # 1/day
     kdisp     <- perm_term + diff_term                                   # 1/day
     tumor_disposition <- kdisp * (central - tumor / void_frac)           # nM/day
@@ -190,8 +201,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     # TotCD3t uses fixed steady-state tcellst_tumor (cells/L).
     # ============================================================
     n_avogadro <- 6.023e23                                                # 1/mol
-    totPcadt <- (tumor_cells_g * mpcad) / n_avogadro * 1e9                # nM
-    totCD3t  <- (tcellst_tumor * cd3_receptors) / n_avogadro * 1e9        # nM
+    Pcadt_total <- (tumor_cells_g * mpcad) / n_avogadro * 1e9                # nM
+    CD3t_total  <- (tcellst_tumor * cd3_receptors) / n_avogadro * 1e9        # nM
 
     # ============================================================
     # Binding rate constants (1/nM/h -> 1/nM/day; 1/h -> 1/day).
@@ -205,8 +216,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     # Free receptor/receptor complex concentrations in the tumor void.
     # Paper divides (TotX - dimer - trimer) by epsilon (void fraction) to get accessible concentration.
     # ============================================================
-    free_pcad <- (totPcadt - drug_pcad_tumor - trimer) / void_frac
-    free_cd3  <- (totCD3t  - drug_cd3_tumor  - trimer) / void_frac
+    pcad_unbound <- (Pcadt_total - drug_pcad_tumor - trimer) / void_frac
+    cd3_unbound  <- (CD3t_total  - drug_cd3_tumor  - trimer) / void_frac
     # Eqs 4, 14 and 15 (pp. 5, 7) print the association terms as
     # kon * C3 * (TotX - ...)/eps; the model uses C3/eps, the void
     # concentration that Eq 3 uses in its gradient (C1 - C3/eps).
@@ -227,16 +238,16 @@ Betts_2019_pf_06671008_qsp <- function() {
     d/dt(peripheral1) <-  k12 * central * v1 / v2 - k21 * peripheral1
 
     # C3 in tumor (Betts 2019 Eq 4)
-    d/dt(tumor)       <-  tumor_disposition - kon_pcad_d * c3 * free_pcad + koff_pcad_d * drug_pcad_tumor - kon_cd3_d * c3 * free_cd3 + koff_cd3_d * drug_cd3_tumor
+    d/dt(tumor)       <-  tumor_disposition - kon_pcad_d * c3 * pcad_unbound + koff_pcad_d * drug_pcad_tumor - kon_cd3_d * c3 * cd3_unbound + koff_cd3_d * drug_cd3_tumor
 
     # drug_cd3_tumor (Betts 2019 Eq 14)
-    d/dt(drug_cd3_tumor)       <-  kon_cd3_d * c3 * free_cd3 - koff_cd3_d * drug_cd3_tumor - kon_pcad_d * drug_cd3_tumor * free_pcad + koff_pcad_d * trimer
+    d/dt(drug_cd3_tumor)       <-  kon_cd3_d * c3 * cd3_unbound - koff_cd3_d * drug_cd3_tumor - kon_pcad_d * drug_cd3_tumor * pcad_unbound + koff_pcad_d * trimer
 
     # drug_pcad_tumor (Betts 2019 Eq 15) - includes internalization of drug-Pcad dimer at rate kint
-    d/dt(drug_pcad_tumor)      <-  kon_pcad_d * c3 * free_pcad - koff_pcad_d * drug_pcad_tumor - kon_cd3_d * drug_pcad_tumor * free_cd3 + koff_cd3_d * trimer - kint * drug_pcad_tumor
+    d/dt(drug_pcad_tumor)      <-  kon_pcad_d * c3 * pcad_unbound - koff_pcad_d * drug_pcad_tumor - kon_cd3_d * drug_pcad_tumor * cd3_unbound + koff_cd3_d * trimer - kint * drug_pcad_tumor
 
     # trimer (Betts 2019 Eq 16)
-    d/dt(trimer)      <-  kon_cd3_d * drug_pcad_tumor * free_cd3 + kon_pcad_d * drug_cd3_tumor * free_pcad - koff_cd3_d * trimer - koff_pcad_d * trimer
+    d/dt(trimer)      <-  kon_cd3_d * drug_pcad_tumor * cd3_unbound + kon_pcad_d * drug_cd3_tumor * pcad_unbound - koff_cd3_d * trimer - koff_pcad_d * trimer
 
     # ============================================================
     # Tumor kill and 4-compartment transduction (Betts 2019 Eqs 17-22).
@@ -246,8 +257,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     kkill <- kmax_i * trimer / (kc50_i + trimer)                                       # 1/day (Eq 17)
 
     # Modified Simeoni logistic switch (Eq 18): exponential-then-linear growth minus kill
-    grow_num <- kg0_i * (1 - w_safe / mmax) * cycling_cells
-    grow_den <- (1 + (kg0_i / kg_i)^psi_switch * w_safe^psi_switch)^(1.0 / psi_switch)
+    grow_num <- kg0_i * (1 - w_safe / popmax_tumor) * cycling_cells
+    grow_den <- (1 + (kg0_i / kg_i)^pow_growth_switch * w_safe^pow_growth_switch)^(1.0 / pow_growth_switch)
     d/dt(cycling_cells)  <- grow_num / grow_den - kkill * cycling_cells                 # (Eq 18)
     d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / tau_i               # (Eq 19)
     d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / tau_i                    # (Eq 20)

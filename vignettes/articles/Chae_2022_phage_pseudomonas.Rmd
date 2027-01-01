@@ -1,0 +1,654 @@
+---
+title: "Bacteriophage therapy against P. aeruginosa (Chae 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bacteriophage therapy against P. aeruginosa (Chae 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chae_2022_phage_infection_invitro"))$reference`
+* Abstract URL: <https://www.page-meeting.org/?abstract=10022>
+* Models packaged from this source:
+  1. **`Chae_2022_phage_infection_invitro`** -- `r rxode2::rxode(readModelDb("Chae_2022_phage_infection_invitro"))$description`
+  2. **`Chae_2022_phage_adsorption_invitro`** -- `r rxode2::rxode(readModelDb("Chae_2022_phage_adsorption_invitro"))$description`
+
+Chae and colleagues (PAGE 30, 2022, Abstract 10022) characterized the in vitro
+and in vivo preclinical pharmacodynamics of three bacteriophage strains
+(**1304a**, **1172**, and **1787**) targeting carbapenem-resistant
+*Pseudomonas aeruginosa* strain 15-4. The poster presents two fully
+parameterized in vitro mechanistic ODE models, packaged here as two separate
+model files sharing this validation article:
+
+1. **Bacterial growth / phage infection model** (`Chae_2022_phage_infection_invitro`,
+   Poster Section 2.1, Eqs. 1-9, Table 1, Figure 1): an eight-state ODE system
+   describing untreated bacterial growth with two susceptible subpopulations
+   (`B1`, `B2`) of distinct carrying capacities, a pre-existing phage-resistant
+   subpopulation (`R`), two-stage infected and lysing transit compartments
+   (`I1`, `L1`, `I2`, `L2`) capturing the latent period, and phage titer (`P`).
+2. **Phage adsorption kinetics model** (`Chae_2022_phage_adsorption_invitro`,
+   Poster Section 2.2, Eqs. 10-11, Table 2, Figure 2): a two-state linear ODE
+   system (following Moldovan et al., 2007) describing reversible phage-bacteria
+   binding (`k`), reversible dissociation (`k'`), and irreversible binding
+   (`k''`) for phages 1304a and 1172 over 25 min.
+
+The poster also describes a third analysis (Section 2.3, Figure 3) linking
+predicted bacterial burden to mouse and rat survival under phage 1304a
+(MOI = 50) using a Weibull hazard function with shape parameter 2. Because the
+Weibull scale parameter, hazard-burden proportionality constant, and in vivo
+CFU-to-OD600 scaling are not reported in the abstract or poster, the survival
+sub-model cannot be reconstructed from the source and is not packaged (see
+Assumptions and deviations).
+
+```{r load-models}
+mod_inf <- rxode2::rxode(readModelDb("Chae_2022_phage_infection_invitro"))
+mod_ads <- rxode2::rxode(readModelDb("Chae_2022_phage_adsorption_invitro"))
+```
+
+# Population and experimental system
+
+Both packaged models describe in vitro preclinical assays using
+carbapenem-resistant *Pseudomonas aeruginosa* strain 15-4:
+
+* **Lysis kinetics and one-step growth assays** (`Chae_2022_phage_infection_invitro`):
+  untreated bacterial growth curves were first fitted to estimate growth and
+  carrying-capacity parameters across two baseline inoculum replicates
+  (Experiment 1: `B0 = 0.017` OD600; Experiment 2: `B0 = 0.008` OD600),
+  followed by phage lysis kinetics over 0-6 h with phage strains 1304a, 1172,
+  and 1787 across multiplicities of infection (MOI) from 0.0001 to 10.
+* **Phage adsorption assays** (`Chae_2022_phage_adsorption_invitro`):
+  bacterial suspensions at constant density `B0 = 1.0e8 CFU/mL` were mixed with
+  phage 1304a (`MOI = 0.1`, i.e., `1.0e7 PFU/mL`) or phage 1172 (`MOI = 0.01`,
+  i.e., `1.0e6 PFU/mL`) in three replicates per strain, and the fraction of
+  unadsorbed free phage was measured over 0-25 min.
+
+All nonlinear regression and mixed-effects analyses were performed in Monolix
+R2021a. The same metadata are accessible programmatically via
+`readModelDb("Chae_2022_phage_infection_invitro")()$population` and
+`readModelDb("Chae_2022_phage_adsorption_invitro")()$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` line in both model files. The tables below collect every parameter,
+ODE equation, and dimensional check in one place.
+
+## Model 1: Bacterial growth / phage infection (`Chae_2022_phage_infection_invitro`)
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `linoculum_high_density` (`B0`, Exp 1) | `log(0.017)` | OD600 | Poster Table 1 (SE 0.0012, RSE 7.26%) |
+| `linoculum_low_density` (`B0`, Exp 2) | `log(0.008)` | OD600 | Poster Table 1 (SE 0.0019, RSE 23.58%) |
+| `lkgrow` (`g`) | `log(1.66)` | 1/h | Poster Table 1 (SE 0.029, RSE 1.73%) |
+| `lkgrow_res_1304a` (`g'`, 1304a) | `log(1.65)` | 1/h | Poster Table 1 (SE 0.025, RSE 1.54%) |
+| `lkgrow_res_1172` (`g'`, 1172) | `log(1.17)` | 1/h | Poster Table 1 (SE 0.0031, RSE 0.27%) |
+| `kgrow_res_1787` (`g'`, 1787) | `fixed(0)` | 1/h | Poster Table 1 (`0.0`, SE `-`, RSE `-`) |
+| `f_susceptible_high_capacity` (Fraction of `B2`) | `0.042` | fraction | Poster Table 1 (SE 0.0013, RSE 3.06%) |
+| `lpopmax_susceptible_low_capacity` (`Bmax,1`, majority `B1`) | `log(1.07)` | OD600 | Poster Table 1 (printed as `B2 = 1.07`, SE 0.0016, RSE 0.147%; transposed with `B1`, see Errata) |
+| `lpopmax_susceptible_high_capacity` (`Bmax,2`, minority `B2`) | `log(2.62)` | OD600 | Poster Table 1 (printed as `B1 = 2.62`, SE 0.021, RSE 0.809%; transposed with `B2`, see Errata) |
+| `lbmax_res` (`Rmax`) | `log(1.8)` | OD600 | Poster Table 1 (SE 0.011, RSE 0.59%) |
+| `lkads_1304a` (`k_1304a`) | `log(0.38)` | 1/(h*OD600) | Poster Table 1 (`0.38 mL/h/OD600`, SE 0.14, RSE 35.9%; abstract `1.85e-9 mL/h`) |
+| `lkads_1172` (`k_1172`) | `log(6)` | 1/(h*OD600) | Poster Table 1 (`6 mL/h/OD600`, SE 1.56, RSE 26.1%; abstract `3.0e-8 mL/h`) |
+| `lkads_1787` (`k_1787`) | `log(12.63)` | 1/(h*OD600) | Poster Table 1 (`12.63 mL/h/OD600`, SE 0.12, RSE 0.935%; abstract `6.32e-8 mL/h`) |
+| `f_res_1304a_1172` (`f_R`, 1304a/1172) | `0.0091` | fraction | Poster Table 1 (SE 0.0051, RSE 56.5%; abstract `0.0091`) |
+| `f_res_1787` (`f_R`, 1787) | `fixed(0)` | fraction | Poster Table 1 (`0.0`, SE `-`, RSE `-`; abstract "near zero") |
+| `lk_infected_lysing` (`v`) | `log(0.39)` | 1/h | Poster Table 1 (SE 0.042, RSE 11.0%) |
+| `lklysis_infected` (`w`) | `log(11.29)` | 1/h | Poster Table 1 (SE 0.087, RSE 0.773%) |
+| `lburst` (`b`) | `log(124.2)` | virions/cell | Poster Table 1 (SE 13.01, RSE 10.5%; abstract `124`) |
+| `addSd` | `fixed(0)` | OD600 | Not reported in abstract or poster; set to 0 (see Errata) |
+| `d/dt(B1)`, `d/dt(B2)` | n/a | OD600/h | Poster Eqs. 1-2 |
+| `d/dt(P)` | n/a | OD600/h | Poster Eq. 3 |
+| `d/dt(I1)`, `d/dt(L1)`, `d/dt(I2)`, `d/dt(L2)` | n/a | OD600/h | Poster Eqs. 4-7 (inflow sign corrected to `+k_i P_i B_j`, see Errata) |
+| `d/dt(R)`, `Btot` | n/a | OD600/h, OD600 | Poster Eqs. 8-9 |
+
+### Dimensional analysis for Model 1
+
+Every state (`B1`, `B2`, `I1`, `L1`, `I2`, `L2`, `R`, `P`) is carried in OD600
+units (`1 OD600 = 2e8 CFU/mL` for bacteria and `1 OD600-eq = 2e8 PFU/mL` for
+phage, so `P(0) = MOI * B0` directly):
+
+| ODE / expression | Term | Term units | Result |
+|---|---|---|---|
+| `d/dt(B1)` | `g * B1 * (1 - Btot / Bmax1)` | `(1/h) * OD600 * (unitless)` | `OD600/h` |
+| `d/dt(B1)` | `-k_i * P * B1` | `[1/(h*OD600)] * OD600 * OD600` | `OD600/h` |
+| `d/dt(P)` | `-k_i * P * (B1 + B2)` | `[1/(h*OD600)] * OD600 * OD600` | `OD600/h` |
+| `d/dt(P)` | `+b * w * (L1 + L2)` | `(unitless) * (1/h) * OD600` | `OD600/h` |
+| `d/dt(I1)`, `d/dt(I2)` | `+k_i * P * Bj - v * Ij` | `OD600/h - (1/h)*OD600` | `OD600/h` |
+| `d/dt(L1)`, `d/dt(L2)` | `v * Ij - w * Lj` | `(1/h)*OD600 - (1/h)*OD600` | `OD600/h` |
+| `d/dt(R)` | `g' * R * (1 - Btot / Rmax)` | `(1/h) * OD600 * (unitless)` | `OD600/h` |
+
+The conversion factor `2e8 CFU/mL per OD600` reconciles the abstract's
+adsorption rate constants (`1.85e-9`, `3.0e-8`, and `6.32e-8 mL/h`, i.e.,
+`mL/(CFU*h)`) with Poster Table 1 (`0.38`, `6`, and `12.63 mL/h/OD600`):
+`0.38 / 1.85e-9 = 2.05e8`, `6 / 3.0e-8 = 2.00e8`, and
+`12.63 / 6.32e-8 = 2.00e8`.
+
+## Model 2: Phage adsorption kinetics (`Chae_2022_phage_adsorption_invitro`)
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `linoculum` (`B0`) | `fixed(log(1e8))` | CFU/mL | Poster Section 2.2 ("bacterial density of 1.0 x 10^8 CFU/mL") |
+| `lk_bind` (`k`) | `log(1.38e-8)` | mL/(CFU*min) | Poster Table 2 (`1.38 x 10^-8 ml/min`, SE 0.036, RSE 2.61%) |
+| `lk_diss_1304a` (`k'`, 1304a) | `log(1.79)` | 1/min | Poster Table 2 (`1.79 /min`, SE 0.094, RSE 5.27%) |
+| `lk_diss_1172` (`k'`, 1172) | `log(0.16)` | 1/min | Poster Table 2 (`0.16 /min`, SE 0.016, RSE 10.0%) |
+| `lk_ads_irrev` (`k''`) | `log(0.24)` | 1/min | Poster Table 2 (`0.24 /min`, SE 0.013, RSE 5.46%) |
+| `addSd` | `fixed(0)` | fraction | Not reported in abstract or poster; set to 0 (see Errata) |
+| `d/dt(P)`, `d/dt(C)` | n/a | fraction/min | Poster Eqs. 10-11 |
+
+### Dimensional analysis for Model 2
+
+Both `P` and `C` share the units of the bolus dose into `P` (`fraction` when
+`amt = 1`, matching Figure 2; or `PFU/mL` when dosed in titer units). The
+pseudo-first-order binding rate is `k * B0 = 1.38e-8 mL/(CFU*min) * 1.0e8 CFU/mL = 1.38 /min`,
+so every RHS term in Eqs. 10-11 has units `(1/min) * [state] = [state]/min`.
+
+# Model 1 validation: bacterial growth and phage infection
+
+Because this is a mechanistic in vitro predator-prey model rather than a
+drug-concentration PK model, validation uses equilibrium / carrying-capacity
+checks, mass-balance flux verification, and reproduction of Figure 1 rather
+than non-compartmental analysis (PKNCA).
+
+## Untreated bacterial growth and carrying-capacity equilibrium
+
+Without phage (`P(0) = 0`), untreated *P. aeruginosa* 15-4 exhibits biphasic
+logistic growth: the 95.8% majority subpopulation (`B1`, carrying capacity
+`1.07 OD600`) expands first toward a shoulder near `1.07 OD600` at 4 h, after
+which the 4.2% minority subpopulation (`B2`, carrying capacity `2.62 OD600`)
+grows to dominate the stationary phase and approaches `2.62 OD600` by 24 h.
+
+```{r untreated-growth, fig.cap = "Untreated P. aeruginosa 15-4 growth in Experiment 1 (B0 = 0.017 OD600) and Experiment 2 (B0 = 0.008 OD600), showing the biphasic transition from B1 (Bmax = 1.07) to B2 (Bmax = 2.62)."}
+make_inf_events <- function(id, times, moi, b0, exp2 = 0, p1172 = 0, p1787 = 0,
+                            phage_label = "Phage 1304a", exp_label = "Experiment 1") {
+  obs <- tibble(
+    id = id,
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "B1",
+    STUDY_EXP2 = exp2,
+    STUDY_PHAGE1172 = p1172,
+    STUDY_PHAGE1787 = p1787,
+    phage = phage_label,
+    experiment = exp_label,
+    MOI = moi
+  )
+  if (moi > 0) {
+    dose <- tibble(
+      id = id,
+      time = 0,
+      evid = 1L,
+      amt = moi * b0,
+      cmt = "P",
+      STUDY_EXP2 = exp2,
+      STUDY_PHAGE1172 = p1172,
+      STUDY_PHAGE1787 = p1787,
+      phage = phage_label,
+      experiment = exp_label,
+      MOI = moi
+    )
+    return(bind_rows(dose, obs) |> arrange(id, time, desc(evid)))
+  }
+  obs
+}
+
+ev_ctrl <- bind_rows(
+  make_inf_events(1L, seq(0, 24, by = 0.25), moi = 0, b0 = 0.017, exp2 = 0,
+                  phage_label = "Control (no phage)", exp_label = "Experiment 1 (B0 = 0.017)"),
+  make_inf_events(2L, seq(0, 24, by = 0.25), moi = 0, b0 = 0.008, exp2 = 1,
+                  phage_label = "Control (no phage)", exp_label = "Experiment 2 (B0 = 0.008)")
+)
+stopifnot(!anyDuplicated(ev_ctrl[, c("id", "time", "evid")]))
+
+sim_ctrl <- rxode2::rxSolve(
+  mod_inf,
+  events = ev_ctrl,
+  keep = c("experiment", "STUDY_EXP2"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_ctrl$Btot),
+  all(sim_ctrl$Btot >= -1e-6 * max(sim_ctrl$Btot))
+)
+
+# Verify initial-condition mass balance and stationary carrying capacity
+e1 <- sim_ctrl |> filter(STUDY_EXP2 == 0)
+e2 <- sim_ctrl |> filter(STUDY_EXP2 == 1)
+stopifnot(
+  abs(e1$Btot[e1$time == 0] - 0.017) < 1e-8,
+  abs(e2$Btot[e2$time == 0] - 0.008) < 1e-8,
+  abs(e1$Btot[e1$time == 24] - 2.62) / 2.62 < 1e-3,
+  abs(e2$Btot[e2$time == 24] - 2.62) / 2.62 < 1e-3
+)
+
+sim_ctrl |>
+  select(time, experiment, Btot, B1, B2, R) |>
+  pivot_longer(cols = c(Btot, B1, B2, R), names_to = "state", values_to = "od600") |>
+  ggplot(aes(time, od600, colour = state)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~experiment) +
+  labs(
+    x = "Time (h)",
+    y = "Bacterial density (OD600)",
+    colour = "State",
+    title = "Untreated bacterial growth (Experiment 1 and Experiment 2)"
+  ) +
+  theme_bw()
+```
+
+## Mass-balance and stoichiometry check
+
+At `t = 0`, the nested initial-condition partition satisfies
+`B1(0) + B2(0) + R(0) = B0` exactly. During active phage infection, the
+corrected inflow terms `+k_i * P * B1` and `+k_i * P * B2` into `I1` and `I2`
+keep all bacterial and phage states non-negative and ensure strict cell
+conservation across the adsorption step (`B1 -> I1 -> L1` and
+`B2 -> I2 -> L2`).
+
+```{r flux-check}
+ev_flux <- make_inf_events(
+  id = 1L, times = seq(0, 6, by = 0.1), moi = 0.1, b0 = 0.017,
+  exp2 = 0, p1172 = 1, p1787 = 0, phage_label = "Phage 1172"
+)
+sim_flux <- rxode2::rxSolve(
+  mod_inf,
+  events = ev_flux,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_flux$Btot))
+
+# Every state remains non-negative (within relative ODE tolerance) and Btot equals state sum
+states_sum <- with(sim_flux, B1 + B2 + I1 + I2 + L1 + L2 + R)
+stopifnot(
+  max(abs(sim_flux$Btot - states_sum)) < 1e-10,
+  all(sim_flux$B1 >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$B2 >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$I1 >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$L1 >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$I2 >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$L2 >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$R >= -1e-6 * max(sim_flux$Btot)),
+  all(sim_flux$P >= -1e-6 * max(sim_flux$P)),
+  max(sim_flux$I1) > 0.05,  # confirms positive infection flux into I1
+  max(sim_flux$P) > 10 * (0.1 * 0.017) # confirms lytic phage amplification
+)
+```
+
+## Replication of Figure 1: phage-induced bacterial lysis across MOIs
+
+We simulate all three phage strains (**1304a**, **1172**, **1787**) across
+MOIs spanning `0.0001` to `10` (both Experiment 1 and Experiment 2 initial
+densities) over 0-6 h and compare the trajectories and 2.5th / 50th / 97.5th
+percentile envelope against Figure 1 of Chae (2022).
+
+```{r figure-1, fig.height = 5.5, fig.cap = "Replicates Figure 1 of Chae 2022: simulated bacterial density (OD600) over 0-6 h for phages 1304a, 1172, and 1787 across MOI 0.0001 to 10 (Experiment 1 solid, Experiment 2 dashed)."}
+mois <- c(1e-4, 1e-3, 1e-2, 1e-1, 1, 10)
+strain_specs <- tibble(
+  phage = c("Phage 1304a", "Phage 1172", "Phage 1787"),
+  p1172 = c(0, 1, 0),
+  p1787 = c(0, 0, 1)
+)
+exp_specs <- tibble(
+  experiment = c("Experiment 1", "Experiment 2"),
+  exp2 = c(0, 1),
+  b0 = c(0.017, 0.008)
+)
+
+grid_fig1 <- tidyr::crossing(strain_specs, exp_specs, MOI = mois) |>
+  mutate(id = row_number())
+
+events_fig1 <- bind_rows(lapply(seq_len(nrow(grid_fig1)), function(i) {
+  row <- grid_fig1[i, ]
+  make_inf_events(
+    id = row$id,
+    times = seq(0, 6, by = 0.1),
+    moi = row$MOI,
+    b0 = row$b0,
+    exp2 = row$exp2,
+    p1172 = row$p1172,
+    p1787 = row$p1787,
+    phage_label = row$phage,
+    exp_label = row$experiment
+  )
+}))
+stopifnot(!anyDuplicated(events_fig1[, c("id", "time", "evid")]))
+
+sim_fig1 <- rxode2::rxSolve(
+  mod_inf,
+  events = events_fig1,
+  keep = c("phage", "experiment", "MOI"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_fig1$Btot),
+  all(sim_fig1$Btot >= -1e-6 * max(sim_fig1$Btot))
+)
+
+sim_fig1$phage <- factor(sim_fig1$phage, levels = c("Phage 1304a", "Phage 1172", "Phage 1787"))
+sim_fig1$MOI_label <- factor(
+  as.character(sim_fig1$MOI),
+  levels = as.character(mois)
+)
+
+ggplot(sim_fig1, aes(time, Btot, colour = MOI_label, linetype = experiment)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~phage, ncol = 2) +
+  coord_cartesian(ylim = c(0, 1.75)) +
+  labs(
+    x = "Time (h)",
+    y = "Bacterial density (OD600)",
+    colour = "MOI",
+    linetype = "Replicate",
+    title = "Figure 1 -- Simulated in vitro bacterial growth and phage lysis",
+    caption = "Replicates Figure 1 of Chae 2022 (PAGE 30 Abstr 10022)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1-summary}
+# Summarize 6 h OD600 and peak OD600 across MOIs (Experiment 1) to verify abstract claims
+fig1_tab <- sim_fig1 |>
+  filter(experiment == "Experiment 1", MOI %in% c(1e-4, 1e-2, 1, 10)) |>
+  group_by(phage, MOI) |>
+  summarise(
+    peak_od600 = max(Btot),
+    od600_6h = Btot[which.min(abs(time - 6))],
+    resistant_6h = R[which.min(abs(time - 6))],
+    .groups = "drop"
+  )
+
+fig1_tab |>
+  dplyr::rename(
+    "Phage strain" = phage,
+    "MOI" = MOI,
+    "Peak OD600 (0-6 h)" = peak_od600,
+    "OD600 at 6 h" = od600_6h,
+    "Resistant R at 6 h (OD600)" = resistant_6h
+  ) |>
+  knitr::kable(
+    digits = c(0, 4, 3, 3, 3),
+    caption = "Simulated Experiment 1 lysis kinetics summary across phage strains and MOIs."
+  )
+
+# Quantitative verification of Chae 2022 abstract Results:
+# 1) Phage 1304a shows negligible efficacy at MOI 0.0001 (6 h OD600 > 1.4, near control 1.54),
+#    and clear suppression only at MOI 10 (6 h OD600 < 0.7).
+# 2) Phages 1172 and 1787 suppress bacterial density strongly even at MOI 0.0001 (6 h OD600 < 0.3).
+# 3) Phage 1787 has zero resistant bacteria (R = 0), whereas 1172 shows resistant regrowth at MOI 10.
+get_val <- function(ph, m, col) {
+  v <- fig1_tab[[col]][fig1_tab$phage == ph & fig1_tab$MOI == m]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  get_val("Phage 1304a", 1e-4, "od600_6h") > 1.4,
+  get_val("Phage 1304a", 10, "od600_6h") < 0.7,
+  get_val("Phage 1172", 1e-4, "od600_6h") < 0.35,
+  get_val("Phage 1787", 1e-4, "od600_6h") < 0.20,
+  get_val("Phage 1787", 10, "resistant_6h") == 0,
+  get_val("Phage 1172", 10, "resistant_6h") > 0.1
+)
+```
+
+### Diagnostic check: Table 1 `B1`/`B2` carrying-capacity transposition
+
+Poster Table 1 prints `Fraction of B2 = 0.042` alongside
+`Carrying capacity: B1 = 2.62 (RSE 0.809%), B2 = 1.07 (RSE 0.147%)`. Assigning
+`Bmax = 2.62` to the 95.8% majority (`B1`) and `Bmax = 1.07` to the 4.2%
+minority (`B2`) produces `Btot(6 h) = 2.27-2.60 OD600` for Phage 1304a at low
+MOI -- well above Figure 1's entire y-axis ceiling (`1.75 OD600`) -- and
+renders `Bmax,2 = 1.07` virtually unidentifiable (`< 0.2%` change in `Btot`
+for a `+10%` shift in `Bmax,2`, incompatible with its `0.147%` RSE). Transposing
+the carrying capacities so the 95.8% majority has `Bmax = 1.07` and the 4.2%
+minority has `Bmax = 2.62` reproduces all three panels of Figure 1 and explains
+the tight `0.147%` RSE on `1.07`.
+
+```{r b1-b2-diagnostic}
+# Compare packaged (transposed) vs literal Table 1 pairing on Phage 1304a (Exp 1, MOI 1e-4)
+ev_diag <- make_inf_events(1L, 0:6, moi = 1e-4, b0 = 0.017, exp2 = 0, p1172 = 0, p1787 = 0)
+s_transposed <- rxode2::rxSolve(mod_inf, events = ev_diag, returnType = "data.frame")
+s_literal <- rxode2::rxSolve(
+  mod_inf,
+  events = ev_diag,
+  params = c(lpopmax_susceptible_low_capacity = log(2.62), lpopmax_susceptible_high_capacity = log(1.07)),
+  returnType = "data.frame"
+)
+
+diag_tab <- tibble(
+  time_h = 0:6,
+  packaged_Btot = s_transposed$Btot,
+  literal_Btot = s_literal$Btot
+)
+diag_tab |>
+  dplyr::rename(
+    "Time (h)" = time_h,
+    "Packaged: B1(95.8%)=1.07, B2(4.2%)=2.62 (OD600)" = packaged_Btot,
+    "Literal Table 1: B1(95.8%)=2.62, B2(4.2%)=1.07 (OD600)" = literal_Btot
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Phage 1304a (Experiment 1, MOI = 0.0001): packaged carrying-capacity assignment vs literal Table 1 rows (Figure 1 upper curve reaches ~1.63 OD600 at 6 h)."
+  )
+
+stopifnot(
+  s_transposed$Btot[s_transposed$time == 6] < 1.75,
+  s_literal$Btot[s_literal$time == 6] > 2.2
+)
+```
+
+# Model 2 validation: phage adsorption kinetics
+
+## Replication of Figure 2 and exact analytical cross-check
+
+Because Eqs. 10-11 form a constant-coefficient linear 2x2 ODE system, the exact
+closed-form solution for `P(t)` with `P(0) = 1`, `C(0) = 0` is a biexponential
+decay:
+
+$$P(t) = A_1 e^{-\lambda_1 t} + A_2 e^{-\lambda_2 t}$$
+
+where $\lambda_{1,2} = \frac{1}{2}\left[(k B_0 + k' + k'') \pm \sqrt{(k B_0 + k' + k'')^2 - 4 k B_0 k''}\right]$.
+We verify that the numerical ODE solution of `Chae_2022_phage_adsorption_invitro`
+matches this exact analytical solution and reproduces the two panels of
+Figure 2 of Chae (2022).
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Chae 2022: predicted unadsorbed phage fraction over 0-25 min for phages 1304a and 1172 mixed with P. aeruginosa at 1.0e8 CFU/mL."}
+make_ads_events <- function(id, times, p1172, phage_label) {
+  dose <- tibble(
+    id = id, time = 0, evid = 1L, amt = 1, cmt = "P",
+    STUDY_PHAGE1172 = p1172, phage = phage_label
+  )
+  obs <- tibble(
+    id = id, time = times, evid = 0L, amt = NA_real_, cmt = "P",
+    STUDY_PHAGE1172 = p1172, phage = phage_label
+  )
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+t_ads <- seq(0, 25, by = 0.25)
+events_ads <- bind_rows(
+  make_ads_events(1L, t_ads, p1172 = 0, phage_label = "Phage 1304a"),
+  make_ads_events(2L, t_ads, p1172 = 1, phage_label = "Phage 1172")
+)
+stopifnot(!anyDuplicated(events_ads[, c("id", "time", "evid")]))
+
+sim_ads <- rxode2::rxSolve(
+  mod_ads,
+  events = events_ads,
+  keep = c("phage", "STUDY_PHAGE1172"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_ads$phage_unbound),
+  all(sim_ads$phage_unbound >= -1e-6 * max(sim_ads$phage_unbound)),
+  all(sim_ads$C >= -1e-6 * max(sim_ads$phage_unbound))
+)
+
+# Closed-form biexponential solution for exact numerical verification
+analytic_P <- function(t, k_b0 = 1.38, kp, kpp = 0.24) {
+  tr <- k_b0 + kp + kpp
+  det <- k_b0 * kpp
+  disc <- sqrt(tr^2 - 4 * det)
+  lam1 <- (tr + disc) / 2
+  lam2 <- (tr - disc) / 2
+  # P(0) = 1, P'(0) = -k_b0
+  A1 <- (k_b0 - lam2) / (lam1 - lam2)
+  A2 <- 1 - A1
+  A1 * exp(-lam1 * t) + A2 * exp(-lam2 * t)
+}
+
+sim_ads <- sim_ads |>
+  mutate(
+    P_analytic = ifelse(
+      STUDY_PHAGE1172 == 0,
+      analytic_P(time, kp = 1.79),
+      analytic_P(time, kp = 0.16)
+    ),
+    abs_err = abs(phage_unbound - P_analytic),
+    total_rev = P + C
+  )
+
+# Numeric ODE matches closed-form biexponential to < 1e-7 across both strains
+stopifnot(max(sim_ads$abs_err) < 1e-7)
+
+# Total non-irreversibly-bound phage (P + C) decreases monotonically (irreversible sink k'' * C >= 0)
+for (ph in c("Phage 1304a", "Phage 1172")) {
+  sub <- sim_ads |> filter(phage == ph) |> arrange(time)
+  stopifnot(all(diff(sub$total_rev) <= 1e-10))
+}
+
+sim_ads$phage <- factor(sim_ads$phage, levels = c("Phage 1304a", "Phage 1172"))
+
+ggplot(sim_ads, aes(time, phage_unbound)) +
+  geom_line(colour = "#8856a7", linewidth = 0.9) +
+  facet_wrap(~phage, ncol = 1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (min)",
+    y = "Fraction phage unadsorbed",
+    title = "Figure 2 -- Predicted phage adsorption curves",
+    caption = "Replicates Figure 2 of Chae 2022 (PAGE 30 Abstr 10022)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-table}
+ads_key <- sim_ads |>
+  filter(time %in% c(0, 1, 2, 5, 10, 15, 20, 25)) |>
+  select(phage, time, phage_unbound, C, P_analytic, abs_err)
+
+ads_key |>
+  dplyr::rename(
+    "Phage strain" = phage,
+    "Time (min)" = time,
+    "Unadsorbed P (ODE)" = phage_unbound,
+    "Reversibly bound C (ODE)" = C,
+    "Unadsorbed P (exact)" = P_analytic,
+    "Abs error" = abs_err
+  ) |>
+  knitr::kable(
+    digits = c(0, 0, 4, 4, 4, 8),
+    caption = "Model 2 simulated unadsorbed phage fraction vs exact biexponential solution at key time points."
+  )
+
+# Verify quantitative agreement with Figure 2 readouts:
+# Phage 1304a: ~0.56 at 1 min, ~0.22 at 10 min, ~0.08 at 20 min
+# Phage 1172: ~0.29 at 1 min, ~0.02 at 10 min, < 0.01 at 20 min
+p_at <- function(ph, tm) {
+  v <- ads_key$phage_unbound[ads_key$phage == ph & ads_key$time == tm]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  abs(p_at("Phage 1304a", 1) - 0.56) < 0.02,
+  abs(p_at("Phage 1304a", 10) - 0.22) < 0.02,
+  abs(p_at("Phage 1304a", 20) - 0.08) < 0.02,
+  abs(p_at("Phage 1172", 1) - 0.29) < 0.02,
+  p_at("Phage 1172", 10) < 0.025,
+  p_at("Phage 1172", 20) < 0.005
+)
+```
+
+# Assumptions and deviations
+
+* **Conference abstract and poster source.** This extraction is based on the
+  PAGE 30 (2022) conference abstract (Abstr 10022) and its accompanying poster
+  PDF, which carry no DOI and no published erratum notice as of 2026-12-29.
+  The same research group subsequently published an expanded multi-phage
+  cocktail study (Cha et al., *mSystems* 2025, doi:10.1128/msystems.01384-25),
+  packaged separately in `nlmixr2lib` as `Cha_2025_phage_invitro_qsp`,
+  `Cha_2025_phage_invivo_qsp`, and `Cha_2025_phage_clinical_qsp`.
+* **Unreported IIV and residual error.** Neither the abstract nor poster
+  Tables 1-2 report inter-experiment / inter-replicate variance (`omega`) or
+  residual error (`sigma`), even though Figure 1 presents a Monolix VPC. No
+  class-typical placeholders were substituted: both models omit `eta` random
+  effects (producing deterministic typical-value trajectories) and encode
+  `addSd = fixed(0)`.
+* **Sign typo in Poster Equations 4 and 6.** The poster prints
+  `dI1/dt = -k_i P_i B1 - v I1` and `dI2/dt = -k_i P_i B2 - v I2`. Mass balance
+  with Eqs. 1-2 (`-k_i P_i B1`, `-k_i P_i B2` leaving uninfected bacteria)
+  requires positive inflow `+k_i P_i B1` and `+k_i P_i B2` into `I1` and `I2`;
+  a negative sign drives `I1` and `L1` negative and prevents lytic phage
+  amplification. `Chae_2022_phage_infection_invitro` uses the corrected `+`
+  sign.
+* **Carrying-capacity label transposition in Poster Table 1.** Table 1 prints
+  `Fraction of B2 = 0.042` alongside `Carrying capacity (OD600): B1 = 2.62`
+  (RSE `0.809%`) and `B2 = 1.07` (RSE `0.147%`). As demonstrated in the
+  diagnostic chunk above, pairing the 95.8% majority with `2.62 OD600`
+  overshoots Figure 1 to `2.60 OD600` (above Figure 1's `1.75` y-axis ceiling)
+  and makes `Bmax,2 = 1.07` unidentifiable. The maintainers therefore assigned
+  `Bmax,1 = 1.07 OD600` to the 95.8% majority `B1` and `Bmax,2 = 2.62 OD600`
+  to the 4.2% minority `B2`, reproducing all three panels of Figure 1 and
+  matching the relative parameter precision (`0.147%` vs `0.809%`).
+* **Adsorption rate constant units and phage titer scale in Model 1.** The
+  abstract reports `k_i` as `1.85e-9`, `3.0e-8`, and `6.32e-8 mL/h` (per CFU),
+  whereas Poster Table 1 reports `0.38`, `6`, and `12.63 mL/h/OD600`. The ratio
+  is `2.0e8 CFU/mL per OD600` (also used in Cha et al., 2025). Carrying `P` in
+  OD600-equivalents (`1 OD600-eq = 2e8 PFU/mL`) makes Poster Eqs. 1-9
+  dimensionally self-consistent with Table 1's estimates without inserting an
+  unprinted conversion factor, and initial phage exposure is simply dosed as
+  `amt = MOI * B0` into compartment `P`.
+* **Initial bacterial subpopulation partition.** The poster does not spell out
+  whether `B0` is split additively (`1 - f_B2 - f_R`) or hierarchically
+  (`(1 - f_R) * (1 - f_B2)` and `(1 - f_R) * f_B2`). The model uses the nested
+  partition (`B1(0) = B0 * (1 - f_R) * (1 - f_B2)`,
+  `B2(0) = B0 * (1 - f_R) * f_B2`, `R(0) = B0 * f_R`), which guarantees
+  non-negative initial densities for any `(f_R, f_B2)` in `[0, 1]^2` and
+  matches the sequential estimation of untreated growth before phage lysis.
+  The numerical difference from the additive split is `< 0.04%`.
+* **Phage 1787 fixed-zero parameters.** Table 1 prints `0.0` with `-` for SE
+  and RSE for both `g'` and `f_R` of phage 1787; both are encoded as
+  `fixed(0)`.
+* **In vivo survival model omitted.** Poster Section 2.3 and Figure 3 link the
+  phage 1304a infection model to mouse (`n = 48`) and rat (`n = 48`) survival
+  using a Weibull hazard proportional to total bacterial burden with shape
+  parameter 2, but neither the abstract nor the poster reports the Weibull
+  scale parameter, the hazard proportionality constant, or the in vivo lung
+  volume / CFU-to-OD600 conversion. That sub-model is therefore not packaged.
+* **No PKNCA validation.** Neither model is a drug-concentration PK model;
+  validation follows the mechanistic / endogenous workflow (carrying-capacity
+  hold, flux and mass-balance verification, exact analytical biexponential
+  cross-check, and reproduction of Poster Figures 1 and 2).

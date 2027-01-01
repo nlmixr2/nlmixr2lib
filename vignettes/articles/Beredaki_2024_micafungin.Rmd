@@ -92,7 +92,7 @@ entry. The table below collects them in one place.
 | `lkel` (serum) | `log(log(2) / 11)` | Results, "In vitro PK": achieved t1/2 11 (7-18) h in RPMI + 10% serum |
 | `lkel` (RPMI) | `log(log(2) / 8)` | Results, "In vitro PK": achieved t1/2 8 (6-11) h in RPMI |
 | `lvc` | `log(0.010)` (fixed) | Methods, "In vitro PK/PD model": 10 mL internal compartment |
-| `tau` | 24 h (fixed) | Methods: drug added once daily; the index is AUC0-24/MIC |
+| `dosing_interval` | 24 h (fixed) | Methods: drug added once daily; the index is AUC0-24/MIC |
 | `cmax` | 32 mg/L (serum) / 1.8 mg/L (RPMI) (fixed, design) | Figure 3 legend (tCmax 2, 8, 32, 64 mg/L) / Figure 2 legend (fCmax 0.5, 1.8, 4 mg/L) |
 | `change72 <- e0 - (e0 - emax) * ei^hill / (ei^hill + ec50^hill)` | n/a | Methods, "PK/PD analysis": `E = (Emax - Emin) * EI^n / (EI^n + EI50^n) + Emin` |
 | `e0` (Emin) | 4 / 5.23 (serum 10^4 / 10^3) | Results, "PK/PD analysis": "the Emin (4 versus 5.23)" |
@@ -133,10 +133,10 @@ matching a paper that reports none.
 # (Figure 1: the target peaks are identical at 0, 24 and 48 h). The first dose
 # raises the empty compartment to `cmax`; each later dose tops up the fraction
 # lost over the preceding interval.
-make_events <- function(cmax, kel, vc = 0.010, tau = 24, tmax = 72, dt = 0.25) {
+make_events <- function(cmax, kel, vc = 0.010, dosing_interval = 24, tmax = 72, dt = 0.25) {
   first_amt <- cmax * vc
-  topup_amt <- cmax * (1 - exp(-kel * tau)) * vc
-  dose_times <- seq(0, tmax - tau, by = tau)
+  topup_amt <- cmax * (1 - exp(-kel * dosing_interval)) * vc
+  dose_times <- seq(0, tmax - dosing_interval, by = dosing_interval)
   doses <- data.frame(
     time = dose_times,
     amt = c(first_amt, rep(topup_amt, length(dose_times) - 1L)),
@@ -314,7 +314,7 @@ chk <- nca_tidy |>
   dplyr::left_join(
     pk_first |>
       dplyr::filter(time == 0) |>
-      dplyr::mutate(auc_closed = dplyr::coalesce(tauc24, fauc24)) |>
+      dplyr::mutate(auc_closed = dplyr::coalesce(tauc24, auc24_unbound)) |>
       dplyr::distinct(arm, auc_closed),
     by = "arm"
   )

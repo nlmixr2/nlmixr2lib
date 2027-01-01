@@ -35,11 +35,7 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c(
-    "lc_fcrn_t",
-    "lkrec",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_fcrn_t", "lk_recycling_fcrn", "f_recycling_vascular", "sf_kup_isf")
 
   compartmentData <- list(
     central = list(analyte = "trastuzumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -84,18 +80,18 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
     lv_lymph <- fixed(log(0.2702)); label("Lymph volume Vs (L)") # Table S2 'Vs' = 0.2702 L
     lqc <- fixed(log(300)); label("Cardiac output Q (L/h)") # Table S2 'Q' = 300 L/h
     lq_lymph <- fixed(log(0.119)); label("Lymph flow S (L/h)") # Table S2 'S' = 0.119 L/h
-    sigma_v <- fixed(0.9); label("Vascular reflection coefficient sigma_v (unitless)") # Table S2 'sigma_v' = 0.9
-    sigma_l <- fixed(0.2); label("Interstitial (lymphatic) reflection coefficient sigma_i (unitless)") # Table S2 'sigma_i' = 0.2
+    reflection_vascular <- fixed(0.9); label("Vascular reflection coefficient sigma_v (unitless)") # Table S2 'sigma_v' = 0.9
+    reflection_lymph <- fixed(0.2); label("Interstitial (lymphatic) reflection coefficient sigma_i (unitless)") # Table S2 'sigma_i' = 0.2
     lkup <- fixed(log(0.0298)); label("Endothelial uptake rate constant from the vascular space kup (1/h)") # Table S2 'kup' = 0.0298 1/h
-    delta_kup <- fixed(1); label("Multiplier on kup for uptake from the interstitial space delta (unitless)") # Table S2 'delta' = 1
+    sf_kup_isf <- fixed(1); label("Multiplier on kup for uptake from the interstitial space delta (unitless)") # Table S2 'delta' = 1
     lclint <- fixed(log(0.01751)); label("Clearance of FcRn-unbound antibody from the endothelial space CLint (L/h)") # Table S2 'CLint' = 0.01751 L/h
     kel <- fixed(0); label("First-order elimination rate constant of free antibody from plasma kel,p (1/h)") # Table S2 'kel,p' = 0; tmdd3.m 'k10=0'
 
     lc_fcrn_t <- fixed(log(40000)); label("Total FcRn concentration in the endothelial space R_FcRn (nM)") # Table S2 'FcRn' = 40000 nM
     lkon_fcrn <- fixed(log(1)); label("Association rate constant of antibody and FcRn kon,F (1/(nM*h))") # Table S2 'kon,F' = 1
     lkoff_fcrn <- fixed(log(774)); label("Dissociation rate constant of the antibody-FcRn complex koff,F (1/h)") # Table S2 'koff,F' = 774
-    fr <- fixed(0.715); label("Fraction of recycled FcRn-bound antibody returned to the vascular space FR (unitless)") # Table S2 'FR' = 0.715 (Simcyp V21)
-    lkrec <- fixed(log(16.7)); label("Recycling rate constant of FcRn-bound antibody krc (1/h)") # Table S2 'krc' = 16.7 1/h (Simcyp V21)
+    f_recycling_vascular <- fixed(0.715); label("Fraction of recycled FcRn-bound antibody returned to the vascular space FR (unitless)") # Table S2 'FR' = 0.715 (Simcyp V21)
+    lk_recycling_fcrn <- fixed(log(16.7)); label("Recycling rate constant of FcRn-bound antibody krc (1/h)") # Table S2 'krc' = 16.7 1/h (Simcyp V21)
 
     lkon <- fixed(log(2.52)); label("Association rate constant of antibody and target kon,p (1/(nM*h))") # Table S2 'kon,p' = 2.52
     lkoff <- fixed(log(1.26)); label("Dissociation rate constant of the antibody-target complex koff,p (1/h)") # Table S2 'koff,p' = 1.26
@@ -127,7 +123,7 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
     kint <- exp(lkint)
     c_fcrn_t <- exp(lc_fcrn_t)
     kd_fcrn <- exp(lkoff_fcrn) / exp(lkon_fcrn) # KD,F = koff,F / kon,F
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
 
     # Equations 5 and 22: target at its antibody-free baseline at time zero.
     target(0) <- ksyn / kdeg
@@ -142,7 +138,7 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
     # (1 - fu) * Le, as the smaller root of the binding quadratic.
     sum_fcrn <- lig_e + c_fcrn_t + kd_fcrn
     lig_e_bound <- 0.5 * (sum_fcrn - sqrt(sum_fcrn^2 - 4 * lig_e * c_fcrn_t))
-    lig_e_free <- lig_e - lig_e_bound # fu * Le
+    lig_e_unbound <- lig_e - lig_e_bound # fu * Le
 
     # Equations 16, 17, 19, 20 and 21, each antibody equation multiplied
     # through by its volume. Equation 20 prints '(1 - sigma_v) L * Lv'; the
@@ -151,13 +147,13 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
       vc * (-kon * lig_p * target + koff * complex - kel * lig_p)
     d/dt(target) <- ksyn - kdeg * target - kon * lig_p * target + koff * complex
     d/dt(complex) <- kon * lig_p * target - (koff + kint) * complex
-    d/dt(tissue_vasc) <- qc * lig_p - (qc - q_lymph) * lig_v - (1 - sigma_v) * q_lymph * lig_v -
-      kup * tissue_vasc + fr * krec * lig_e_bound * v_endosome
-    d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e_free -
-      krec * lig_e_bound * v_endosome
-    d/dt(tissue_isf) <- -delta_kup * kup * tissue_isf + (1 - sigma_v) * q_lymph * lig_v -
-      (1 - sigma_l) * q_lymph * lig_i + (1 - fr) * krec * lig_e_bound * v_endosome
-    d/dt(lymph) <- (1 - sigma_l) * q_lymph * lig_i - q_lymph * lig_s
+    d/dt(tissue_vasc) <- qc * lig_p - (qc - q_lymph) * lig_v - (1 - reflection_vascular) * q_lymph * lig_v -
+      kup * tissue_vasc + f_recycling_vascular * k_recycling_fcrn * lig_e_bound * v_endosome
+    d/dt(endosome) <- kup * tissue_vasc + sf_kup_isf * kup * tissue_isf - clint * lig_e_unbound -
+      k_recycling_fcrn * lig_e_bound * v_endosome
+    d/dt(tissue_isf) <- -sf_kup_isf * kup * tissue_isf + (1 - reflection_vascular) * q_lymph * lig_v -
+      (1 - reflection_lymph) * q_lymph * lig_i + (1 - f_recycling_vascular) * k_recycling_fcrn * lig_e_bound * v_endosome
+    d/dt(lymph) <- (1 - reflection_lymph) * q_lymph * lig_i - q_lymph * lig_s
 
     # Free trastuzumab in plasma: nM * g/mol = ng/L, / 1e6 = ug/mL.
     Cc <- lig_p * mw / 1e6

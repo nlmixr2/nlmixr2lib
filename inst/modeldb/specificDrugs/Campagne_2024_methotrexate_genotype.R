@@ -142,22 +142,22 @@ Campagne_2024_methotrexate_genotype <- function() {
 
     # Covariate exponents (power model centered on the median covariate value;
     # Results final covariate equations).
-    e_bsa_cl_nonmet <- 0.43; label("Power exponent of BSA/0.55 on CL (unitless)") # Table 2 'BSA effect, thetaBSA,CL' = 0.43 (RSE 19.5%)
-    e_crcl_cl_nonmet <- 0.13; label("Power exponent of eGFR/114.3 on CL (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL' = 0.13 (RSE 36.2%)
-    e_bsa_vc <- 0.46; label("Power exponent of BSA/0.55 on V (unitless)") # Table 2 'BSA effect on V, thetaBSA,V' = 0.46 (RSE 12.7%)
-    e_bsa_cl_met <- 1.2; label("Power exponent of BSA/0.55 on CLMET (unitless)") # Table 2 'BSA effect, thetaBSA,CLmet' = 1.2 (RSE 9.9%)
-    e_bsa_cl_7ohmtx <- 0.61; label("Power exponent of BSA/0.55 on CL7OH (unitless)") # Table 2 'BSA effect, thetaBSA,CL7oh' = 0.61 (RSE 13.4%)
-    e_crcl_cl_7ohmtx <- 0.18; label("Power exponent of eGFR/114.3 on CL7OH (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL7oh' = 0.18 (RSE 33.1%)
+    cov_bsa_cl_nonmet <- 0.43; label("Power exponent of BSA/0.55 on CL (unitless)") # Table 2 'BSA effect, thetaBSA,CL' = 0.43 (RSE 19.5%)
+    cov_crcl_cl_nonmet <- 0.13; label("Power exponent of eGFR/114.3 on CL (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL' = 0.13 (RSE 36.2%)
+    cov_bsa_vc <- 0.46; label("Power exponent of BSA/0.55 on V (unitless)") # Table 2 'BSA effect on V, thetaBSA,V' = 0.46 (RSE 12.7%)
+    cov_bsa_cl_met <- 1.2; label("Power exponent of BSA/0.55 on CLMET (unitless)") # Table 2 'BSA effect, thetaBSA,CLmet' = 1.2 (RSE 9.9%)
+    cov_bsa_cl_7ohmtx <- 0.61; label("Power exponent of BSA/0.55 on CL7OH (unitless)") # Table 2 'BSA effect, thetaBSA,CL7oh' = 0.61 (RSE 13.4%)
+    cov_crcl_cl_7ohmtx <- 0.18; label("Power exponent of eGFR/114.3 on CL7OH (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL7oh' = 0.18 (RSE 33.1%)
 
     # Genotype effects (dominant model, carrier vs wild-type). Methods:
     # 'Categorical covariates were modeled using an exponential model', so a
     # carrier's parameter is multiplied by exp(theta). The printed equations
     # write (theta)^SNP, which with a negative theta would give a negative
     # clearance for carriers; see the vignette's Assumptions and deviations.
-    e_snp_mthfr_rs1801131_cl_nonmet <- -0.083; label("Log-scale effect of MTHFR rs1801131 carrier status on CL (unitless)") # Table 2 'MTHFR (rs1801131) variant, thetaMTHFR,CL' = -0.083 (RSE 43.1%)
-    e_snp_mthfr_rs1801131_vc <- -0.076; label("Log-scale effect of MTHFR rs1801131 carrier status on V (unitless)") # Table 2 'MTHFR (rs1801131) variant, thetaMTHFR,V' = -0.076 (RSE 32.3%)
-    e_snp_abcc2_rs8187710_vc <- -0.10; label("Log-scale effect of ABCC2 rs8187710 carrier status on V (unitless)") # Table 2 'ABCC2 (rs8187710) variant, thetaABCC2' = -0.10 (RSE 34.9%)
-    e_snp_slc19a1_rs4818789_cl_met <- 0.099; label("Log-scale effect of SLC19A1 rs4818789 carrier status on CLMET (unitless)") # Table 2 'SLC19A1 (rs4818789) variant, thetaSLC' = 0.099 (RSE 49.1%)
+    cov_snp_mthfr_rs1801131_cl_nonmet <- -0.083; label("Log-scale effect of MTHFR rs1801131 carrier status on CL (unitless)") # Table 2 'MTHFR (rs1801131) variant, thetaMTHFR,CL' = -0.083 (RSE 43.1%)
+    cov_snp_mthfr_rs1801131_vc <- -0.076; label("Log-scale effect of MTHFR rs1801131 carrier status on V (unitless)") # Table 2 'MTHFR (rs1801131) variant, thetaMTHFR,V' = -0.076 (RSE 32.3%)
+    cov_snp_abcc2_rs8187710_vc <- -0.10; label("Log-scale effect of ABCC2 rs8187710 carrier status on V (unitless)") # Table 2 'ABCC2 (rs8187710) variant, thetaABCC2' = -0.10 (RSE 34.9%)
+    cov_snp_slc19a1_rs4818789_cl_met <- 0.099; label("Log-scale effect of SLC19A1 rs4818789 carrier status on CLMET (unitless)") # Table 2 'SLC19A1 (rs4818789) variant, thetaSLC' = 0.099 (RSE 49.1%)
 
     # Inter-individual variability. Table 2 footnote: 'Inter-individual and
     # inter-occasion variabilities are reported as standard deviation', so
@@ -235,24 +235,24 @@ Campagne_2024_methotrexate_genotype <- function() {
     # exponential (log-additive) scale.
     cl_nonmet <- exp(
       lcl_nonmet + etalcl_nonmet + iov_cl_nonmet +
-        e_snp_mthfr_rs1801131_cl_nonmet * SNP_MTHFR_RS1801131
+        cov_snp_mthfr_rs1801131_cl_nonmet * SNP_MTHFR_RS1801131
     ) *
-      bsa_ratio^e_bsa_cl_nonmet * egfr_ratio^e_crcl_cl_nonmet
+      bsa_ratio^cov_bsa_cl_nonmet * egfr_ratio^cov_crcl_cl_nonmet
     vc <- exp(
       lvc + etalvc + iov_vc +
-        e_snp_mthfr_rs1801131_vc * SNP_MTHFR_RS1801131 +
-        e_snp_abcc2_rs8187710_vc * SNP_ABCC2_RS8187710
+        cov_snp_mthfr_rs1801131_vc * SNP_MTHFR_RS1801131 +
+        cov_snp_abcc2_rs8187710_vc * SNP_ABCC2_RS8187710
     ) *
-      bsa_ratio^e_bsa_vc
+      bsa_ratio^cov_bsa_vc
     q <- exp(lq + etalq + iov_q)
     vp <- exp(lvp + etalvp)
     cl_met <- exp(
       lcl_met + etalcl_met + iov_cl_met +
-        e_snp_slc19a1_rs4818789_cl_met * SNP_SLC19A1_RS4818789
+        cov_snp_slc19a1_rs4818789_cl_met * SNP_SLC19A1_RS4818789
     ) *
-      bsa_ratio^e_bsa_cl_met
+      bsa_ratio^cov_bsa_cl_met
     cl_7ohmtx <- exp(lcl_7ohmtx + etalcl_7ohmtx + iov_cl_7ohmtx) *
-      bsa_ratio^e_bsa_cl_7ohmtx * egfr_ratio^e_crcl_cl_7ohmtx
+      bsa_ratio^cov_bsa_cl_7ohmtx * egfr_ratio^cov_crcl_cl_7ohmtx
     q_7ohmtx <- exp(lq_7ohmtx + etalq_7ohmtx)
     vp_7ohmtx <- exp(lvp_7ohmtx + etalvp_7ohmtx)
     # The 7OHMTX central volume was set equal to the MTX central volume

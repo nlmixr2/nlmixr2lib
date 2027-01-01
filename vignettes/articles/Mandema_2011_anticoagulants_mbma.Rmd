@@ -116,7 +116,7 @@ below collects them.
 | Sigmoid Emax efficacy dose-response | n/a | Mandema 2011 Results "Efficacy" equation; supplement equation 1 |
 | Linear bleeding dose-response | n/a | Mandema 2011 Results "Bleeding" equation; supplement equation 2 |
 | `emax` | 3.18 | Supplement parameter table, `Emax` [2.59 to 3.76] |
-| `emax_totalvte` | -0.744 | Supplement parameter table, `EmaxtotalVTE` [-1.18 to -0.303] |
+| `emax_vte_total` | -0.744 | Supplement parameter table, `EmaxtotalVTE` [-1.18 to -0.303] |
 | `lhill` | log(1.33) | Supplement parameter table, `n` [1.09 to 1.61] |
 | `led50_enoxaparin` | log(61.6) mg/day | Supplement, `ED50 Enoxaparin` [44.9 to 84.5] |
 | `led50_ardeparin` | log(101) IU/kg/day | Supplement, `ED50 Ardeparin` [66.6 to 154] |
@@ -142,15 +142,15 @@ below collects them.
 | `led50_heparin` | log(57.9) kIU/day | Supplement, `ED50 Heparin` [28.5 to 118] |
 | `led50_warfarin` | log(4.05) INR | Supplement, `ED50 Warfarin (INR)` [2.71 to 6.04] |
 | `ratio_ed50_ximelagatran_presurg` | 0.365 | Supplement, `ED50 Ximelagatran started before surgery / ED50 Ximelagatran` [0.286 to 0.466] |
-| `ratio_ed50_totalvte` | 0.721 | Supplement, `ED50,totalVTE` [0.549 to 0.947] |
-| `ratio_ed50_totalvte_lmwh` | 1.26 | Supplement, `ED50,totalVTE LMWH other than enoxaparin` [1.04 to 1.52] |
-| `ratio_ed50_totalvte_dfxa` | 0.769 | Supplement, `ED50,totalVTE direct FXa inhibitor` [0.621 to 0.953] |
-| `ratio_ed50_totalvte_ifxa` | 0.499 | Supplement, `ED50,totalVTE indirect FXa inhibitor` [0.331 to 0.752] |
-| `ratio_ed50_totalvte_uthr` | 1.28 | Supplement, `ED50,totalVTE univalent thrombin inhibitor` [1.1 to 1.48] |
-| `ratio_ed50_totalvte_bthr` | 1.03 | Supplement, `ED50,totalVTE bivalent thrombin inhibitor` [0.744 to 1.44] |
-| `ratio_ed50_totalvte_mixed` | 1.97 | Supplement, `ED50,totalVTE mixed FXa and thrombin inhibitors` [0.626 to 6.2] |
-| `ratio_ed50_totalvte_heparin` | 0.535 | Supplement, `ED50,totalVTE Heparin` [0.332 to 0.864] |
-| `ratio_ed50_totalvte_warfarin` | 1.7 | Supplement, `ED50,totalVTE Warfarin` [1.34 to 2.15] |
+| `ratio_ed50_vte_total` | 0.721 | Supplement, `ED50,totalVTE` [0.549 to 0.947] |
+| `ratio_ed50_vte_total_lmwh` | 1.26 | Supplement, `ED50,totalVTE LMWH other than enoxaparin` [1.04 to 1.52] |
+| `ratio_ed50_vte_total_dfxa` | 0.769 | Supplement, `ED50,totalVTE direct FXa inhibitor` [0.621 to 0.953] |
+| `ratio_ed50_vte_total_ifxa` | 0.499 | Supplement, `ED50,totalVTE indirect FXa inhibitor` [0.331 to 0.752] |
+| `ratio_ed50_vte_total_uthr` | 1.28 | Supplement, `ED50,totalVTE univalent thrombin inhibitor` [1.1 to 1.48] |
+| `ratio_ed50_vte_total_bthr` | 1.03 | Supplement, `ED50,totalVTE bivalent thrombin inhibitor` [0.744 to 1.44] |
+| `ratio_ed50_vte_total_mixed` | 1.97 | Supplement, `ED50,totalVTE mixed FXa and thrombin inhibitors` [0.626 to 6.2] |
+| `ratio_ed50_vte_total_heparin` | 0.535 | Supplement, `ED50,totalVTE Heparin` [0.332 to 0.864] |
+| `ratio_ed50_vte_total_warfarin` | 1.7 | Supplement, `ED50,totalVTE Warfarin` [1.34 to 2.15] |
 | `ratio_edbld_enox` | 1.7 | Supplement, `EDbldEnoxaparin` [1.14 to 2.54] |
 | `ratio_edbld_lmwh` | 1.58 | Supplement, `EDbld LMWH other than enoxaparin` [0.923 to 2.71] |
 | `ratio_edbld_dfxa` | 3.98 | Supplement, `EDbld direct FXa inhibitor` [2.51 to 6.29] |
@@ -159,14 +159,14 @@ below collects them.
 | `ratio_edbld_bthr` | 3.72 | Supplement, `EDbld bivalent thrombin inhibitor` [0.652 to 21.3] |
 | `ratio_edbld_mixed` | 0.841 | Supplement, `EDbld mixed FXa and thrombin inhibitors` [0.231 to 3.07] |
 | `ratio_edbld_heparin` | 0.312 | Supplement, `EDbld Heparin` [0.142 to 0.687] |
-| `sc_bld_crnm` | -0.291 | Supplement, `Scbld,CRNM+major` [-0.501 to -0.0804] |
-| `sc_bld_total` | -0.369 | Supplement, `Scbld,total bleed` [-0.494 to -0.243] |
+| `coef_slope_bld_crnm` | -0.291 | Supplement, `Scbld,CRNM+major` [-0.501 to -0.0804] |
+| `coef_slope_bld_total` | -0.369 | Supplement, `Scbld,total bleed` [-0.494 to -0.243] |
 | `e0_pe` | -4.768 | **Figure 1, PE panel** - digitized (see Assumptions) |
 | `e0_majorvte` | -1.964 | **Figure 1, major VTE panel** - digitized |
-| `e0_totalvte` | -0.644 | **Figure 1, VTE panel** - digitized |
+| `e0_vte_total` | -0.644 | **Figure 1, VTE panel** - digitized |
 | `e0_majorbld` | -4.976 | **Figure 2, major bleeding panel** - digitized |
 | `e0_crnmbld` | -3.579 | **Figure 2, major + CRNM bleeding panel** - digitized |
-| `e0_totalbld` | -2.953 | **Figure 2, total bleeding panel** - digitized |
+| `e0_bld_total` | -2.953 | **Figure 2, total bleeding panel** - digitized |
 | Reference levels (enoxaparin class ratio = 1; major-bleeding `Sc` = 0) | n/a | Definitional; the supplement tabulates only non-reference levels |
 | No random effects | n/a | Mandema 2011 Results: trial-specific random effects on Emax/ED50 "did not result in a significant improvement of fit" |
 
@@ -300,8 +300,8 @@ e0 <- c(pe = -4.768, majorvte = -1.964, totalvte = -0.644,
 
 placebo_check <- tibble::tibble(
   endpoint  = names(e0),
-  simulated = c(plc$p_pe, plc$p_majorvte, plc$p_totalvte,
-                plc$p_majorbld, plc$p_crnmbld, plc$p_totalbld),
+  simulated = c(plc$p_pe, plc$p_majorvte, plc$p_vte_total,
+                plc$p_majorbld, plc$p_crnmbld, plc$p_bld_total),
   expected  = ilogit(e0)
 )
 
@@ -327,7 +327,7 @@ x-axis directly as `dose_enox_equiv`.
 efficacy_long <- sim |>
   dplyr::filter(drug != "placebo") |>
   dplyr::select(drug, drug_class, dose_enox_equiv,
-                `total VTE` = p_totalvte, `major VTE` = p_majorvte, `PE` = p_pe) |>
+                `total VTE` = p_vte_total, `major VTE` = p_majorvte, `PE` = p_pe) |>
   tidyr::pivot_longer(c(`total VTE`, `major VTE`, `PE`),
                       names_to = "endpoint", values_to = "p") |>
   dplyr::mutate(endpoint = factor(endpoint, levels = c("total VTE", "major VTE", "PE")))
@@ -369,7 +369,7 @@ stopifnot(max(collapse$dev) < 1e-12)
 class_at_40 <- sim |>
   dplyr::filter(drug != "placebo", dplyr::between(dose_enox_equiv, 39.5, 40.5)) |>
   dplyr::group_by(drug_class) |>
-  dplyr::summarise(p = mean(p_totalvte), .groups = "drop")
+  dplyr::summarise(p = mean(p_vte_total), .groups = "drop")
 # At least a 2 percentage-point spread across classes at a matched equivalent dose.
 stopifnot(diff(range(100 * class_at_40$p)) > 2)
 
@@ -388,7 +388,7 @@ bleeding_long <- sim |>
   dplyr::select(drug, drug_class, dose_enox_equiv,
                 `major bleeding` = p_majorbld,
                 `major + CRNM bleeding` = p_crnmbld,
-                `total bleeding` = p_totalbld) |>
+                `total bleeding` = p_bld_total) |>
   tidyr::pivot_longer(-c(drug, drug_class, dose_enox_equiv),
                       names_to = "endpoint", values_to = "p") |>
   dplyr::mutate(endpoint = factor(endpoint,
@@ -420,18 +420,18 @@ enox_curve <- sim |>
 # 1. Bleeding is strictly increasing in dose for all three endpoints.
 stopifnot(all(diff(enox_curve$p_majorbld) > 0),
           all(diff(enox_curve$p_crnmbld)  > 0),
-          all(diff(enox_curve$p_totalbld) > 0))
+          all(diff(enox_curve$p_bld_total) > 0))
 
 # 2. Efficacy is strictly decreasing in dose for all three endpoints.
 stopifnot(all(diff(enox_curve$p_pe)       < 0),
           all(diff(enox_curve$p_majorvte) < 0),
-          all(diff(enox_curve$p_totalvte) < 0))
+          all(diff(enox_curve$p_vte_total) < 0))
 
 # 3. Slope ordering on the log-odds scale: total bleeding shallower than major.
 slope <- function(lor, dose) stats::coef(stats::lm(lor ~ dose))[["dose"]]
 s_major <- slope(enox_curve$lor_majorbld, enox_curve$dose)
 s_crnm  <- slope(enox_curve$lor_crnmbld,  enox_curve$dose)
-s_total <- slope(enox_curve$lor_totalbld, enox_curve$dose)
+s_total <- slope(enox_curve$lor_bld_total, enox_curve$dose)
 stopifnot(s_total < s_crnm, s_crnm < s_major)
 
 # The scalars are exactly the published (1 + Sc) factors.
@@ -560,7 +560,7 @@ ti_totalvte_rel <- function(drug_name) {
   grid <- exp(seq(log(info$dose_hi / 5000), log(info$dose_hi * 500), length.out = 4000))
   s <- rxode2::rxSolve(mod, events = as.data.frame(make_arms(drug_name, grid)),
                        returnType = "data.frame")
-  g_tv <- e0[["totalvte"]] - log(s$p_totalvte / (1 - s$p_totalvte))
+  g_tv <- e0[["totalvte"]] - log(s$p_vte_total / (1 - s$p_vte_total))
   ed50_tv <- stats::approx(x = g_tv, y = grid, xout = (emax + emax_tv) / 2, ties = "ordered")$y
   edbld   <- stats::approx(x = s$lor_majorbld, y = grid, xout = 1, ties = "ordered")$y
   edbld / ed50_tv
@@ -607,8 +607,8 @@ rr_curve <- function(drug_name, label) {
                        returnType = "data.frame")
   tibble::tibble(
     class = label, r = r,
-    `total VTE`      = s$p_totalvte / ref$p_totalvte,
-    `total bleeding` = s$p_totalbld / ref$p_totalbld
+    `total VTE`      = s$p_vte_total / ref$p_vte_total,
+    `total bleeding` = s$p_bld_total / ref$p_bld_total
   ) |>
     tidyr::pivot_longer(c(`total VTE`, `total bleeding`),
                         names_to = "endpoint", values_to = "rr")
@@ -685,19 +685,19 @@ enox_pred <- rxode2::rxSolve(
 
 enox_regimens |>
   dplyr::mutate(
-    `Total VTE (%)`      = round(100 * enox_pred$p_totalvte, 1),
+    `Total VTE (%)`      = round(100 * enox_pred$p_vte_total, 1),
     `Major VTE (%)`      = round(100 * enox_pred$p_majorvte, 1),
     `PE (%)`             = round(100 * enox_pred$p_pe, 2),
     `Major bleeding (%)` = round(100 * enox_pred$p_majorbld, 2),
-    `Total bleeding (%)` = round(100 * enox_pred$p_totalbld, 1)
+    `Total bleeding (%)` = round(100 * enox_pred$p_bld_total, 1)
   ) |>
   dplyr::rename("Enoxaparin regimen" = regimen, "Daily dose (mg)" = dose) |>
   knitr::kable(caption = "Predicted per-arm incidence for the three approved enoxaparin regimens.")
 
 # Predicted total VTE under enoxaparin must sit inside the reported 1.7-46%
 # between-trial range and within a few points of the 13.5% hip-surgery figure.
-stopifnot(all(enox_pred$p_totalvte > 0.017), all(enox_pred$p_totalvte < 0.46))
-stopifnot(abs(100 * enox_pred$p_totalvte[2] - 13.5) < 3)
+stopifnot(all(enox_pred$p_vte_total > 0.017), all(enox_pred$p_vte_total < 0.46))
+stopifnot(abs(100 * enox_pred$p_vte_total[2] - 13.5) < 3)
 ```
 
 # Warfarin has no bleeding dose-response
@@ -714,7 +714,7 @@ stopifnot(all(warf$warfarin_bleeding_undefined == 1))
 # Bleeding predictions for warfarin equal the control-arm rate: no dose-response.
 stopifnot(max(abs(warf$p_majorbld - ilogit(e0[["majorbld"]]))) < 1e-12)
 # The efficacy side IS estimated for warfarin, so it must move with dose.
-stopifnot(diff(range(warf$p_totalvte)) > 0)
+stopifnot(diff(range(warf$p_vte_total)) > 0)
 
 cat("warfarin arms flagged as bleeding-undefined:", sum(warf$warfarin_bleeding_undefined),
     "of", nrow(warf), "\n")

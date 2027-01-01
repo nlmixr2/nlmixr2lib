@@ -19,7 +19,13 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
   paper_specific_parameters <- c(
     "kill_max",
     "mgt_r",
-    "mgt_s"
+    "mgt_s",
+    "k_susceptible_dormant",
+    "k_dormant_susceptible",
+    "killc50",
+    "k_adapt",
+    "g_inhib_max",
+    "c_cations"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -85,9 +91,9 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     log10_cfu0_r <- -0.0466
     label("log10 initial constitutively-resistant inoculum; CFU_R,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, FADDI-AB030
 
-    k_sd <- 0.000916
+    k_susceptible_dormant <- 0.000916
     label("Transition rate constant from susceptible into dormant state; k_SD (1/h)")  # Cheah 2016 Table 1, FADDI-AB030
-    k_ds <- 7.05
+    k_dormant_susceptible <- 7.05
     label("Transition rate constant from dormant back into susceptible state; k_DS (1/h)")  # Cheah 2016 Table 1, FADDI-AB030
 
     # ===============================================================
@@ -121,7 +127,7 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     # ===============================================================
     smax <- fixed(300)
     label("Maximal fold reduction in effective polymyxin via adaptive resistance; S_max; per Cheah 2016 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
-    sc50 <- fixed(36.5)
+    sc50_adaptation <- fixed(36.5)
     label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers; not in Cheah 2016)
     k_adapt <- 15.2
     label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, FADDI-AB030
@@ -169,9 +175,9 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     denom_baseline  <- (kd_cations) + (c_cations)
     denom_drug      <- kd_ratio * c_polymyxin_um
     denom_total     <- (denom_baseline) + (denom_drug)
-    f_bound_cations <- c_cations / denom_total
+    f_cations_bound <- c_cations / denom_total
 
-    not_occ          <- 1 - f_bound_cations
+    not_occ          <- 1 - f_cations_bound
     not_occ_h        <- not_occ ^ hill_binding
     ec50_h           <- ec50 ^ hill_binding
     f_polymyxin_eff  <- not_occ_h / ((ec50_h) + (not_occ_h))
@@ -181,7 +187,7 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     killc50_hk <- killc50 ^ hill_killing
     kill       <- kill_max * c_eff_hk / ((killc50_hk) + (c_eff_hk))
 
-    stim   <- smax * Cc / ((sc50) + (Cc))
+    stim   <- smax * Cc / ((sc50_adaptation) + (Cc))
     f_cost <- g_inhib_max * r_adapt / smax
 
     cfu_total <- bact_s + bact_r
@@ -189,14 +195,14 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     d/dt(bact_s) <- bact_s * (
         kg_s * (1 - cfu_total / cfumax) * (1 - f_cost) -
         kill -
-        k_sd -
+        k_susceptible_dormant -
         kel_ivm
-      ) + k_ds * bact_d
+      ) + k_dormant_susceptible * bact_d
     d/dt(bact_r) <- bact_r * (
         kg_r * (1 - cfu_total / cfumax) -
         kel_ivm
       )
-    d/dt(bact_d) <- k_sd * bact_s - ((k_ds) + (kel_ivm)) * bact_d
+    d/dt(bact_d) <- k_susceptible_dormant * bact_s - ((k_dormant_susceptible) + (kel_ivm)) * bact_d
     d/dt(r_adapt) <- k_adapt * (stim - r_adapt)
     d/dt(central) <- -kel_ivm * central
 

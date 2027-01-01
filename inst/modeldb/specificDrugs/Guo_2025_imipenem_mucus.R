@@ -42,235 +42,235 @@ Guo_2025_imipenem_mucus <- function() {
   compartmentData <- list(
     central = list(analyte = "imipenem", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "imipenem", units = "mg", specimen = "plasma", verified = TRUE),
-    mucus_free_slab2 = list(
+    mucus_slab2_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab3 = list(
+    mucus_slab3_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab4 = list(
+    mucus_slab4_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab5 = list(
+    mucus_slab5_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab6 = list(
+    mucus_slab6_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab7 = list(
+    mucus_slab7_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab8 = list(
+    mucus_slab8_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab9 = list(
+    mucus_slab9_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab10 = list(
+    mucus_slab10_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab11 = list(
+    mucus_slab11_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab12 = list(
+    mucus_slab12_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab13 = list(
+    mucus_slab13_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab14 = list(
+    mucus_slab14_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab15 = list(
+    mucus_slab15_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab16 = list(
+    mucus_slab16_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab17 = list(
+    mucus_slab17_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab18 = list(
+    mucus_slab18_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab19 = list(
+    mucus_slab19_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab20 = list(
+    mucus_slab20_unbound = list(
       analyte = "imipenem (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab1 = list(
+    mucus_slab1_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab2 = list(
+    mucus_slab2_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab3 = list(
+    mucus_slab3_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab4 = list(
+    mucus_slab4_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab5 = list(
+    mucus_slab5_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab6 = list(
+    mucus_slab6_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab7 = list(
+    mucus_slab7_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab8 = list(
+    mucus_slab8_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab9 = list(
+    mucus_slab9_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab10 = list(
+    mucus_slab10_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab11 = list(
+    mucus_slab11_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab12 = list(
+    mucus_slab12_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab13 = list(
+    mucus_slab13_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab14 = list(
+    mucus_slab14_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab15 = list(
+    mucus_slab15_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab16 = list(
+    mucus_slab16_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab17 = list(
+    mucus_slab17_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab18 = list(
+    mucus_slab18_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab19 = list(
+    mucus_slab19_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab20 = list(
+    mucus_slab20_bound = list(
       analyte = "imipenem (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
@@ -538,13 +538,42 @@ Guo_2025_imipenem_mucus <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "r_hyd",
+    "kboltz",
+    "visc_slope",
+    "visc_int",
+    "thick_mucus",
+    "mucin",
+    "dlog10b0_slab1",
+    "dlog10b0_slab2",
+    "dlog10b0_slab3",
+    "dlog10b0_slab4",
+    "dlog10b0_slab5",
+    "dlog10b0_slab6",
+    "dlog10b0_slab7",
+    "dlog10b0_slab8",
+    "dlog10b0_slab9",
+    "dlog10b0_slab10",
+    "dlog10b0_slab11",
+    "dlog10b0_slab12",
+    "dlog10b0_slab13",
+    "dlog10b0_slab14",
+    "dlog10b0_slab15",
+    "dlog10b0_slab16",
+    "dlog10b0_slab17",
+    "dlog10b0_slab18",
+    "dlog10b0_slab19",
+    "dlog10b0_slab20"
+  )
+
   ini({
     # Plasma PK of imipenem (Table S2, from van Hasselt 2016); converted from L/min to L/h
     lcl <- fixed(log(11.52)); label("Imipenem plasma clearance (L/h)") # Table S2 CL = 0.192 L/min x 60
     lvc <- fixed(log(9.37)); label("Central volume of distribution (L)") # Table S2 V1 = 9.37 L
     lvp <- fixed(log(6.41)); label("Peripheral volume of distribution (L)") # Table S2 V2 = 6.41 L
     lq <- fixed(log(13.68)); label("Inter-compartmental clearance (L/h)") # Table S2 Q = 0.228 L/min x 60
-    relf <- fixed(0.444); label("ELF:plasma penetration coefficient setting the mucus boundary concentration (unitless)") # Table S2 P_ELF = 0.444
+    ratio_elf_plasma <- fixed(0.444); label("ELF:plasma penetration coefficient setting the mucus boundary concentration (unitless)") # Table S2 P_ELF = 0.444
 
     # Diffusion coefficient (Eq. 2, Eq. S1, Table S1); imipenem treated as a small molecule
     r_hyd <- fixed(1); label("Hydrodynamic radius of imipenem (nm)") # deposited code scripts/03 Diffusion_coeff(1, vis(2e-5)); gives D = 78.6 um^2/s (Table S2 D = 79 um^2/s, rounded)
@@ -608,7 +637,7 @@ Guo_2025_imipenem_mucus <- function() {
 
     # Boundary condition at the blood-mucus interface (x = 0): plasma
     # concentration corrected by the ELF penetration coefficient
-    Cmucus_bc <- relf * Cc
+    Cmucus_bc <- ratio_elf_plasma * Cc
 
     # Diffusion coefficient: modified Stokes-Einstein equation (Eq. 2) with the
     # mucin-dependent micro-viscosity of Eq. S1; c = 2/3 for r <= 1 nm, else 1.
@@ -636,87 +665,87 @@ Guo_2025_imipenem_mucus <- function() {
     bmax <- 10^log10_cfumax
 
     # Free drug, nodes 2-20 (node 1 = boundary, node 21 = node 20)
-    d/dt(mucus_free_slab2) <- kdiff * (Cmucus_bc - 2 * mucus_free_slab2 + mucus_free_slab3) - konh * (mucin - mucus_bound_slab2 / (1000 * mw)) * mucus_free_slab2 + koffh * mucus_bound_slab2 - kel_mcc * mucus_free_slab2
-    d/dt(mucus_free_slab3) <- kdiff * (mucus_free_slab2 - 2 * mucus_free_slab3 + mucus_free_slab4) - konh * (mucin - mucus_bound_slab3 / (1000 * mw)) * mucus_free_slab3 + koffh * mucus_bound_slab3 - kel_mcc * mucus_free_slab3
-    d/dt(mucus_free_slab4) <- kdiff * (mucus_free_slab3 - 2 * mucus_free_slab4 + mucus_free_slab5) - konh * (mucin - mucus_bound_slab4 / (1000 * mw)) * mucus_free_slab4 + koffh * mucus_bound_slab4 - kel_mcc * mucus_free_slab4
-    d/dt(mucus_free_slab5) <- kdiff * (mucus_free_slab4 - 2 * mucus_free_slab5 + mucus_free_slab6) - konh * (mucin - mucus_bound_slab5 / (1000 * mw)) * mucus_free_slab5 + koffh * mucus_bound_slab5 - kel_mcc * mucus_free_slab5
-    d/dt(mucus_free_slab6) <- kdiff * (mucus_free_slab5 - 2 * mucus_free_slab6 + mucus_free_slab7) - konh * (mucin - mucus_bound_slab6 / (1000 * mw)) * mucus_free_slab6 + koffh * mucus_bound_slab6 - kel_mcc * mucus_free_slab6
-    d/dt(mucus_free_slab7) <- kdiff * (mucus_free_slab6 - 2 * mucus_free_slab7 + mucus_free_slab8) - konh * (mucin - mucus_bound_slab7 / (1000 * mw)) * mucus_free_slab7 + koffh * mucus_bound_slab7 - kel_mcc * mucus_free_slab7
-    d/dt(mucus_free_slab8) <- kdiff * (mucus_free_slab7 - 2 * mucus_free_slab8 + mucus_free_slab9) - konh * (mucin - mucus_bound_slab8 / (1000 * mw)) * mucus_free_slab8 + koffh * mucus_bound_slab8 - kel_mcc * mucus_free_slab8
-    d/dt(mucus_free_slab9) <- kdiff * (mucus_free_slab8 - 2 * mucus_free_slab9 + mucus_free_slab10) - konh * (mucin - mucus_bound_slab9 / (1000 * mw)) * mucus_free_slab9 + koffh * mucus_bound_slab9 - kel_mcc * mucus_free_slab9
-    d/dt(mucus_free_slab10) <- kdiff * (mucus_free_slab9 - 2 * mucus_free_slab10 + mucus_free_slab11) - konh * (mucin - mucus_bound_slab10 / (1000 * mw)) * mucus_free_slab10 + koffh * mucus_bound_slab10 - kel_mcc * mucus_free_slab10
-    d/dt(mucus_free_slab11) <- kdiff * (mucus_free_slab10 - 2 * mucus_free_slab11 + mucus_free_slab12) - konh * (mucin - mucus_bound_slab11 / (1000 * mw)) * mucus_free_slab11 + koffh * mucus_bound_slab11 - kel_mcc * mucus_free_slab11
-    d/dt(mucus_free_slab12) <- kdiff * (mucus_free_slab11 - 2 * mucus_free_slab12 + mucus_free_slab13) - konh * (mucin - mucus_bound_slab12 / (1000 * mw)) * mucus_free_slab12 + koffh * mucus_bound_slab12 - kel_mcc * mucus_free_slab12
-    d/dt(mucus_free_slab13) <- kdiff * (mucus_free_slab12 - 2 * mucus_free_slab13 + mucus_free_slab14) - konh * (mucin - mucus_bound_slab13 / (1000 * mw)) * mucus_free_slab13 + koffh * mucus_bound_slab13 - kel_mcc * mucus_free_slab13
-    d/dt(mucus_free_slab14) <- kdiff * (mucus_free_slab13 - 2 * mucus_free_slab14 + mucus_free_slab15) - konh * (mucin - mucus_bound_slab14 / (1000 * mw)) * mucus_free_slab14 + koffh * mucus_bound_slab14 - kel_mcc * mucus_free_slab14
-    d/dt(mucus_free_slab15) <- kdiff * (mucus_free_slab14 - 2 * mucus_free_slab15 + mucus_free_slab16) - konh * (mucin - mucus_bound_slab15 / (1000 * mw)) * mucus_free_slab15 + koffh * mucus_bound_slab15 - kel_mcc * mucus_free_slab15
-    d/dt(mucus_free_slab16) <- kdiff * (mucus_free_slab15 - 2 * mucus_free_slab16 + mucus_free_slab17) - konh * (mucin - mucus_bound_slab16 / (1000 * mw)) * mucus_free_slab16 + koffh * mucus_bound_slab16 - kel_mcc * mucus_free_slab16
-    d/dt(mucus_free_slab17) <- kdiff * (mucus_free_slab16 - 2 * mucus_free_slab17 + mucus_free_slab18) - konh * (mucin - mucus_bound_slab17 / (1000 * mw)) * mucus_free_slab17 + koffh * mucus_bound_slab17 - kel_mcc * mucus_free_slab17
-    d/dt(mucus_free_slab18) <- kdiff * (mucus_free_slab17 - 2 * mucus_free_slab18 + mucus_free_slab19) - konh * (mucin - mucus_bound_slab18 / (1000 * mw)) * mucus_free_slab18 + koffh * mucus_bound_slab18 - kel_mcc * mucus_free_slab18
-    d/dt(mucus_free_slab19) <- kdiff * (mucus_free_slab18 - 2 * mucus_free_slab19 + mucus_free_slab20) - konh * (mucin - mucus_bound_slab19 / (1000 * mw)) * mucus_free_slab19 + koffh * mucus_bound_slab19 - kel_mcc * mucus_free_slab19
-    d/dt(mucus_free_slab20) <- kdiff * (mucus_free_slab19 - mucus_free_slab20) - konh * (mucin - mucus_bound_slab20 / (1000 * mw)) * mucus_free_slab20 + koffh * mucus_bound_slab20 - kel_mcc * mucus_free_slab20
+    d/dt(mucus_slab2_unbound) <- kdiff * (Cmucus_bc - 2 * mucus_slab2_unbound + mucus_slab3_unbound) - konh * (mucin - mucus_slab2_bound / (1000 * mw)) * mucus_slab2_unbound + koffh * mucus_slab2_bound - kel_mcc * mucus_slab2_unbound
+    d/dt(mucus_slab3_unbound) <- kdiff * (mucus_slab2_unbound - 2 * mucus_slab3_unbound + mucus_slab4_unbound) - konh * (mucin - mucus_slab3_bound / (1000 * mw)) * mucus_slab3_unbound + koffh * mucus_slab3_bound - kel_mcc * mucus_slab3_unbound
+    d/dt(mucus_slab4_unbound) <- kdiff * (mucus_slab3_unbound - 2 * mucus_slab4_unbound + mucus_slab5_unbound) - konh * (mucin - mucus_slab4_bound / (1000 * mw)) * mucus_slab4_unbound + koffh * mucus_slab4_bound - kel_mcc * mucus_slab4_unbound
+    d/dt(mucus_slab5_unbound) <- kdiff * (mucus_slab4_unbound - 2 * mucus_slab5_unbound + mucus_slab6_unbound) - konh * (mucin - mucus_slab5_bound / (1000 * mw)) * mucus_slab5_unbound + koffh * mucus_slab5_bound - kel_mcc * mucus_slab5_unbound
+    d/dt(mucus_slab6_unbound) <- kdiff * (mucus_slab5_unbound - 2 * mucus_slab6_unbound + mucus_slab7_unbound) - konh * (mucin - mucus_slab6_bound / (1000 * mw)) * mucus_slab6_unbound + koffh * mucus_slab6_bound - kel_mcc * mucus_slab6_unbound
+    d/dt(mucus_slab7_unbound) <- kdiff * (mucus_slab6_unbound - 2 * mucus_slab7_unbound + mucus_slab8_unbound) - konh * (mucin - mucus_slab7_bound / (1000 * mw)) * mucus_slab7_unbound + koffh * mucus_slab7_bound - kel_mcc * mucus_slab7_unbound
+    d/dt(mucus_slab8_unbound) <- kdiff * (mucus_slab7_unbound - 2 * mucus_slab8_unbound + mucus_slab9_unbound) - konh * (mucin - mucus_slab8_bound / (1000 * mw)) * mucus_slab8_unbound + koffh * mucus_slab8_bound - kel_mcc * mucus_slab8_unbound
+    d/dt(mucus_slab9_unbound) <- kdiff * (mucus_slab8_unbound - 2 * mucus_slab9_unbound + mucus_slab10_unbound) - konh * (mucin - mucus_slab9_bound / (1000 * mw)) * mucus_slab9_unbound + koffh * mucus_slab9_bound - kel_mcc * mucus_slab9_unbound
+    d/dt(mucus_slab10_unbound) <- kdiff * (mucus_slab9_unbound - 2 * mucus_slab10_unbound + mucus_slab11_unbound) - konh * (mucin - mucus_slab10_bound / (1000 * mw)) * mucus_slab10_unbound + koffh * mucus_slab10_bound - kel_mcc * mucus_slab10_unbound
+    d/dt(mucus_slab11_unbound) <- kdiff * (mucus_slab10_unbound - 2 * mucus_slab11_unbound + mucus_slab12_unbound) - konh * (mucin - mucus_slab11_bound / (1000 * mw)) * mucus_slab11_unbound + koffh * mucus_slab11_bound - kel_mcc * mucus_slab11_unbound
+    d/dt(mucus_slab12_unbound) <- kdiff * (mucus_slab11_unbound - 2 * mucus_slab12_unbound + mucus_slab13_unbound) - konh * (mucin - mucus_slab12_bound / (1000 * mw)) * mucus_slab12_unbound + koffh * mucus_slab12_bound - kel_mcc * mucus_slab12_unbound
+    d/dt(mucus_slab13_unbound) <- kdiff * (mucus_slab12_unbound - 2 * mucus_slab13_unbound + mucus_slab14_unbound) - konh * (mucin - mucus_slab13_bound / (1000 * mw)) * mucus_slab13_unbound + koffh * mucus_slab13_bound - kel_mcc * mucus_slab13_unbound
+    d/dt(mucus_slab14_unbound) <- kdiff * (mucus_slab13_unbound - 2 * mucus_slab14_unbound + mucus_slab15_unbound) - konh * (mucin - mucus_slab14_bound / (1000 * mw)) * mucus_slab14_unbound + koffh * mucus_slab14_bound - kel_mcc * mucus_slab14_unbound
+    d/dt(mucus_slab15_unbound) <- kdiff * (mucus_slab14_unbound - 2 * mucus_slab15_unbound + mucus_slab16_unbound) - konh * (mucin - mucus_slab15_bound / (1000 * mw)) * mucus_slab15_unbound + koffh * mucus_slab15_bound - kel_mcc * mucus_slab15_unbound
+    d/dt(mucus_slab16_unbound) <- kdiff * (mucus_slab15_unbound - 2 * mucus_slab16_unbound + mucus_slab17_unbound) - konh * (mucin - mucus_slab16_bound / (1000 * mw)) * mucus_slab16_unbound + koffh * mucus_slab16_bound - kel_mcc * mucus_slab16_unbound
+    d/dt(mucus_slab17_unbound) <- kdiff * (mucus_slab16_unbound - 2 * mucus_slab17_unbound + mucus_slab18_unbound) - konh * (mucin - mucus_slab17_bound / (1000 * mw)) * mucus_slab17_unbound + koffh * mucus_slab17_bound - kel_mcc * mucus_slab17_unbound
+    d/dt(mucus_slab18_unbound) <- kdiff * (mucus_slab17_unbound - 2 * mucus_slab18_unbound + mucus_slab19_unbound) - konh * (mucin - mucus_slab18_bound / (1000 * mw)) * mucus_slab18_unbound + koffh * mucus_slab18_bound - kel_mcc * mucus_slab18_unbound
+    d/dt(mucus_slab19_unbound) <- kdiff * (mucus_slab18_unbound - 2 * mucus_slab19_unbound + mucus_slab20_unbound) - konh * (mucin - mucus_slab19_bound / (1000 * mw)) * mucus_slab19_unbound + koffh * mucus_slab19_bound - kel_mcc * mucus_slab19_unbound
+    d/dt(mucus_slab20_unbound) <- kdiff * (mucus_slab19_unbound - mucus_slab20_unbound) - konh * (mucin - mucus_slab20_bound / (1000 * mw)) * mucus_slab20_unbound + koffh * mucus_slab20_bound - kel_mcc * mucus_slab20_unbound
     # Mucin-bound drug, nodes 1-20 (immobile)
-    d/dt(mucus_bound_slab1) <- konh * (mucin - mucus_bound_slab1 / (1000 * mw)) * Cmucus_bc - koffh * mucus_bound_slab1 - kel_mcc * mucus_bound_slab1
-    d/dt(mucus_bound_slab2) <- konh * (mucin - mucus_bound_slab2 / (1000 * mw)) * mucus_free_slab2 - koffh * mucus_bound_slab2 - kel_mcc * mucus_bound_slab2
-    d/dt(mucus_bound_slab3) <- konh * (mucin - mucus_bound_slab3 / (1000 * mw)) * mucus_free_slab3 - koffh * mucus_bound_slab3 - kel_mcc * mucus_bound_slab3
-    d/dt(mucus_bound_slab4) <- konh * (mucin - mucus_bound_slab4 / (1000 * mw)) * mucus_free_slab4 - koffh * mucus_bound_slab4 - kel_mcc * mucus_bound_slab4
-    d/dt(mucus_bound_slab5) <- konh * (mucin - mucus_bound_slab5 / (1000 * mw)) * mucus_free_slab5 - koffh * mucus_bound_slab5 - kel_mcc * mucus_bound_slab5
-    d/dt(mucus_bound_slab6) <- konh * (mucin - mucus_bound_slab6 / (1000 * mw)) * mucus_free_slab6 - koffh * mucus_bound_slab6 - kel_mcc * mucus_bound_slab6
-    d/dt(mucus_bound_slab7) <- konh * (mucin - mucus_bound_slab7 / (1000 * mw)) * mucus_free_slab7 - koffh * mucus_bound_slab7 - kel_mcc * mucus_bound_slab7
-    d/dt(mucus_bound_slab8) <- konh * (mucin - mucus_bound_slab8 / (1000 * mw)) * mucus_free_slab8 - koffh * mucus_bound_slab8 - kel_mcc * mucus_bound_slab8
-    d/dt(mucus_bound_slab9) <- konh * (mucin - mucus_bound_slab9 / (1000 * mw)) * mucus_free_slab9 - koffh * mucus_bound_slab9 - kel_mcc * mucus_bound_slab9
-    d/dt(mucus_bound_slab10) <- konh * (mucin - mucus_bound_slab10 / (1000 * mw)) * mucus_free_slab10 - koffh * mucus_bound_slab10 - kel_mcc * mucus_bound_slab10
-    d/dt(mucus_bound_slab11) <- konh * (mucin - mucus_bound_slab11 / (1000 * mw)) * mucus_free_slab11 - koffh * mucus_bound_slab11 - kel_mcc * mucus_bound_slab11
-    d/dt(mucus_bound_slab12) <- konh * (mucin - mucus_bound_slab12 / (1000 * mw)) * mucus_free_slab12 - koffh * mucus_bound_slab12 - kel_mcc * mucus_bound_slab12
-    d/dt(mucus_bound_slab13) <- konh * (mucin - mucus_bound_slab13 / (1000 * mw)) * mucus_free_slab13 - koffh * mucus_bound_slab13 - kel_mcc * mucus_bound_slab13
-    d/dt(mucus_bound_slab14) <- konh * (mucin - mucus_bound_slab14 / (1000 * mw)) * mucus_free_slab14 - koffh * mucus_bound_slab14 - kel_mcc * mucus_bound_slab14
-    d/dt(mucus_bound_slab15) <- konh * (mucin - mucus_bound_slab15 / (1000 * mw)) * mucus_free_slab15 - koffh * mucus_bound_slab15 - kel_mcc * mucus_bound_slab15
-    d/dt(mucus_bound_slab16) <- konh * (mucin - mucus_bound_slab16 / (1000 * mw)) * mucus_free_slab16 - koffh * mucus_bound_slab16 - kel_mcc * mucus_bound_slab16
-    d/dt(mucus_bound_slab17) <- konh * (mucin - mucus_bound_slab17 / (1000 * mw)) * mucus_free_slab17 - koffh * mucus_bound_slab17 - kel_mcc * mucus_bound_slab17
-    d/dt(mucus_bound_slab18) <- konh * (mucin - mucus_bound_slab18 / (1000 * mw)) * mucus_free_slab18 - koffh * mucus_bound_slab18 - kel_mcc * mucus_bound_slab18
-    d/dt(mucus_bound_slab19) <- konh * (mucin - mucus_bound_slab19 / (1000 * mw)) * mucus_free_slab19 - koffh * mucus_bound_slab19 - kel_mcc * mucus_bound_slab19
-    d/dt(mucus_bound_slab20) <- konh * (mucin - mucus_bound_slab20 / (1000 * mw)) * mucus_free_slab20 - koffh * mucus_bound_slab20 - kel_mcc * mucus_bound_slab20
+    d/dt(mucus_slab1_bound) <- konh * (mucin - mucus_slab1_bound / (1000 * mw)) * Cmucus_bc - koffh * mucus_slab1_bound - kel_mcc * mucus_slab1_bound
+    d/dt(mucus_slab2_bound) <- konh * (mucin - mucus_slab2_bound / (1000 * mw)) * mucus_slab2_unbound - koffh * mucus_slab2_bound - kel_mcc * mucus_slab2_bound
+    d/dt(mucus_slab3_bound) <- konh * (mucin - mucus_slab3_bound / (1000 * mw)) * mucus_slab3_unbound - koffh * mucus_slab3_bound - kel_mcc * mucus_slab3_bound
+    d/dt(mucus_slab4_bound) <- konh * (mucin - mucus_slab4_bound / (1000 * mw)) * mucus_slab4_unbound - koffh * mucus_slab4_bound - kel_mcc * mucus_slab4_bound
+    d/dt(mucus_slab5_bound) <- konh * (mucin - mucus_slab5_bound / (1000 * mw)) * mucus_slab5_unbound - koffh * mucus_slab5_bound - kel_mcc * mucus_slab5_bound
+    d/dt(mucus_slab6_bound) <- konh * (mucin - mucus_slab6_bound / (1000 * mw)) * mucus_slab6_unbound - koffh * mucus_slab6_bound - kel_mcc * mucus_slab6_bound
+    d/dt(mucus_slab7_bound) <- konh * (mucin - mucus_slab7_bound / (1000 * mw)) * mucus_slab7_unbound - koffh * mucus_slab7_bound - kel_mcc * mucus_slab7_bound
+    d/dt(mucus_slab8_bound) <- konh * (mucin - mucus_slab8_bound / (1000 * mw)) * mucus_slab8_unbound - koffh * mucus_slab8_bound - kel_mcc * mucus_slab8_bound
+    d/dt(mucus_slab9_bound) <- konh * (mucin - mucus_slab9_bound / (1000 * mw)) * mucus_slab9_unbound - koffh * mucus_slab9_bound - kel_mcc * mucus_slab9_bound
+    d/dt(mucus_slab10_bound) <- konh * (mucin - mucus_slab10_bound / (1000 * mw)) * mucus_slab10_unbound - koffh * mucus_slab10_bound - kel_mcc * mucus_slab10_bound
+    d/dt(mucus_slab11_bound) <- konh * (mucin - mucus_slab11_bound / (1000 * mw)) * mucus_slab11_unbound - koffh * mucus_slab11_bound - kel_mcc * mucus_slab11_bound
+    d/dt(mucus_slab12_bound) <- konh * (mucin - mucus_slab12_bound / (1000 * mw)) * mucus_slab12_unbound - koffh * mucus_slab12_bound - kel_mcc * mucus_slab12_bound
+    d/dt(mucus_slab13_bound) <- konh * (mucin - mucus_slab13_bound / (1000 * mw)) * mucus_slab13_unbound - koffh * mucus_slab13_bound - kel_mcc * mucus_slab13_bound
+    d/dt(mucus_slab14_bound) <- konh * (mucin - mucus_slab14_bound / (1000 * mw)) * mucus_slab14_unbound - koffh * mucus_slab14_bound - kel_mcc * mucus_slab14_bound
+    d/dt(mucus_slab15_bound) <- konh * (mucin - mucus_slab15_bound / (1000 * mw)) * mucus_slab15_unbound - koffh * mucus_slab15_bound - kel_mcc * mucus_slab15_bound
+    d/dt(mucus_slab16_bound) <- konh * (mucin - mucus_slab16_bound / (1000 * mw)) * mucus_slab16_unbound - koffh * mucus_slab16_bound - kel_mcc * mucus_slab16_bound
+    d/dt(mucus_slab17_bound) <- konh * (mucin - mucus_slab17_bound / (1000 * mw)) * mucus_slab17_unbound - koffh * mucus_slab17_bound - kel_mcc * mucus_slab17_bound
+    d/dt(mucus_slab18_bound) <- konh * (mucin - mucus_slab18_bound / (1000 * mw)) * mucus_slab18_unbound - koffh * mucus_slab18_bound - kel_mcc * mucus_slab18_bound
+    d/dt(mucus_slab19_bound) <- konh * (mucin - mucus_slab19_bound / (1000 * mw)) * mucus_slab19_unbound - koffh * mucus_slab19_bound - kel_mcc * mucus_slab19_bound
+    d/dt(mucus_slab20_bound) <- konh * (mucin - mucus_slab20_bound / (1000 * mw)) * mucus_slab20_unbound - koffh * mucus_slab20_bound - kel_mcc * mucus_slab20_bound
     # Bacteria, nodes 1-20 (immobile); node 21 = node 20
     d/dt(bact_susceptible_slab1) <- (1 - (bact_susceptible_slab1 + bact_resistant_slab1) / bmax) * kgsh * bact_susceptible_slab1 - slopesh * Cmucus_bc * bact_susceptible_slab1 - ksrh * bact_susceptible_slab1
     d/dt(bact_resistant_slab1) <- (1 - (bact_susceptible_slab1 + bact_resistant_slab1) / bmax) * kgrh * bact_resistant_slab1 - sloperh * Cmucus_bc * bact_resistant_slab1 + ksrh * bact_susceptible_slab1
-    d/dt(bact_susceptible_slab2) <- (1 - (bact_susceptible_slab2 + bact_resistant_slab2) / bmax) * kgsh * bact_susceptible_slab2 - slopesh * mucus_free_slab2 * bact_susceptible_slab2 - ksrh * bact_susceptible_slab2
-    d/dt(bact_resistant_slab2) <- (1 - (bact_susceptible_slab2 + bact_resistant_slab2) / bmax) * kgrh * bact_resistant_slab2 - sloperh * mucus_free_slab2 * bact_resistant_slab2 + ksrh * bact_susceptible_slab2
-    d/dt(bact_susceptible_slab3) <- (1 - (bact_susceptible_slab3 + bact_resistant_slab3) / bmax) * kgsh * bact_susceptible_slab3 - slopesh * mucus_free_slab3 * bact_susceptible_slab3 - ksrh * bact_susceptible_slab3
-    d/dt(bact_resistant_slab3) <- (1 - (bact_susceptible_slab3 + bact_resistant_slab3) / bmax) * kgrh * bact_resistant_slab3 - sloperh * mucus_free_slab3 * bact_resistant_slab3 + ksrh * bact_susceptible_slab3
-    d/dt(bact_susceptible_slab4) <- (1 - (bact_susceptible_slab4 + bact_resistant_slab4) / bmax) * kgsh * bact_susceptible_slab4 - slopesh * mucus_free_slab4 * bact_susceptible_slab4 - ksrh * bact_susceptible_slab4
-    d/dt(bact_resistant_slab4) <- (1 - (bact_susceptible_slab4 + bact_resistant_slab4) / bmax) * kgrh * bact_resistant_slab4 - sloperh * mucus_free_slab4 * bact_resistant_slab4 + ksrh * bact_susceptible_slab4
-    d/dt(bact_susceptible_slab5) <- (1 - (bact_susceptible_slab5 + bact_resistant_slab5) / bmax) * kgsh * bact_susceptible_slab5 - slopesh * mucus_free_slab5 * bact_susceptible_slab5 - ksrh * bact_susceptible_slab5
-    d/dt(bact_resistant_slab5) <- (1 - (bact_susceptible_slab5 + bact_resistant_slab5) / bmax) * kgrh * bact_resistant_slab5 - sloperh * mucus_free_slab5 * bact_resistant_slab5 + ksrh * bact_susceptible_slab5
-    d/dt(bact_susceptible_slab6) <- (1 - (bact_susceptible_slab6 + bact_resistant_slab6) / bmax) * kgsh * bact_susceptible_slab6 - slopesh * mucus_free_slab6 * bact_susceptible_slab6 - ksrh * bact_susceptible_slab6
-    d/dt(bact_resistant_slab6) <- (1 - (bact_susceptible_slab6 + bact_resistant_slab6) / bmax) * kgrh * bact_resistant_slab6 - sloperh * mucus_free_slab6 * bact_resistant_slab6 + ksrh * bact_susceptible_slab6
-    d/dt(bact_susceptible_slab7) <- (1 - (bact_susceptible_slab7 + bact_resistant_slab7) / bmax) * kgsh * bact_susceptible_slab7 - slopesh * mucus_free_slab7 * bact_susceptible_slab7 - ksrh * bact_susceptible_slab7
-    d/dt(bact_resistant_slab7) <- (1 - (bact_susceptible_slab7 + bact_resistant_slab7) / bmax) * kgrh * bact_resistant_slab7 - sloperh * mucus_free_slab7 * bact_resistant_slab7 + ksrh * bact_susceptible_slab7
-    d/dt(bact_susceptible_slab8) <- (1 - (bact_susceptible_slab8 + bact_resistant_slab8) / bmax) * kgsh * bact_susceptible_slab8 - slopesh * mucus_free_slab8 * bact_susceptible_slab8 - ksrh * bact_susceptible_slab8
-    d/dt(bact_resistant_slab8) <- (1 - (bact_susceptible_slab8 + bact_resistant_slab8) / bmax) * kgrh * bact_resistant_slab8 - sloperh * mucus_free_slab8 * bact_resistant_slab8 + ksrh * bact_susceptible_slab8
-    d/dt(bact_susceptible_slab9) <- (1 - (bact_susceptible_slab9 + bact_resistant_slab9) / bmax) * kgsh * bact_susceptible_slab9 - slopesh * mucus_free_slab9 * bact_susceptible_slab9 - ksrh * bact_susceptible_slab9
-    d/dt(bact_resistant_slab9) <- (1 - (bact_susceptible_slab9 + bact_resistant_slab9) / bmax) * kgrh * bact_resistant_slab9 - sloperh * mucus_free_slab9 * bact_resistant_slab9 + ksrh * bact_susceptible_slab9
-    d/dt(bact_susceptible_slab10) <- (1 - (bact_susceptible_slab10 + bact_resistant_slab10) / bmax) * kgsh * bact_susceptible_slab10 - slopesh * mucus_free_slab10 * bact_susceptible_slab10 - ksrh * bact_susceptible_slab10
-    d/dt(bact_resistant_slab10) <- (1 - (bact_susceptible_slab10 + bact_resistant_slab10) / bmax) * kgrh * bact_resistant_slab10 - sloperh * mucus_free_slab10 * bact_resistant_slab10 + ksrh * bact_susceptible_slab10
-    d/dt(bact_susceptible_slab11) <- (1 - (bact_susceptible_slab11 + bact_resistant_slab11) / bmax) * kgsh * bact_susceptible_slab11 - slopesh * mucus_free_slab11 * bact_susceptible_slab11 - ksrh * bact_susceptible_slab11
-    d/dt(bact_resistant_slab11) <- (1 - (bact_susceptible_slab11 + bact_resistant_slab11) / bmax) * kgrh * bact_resistant_slab11 - sloperh * mucus_free_slab11 * bact_resistant_slab11 + ksrh * bact_susceptible_slab11
-    d/dt(bact_susceptible_slab12) <- (1 - (bact_susceptible_slab12 + bact_resistant_slab12) / bmax) * kgsh * bact_susceptible_slab12 - slopesh * mucus_free_slab12 * bact_susceptible_slab12 - ksrh * bact_susceptible_slab12
-    d/dt(bact_resistant_slab12) <- (1 - (bact_susceptible_slab12 + bact_resistant_slab12) / bmax) * kgrh * bact_resistant_slab12 - sloperh * mucus_free_slab12 * bact_resistant_slab12 + ksrh * bact_susceptible_slab12
-    d/dt(bact_susceptible_slab13) <- (1 - (bact_susceptible_slab13 + bact_resistant_slab13) / bmax) * kgsh * bact_susceptible_slab13 - slopesh * mucus_free_slab13 * bact_susceptible_slab13 - ksrh * bact_susceptible_slab13
-    d/dt(bact_resistant_slab13) <- (1 - (bact_susceptible_slab13 + bact_resistant_slab13) / bmax) * kgrh * bact_resistant_slab13 - sloperh * mucus_free_slab13 * bact_resistant_slab13 + ksrh * bact_susceptible_slab13
-    d/dt(bact_susceptible_slab14) <- (1 - (bact_susceptible_slab14 + bact_resistant_slab14) / bmax) * kgsh * bact_susceptible_slab14 - slopesh * mucus_free_slab14 * bact_susceptible_slab14 - ksrh * bact_susceptible_slab14
-    d/dt(bact_resistant_slab14) <- (1 - (bact_susceptible_slab14 + bact_resistant_slab14) / bmax) * kgrh * bact_resistant_slab14 - sloperh * mucus_free_slab14 * bact_resistant_slab14 + ksrh * bact_susceptible_slab14
-    d/dt(bact_susceptible_slab15) <- (1 - (bact_susceptible_slab15 + bact_resistant_slab15) / bmax) * kgsh * bact_susceptible_slab15 - slopesh * mucus_free_slab15 * bact_susceptible_slab15 - ksrh * bact_susceptible_slab15
-    d/dt(bact_resistant_slab15) <- (1 - (bact_susceptible_slab15 + bact_resistant_slab15) / bmax) * kgrh * bact_resistant_slab15 - sloperh * mucus_free_slab15 * bact_resistant_slab15 + ksrh * bact_susceptible_slab15
-    d/dt(bact_susceptible_slab16) <- (1 - (bact_susceptible_slab16 + bact_resistant_slab16) / bmax) * kgsh * bact_susceptible_slab16 - slopesh * mucus_free_slab16 * bact_susceptible_slab16 - ksrh * bact_susceptible_slab16
-    d/dt(bact_resistant_slab16) <- (1 - (bact_susceptible_slab16 + bact_resistant_slab16) / bmax) * kgrh * bact_resistant_slab16 - sloperh * mucus_free_slab16 * bact_resistant_slab16 + ksrh * bact_susceptible_slab16
-    d/dt(bact_susceptible_slab17) <- (1 - (bact_susceptible_slab17 + bact_resistant_slab17) / bmax) * kgsh * bact_susceptible_slab17 - slopesh * mucus_free_slab17 * bact_susceptible_slab17 - ksrh * bact_susceptible_slab17
-    d/dt(bact_resistant_slab17) <- (1 - (bact_susceptible_slab17 + bact_resistant_slab17) / bmax) * kgrh * bact_resistant_slab17 - sloperh * mucus_free_slab17 * bact_resistant_slab17 + ksrh * bact_susceptible_slab17
-    d/dt(bact_susceptible_slab18) <- (1 - (bact_susceptible_slab18 + bact_resistant_slab18) / bmax) * kgsh * bact_susceptible_slab18 - slopesh * mucus_free_slab18 * bact_susceptible_slab18 - ksrh * bact_susceptible_slab18
-    d/dt(bact_resistant_slab18) <- (1 - (bact_susceptible_slab18 + bact_resistant_slab18) / bmax) * kgrh * bact_resistant_slab18 - sloperh * mucus_free_slab18 * bact_resistant_slab18 + ksrh * bact_susceptible_slab18
-    d/dt(bact_susceptible_slab19) <- (1 - (bact_susceptible_slab19 + bact_resistant_slab19) / bmax) * kgsh * bact_susceptible_slab19 - slopesh * mucus_free_slab19 * bact_susceptible_slab19 - ksrh * bact_susceptible_slab19
-    d/dt(bact_resistant_slab19) <- (1 - (bact_susceptible_slab19 + bact_resistant_slab19) / bmax) * kgrh * bact_resistant_slab19 - sloperh * mucus_free_slab19 * bact_resistant_slab19 + ksrh * bact_susceptible_slab19
-    d/dt(bact_susceptible_slab20) <- (1 - (bact_susceptible_slab20 + bact_resistant_slab20) / bmax) * kgsh * bact_susceptible_slab20 - slopesh * mucus_free_slab20 * bact_susceptible_slab20 - ksrh * bact_susceptible_slab20
-    d/dt(bact_resistant_slab20) <- (1 - (bact_susceptible_slab20 + bact_resistant_slab20) / bmax) * kgrh * bact_resistant_slab20 - sloperh * mucus_free_slab20 * bact_resistant_slab20 + ksrh * bact_susceptible_slab20
+    d/dt(bact_susceptible_slab2) <- (1 - (bact_susceptible_slab2 + bact_resistant_slab2) / bmax) * kgsh * bact_susceptible_slab2 - slopesh * mucus_slab2_unbound * bact_susceptible_slab2 - ksrh * bact_susceptible_slab2
+    d/dt(bact_resistant_slab2) <- (1 - (bact_susceptible_slab2 + bact_resistant_slab2) / bmax) * kgrh * bact_resistant_slab2 - sloperh * mucus_slab2_unbound * bact_resistant_slab2 + ksrh * bact_susceptible_slab2
+    d/dt(bact_susceptible_slab3) <- (1 - (bact_susceptible_slab3 + bact_resistant_slab3) / bmax) * kgsh * bact_susceptible_slab3 - slopesh * mucus_slab3_unbound * bact_susceptible_slab3 - ksrh * bact_susceptible_slab3
+    d/dt(bact_resistant_slab3) <- (1 - (bact_susceptible_slab3 + bact_resistant_slab3) / bmax) * kgrh * bact_resistant_slab3 - sloperh * mucus_slab3_unbound * bact_resistant_slab3 + ksrh * bact_susceptible_slab3
+    d/dt(bact_susceptible_slab4) <- (1 - (bact_susceptible_slab4 + bact_resistant_slab4) / bmax) * kgsh * bact_susceptible_slab4 - slopesh * mucus_slab4_unbound * bact_susceptible_slab4 - ksrh * bact_susceptible_slab4
+    d/dt(bact_resistant_slab4) <- (1 - (bact_susceptible_slab4 + bact_resistant_slab4) / bmax) * kgrh * bact_resistant_slab4 - sloperh * mucus_slab4_unbound * bact_resistant_slab4 + ksrh * bact_susceptible_slab4
+    d/dt(bact_susceptible_slab5) <- (1 - (bact_susceptible_slab5 + bact_resistant_slab5) / bmax) * kgsh * bact_susceptible_slab5 - slopesh * mucus_slab5_unbound * bact_susceptible_slab5 - ksrh * bact_susceptible_slab5
+    d/dt(bact_resistant_slab5) <- (1 - (bact_susceptible_slab5 + bact_resistant_slab5) / bmax) * kgrh * bact_resistant_slab5 - sloperh * mucus_slab5_unbound * bact_resistant_slab5 + ksrh * bact_susceptible_slab5
+    d/dt(bact_susceptible_slab6) <- (1 - (bact_susceptible_slab6 + bact_resistant_slab6) / bmax) * kgsh * bact_susceptible_slab6 - slopesh * mucus_slab6_unbound * bact_susceptible_slab6 - ksrh * bact_susceptible_slab6
+    d/dt(bact_resistant_slab6) <- (1 - (bact_susceptible_slab6 + bact_resistant_slab6) / bmax) * kgrh * bact_resistant_slab6 - sloperh * mucus_slab6_unbound * bact_resistant_slab6 + ksrh * bact_susceptible_slab6
+    d/dt(bact_susceptible_slab7) <- (1 - (bact_susceptible_slab7 + bact_resistant_slab7) / bmax) * kgsh * bact_susceptible_slab7 - slopesh * mucus_slab7_unbound * bact_susceptible_slab7 - ksrh * bact_susceptible_slab7
+    d/dt(bact_resistant_slab7) <- (1 - (bact_susceptible_slab7 + bact_resistant_slab7) / bmax) * kgrh * bact_resistant_slab7 - sloperh * mucus_slab7_unbound * bact_resistant_slab7 + ksrh * bact_susceptible_slab7
+    d/dt(bact_susceptible_slab8) <- (1 - (bact_susceptible_slab8 + bact_resistant_slab8) / bmax) * kgsh * bact_susceptible_slab8 - slopesh * mucus_slab8_unbound * bact_susceptible_slab8 - ksrh * bact_susceptible_slab8
+    d/dt(bact_resistant_slab8) <- (1 - (bact_susceptible_slab8 + bact_resistant_slab8) / bmax) * kgrh * bact_resistant_slab8 - sloperh * mucus_slab8_unbound * bact_resistant_slab8 + ksrh * bact_susceptible_slab8
+    d/dt(bact_susceptible_slab9) <- (1 - (bact_susceptible_slab9 + bact_resistant_slab9) / bmax) * kgsh * bact_susceptible_slab9 - slopesh * mucus_slab9_unbound * bact_susceptible_slab9 - ksrh * bact_susceptible_slab9
+    d/dt(bact_resistant_slab9) <- (1 - (bact_susceptible_slab9 + bact_resistant_slab9) / bmax) * kgrh * bact_resistant_slab9 - sloperh * mucus_slab9_unbound * bact_resistant_slab9 + ksrh * bact_susceptible_slab9
+    d/dt(bact_susceptible_slab10) <- (1 - (bact_susceptible_slab10 + bact_resistant_slab10) / bmax) * kgsh * bact_susceptible_slab10 - slopesh * mucus_slab10_unbound * bact_susceptible_slab10 - ksrh * bact_susceptible_slab10
+    d/dt(bact_resistant_slab10) <- (1 - (bact_susceptible_slab10 + bact_resistant_slab10) / bmax) * kgrh * bact_resistant_slab10 - sloperh * mucus_slab10_unbound * bact_resistant_slab10 + ksrh * bact_susceptible_slab10
+    d/dt(bact_susceptible_slab11) <- (1 - (bact_susceptible_slab11 + bact_resistant_slab11) / bmax) * kgsh * bact_susceptible_slab11 - slopesh * mucus_slab11_unbound * bact_susceptible_slab11 - ksrh * bact_susceptible_slab11
+    d/dt(bact_resistant_slab11) <- (1 - (bact_susceptible_slab11 + bact_resistant_slab11) / bmax) * kgrh * bact_resistant_slab11 - sloperh * mucus_slab11_unbound * bact_resistant_slab11 + ksrh * bact_susceptible_slab11
+    d/dt(bact_susceptible_slab12) <- (1 - (bact_susceptible_slab12 + bact_resistant_slab12) / bmax) * kgsh * bact_susceptible_slab12 - slopesh * mucus_slab12_unbound * bact_susceptible_slab12 - ksrh * bact_susceptible_slab12
+    d/dt(bact_resistant_slab12) <- (1 - (bact_susceptible_slab12 + bact_resistant_slab12) / bmax) * kgrh * bact_resistant_slab12 - sloperh * mucus_slab12_unbound * bact_resistant_slab12 + ksrh * bact_susceptible_slab12
+    d/dt(bact_susceptible_slab13) <- (1 - (bact_susceptible_slab13 + bact_resistant_slab13) / bmax) * kgsh * bact_susceptible_slab13 - slopesh * mucus_slab13_unbound * bact_susceptible_slab13 - ksrh * bact_susceptible_slab13
+    d/dt(bact_resistant_slab13) <- (1 - (bact_susceptible_slab13 + bact_resistant_slab13) / bmax) * kgrh * bact_resistant_slab13 - sloperh * mucus_slab13_unbound * bact_resistant_slab13 + ksrh * bact_susceptible_slab13
+    d/dt(bact_susceptible_slab14) <- (1 - (bact_susceptible_slab14 + bact_resistant_slab14) / bmax) * kgsh * bact_susceptible_slab14 - slopesh * mucus_slab14_unbound * bact_susceptible_slab14 - ksrh * bact_susceptible_slab14
+    d/dt(bact_resistant_slab14) <- (1 - (bact_susceptible_slab14 + bact_resistant_slab14) / bmax) * kgrh * bact_resistant_slab14 - sloperh * mucus_slab14_unbound * bact_resistant_slab14 + ksrh * bact_susceptible_slab14
+    d/dt(bact_susceptible_slab15) <- (1 - (bact_susceptible_slab15 + bact_resistant_slab15) / bmax) * kgsh * bact_susceptible_slab15 - slopesh * mucus_slab15_unbound * bact_susceptible_slab15 - ksrh * bact_susceptible_slab15
+    d/dt(bact_resistant_slab15) <- (1 - (bact_susceptible_slab15 + bact_resistant_slab15) / bmax) * kgrh * bact_resistant_slab15 - sloperh * mucus_slab15_unbound * bact_resistant_slab15 + ksrh * bact_susceptible_slab15
+    d/dt(bact_susceptible_slab16) <- (1 - (bact_susceptible_slab16 + bact_resistant_slab16) / bmax) * kgsh * bact_susceptible_slab16 - slopesh * mucus_slab16_unbound * bact_susceptible_slab16 - ksrh * bact_susceptible_slab16
+    d/dt(bact_resistant_slab16) <- (1 - (bact_susceptible_slab16 + bact_resistant_slab16) / bmax) * kgrh * bact_resistant_slab16 - sloperh * mucus_slab16_unbound * bact_resistant_slab16 + ksrh * bact_susceptible_slab16
+    d/dt(bact_susceptible_slab17) <- (1 - (bact_susceptible_slab17 + bact_resistant_slab17) / bmax) * kgsh * bact_susceptible_slab17 - slopesh * mucus_slab17_unbound * bact_susceptible_slab17 - ksrh * bact_susceptible_slab17
+    d/dt(bact_resistant_slab17) <- (1 - (bact_susceptible_slab17 + bact_resistant_slab17) / bmax) * kgrh * bact_resistant_slab17 - sloperh * mucus_slab17_unbound * bact_resistant_slab17 + ksrh * bact_susceptible_slab17
+    d/dt(bact_susceptible_slab18) <- (1 - (bact_susceptible_slab18 + bact_resistant_slab18) / bmax) * kgsh * bact_susceptible_slab18 - slopesh * mucus_slab18_unbound * bact_susceptible_slab18 - ksrh * bact_susceptible_slab18
+    d/dt(bact_resistant_slab18) <- (1 - (bact_susceptible_slab18 + bact_resistant_slab18) / bmax) * kgrh * bact_resistant_slab18 - sloperh * mucus_slab18_unbound * bact_resistant_slab18 + ksrh * bact_susceptible_slab18
+    d/dt(bact_susceptible_slab19) <- (1 - (bact_susceptible_slab19 + bact_resistant_slab19) / bmax) * kgsh * bact_susceptible_slab19 - slopesh * mucus_slab19_unbound * bact_susceptible_slab19 - ksrh * bact_susceptible_slab19
+    d/dt(bact_resistant_slab19) <- (1 - (bact_susceptible_slab19 + bact_resistant_slab19) / bmax) * kgrh * bact_resistant_slab19 - sloperh * mucus_slab19_unbound * bact_resistant_slab19 + ksrh * bact_susceptible_slab19
+    d/dt(bact_susceptible_slab20) <- (1 - (bact_susceptible_slab20 + bact_resistant_slab20) / bmax) * kgsh * bact_susceptible_slab20 - slopesh * mucus_slab20_unbound * bact_susceptible_slab20 - ksrh * bact_susceptible_slab20
+    d/dt(bact_resistant_slab20) <- (1 - (bact_susceptible_slab20 + bact_resistant_slab20) / bmax) * kgrh * bact_resistant_slab20 - sloperh * mucus_slab20_unbound * bact_resistant_slab20 + ksrh * bact_susceptible_slab20
     # Baseline inoculum: 10^log10b0 CFU/mL in every node, shifted per node by dlog10b0_slab<n>
     bact_susceptible_slab1(0) <- 10^(log10_cfu0 + dlog10b0_slab1)
     bact_susceptible_slab2(0) <- 10^(log10_cfu0 + dlog10b0_slab2)
@@ -740,9 +769,9 @@ Guo_2025_imipenem_mucus <- function() {
     bact_susceptible_slab20(0) <- 10^(log10_cfu0 + dlog10b0_slab20)
     
     # Spatial summaries over the 21 grid nodes (node 21 = node 20)
-    Cmucus_free_mean <- (Cmucus_bc + mucus_free_slab2 + mucus_free_slab3 + mucus_free_slab4 + mucus_free_slab5 + mucus_free_slab6 + mucus_free_slab7 + mucus_free_slab8 + mucus_free_slab9 + mucus_free_slab10 + mucus_free_slab11 + mucus_free_slab12 + mucus_free_slab13 + mucus_free_slab14 + mucus_free_slab15 + mucus_free_slab16 + mucus_free_slab17 + mucus_free_slab18 + mucus_free_slab19 + mucus_free_slab20 + mucus_free_slab20) / 21
-    Cmucus_bound_mean <- (mucus_bound_slab1 + mucus_bound_slab2 + mucus_bound_slab3 + mucus_bound_slab4 + mucus_bound_slab5 + mucus_bound_slab6 + mucus_bound_slab7 + mucus_bound_slab8 + mucus_bound_slab9 + mucus_bound_slab10 + mucus_bound_slab11 + mucus_bound_slab12 + mucus_bound_slab13 + mucus_bound_slab14 + mucus_bound_slab15 + mucus_bound_slab16 + mucus_bound_slab17 + mucus_bound_slab18 + mucus_bound_slab19 + mucus_bound_slab20 + mucus_bound_slab20) / 21
-    Cmucus_free_cv <- 100 * sqrt(((Cmucus_bc - Cmucus_free_mean)^2 + (mucus_free_slab2 - Cmucus_free_mean)^2 + (mucus_free_slab3 - Cmucus_free_mean)^2 + (mucus_free_slab4 - Cmucus_free_mean)^2 + (mucus_free_slab5 - Cmucus_free_mean)^2 + (mucus_free_slab6 - Cmucus_free_mean)^2 + (mucus_free_slab7 - Cmucus_free_mean)^2 + (mucus_free_slab8 - Cmucus_free_mean)^2 + (mucus_free_slab9 - Cmucus_free_mean)^2 + (mucus_free_slab10 - Cmucus_free_mean)^2 + (mucus_free_slab11 - Cmucus_free_mean)^2 + (mucus_free_slab12 - Cmucus_free_mean)^2 + (mucus_free_slab13 - Cmucus_free_mean)^2 + (mucus_free_slab14 - Cmucus_free_mean)^2 + (mucus_free_slab15 - Cmucus_free_mean)^2 + (mucus_free_slab16 - Cmucus_free_mean)^2 + (mucus_free_slab17 - Cmucus_free_mean)^2 + (mucus_free_slab18 - Cmucus_free_mean)^2 + (mucus_free_slab19 - Cmucus_free_mean)^2 + (mucus_free_slab20 - Cmucus_free_mean)^2 + (mucus_free_slab20 - Cmucus_free_mean)^2) / 20) / Cmucus_free_mean
-    bact_total_mean <- (bact_susceptible_slab1 + bact_resistant_slab1 + bact_susceptible_slab2 + bact_resistant_slab2 + bact_susceptible_slab3 + bact_resistant_slab3 + bact_susceptible_slab4 + bact_resistant_slab4 + bact_susceptible_slab5 + bact_resistant_slab5 + bact_susceptible_slab6 + bact_resistant_slab6 + bact_susceptible_slab7 + bact_resistant_slab7 + bact_susceptible_slab8 + bact_resistant_slab8 + bact_susceptible_slab9 + bact_resistant_slab9 + bact_susceptible_slab10 + bact_resistant_slab10 + bact_susceptible_slab11 + bact_resistant_slab11 + bact_susceptible_slab12 + bact_resistant_slab12 + bact_susceptible_slab13 + bact_resistant_slab13 + bact_susceptible_slab14 + bact_resistant_slab14 + bact_susceptible_slab15 + bact_resistant_slab15 + bact_susceptible_slab16 + bact_resistant_slab16 + bact_susceptible_slab17 + bact_resistant_slab17 + bact_susceptible_slab18 + bact_resistant_slab18 + bact_susceptible_slab19 + bact_resistant_slab19 + bact_susceptible_slab20 + bact_resistant_slab20 + bact_susceptible_slab20 + bact_resistant_slab20) / 21
+    Cmucus_mean_unbound <- (Cmucus_bc + mucus_slab2_unbound + mucus_slab3_unbound + mucus_slab4_unbound + mucus_slab5_unbound + mucus_slab6_unbound + mucus_slab7_unbound + mucus_slab8_unbound + mucus_slab9_unbound + mucus_slab10_unbound + mucus_slab11_unbound + mucus_slab12_unbound + mucus_slab13_unbound + mucus_slab14_unbound + mucus_slab15_unbound + mucus_slab16_unbound + mucus_slab17_unbound + mucus_slab18_unbound + mucus_slab19_unbound + mucus_slab20_unbound + mucus_slab20_unbound) / 21
+    Cmucus_mean_bound <- (mucus_slab1_bound + mucus_slab2_bound + mucus_slab3_bound + mucus_slab4_bound + mucus_slab5_bound + mucus_slab6_bound + mucus_slab7_bound + mucus_slab8_bound + mucus_slab9_bound + mucus_slab10_bound + mucus_slab11_bound + mucus_slab12_bound + mucus_slab13_bound + mucus_slab14_bound + mucus_slab15_bound + mucus_slab16_bound + mucus_slab17_bound + mucus_slab18_bound + mucus_slab19_bound + mucus_slab20_bound + mucus_slab20_bound) / 21
+    Cmucus_cv_unbound <- 100 * sqrt(((Cmucus_bc - Cmucus_mean_unbound)^2 + (mucus_slab2_unbound - Cmucus_mean_unbound)^2 + (mucus_slab3_unbound - Cmucus_mean_unbound)^2 + (mucus_slab4_unbound - Cmucus_mean_unbound)^2 + (mucus_slab5_unbound - Cmucus_mean_unbound)^2 + (mucus_slab6_unbound - Cmucus_mean_unbound)^2 + (mucus_slab7_unbound - Cmucus_mean_unbound)^2 + (mucus_slab8_unbound - Cmucus_mean_unbound)^2 + (mucus_slab9_unbound - Cmucus_mean_unbound)^2 + (mucus_slab10_unbound - Cmucus_mean_unbound)^2 + (mucus_slab11_unbound - Cmucus_mean_unbound)^2 + (mucus_slab12_unbound - Cmucus_mean_unbound)^2 + (mucus_slab13_unbound - Cmucus_mean_unbound)^2 + (mucus_slab14_unbound - Cmucus_mean_unbound)^2 + (mucus_slab15_unbound - Cmucus_mean_unbound)^2 + (mucus_slab16_unbound - Cmucus_mean_unbound)^2 + (mucus_slab17_unbound - Cmucus_mean_unbound)^2 + (mucus_slab18_unbound - Cmucus_mean_unbound)^2 + (mucus_slab19_unbound - Cmucus_mean_unbound)^2 + (mucus_slab20_unbound - Cmucus_mean_unbound)^2 + (mucus_slab20_unbound - Cmucus_mean_unbound)^2) / 20) / Cmucus_mean_unbound
+    bact_mean_total <- (bact_susceptible_slab1 + bact_resistant_slab1 + bact_susceptible_slab2 + bact_resistant_slab2 + bact_susceptible_slab3 + bact_resistant_slab3 + bact_susceptible_slab4 + bact_resistant_slab4 + bact_susceptible_slab5 + bact_resistant_slab5 + bact_susceptible_slab6 + bact_resistant_slab6 + bact_susceptible_slab7 + bact_resistant_slab7 + bact_susceptible_slab8 + bact_resistant_slab8 + bact_susceptible_slab9 + bact_resistant_slab9 + bact_susceptible_slab10 + bact_resistant_slab10 + bact_susceptible_slab11 + bact_resistant_slab11 + bact_susceptible_slab12 + bact_resistant_slab12 + bact_susceptible_slab13 + bact_resistant_slab13 + bact_susceptible_slab14 + bact_resistant_slab14 + bact_susceptible_slab15 + bact_resistant_slab15 + bact_susceptible_slab16 + bact_resistant_slab16 + bact_susceptible_slab17 + bact_resistant_slab17 + bact_susceptible_slab18 + bact_resistant_slab18 + bact_susceptible_slab19 + bact_resistant_slab19 + bact_susceptible_slab20 + bact_resistant_slab20 + bact_susceptible_slab20 + bact_resistant_slab20) / 21
   })
 }

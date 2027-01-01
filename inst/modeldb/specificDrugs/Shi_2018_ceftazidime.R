@@ -32,7 +32,7 @@ Shi_2018_ceftazidime <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CRCL in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form -- same convention as Delattre_2010_amikacin). Reference value 124 mL/min (population median, Shi 2018 Table 1 / Table 2 footnote a). Effect on CL is a power form: (CRCL / 124)^theta_CRCL.",
+      notes = "Source column CRCL in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form -- same convention as Delattre_2010_amikacin). Reference value 124 mL/min (population median, Shi 2018 Table 1 / Table 2 footnote a). Effect on CL is a power form: (CRCL / 124)^theta_CRCL.",
       source_name = "CRCL"
     )
   )
@@ -63,11 +63,11 @@ Shi_2018_ceftazidime <- function() {
     # Allometric exponents (fixed at theoretical values per Shi 2018 Covariate analysis;
     # "this model with fixed allometric coefficients was more fit than that with unfixed
     # coefficients, which caused the significant drop in the objective function value of 23 points").
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Shi 2018 Covariate analysis section
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on V (unitless)")  # Shi 2018 Covariate analysis section
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Shi 2018 Covariate analysis section
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on V (unitless)")  # Shi 2018 Covariate analysis section
 
     # Power-form CRCL effect on CL: F_CRCL = (CRCL / 124)^theta_3.
-    e_crcl_cl <- 0.82; label("CRCL exponent on CL (unitless)") # Shi 2018 Table 2: theta_3 = 0.82
+    cov_crcl_cl <- 0.82; label("CRCL exponent on CL (unitless)") # Shi 2018 Table 2: theta_3 = 0.82
 
     # Inter-individual variability (Shi 2018 Table 2 final-model CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -91,8 +91,8 @@ Shi_2018_ceftazidime <- function() {
     # Individual PK parameters. CL has a body-weight allometric scaling with fixed
     # exponent 0.75 and a power-form CRCL effect; V has body-weight allometric
     # scaling with fixed exponent 1.0.
-    cl <- exp(lcl + etalcl) * (WT / 7.5)^e_wt_cl * (CRCL / 124)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 7.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 7.5)^cov_wt_cl * (CRCL / 124)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 7.5)^cov_wt_vc
 
     kel <- cl / vc
 

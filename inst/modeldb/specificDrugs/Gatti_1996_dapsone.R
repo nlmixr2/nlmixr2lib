@@ -162,11 +162,11 @@ Gatti_1996_dapsone <- function() {
     # rifampin equation:
     #   Ka = theta3 * (1 + theta5 * TBILI)
     # ============================================================
-    e_rif_cl_vc <- 0.696
+    cov_rif_cl_vc <- 0.696
     label("Rifampin fractional effect shared between CL/F and V/F (unitless)")
     # Table 3 theta4 (= theta6 by likelihood-ratio shared-effect test):
     # 0.696 (95% CI 0.318, 1.074); 69.6% increase in CL/F and V/F
-    e_tbili_ka <- -0.119
+    cov_tbili_ka <- -0.119
     label("Bilirubin fractional effect on Ka; per mg/dL TBILI (1/(mg/dL))")
     # Table 3 theta5: -0.119 (95% CI -0.08, -0.158); ~12% decrease in Ka
     # per mg/dL TBILI
@@ -222,9 +222,9 @@ Gatti_1996_dapsone <- function() {
     # Results paragraph 3 (shared theta on CL/F and V/F); the
     # bilirubin form matches by analogy.
     # ============================================================
-    cl <- exp(lcl + etalcl) * (1 + e_rif_cl_vc * CONMED_RIF)
-    vc <- exp(lvc) * (1 + e_rif_cl_vc * CONMED_RIF)
-    ka <- exp(lka + etalka) * (1 + e_tbili_ka * tbili_mgdL)
+    cl <- exp(lcl + etalcl) * (1 + cov_rif_cl_vc * CONMED_RIF)
+    vc <- exp(lvc) * (1 + cov_rif_cl_vc * CONMED_RIF)
+    ka <- exp(lka + etalka) * (1 + cov_tbili_ka * tbili_mgdL)
 
     kel <- cl / vc
 

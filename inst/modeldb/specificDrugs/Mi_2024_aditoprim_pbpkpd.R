@@ -48,10 +48,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
   # canonical susceptible / resistant bacterial subpopulations and need
   # no declaration.
   paper_specific_compartments <- c("metabolized")
-  paper_specific_parameters <- c(
-    "lfb",
-    "lkdiss"
-  )
+  paper_specific_parameters <- c("lk_depot2_depot", "lf_plasma_bound")
 
   # Time in hours, doses in mg, concentrations in ug/mL. Drug states hold
   # amounts in mg and volumes are in L, so amount/volume is mg/L == ug/mL.
@@ -142,7 +139,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     lka <- log(1.3)
     label("Absorption rate constant Kim, injection site to venous mixing pool (1/h)")   # Mi 2024 Table 2 (Kim = 1.3 /h, Model fitting)
 
-    lkdiss <- log(0.0118)
+    lk_depot2_depot <- log(0.0118)
     label("Dissolution rate constant Kdiss, slow depot to injection site (1/h)")        # Mi 2024 Table 2 (Kdiss = 0.0118 /h, Model fitting)
 
     lfrac <- log(0.92)
@@ -163,7 +160,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     lpc_other <- log(0.18)
     label("Rest-of-body-to-blood partition coefficient PT (unitless)")                  # Mi 2024 Table 2 (PT = 0.18, Calculated/optimized)
 
-    lfb <- log(0.82)
+    lf_plasma_bound <- log(0.82)
     label("Fraction of aditoprim bound to plasma protein PB (unitless)")                # Mi 2024 Table 2 (PB = 0.82, Model fitting); Suppl 3.1 `CAfree = CA*(1-PB)`
 
     lcl_renal <- log(0.1)
@@ -206,7 +203,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # code hard-codes the resulting split as `E_0 =99900` and `R_0=100`,
     # which is exactly 1e5 CFU/mL partitioned by MF = 1e-3. Both are
     # carried here as parameters so the inoculum can be varied.
-    mf <- fixed(1e-3)
+    fres <- fixed(1e-3)
     label("Mutation frequency MF, resistant fraction of the starting inoculum (unitless)") # Mi 2024 Table 4 (MF = 10^-3, fixed); Suppl 3.2 `E_0 =99900`, `R_0=100`
 
     log10_cfu0 <- fixed(5)
@@ -230,7 +227,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # Mi 2024 Table 3 (PF, Lognormal, CV 0.40)
     etalcl_renal ~ fixed(0.1484200)
     # Mi 2024 Table 3 (KurineC, Lognormal, CV 0.40)
-    etalfb ~ fixed(0.1484200)
+    etalf_plasma_bound ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PB, Lognormal, CV 0.40)
     etalfrac ~ fixed(0.00995033)
     # Mi 2024 Table 3 (Frac, Lognormal, CV 0.10): log(1 + 0.10^2) = 0.00995033
@@ -277,10 +274,10 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # Table 3, per section 2.5.
     # =================================================================
     ka <- exp(lka)
-    kdiss <- exp(lkdiss)
+    k_depot2_depot <- exp(lk_depot2_depot)
 
     frac <- min(max(exp(lfrac + etalfrac), 0.75), 1)          # Mi 2024 Table 3 (Frac bounds 0.75, 1.00)
-    pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
+    pb <- min(max(exp(lf_plasma_bound + etalf_plasma_bound), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
     fu <- 1 - pb                                              # Suppl 3.1 `CAfree = CA*(1-PB)`
 
     pc_liver <- min(max(exp(lpc_liver + etalpc_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)
@@ -320,8 +317,8 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # =================================================================
     # PBPK ODE system (Supplementary Material 3.1)
     # =================================================================
-    d/dt(depot2) <- -kdiss * depot2
-    d/dt(depot) <- kdiss * depot2 - r_absorb
+    d/dt(depot2) <- -k_depot2_depot * depot2
+    d/dt(depot) <- k_depot2_depot * depot2 - r_absorb
     d/dt(blood) <- q_co * (c_venous - c_arterial)     # Suppl 3.1 `RA = QC*(CV-CA)`
 
     # Driven by TOTAL arterial concentration, as coded.
@@ -380,8 +377,8 @@ Mi_2024_aditoprim_pbpkpd <- function() {
 
     # Starting inoculum split by the mutation frequency. Suppl 3.2
     # `E_0 =99900` and `R_0=100`, i.e. 1e5 CFU/mL split by MF = 1e-3.
-    S(0) <- 10^log10_cfu0 * (1 - mf)
-    R(0) <- 10^log10_cfu0 * mf
+    S(0) <- 10^log10_cfu0 * (1 - fres)
+    R(0) <- 10^log10_cfu0 * fres
 
     # =================================================================
     # Observations
@@ -391,13 +388,13 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     Ckidney <- kidney / v_kidney
     Cmuscle <- muscle / v_muscle
     Cadipose <- adipose / v_adipose
-    Cfree <- cdrive                                   # Suppl 3.1 `CAfree = CA*(1-PB)`
+    Carterial_unbound <- cdrive                                   # Suppl 3.1 `CAfree = CA*(1-PB)`
     # Free-concentration-to-MIC ratio. Mi 2024 section 3.5.1 selected
     # fAUC/MIC (r2 = 0.99) over %fT>MIC (r2 = 0.98) as the PK/PD index
     # best related to the bacteriological effect. Integrating this over
     # 24 h gives fAUC24/MIC; the fraction of the dosing interval for
     # which it exceeds 1 gives %fT>MIC.
-    Cfree_over_mic <- cdrive / mic
+    Carterial_over_mic_unbound <- cdrive / mic
 
     # Total bacterial count and its log10, the quantity plotted in
     # Mi 2024 Figures 4 and 6. Suppl 3.2 `B=E+R`, `output =B`.

@@ -80,6 +80,8 @@ Langdon_2010_PF00821385_dog <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltime_peak_neutrophil_surge")
+
   ini({
     # =====================================================================
     # PK structural parameters -- Langdon 2010 Table 1 (canine final NONMEM
@@ -97,7 +99,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # =====================================================================
     lrbase  <- log(68.2); label("Baseline heart rate (beats/min)")                                   # Table 1: BASE = 68.2 bpm (SE 1.01; 95% CI 66.2 - 70.2)
     lamp   <- log(12.4); label("Circadian-rhythm amplitude on HR (beats/min)")                      # Table 1: AMP = 12.4 bpm (SE 0.706; 95% CI 11.01 - 13.8)
-    lpeak  <- log(10.4); label("Time of circadian peak post morning dose (h)")                # Table 1: PEAK = 10.4 h (SE 0.246; 95% CI 9.91 - 10.88)
+    ltime_peak_neutrophil_surge  <- log(10.4); label("Time of circadian peak post morning dose (h)")                # Table 1: PEAK = 10.4 h (SE 0.246; 95% CI 9.91 - 10.88)
     lslope <- log(1.76); label("Linear slope of HR on free plasma concentration; bpm per uM free (beats/min/uM)") # Table 1: SLOPE = 1.76 bpm/uM-free (SE 0.29; 95% CI 1.17 - 2.35)
 
     # Reference unbound fraction. FIXED via back-calculation from the
@@ -135,7 +137,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # Table 1 is followed here; the discrepancy is documented in the
     # vignette Errata.
     etalrbase ~ 0.0057  # Table 1: Variance for BASE = 0.0057 (95% CI 0.0024 - 0.0090); CV approx 7.6%, matches text 'approximately 7.5%'
-    etalpeak ~ 0.0134  # Table 1: Variance for PEAK = 0.0134 (95% CI 0.0044 - 0.0224); CV approx 11.6%
+    etaltime_peak_neutrophil_surge ~ 0.0134  # Table 1: Variance for PEAK = 0.0134 (95% CI 0.0044 - 0.0224); CV approx 11.6%
 
     # =====================================================================
     # Residual error.
@@ -165,7 +167,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # multiplicative exponential IIV; encoded via log-scale parents.
     base_i  <- exp(lrbase + etalrbase)
     amp_i   <- exp(lamp)
-    peak_i  <- exp(lpeak + etalpeak)
+    peak_i  <- exp(ltime_peak_neutrophil_surge + etaltime_peak_neutrophil_surge)
     slope_i <- exp(lslope)
 
     # PK ODE -- 1-compartment disposition with first-order absorption.
@@ -183,13 +185,13 @@ Langdon_2010_PF00821385_dog <- function() {
     # in Equation 2 of Langdon 2010). Cc_free_uM = fu * Cc_ng_per_mL / MW
     # (g/mol) (1 ng/mL / (g/mol) = 1 nmol/L; the fu factor and the implicit
     # 1000 ng/mL -> mg/L cancel so the conversion is Cc / MW in uM).
-    Cc_free_uM <- fu * Cc / mw
+    Cc_unbound_uM <- fu * Cc / mw
 
     # Equation 1: placebo HR cosine circadian rhythm.
     HR_placebo <- base_i + amp_i * cos(2 * pi / 24 * (t - peak_i))
 
     # Equation 2: HR = HR_placebo + SLOPE * Cc_free.
-    HR <- HR_placebo + slope_i * Cc_free_uM
+    HR <- HR_placebo + slope_i * Cc_unbound_uM
 
     # Multi-output residual error.
     Cc ~ prop(propSd) + add(addSd)

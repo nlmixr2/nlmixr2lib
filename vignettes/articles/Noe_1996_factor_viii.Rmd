@@ -57,8 +57,8 @@ place.
 
 | Symbol / equation | Value | Source location |
 |-------------------|-------|-----------------|
-| `kfviii` (rate constant of elimination of free fVIII) | `1.12 /h` | Discussion p. 300 |
-| `kbviii` (rate constant of elimination of vWF-bound fVIII; equal to `kvWF`) | `0.028 /h` | Discussion p. 300 |
+| `k_viii_unbound` (rate constant of elimination of free fVIII) | `1.12 /h` | Discussion p. 300 |
+| `k_viii_bound` (rate constant of elimination of vWF-bound fVIII; equal to `kvWF`) | `0.028 /h` | Discussion p. 300 |
 | `kd` = `kequi` (dissociation constant of fVIII-vWF complex) | `0.2 U/mL` | Simulations p. 292 + Discussion p. 300 |
 | `N` (proportionality: fVIII binding-site capacity per U of multimeric vWF) | `4.67 U fVIII / U vWF` | Discussion p. 300 |
 | `Svm/kfviii` (plasma fVIII in the absence of vWF; type 3 vWD asymptote) | `0.075 U/mL` | Discussion p. 300 |
@@ -76,7 +76,7 @@ Both factor VIII and vWF are reported in `U/mL`. The `U` unit is defined so that
 1 U/mL of factor VIII corresponds to the average concentration of factor VIII in
 pooled normal human plasma; the vWF `U/mL` is calibrated on the same scale via
 its factor-VIII binding capacity (Simulations p. 292). Time is in hours. Rate
-constants (`kfviii`, `kbviii`) are in `1/h`. The stoichiometry `N` is
+constants (`k_viii_unbound`, `k_viii_bound`) are in `1/h`. The stoichiometry `N` is
 dimensionless when the two `U/mL` scales are used, but the paper reports it as
 `U factor VIII / U vWF` to make its role explicit.
 
@@ -139,10 +139,10 @@ ss <- rxode2::rxSolve(mod, ev) |> as.data.frame()
 ss_summary <- ss |>
   dplyr::slice_tail(n = 5) |>
   dplyr::summarise(
-    total_viii  = mean(total_viii),
-    free_viii   = mean(free_viii),
-    bound_viii  = mean(bound_viii),
-    total_vwf   = mean(total_vwf)
+    viii_total  = mean(viii_total),
+    viii_unbound   = mean(viii_unbound),
+    viii_bound  = mean(viii_bound),
+    vwf_total   = mean(vwf_total)
   )
 knitr::kable(ss_summary, digits = 4,
              caption = "Simulated steady-state factor VIII and vWF (normal adult).")
@@ -153,7 +153,7 @@ Paper: `[fVIII] = 0.051`, `[bVIII] = 0.949`, `total = 1.000 U/mL`
 
 ```{r ss_traj, fig.cap = "Steady-state trajectory. Factor VIII and vWF hold at their reference values with negligible drift."}
 ss |>
-  tidyr::pivot_longer(c(total_viii, total_vwf, free_viii, bound_viii),
+  tidyr::pivot_longer(c(viii_total, vwf_total, viii_unbound, viii_bound),
                       names_to = "species", values_to = "conc") |>
   ggplot(aes(time, conc, colour = species)) +
   geom_line() +
@@ -180,7 +180,7 @@ sim_ss   <- rxode2::rxSolve(mod, ev2, inits = c(viii = 1.0, vwf = 1.0)) |>
   as.data.frame() |> dplyr::mutate(scenario = "ss   (viii(0) = 1.0)")
 
 dplyr::bind_rows(sim_low, sim_high, sim_ss) |>
-  ggplot(aes(time, total_viii, colour = scenario)) +
+  ggplot(aes(time, viii_total, colour = scenario)) +
   geom_line() +
   geom_hline(yintercept = 1.0, linetype = "dashed", colour = "grey40") +
   labs(x = "Time (h)", y = "Total factor VIII (U/mL)", colour = NULL,
@@ -200,12 +200,12 @@ Substituting the reported free/bound distribution (`fviii_ss = 0.051`,
 `bviii_ss = 0.949`) and the rate constants:
 
 ```{r mass_balance}
-kfviii <- 1.12
-kbviii <- 0.028
-svmkfviii <- 0.075
+k_viii_unbound <- 1.12
+k_viii_bound <- 0.028
+svmk_viii_unbound <- 0.075
 
-svm_derived <- svmkfviii * kfviii
-elim_ss     <- kfviii * 0.051 + kbviii * 0.949
+svm_derived <- svmk_viii_unbound * k_viii_unbound
+elim_ss     <- k_viii_unbound * 0.051 + k_viii_bound * 0.949
 
 data.frame(
   quantity  = c("svm (endogenous synthesis rate)",
@@ -266,7 +266,7 @@ of vWF (per the 1.25-fold enrichment of vWF vs factor VIII in cryoprecipitate,
 Simulations p. 297, Cattaneo et al. reference) is given at `t = 0`.
 
 ```{r hemo_cryo, fig.cap = "Hemophilia + cryoprecipitate. Factor VIII declines monoexponentially with a half-life close to half that of vWF (24.5 h), as predicted by the paper (Figure 5)."}
-mod_hemo <- mod |> rxode2::ini(bl_vwf = 1, bl_viii = 0, lsvmkfviii = log(0.001))
+mod_hemo <- mod |> rxode2::ini(bl_vwf = 1, bl_viii = 0, lsvmk_viii_unbound = log(0.001))
 
 ev_hemo <- rxode2::et(amt = 0.5,   cmt = "viii", time = 0) |>
   rxode2::et(amt = 0.625, cmt = "vwf",  time = 0) |>
@@ -275,7 +275,7 @@ ev_hemo <- rxode2::et(amt = 0.5,   cmt = "viii", time = 0) |>
 sim_hemo <- rxode2::rxSolve(mod_hemo, ev_hemo) |> as.data.frame()
 
 sim_hemo |>
-  tidyr::pivot_longer(c(total_viii, total_vwf),
+  tidyr::pivot_longer(c(viii_total, vwf_total),
                       names_to = "species", values_to = "conc") |>
   ggplot(aes(time, conc, colour = species)) +
   geom_line() +
@@ -290,10 +290,10 @@ the corresponding half-life of vWF" (Simulations p. 297). Numerically:
 ```{r hemo_halflife}
 row_at <- function(df, t_target) df[which.min(abs(df$time - t_target)), , drop = FALSE]
 hl_viii <- log(2) / (
-  (log(row_at(sim_hemo, 12)$total_viii) - log(row_at(sim_hemo, 60)$total_viii)) / 48
+  (log(row_at(sim_hemo, 12)$viii_total) - log(row_at(sim_hemo, 60)$viii_total)) / 48
 )
 hl_vwf  <- log(2) / (
-  (log(row_at(sim_hemo, 12)$total_vwf ) - log(row_at(sim_hemo, 60)$total_vwf )) / 48
+  (log(row_at(sim_hemo, 12)$vwf_total ) - log(row_at(sim_hemo, 60)$vwf_total )) / 48
 )
 data.frame(
   species  = c("factor VIII", "vWF"),
@@ -314,7 +314,7 @@ stabilises subsequently-synthesised endogenous factor VIII, total factor VIII
 should *rise* over the first ~10 h before slowly declining with vWF.
 
 ```{r vwd_cryo, fig.cap = "Type 3 vWD + cryoprecipitate. Factor VIII rises for the first ~10 h post-infusion, peaking near 0.6 U/mL, then declines with the same half-life as vWF (Figure 7A)."}
-mod_vwd  <- mod |> rxode2::ini(bl_vwf = 0, bl_viii = 0.075, lsvmkfviii = log(0.075))
+mod_vwd  <- mod |> rxode2::ini(bl_vwf = 0, bl_viii = 0.075, lsvmk_viii_unbound = log(0.075))
 
 ev_vwd_cryo <- rxode2::et(amt = 0.5,   cmt = "viii", time = 0) |>
   rxode2::et(amt = 0.625, cmt = "vwf",  time = 0) |>
@@ -323,7 +323,7 @@ ev_vwd_cryo <- rxode2::et(amt = 0.5,   cmt = "viii", time = 0) |>
 sim_vwd_cryo <- rxode2::rxSolve(mod_vwd, ev_vwd_cryo) |> as.data.frame()
 
 sim_vwd_cryo |>
-  tidyr::pivot_longer(c(total_viii, total_vwf),
+  tidyr::pivot_longer(c(viii_total, vwf_total),
                       names_to = "species", values_to = "conc") |>
   ggplot(aes(time, conc, colour = species)) +
   geom_line() +
@@ -332,10 +332,10 @@ sim_vwd_cryo |>
 ```
 
 ```{r vwd_cryo_peak}
-peak_idx <- which.max(sim_vwd_cryo$total_viii)
+peak_idx <- which.max(sim_vwd_cryo$viii_total)
 data.frame(
   quantity = c("Peak total factor VIII (U/mL)", "Time to peak (h)"),
-  value    = c(sim_vwd_cryo$total_viii[peak_idx], sim_vwd_cryo$time[peak_idx])
+  value    = c(sim_vwd_cryo$viii_total[peak_idx], sim_vwd_cryo$time[peak_idx])
 ) |>
   knitr::kable(digits = 2, caption = "Simulated peak factor VIII after cryoprecipitate in type 3 vWD.")
 ```
@@ -356,7 +356,7 @@ ev_vwd_rec <- rxode2::et(amt = 0.5, cmt = "viii", time = 0) |>
 sim_vwd_rec <- rxode2::rxSolve(mod_vwd, ev_vwd_rec) |> as.data.frame()
 
 sim_vwd_rec |>
-  ggplot(aes(time, total_viii)) +
+  ggplot(aes(time, viii_total)) +
   geom_line() +
   scale_y_log10() +
   labs(x = "Time (h)", y = "Total factor VIII (U/mL, log scale)",
@@ -365,7 +365,7 @@ sim_vwd_rec |>
 
 ```{r vwd_rec_halflife}
 hl_early <- log(2) / (
-  (log(row_at(sim_vwd_rec, 0.2)$total_viii) - log(row_at(sim_vwd_rec, 1.0)$total_viii)) / 0.8
+  (log(row_at(sim_vwd_rec, 0.2)$viii_total) - log(row_at(sim_vwd_rec, 1.0)$viii_total)) / 0.8
 )
 data.frame(
   quantity = "Simulated half-life of factor VIII (0.2 to 1.0 h) (h)",
@@ -398,7 +398,7 @@ sweep_ss <- purrr::map_dfr(sweep_vwf, function(v) {
   ev <- rxode2::et(amt = 0, cmt = "viii", time = 0) |>
     rxode2::et(seq(0, 480, by = 24))
   s <- rxode2::rxSolve(mv, ev) |> as.data.frame()
-  tibble::tibble(vwf_ss = v, viii_ss = tail(s$total_viii, 1))
+  tibble::tibble(vwf_ss = v, viii_ss = tail(s$viii_total, 1))
 })
 
 ggplot(sweep_ss, aes(vwf_ss, viii_ss)) +
@@ -431,7 +431,7 @@ of curves at the paper's chosen value.
   and `vwf(0) = bl_vwf = 1.0 U/mL` are defaults for a normal healthy adult.
   For alternative populations, override via `rxode2::ini(bl_vwf = ...,
   bl_viii = ...)` and, where the population implies a different endogenous
-  synthesis rate, also override `lsvmkfviii` (severe hemophilia: near 0;
+  synthesis rate, also override `lsvmk_viii_unbound` (severe hemophilia: near 0;
   hemophilia carrier: about half normal; acute-phase / pregnancy: unchanged
   but `bl_vwf` elevated). See the scenario sections above.
 * **Slight steady-state drift (~0.3 %).** The paper's rounded `N = 4.67`
@@ -440,7 +440,7 @@ of curves at the paper's chosen value.
   about 0.3 %. This matches the paper's own numeric precision.
 * **Compartment / parameter names.** `viii` and `vwf` (paper-specific
   compartments), `bl_vwf` / `bl_viii` (baseline anchors), and
-  `lsvmkfviii` (Svm/kfviii) follow the endogenous-model naming
+  `lsvmk_viii_unbound` (Svm/kfviii) follow the endogenous-model naming
   guidance (paper-native lower-case snake-case for mechanistic parameters).
 * **Dose units.** Bolus events use the state's native units (`U/mL`);
   users with a mass dose must divide by the plasma volume (typically

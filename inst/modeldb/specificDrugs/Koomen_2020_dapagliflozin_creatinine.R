@@ -47,7 +47,7 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column SEX is coded 1 = male, 2 = female, so SEXF = SEX - 1. Female multiplies the log-normal baseline component by e_sexf_rbase.",
+      notes = "Source column SEX is coded 1 = male, 2 = female, so SEXF = SEX - 1. Female multiplies the log-normal baseline component by cov_sexf_rbase.",
       source_name = "SEX"
     ),
     AGE = list(
@@ -55,7 +55,7 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Additive linear term e_age_rbase * AGE / 70 on the baseline (mg/dL).",
+      notes = "Additive linear term cov_age_rbase * AGE / 70 on the baseline (mg/dL).",
       source_name = "AGE"
     ),
     URIC_ACID = list(
@@ -63,14 +63,14 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Additive linear term e_uric_acid_rbase * URIC_ACID / 0.9 on the baseline (mg/dL); the 0.9 divisor is printed in Supplement 1 as given. Cohort mean 5.5 mg/dL (SD 1.6; Table 2).",
+      notes = "Additive linear term cov_uric_acid_rbase * URIC_ACID / 0.9 on the baseline (mg/dL); the 0.9 divisor is printed in Supplement 1 as given. Cohort mean 5.5 mg/dL (SD 1.6; Table 2).",
       source_name = "URIC"
     )
   )
 
   paper_specific_parameters <- c(
     "lthalfon",
-    "lthalfrec"
+    "lthalf_onset_creatinine"
   )
 
   population <- list(
@@ -91,11 +91,11 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
 
   ini({
     lrbase <- log(0.59); label("Baseline serum creatinine, log-normal component for a male (mg/dL)") # Supplemental Table 1 theta1 'Baseline' = 0.59 (RSE 1.49%)
-    e_sexf_rbase <- 0.68; label("Multiplicative factor on the log-normal baseline component for a female (unitless)") # Supplemental Table 1 theta2 'Covariate sex' = 0.68 (RSE 1.02%)
-    e_age_rbase <- 0.23; label("Additive baseline shift per unit of AGE/70 (mg/dL)") # Supplemental Table 1 theta3 'Covariate age' = 0.23 (RSE 4.31%)
-    e_uric_acid_rbase <- 0.032; label("Additive baseline shift per unit of URIC_ACID/0.9 (mg/dL)") # Supplemental Table 1 theta4 'Covariate uric acid' = 0.032 (RSE 2.42%)
+    cov_sexf_rbase <- 0.68; label("Multiplicative factor on the log-normal baseline component for a female (unitless)") # Supplemental Table 1 theta2 'Covariate sex' = 0.68 (RSE 1.02%)
+    cov_age_rbase <- 0.23; label("Additive baseline shift per unit of AGE/70 (mg/dL)") # Supplemental Table 1 theta3 'Covariate age' = 0.23 (RSE 4.31%)
+    cov_uric_acid_rbase <- 0.032; label("Additive baseline shift per unit of URIC_ACID/0.9 (mg/dL)") # Supplemental Table 1 theta4 'Covariate uric acid' = 0.032 (RSE 2.42%)
     emax <- 0.0797; label("Maximum fractional rise in serum creatinine at the Bateman peak (fraction)") # Supplemental Table 1 theta5 'Emax' = 0.0797 (RSE 6.61%)
-    lthalfrec <- log(0.994); label("Half-life of the rising phase of the Bateman drug effect, KREC = log(2)/value (day)") # Supplemental Table 1 theta6 'Krec' = 0.994 (RSE 12.4%); Supplement 1 code KREC = LOG(2)/THETA(6)
+    lthalf_onset_creatinine <- log(0.994); label("Half-life of the rising phase of the Bateman drug effect, KREC = log(2)/value (day)") # Supplemental Table 1 theta6 'Krec' = 0.994 (RSE 12.4%); Supplement 1 code KREC = LOG(2)/THETA(6)
     lthalfon <- log(123); label("Half-life of the declining phase of the Bateman drug effect, KON = log(2)/value (day)") # Supplemental Table 1 theta7 'Kon' = 123 (RSE 12.6%); Supplement 1 code KON = LOG(2)/THETA(7)
     lec50 <- log(0.0607); label("AUC giving half of emax, on the AUC_DAPA/1000 scale (ug*h/mL)") # Supplemental Table 1 theta8 'C50' = 0.0607 (RSE 45.4%)
 
@@ -110,14 +110,14 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
     auc <- AUC_DAPA / 1000
 
     # Supplement 1: BASELINE = BASE * COVBASE + COVBASE2 + COVBASE3
-    rbase <- exp(lrbase + etalrbase) * e_sexf_rbase^SEXF +
-      e_age_rbase * (AGE / 70) +
-      e_uric_acid_rbase * (URIC_ACID / 0.9)
+    rbase <- exp(lrbase + etalrbase) * cov_sexf_rbase^SEXF +
+      cov_age_rbase * (AGE / 70) +
+      cov_uric_acid_rbase * (URIC_ACID / 0.9)
 
     # Bateman-shaped drug effect with Emax amplitude (DREC)
     emax_i <- emax + etaemax
     ec50 <- exp(lec50)
-    krec <- log(2) / exp(lthalfrec)
+    krec <- log(2) / exp(lthalf_onset_creatinine)
     kon <- log(2) / exp(lthalfon)
     drec <- auc * emax_i / (auc + ec50)
     drug <- drec * (krec / (krec - kon)) * (exp(-kon * tday) - exp(-krec * tday))

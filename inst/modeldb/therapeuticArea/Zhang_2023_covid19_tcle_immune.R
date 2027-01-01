@@ -35,10 +35,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
   vignette <- "Zhang_2023_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("lk_production_virus")
 
   units <- list(
     time = "day",
@@ -112,25 +109,25 @@ Zhang_2023_covid19_tcle_immune <- function() {
   )
 
   ini({
-    lr0 <- log(13.74)
+    lreproduction_basic <- log(13.74)
     label("Basic reproductive number R0 (unitless)") # Table 3, c and k fixed column: R0 = 13.74 (RSE 0.78%)
-    ldelta <- log(1.04)
+    lkdeath_infected <- log(1.04)
     label("Loss rate of productively infected cells delta (1/day)") # Table 3, c and k fixed column: delta = 1.04 1/day
-    lphi <- log(0.24)
+    lemax_clearance_immune <- log(0.24)
     label("Maximal immune enhancement of viral clearance phi (1/day)") # Table 3, c and k fixed column: phi = 0.24 (RSE 5.44%)
-    ltheta <- log(542.46)
+    lec50_clearance_immune <- log(542.46)
     label("Immune-response level for half-maximal effect theta (unitless)") # Table 3, c and k fixed column: theta = 542.46 (RSE 8.01%)
-    lv0 <- log(23.33)
+    lvirus0 <- log(23.33)
     label("Viral load at contact V(0) (copies/mL)") # Table 3, c and k fixed column: V0 = 23.33 copies/mL (RSE 7.70%)
-    lrho <- fixed(log(6000))
+    lk_production_virus <- fixed(log(6000))
     label("Viral production rate per productively infected cell rho (copies/cell/day)") # Table 3: rho = 6000 (fixed)
     lkel_virus <- fixed(log(20))
     label("Free-virus clearance rate c (1/day)") # Table 3, c and k fixed column: c = 20 (fixed)
     lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3, c and k fixed column: k = 3 (fixed)
-    ldf <- fixed(log(0.4))
+    lkdeath_effector <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Methods 'Assumptions on parameters'
-    lt0 <- fixed(log(1.33e5))
+    ltarget0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Methods 'Assumptions on parameters'
 
     imax_beta <- fixed(0)
@@ -141,34 +138,34 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # Supplement S2 simulation code: ombeta, omdelta, omv0, omphi, omtheta =
     # 0.01 (variances, drawn as rnorm(sd = sqrt(om))), equal to the estimation
     # initial values; final IIV estimates are not reported in the paper.
-    etalbeta ~ 0.01
-    etaldelta ~ 0.01
-    etalv0 ~ 0.01
-    etalphi ~ 0.01
-    etaltheta ~ 0.01
+    etalkinfect ~ 0.01
+    etalkdeath_infected ~ 0.01
+    etalvirus0 ~ 0.01
+    etalemax_clearance_immune ~ 0.01
+    etalec50_clearance_immune ~ 0.01
 
     addSd <- 1.3029
     label("Additive residual SD on log10 viral load (log10 copies/mL)") # Supplement S2 simulation code: exp(rnorm(mean = log(pred), sd = 3)), i.e. SD 3 on natural-log viral load = 3/log(10) on log10
   })
 
   model({
-    R0 <- exp(lr0)
-    delta_typ <- exp(ldelta)
-    delta <- delta_typ * exp(etaldelta)
-    phi <- exp(lphi + etalphi)
-    theta <- exp(ltheta + etaltheta)
-    V0 <- exp(lv0 + etalv0)
-    rho <- exp(lrho)
+    R0 <- exp(lreproduction_basic)
+    delta_typ <- exp(lkdeath_infected)
+    kdeath_infected <- delta_typ * exp(etalkdeath_infected)
+    emax_clearance_immune <- exp(lemax_clearance_immune + etalemax_clearance_immune)
+    ec50_clearance_immune <- exp(lec50_clearance_immune + etalec50_clearance_immune)
+    V0 <- exp(lvirus0 + etalvirus0)
+    k_production_virus <- exp(lk_production_virus)
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
-    dF <- exp(ldf)
-    T0 <- exp(lt0)
+    dF <- exp(lkdeath_effector)
+    T0 <- exp(ltarget0)
 
     # Results 'Parameter estimation': R0 = rho*beta*T0 / (delta*(c + beta*T0 +
     # phi*F0/(F0 + theta))) with F0 = F(0) = 0, solved for the typical beta.
     # IIV then acts on beta (Supplement S2: beta = exp(tbeta + ebeta)).
-    beta_typ <- R0 * delta_typ * kel_virus / (T0 * (rho - R0 * delta_typ))
-    beta <- beta_typ * exp(etalbeta)
+    beta_typ <- R0 * delta_typ * kel_virus / (T0 * (k_production_virus - R0 * delta_typ))
+    beta <- beta_typ * exp(etalkinfect)
 
     # Eq. 3-7: blockade of de novo infection, (1 - eta*H(t)) * beta.
     treated <- (t >= t_intervention)
@@ -177,9 +174,9 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # Supplement S1 M7 (TCLE + increasing viral clearance) and Eq. 3-7.
     d/dt(target) <- -beta_eff * virus * target
     d/dt(eclipse) <- beta_eff * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus -
-      phi * immune / (immune + theta) * virus -
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus -
+      emax_clearance_immune * immune / (immune + ec50_clearance_immune) * virus -
       beta_eff * virus * target
     d/dt(immune) <- infected - dF * immune
     # Methods 'Assumptions on parameters': T = T0, I1 = 0, I2 = 1/30, V = V0.

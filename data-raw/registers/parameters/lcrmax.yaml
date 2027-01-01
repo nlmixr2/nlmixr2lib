@@ -1,0 +1,13 @@
+names:
+- lcrmax
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lcrmax: Log scale. Drug concentration at the time of maximal response of an indirect-response model (CRmax).
+example_models:
+- indirect_1cpt_inhi_kin_r0rmaxcrmax.R
+- indirect_1cpt_inhi_kout_r0rmaxcrmax.R
+- indirect_1cpt_stim_kin_r0rmaxcrmax.R
+- indirect_1cpt_stim_kout_r0rmaxcrmax.R
+gloss: concentration at maximal response
+section: Parameters shared within one model lineage

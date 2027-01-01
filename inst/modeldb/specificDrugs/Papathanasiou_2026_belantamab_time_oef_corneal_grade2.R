@@ -90,16 +90,16 @@ Papathanasiou_2026_belantamab_time_oef_corneal_grade2 <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_cav_haz <- log(1.45) / 2; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' Cavg HR 1.45 (1.29, 1.62) per 2 ug/mL
-    e_regi_split_q3w_haz <- log(1.3); label("Log hazard ratio shift for the split Q3W schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' 'Split dosing schedule' HR 1.3 (0.807, 2.11)
-    e_regi_q6w_haz <- log(2.72); label("Log hazard ratio shift for the Q6W stretch schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' 'Stretch dosing schedule' HR 2.72 (1.7, 4.35)
-    e_regi_q6w_stepdown_haz <- log(2.55); label("Log hazard ratio shift for the Q6W step-down schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' 'Stepdown stretch dosing schedule' HR 2.55 (1.42, 4.59)
+    cov_cav_haz <- log(1.45) / 2; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' Cavg HR 1.45 (1.29, 1.62) per 2 ug/mL
+    cov_regi_split_q3w_haz <- log(1.3); label("Log hazard ratio shift for the split Q3W schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' 'Split dosing schedule' HR 1.3 (0.807, 2.11)
+    cov_regi_q6w_haz <- log(2.72); label("Log hazard ratio shift for the Q6W stretch schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' 'Stretch dosing schedule' HR 2.72 (1.7, 4.35)
+    cov_regi_q6w_stepdown_haz <- log(2.55); label("Log hazard ratio shift for the Q6W step-down schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=2 corneal exam finding (KVA scale)' 'Stepdown stretch dosing schedule' HR 2.55 (1.42, 4.59)
   })
   model({
-    lhr <- e_cav_haz * (CAV - 7.8318) +
-      e_regi_split_q3w_haz * REGI_SPLIT_Q3W +
-      e_regi_q6w_haz * REGI_Q6W +
-      e_regi_q6w_stepdown_haz * REGI_Q6W_STEPDOWN
+    lhr <- cov_cav_haz * (CAV - 7.8318) +
+      cov_regi_split_q3w_haz * REGI_SPLIT_Q3W +
+      cov_regi_q6w_haz * REGI_Q6W +
+      cov_regi_q6w_stepdown_haz * REGI_Q6W_STEPDOWN
     hr <- exp(lhr)
   })
 }

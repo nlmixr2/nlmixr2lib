@@ -278,7 +278,7 @@ liver_g <- vapply(
   function(sp) unname(th[[sp]][["v_liver"]]) * if (sp == "human") 1000 else 1,
   numeric(1)
 )
-pbsf_printed <- vapply(th, function(x) unname(x[["pbsf"]]), numeric(1))
+pbsf_printed <- vapply(th, function(x) unname(x[["mass_protein_microsomal_liver"]]), numeric(1))
 pbsf_expected <- mppgl[names(pbsf_printed)] * liver_g[names(pbsf_printed)]
 
 stopifnot(all(abs(pbsf_printed - pbsf_expected) < 0.01))

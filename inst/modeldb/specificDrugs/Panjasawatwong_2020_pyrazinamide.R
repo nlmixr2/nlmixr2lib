@@ -87,13 +87,13 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     # CSF distribution
     lq_csf <- log(0.0964); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 4 QCSF/F = 0.0964 L/h (RSE 13.6%)
     fu <- fixed(0.9); label("Fraction unbound in plasma (unitless)") # Table 4 fu = 0.9 (fixed); Results cite refs 25-26
-    lpc <- log(1.02); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 4 PC = 1.02 (RSE 1.70%)
+    lkpuu_csf <- log(1.02); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 4 PC = 1.02 (RSE 1.70%)
 
     # Covariate effects
-    e_waz_cl <- 0.0476; label("Fractional change in CL/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on CL/F (%)' = 4.76 (RSE 18.3%)
-    e_waz_vc <- -0.0465; label("Fractional change in Vc/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on Vc/F (%)' = -4.65 (RSE 27.6%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
+    cov_waz_cl <- 0.0476; label("Fractional change in CL/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on CL/F (%)' = 4.76 (RSE 18.3%)
+    cov_waz_vc <- -0.0465; label("Fractional change in Vc/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on Vc/F (%)' = -4.65 (RSE 27.6%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
 
     # IIV: Table 4 reports %CV; omega^2 = log(1 + CV^2)
     etalcl ~ 0.039221 # Table 4 IIV CL/F = 20.0% CV; log(1 + 0.200^2) = 0.039221
@@ -131,10 +131,10 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref) * (1 + e_waz_cl * WAZ)
-    vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc * (1 + e_waz_vc * WAZ)
-    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
-    pc <- exp(lpc)
+    cl <- exp(lcl + etalcl) * (WT / 10.9)^cov_wt_cl * (mf / mf_ref) * (1 + cov_waz_cl * WAZ)
+    vc <- exp(lvc + etalvc) * (WT / 10.9)^cov_wt_vc * (1 + cov_waz_vc * WAZ)
+    q_csf <- exp(lq_csf) * (WT / 10.9)^cov_wt_cl
+    kpuu_csf <- exp(lkpuu_csf)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus three transit compartments, ka = ktr
     ktr <- 4 / mtt
@@ -147,8 +147,8 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
-    d/dt(central) <- ktr * transit3 - cl * Cc - q_csf * fu * pc * Cc + q_csf * Ccsf
-    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
+    d/dt(central) <- ktr * transit3 - cl * Cc - q_csf * fu * kpuu_csf * Cc + q_csf * Ccsf
+    d/dt(csf) <- q_csf * fu * kpuu_csf * Cc - q_csf * Ccsf
 
     # 4. Bioavailability with interoccasion variability
     f(depot) <- exp(lfdepot + iov_f)

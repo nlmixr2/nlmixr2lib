@@ -194,8 +194,8 @@ Pfeifer_2013_mebrofenin <- function() {
     Cc <- cb
     Aliver <- (liver_vascular1 + liver_vascular2 + liver_vascular3 + liver_vascular4 + liver_vascular5 +
       liver_tissue1 + liver_tissue2 + liver_tissue3 + liver_tissue4 + liver_tissue5) / 1000
-    total_activity <- central + Aliver * 1000 + other_vascular + other + a_bile
+    activity_total <- central + Aliver * 1000 + other_vascular + other + a_bile
     bile_pct <- 0
-    if (total_activity > 0) bile_pct <- 100 * a_bile / total_activity
+    if (activity_total > 0) bile_pct <- 100 * a_bile / activity_total
   })
 }

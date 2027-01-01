@@ -27,6 +27,8 @@ example_models:
 - Passey_2023_tisotumabVedotin_orr_mmae_cavg.R
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - FernandezTeruel_2022_lurbinectedin_orr.R
+- Gupta_2022b_mobocertinib_orr.R
+- Yin_2021_pexidartinib_orr.R
 notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Follows
   the `prob_<endpoint>` output-naming shape founded by `prob_roc` and extended by
   `prob_scc`. Static (no time dimension): unlike `prob_scc`, which is a state-occupancy

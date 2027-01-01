@@ -17,7 +17,7 @@ Stillemans_2021b_darunavir <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste(
-        "Enters CL/F as exp(e_sexf_cl * SEXF). Table 2 reports 'theta sex on",
+        "Enters CL/F as exp(cov_sexf_cl * SEXF). Table 2 reports 'theta sex on",
         "CL' = -0.151 (merged set); the exponential form is the one the",
         "underlying model uses (companion paper doi:10.1007/s40262-020-00920-z,",
         "ESM Online Resource 2 'Sex / CL / Exponential'). 33.1% female in the",
@@ -37,7 +37,7 @@ Stillemans_2021b_darunavir <- function() {
         "applied to *3/*3 nonexpressers (companion paper ESM Online",
         "Resource 2 'Categorical'). The indicator is therefore inverted",
         "relative to the canonical column: CL/F is multiplied by",
-        "(1 + e_cyp3a5_cl * (1 - CYP3A5_EXPR)). Missing genotypes (2.4% of",
+        "(1 + cov_cyp3a5_cl * (1 - CYP3A5_EXPR)). Missing genotypes (2.4% of",
         "the learning set, 11.0% of the validation set) were replaced by the",
         "most frequent genotype for the patient's race (Methods, Validation",
         "dataset)."
@@ -117,11 +117,11 @@ Stillemans_2021b_darunavir <- function() {
     lvc <- log(147)
     label("Apparent volume V/F for an SLCO3A1 G/G subject (L)") # Table 2, 'V/F (l)' merged set = 147
 
-    e_sexf_cl <- -0.151
+    cov_sexf_cl <- -0.151
     label("Exponential female-sex coefficient on CL/F (unitless)") # Table 2, 'theta sex on CL' merged set = -0.151
-    e_cyp3a5_cl <- -0.126
+    cov_cyp3a5_cl <- -0.126
     label("Fractional change in CL/F for CYP3A5 nonexpressers (*3/*3) vs expressers (unitless)") # Table 2, 'theta CYP3A5 on CL' merged set = -0.126
-    e_snp_slco3a1_rs8027174_vc <- 0.697
+    cov_snp_slco3a1_rs8027174_vc <- 0.697
     label("Fractional change in V/F for SLCO3A1 rs8027174 T carriers vs G/G (unitless)") # Table 2, 'theta SLCO3A1 on V' merged set = 0.697
 
     # IIV: exponential random effects; Table 2 reports the SD, entered here
@@ -141,10 +141,10 @@ Stillemans_2021b_darunavir <- function() {
   model({
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      exp(e_sexf_cl * SEXF) *
-      (1 + e_cyp3a5_cl * (1 - CYP3A5_EXPR))
+      exp(cov_sexf_cl * SEXF) *
+      (1 + cov_cyp3a5_cl * (1 - CYP3A5_EXPR))
     vc <- exp(lvc + etalvc) *
-      (1 + e_snp_slco3a1_rs8027174_vc * SNP_SLCO3A1_RS8027174)
+      (1 + cov_snp_slco3a1_rs8027174_vc * SNP_SLCO3A1_RS8027174)
 
     kel <- cl / vc
 

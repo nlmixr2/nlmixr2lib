@@ -96,11 +96,11 @@ Solms_2020_BAY94_9027 <- function() {
 
     # Covariate effects: power-form scaling for LBW on CL and Vc, and VWF on CL.
     # Form (Solms 2020 Table 2 footnotes b, c):
-    #   CL = CL_pop * (LBW/49.1)^e_lbw_cl * (VWF/110)^e_vwf_cl
-    #   Vc = Vc_pop * (LBW/49.1)^e_lbw_vc
-    e_lbw_cl <-  0.707; label("Power exponent of LBW on CL (unitless)")  # Solms 2020 Table 2: 0.707 (7.93% RSE; 95% CI 0.597-0.817)
-    e_vwf_cl <- -0.604; label("Power exponent of VWF on CL (unitless)")  # Solms 2020 Table 2: -0.604 (10.2% RSE; 95% CI -0.725 to -0.483)
-    e_lbw_vc <-  0.887; label("Power exponent of LBW on Vc (unitless)")  # Solms 2020 Table 2: 0.887 (2.78% RSE; 95% CI 0.839-0.935)
+    #   CL = CL_pop * (LBW/49.1)^cov_lbw_cl * (VWF/110)^cov_vwf_cl
+    #   Vc = Vc_pop * (LBW/49.1)^cov_lbw_vc
+    cov_lbw_cl <-  0.707; label("Power exponent of LBW on CL (unitless)")  # Solms 2020 Table 2: 0.707 (7.93% RSE; 95% CI 0.597-0.817)
+    cov_vwf_cl <- -0.604; label("Power exponent of VWF on CL (unitless)")  # Solms 2020 Table 2: -0.604 (10.2% RSE; 95% CI -0.725 to -0.483)
+    cov_lbw_vc <-  0.887; label("Power exponent of LBW on Vc (unitless)")  # Solms 2020 Table 2: 0.887 (2.78% RSE; 95% CI 0.839-0.935)
 
     # Inter-individual variability: BLOCK(2) on CL and Vc (Solms 2020 Table 2).
     # The paper reports BSV as % CV. Following the convention used by the same
@@ -132,8 +132,8 @@ Solms_2020_BAY94_9027 <- function() {
   model({
     # Individual PK parameters with covariate effects (Solms 2020 Table 2
     # footnotes b, c).
-    cl <- exp(lcl + etalcl) * (LBM / 49.1)^e_lbw_cl * (VWF / 110)^e_vwf_cl
-    vc <- exp(lvc + etalvc) * (LBM / 49.1)^e_lbw_vc
+    cl <- exp(lcl + etalcl) * (LBM / 49.1)^cov_lbw_cl * (VWF / 110)^cov_vwf_cl
+    vc <- exp(lvc + etalvc) * (LBM / 49.1)^cov_lbw_vc
 
     kel <- cl / vc
 

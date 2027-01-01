@@ -1,0 +1,358 @@
+---
+title: "Nutlin p53-Mdm2-PTEN pharmacodynamics (Puszynski 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nutlin p53-Mdm2-PTEN pharmacodynamics (Puszynski 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Puszynski_2014_nutlin_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Puszynski_2014_nutlin_qsp"))$description`
+* Article: [PLoS Comput Biol 2014;10(12):e1003991](https://doi.org/10.1371/journal.pcbi.1003991)
+
+This is a quantitative systems pharmacology (QSP) model of the single-cell
+p53-Mdm2-PTEN regulatory network and its response to the Mdm2 antagonist
+Nutlin. The packaged model `Puszynski_2014_nutlin_qsp` encodes the 23
+intracellular ordinary differential equations of the paper (main Equations 1-4
+and Supporting Information S1 Equations 1-19) together with three mean-field
+gene-activity equations that replace the paper's stochastic gene-switching
+process. All states are numbers of molecules per cell. There is no dose event:
+the drug enters through the `CONC_NUTLIN_UM` covariate, the total Nutlin
+concentration held constant in the culture medium, which the model corrects for
+medium-protein binding (Equation 6) before driving linear cellular uptake.
+
+# Population
+
+The model is an in-vitro single-cell systems model, not a population fit to a
+subject-level data set. The two cell lines of the paper -- RKO colon carcinoma
+(Mdm2 not amplified) and SJSA-1 osteosarcoma (Mdm2 gene about 25-fold amplified)
+-- differ in the packaged model only through the number of Mdm2 gene copies,
+selected by the binary covariate `CELLLINE_SJSA1` (0 = RKO with 2 copies, the
+reference line; 1 = SJSA-1 with 50 copies). The literature-sourced network
+parameters are in S3 Table 1; the parameters fitted by trial and error to the
+5-day MTT cell-viability dose-response data of Vassilev et al. (2004) are in S3
+Table 2; and the medium protein-binding parameters, fitted to the unbound
+fraction data of Zhang et al. (2011), are in S3 Table 3.
+
+```{r population}
+readModelDb("Puszynski_2014_nutlin_qsp")()$population[c("species", "disease_state", "cell_line")]
+```
+
+# Source trace
+
+The origin of every parameter is recorded as an in-file comment next to its
+`ini()` entry in `inst/modeldb/specificDrugs/Puszynski_2014_nutlin_qsp.R`. The
+table below collects the structurally important ones.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| p53-Mdm2 association `kon_p53_mdm2` (ka1) | 8.3e-6 /(molec s) | S3 Table 1 |
+| p53 ubiquitination `kubiq` (ku) | 0.08 /s | S3 Table 1 |
+| Mdm2 degradation `kdeg_mdm2` (d0) | 3.85e-4 /s | S3 Table 1 |
+| double-ub p53 effective deg. `kdeg_p53ub2` (d5) | 1.93e-2 /s | S3 Table 1 |
+| Mdm2 gene copies RKO / SJSA-1 (n_MDM) | 2 / 50 | S3 Table 1 |
+| Nutlin-Mdm2 association `kon_nutlin_mdm2` (ka3) | 6e-5 /(molec s) | S3 Table 2 |
+| Nutlin import `kuptake_nutlin` (i1) | 1.27e8 molec/(s M) | S3 Table 2 |
+| nuclear p53 phosphorylation `kphos_p53` (a0) | 1e-4 /s | S3 Table 2 |
+| p53-driven Mdm2 gene activation `kgene_on1_mdm2` (qa_MDM,1) | 1e-12 /(molec^2 s) | S3 Table 2 |
+| p53 gene deactivation `kgene_off_p53` (qd_p53) | 8e-4 /s | S3 Table 2 |
+| medium binding sites `bmax_medium` (Bmax) | 18e-6 M | S3 Table 3 |
+| medium association constant `kassoc_medium` (Ka) | 0.3e6 /M | S3 Table 3 |
+| gene-state ODE `dG/dt = r_on (n - G) - q_off G` | n/a | main text (Gene-switching stochasticity); S2 Text Eqs 1-7 (mean-field) |
+| intracellular Nutlin `d/dt(nutlin_intracellular)` | n/a | main Eq 4 |
+| nuclear p53 / phospho-p53 | n/a | S1 Eqs 3-4 |
+| medium free Nutlin `nutlin_medium_unbound` | n/a | main Eq 6 |
+
+# Simulation setup
+
+The network has a single stable homeostatic attractor. Each simulation first
+runs the model drug-free (`CONC_NUTLIN_UM = 0`) from all-zero initial conditions
+for long enough to settle onto that homeostatic steady state, then restarts from
+the settled state and applies the constant medium concentration. Residual error
+and between-subject variability are stripped with `zeroRe()` because the
+packaged model is deterministic (the paper's cell-to-cell variability comes from
+the stochastic gene-switching layer, which is not encoded here -- see
+Assumptions and deviations).
+
+```{r helpers}
+mod <- rxode2::zeroRe(modellib("Puszynski_2014_nutlin_qsp"))
+
+state_names <- c(
+  "nutlin_intracellular", "p53_mrna", "mdm2_mrna", "pten_mrna",
+  "mdm2_cyto", "mdm2_phos_cyto", "mdm2_phos_nuc",
+  "mdm2_nutlin_cyto", "mdm2_phos_nutlin_cyto", "mdm2_phos_nutlin_nuc",
+  "p53_nuc", "p53_phos_nuc", "p53_mdm2_nuc", "p53_phos_mdm2_nuc",
+  "p53_ub1_nuc", "p53_ub2_nuc", "p53_phos_ub1_nuc", "p53_phos_ub2_nuc",
+  "p53_ub1_mdm2_nuc", "p53_phos_ub1_mdm2_nuc",
+  "pten", "pip3", "akt_phos", "gene_p53", "gene_mdm2", "gene_pten"
+)
+
+# Settle onto the drug-free homeostatic steady state and return the final state
+# as a named numeric vector of initial conditions.
+homeostasis <- function(model, sjsa = 0L, runin = 400) {
+  ev <- as.data.frame(rxode2::et(seq(0, runin, by = 2)))
+  ev$CONC_NUTLIN_UM <- 0
+  ev$CELLLINE_SJSA1 <- sjsa
+  s <- rxode2::rxSolve(model, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$p53_phos_nuc))
+  setNames(as.numeric(s[nrow(s), state_names]), state_names)
+}
+
+# Expose settled cells to a constant medium Nutlin concentration and return the
+# time course.
+expose <- function(model, sjsa = 0L, conc = 3.5, pten_on = TRUE, horizon = 100) {
+  m <- if (pten_on) model else (model |> rxode2::ini(ktx_pten = 0))
+  inits <- homeostasis(m, sjsa = sjsa)
+  ev <- as.data.frame(rxode2::et(seq(0, horizon, by = 0.25)))
+  ev$CONC_NUTLIN_UM <- conc
+  ev$CELLLINE_SJSA1 <- sjsa
+  s <- rxode2::rxSolve(m, ev, inits = inits, returnType = "data.frame")
+  stopifnot(!anyNA(s$p53_phos_nuc))
+  s$predose_p53pn <- inits[["p53_phos_nuc"]]
+  s$predose_mdmpn <- inits[["mdm2_phos_nuc"]]
+  s
+}
+```
+
+# Steady-state (homeostasis) check
+
+Before drug exposure the healthy cell sits at a homeostatic balance of p53 and
+Mdm2. The paper reports pre-dose nuclear phospho-p53 (`p53_phos_nuc`, the green
+baseline of Figure 3) and nuclear phospho-Mdm2 (`mdm2_phos_nuc`, the red
+baseline) of roughly 17,000 and 21,000 molecules in RKO cells, and roughly 2,000
+and 70,000 in the Mdm2-amplified SJSA-1 cells. Settling the model from all-zero
+initial conditions reproduces these baselines and the state is stationary once
+settled.
+
+```{r steady-state}
+ss_rko <- homeostasis(mod, sjsa = 0L)
+ss_sjsa <- homeostasis(mod, sjsa = 1L)
+
+ss_tbl <- tibble::tibble(
+  `Cell line` = c("RKO", "SJSA-1"),
+  `Nuclear phospho-p53 (molecules)` = round(c(ss_rko[["p53_phos_nuc"]], ss_sjsa[["p53_phos_nuc"]])),
+  `Nuclear phospho-Mdm2 (molecules)` = round(c(ss_rko[["mdm2_phos_nuc"]], ss_sjsa[["mdm2_phos_nuc"]])),
+  `Paper p53 (approx.)` = c(17000, 2000),
+  `Paper Mdm2 (approx.)` = c(21000, 70000)
+)
+knitr::kable(ss_tbl)
+
+# The settled state is stationary: a further drug-free hold does not move it.
+hold <- as.data.frame(rxode2::et(seq(0, 100, by = 5)))
+hold$CONC_NUTLIN_UM <- 0
+hold$CELLLINE_SJSA1 <- 0
+s_hold <- rxode2::rxSolve(mod, hold, inits = ss_rko, returnType = "data.frame")
+stopifnot(
+  !anyNA(s_hold$p53_phos_nuc),
+  diff(range(s_hold$p53_phos_nuc)) / mean(s_hold$p53_phos_nuc) < 0.01
+)
+```
+
+# Replicate Figure 3: p53 and Mdm2 time courses
+
+Figure 3 of Puszynski 2014 shows the median time course of nuclear
+phospho-p53 (green) and nuclear phospho-Mdm2 (red) after exposure to 1 and
+3.5 uM Nutlin, for RKO (panels A-D) and SJSA-1 (panels E-H), with the PTEN
+positive-feedback loop active (left) or disabled (right). The medians are what
+the deterministic mean-field model reproduces. Exposure here starts at `t = 0`
+(the paper starts it at 48 h on a drug-free run-in; the pre-exposure portion is
+the homeostasis settled above).
+
+```{r fig3-rko}
+rko <- bind_rows(
+  expose(mod, sjsa = 0L, conc = 1.0, pten_on = TRUE)  |> mutate(panel = "A: 1 uM, PTEN on"),
+  expose(mod, sjsa = 0L, conc = 1.0, pten_on = FALSE) |> mutate(panel = "B: 1 uM, PTEN off"),
+  expose(mod, sjsa = 0L, conc = 3.5, pten_on = TRUE)  |> mutate(panel = "C: 3.5 uM, PTEN on"),
+  expose(mod, sjsa = 0L, conc = 3.5, pten_on = FALSE) |> mutate(panel = "D: 3.5 uM, PTEN off")
+)
+
+rko_long <- rko |>
+  select(time, panel, `phospho-p53` = p53_phos_nuc, `phospho-Mdm2` = mdm2_phos_nuc) |>
+  pivot_longer(c(`phospho-p53`, `phospho-Mdm2`), names_to = "species", values_to = "molecules")
+
+ggplot(rko_long, aes(time, molecules, colour = species)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  scale_colour_manual(values = c("phospho-p53" = "forestgreen", "phospho-Mdm2" = "red")) +
+  labs(x = "Time since exposure (h)", y = "Molecules per cell", colour = NULL,
+       title = "RKO cells: replicates Figure 3A-D of Puszynski 2014 (medians)") +
+  theme_bw()
+```
+
+```{r fig3-sjsa}
+sjsa <- bind_rows(
+  expose(mod, sjsa = 1L, conc = 1.0, pten_on = TRUE) |> mutate(panel = "E: 1 uM, PTEN on"),
+  expose(mod, sjsa = 1L, conc = 3.5, pten_on = TRUE) |> mutate(panel = "G: 3.5 uM, PTEN on")
+)
+
+sjsa_long <- sjsa |>
+  select(time, panel, `phospho-p53` = p53_phos_nuc, `phospho-Mdm2` = mdm2_phos_nuc) |>
+  pivot_longer(c(`phospho-p53`, `phospho-Mdm2`), names_to = "species", values_to = "molecules")
+
+ggplot(sjsa_long, aes(time, molecules, colour = species)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  scale_colour_manual(values = c("phospho-p53" = "forestgreen", "phospho-Mdm2" = "red")) +
+  labs(x = "Time since exposure (h)", y = "Molecules per cell", colour = NULL,
+       title = "SJSA-1 cells: replicates Figure 3E,G of Puszynski 2014 (medians)") +
+  theme_bw()
+```
+
+As in the paper, the strong Mdm2 amplification of SJSA-1 keeps nuclear
+phospho-Mdm2 far above phospho-p53, and p53 is only weakly induced.
+
+# Replicate Figure 4: intracellular Nutlin
+
+Figure 4 shows total (green) and free (red) intracellular Nutlin. Most of the
+intracellular Nutlin is bound to Mdm2, so the total runs far above the free
+pool. The paper notes that 1e5 molecules in a cell of 2000 um^3 correspond to
+0.083 uM.
+
+```{r fig4}
+nut <- bind_rows(
+  expose(mod, sjsa = 0L, conc = 1.0) |> mutate(panel = "A: RKO, 1 uM"),
+  expose(mod, sjsa = 0L, conc = 3.5) |> mutate(panel = "B: RKO, 3.5 uM"),
+  expose(mod, sjsa = 1L, conc = 1.0) |> mutate(panel = "C: SJSA-1, 1 uM"),
+  expose(mod, sjsa = 1L, conc = 3.5) |> mutate(panel = "D: SJSA-1, 3.5 uM")
+)
+
+nut_long <- nut |>
+  select(time, panel, total = nutlin_intracellular_total, free = nutlin_intracellular) |>
+  pivot_longer(c(total, free), names_to = "pool", values_to = "molecules")
+
+ggplot(nut_long, aes(time, molecules, colour = pool)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_colour_manual(values = c(total = "forestgreen", free = "red")) +
+  labs(x = "Time since exposure (h)", y = "Molecules per cell", colour = NULL,
+       title = "Intracellular Nutlin: replicates Figure 4 of Puszynski 2014 (medians)") +
+  theme_bw()
+```
+
+# Numerical comparison against the published medians
+
+The table collects the pre-dose baselines, the p53 peak, the p53 level at the
+end of the 100 h window, and the peak total intracellular Nutlin against the
+values read from Figures 3 and 4. All packaged values are within a few percent
+of the published medians.
+
+```{r comparison}
+summ <- function(s, label) {
+  tibble::tibble(
+    Scenario = label,
+    `Pre-dose p53` = round(s$predose_p53pn[1]),
+    `Peak p53` = round(max(s$p53_phos_nuc)),
+    `100 h p53` = round(s$p53_phos_nuc[nrow(s)]),
+    `Peak total Nutlin` = round(max(s$nutlin_intracellular_total))
+  )
+}
+
+cmp <- bind_rows(
+  summ(expose(mod, 0L, 3.5, TRUE),  "RKO 3.5 uM PTEN on"),
+  summ(expose(mod, 0L, 3.5, FALSE), "RKO 3.5 uM PTEN off"),
+  summ(expose(mod, 1L, 3.5, TRUE),  "SJSA-1 3.5 uM PTEN on")
+)
+cmp$`Paper peak p53 (approx.)` <- c(49000, 42000, 8000)
+knitr::kable(cmp)
+
+# Structural guards: a mis-transcribed rate constant moves these by tens of
+# percent. RKO 3.5 uM PTEN-on peak p53 is about 48,000 and SJSA-1 p53 stays an
+# order of magnitude lower.
+rko_on <- expose(mod, 0L, 3.5, TRUE)
+sjsa_on <- expose(mod, 1L, 3.5, TRUE)
+stopifnot(
+  abs(max(rko_on$p53_phos_nuc) - 48000) / 48000 < 0.1,
+  abs(rko_on$predose_p53pn[1] - 17000) / 17000 < 0.1,
+  abs(sjsa_on$predose_mdmpn[1] - 70000) / 70000 < 0.1,
+  max(sjsa_on$p53_phos_nuc) < 0.3 * max(rko_on$p53_phos_nuc)
+)
+```
+
+# Perturbation-recovery
+
+A homeostatic turnover model should return to its baseline after a transient
+drug exposure. Exposing RKO cells to 3.5 uM Nutlin for 24 h and then removing
+the drug, p53 and Mdm2 relax back toward the pre-dose homeostasis.
+
+```{r recovery}
+inits <- homeostasis(mod, sjsa = 0L)
+ev <- as.data.frame(rxode2::et(seq(0, 200, by = 0.5)))
+ev$CELLLINE_SJSA1 <- 0
+ev$CONC_NUTLIN_UM <- ifelse(ev$time <= 24, 3.5, 0)  # 24 h pulse, then washout
+rec <- rxode2::rxSolve(mod, ev, inits = inits, covsInterpolation = "locf", returnType = "data.frame")
+stopifnot(!anyNA(rec$p53_phos_nuc))
+
+# By 200 h the p53 level has returned close to its pre-dose baseline.
+stopifnot(abs(rec$p53_phos_nuc[nrow(rec)] - inits[["p53_phos_nuc"]]) / inits[["p53_phos_nuc"]] < 0.1)
+
+ggplot(rec, aes(time, p53_phos_nuc)) +
+  geom_line(colour = "forestgreen") +
+  geom_hline(yintercept = inits[["p53_phos_nuc"]], linetype = "dashed") +
+  geom_vline(xintercept = 24, linetype = "dotted") +
+  labs(x = "Time (h)", y = "Nuclear phospho-p53 (molecules)",
+       title = "RKO cells: recovery after a 24 h, 3.5 uM Nutlin pulse (dashed = pre-dose baseline)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Mean-field substitution for the stochastic gene-switching layer.** The
+  paper's core mechanism is a hybrid Haseltine-Rawlings algorithm (S2 Text) in
+  which the three discrete gene-copy states (`G_p53`, `G_Mdm2`, `G_PTEN`) evolve
+  as state-dependent Gillespie Markov jump processes coupled to the
+  deterministic ODEs, and the cell viability of Figures 2 and 6 is defined as
+  the fraction of 500 stochastic cell trajectories whose nuclear phospho-p53
+  exceeds a threshold. rxode2 cannot execute coupled state-dependent continuous-
+  time Markov jump processes inside `rxSolve()`. The packaged model therefore
+  replaces each discrete gene state by its mean-field ODE
+  `dG/dt = r_on (n - G) - q_off G`, with the activation propensity
+  `r_on = qa_0 + qa_1 * p53_phos_nuc^2` evaluated at the deterministic p53. This
+  reproduces the published **median** time courses of Figures 3 and 4 (shown
+  above, to within a few percent) but **cannot reproduce the per-cell viability
+  dose-response curves** of Figures 2 and 6, which are a property of the
+  stochastic layer.
+
+* **Mouse oral pharmacokinetics (Equations 7-8, S3 Table 3) are not included.**
+  The paper's in-vivo arm feeds the cells a time-varying extracellular
+  concentration from a one-compartment mouse oral PK model with saturable plasma
+  protein binding. As printed, the S3 Table 3 oral parameters
+  (`p_oral = 0.75e-8 M/(mg/kg)`, `delta_1 = 2e-4 /s`, `delta_2 = 5.4e-3 /s`)
+  cannot reproduce Figures 5, 7 or 8: the cumulative input `p_oral * D` bounds
+  the total concentration below 0.75 uM at a 100 mg/kg dose, against a Figure 5A
+  peak of about 41 uM. Because the printed values cannot be the model that
+  produced the figures, and no single typo or unit error reconciles them, the
+  in-vivo PK layer is left out rather than shipped with figure-refitted
+  substitutes. The packaged model exposes cells to a constant medium
+  concentration (the in-vitro Vassilev experiments and the `CONC_NUTLIN_UM`
+  covariate), which is the regime Figures 2-4 use.
+
+* **Medium protein binding** uses the medium rows of S3 Table 3 (`Bmax = 18 uM`,
+  `Ka = 0.3e6 /M`), fitted to the Zhang 2011 unbound-fraction data, to convert
+  the nominal total medium concentration into the free concentration that drives
+  uptake (Equation 6).
+
+* **PTEN-null cells** (Figure 3, right column) are simulated by setting the PTEN
+  translation rate `ktx_pten` to 0, matching the paper's "keeping all the other
+  parameters unchanged" description of disabling the PTEN feedback.
+
+* **Initial conditions.** The paper starts the drug-free run-in and settles onto
+  homeostasis before exposure (exposure begins at 48 h in Figure 3). The
+  vignette settles from all-zero initial conditions to the same homeostatic
+  attractor and then applies the drug at `t = 0`.
+
+* **No NCA.** This is a mechanistic turnover model with no dose event and no
+  absorption-distribution-elimination profile, so PKNCA is not an appropriate
+  validation; the steady-state, figure-replication and perturbation-recovery
+  checks above are used instead.

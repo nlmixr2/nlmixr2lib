@@ -74,8 +74,8 @@ Each parameter and each ODE term traces to a specific location in Dodds 2021.
 | `T0`                   | 1.33e5 cells/mL (initial target)             | Section 2.1     |
 | `V0`                   | 0.1 copies/mL (inoculation virions)          | Section 2.1     |
 | `k`                    | 3 /day (eclipse to productive rate)          | Section 2.1     |
-| `delta`                | 0.60 /day (productively-infected death)      | Section 2.1     |
-| `rho`                  | 22.7 /day (virion production per cell)       | Section 2.1     |
+| `kdeath_infected`                | 0.60 /day (productively-infected death)      | Section 2.1     |
+| `k_production_virus`                  | 22.7 /day (virion production per cell)       | Section 2.1     |
 | `c`                    | 10 /day (virion clearance)                   | Section 2.1     |
 | `R0`                   | 8.6 (basic reproductive ratio)               | Section 2.1     |
 | beta derivation        | R0 * delta * c / (T0 * (rho - R0 * delta))   | Section 2.1     |
@@ -114,17 +114,17 @@ right-hand side has the required units of state per day.
 # Verifying beta
 
 The infection-rate constant is not directly reported in the model file --
-it is derived at simulation time from `R0`, `delta`, `c`, `T0`, and `rho`.
+it is derived at simulation time from `R0`, `kdeath_infected`, `c`, `T0`, and `k_production_virus`.
 Reproduce the derivation numerically and compare to Section 2.1's reported
 2.21e-5 mL/#/day.
 
 ```{r beta-derivation}
 T0    <- 1.33e5
 R0    <- 8.6
-delta <- 0.60
+kdeath_infected <- 0.60
 c_v   <- 10
-rho   <- 22.7
-beta_calc <- R0 * delta * c_v / (T0 * (rho - R0 * delta))
+k_production_virus   <- 22.7
+beta_calc <- R0 * kdeath_infected * c_v / (T0 * (k_production_virus - R0 * kdeath_infected))
 sprintf("beta derived = %.3e mL/#/day; paper Section 2.1 = 2.21e-05", beta_calc)
 ```
 
@@ -193,13 +193,13 @@ relative to the untreated viral peak (peak-3 day, peak, peak+3 day).
 # re-listed here so a scenario is a self-contained
 # {structural + intervention + t_intervention} vector.
 default_params <- c(
-  lt0            = log(1.33e5),
-  lv0            = log(0.1),
+  ltarget0            = log(1.33e5),
+  lvirus0            = log(0.1),
   lktr_eclipse             = log(3),
-  ldelta         = log(0.60),
-  lrho           = log(22.7),
+  lkdeath_infected         = log(0.60),
+  lk_production_virus           = log(22.7),
   lkel_virus             = log(10),
-  lr0            = log(8.6),
+  lreproduction_basic            = log(8.6),
   imax_beta      = 0,
   imax_ktr_eclipse         = 0,
   imax_rho       = 0,

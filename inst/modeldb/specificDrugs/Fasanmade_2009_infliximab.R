@@ -40,7 +40,7 @@ Fasanmade_2009_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Time-invariant in the source analysis: a subject is coded 1 if antibodies were detected at any visit through week 42/54, otherwise 0. Source paper uses the column label 'ATI' (antibodies to infliximab); renamed to the canonical ADA_POS per covariate-columns.md.",
+      notes = "Time-invariant in the source analysis: a subject is coded 1 if antibodies were detected at any visit through week 42/54, otherwise 0. Source paper uses the column label 'ATI' (antibodies to infliximab); renamed to the canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "ATI"
     ),
     SEXF = list(
@@ -48,7 +48,7 @@ Fasanmade_2009_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source paper uses 'SEX' with 1 = female / 0 = male, matching the canonical SEXF encoding; column renamed to SEXF per covariate-columns.md.",
+      notes = "Source paper uses 'SEX' with 1 = female / 0 = male, matching the canonical SEXF encoding; column renamed to SEXF per data-raw/registers/covariates/.",
       source_name = "SEX"
     )
   )
@@ -77,11 +77,11 @@ Fasanmade_2009_infliximab <- function() {
     lq  <- log(7.14);  label("Intercompartmental clearance (L/day)")  # Fasanmade 2009 Table 3
 
     # Covariate effects from Fasanmade 2009 Table 3.
-    e_alb_cl <- -1.54;  label("Power exponent of albumin on CL (unitless)")              # Fasanmade 2009 Table 3
-    e_ada_cl <-  0.471; label("Fractional change in CL for ADA-positive (unitless)")     # Fasanmade 2009 Table 3
-    e_sex_cl <- -0.236; label("Fractional change in CL for females (unitless)")          # Fasanmade 2009 Table 3
-    e_wt_vc  <-  0.538; label("Allometric exponent of body weight on Vc (unitless)")     # Fasanmade 2009 Table 3
-    e_sex_vc <- -0.137; label("Fractional change in Vc for females (unitless)")          # Fasanmade 2009 Table 3
+    cov_alb_cl <- -1.54;  label("Power exponent of albumin on CL (unitless)")              # Fasanmade 2009 Table 3
+    cov_ada_cl <-  0.471; label("Fractional change in CL for ADA-positive (unitless)")     # Fasanmade 2009 Table 3
+    cov_sex_cl <- -0.236; label("Fractional change in CL for females (unitless)")          # Fasanmade 2009 Table 3
+    cov_wt_vc  <-  0.538; label("Allometric exponent of body weight on Vc (unitless)")     # Fasanmade 2009 Table 3
+    cov_sex_vc <- -0.137; label("Fractional change in Vc for females (unitless)")          # Fasanmade 2009 Table 3
 
     # Inter-individual variability (diagonal). omega^2 on the log scale;
     # sqrt(exp(omega^2) - 1) gives the implied %CV.
@@ -95,9 +95,9 @@ Fasanmade_2009_infliximab <- function() {
   model({
     # Individual PK parameters. Reference subject: 77-kg male, albumin 4.1 g/dL,
     # ADA-negative. Covariate forms per Fasanmade 2009 Table 3:
-    #   - ALB on CL: power model (ALB/4.1)^e_alb_cl
+    #   - ALB on CL: power model (ALB/4.1)^cov_alb_cl
     #   - ADA on CL, SEX on CL/Vc: multiplicative (1 + e * COV)
-    #   - WT on Vc: power model (WT/77)^e_wt_vc
+    #   - WT on Vc: power model (WT/77)^cov_wt_vc
 
     # SI -> US-convention unit conversion (canonical ALB is in SI g/L per the
     # 2026-06-19 register standardization audit; Fasanmade 2009 Table 3 calibrated
@@ -105,13 +105,13 @@ Fasanmade_2009_infliximab <- function() {
     alb_gdL <- ALB * 0.1  # SI g/L -> US-convention g/dL (factor 0.1)
 
     cl <- exp(lcl + etalcl) *
-      (alb_gdL / 4.1)^e_alb_cl *
-      (1 + e_ada_cl * ADA_POS) *
-      (1 + e_sex_cl * SEXF)
+      (alb_gdL / 4.1)^cov_alb_cl *
+      (1 + cov_ada_cl * ADA_POS) *
+      (1 + cov_sex_cl * SEXF)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 77)^e_wt_vc *
-      (1 + e_sex_vc * SEXF)
+      (WT / 77)^cov_wt_vc *
+      (1 + cov_sex_vc * SEXF)
 
     vp <- exp(lvp)
     q  <- exp(lq)

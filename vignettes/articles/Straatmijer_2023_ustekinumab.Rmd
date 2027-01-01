@@ -67,13 +67,13 @@ str(readModelDb("Straatmijer_2023_ustekinumab")()$population)
 | `etalvc` | 0.086178 = log(1 + 0.30^2) | Table 2, IIV `Vd (CV%)` = 30 |
 | `propSd` | 0.4648 | Table 2, `Proportional (CV %)` = 46.48 |
 | One-compartment ODE, first-order SC absorption with F1 | n/a | Table 2 parameter set (single volume, `Ka`, `F1`) and Methods 'Population Pharmacokinetic Modelling' |
-| `e_ctrough_biorem` (w8 -> w12) | log(1.35) | Results 'ER Ustekinumab Trough Levels at Week 8'; Figure 3 top-left: OR 1.35 (95% CI 1.16-1.56) |
-| `e_ctrough_biorem` (w8 -> w24) | log(1.31) | Same section; Figure 3 top-right: OR 1.31 (1.13-1.52) |
-| `e_ctrough_biorem` (w16 -> w24) | log(1.19) | Results 'ER ... Week 16'; Figure 3 bottom-left: OR 1.19 (1.02-1.40) |
+| `cov_ctrough_biorem` (w8 -> w12) | log(1.35) | Results 'ER Ustekinumab Trough Levels at Week 8'; Figure 3 top-left: OR 1.35 (95% CI 1.16-1.56) |
+| `cov_ctrough_biorem` (w8 -> w24) | log(1.31) | Same section; Figure 3 top-right: OR 1.31 (1.13-1.52) |
+| `cov_ctrough_biorem` (w16 -> w24) | log(1.19) | Results 'ER ... Week 16'; Figure 3 bottom-left: OR 1.19 (1.02-1.40) |
 | `logite0` (w8 -> w12) | -2.73 | Not printed; digitised from the Figure 3 top-left fitted curve |
 | `logite0` (w8 -> w24) | -2.62 | Not printed; digitised from the Figure 3 top-right fitted curve |
 | `logite0` (w16 -> w24) | -1.62 | Not printed; digitised from the Figure 3 bottom-left fitted curve |
-| `logit(P) = logite0 + e_ctrough_biorem * CTROUGH` | n/a | Methods 'Statistical Methods' (univariate logistic regression); Figure 3 |
+| `logit(P) = logite0 + cov_ctrough_biorem * CTROUGH` | n/a | Methods 'Statistical Methods' (univariate logistic regression); Figure 3 |
 | `addSd_prob_biorem` | 0.001 (fixed) | Not from the source; placeholder (Bernoulli likelihood) |
 
 # Virtual cohort

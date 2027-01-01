@@ -44,7 +44,7 @@ Majid_2016_levetiracetam <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Majid 2016 Table S5 'Weight effect' 0.389, entered as e_wt_cl * (WT / 70) inside the relative bracket (uncentred), the form Table 2 fixes for the clobazam and valproic-acid weight terms of the same analysis. Reference weight not printed; 70 kg used.",
+      notes = "Majid 2016 Table S5 'Weight effect' 0.389, entered as cov_wt_cl * (WT / 70) inside the relative bracket (uncentred), the form Table 2 fixes for the clobazam and valproic-acid weight terms of the same analysis. Reference weight not printed; 70 kg used.",
       source_name = "weight"
     ),
     CONMED_PHT = list(
@@ -100,10 +100,10 @@ Majid_2016_levetiracetam <- function() {
   ini({
     # Majid 2016 Supplemental Table S5 (levetiracetam base/final model).
     lcl <- log(2.28); label("Basal levetiracetam CL/F (L/h)") # Table S5 'Levetiracetam basal clearance (L/h)' 2.28
-    e_sexf_cl <- -0.244; label("Additive relative change in CL/F for females (unitless)") # Table S5 'Sex effect' -0.244
-    e_wt_cl <- 0.389; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S5 'Weight effect' 0.389
-    e_conmed_pht_cl <- -0.252; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S5 'Phenytoin effect' -0.252
-    e_conmed_vpa_cl <- -0.154; label("Additive relative change in CL/F with concomitant valproic acid (unitless)") # Table S5 'Valproic acid effect' -0.154
+    cov_sexf_cl <- -0.244; label("Additive relative change in CL/F for females (unitless)") # Table S5 'Sex effect' -0.244
+    cov_wt_cl <- 0.389; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S5 'Weight effect' 0.389
+    cov_conmed_pht_cl <- -0.252; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S5 'Phenytoin effect' -0.252
+    cov_conmed_vpa_cl <- -0.154; label("Additive relative change in CL/F with concomitant valproic acid (unitless)") # Table S5 'Valproic acid effect' -0.154
 
     etalcl ~ 0.23 # Table S5 'IIV' 0.23 (48.0 %CV)
     etaiov_cl_1 ~ 0.034 # Table S5 'IOV' 0.034 (18.4 %CV)
@@ -124,8 +124,8 @@ Majid_2016_levetiracetam <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_sexf_cl * SEXF + e_wt_cl * (WT / 70) +
-      e_conmed_pht_cl * CONMED_PHT + e_conmed_vpa_cl * CONMED_VPA)
+    tvcl <- exp(lcl) * (1 + cov_sexf_cl * SEXF + cov_wt_cl * (WT / 70) +
+      cov_conmed_pht_cl * CONMED_PHT + cov_conmed_vpa_cl * CONMED_VPA)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

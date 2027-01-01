@@ -34,19 +34,18 @@ Katz_2015_xenon_pbpk <- function() {
   )
   vignette <- "Katz_2015_inert_gas_pbpk"
   paper_specific_parameters <- c(
-    "av",
+    "ventilation_alveolar",
     "pct_dose",
-    "ptotal",
-    "rgas",
     "t_exp",
-    "temp",
     "vf_brain",
     "vf_fat_poor",
     "vf_fat_rich",
     "vf_liver",
     "vf_muscle",
     "vf_poor_perf",
-    "vf_rich_perf"
+    "vf_rich_perf",
+    "tperiod_exposure",
+    "pressure_total"
   )
   units <- list(
     time = "min",
@@ -160,17 +159,17 @@ Katz_2015_xenon_pbpk <- function() {
     label("Inhaled gas volume percent during exposure (%)") # Table 2 '50 % xenon'; Results '50 % xenon for one hour'
     t_exp <- fixed(60)
     label("Exposure on-duration per cycle (min)") # Results 'exposure of 50 % xenon for one hour'
-    tau_exp <- fixed(1e9)
+    tperiod_exposure <- fixed(1e9)
     label("Exposure cycle length, default far beyond the single-exposure horizon (min)") # single 60-min exposure default; chronic once-daily is tau_exp = 1440 (Fig. 4b)
 
     # =====================================================================
     # Physical constants (Eq. 2). Cinhaled = Ptotal/(R*T) * pct/100.
     # =====================================================================
-    ptotal <- fixed(1.01325e5)
+    pressure_total <- fixed(1.01325e5)
     label("Total pressure, 1 atm (Pa)") # Eq. 2 text 'Ptotal = 1 atm = 1.01325 x 10^5 Pa'
-    rgas <- fixed(8314.4621)
+    gas_constant <- fixed(8314.4621)
     label("Universal gas constant (Pa*L/mol/K)") # Eq. 2 text 'R = 8 314.4621 Pa.L.mol-1.K-1'
-    temp <- fixed(298)
+    temp_k <- fixed(298)
     label("Ambient temperature (K)") # Eq. 2 text 'T = 298 K'
 
     # =====================================================================
@@ -181,7 +180,7 @@ Katz_2015_xenon_pbpk <- function() {
     label("Body weight (kg)") # Table 1 Body Weight Human = 70
     qc <- fixed(6.0)
     label("Cardiac output (L/min)") # Table 1 Cardiac Output Human = 6.0
-    av <- fixed(4.875)
+    ventilation_alveolar <- fixed(4.875)
     label("Alveolar ventilation (L/min)") # Table 1 Alveolar Ventilation Human = 4.875
 
     # Perfusion as a fraction of cardiac output (Table 1).
@@ -242,8 +241,8 @@ Katz_2015_xenon_pbpk <- function() {
     # is a square wave driven by the exposure schedule: on for t_exp out of
     # every tau_exp minutes. (time %% tau_exp) < t_exp is 1 during exposure.
     # ==================================================================
-    pct_gas <- pct_dose * ((time %% tau_exp) < t_exp)
-    cinhaled <- (ptotal / (rgas * temp)) * (pct_gas / 100) # Eq. 2
+    pct_gas <- pct_dose * ((time %% tperiod_exposure) < t_exp)
+    cinhaled <- (pressure_total / (gas_constant * temp_k)) * (pct_gas / 100) # Eq. 2
 
     # Tissue volumes (L) and perfusions (L/min).
     v_fat_rich <- vf_fat_rich * bw
@@ -281,8 +280,8 @@ Katz_2015_xenon_pbpk <- function() {
     # 90/10 exhaled-gas mixing (0.9 on the alveolar inflow); both are stated
     # in Methods, not fitted.
     # ==================================================================
-    carterial <- 0.9 * ((0.9 * av * cinhaled) + (qc * cvenous)) /
-      (qc + 0.9 * av / pc_blood_gas) + 0.1 * cvenous # Eq. 1
+    carterial <- 0.9 * ((0.9 * ventilation_alveolar * cinhaled) + (qc * cvenous)) /
+      (qc + 0.9 * ventilation_alveolar / pc_blood_gas) + 0.1 * cvenous # Eq. 1
 
     # ==================================================================
     # Perfusion-limited tissue ODEs (Eq. 4). States hold concentration.

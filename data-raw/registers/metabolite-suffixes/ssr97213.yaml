@@ -1,0 +1,14 @@
+names:
+- ssr97213
+role: SSR97213, the active mono-N-desmethyl metabolite of the ferrocene-containing antimalarial
+  ferroquine (SSR97193). It has antimalarial potency and blood exposure similar to the parent
+  and a comparably long half-life, so it is followed as a second whole-blood analyte in joint
+  parent + metabolite popPK models.
+example_models:
+- Adoke_2021_ferroquine.R
+notes: The papers and assays use the bare compound code `SSR97213`, abbreviated `SSR`. Compartments
+  `central_ssr97213` / `peripheral1_ssr97213`, observation `Cc_ssr97213`, parameters `lcl_form_ssr97213`
+  / `lcl_ssr97213` / `lvc_ssr97213` / `lq_ssr97213` / `lvp_ssr97213`, residual `propSd_ssr97213`
+  in the founding model. Alphanumeric compound-code suffix on the `ac886` precedent.
+gloss: canonical SSR97213 ferroquine-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

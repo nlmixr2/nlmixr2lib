@@ -4,6 +4,7 @@ role: Probability (0..1) that a patient's worst grade of fatigue is grade 2 or w
 example_models:
 - Khosravan_2021_sunitinib_fatigue.R
 - Gupta_2017b_ixazomib_fatigue_grade2.R
+- Schmulenson_2023_fluorouracil_fatigue_grade2.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
   `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds
   are nested cumulative logits sharing one exposure slope (proportional odds), so

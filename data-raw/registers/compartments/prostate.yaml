@@ -1,0 +1,9 @@
+names:
+- prostate
+role: Prostate tissue.
+example_models:
+- Budiansah_2025_dotatate_pbpk.R
+- Cojutti_2026_fosfomycin.R
+- DAgate_2021_bph_aurs_mbma.R
+gloss: 'place word: prostate'
+section: Whole-organ and tissue places

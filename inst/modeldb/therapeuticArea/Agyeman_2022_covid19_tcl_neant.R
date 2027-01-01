@@ -35,10 +35,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("lk_production_virus")
 
   compartmentData <- list(
     target = list(
@@ -84,27 +81,27 @@ Agyeman_2022_covid19_tcl_neant <- function() {
   )
 
   ini({
-    lbeta <- log(1.54e-3)
+    lkinfect <- log(1.54e-3)
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, TCL column: beta = 1.54 x 10^-3 (RSE 17.1%)
-    ldelta <- log(0.74)
+    lkdeath_infected <- log(0.74)
     label("Death rate of infected cells delta (1/day)") # Table S3, TCL column: delta = 0.74 1/day (RSE 25.3%)
-    lrho <- log(0.29)
+    lk_production_virus <- log(0.29)
     label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
     lkel_virus <- log(0.93)
     label("Viral clearance rate c (1/day)") # Table S3, TCL column: c = 0.93 1/day (RSE 130%)
 
-    lt0 <- fixed(log(1e8))
+    ltarget0 <- fixed(log(1e8))
     label("Target cells at infection T(0) (cells/mL)") # Table S3 footnote: T(0) = 1 x 10^8 cells/ml (for TCL)
-    lv0 <- fixed(log(1))
+    lvirus0 <- fixed(log(1))
     label("Free virus at infection V(0) (copies/mL)") # Table S3 footnote: V(0) = 1 copies/ml (for TCL)
-    tinc <- fixed(1)
+    tdelay_symptom_onset <- fixed(1)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S2: 1 day gave the lowest BIC for TCL with dataset B
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
-    etalbeta ~ fixed(0)
-    etaldelta ~ fixed(0)
-    etalrho ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
+    etalk_production_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
@@ -114,24 +111,24 @@ Agyeman_2022_covid19_tcl_neant <- function() {
   })
 
   model({
-    beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta)
-    rho <- exp(lrho + etalrho)
+    kinfect <- exp(lkinfect + etalkinfect)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
-    T0 <- exp(lt0)
-    V0 <- exp(lv0)
+    T0 <- exp(ltarget0)
+    V0 <- exp(lvirus0)
 
     # Equation 3. The printed dI/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I (Figure 1C, and Equation 6 reproduces the
     # tabulated R0 only with this sign).
-    d/dt(target) <- -beta * target * virus
-    d/dt(infected) <- beta * target * virus - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(infected) <- kinfect * target * virus - kdeath_infected * infected
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus
     target(0) <- T0
     infected(0) <- 0
     virus(0) <- V0
 
-    tsymptom <- t - tinc
+    tsymptom <- t - tdelay_symptom_onset
 
     log10_viral_load <- log10(virus)
     log10_viral_load ~ add(addSd)

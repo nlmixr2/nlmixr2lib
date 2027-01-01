@@ -100,6 +100,8 @@ Yang_2017_buagafuran_rat <- function() {
     )
   )
 
+  paper_specific_compartments <- c("epm_openarm_time")
+
   ini({
     # ------------------------------------------------------------------
     # Yang 2017 equation 4 (Methods, 'PBPK/PD Modeling'):

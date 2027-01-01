@@ -99,17 +99,17 @@ location.
 | Pre-therapy steady state $\hat{T}, \hat{M}, \hat{I}_1(0), \hat{M}_1(0)$ | `t_hat`, `m_hat`, `i1_hat(0)`, `m1_hat(0)` | Derived | 1/day^2; copies/mL/day | S1 Text Eq. (S.4) |
 | Observation $\log_{10} V(t)$ | `log10_viral_load` | `log10(max(virus, 1e-12))` | log10 copies/mL | Main Text Methods; S3/S4 Data |
 | Baseline viral load $V_0$ | `lrbase` | `log(10^4.80)` (SE 0.07 on log10 scale) | copies/mL | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
-| Short-lived pre-integration loss rate $\delta_1$ | `ldelta1` | `log(0.23)` (SE 0.04) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
-| Productively infected cell death rate $\delta_2 = \delta_{M2}$ | `ldelta2` | `log(0.85)` (SE 0.03) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Table 1 |
+| Short-lived pre-integration loss rate $\delta_1$ | `lkdeath_preintegration_short` | `log(0.23)` (SE 0.04) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
+| Productively infected cell death rate $\delta_2 = \delta_{M2}$ | `lkdeath_infected` | `log(0.85)` (SE 0.03) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Table 1 |
 | Slow integration rate $k_1$ | `lk_int_slow` | `log(0.017)` (SE 0.01) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
-| Long-lived pre-integration loss rate $\delta_{M1}$ | `ldelta_m1` | `fixed(log(0.02))` | 1/day | S1 Text Table C (best AIC = 44.28); Fig 3 caption |
+| Long-lived pre-integration loss rate $\delta_{M1}$ | `lkdeath_preintegration_long` | `fixed(log(0.02))` | 1/day | S1 Text Table C (best AIC = 44.28); Fig 3 caption |
 | Fast integration rate $k$ | `lk_int_fast` | `fixed(log(2.6))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
-| Free virion clearance rate $c$ | `lc` | `fixed(log(23))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
+| Free virion clearance rate $c$ | `lkel_virus` | `fixed(log(23))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
 | Short-lived baseline viral fraction $f_I = V_I(0)/V(0)$ | `f_short` | `fixed(0.98)` | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | RTI efficacy $\eta$ | `eff_rti` | `fixed(0.95)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | PI efficacy $\varepsilon$ | `eff_pi` | `fixed(0)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | InSTI (RAL) efficacy $\omega$ | `eff_insti` | `fixed(0.94)` (default RAL+RTI; 0 quad; 0.997 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption; S2 Movie |
-| Between-subject random-effect variances | `etalrbase`, `etaldelta1`, `etaldelta2`, `etalk_int_slow` | `fixed(0)` | unitless | Not published (see Assumptions) |
+| Between-subject random-effect variances | `etalrbase`, `etalkdeath_preintegration_short`, `etalkdeath_infected`, `etalk_int_slow` | `fixed(0)` | unitless | Not published (see Assumptions) |
 | Additive residual SD on $\log_{10} V$ | `addSd_log10_viral_load` | `fixed(0)` | log10 copies/mL | Not published (see Assumptions) |
 
 # Mechanistic validation checks
@@ -304,11 +304,11 @@ Eq. (S.4) is dimensionally consistent:
 | Expression | Component units | Resulting units | Matches LHS |
 |---|---|---|---|
 | `t_hat = c * delta2 * (k + delta1) * f_short / k` | `(1/day) * (1/day) * (1/day) * 1 / (1/day)` | `1/day^2` | Yes |
-| `m_hat = c * delta2 * (k1 + delta_m1) * f_long / k1` | `(1/day) * (1/day) * (1/day) * 1 / (1/day)` | `1/day^2` | Yes |
+| `m_hat = c * delta2 * (k1 + kdeath_preintegration_long) * f_long / k1` | `(1/day) * (1/day) * (1/day) * 1 / (1/day)` | `1/day^2` | Yes |
 | `i1_hat(0) = c * delta2 * f_short * v0 / k` | `(1/day) * (1/day) * 1 * (copies/mL) / (1/day)` | `copies/mL/day` | Yes |
 | `m1_hat(0) = c * delta2 * f_long * v0 / k1` | `(1/day) * (1/day) * 1 * (copies/mL) / (1/day)` | `copies/mL/day` | Yes |
 | `d/dt(i1_hat)` RHS: `(1-eta)*(1-eps)*t_hat*virus - delta1*i1_hat - k*(1-omega)*i1_hat` | `1 * (1/day^2) * (copies/mL) - (1/day)*(copies/mL/day)` | `copies/mL/day^2` | Yes (`[i1_hat]/day`) |
-| `d/dt(m1_hat)` RHS: `(1-eta)*(1-eps)*m_hat*virus - delta_m1*m1_hat - k1*(1-omega)*m1_hat` | `1 * (1/day^2) * (copies/mL) - (1/day)*(copies/mL/day)` | `copies/mL/day^2` | Yes (`[m1_hat]/day`) |
+| `d/dt(m1_hat)` RHS: `(1-eta)*(1-eps)*m_hat*virus - kdeath_preintegration_long*m1_hat - k1*(1-omega)*m1_hat` | `1 * (1/day^2) * (copies/mL) - (1/day)*(copies/mL/day)` | `copies/mL/day^2` | Yes (`[m1_hat]/day`) |
 | `d/dt(virus)` RHS: `(k/c)*(1-omega)*i1_hat + (k1/c)*(1-omega)*m1_hat - delta2*virus` | `1 * (copies/mL/day) - (1/day)*(copies/mL)` | `copies/mL/day` | Yes (`[virus]/day`) |
 
 # Replication of published results
@@ -489,7 +489,7 @@ all nine trajectories directly through the packaged model.
 
 ```{r figure-4, fig.height = 6.5, fig.cap = "Replicates Figure 4 of Cardozo 2017: individual SRI model fits for nine representative participants across quad therapy (top), RAL-combination therapy (middle), and 9-day RAL monotherapy (bottom) using S1 Text Table E individual Mode parameter estimates."}
 ind_fig4 <- tibble::tribble(
-  ~patient, ~regimen, ~t_end, ~log10V0, ~delta1, ~k1, ~delta2, ~eff_rti, ~eff_pi, ~eff_insti,
+  ~patient, ~regimen, ~t_end, ~log10V0, ~kdeath_preintegration_short, ~k1, ~kdeath_infected, ~eff_rti, ~eff_pi, ~eff_insti,
   "P207",  "Quad therapy",            30, 4.66, 0.25, 0.003, 1.00, 0.95, 0.95, 0.000,
   "P210",  "Quad therapy",            30, 5.31, 0.24, 0.005, 0.63, 0.95, 0.95, 0.000,
   "P212",  "Quad therapy",            30, 4.46, 0.28, 0.006, 0.93, 0.95, 0.95, 0.000,
@@ -509,9 +509,9 @@ params_fig4 <- ind_fig4 |>
   transmute(
     id,
     lrbase = log(10^log10V0),
-    ldelta1 = log(delta1),
+    lkdeath_preintegration_short = log(kdeath_preintegration_short),
     lk_int_slow = log(k1),
-    ldelta2 = log(delta2),
+    lkdeath_infected = log(kdeath_infected),
     eff_rti,
     eff_pi,
     eff_insti
@@ -646,7 +646,7 @@ ggplot(sim_sens, aes(time, virus, colour = regimen, linetype = eff_label)) +
   random-effect variances + 1 residual error parameter, and by the 47 individual
   parameter estimates in S1 Text Table E). Neither the population random-effect
   variances nor the residual-error SD are printed in the article or S1 Text. All
-  four etas (`etalrbase`, `etaldelta1`, `etaldelta2`, `etalk_int_slow`) and
+  four etas (`etalrbase`, `etalkdeath_preintegration_short`, `etalkdeath_infected`, `etalk_int_slow`) and
   `addSd_log10_viral_load` are therefore fixed to `0`, and simulations from the
   packaged model are typical-value unless individual parameters or custom
   variances are supplied.

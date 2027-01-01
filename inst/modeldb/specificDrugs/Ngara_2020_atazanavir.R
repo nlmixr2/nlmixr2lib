@@ -203,9 +203,9 @@ Ngara_2020_atazanavir <- function() {
     label("Apparent clearance at the reference weight; CL/F (L/h)") # Table 3 'CL/F' 10 fixed
     lvc <- fixed(log(63.4))
     label("Apparent central volume at the reference weight; Vc (L)") # Table 3 'Vc' 63.4 fixed
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Results 'Atazanavir model': exponent 0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc (unitless)") # Results 'Atazanavir model': exponent 1
 
     # Hair layer (Equations 3-4; Table 3)
@@ -215,19 +215,19 @@ Ngara_2020_atazanavir <- function() {
     label("Apparent hair volume; Vh (L)") # Table 3 'Vh' 1 fixed; Results: estimate was close to 1
 
     # Covariate effects on Frac, PsN linear form 1 + theta (Table 3)
-    e_occ_enrol_fhair <- -0.30
+    cov_occ_enrol_fhair <- -0.30
     label("Fractional change in Frac at enrolment vs follow-up (unitless)") # Table 3 'Occasion (Enrolment)_Frac' -0.30
-    e_adherence_vas_fhair <- 0.02
+    cov_adherence_vas_fhair <- 0.02
     label("Fractional change in Frac per unit of adherence score (1/%)") # Table 3 'Adherence score_Frac' 0.02
-    e_bmi_for_age_thin_fhair <- 0.54
+    cov_bmi_for_age_thin_fhair <- 0.54
     label("Fractional change in Frac for thin vs normal BMI-for-age (unitless)") # Table 3 'Body Mass Index-for-age (Thin)_Frac' 0.54
-    e_bmi_for_age_overweight_fhair <- -0.21
+    cov_bmi_for_age_overweight_fhair <- -0.21
     label("Fractional change in Frac for overweight vs normal BMI-for-age (unitless)") # Table 3 'Body Mass Index-for-age (Over-weight)_Frac' -0.21
-    e_caregiver_parent_fhair <- 0.53
+    cov_caregiver_parent_fhair <- 0.53
     label("Fractional change in Frac for parent vs grandparent caregiver (unitless)") # Table 3 'Guardian (Parent)_Frac' 0.53
-    e_caregiver_aunt_uncle_fhair <- 0.12
+    cov_caregiver_aunt_uncle_fhair <- 0.12
     label("Fractional change in Frac for aunt/uncle vs grandparent caregiver (unitless)") # Table 3 'Guardian (Uncle/Aunt)_Frac' 0.12
-    e_caregiver_sibling_fhair <- -0.54
+    cov_caregiver_sibling_fhair <- -0.54
     label("Fractional change in Frac for sibling vs grandparent caregiver (unitless)") # Table 3 'Guardian (Sibling)_Frac' -0.54
 
     # IIV -- Table 3 'Variability' column, read as NONMEM omega^2
@@ -250,21 +250,21 @@ Ngara_2020_atazanavir <- function() {
     }
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # Frac with PsN-linear covariate factors; adherence centred on 84%
     fhair <- exp(lfhair) *
-      (1 + e_occ_enrol_fhair * enrol) *
-      (1 + e_adherence_vas_fhair * (ADHERENCE_VAS - 84)) *
+      (1 + cov_occ_enrol_fhair * enrol) *
+      (1 + cov_adherence_vas_fhair * (ADHERENCE_VAS - 84)) *
       (1 +
-        e_bmi_for_age_thin_fhair * BMI_FOR_AGE_THIN +
-        e_bmi_for_age_overweight_fhair * BMI_FOR_AGE_OVERWEIGHT) *
+        cov_bmi_for_age_thin_fhair * BMI_FOR_AGE_THIN +
+        cov_bmi_for_age_overweight_fhair * BMI_FOR_AGE_OVERWEIGHT) *
       (1 +
-        e_caregiver_parent_fhair * CAREGIVER_PARENT +
-        e_caregiver_aunt_uncle_fhair * CAREGIVER_AUNT_UNCLE +
-        e_caregiver_sibling_fhair * CAREGIVER_SIBLING)
+        cov_caregiver_parent_fhair * CAREGIVER_PARENT +
+        cov_caregiver_aunt_uncle_fhair * CAREGIVER_AUNT_UNCLE +
+        cov_caregiver_sibling_fhair * CAREGIVER_SIBLING)
     vhair <- exp(lvhair)
 
     # Equations 1-3: depot -> central -> hair (no loss from hair)

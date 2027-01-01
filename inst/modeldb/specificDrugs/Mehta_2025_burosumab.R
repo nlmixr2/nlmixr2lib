@@ -78,9 +78,9 @@ Mehta_2025_burosumab <- function() {
     label("Apparent clearance CL/F at 70 kg (L/h)") # Table 2: CL = 0.012 L/h (RSE 2.8%)
     lvc <- log(7.45)
     label("Apparent central volume V/F at 70 kg (L)") # Table 2: Vc = 7.45 L (RSE 3.0%)
-    e_wt_cl <- 0.87
+    cov_wt_cl <- 0.87
     label("Power exponent of (WT/70) on CL/F (unitless)") # Table 2: CLWT = 0.87 (RSE 3.5%)
-    e_wt_vc <- 0.96
+    cov_wt_vc <- 0.96
     label("Power exponent of (WT/70) on V/F (unitless)") # Table 2: VcWT = 0.96 (RSE 3.0%)
 
     # ---- PK IIV: Table 2 CV% on log-normal parameters, omega^2 = log(1 + CV^2) ----
@@ -103,7 +103,7 @@ Mehta_2025_burosumab <- function() {
     label("EC50 coefficient: EC50 at a baseline serum phosphorus of 1 mg/dL (ng/mL)") # Table 2: EC50 = 8270 ng/mL (RSE 18.1%); uncentred power form, see model()
     lemax <- log(1.55)
     label("Maximal increase in serum phosphorus from baseline, Emax (mg/dL)") # Table 2: Emax = 1.55 mg/dL (RSE 4.7%)
-    e_e0_ec50 <- -0.64
+    cov_e0_ec50 <- -0.64
     label("Power exponent of the individual baseline serum phosphorus on EC50 (unitless)") # Table 2: dEC50dBPHOS = -0.64 (RSE 40%)
 
     # ---- PK-PD IIV: Table 2 'Between-patient variability (CV%)' ----
@@ -119,8 +119,8 @@ Mehta_2025_burosumab <- function() {
   model({
     # ---- 1. Individual PK parameters ----
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # ---- 2. One-compartment disposition with first-order SC absorption ----
@@ -141,7 +141,7 @@ Mehta_2025_burosumab <- function() {
     # 'dEC50dBPHOS'; the uncentred power on the model's own baseline is the
     # form that reproduces Supplement Figure S1.1 (see the vignette).
     e0 <- exp(le0 + etale0)
-    ec50 <- exp(lec50) * e0^e_e0_ec50
+    ec50 <- exp(lec50) * e0^cov_e0_ec50
     emax <- exp(lemax + etalemax)
     serum_phosphorus <- e0 + emax * Cc / (ec50 + Cc)
 

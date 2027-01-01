@@ -86,9 +86,9 @@ Ahmed_2020_cyclophosphamide <- function() {
     lvc <- log(46.5); label("Volume of distribution for the 600 mg/m^2 regimen at BSA 1.58 m^2 (L)") # Ahmed 2020 Table 3 final model VD = 46.5 L (%SE 13.2)
 
     # ---- Covariate effects (Ahmed 2020 Table 4) ----
-    e_dose_high_cl <- -0.323; label("Fractional change in CL for the 500 mg/m^2 vs 600 mg/m^2 regimen (unitless)") # Ahmed 2020 Table 4 CL 'CPA dose 500 mg/m2 (1 + THETA1)' = -0.323
-    e_dose_high_vc <- -0.371; label("Fractional change in V for the 500 mg/m^2 vs 600 mg/m^2 regimen (unitless)") # Ahmed 2020 Table 4 VD 'CPA dose 500 mg/m2 (1 + THETA1)' = -0.371
-    e_bsa_vc <- 0.861; label("Power exponent for BSA on V (unitless)") # Ahmed 2020 Table 4 VD '(BSA/1.58)**THETA2' = 0.861
+    cov_dose_high_cl <- -0.323; label("Fractional change in CL for the 500 mg/m^2 vs 600 mg/m^2 regimen (unitless)") # Ahmed 2020 Table 4 CL 'CPA dose 500 mg/m2 (1 + THETA1)' = -0.323
+    cov_dose_high_vc <- -0.371; label("Fractional change in V for the 500 mg/m^2 vs 600 mg/m^2 regimen (unitless)") # Ahmed 2020 Table 4 VD 'CPA dose 500 mg/m2 (1 + THETA1)' = -0.371
+    cov_bsa_vc <- 0.861; label("Power exponent for BSA on V (unitless)") # Ahmed 2020 Table 4 VD '(BSA/1.58)**THETA2' = 0.861
 
     # ---- Inter-individual variability (Ahmed 2020 Table 3, final model) ----
     # %CV = sqrt(exp(omega^2) - 1) (Methods), so omega^2 = log(CV^2 + 1).
@@ -114,13 +114,13 @@ Ahmed_2020_cyclophosphamide <- function() {
     # 1. Covariate multipliers. The source reference level is the 600 mg/m^2
     #    regimen (DOSE_HIGH = 1); the (1 + THETA) factor applies to the
     #    500 mg/m^2 regimen (Ahmed 2020 Table 4).
-    dose_cl <- 1 + e_dose_high_cl * (1 - DOSE_HIGH)
-    dose_vc <- 1 + e_dose_high_vc * (1 - DOSE_HIGH)
+    dose_cl <- 1 + cov_dose_high_cl * (1 - DOSE_HIGH)
+    dose_vc <- 1 + cov_dose_high_vc * (1 - DOSE_HIGH)
 
     # 2. Individual PK parameters (Ahmed 2020 Methods Equations 1 and 2;
     #    Table 4)
     cl <- exp(lcl + etalcl) * dose_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.58)^e_bsa_vc * dose_vc
+    vc <- exp(lvc + etalvc) * (BSA / 1.58)^cov_bsa_vc * dose_vc
 
     # 3. Micro-constant
     kel <- cl / vc

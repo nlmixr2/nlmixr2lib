@@ -69,13 +69,13 @@ FDA_1996_docetaxel_neutropenia <- function() {
     # (reviewer page 105, review PDF page 718).
     logit_ref <- 2.3804
     label("Logit of the cycle-1 grade IV neutropenia probability at zero for every covariate (unitless)") # Table 3 INTERCPT 2.3804 (SE 0.3845)
-    e_neut_logit <- -0.1804
+    cov_neut_logit <- -0.1804
     label("Log-odds of grade IV neutropenia per 10^9/L of baseline neutrophils (1/(10^9/L))") # Table 3 BASENEUT -0.1804 (SE 0.0495), odds ratio 0.835
-    e_prior_chemo_logit <- 0.6602
+    cov_prior_chemo_logit <- 0.6602
     label("Log-odds shift of grade IV neutropenia with prior chemotherapy (unitless)") # Table 3 PR_CHEMO 0.6602 (SE 0.2275), odds ratio 1.935
-    e_aag_logit <- -1.7777
+    cov_aag_logit <- -1.7777
     label("Log-odds of grade IV neutropenia per g/L of AAG (1/(g/L))") # Table 3 AAG -1.7777 (SE 0.2849), odds ratio 0.169
-    e_f1_logit <- 1.4040
+    cov_f1_logit <- 1.4040
     label("Log-odds of grade IV neutropenia per unit of the PK factor F1 = mean CL / individual CL (unitless)") # Table 3 F1 1.4040 (SE 0.2957), odds ratio 4.072
     cl_mean <- fixed(37.0)
     label("Mean individual docetaxel clearance used as the numerator of F1 (L/h)") # sponsor Table 14 (reviewer page 81): CLj mean 37.0 L/h (SD 12.3), n = 577
@@ -92,10 +92,10 @@ FDA_1996_docetaxel_neutropenia <- function() {
     neut_e9 <- NEUT / 1000
 
     logit_neutropenia_grade4 <- logit_ref +
-      e_neut_logit * neut_e9 +
-      e_prior_chemo_logit * PRIOR_CHEMO +
-      e_aag_logit * AAG +
-      e_f1_logit * f1
+      cov_neut_logit * neut_e9 +
+      cov_prior_chemo_logit * PRIOR_CHEMO +
+      cov_aag_logit * AAG +
+      cov_f1_logit * f1
     prob_neutropenia_grade4 <- expit(logit_neutropenia_grade4)
 
     prob_neutropenia_grade4 ~ add(addSd_prob_neutropenia_grade4)

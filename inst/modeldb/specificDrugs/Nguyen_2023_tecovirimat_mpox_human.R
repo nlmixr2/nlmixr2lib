@@ -38,11 +38,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
   vignette <- "Nguyen_2023_tecovirimat_mpox"
 
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c(
-    "i10",
-    "lpmut0",
-    "t0"
-  )
+  paper_specific_parameters <- c("lpmut0", "f_virus_infectious")
 
   units <- list(
     time = "day",
@@ -144,8 +140,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     lvc <- log(217.44); label("Apparent central volume Vc/F at WT = 78.4 kg (L)") # S2 Table human 'Vc/F (liters)' = 217.44 x (wt/78.4)^1
     lq <- log(36.79); label("Apparent intercompartmental clearance Q/F at WT = 78.4 kg (L/h)") # S2 Table human 'Q/F (liters/hour)' = 36.79 x (wt/78.4)^0.75
     lvp <- log(413.53); label("Apparent peripheral volume Vp/F at WT = 78.4 kg (L)") # S2 Table human 'Vp/F (liters)' = 413.53 x (wt/78.4)^1
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # S2 Table human CL/F and Q/F formulae, exponent 0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # S2 Table human Vc/F and Vp/F formulae, exponent 1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # S2 Table human CL/F and Q/F formulae, exponent 0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # S2 Table human Vc/F and Vp/F formulae, exponent 1
 
     # Concentration-effect relationship, estimated in mpox-infected
     # cynomolgus macaques and transposed to humans (Table 1, NHP block).
@@ -154,14 +150,14 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     hill <- fixed(1); label("Hill coefficient of the tecovirimat effect (unitless)") # Materials and methods 'Assumptions on parameter values': h fixed to 1
 
     # Human lesion viral dynamics -- Table 1, human block (N = 54).
-    lr0 <- log(5.60); label("Within-host basic reproduction number R0 (unitless)") # Table 1 'R0' = 5.60 (RSE 21%)
+    lreproduction_basic <- log(5.60); label("Within-host basic reproduction number R0 (unitless)") # Table 1 'R0' = 5.60 (RSE 21%)
     lpmut0 <- log(1.32e6); label("Product p x mu x T0 of production rate, infectious proportion and target cells (copies/day)") # Table 1 'pmuT0 (copies/mL/day)' = 1.32 x 10^6 (RSE 72%); per lesion, see vignette
-    ldelta <- log(0.64); label("Loss rate of productively infected cells delta (1/day)") # Table 1 'delta (cells/day)' = 0.64 (RSE 10%)
+    lkdeath_infected <- log(0.64); label("Loss rate of productively infected cells delta (1/day)") # Table 1 'delta (cells/day)' = 0.64 (RSE 10%)
     lktr_eclipse <- fixed(log(4)); label("Eclipse-to-productive transition rate k (1/day)") # Materials and methods 'Assumptions on parameter values': k fixed to 4 per day
     lkel_virus <- fixed(log(10)); label("Virion clearance rate c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
-    mu <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
-    t0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
-    i10 <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
+    f_virus_infectious <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
+    target0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
+    rbase_eclipse <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
     v_skin_lesion <- fixed(0.5); label("Skin-lesion distribution volume (mL)") # Materials and methods 'Model building and parameter estimation': volume approximately 0.5 mL; S7 Fig reference model
 
     # Inter-individual variability. Tecovirimat PK: S2 Table human 'IIV (%)'
@@ -174,9 +170,9 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     etalvc ~ 0.0784 # S2 Table human 'Vc/F' IIV = 28%; 0.28^2
     etalq ~ 0.2916 # S2 Table human 'Q/F' IIV = 54%; 0.54^2
     etalvp ~ 0.2916 # S2 Table human 'Vp/F' IIV = 54%; 0.54^2
-    etalr0 ~ 0.0484 # Table 1 'omega R0' = 0.22; 0.22^2
+    etalreproduction_basic ~ 0.0484 # Table 1 'omega R0' = 0.22; 0.22^2
     etalpmut0 ~ 0.3249 # Table 1 'omega p' = 0.57; 0.57^2
-    etaldelta ~ 0.09 # Table 1 'omega delta' = 0.30; 0.30^2
+    etalkdeath_infected ~ 0.09 # Table 1 'omega delta' = 0.30; 0.30^2
     etalke0 ~ 0.5476 # S1 Table 'omega ke0' = 0.74 (NHP), carried into the human projections (reproduces the S1 Data, Data B, efficacy interval); 0.74^2
 
     # Residual error. Tecovirimat plasma: S2 Table human, additive printed in
@@ -190,10 +186,10 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # Tecovirimat PK; per-hour rates and the lag time converted to days.
     ka <- 24 * exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag) / 24
-    cl <- 24 * exp(lcl + etalcl) * (WT / 78.4)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 78.4)^e_wt_vc_vp
-    q <- 24 * exp(lq + etalq) * (WT / 78.4)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 78.4)^e_wt_vc_vp
+    cl <- 24 * exp(lcl + etalcl) * (WT / 78.4)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 78.4)^cov_wt_vc_vp
+    q <- 24 * exp(lq + etalq) * (WT / 78.4)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 78.4)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -204,13 +200,13 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
 
     # Viral dynamics. beta follows from R0 = beta * p * T0 * mu / (c * delta)
     # (Materials and methods, Equation 1 block).
-    R0 <- exp(lr0 + etalr0)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
     pmut0 <- exp(lpmut0 + etalpmut0)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    p <- pmut0 / (mu * t0)
-    beta <- R0 * kel_virus * delta / (p * t0 * mu)
+    p <- pmut0 / (f_virus_infectious * target0)
+    beta <- R0 * kel_virus * kdeath_infected / (p * target0 * f_virus_infectious)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -228,11 +224,11 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # without the inoculum compartment used for the macaques).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- mu * p * (1 - eps) * infected - kel_virus * virus
-    d/dt(virus_ni) <- (1 - mu) * p * (1 - eps) * infected - kel_virus * virus_ni
-    target(0) <- t0
-    eclipse(0) <- i10
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- f_virus_infectious * p * (1 - eps) * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * p * (1 - eps) * infected - kel_virus * virus_ni
+    target(0) <- target0
+    eclipse(0) <- rbase_eclipse
 
     # Total (infectious + non-infectious) lesion viral load in copies/mL. The
     # 1e-5 copies/mL floor keeps the log finite at infection and matches the

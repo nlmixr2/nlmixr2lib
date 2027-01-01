@@ -18,12 +18,16 @@ source_aliases:
     = INIMTX` with `INIMTX` being the first observation in the data set at time point
     0").'
   from: bullet
-example_models: Gebhard_2023_methotrexate.R
+example_models:
+- Gebhard_2023_methotrexate.R
+- Morrison_2021_methotrexate.R
 notes: 'Reference: supplied as an ODE initial condition (`rbc_mtx(0) = BL_MTX_RBC`),
   not as a scaling covariate. Cohort median 0.026 umol/L, range 0-0.10 umol/L (Gebhard
   2023 Table 1). Distinct from `CONMED_MTX`, which is a concomitant-methotrexate-medication
   FLAG, not a measured red-cell concentration. Note that the red-cell methotrexate
   half-life is long (30-40 days in the literature Gebhard 2023 cites), so this initial
-  condition remains influential over a much longer horizon than a typical plasma baseline.'
+  condition remains influential over a much longer horizon than a typical plasma baseline.
+  `Morrison_2021_methotrexate.R` supplies it in nmol/L (its model units), with 0 for
+  a patient starting methotrexate.'
 gloss: canonical for baseline erythrocyte methotrexate concentration
 section: Inflammation markers

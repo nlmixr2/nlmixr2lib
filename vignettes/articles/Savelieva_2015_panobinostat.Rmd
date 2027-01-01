@@ -758,7 +758,7 @@ stopifnot(
   Table 3 row; the comparison above supplies `WT = 76.4` explicitly.
 
 * **`FORM_PANO_CSF` is a new canonical covariate**, registered in
-  `inst/references/covariate-columns.md` in the same change as these models. It
+  `data-raw/registers/covariates/` in the same change as these models. It
   is a well-formed member of the existing `FORM_<drug>_<formulation>` family
   (compare `FORM_PEX_PHASE1`, `FORM_ABA_PHASE2`).
 

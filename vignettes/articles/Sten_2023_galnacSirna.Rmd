@@ -859,7 +859,7 @@ ss <- bind_rows(lapply(c("mouse", "rat", "monkey", "human"), function(sp) {
                                rtol = 1e-10, atol = 1e-12))
   data.frame(
     species = sp,
-    target_dev = max(abs(out$target / th[["rtot"]] - 1)),
+    target_dev = max(abs(out$target / th[["target_total"]] - 1)),
     mrna_dev = max(abs(out$mrna_liver / th[["mrna0"]] - 1)),
     protein_dev = max(abs(out$protein / th[["protein0"]] - 1))
   )

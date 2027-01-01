@@ -49,11 +49,11 @@ Xin_2021_teprotumumab_proptosis <- function() {
   ini({
     logit_ref_proptosis <- -8.015
     label("Logit of the week-24 proptosis-response probability at Cmin,ss = 1 ug/mL, logit scale (unitless)") # Digitised by the maintainers from the Figure 2 curve (logistic in log Cmin,ss; RMS about 0.002 on the probability scale)
-    e_logctrough_proptosis <- 1.880
+    cov_logctrough_proptosis <- 1.880
     label("Change in the proptosis-response logit per unit natural log of Cmin,ss in ug/mL, logit scale (unitless)") # Digitised by the maintainers from the Figure 2 curve; slope p = 0.037 (Results)
   })
 
   model({
-    prob_proptosis <- expit(logit_ref_proptosis + e_logctrough_proptosis * log(CTROUGH))
+    prob_proptosis <- expit(logit_ref_proptosis + cov_logctrough_proptosis * log(CTROUGH))
   })
 }

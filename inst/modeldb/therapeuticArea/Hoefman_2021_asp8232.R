@@ -12,7 +12,7 @@ Hoefman_2021_asp8232 <- function() {
     "sCr and uCr are algebraic functions of eGFR CysC and urine volume ",
     "respectively; UACR is derived from AER, uCr, and urine volume. Drug ",
     "effects (all driven by the time-varying unbound ASP8232 plasma ",
-    "concentration Cu supplied externally via CU_ASP8232, with treatment ",
+    "concentration Cu supplied externally via CONC_ASP8232_UNBOUND, with treatment ",
     "gating by ON_TREATMENT): acute additive decline of eGFR CysC linear ",
     "in Cu; chronic protective effect on the eGFR progression rate active ",
     "only for treated subjects; sigmoid Imax albuminuria-lowering effect ",
@@ -40,7 +40,7 @@ Hoefman_2021_asp8232 <- function() {
   vignette <- "Hoefman_2021_asp8232"
   units <- list(
     time = "hour (time after first dose)",
-    dosing = "n/a (PD-only; Cu supplied externally via CU_ASP8232)",
+    dosing = "n/a (PD-only; Cu supplied externally via CONC_ASP8232_UNBOUND)",
     concentration = paste0(
       "eGFR CysC (mL/min/1.73m^2); sCr (uM); AER (mg/24h); ",
       "UACR (mg/g); urine volume (L/24h); uCr (mM); Cu (nM)"
@@ -123,7 +123,7 @@ Hoefman_2021_asp8232 <- function() {
       ),
       source_name = "ON_TREATMENT"
     ),
-    CU_ASP8232 = list(
+    CONC_ASP8232_UNBOUND = list(
       description = paste0(
         "Time-varying unbound ASP8232 plasma concentration (Cu; nM) as ",
         "computed by the companion population TMDD PK-PD model (Snelder et ",
@@ -143,10 +143,10 @@ Hoefman_2021_asp8232 <- function() {
         "(c) proportional Emax creatinine-transporter-inhibition effect on ",
         "sCr, Cu / (theta_31 + Cu) with theta_31 = 52.9 nM [FIXED from a ",
         "separate multi-trial PopPK model, data on file per Discussion]. ",
-        "For placebo subjects set CU_ASP8232 = 0 at every record.",
+        "For placebo subjects set CONC_ASP8232_UNBOUND = 0 at every record.",
         " Reference: 0 (no drug); 125.58 nM steady-state value for 40 mg qd oral ASP8232 in a typical DKD subject (Methods Simulations)."
       ),
-      source_name = "Cu"
+      source_name = "Cc_unbound"
     ),
     TCLOCK = list(
       description = paste0(
@@ -201,11 +201,32 @@ Hoefman_2021_asp8232 <- function() {
       "represents the PD/exposure-response layer only. The unbound ASP8232 ",
       "plasma concentration Cu that drives every drug effect is not modelled ",
       "here; it must be supplied by the user as a time-varying covariate ",
-      "(CU_ASP8232). The companion multi-target TMDD PK-PD paper (Snelder et ",
+      "(CONC_ASP8232_UNBOUND). The companion multi-target TMDD PK-PD paper (Snelder et ",
       "al. 2021, doi:10.1007/s10928-020-09717-w) provides the Cu(t) profile ",
       "for arbitrary dose regimens. For steady-state Cu at 40 mg qd, use ",
       "125.58 nM (Methods Simulations)."
     )
+  )
+
+  paper_specific_parameters <- c(
+    "ltvegfr",
+    "egfrt",
+    "acute",
+    "chronic",
+    "ltvaer",
+    "aerfilt",
+    "ltvscr",
+    "scrfilt",
+    "ltvuvol",
+    "ltvucr",
+    "vol_slp",
+    "uacr_sc",
+    "aer_prog",
+    "sex_scr",
+    "age_scr",
+    "alb_aer",
+    "sex_egfr",
+    "ampli"
   )
 
   ini({
@@ -237,7 +258,7 @@ Hoefman_2021_asp8232 <- function() {
     bsa_ucr  <- 1.21        ; label("BSA power exponent on baseline uCr; (2.034/BSA)^bsaUCr; positive gives paper-stated 'uCr decreases with BSA' (unitless)")  # Table 1, theta_30 = 1.21, RSE 19%
     ec50    <- fixed(52.9) ; label("EC50 of the creatinine-transporter-inhibition Emax on sCr; from a separate multi-trial PopPK model, data on file (nM)")  # Table 1, theta_31 = 52.9 [FIXED, data on file]
     ampli   <- 0.0783      ; label("Amplitude of the eGFR CysC circadian rhythm; fraction of baseline (fraction)")               # Table 1, theta_32 = 0.0783, RSE 46%
-    tmax    <- 10.5        ; label("Time of maximum of the eGFR CysC circadian wave (h)")                          # Table 1, theta_33 = 10.5, RSE 15%
+    tacro    <- 10.5        ; label("Time of maximum of the eGFR CysC circadian wave (h)")                          # Table 1, theta_33 = 10.5, RSE 15%
 
     # --- IIV (Table 2) ---
     # Correlated baseline eGFR / baseline AER: Table 2, variances 0.0816 and 0.523, covariance -0.112 (RSEs 14%, 17%, 26%)
@@ -289,8 +310,8 @@ Hoefman_2021_asp8232 <- function() {
     # `time` as TAFD directly -- construct the event table with time=0 at
     # the first observation / dose record.
     TAFD  <- time
-    Cu    <- CU_ASP8232
-    logCu <- log(1 + 1000 * Cu)     # per Table 1 caption: logCu = log(1 + 1000 * Cu)
+    Cc_unbound    <- CONC_ASP8232_UNBOUND
+    logCc_unbound <- log(1 + 1000 * Cc_unbound)     # per Table 1 caption: logCu = log(1 + 1000 * Cu)
 
     # ------------------------------------------------------------------
     # 3. Individual eGFR CysC progression + drug effects
@@ -302,13 +323,13 @@ Hoefman_2021_asp8232 <- function() {
 
     # Circadian amplitude: individual random effect on amplitude
     Ampli_i <- ampli * exp(etaampli)
-    circ    <- 1 + Ampli_i * cos(2 * 3.14159265358979 * (TCLOCK + 24 - tmax) / 24)
+    circ    <- 1 + Ampli_i * cos(2 * 3.14159265358979 * (TCLOCK + 24 - tacro) / 24)
 
     # Progression + circadian (Eq. 2 + Eq. 3)
     eGFR_prog <- eGFR0 * exp(-eGFR_rate_i * TAFD / 10000) * circ
 
     # Acute Cu-linear decline (Eq. 8; additive)
-    eGFR_i <- eGFR_prog - acute * Cu
+    eGFR_i <- eGFR_prog - acute * Cc_unbound
 
     # ------------------------------------------------------------------
     # 4. AER progression + drug effects (Eq. 4 + Eq. 9)
@@ -325,7 +346,7 @@ Hoefman_2021_asp8232 <- function() {
     # Sigmoid Imax albuminuria-lowering effect on AER (Eq. 9)
     Imax_i    <- exp(limax)                   # % (theta_9); enters as fraction/100 below
     IC50_i    <- exp(lic50)
-    imax_term <- (Imax_i / 100) * (logCu ^ hill) / ((IC50_i ^ hill) + (logCu ^ hill))
+    imax_term <- (Imax_i / 100) * (logCc_unbound ^ hill) / ((IC50_i ^ hill) + (logCc_unbound ^ hill))
 
     AER_i     <- AER_prog * (1 - imax_term)
 
@@ -338,7 +359,7 @@ Hoefman_2021_asp8232 <- function() {
 
     # Creatinine-transporter-inhibition Emax on sCr (Eq. 10)
     Emax_i     <- emax * exp(etaemax)
-    emax_term  <- Emax_i * Cu / (ec50 + Cu)
+    emax_term  <- Emax_i * Cc_unbound / (ec50 + Cc_unbound)
 
     sCr_i      <- sCr_prog * (1 + emax_term)
 

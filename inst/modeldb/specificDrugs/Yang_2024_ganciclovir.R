@@ -109,9 +109,9 @@ Yang_2024_ganciclovir <- function() {
     lfdepot <- fixed(log(0.536)); label("Bioavailability of ganciclovir from a valganciclovir mg dose (fraction)") # Table 3: F = 0.536 FIX, taken from Acosta et al. (Results)
 
     # Covariate effects.
-    e_creat_cl <- 0.997; label("Power exponent on (30 umol/L / CREAT) for CL (unitless)") # Table 3: effect of SCR on CL = 0.997 (RSE 7%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Table 3: effect of weight on CL = 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Table 3: effect of weight on V = 1 FIX
+    cov_creat_cl <- 0.997; label("Power exponent on (30 umol/L / CREAT) for CL (unitless)") # Table 3: effect of SCR on CL = 0.997 (RSE 7%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Table 3: effect of weight on CL = 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Table 3: effect of weight on V = 1 FIX
 
     # Between-subject variability on CL only; IIV on V, F and Ka were not
     # estimable (Supplement, population PK results). Table 3 footnote:
@@ -124,8 +124,8 @@ Yang_2024_ganciclovir <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (30 / CREAT)^e_creat_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (30 / CREAT)^cov_creat_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
 
     kel <- cl / vc

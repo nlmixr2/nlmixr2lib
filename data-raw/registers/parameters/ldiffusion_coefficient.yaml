@@ -1,0 +1,17 @@
+names:
+- ldiffusion_coefficient
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ldiffusion_coefficient: Log scale. Diffusion coefficient of the drug (length^2/time) in a dissolution or permeation model.
+example_models:
+- Johnson_2020_mmp_absorption.R
+- Yu_2025_paliperidone_dog.R
+- Yu_2025_paliperidone_human.R
+former_names:
+- name: ldcoef
+  now: ldiffusion_coefficient
+  models: 3
+  step: grandfathered-list
+gloss: drug diffusion coefficient
+section: Parameters shared within one model lineage

@@ -2,7 +2,7 @@ names:
 - asv
 role: Asunaprevir (ASV, NS3/4A protease inhibitor), a sibling direct-acting antiviral
   (DAA) co-administered with daclatasvir; neither is the "parent". Drives `depot_asv`
-  / `central_asv` / `peripheral1_asv` / `effect_asv` and the `propSd_asv` / `addSd_asv`
+  / `central_asv` / `peripheral1_asv` / `effect_asv` and the `expSd_asv` / `addSd_asv`
   residuals.
 example_models: Wang_2018_daclatasvir_asunaprevir.R
 gloss: canonical asunaprevir sibling-drug suffix

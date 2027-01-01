@@ -1,0 +1,499 @@
+---
+title: "Etomidate, thiopental, and magnesium neocortical slice diffusion (Voss 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etomidate, thiopental, and magnesium neocortical slice diffusion (Voss 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+ui_eto <- rxode2::rxode(readModelDb("Voss_2013_etomidate_mouse"))
+ui_thio <- rxode2::rxode(readModelDb("Voss_2013_thiopental_mouse"))
+ui_mg <- rxode2::rxode(readModelDb("Voss_2013_magnesium_mouse"))
+```
+
+* Citation: `r ui_eto$reference`
+* Article: [ISRN Neurosci. 2013;2013:759640](https://doi.org/10.1155/2013/759640) (PMID 24959565; PMCID PMC4045546). No supplementary material is published with this article, and no erratum, corrigendum, or retraction notice was found on EuropePMC or CrossRef as of 2026-12-29.
+* Models contributed by this paper (three independent cohorts of mouse neocortical slices, packaged as three separate model files):
+  * `Voss_2013_etomidate_mouse`: `r ui_eto$description`
+  * `Voss_2013_thiopental_mouse`: `r ui_thio$description`
+  * `Voss_2013_magnesium_mouse`: `r ui_mg$description`
+
+# Population and experimental preparation
+
+Voss et al. (2013) adapted clinical effect-compartment PK/PD hysteresis modelling to estimate passive diffusion equilibration times in ex vivo mouse neocortical brain slices. Coronal sections (400 um thick, between Bregma -1 mm and -5 mm) were prepared from adult wild-type (129SV) mice of both sexes and recovered in carbogenated (95% O2 / 5% CO2) no-magnesium artificial cerebrospinal fluid (aCSF) for at least 1 hour prior to recording at room temperature (approximately 28 C). Slices were transferred to a gravity-fed recording bath perfused at 6.0 mL/min, and extracellular field potentials were recorded with a tungsten electrode positioned at approximately 200 um depth (middle of the slice) to quantify spontaneous no-magnesium seizure-like event (SLE) frequency (Methods 2.2-2.4).
+
+Following at least 10 min of baseline SLE recording, one of three test solutions was perfused for 15 min and then washed out with drug-free no-magnesium aCSF until SLE frequency returned to baseline (Methods 2.5):
+
+1. **Etomidate** (24 uM in no-magnesium aCSF): `n = 14` slices from 4 mice. Median (range) baseline SLE frequency 2.5 (1.4-3.2) events/min, reduced to 1.6 (0.4-3.2) events/min.
+2. **Thiopental** (250 uM in no-magnesium aCSF): `n = 14` slices from 4 mice. Median (range) baseline SLE frequency 3.5 (1.1-6.5) events/min, reduced to 0.9 (0.4-2.6) events/min.
+3. **Magnesium** (normal aCSF containing 1 mM MgCl2): `n = 13` slices from 2 mice. Median (range) baseline SLE frequency 2.4 (1.0-3.9) events/min, reduced to 0.5 (0.2-1.6) events/min.
+
+Results 3.1 summarizes the overall dataset as 41 slices from 14 mice, whereas the per-cohort counts in Methods 2.5 sum to 41 slices from 10 mice (4 + 4 + 2). Baseline SLE frequencies did not differ significantly across cohorts (P = 0.13, Kruskal-Wallis test), and washout frequencies returned to baseline across all three cohorts (P = 0.82).
+
+The structured metadata are available programmatically via `rxode2::rxode(readModelDb("<model>"))$population` for each of the three model files.
+
+# Source trace
+
+Each model implements Equations (1)-(3) of Methods 2.6, with per-parameter provenance recorded as trailing comments in `inst/modeldb/specificDrugs/Voss_2013_etomidate_mouse.R`, `Voss_2013_thiopental_mouse.R`, and `Voss_2013_magnesium_mouse.R`. Table 1 of Voss et al. (2013) expresses `EC50` as a dimensionless proportion of the maximum bath concentration delivered; the packaged models multiply each fraction by the corresponding perfusate concentration (24 uM etomidate, 250 uM thiopental, 1 mM MgCl2) so that the models accept physical bath concentrations directly via `CP_ETOMIDATE_UM` (umol/L), `CP_THIOPENTAL_UM` (umol/L), and `CP_MAGNESIUM_MM` (mmol/L).
+
+| Equation / parameter | Etomidate (24 uM) | Thiopental (250 uM) | Magnesium (1 mM) | Source location |
+| --- | --- | --- | --- | --- |
+| `d/dt(effect) = ke0 * (Cp - effect)` | ODE state `effect` (umol/L) | ODE state `effect` (umol/L) | ODE state `effect` (mmol/L) | Methods 2.6, Eq. (1) |
+| `seizure_frequency = rbase - (rbase - rmin) * ceff^hill / (ec50^hill + ceff^hill)` | Algebraic PD output (events/min) | Algebraic PD output (events/min) | Algebraic PD output (events/min) | Methods 2.6, Eq. (2) |
+| `ke0 = ln(2) / t1/2Ke0` | `0.008341 /min` | `0.006200 /min` | `0.026557 /min` | Methods 2.6, Eq. (3) |
+| `lke0` (`t1/2Ke0`, median [range]) | `log(log(2) / 83.1)` (83.1 [19.4-330.1] min) | `log(log(2) / 111.8)` (111.8 [27.8-198.0] min) | `log(log(2) / 26.1)` (26.1 [8.6-77.0] min) | Table 1 |
+| `lec50` (fractional `EC50`, median [range] -> physical) | `log(0.334 * 24)` = `log(8.016)` umol/L (0.334 [0.148-0.568]) | `log(0.247 * 250)` = `log(61.75)` umol/L (0.247 [0.017-0.442]) | `log(0.113)` mmol/L (0.113 [0.022-0.385]) | Table 1; Methods 2.2 & 2.5 |
+| `hill` (`gamma`, median [range]) | `3.031` (1.34-13.90) | `8.912` (0.89-31.57) | `3.780` (0.81-9.78) | Table 1 |
+| `lrbase` (`Emax`, median [range], fixed) | `fixed(log(2.5))` (1.4-3.2 events/min) | `fixed(log(3.5))` (1.1-6.5 events/min) | `fixed(log(2.4))` (1.0-3.9 events/min) | Results 3.1; Methods 2.6 |
+| `lrmin_seizure_frequency` (`Emin`, median [range], fixed) | `fixed(log(1.6))` (0.4-3.2 events/min) | `fixed(log(0.9))` (0.4-2.6 events/min) | `fixed(log(0.5))` (0.2-1.6 events/min) | Results 3.1; Methods 2.6 |
+| `addSd` (residual error, fixed) | `fixed(0)` | `fixed(0)` | `fixed(0)` | Not reported (two-stage median summary) |
+
+## Dimensional analysis
+
+Because there is no systemic dosing or volume of distribution, dimensional consistency rests on the concentration-equilibration ODE and the sigmoid PD output:
+
+| Expression | Left-hand side units | Right-hand side units | Check |
+| --- | --- | --- | --- |
+| `ke0 = ln(2) / t1/2Ke0` | `1/min` | `1 / min = 1/min` | Exact |
+| `d/dt(effect) = ke0 * (Cp - effect)` (etomidate, thiopental) | `umol/L / min` | `(1/min) * (umol/L - umol/L) = umol/L / min` | Exact |
+| `d/dt(effect) = ke0 * (Cp - effect)` (magnesium) | `mmol/L / min` | `(1/min) * (mmol/L - mmol/L) = mmol/L / min` | Exact |
+| `ceff^hill / (ec50^hill + ceff^hill)` | `unitless` | `(conc^hill) / (conc^hill) = unitless` | Exact |
+| `seizure_frequency = rbase - (rbase - rmin) * frac` | `events/min` | `events/min - (events/min) * unitless = events/min` | Exact |
+
+# Analytical and mechanistic validation
+
+Because Voss et al. (2013) is an ex vivo perfusion diffusion model driven by an external bath-concentration covariate (no administered bolus/infusion dose and no systemic clearance or volume), non-compartmental analysis (PKNCA) is not applicable. Instead, we validate all three packaged models against:
+
+1. Baseline steady-state hold under zero bath concentration (`Cp = 0`),
+2. Exact closed-form step-response equilibration `Ceff(t) = C_bath * (1 - exp(-ke0 * t))` and recovery of each published `t1/2Ke0`,
+3. Exact closed-form washout decay `Ceff(t) = Ceff(t_off) * exp(-ke0 * (t - t_off))` and return of SLE frequency to baseline, and
+4. Exact inhibitory sigmoid Emax checkpoints at `Ceff = 0`, `Ceff = EC50`, and high concentration.
+
+```{r spec-table}
+specs <- tibble::tibble(
+  agent = c("Etomidate", "Thiopental", "Magnesium"),
+  model_name = c(
+    "Voss_2013_etomidate_mouse",
+    "Voss_2013_thiopental_mouse",
+    "Voss_2013_magnesium_mouse"
+  ),
+  cov_col = c("CP_ETOMIDATE_UM", "CP_THIOPENTAL_UM", "CP_MAGNESIUM_MM"),
+  conc_unit = c("umol/L", "umol/L", "mmol/L"),
+  c_max = c(24, 250, 1),
+  thalf_med = c(83.1, 111.8, 26.1),
+  thalf_min = c(19.4, 27.8, 8.6),
+  thalf_max = c(330.1, 198.0, 77.0),
+  ec50_frac = c(0.334, 0.247, 0.113),
+  hill_val = c(3.031, 8.912, 3.780),
+  rbase_val = c(2.5, 3.5, 2.4),
+  rmin_val = c(1.6, 0.9, 0.5)
+) |>
+  mutate(
+    ec50_phys = ec50_frac * c_max,
+    ke0_true = log(2) / thalf_med
+  )
+```
+
+## 1. Baseline steady-state hold
+
+```{r baseline-hold}
+run_slice_solve <- function(model_name, cov_col, times, cp_vals,
+                            covs_interp = "locf") {
+  mod <- readModelDb(model_name)
+  ev <- data.frame(
+    id = 1L,
+    time = times,
+    evid = 0L,
+    cmt = "effect",
+    stringsAsFactors = FALSE
+  )
+  ev[[cov_col]] <- cp_vals
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    covsInterpolation = covs_interp,
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- 1L
+  stopifnot(
+    !anyNA(sim$effect),
+    !anyNA(sim$seizure_frequency),
+    all(sim$effect >= -1e-6 * max(c(1, abs(cp_vals)))),
+    all(sim$seizure_frequency >= 0)
+  )
+  sim
+}
+
+baseline_checks <- lapply(seq_len(nrow(specs)), function(i) {
+  s <- specs[i, ]
+  t_grid <- seq(0, 180, by = 5)
+  sim0 <- run_slice_solve(s$model_name, s$cov_col, t_grid, rep(0, length(t_grid)))
+  max_eff_drift <- max(abs(sim0$effect))
+  max_freq_drift <- max(abs(sim0$seizure_frequency - s$rbase_val))
+  stopifnot(max_eff_drift < 1e-10, max_freq_drift < 1e-10)
+  tibble::tibble(
+    agent = s$agent,
+    expected_baseline = s$rbase_val,
+    max_effect_drift = max_eff_drift,
+    max_freq_drift = max_freq_drift
+  )
+}) |>
+  bind_rows()
+
+baseline_checks |>
+  rename(
+    "Agent" = agent,
+    "Baseline SLE freq (events/min)" = expected_baseline,
+    "Max |Ceff| drift" = max_effect_drift,
+    "Max |SLE freq - Emax| drift" = max_freq_drift
+  ) |>
+  knitr::kable(
+    digits = 12,
+    caption = "Baseline steady-state hold over 180 min at Cp = 0 (all three models)."
+  )
+```
+
+## 2. Analytical step equilibration and washout verification
+
+Under a constant bath step `Cp(t) = C_max` for `t >= 0` with `effect(0) = 0`, Equation (1) has the exact analytical solution:
+
+$$C_{\text{eff}}(t) = C_{\max} \left(1 - e^{-K_{e0} t}\right), \qquad C_{\text{eff}}(t_{1/2, K_{e0}}) = 0.5 \, C_{\max}.$$
+
+At `t_off = 15 min` (the paper's perfusion window), stepping `Cp` back to `0` produces exponential washout `Ceff(t) = Ceff(15) * exp(-ke0 * (t - 15))`. We verify both regimes against the closed form and inspect the exact equilibration half-times and 15-min penetration fractions.
+
+```{r analytical-step-check}
+step_summary <- lapply(seq_len(nrow(specs)), function(i) {
+  s <- specs[i, ]
+  # Dense grid including exact 15 min and exact published t1/2Ke0
+  t_grid <- sort(unique(c(seq(0, 400, by = 1), 15, s$thalf_med)))
+  sim_const <- run_slice_solve(
+    s$model_name, s$cov_col, t_grid, rep(s$c_max, length(t_grid)),
+    covs_interp = "locf"
+  )
+  ceff_exact <- s$c_max * (1 - exp(-s$ke0_true * sim_const$time))
+  freq_exact <- s$rbase_val - (s$rbase_val - s$rmin_val) *
+    ceff_exact^s$hill_val / (s$ec50_phys^s$hill_val + ceff_exact^s$hill_val)
+
+  max_ceff_rel_err <- max(abs(sim_const$effect - ceff_exact)) / s$c_max
+  max_freq_abs_err <- max(abs(sim_const$seizure_frequency - freq_exact))
+
+  frac_at_thalf <- sim_const$effect[abs(sim_const$time - s$thalf_med) < 1e-9] / s$c_max
+  frac_at_15min <- sim_const$effect[abs(sim_const$time - 15) < 1e-9] / s$c_max
+
+  # 15-min step exposure followed by 300-min washout
+  t_wo <- sort(unique(c(seq(0, 315, by = 0.5), 15, 15 + s$thalf_med)))
+  cp_wo <- ifelse(t_wo < 15, s$c_max, 0)
+  sim_wo <- run_slice_solve(s$model_name, s$cov_col, t_wo, cp_wo, covs_interp = "locf")
+  c15_exact <- s$c_max * (1 - exp(-s$ke0_true * 15))
+  ceff_wo_exact <- ifelse(
+    sim_wo$time <= 15,
+    s$c_max * (1 - exp(-s$ke0_true * sim_wo$time)),
+    c15_exact * exp(-s$ke0_true * (sim_wo$time - 15))
+  )
+  max_wo_rel_err <- max(abs(sim_wo$effect - ceff_wo_exact)) / s$c_max
+  # Check exact 50% washout at 15 + t1/2Ke0
+  c_after_thalf <- sim_wo$effect[abs(sim_wo$time - (15 + s$thalf_med)) < 1e-9]
+  wo_ratio_at_thalf <- c_after_thalf / c15_exact
+
+  stopifnot(
+    length(frac_at_thalf) == 1L,
+    length(frac_at_15min) == 1L,
+    length(wo_ratio_at_thalf) == 1L,
+    max_ceff_rel_err < 1e-6,
+    max_freq_abs_err < 1e-6,
+    abs(frac_at_thalf - 0.5) < 1e-6,
+    max_wo_rel_err < 1e-6,
+    abs(wo_ratio_at_thalf - 0.5) < 1e-6
+  )
+
+  tibble::tibble(
+    agent = s$agent,
+    thalf_med = s$thalf_med,
+    frac_at_thalf = frac_at_thalf,
+    pct_at_15min = 100 * frac_at_15min,
+    max_ceff_rel_err = max_ceff_rel_err,
+    max_wo_rel_err = max_wo_rel_err,
+    wo_ratio_at_thalf = wo_ratio_at_thalf
+  )
+}) |>
+  bind_rows()
+
+# Confirm published diffusion ordering: magnesium << etomidate < thiopental
+stopifnot(
+  step_summary$thalf_med[step_summary$agent == "Magnesium"] <
+    step_summary$thalf_med[step_summary$agent == "Etomidate"],
+  step_summary$thalf_med[step_summary$agent == "Etomidate"] <
+    step_summary$thalf_med[step_summary$agent == "Thiopental"]
+)
+
+step_summary |>
+  rename(
+    "Agent" = agent,
+    "Published t1/2Ke0 (min)" = thalf_med,
+    "Ceff/Cmax at t1/2Ke0" = frac_at_thalf,
+    "Equilibration at 15 min (%)" = pct_at_15min,
+    "Max step rel err" = max_ceff_rel_err,
+    "Max washout rel err" = max_wo_rel_err,
+    "Washout ratio at 15 + t1/2Ke0" = wo_ratio_at_thalf
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 6, 1, 9, 9, 6),
+    caption = "Verification of ODE step equilibration and washout against exact closed-form solutions."
+  )
+```
+
+## 3. Sigmoid Emax curve checkpoints
+
+We evaluate the inhibitory sigmoid Emax response directly by initializing `effect` at `0`, `EC50`, `C_max`, and `10 * C_max` (with `Cp = effect` so `d/dt(effect) = 0`) and verifying exact agreement with Equation (2):
+
+```{r sigmoid-checkpoints}
+sig_checks <- lapply(seq_len(nrow(specs)), function(i) {
+  s <- specs[i, ]
+  mod <- readModelDb(s$model_name)
+  eval_at <- function(c_val) {
+    ev <- data.frame(id = 1L, time = c(0, 1), evid = 0L, cmt = "effect")
+    ev[[s$cov_col]] <- c_val
+    sim <- rxode2::rxSolve(
+      mod,
+      events = ev,
+      inits = c(effect = c_val),
+      rtol = 1e-10,
+      atol = 1e-12
+    ) |>
+      as.data.frame()
+    stopifnot(!anyNA(sim$seizure_frequency))
+    sim$seizure_frequency[nrow(sim)]
+  }
+  f0 <- eval_at(0)
+  f50 <- eval_at(s$ec50_phys)
+  fcmax <- eval_at(s$c_max)
+  fhigh <- eval_at(10 * s$c_max)
+  mid_expected <- 0.5 * (s$rbase_val + s$rmin_val)
+
+  stopifnot(
+    abs(f0 - s$rbase_val) < 1e-9,
+    abs(f50 - mid_expected) < 1e-9,
+    abs(fhigh - s$rmin_val) < 1e-3,
+    f0 > f50,
+    f50 > fcmax,
+    fcmax >= s$rmin_val
+  )
+
+  tibble::tibble(
+    agent = s$agent,
+    ec50_label = paste0(signif(s$ec50_phys, 4), " ", s$conc_unit),
+    at_zero = f0,
+    at_ec50 = f50,
+    expected_mid = mid_expected,
+    at_cmax = fcmax,
+    at_10xcmax = fhigh,
+    rmin = s$rmin_val
+  )
+}) |>
+  bind_rows()
+
+sig_checks |>
+  rename(
+    "Agent" = agent,
+    "EC50" = ec50_label,
+    "SLE freq at 0" = at_zero,
+    "SLE freq at EC50" = at_ec50,
+    "(Emax + Emin)/2" = expected_mid,
+    "SLE freq at Cmax" = at_cmax,
+    "SLE freq at 10*Cmax" = at_10xcmax,
+    "Published Emin" = rmin
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Inhibitory sigmoid Emax curve checkpoints (events/min) across all three models."
+  )
+```
+
+# Diffusion comparison and Figure 1 replication
+
+## Comparative slice equilibration kinetics and published range envelopes
+
+Using the published median and range of `t1/2Ke0` from Table 1 of Voss et al. (2013), the figure below compares passive equilibration into the middle of a 400 um neocortical slice under constant bath exposure. Magnesium equilibrates substantially faster (median `t1/2Ke0` = 26.1 min) than etomidate (83.1 min) and thiopental (111.8 min), consistent with the paper's discussion that etomidate requires upwards of 100 min to approach equilibrium at mid-slice depth.
+
+```{r figure-equilibration, fig.height = 4.5}
+t_eq <- seq(0, 300, by = 2)
+
+eq_df <- lapply(seq_len(nrow(specs)), function(i) {
+  s <- specs[i, ]
+  sim_med <- run_slice_solve(s$model_name, s$cov_col, t_eq, rep(s$c_max, length(t_eq)))
+  # Exact analytic envelopes for the published min/max slice t1/2Ke0 range (Table 1)
+  tibble::tibble(
+    agent = s$agent,
+    time = sim_med$time,
+    frac_med = sim_med$effect / s$c_max,
+    frac_fast = 1 - exp(-(log(2) / s$thalf_min) * sim_med$time),
+    frac_slow = 1 - exp(-(log(2) / s$thalf_max) * sim_med$time)
+  )
+}) |>
+  bind_rows() |>
+  mutate(agent = factor(agent, levels = c("Magnesium", "Etomidate", "Thiopental")))
+
+thalf_markers <- specs |>
+  mutate(agent = factor(agent, levels = c("Magnesium", "Etomidate", "Thiopental")))
+
+ggplot(eq_df, aes(x = time, y = frac_med, color = agent, fill = agent)) +
+  geom_ribbon(aes(ymin = frac_slow, ymax = frac_fast), alpha = 0.14, color = NA) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey45") +
+  geom_vline(
+    data = thalf_markers,
+    aes(xintercept = thalf_med, color = agent),
+    linetype = "dotted",
+    linewidth = 0.7
+  ) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.25)) +
+  labs(
+    x = "Constant bath perfusion time (min)",
+    y = "Equilibrated effect-site fraction (Ceff / Cmax)",
+    color = "Test compound",
+    fill = "Test compound",
+    title = "Passive diffusion equilibration at mid-slice depth (~200 um)",
+    subtitle = "Solid lines: median t1/2Ke0 (ODE solve); shaded bands: Table 1 slice min-max range; dotted lines: median t1/2Ke0"
+  ) +
+  theme_bw()
+```
+
+## Replicating Figure 1(b)-(d): hysteresis loop and effect-site collapse
+
+Voss et al. (2013) did not tabulate the raw NaCl bath-conductivity trace used to approximate `Cp(t)` (Methods 2.5). To replicate the analysis sequence of Figure 1(b)-(d) -- SLE frequency time course, open bath concentration-effect hysteresis loop, and collapsed effect-site concentration-effect sigmoid curve -- we construct an illustrative smooth bath perfusion profile mimicking the paper's protocol: 10 min of drug-free baseline (`Cp = 0`), a 15-min perfusion exposure (first-order bath wash-in with time constant `tau_bath = 2 min`, corresponding to a 12 mL bath at 6.0 mL/min), and washout with drug-free aCSF (`tau_bath = 2 min`) out to 240 min. Because `Cp(t)` varies smoothly, we evaluate on a 0.25-min grid using `covsInterpolation = "linear"`.
+
+```{r figure-1-replication, fig.height = 8}
+make_bath_profile <- function(t_vec, c_max, t_start = 10, t_end = 25, tau_bath = 2) {
+  c_at_end <- c_max * (1 - exp(-(t_end - t_start) / tau_bath))
+  dplyr::case_when(
+    t_vec < t_start ~ 0,
+    t_vec <= t_end ~ c_max * (1 - exp(-(t_vec - t_start) / tau_bath)),
+    TRUE ~ c_at_end * exp(-(t_vec - t_end) / tau_bath)
+  )
+}
+
+# Extend perfusion window slightly (60 min) in a companion panel so even the slow
+# anesthetics cross EC50 cleanly and trace the full sigmoid of Figure 1(d), while
+# also running the paper's 15-min perfusion window.
+t_fig1 <- seq(0, 240, by = 0.25)
+
+fig1_15min <- lapply(seq_len(nrow(specs)), function(i) {
+  s <- specs[i, ]
+  cp_vec <- make_bath_profile(t_fig1, s$c_max, t_start = 10, t_end = 25, tau_bath = 2)
+  sim <- run_slice_solve(s$model_name, s$cov_col, t_fig1, cp_vec, covs_interp = "linear")
+  tibble::tibble(
+    agent = s$agent,
+    time = sim$time,
+    cp_frac = cp_vec / s$c_max,
+    ceff_frac = sim$effect / s$c_max,
+    sle_freq = sim$seizure_frequency,
+    phase = ifelse(sim$time <= 25, "Perfusion (0-25 min)", "Washout (>25 min)")
+  )
+}) |>
+  bind_rows() |>
+  mutate(agent = factor(agent, levels = c("Magnesium", "Etomidate", "Thiopental")))
+
+# Check collapse: for identical Ceff on onset vs washout, Eq. 2 is single-valued,
+# so the residual from the theoretical inhibitory Emax curve must be zero.
+collapse_err <- fig1_15min |>
+  left_join(specs |> select(agent, rbase_val, rmin_val, ec50_frac, hill_val), by = "agent") |>
+  mutate(
+    expected = rbase_val - (rbase_val - rmin_val) *
+      pmax(ceff_frac, 0)^hill_val / (ec50_frac^hill_val + pmax(ceff_frac, 0)^hill_val),
+    abs_err = abs(sle_freq - expected)
+  )
+stopifnot(max(collapse_err$abs_err) < 1e-9)
+
+# Longer 90-min perfusion to display the complete sigmoid curve across EC50 for all three agents
+t_long <- seq(0, 360, by = 0.5)
+fig1_full <- lapply(seq_len(nrow(specs)), function(i) {
+  s <- specs[i, ]
+  cp_vec <- make_bath_profile(t_long, s$c_max, t_start = 10, t_end = 100, tau_bath = 2)
+  sim <- run_slice_solve(s$model_name, s$cov_col, t_long, cp_vec, covs_interp = "linear")
+  tibble::tibble(
+    agent = s$agent,
+    time = sim$time,
+    cp_frac = cp_vec / s$c_max,
+    ceff_frac = sim$effect / s$c_max,
+    sle_freq = sim$seizure_frequency,
+    phase = ifelse(sim$time <= 100, "Perfusion", "Washout")
+  )
+}) |>
+  bind_rows() |>
+  mutate(agent = factor(agent, levels = c("Magnesium", "Etomidate", "Thiopental")))
+
+p_time <- ggplot(fig1_15min, aes(x = time, y = sle_freq, color = agent)) +
+  geom_rect(
+    inherit.aes = FALSE,
+    xmin = 10, xmax = 25, ymin = -Inf, ymax = Inf,
+    fill = "grey90", alpha = 0.5
+  ) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (min)",
+    y = "SLE frequency (events/min)",
+    color = "Agent",
+    title = "Figure 1(b) analogue: SLE frequency under 15-min perfusion (shaded) and washout"
+  ) +
+  theme_bw()
+
+p_hyst <- ggplot(fig1_full, aes(x = cp_frac, y = sle_freq, color = phase)) +
+  geom_path(linewidth = 0.9) +
+  facet_wrap(~agent, scales = "free_y") +
+  labs(
+    x = "Normalized perfusion bath concentration (Cp / Cmax)",
+    y = "SLE frequency (events/min)",
+    color = "Phase",
+    title = "Figure 1(c) analogue: Open bath concentration-effect hysteresis loops"
+  ) +
+  theme_bw()
+
+p_collapse <- ggplot(fig1_full, aes(x = ceff_frac, y = sle_freq, color = phase)) +
+  geom_path(linewidth = 1.0, alpha = 0.85) +
+  facet_wrap(~agent, scales = "free_y") +
+  labs(
+    x = "Normalized effect-site concentration (Ceff / Cmax)",
+    y = "SLE frequency (events/min)",
+    color = "Phase",
+    title = "Figure 1(d) analogue: Collapsed tissue effect-site concentration-effect curves",
+    caption = "Replicates the hysteresis-collapse sequence of Figure 1(b)-(d) of Voss et al. (2013)."
+  ) +
+  theme_bw()
+
+print(p_time)
+print(p_hyst)
+print(p_collapse)
+```
+
+Notice that during the 15-min perfusion window (`t = 10` to `25 min`), magnesium reaches a mid-slice concentration of roughly 33% of bath concentration (well above its fractional `EC50` of 0.113), producing a steep drop in SLE frequency toward its floor of 0.5 events/min. By contrast, etomidate and thiopental reach only ~10% of bath concentration during a 15-min step at their median `t1/2Ke0` values; with the full-exposure simulation (90-min perfusion), all three agents cross their respective `EC50` values, displaying pronounced open bath hysteresis loops (Figure 1c analogue) that collapse identically onto single-valued inhibitory sigmoid Emax curves when plotted against `Ceff` (Figure 1d analogue, maximum onset-vs-washout discrepancy `< 1e-9` events/min).
+
+# Assumptions and deviations
+
+- **Bath concentration profile (`Cp`)**: Voss et al. (2013) did not directly assay bath drug concentrations; they estimated `Cp(t)` in a preliminary experiment from real-time conductivity of 0.1 mM NaCl and did not tabulate that trace (Methods 2.5). Accordingly, the three packaged models take bath concentration as an external time-varying covariate (`CP_ETOMIDATE_UM`, `CP_THIOPENTAL_UM`, `CP_MAGNESIUM_MM`). The analytical checks above use exact step inputs (`covsInterpolation = "locf"`), while the Figure 1 replication uses an illustrative first-order bath wash-in/wash-out curve (`tau_bath = 2 min`, `covsInterpolation = "linear"` on a fine 0.25-0.5 min grid).
+- **Physical vs. fractional `EC50` units**: Table 1 of Voss et al. (2013) reports `EC50` as the proportion of the maximum perfusate concentration delivered (0.334 for etomidate, 0.247 for thiopental, 0.113 for magnesium). The maintainers converted these to physical concentration units using the perfusate concentrations stated in Methods 2.2 and 2.5 (`0.334 * 24 = 8.016 umol/L` for etomidate, `0.247 * 250 = 61.75 umol/L` for thiopental, and `0.113 * 1 = 0.113 mmol/L` for magnesium) so that the models use standard physical `CP_<drug>_<units>` covariates.
+- **Deterministic two-stage median summary (no IIV, no residual error)**: The authors fitted each slice individually in MATLAB (R2006b) by iterating `Ke0` to maximize `R^2` of the inhibitory sigmoid Emax curve and reported only cohort medians and ranges (Results 3.1 and Table 1). Because no population variance-covariance matrix or residual-error model was estimated, the packaged models carry no `eta` terms and set `addSd <- fixed(0)`. `lrbase` (`Emax`) and `lrmin_seizure_frequency` (`Emin`) are fixed to the reported cohort medians of per-slice observed maximum and minimum SLE frequencies (Results 3.1), while `lke0`, `lec50`, and `hill` carry the Table 1 fitted medians.
+- **Numerical guard for non-integer Hill exponents**: In `model()`, `ceff <- max(effect, 0)` guards against tiny negative ODE solver undershoots during washout before raising `ceff` to the non-integer `hill` exponent (`3.031`, `8.912`, `3.780`). For all non-negative `effect`, `ceff == effect` identically.
+- **Reported mouse count discrepancy**: Results 3.1 states "41 slices from 14 mice", whereas Methods 2.5 reports 14 slices from 4 mice (etomidate), 14 slices from 4 mice (thiopental), and 13 slices from 2 mice (magnesium), which sums to 41 slices from 10 mice. Both facts are recorded verbatim in each model's `population$notes`.
+- **Canonical naming**: Following the maintainers' register conventions, the general-scope PD observation output is named `seizure_frequency` (with floor parameter `lrmin_seizure_frequency`), with the ex vivo neocortical slice SLE preparation and units (`events/min`) recorded in `description` and `units`.
+- **No PKNCA section**: PKNCA is omitted because these are ex vivo diffusion-effect models with no administered dose or systemic PK compartment; validation uses exact analytical ODE solutions and sigmoid-curve checks instead.
+- **Supplements and errata**: No supplementary files exist for this publication, and no errata, corrigenda, or retractions were found on EuropePMC or CrossRef as of 2026-12-29.

@@ -502,7 +502,7 @@ preliminary analysis, so the difference is recorded here rather than tuned.
   mg/L. Both are negligible against the observed concentrations.
 - **Food.** The MAD study was dosed after a light meal; the model has no food
   covariate (the paper describes it as a model for fasted tablets).
-- **Unbound concentration.** The model's unbound concentration `Cu` is a model
+- **Unbound concentration.** The model's unbound concentration `Cc_unbound` is a model
   state, not the unbound concentrations in Table 4, which the paper derived
   from total concentrations with an equilibrium binding formula (Supplementary
   Section 1.4.2). With a dissociation half-life of about 12 h the model's

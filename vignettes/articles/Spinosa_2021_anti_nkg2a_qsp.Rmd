@@ -81,7 +81,7 @@ of the two antibodies in Tg32 human-FcRn mice (Table 1: half-life 17.1 and
 
 | Model element | Value | Source |
 |---|---|---|
-| States and ODEs (15) | `central`/`peripheral1`/`tumor_free` = DXX; `target*` = R; `complex_site1*` = DRX; `complex_site2*` = DXR; `complex2*` = DRR | Tables S4, S5 |
+| States and ODEs (15) | `central`/`peripheral1`/`tumor_unbound` = DXX; `target*` = R; `complex_site1*` = DRX; `complex_site2*` = DXR; `complex2*` = DRR | Tables S4, S5 |
 | `lvc`, `lvp`, `lv_tumor` | 2.5, 11, 0.01 L | Table S2 |
 | `lkel` | 5.03479e-7 1/s | Table S3 (k_el; Table S2 T_half,elim = 15.9 day) |
 | `tdist12`, `tdist13` | 11, 11 h | Table S2 |

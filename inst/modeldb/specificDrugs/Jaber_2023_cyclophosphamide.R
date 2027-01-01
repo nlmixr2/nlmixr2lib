@@ -78,11 +78,11 @@ Jaber_2023_cyclophosphamide <- function() {
     lkm <- log(0.51); label("Phosphoramide mustard concentration at half-maximal metabolic rate (mg/L)") # Table 2 KM = 0.51 mg/L (RSE 15.4%); $THETA(8) 0.514354
 
     # ---- Covariate effects (Jaber 2023 Equations 2-4; Table 2 footnote b, held constant) ----
-    e_crcl_cl_renal <- fixed(1); label("Power exponent on weight-normalised CrCL, (CrCL/85 * 70/WT), for renal clearance (unitless)") # Methods: estimated 0.97 then set to 1 (proportionality); Table 2 'ClR ~ CrCL power' = 1; $THETA(4) 1 FIX
-    e_wt_cl_renal <- fixed(0.75); label("Allometric exponent of body weight on renal clearance (unitless)") # Table 2 'ClR ~ W power' = 0.75; Equation 3
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # Table 2 'Vc ~ W power' = 1
-    e_wt_ktr <- fixed(0.25); label("Allometric exponent of body weight on the transit rate constant (unitless)") # Table 2 'KTR ~ W power' = 0.25; Equation 2
-    e_wt_vmax <- fixed(0.75); label("Allometric exponent of body weight on Vmax (unitless)") # Table 2 'VMax ~ W power' = 0.75; Equation 4
+    cov_crcl_cl_renal <- fixed(1); label("Power exponent on weight-normalised CrCL, (CrCL/85 * 70/WT), for renal clearance (unitless)") # Methods: estimated 0.97 then set to 1 (proportionality); Table 2 'ClR ~ CrCL power' = 1; $THETA(4) 1 FIX
+    cov_wt_cl_renal <- fixed(0.75); label("Allometric exponent of body weight on renal clearance (unitless)") # Table 2 'ClR ~ W power' = 0.75; Equation 3
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # Table 2 'Vc ~ W power' = 1
+    cov_wt_ktr <- fixed(0.25); label("Allometric exponent of body weight on the transit rate constant (unitless)") # Table 2 'KTR ~ W power' = 0.25; Equation 2
+    cov_wt_vmax <- fixed(0.75); label("Allometric exponent of body weight on Vmax (unitless)") # Table 2 'VMax ~ W power' = 0.75; Equation 4
 
     # ---- Between-subject variability (supplementary NONMEM $OMEGA, variances of exponential etas) ----
     # Table 2 reports BSV% = 100 * sqrt(omega^2): 39.8, 32.9, 27.3 and 29.0%.
@@ -110,11 +110,11 @@ Jaber_2023_cyclophosphamide <- function() {
     #    weight term, so the net weight exponent on renal clearance is
     #    0.75 - 1 = -0.25 at the fixed CrCL exponent of 1.
     cl_renal <- exp(lcl_renal + etalcl_renal) *
-      ((crcl / 85) * (70 / WT))^e_crcl_cl_renal *
-      (WT / 70)^e_wt_cl_renal
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    ktr <- exp(lktr + etalktr) * (WT / 70)^e_wt_ktr
-    vmax <- exp(lvmax) * (WT / 70)^e_wt_vmax
+      ((crcl / 85) * (70 / WT))^cov_crcl_cl_renal *
+      (WT / 70)^cov_wt_cl_renal
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    ktr <- exp(lktr + etalktr) * (WT / 70)^cov_wt_ktr
+    vmax <- exp(lvmax) * (WT / 70)^cov_wt_vmax
     km <- exp(lkm + etalkm)
 
     # 3. Micro-constant of the renal (linear) pathway

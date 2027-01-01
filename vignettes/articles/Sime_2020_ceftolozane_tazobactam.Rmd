@@ -45,7 +45,7 @@ clearance `CLplasma`, rate constants `Kcp` / `Kpc`) and a CSF compartment
 The CSF arm is therefore a parallel input: a fraction `Fcsf` of each dose
 reaches CSF after `Tlag_csf`, and the plasma compartments are not depleted by
 it. The packaged models encode the CSF arm as the `depot` compartment
-(`f(depot) = Fcsf`, `alag(depot) = Tlag_csf`, `ka = Kp_csf`) feeding `csf`,
+(`f(depot) = Fcsf`, `alag(depot) = Tlag_csf`, `k_depot_csf = Kp_csf`) feeding `csf`,
 so **every dose is given twice**: as the infusion into `central` and as a
 bolus of the same amount into `depot`.
 
@@ -87,7 +87,7 @@ The means are the covariate divisors printed in the Results (129 and 74).
 | `lk21` (Kpc, 1/h) | 0.535 / 0.308 | Table 2, Mean |
 | `lfdepot` (Fcsf) | 0.253 / 0.18 | Table 2, Mean |
 | `ltlag` (Tlag_csf, h) | 4.348 / 4.801 | Table 2, Mean |
-| `lka` (Kp_csf, 1/h) | 0.588 / 0.846 | Table 2, Mean |
+| `lk_depot_csf` (Kp_csf, 1/h) | 0.588 / 0.846 | Table 2, Mean |
 | `lkel_csf` (Ke_csf, 1/h) | 0.23 / 0.694 | Table 2, Mean |
 | `lv_csf` (VCSF, L) | 142.015 / 127.308 | Table 2, Mean |
 | IIV variances | `log((SD/Mean)^2 + 1)` | Table 2, SD and Mean |
@@ -420,8 +420,8 @@ distribution is replaced by independent log-normal marginals.
   input was a bolus or a 1-h infusion. It is dosed here as a bolus at the
   start of the infusion; with a 4-5 h lag and first-order penetration the
   difference is small.
-* **`depot` and `ka` for the CSF arm.** The registered `depot`, `lfdepot`,
-  `ltlag` and `lka` names carry `Fcsf`, `Tlag_csf` and `Kp_csf`: the arm is a
+* **`depot` and `k_depot_csf` for the CSF arm.** The registered `depot`, `lfdepot`,
+  `ltlag` and `lk_depot_csf` names carry `Fcsf`, `Tlag_csf` and `Kp_csf`: the arm is a
   lagged, incomplete, first-order input in the same way an absorption depot
   is, even though it drains into `csf` rather than `central` and the drug is
   given intravenously.

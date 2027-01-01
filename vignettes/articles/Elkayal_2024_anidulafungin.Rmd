@@ -1,0 +1,523 @@
+---
+title: "Anidulafungin (Elkayal 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anidulafungin (Elkayal 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Elkayal_2024_anidulafungin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Elkayal_2024_anidulafungin"))$description`
+* Abstract: [PAGE 32 (2024) Abstr 10784](https://www.page-meeting.org/?abstract=10784)
+* Poster: [PAGE 2024 poster PDF](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/10784-abstract.pdf)
+
+This model was extracted from the PAGE 32 (2024) conference abstract and its accompanying poster. Note that the poster author list includes Yannick Hoffert as second author alongside the seven authors listed on the abstract webpage. A subsequent peer-reviewed journal article from the same study was later published (Elkayal O et al., *Infection* 2025;53(3):1155-1165, doi:10.1007/s15010-024-02448-x); all parameter values encoded here come strictly from the PAGE 2024 abstract and poster (Final model column of Poster Table 3).
+
+# Population
+
+The model was developed from a prospective observational pharmacokinetic study in 20 critically ill adult patients admitted to the Medical Intensive Care Unit at UZ Leuven, Belgium (NCT04045366), receiving standard intravenous anidulafungin therapy (200 mg IV loading dose on day 1, followed by 100 mg IV every 24 h from day 2 onward) for invasive candidiasis (Poster Table 1; Abstract Methods and Results). Rich blood sampling (7 samples per dosing interval) was collected on an early treatment day (day 2 +/- 1) and/or a late treatment day (day 5 +/- 1), yielding 188 total anidulafungin plasma concentrations (median 8, range 3-17 per patient) across 26 rich sampling occasions.
+
+At ICU admission (Poster Table 1), 13/20 patients (65%) were female, median baseline bodyweight was 66 kg (range 50-134 kg), median APACHE II score was 22 (range 11-34), median SOFA score was 10 (range 1-23), and 11/20 patients (55%) had candidemia. Baseline laboratory medians [ranges] were serum albumin 29.3 g/L [20.2-39.1 g/L], plasma creatinine 1.32 mg/dL [0.39-3.27 mg/dL], CKD-EPI eGFR 52 mL/min/1.73 m^2 [13-114 mL/min/1.73 m^2], and C-reactive protein 67.1 mg/L [6.6-267.0 mg/L]. Isolates were *Candida albicans* (40%), *C. albicans* + *C. glabrata* (35%), *C. glabrata* (5%), *C. tropicalis* (5%), *C. albicans* + *C. glabrata* + *C. tropicalis* (5%), *Saccharomyces cerevisiae* (5%), and no culture results (5%). Mortality was 10% (2/20) at 28 days and 50% (10/20) at 6 months after hospital admission.
+
+The same population metadata is available programmatically via `rxode2::rxode(readModelDb("Elkayal_2024_anidulafungin"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment on every `ini()` entry in `inst/modeldb/specificDrugs/Elkayal_2024_anidulafungin.R`. The table below summarizes every parameter and model equation alongside its source location.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(0.98)` (0.98 L/h) | Poster Table 3 Final model (5.2% RSE; bootstrap 0.97 [0.80-1.12]); Abstract Results: 0.98 L/h [6.7%] for typical 66 kg patient |
+| `lvc` (`Vc`) | `log(5.81)` (5.81 L) | Poster Table 3 Final model (23.1% RSE; bootstrap 6.72 [3.02-19.29]); Abstract Results: 5.85 L [23.1%] |
+| `lq` (`Q`) | `log(20.90)` (20.90 L/h) | Poster Table 3 Final model (19.9% RSE; bootstrap 19.76 [7.87-29.88]); Abstract Results: 20.9 L/h [20.4%] |
+| `lvp` (`Vp`) | `log(27.60)` (27.60 L) | Poster Table 3 Final model (12.5% RSE; bootstrap 26.67 [14.93-34.51]); Abstract Results: 27.9 L [16.5%] |
+| `cov_wt_cl` | `1.34` | Poster Table 3 Final model: Bodyweight on CL = 1.34 (26.6% RSE; bootstrap 1.33 [0.06-1.95]) |
+| `cov_alb_vc` | `-5.32` | Poster Table 3 Final model: Serum albumin on Vc = -5.32 (21.8% RSE; bootstrap -5.09 [-7.78 to -1.50]) |
+| `etalcl` | `log(1 + 0.354^2)` = 0.1181 (35.4% CV) | Poster Table 3 Final model: IIV on CL = 35.4% CV (11.6% RSE, 7% shrinkage) |
+| `etalvc` | `log(1 + 2.207^2)` = 1.7700 (220.7% CV) | Poster Table 3 Final model: IIV on Vc = 220.7% CV (32.2% RSE, 22% shrinkage; Abstract Results: 223.4% CV) |
+| `etalvp` | `log(1 + 0.534^2)` = 0.2509 (53.4% CV) | Poster Table 3 Final model: IIV on Vp = 53.4% CV (23.5% RSE, 16% shrinkage; Abstract Results: 54.7% CV) |
+| `propSd` | `0.198` (19.8% CV) | Poster Table 3 Final model: Proportional error = 19.8% CV (10.7% RSE, 11% shrinkage; Abstract Results: 19.7% CV) |
+| `cl <- exp(lcl + etalcl) * (WT / 66)^cov_wt_cl` | n/a | Abstract Results ("For a typical 66-kg patient", "CL increased with bodyweight"), Poster Table 1 (median WT 66 kg), Poster Table 3, verified against Poster Figure 2 |
+| `vc <- exp(lvc + etalvc) * (ALB / 29.3)^cov_alb_vc` | n/a | Abstract Results ("Vc increased with lower levels of serum albumin"), Poster Table 1 (median ALB 29.3 g/L), Poster Table 3, verified against Poster Figure 2 |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Abstract Results ("two-compartment model with linear elimination") and IV dosing regimen |
+
+# Virtual cohort
+
+Original observed patient data are not publicly available. Below we generate a virtual ICU cohort of `n = 200` adults whose baseline bodyweight (right-skewed log-normal truncated to 50-134 kg, median near 66 kg) and serum albumin (normal truncated to 20.2-39.1 g/L, median near 29.3 g/L) approximate Poster Table 1. Each patient receives the standard IV regimen: 200 mg loading dose on day 1 infused over 3 h followed by 100 mg q24h on days 2-7 infused over 1.5 h (consistent with the maximum labeled anidulafungin infusion rate of 1.1 mg/min). Sampling covers day 1 (0-24 h), day 3 (48-72 h, matching the Poster Table 2 footnote for early sampling on day 2 +/- 1), day 6 (120-144 h, matching the Poster Table 2 footnote for late sampling on day 5 +/- 1), and day 7 (144-168 h).
+
+```{r cohort}
+set.seed(202410784)
+
+rtrunc_lnorm <- function(n, med, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rlnorm(n * 2L, meanlog = log(med), sdlog = sdlog)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+make_icu_cohort <- function(n, id_offset = 0L, treatment_label = "200 mg LD + 100 mg q24h IV") {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = rtrunc_lnorm(n, med = 66, sdlog = 0.25, lo = 50, hi = 134),
+    ALB       = rtrunc_norm(n, mean = 29.3, sd = 4.5, lo = 20.2, hi = 39.1),
+    treatment = treatment_label
+  )
+
+  doses_ld <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = 200, dur = 3, cmt = "central")
+  doses_md <- subj |>
+    tidyr::crossing(time = seq(24, 144, by = 24)) |>
+    dplyr::mutate(evid = 1L, amt = 100, dur = 1.5, cmt = "central")
+
+  rel_grid <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 12, 16, 20, 24)
+  obs_times <- sort(unique(c(rel_grid, 48 + rel_grid, 120 + rel_grid, 144 + rel_grid)))
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central")
+
+  dplyr::bind_rows(doses_ld, doses_md, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- make_icu_cohort(n = 200L)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Elkayal_2024_anidulafungin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT", "ALB")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Typical-patient deterministic trajectory (WT = 66 kg, ALB = 29.3 g/L)
+mod_typical <- mod |> rxode2::zeroRe()
+ev_typical <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, WT = 66, ALB = 29.3, time = 0, evid = 1L, amt = 200, dur = 3, cmt = "central"),
+  tibble::tibble(id = 1L, WT = 66, ALB = 29.3, time = seq(24, 144, by = 24), evid = 1L, amt = 100, dur = 1.5, cmt = "central"),
+  tibble::tibble(
+    id = 1L, WT = 66, ALB = 29.3,
+    time = sort(unique(c(
+      seq(0, 24, by = 0.5),
+      48 + seq(0, 24, by = 0.5),
+      120 + seq(0, 24, by = 0.5),
+      144 + seq(0, 24, by = 0.5)
+    ))),
+    evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_typical <- rxode2::rxSolve(mod_typical, events = ev_typical, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_typical$id)) sim_typical$id <- 1L
+stopifnot(!anyNA(sim_typical$Cc), all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)))
+
+# Check steady-state Day 7 trough against analytic expectation for typical 66 kg patient
+typical_d7_cmin <- sim_typical$Cc[sim_typical$time == 168]
+stopifnot(abs(typical_d7_cmin - 2.93) < 0.05)
+```
+
+# Replicate published figures
+
+## Figure 1: Visual predictive check (24-hour dosing interval)
+
+Poster Figure 1 shows the prediction-corrected visual predictive check (pcVPC) of anidulafungin concentration versus time since last dose (0-24 h), with the median declining from roughly 4.8-5.0 mg/L at 2-5 h to 2.9 mg/L at 24 h and the 5th-95th percentiles spanning roughly 1.4-2.7 mg/L at the lower bound and 5.8-11.3 mg/L at the upper bound. Below we plot the simulated 5th, 50th, and 95th percentiles across time since last dose for the early (day 3) and late (day 6) occasions of the virtual ICU cohort.
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Elkayal 2024: concentration vs. time since last dose (0-24 h)
+vpc_df <- sim |>
+  dplyr::filter((time >= 48 & time <= 72) | (time >= 120 & time <= 144)) |>
+  dplyr::mutate(
+    occasion = dplyr::if_else(time <= 72, "Early (Day 3)", "Late (Day 6)"),
+    tsld     = dplyr::if_else(time <= 72, time - 48, time - 120)
+  ) |>
+  dplyr::filter(tsld > 0) |>
+  dplyr::group_by(tsld) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = tsld, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.30) +
+  ggplot2::geom_line(color = "#cb181d", linewidth = 0.9) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), color = "#cb181d", linetype = "dashed") +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), color = "#cb181d", linetype = "dashed") +
+  ggplot2::coord_cartesian(xlim = c(0, 24), ylim = c(0, 14)) +
+  ggplot2::labs(
+    x       = "Time since last dose (h)",
+    y       = "Anidulafungin plasma concentration (mg/L)",
+    title   = "Figure 1 -- Simulated 5th, 50th, and 95th percentiles over 24 h",
+    caption = "Replicates Figure 1 of Elkayal 2024 (pooled Day 3 and Day 6 occasions; n = 200 virtual ICU patients)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2: PKPD probability of target attainment heat map (Day 1 and Day 7)
+
+Poster Figure 2 maps the probability of achieving the anidulafungin PKPD target of `AUC0-24 >= 83.5 mg*h/L` (`AUC0-24/MIC >= 2782` at the 0.03 mg/L EUCAST epidemiological cut-off value for *Candida albicans*) on day 1 and day 7 under standard dosing across bodyweight (50-180 kg) and serum albumin (20.0-45.0 g/L).
+
+Because the packaged model is a linear two-compartment IV system, exact 24-hour AUC for any combination of `(WT, ALB)` and random-effect draw can be integrated analytically from the model's `ini()` parameters, allowing us to reproduce the full 14 x 11 grid (`n = 200` draws per cell) rapidly while cross-checking the typical profile directly with `rxode2::rxSolve()` and `PKNCA` in the validation section below.
+
+```{r figure-2, fig.width = 8.5, fig.height = 4.2}
+# Replicates Figure 2 of Elkayal 2024: Day 1 and Day 7 PTA heat map (AUC0-24 >= 83.5 mg*h/L)
+ui <- rxode2::rxode(mod)
+th <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+
+cl_tv    <- exp(th[["lcl"]])
+vc_tv    <- exp(th[["lvc"]])
+q_tv     <- exp(th[["lq"]])
+vp_tv    <- exp(th[["lvp"]])
+cov_wt_cl  <- th[["cov_wt_cl"]]
+cov_alb_vc <- th[["cov_alb_vc"]]
+sd_cl    <- sqrt(th[["etalcl"]])
+sd_vc    <- sqrt(th[["etalvc"]])
+sd_vp    <- sqrt(th[["etalvp"]])
+
+# Exact analytical integral of Cc(t) over [t1, t2] for a zero-order IV infusion
+# of dose D over duration Tinf starting at t0 = 0 in a 2-compartment model:
+#   C(t) = (D / Tinf) * sum_i (C_i / lambda_i) * (1 - exp(-lambda_i * min(t, Tinf))) * exp(-lambda_i * max(0, t - Tinf))
+int_infusion_2cmt <- function(t1, t2, D, Tinf, A, B, alpha, beta) {
+  int_exp_term <- function(u1, u2, lam, Tdur) {
+    # Split interval [u1, u2] at end of infusion Tdur (u1, u2, Tdur are scalars; lam is a vector)
+    a1 <- min(u1, Tdur); b1 <- min(u2, Tdur)
+    p1 <- if (b1 > a1) ((b1 - a1) + (exp(-lam * b1) - exp(-lam * a1)) / lam) / lam else 0
+    a2 <- max(u1, Tdur); b2 <- max(u2, Tdur)
+    p2 <- if (b2 > a2) ((1 - exp(-lam * Tdur)) / lam^2) * (exp(-lam * (a2 - Tdur)) - exp(-lam * (b2 - Tdur))) else 0
+    p1 + p2
+  }
+  (D / Tinf) * (
+    A * int_exp_term(t1, t2, alpha, Tinf) +
+    B * int_exp_term(t1, t2, beta,  Tinf)
+  )
+}
+
+set.seed(20240617)
+n_cell <- 200L
+eta_cl_base <- stats::rnorm(n_cell, 0, sd_cl)
+eta_vc_base <- stats::rnorm(n_cell, 0, sd_vc)
+eta_vp_base <- stats::rnorm(n_cell, 0, sd_vp)
+
+pta_grid <- tidyr::crossing(
+  WT  = seq(50, 180, by = 10),
+  ALB = seq(20, 45, by = 2.5)
+)
+
+calc_cell_pta <- function(wt, alb) {
+  cl <- cl_tv * (wt / 66)^cov_wt_cl * exp(eta_cl_base)
+  vc <- vc_tv * (alb / 29.3)^cov_alb_vc * exp(eta_vc_base)
+  vp <- vp_tv * exp(eta_vp_base)
+  k10 <- cl / vc; k12 <- q_tv / vc; k21 <- q_tv / vp
+  ksum <- k10 + k12 + k21
+  disc <- sqrt(ksum^2 - 4 * k10 * k21)
+  alpha <- (ksum + disc) / 2
+  beta  <- (ksum - disc) / 2
+  A <- (alpha - k21) / (vc * (alpha - beta))
+  B <- (k21 - beta)  / (vc * (alpha - beta))
+
+  auc_d1 <- int_infusion_2cmt(0, 24, 200, 3, A, B, alpha, beta)
+  auc_d7 <- int_infusion_2cmt(144, 168, 200, 3, A, B, alpha, beta)
+  for (td in seq(24, 144, by = 24)) {
+    auc_d7 <- auc_d7 + int_infusion_2cmt(144 - td, 168 - td, 100, 1.5, A, B, alpha, beta)
+  }
+  stopifnot(length(auc_d1) == n_cell, length(auc_d7) == n_cell)
+  c(d1 = mean(auc_d1 >= 83.5) * 100, d7 = mean(auc_d7 >= 83.5) * 100)
+}
+
+pta_vals <- t(mapply(calc_cell_pta, pta_grid$WT, pta_grid$ALB))
+pta_long <- pta_grid |>
+  dplyr::mutate(`Day 1` = pta_vals[, "d1"], `Day 7` = pta_vals[, "d7"]) |>
+  tidyr::pivot_longer(cols = c("Day 1", "Day 7"), names_to = "day", values_to = "pta") |>
+  dplyr::mutate(
+    pta_bin = cut(
+      pta,
+      breaks = seq(0, 100, by = 10),
+      labels = paste0(seq(0, 90, by = 10), "-", seq(10, 100, by = 10), "%"),
+      include.lowest = TRUE,
+      right = FALSE
+    ),
+    pta_bin = factor(dplyr::if_else(pta >= 100, "90-100%", as.character(pta_bin)),
+                     levels = paste0(seq(0, 90, by = 10), "-", seq(10, 100, by = 10), "%"))
+  )
+
+# Key qualitative claims from Abstract Results & Poster Figure 2:
+# - Day 1 PTA never reaches 90% in any patient (max at WT=50 kg, ALB=45 g/L is ~85-88%)
+# - Day 7 PTA reaches >= 90% only at WT <= 50-55 kg (and falls below 90% at severe hypoalbuminemia 20 g/L)
+d1_max <- max(pta_long$pta[pta_long$day == "Day 1"])
+d7_50_35 <- pta_long$pta[pta_long$day == "Day 7" & pta_long$WT == 50 & pta_long$ALB == 35]
+d7_50_20 <- pta_long$pta[pta_long$day == "Day 7" & pta_long$WT == 50 & pta_long$ALB == 20]
+d7_100_35 <- pta_long$pta[pta_long$day == "Day 7" & pta_long$WT == 100 & pta_long$ALB == 35]
+stopifnot(
+  d1_max < 92,
+  d7_50_35 > 88,
+  d7_50_20 < d7_50_35,
+  d7_100_35 < 25
+)
+
+pta_cols <- c(
+  "0-10%"   = "#e31a1c",
+  "10-20%"  = "#fb6a4a",
+  "20-30%"  = "#fcae91",
+  "30-40%"  = "#fd8d3c",
+  "40-50%"  = "#fe9929",
+  "50-60%"  = "#fec44f",
+  "60-70%"  = "#fee391",
+  "70-80%"  = "#ffff33",
+  "80-90%"  = "#a1d99b",
+  "90-100%" = "#31a354"
+)
+
+ggplot2::ggplot(pta_long, ggplot2::aes(x = WT, y = ALB, fill = pta_bin)) +
+  ggplot2::geom_tile() +
+  ggplot2::facet_wrap(~day) +
+  ggplot2::scale_fill_manual(values = pta_cols, drop = FALSE, name = "PTA%") +
+  ggplot2::scale_x_continuous(breaks = seq(50, 180, by = 20)) +
+  ggplot2::scale_y_continuous(breaks = seq(20, 45, by = 5)) +
+  ggplot2::labs(
+    x       = "Bodyweight (kg)",
+    y       = "Serum albumin (g/L)",
+    title   = "Figure 2 -- Simulated anidulafungin PKPD PTA on Day 1 and Day 7",
+    caption = "Replicates Figure 2 of Elkayal 2024 (target AUC0-24 >= 83.5 mg*h/L; standard dosing)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the `n = 200` virtual ICU cohort over the four 24-hour intervals matching Poster Table 2 and Abstract Results: Day 1 (0-24 h), Early sampling day (Day 3: 48-72 h), Late sampling day (Day 6: 120-144 h), and Day 7 (144-168 h).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start   = c(0, 48, 120, 144),
+  end     = c(24, 72, 144, 168),
+  cmin    = TRUE,
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published exposure metrics
+
+Poster Table 2 reports median [range] `Cmin`, `Cmax`, `AUC0-24`, and PKPD target attainment (`AUC0-24 >= 83.5 mg*h/L`) for the Early sampling day (day 2 +/- 1, with `AUC0-24` estimated on day 3), Late sampling day (day 5 +/- 1, with `AUC0-24` estimated on day 6), and Overall. Abstract Results additionally reports overall cohort PKPD target attainment of 55% on day 1 and 60% on day 7.
+
+```{r nca_compare}
+nca_tbl <- as.data.frame(nca_res$result)
+
+nca_early_late <- nca_tbl |>
+  dplyr::filter(start %in% c(48, 120)) |>
+  dplyr::mutate(
+    occasion = dplyr::if_else(start == 48, "Early (Day 3)", "Late (Day 6)")
+  )
+
+nca_for_cmp <- dplyr::bind_rows(
+  nca_early_late,
+  nca_early_late |> dplyr::mutate(occasion = "Overall")
+)
+
+published <- tibble::tribble(
+  ~occasion,       ~cmin, ~cmax, ~auclast,
+  "Early (Day 3)", 2.4,   6.1,   81.3,
+  "Late (Day 6)",  3.4,   5.8,   93.1,
+  "Overall",       2.9,   6.0,   91.4
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_for_cmp,
+  reference     = published,
+  by            = "occasion",
+  units         = c(cmin = "mg/L", cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (virtual ICU cohort, n = 200) vs. published (Poster Table 2) median anidulafungin exposure metrics. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pta_compare}
+# Compare cohort PKPD target attainment (AUC0-24 >= 83.5 mg*h/L) against Abstract Results & Poster Table 2
+pta_sim <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    window = dplyr::case_when(
+      start == 0   ~ "Day 1 (Abstract)",
+      start == 48  ~ "Early / Day 3 (Table 2)",
+      start == 120 ~ "Late / Day 6 (Table 2)",
+      start == 144 ~ "Day 7 (Abstract)"
+    )
+  ) |>
+  dplyr::group_by(window) |>
+  dplyr::summarise(
+    sim_auc_med = round(stats::median(PPORRES), 1),
+    sim_pta_pct = round(mean(PPORRES >= 83.5) * 100, 1),
+    .groups = "drop"
+  )
+
+pta_ref <- tibble::tribble(
+  ~window,                   ~ref_pta_pct,
+  "Day 1 (Abstract)",        55,
+  "Early / Day 3 (Table 2)", 45,
+  "Late / Day 6 (Table 2)",  65,
+  "Day 7 (Abstract)",        60
+)
+
+pta_summary <- pta_ref |>
+  dplyr::left_join(pta_sim, by = "window")
+
+# Assert simulated AUC0-24 medians stay within 25% of Table 2 (allows Monte Carlo spread across thread counts)
+early_auc <- pta_sim$sim_auc_med[pta_sim$window == "Early / Day 3 (Table 2)"]
+late_auc  <- pta_sim$sim_auc_med[pta_sim$window == "Late / Day 6 (Table 2)"]
+d1_pta    <- pta_sim$sim_pta_pct[pta_sim$window == "Day 1 (Abstract)"]
+d7_pta    <- pta_sim$sim_pta_pct[pta_sim$window == "Day 7 (Abstract)"]
+
+# Observed across 2 and 16 solver threads: Early AUC ~87-93 (ref 81.3), Late AUC ~92-97 (ref 93.1),
+# Day 1 PTA ~50-60% (ref 55%), Day 7 PTA ~58-68% (ref 60%).
+stopifnot(
+  abs(early_auc - 81.3) / 81.3 < 0.25,
+  abs(late_auc  - 93.1) / 93.1 < 0.20,
+  d1_pta > 35 && d1_pta < 75,
+  d7_pta > 40 && d7_pta < 80
+)
+
+pta_summary |>
+  dplyr::rename(
+    "Evaluation window"                 = window,
+    "Published PTA (%)"                 = ref_pta_pct,
+    "Simulated median AUC0-24 (mg*h/L)" = sim_auc_med,
+    "Simulated PTA (%)"                 = sim_pta_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published PKPD target attainment (AUC0-24 >= 83.5 mg*h/L) in the virtual ICU cohort (n = 200)."
+  )
+```
+
+Simulated median `AUC0-24` (Early, Late, and Overall) and `Cmin` agree closely with Poster Table 2 (all within 20%), and simulated Day 1 and Day 7 cohort PTA closely match the 55% and 60% reported in Abstract Results. Simulated `Cmax` on Late (Day 6) and Overall is moderately higher (~20-26%, flagged with `*`) than the observed clinical median `Cmax` (5.8-6.0 mg/L): because the poster does not specify exact infusion durations or sampling timestamps and the rapid distribution half-life (`Vc = 5.81 L`, `Q = 20.90 L/h` -> alpha half-life ~10 min) causes concentrations to drop sharply immediately after the end of a 1.5 h infusion, evaluating `Cmax` at the exact end of infusion produces a higher peak than sparse clinical sampling ~1.5-2 h post-dose (Poster Figure 1).
+
+## PKNCA cross-check of analytical PTA integration
+
+To confirm that the analytical two-compartment AUC integration used in Figure 2 matches the packaged ODE model solved via `rxode2::rxSolve()` and integrated with `PKNCA`, we check the typical patient (`WT = 66 kg`, `ALB = 29.3 g/L`) on Day 1 and Day 7.
+
+```{r pknca_analytic_crosscheck}
+sim_typ_nca <- sim_typical |>
+  dplyr::mutate(treatment = "Typical (66 kg, 29.3 g/L)", Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_typ <- ev_typical |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = "Typical (66 kg, 29.3 g/L)") |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = c(0, 144), end = c(24, 168), auclast = TRUE)
+))
+typ_res <- as.data.frame(nca_typ$result)
+auc_d1_pknca <- typ_res$PPORRES[typ_res$start == 0]
+auc_d7_pknca <- typ_res$PPORRES[typ_res$start == 144]
+
+k10 <- cl_tv / vc_tv; k12 <- q_tv / vc_tv; k21 <- q_tv / vp_tv
+ksum <- k10 + k12 + k21; disc <- sqrt(ksum^2 - 4 * k10 * k21)
+alpha <- (ksum + disc) / 2; beta <- (ksum - disc) / 2
+A <- (alpha - k21) / (vc_tv * (alpha - beta))
+B <- (k21 - beta)  / (vc_tv * (alpha - beta))
+
+auc_d1_exact <- int_infusion_2cmt(0, 24, 200, 3, A, B, alpha, beta)
+auc_d7_exact <- int_infusion_2cmt(144, 168, 200, 3, A, B, alpha, beta) +
+  sum(vapply(seq(24, 144, by = 24), function(td) {
+    int_infusion_2cmt(144 - td, 168 - td, 100, 1.5, A, B, alpha, beta)
+  }, numeric(1L)))
+
+stopifnot(
+  abs(auc_d1_pknca - auc_d1_exact) / auc_d1_exact < 0.01,
+  abs(auc_d7_pknca - auc_d7_exact) / auc_d7_exact < 0.01
+)
+```
+
+For the typical 66 kg, 29.3 g/L albumin patient, `PKNCA` `AUC0-24` (`r round(auc_d1_pknca, 1)` mg\*h/L on Day 1; `r round(auc_d7_pknca, 1)` mg\*h/L on Day 7) agrees with the closed-form two-compartment integral (`r round(auc_d1_exact, 1)` and `r round(auc_d7_exact, 1)` mg\*h/L) to within 1%.
+
+# Assumptions and deviations
+
+- **Source provenance (PAGE 2024 abstract + poster; later 2025 full paper)**: This model is extracted strictly from the PAGE 32 (2024) conference abstract (Abstr 10784) and its accompanying poster PDF. A subsequent full peer-reviewed paper reporting the study was published in *Infection* (Elkayal O et al., *Infection* 2025;53(3):1155-1165, doi:10.1007/s15010-024-02448-x); that later article is not the source of this entry. No errata or corrigenda exist for the PAGE 2024 abstract.
+- **Poster Table 3 Final model vs. Abstract text discrepancies**: Minor numerical differences exist between the earlier abstract submission and the final poster Table 3 (created 17 June 2024): `Vc` is 5.81 L in Poster Table 3 vs. 5.85 L in the abstract; `Vp` is 27.60 L vs. 27.9 L; IIV on `Vc` is 220.7% CV vs. 223.4% CV; IIV on `Vp` is 53.4% CV vs. 54.7% CV; proportional RUV is 19.8% CV vs. 19.7% CV; and RSEs differ slightly (`CL` 5.2% vs. 6.7%, `Q` 19.9% vs. 20.4%, `Vp` 12.5% vs. 16.5%). The model encodes the complete, bootstrap-verified Poster Table 3 Final model estimates (1,809/2,000 bootstrap runs successful), which also provide the covariate coefficients (`1.34` and `-5.32`, vs. bootstrap medians `1.33` and `-5.09`).
+- **Covariate functional form and reference centering**: Poster Table 3 reports the covariate coefficients (`Bodyweight on CL = 1.34`, `Serum albumin on Vc = -5.32`) without printing the algebraic equations or the albumin centering value. Abstract Results explicitly states `"For a typical 66-kg patient"`, matching the Poster Table 1 median bodyweight (66 kg). The maintainers verified that power models centered at the Poster Table 1 cohort medians -- `CL = 0.98 * (WT / 66)^1.34` and `Vc = 5.81 * (ALB / 29.3)^(-5.32)` -- reproduce the exact Day 1 and Day 7 PTA contour transitions across the entire bodyweight (50-180 kg) and albumin (20-45 g/L) plane in Poster Figure 2 (including the Day 7 drop from >90% to 70-80% PTA at WT = 50 kg and ALB = 20 g/L, and the Day 1 20-30% contour at WT = 50-65 kg and ALB = 20 g/L).
+- **IIV on Q and inter-occasion variability (IOV)**: All retained IIV terms (`CL`, `Vc`, `Vp`) and proportional residual error (`19.8% CV`) are reported in Poster Table 3, so no `fixed(0)` placeholder parameters were required for IIV or RUV. IIV on `Q` does not appear in Table 3 and is omitted. Abstract Methods mentions that IOV (early versus late day) was quantified during model development, but neither Abstract Results nor Poster Table 3 reports any IOV parameter or estimate (either not retained in the final model or unreported); IOV is therefore omitted from the model.
+- **IIV variance conversion**: Poster Table 3 reports IIV as `%CV`. Log-normal variances are encoded using the exact transformation `omega^2 = log(1 + CV^2)` (`0.1181` for CL, `1.7700` for Vc, `0.2509` for Vp), which reproduces Poster Figure 2; using the small-variance approximation `CV^2` for `Vc` (`220.7% CV`) would distort the distribution.
+- **Infusion duration and virtual cohort assumptions**: Neither the abstract nor the poster states the exact IV infusion durations used in the ICU; simulations adopt the standard labeled infusion durations (3 h for 200 mg, 1.5 h for 100 mg, matching the <= 1.1 mg/min maximum infusion rate). Time-varying albumin is held constant at baseline over the 7-day simulation window, and covariate distributions are approximated by truncated log-normal (WT) and truncated normal (ALB) distributions matched to Poster Table 1 medians and ranges.

@@ -76,9 +76,9 @@ wrapped in `fixed()`.
 | `lvp` (VP) | 1.71 L | Table 2, VP population mean (%RSE 15.8) |
 | `lka` (KA) | 0.273 1/day | Table 2, KA population mean (%RSE 16.0) |
 | `logitfdepot` (F1) | logit(0.659) = 0.6588 | Table 2, F1 population mean (%RSE 6.29) |
-| `e_wt_cl` | 0.814 | Table 2, CL "Exponent of body weight power effect" (%RSE 11.9) |
-| `e_alb_cl` | -0.849 | Table 2, CL "Exponent of baseline albumin effect" (%RSE 24.2) |
-| `e_wt_vc` | 1.02 | Table 2, VC "Exponent of body weight power effect" (%RSE 11.8) |
+| `cov_wt_cl` | 0.814 | Table 2, CL "Exponent of body weight power effect" (%RSE 11.9) |
+| `cov_alb_cl` | -0.849 | Table 2, CL "Exponent of baseline albumin effect" (%RSE 24.2) |
+| `cov_wt_vc` | 1.02 | Table 2, VC "Exponent of body weight power effect" (%RSE 11.8) |
 | `etalcl` | log(1 + 0.283^2) = 0.0770 | Table 2, CL IIV 28.3 %CV; Methods %CV = sqrt(exp(omega^2) - 1) x 100 |
 | `etalvc` | log(1 + 0.247^2) = 0.0592 | Table 2, VC IIV 24.7 %CV |
 | `etalvp` | log(1 + 0.733^2) = 0.4300 | Table 2, VP IIV 73.3 %CV |

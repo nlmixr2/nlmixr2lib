@@ -29,7 +29,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
         "reference category and reports the effect on the CHB arm. Jian 2025 Table 2 prints the row label",
         "'theta CHB on ka [(1 + theta) x ka for CHB patients]' with theta = -0.405, and Figure 4 confirms",
         "'Ratios were normalized by the typical values with health status of healthy'. The model therefore",
-        "evaluates the CHB indicator as (1 - DIS_HEALTHY), so ka = ka_TV * (1 + e_chb_ka * (1 - DIS_HEALTHY))",
+        "evaluates the CHB indicator as (1 - DIS_HEALTHY), so ka = ka_TV * (1 + cov_chb_ka * (1 - DIS_HEALTHY))",
         "with ka_TV = 0.0101 /h being the HEALTHY typical value and CHB patients getting",
         "0.0101 * (1 - 0.405) = 0.00601 /h, i.e. the 40.5% lower ka reported in Section 3.4.",
         "This was the only covariate effect judged clinically relevant (Section 3.5)."
@@ -90,7 +90,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       # NOTE: unlike depot / central (amounts), this state holds a
       # drug-equivalent CONCENTRATION in ug/L. Jian 2025 Eq. 9 is written on
       # the concentration scale (its Ctol - Cfree term is a concentration) and
@@ -149,11 +149,11 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     lkint  <- log(0.0827);         label("Internalization rate constant of the drug-receptor complex kint (1/h)")              # Jian 2025 Table 2 final model: kint = 0.0827 /h (RSE 10.5%; bootstrap median 0.0822, 95% CI 0.0706-0.0999)
     lkdeg  <- fixed(log(0.544));   label("First-order IFN-receptor degradation rate constant kdeg (1/h)")                      # Jian 2025 Table 2 final model: kdeg = 0.544 /h FIXED. Table 2 footnote (a): "fixed according to the PopPK modeling result of another similar PegIFNalpha" (ropeginterferon alfa-2b / Besremi, reference [1]); Discussion confirms the TMDD parameters were fixed to Besremi values.
     lkd    <- fixed(log(0.0493));  label("Quasi-equilibrium dissociation constant KD (ug/L)")                                  # Jian 2025 Table 2 final model: KD = 0.0493 ug/L FIXED. Table 2 footnote (b): "fixed according to the PopPK model in healthy subjects". Discussion: "The lower KD of Pegbing (0.0493 v.s. 0.142 ug/L) indicates a higher binding affinity to the IFN receptor compared to Besremi."
-    lkdes  <- log(0.0068);         label("Exponential decay rate of IFN-receptor synthesis kR (1/day)")                        # Jian 2025 Table 2 final model: kR = 0.0068 /day (RSE 19.9%; bootstrap median 0.0066, 95% CI 0.0054-0.0095). NOTE the published units are 1/DAY while the model time unit is hours; the /24 conversion is applied in model().
+    lkdecay_ksyn  <- log(0.0068);         label("Exponential decay rate of IFN-receptor synthesis kR (1/day)")                        # Jian 2025 Table 2 final model: kR = 0.0068 /day (RSE 19.9%; bootstrap median 0.0066, 95% CI 0.0054-0.0095). NOTE the published units are 1/DAY while the model time unit is hours; the /24 conversion is applied in model().
 
     # ---- Covariate effects (Jian 2025 Table 2, final model) -----------------
-    e_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F; centered at 110.38 mL/min (1/(mL/min))")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
-    e_chb_ka  <- -0.405;    label("Linear fractional effect of CHB disease status on ka (unitless)")                  # Jian 2025 Table 2 row "theta CHB on ka [(1 + theta) x ka for CHB patients]" = -0.405 (RSE 20.9%; bootstrap median -0.389, 95% CI -0.506 to -0.236); Section 3.4: "CHB patients had a 40.5% lower ka compared to healthy subjects"
+    cov_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F; centered at 110.38 mL/min (1/(mL/min))")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
+    cov_chb_ka  <- -0.405;    label("Linear fractional effect of CHB disease status on ka (unitless)")                  # Jian 2025 Table 2 row "theta CHB on ka [(1 + theta) x ka for CHB patients]" = -0.405 (RSE 20.9%; bootstrap median -0.389, 95% CI -0.506 to -0.236); Section 3.4: "CHB patients had a 40.5% lower ka compared to healthy subjects"
 
     # ---- Inter-individual variability ---------------------------------------
     # SCALE OF THE REPORTED PERCENTAGES, settled by the Data S2 control stream.
@@ -194,21 +194,21 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # stream: CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)); CLCOV=CLB_CLCR;
     # TVCL = CLCOV*TVCL. Figure 4 names 110.38 mL/min as the reference. The
     # Jian 2025 Table 2 row LABEL prints an exp() form instead -- see the
-    # e_crcl_cl source-trace comment and the vignette Errata.
-    cl   <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 110.38))
+    # cov_crcl_cl source-trace comment and the vignette Errata.
+    cl   <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 110.38))
     vc   <- exp(lvc + etalvc)
 
     # Health status on ka. The canonical register column is DIS_HEALTHY
     # (1 = healthy), while Jian 2025 parameterises the effect on the CHB arm
     # with healthy as the reference; chb is therefore the complement.
     chb  <- 1 - DIS_HEALTHY
-    ka   <- exp(lka + etalka) * (1 + e_chb_ka * chb)
+    ka   <- exp(lka + etalka) * (1 + cov_chb_ka * chb)
 
     rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint + etalkint)
     kdeg  <- exp(lkdeg)
     kd    <- exp(lkd)
-    kdes  <- exp(lkdes)
+    kdecay_ksyn  <- exp(lkdecay_ksyn)
 
     # ---- 2. IFN-receptor synthesis with exponential downregulation ----------
     # Jian 2025 Eq. 10 (ksyn = kdeg * R0) sets the baseline receptor level at
@@ -241,14 +241,14 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # added to explain (higher exposure at week 48 than week 8, Figure 1c).
     # The decay form is therefore used. See the vignette's "Assumptions and
     # deviations" section.
-    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdecay_ksyn * t / 24)
 
     # ---- 3. Quasi-equilibrium free-drug algebra (Jian 2025 Eq. 7) -----------
     # central holds a drug AMOUNT (ug); total_target holds a drug-equivalent
     # CONCENTRATION (ug/L), the same scale as ctot.
-    ctot   <- central / vc
-    qecore <- ctot - total_target - kd
-    cfree  <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * ctot))
+    Cc_total   <- central / vc
+    qecore <- Cc_total - target_total - kd
+    Cc_unbound  <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * Cc_total))
 
     # Bound (complex) concentration. Jian 2025 writes the nonlinear
     # elimination term as Rtol * kint * Drugfree / (KD + Cfree); under the
@@ -256,7 +256,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # the complex concentration Ctol - Cfree, which is what Eq. 7 solves for
     # and what Eq. 9 uses. The mass-balance form below is algebraically
     # identical and better conditioned numerically.
-    bound  <- ctot - cfree
+    Cc_bound  <- Cc_total - Cc_unbound
 
     # ---- 4. ODE system (Jian 2025 Eqs. 5, 6, 9) -----------------------------
     # Eq. 5: dXa/dt = -ka * Xa, Xa(0) = Dose
@@ -265,17 +265,17 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     #        and the TMDD term = kint * bound * V.
     # Eq. 9: dRtol/dt = ksyn - kdeg*Rtol - (kint - kdeg)*(Ctol - Cfree)
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * cfree - kint * bound * vc
-    d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * bound
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * Cc_bound * vc
+    d/dt(target_total) <-  ksyn - kdeg * target_total - (kint - kdeg) * Cc_bound
 
     # Jian 2025 Eq. 9 initial condition: Rtol(0) = R0.
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- 5. Observation and residual error ----------------------------------
     # The ELISA measures TOTAL drug, matching the paper's integrated state
     # Drugtol / Ctol (Eq. 6). Free drug Cfree is available as a derived
     # variable for users who need it.
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

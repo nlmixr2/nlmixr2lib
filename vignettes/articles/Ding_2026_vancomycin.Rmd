@@ -89,15 +89,15 @@ appear nowhere in the article text.
 | WHSmax / WHS50, male | 42.92 / 30.93 kg/m^2 | Equation S6 narrative; `$PK ELSE; male` branch |
 | WHSmax / WHS50, female | 37.99 / 35.98 kg/m^2 | Equation S6 narrative; `$PK IF (M1F0.EQ.0)` branch |
 | Standard fat-free mass | 56.1 kg | Equation S6 evaluated at 70 kg / 176 cm; `$PK FFM/56.1` |
-| `e_ffm_cl` | 0.75 (fixed) | Equation S8; `$PK FSIZ_CL=(FFM/56.1)**0.75` |
-| `e_ffm_vc` | 1 (fixed) | Equation S9; `$PK FSIZ_V=FFM/56.1` |
+| `cov_ffm_cl` | 0.75 (fixed) | Equation S8; `$PK FSIZ_CL=(FFM/56.1)**0.75` |
+| `cov_ffm_vc` | 1 (fixed) | Equation S9; `$PK FSIZ_V=FFM/56.1` |
 | Ffat (fat-mass coefficient) | 0 (fixed) | Results, Model development: 95% CI -0.457 to 1.981 (CL), -0.862 to 1.47 (V) |
-| `e_creat_cl` | -0.458, centred 80 umol/L | Table 3 "FScr_CL"; `$PK FScr_CL=(Scr/80)**FScr_CL1` |
-| `e_cysc_cl` | -0.650, centred 1.5 mg/L | Table 3 "FCysc_CL"; `$PK FCysC_CL=(CysC/1.5)**FCysC_CL1` |
-| `e_ntprobnp_cl` | -0.0823, centred 10 ng/mL | Table 3 "FNT-proBNP _CL"; `$PK FBNP_CL=(BNP/10)**FBNP_CL1` |
-| `e_neut_vc` | -0.128, centred 8.0 x 10^9/L | Table 3 "FNEUT_V"; `$PK FNEUT_V=(NEUT/8.0)**FNEUT_V1` |
-| `e_cysc_vc` | -0.294, centred 1.5 mg/L | Table 3 "FCysc_V"; `$PK FCysc_V=(CysC/1.5)**FCysc_V1` |
-| `e_age_vc` | 0.768, centred 45 years | Table 3 "FAge_V"; `$PK FAge_V=(AGEY/45)**FAge_V1` |
+| `cov_creat_cl` | -0.458, centred 80 umol/L | Table 3 "FScr_CL"; `$PK FScr_CL=(Scr/80)**FScr_CL1` |
+| `cov_cysc_cl` | -0.650, centred 1.5 mg/L | Table 3 "FCysc_CL"; `$PK FCysC_CL=(CysC/1.5)**FCysC_CL1` |
+| `cov_ntprobnp_cl` | -0.0823, centred 10 ng/mL | Table 3 "FNT-proBNP _CL"; `$PK FBNP_CL=(BNP/10)**FBNP_CL1` |
+| `cov_neut_vc` | -0.128, centred 8.0 x 10^9/L | Table 3 "FNEUT_V"; `$PK FNEUT_V=(NEUT/8.0)**FNEUT_V1` |
+| `cov_cysc_vc` | -0.294, centred 1.5 mg/L | Table 3 "FCysc_V"; `$PK FCysc_V=(CysC/1.5)**FCysc_V1` |
+| `cov_age_vc` | 0.768, centred 45 years | Table 3 "FAge_V"; `$PK FAge_V=(AGEY/45)**FAge_V1` |
 | Power covariate model | n/a | Equation S3 |
 | Exponential IIV / IOV | n/a | Equation S1 |
 | `etalcl` variance | 0.0675 | `$OMEGA 0.0675 ;BSV_CL`; sqrt = 0.260 = Table 3 "IIV_CL" |

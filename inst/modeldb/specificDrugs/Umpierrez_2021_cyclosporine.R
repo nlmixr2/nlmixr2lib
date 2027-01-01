@@ -85,7 +85,7 @@ Umpierrez_2021_cyclosporine <- function() {
     lvp   <- log(400);   label("Apparent peripheral volume V2/F (L)")                  # Umpierrez 2021 Table 2: V2 = 400 L (RSE 45.6%)
 
     # Creatinine clearance on CL/F: log(CLi) = log(CLpop) + beta * log(CRCL / 98.62) + eta.
-    e_crcl_cl <- -0.204; label("Power exponent of (CRCL / 98.62) on CL/F (unitless)") # Umpierrez 2021 Table 2: beta CL-CLCr = -0.204 (RSE 43.7%); Results equation (8)
+    cov_crcl_cl <- -0.204; label("Power exponent of (CRCL / 98.62) on CL/F (unitless)") # Umpierrez 2021 Table 2: beta CL-CLCr = -0.204 (RSE 43.7%); Results equation (8)
 
     # Between-subject variability. Table 2 prints CV%, derived from the
     # log-normal variance by Methods equation (2), CV = 100 * sqrt(exp(omega^2) - 1),
@@ -143,7 +143,7 @@ Umpierrez_2021_cyclosporine <- function() {
     # Results equation (8) for the creatinine clearance effect).
     tlag <- exp(ltlag + iov_tlag)
     ka <- exp(lka + iov_ka)
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 98.62)^e_crcl_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 98.62)^cov_crcl_cl
     q <- exp(lq + etalq)
     vc <- exp(lvc)
     vp <- exp(lvp)

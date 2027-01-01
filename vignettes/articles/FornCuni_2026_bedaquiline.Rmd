@@ -80,7 +80,7 @@ collects the provenance in one place.
 | `fdcf_high` (DCF, DOSE > 10 uM) | 0.216 | Table 1 `DCF 10<x`; code `THETA(3)` |
 | `lrbase` (inoculum) | 10^6.52 RFU | Table 1 `B0`; code `TVINOC = 10**THETA(8)` |
 | `lkgrow` (growth rate) | 0.0853 1/h | Table 1 `kg`; code `TVKGROWTH = THETA(7)/1e1` |
-| `lcap` (carrying capacity) | 10^8.19 RFU | Table 1 `K`; code `TVBMAX = 10**THETA(9)` |
+| `lpopmax_bacteria` (carrying capacity) | 10^8.19 RFU | Table 1 `K`; code `TVBMAX = 10**THETA(9)` |
 | `tgrowdelay` (growth delay) | 48 h | Table 1 `tdelay`; code `IF(T.LT.TLAG_KG)` |
 | `emax_early` / `emax_late` | 1.09 / 1.37 | Table 1 `Emax` / `Emax 3dpi`; code `IF(DPF.GE.4) EMAX = THETA(13)` |
 | `lec50` | 26.5 ug/mL = 26500 ng/mL | Table 1 `EC50`; code `TVEC50 = THETA(12)*1000` |

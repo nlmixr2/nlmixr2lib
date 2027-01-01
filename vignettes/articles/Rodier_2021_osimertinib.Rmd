@@ -1,0 +1,306 @@
+---
+title: "Osimertinib (Rodier 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Osimertinib (Rodier 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Rodier_2021_osimertinib"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Rodier_2021_osimertinib"))$description`
+* Source: PAGE 29 (2021) abstract 9784
+  (<https://www.page-meeting.org/?abstract=9784>), a poster in the
+  Drug/Disease Modelling - Oncology session. The conference abstract is the
+  only source for this model; it reports the base model.
+
+Rodier 2021 describes the first population PK analysis of osimertinib in
+unselected "real-life" patients with EGFR-mutant non-small cell lung cancer
+(NSCLC), sampled during routine therapeutic drug monitoring, and the
+univariate screen of pharmacogenetic, clinical and biological covariates. The
+same group later published the final model and an exposure-response analysis
+in Rodier 2022 (Pharmaceutics 14:1844), packaged as
+`Rodier_2022_osimertinib`. The two models share the structure and the fixed
+ka but differ in data (433 versus 420 concentrations) and in the estimates,
+so both are kept.
+
+```{r model}
+mod <- readModelDb("Rodier_2021_osimertinib")
+stopifnot(is.function(mod))
+```
+
+# Population
+
+87 patients with NSCLC harbouring an EGFR mutation contributed 433
+steady-state plasma osimertinib concentrations, collected as part of routine
+care at three Paris hospitals and measured by a validated LC-MS/MS assay.
+Doses ranged from 40 to 160 mg once daily. Patients contributed a median of 3
+samples (range 1-21), at a median of 14.25 h (range 0.5-28.3 h) after the
+last dose. 75% of patients were Caucasian; 8% carried the CYP3A4\*1/\*22
+genotype and 69% were CYP3A5 non-expressors (CYP3A5\*3/\*3). The abstract
+does not report age, weight or sex distributions. The metadata are in
+`readModelDb("Rodier_2021_osimertinib")$population`.
+
+# Source trace
+
+All values come from the Results paragraph of the abstract.
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption and elimination; lag time and transit compartments tested, not retained | Methods; Results |
+| `lka` (ka) | 0.24 1/h, fixed from Brown 2017 | Results |
+| `lcl` (CL/F) | 10.4 L/h (RSE 10%) | Results |
+| `lvc` (V/F) | 651 L (RSE 13%) | Results |
+| `etalcl` (IIV CL/F) | 46%, encoded as omega SD 0.46 (variance 0.2116) | Results |
+| `etalvc` (IIV V/F) | 55%, encoded as omega SD 0.55 (variance 0.3025) | Results |
+| `propSd` | 0.36 (RSE 4.1%) | Results |
+| Covariates | univariate associations only, no coefficients | Results |
+| `Cc <- 1000 * central / vc` | mg/L to ng/mL | units of the assay |
+
+# Virtual cohort and simulation
+
+Three dose groups are simulated at once-daily dosing for 21 days, more than
+ten typical half-lives (0.693 x 651 / 10.4 = 43 h): 200 patients at the
+standard 80 mg and 50 each at 40 and 160 mg, the extremes of the doses in the
+cohort. The abstract reports no covariate effects, so the cohort needs no
+covariates. Observations cover the final dosing interval.
+
+```{r events}
+rxode2::rxSetSeed(20210929)
+
+tau <- 24
+n_dose <- 21
+t_last <- (n_dose - 1) * tau
+obs_times <- t_last + c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 21, 24)
+
+arms <- tibble::tibble(
+  treatment = c("40 mg QD", "80 mg QD", "160 mg QD"),
+  dose = c(40, 80, 160),
+  n = c(50L, 200L, 50L)
+)
+subjects <- arms |>
+  dplyr::slice(rep(seq_len(dplyr::n()), n)) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+dose_rows <- subjects |>
+  dplyr::transmute(
+    id, treatment, dose,
+    time = 0, amt = dose, addl = n_dose - 1, ii = tau, evid = 1L, cmt = "depot"
+  )
+obs_rows <- subjects |>
+  dplyr::select(id, treatment, dose) |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(amt = 0, addl = 0, ii = 0, evid = 0L, cmt = "central")
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "dose"),
+                       returnType = "data.frame")
+stopifnot(
+  nrow(sim) == nrow(obs_rows),
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+## Typical-value check against the closed form
+
+Without random effects the model is a one-compartment oral model with closed
+forms for the steady-state trough and AUC. This checks the `ini()`-to-`model()`
+wiring and the ng/mL scaling. Both sides use the same parameters, so the
+difference is numerical error only and a tight bound is correct.
+
+```{r typical}
+id80 <- min(subjects$id[subjects$treatment == "80 mg QD"])
+ev_typ <- events |> dplyr::filter(id == id80)
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame")
+ka <- 0.24
+kel <- 10.4 / 651
+cmin_closed <- 1000 * 80 / 651 * ka / (ka - kel) *
+  (exp(-kel * tau) / (1 - exp(-kel * tau)) - exp(-ka * tau) / (1 - exp(-ka * tau)))
+auc_closed <- 1000 * 80 / 10.4
+cmin_sim <- sim_typ$Cc[sim_typ$time == t_last + tau]
+cmin_pre <- sim_typ$Cc[sim_typ$time == t_last]
+
+data.frame(
+  quantity = c("Typical Cmin,ss at 80 mg (ng/mL)", "Typical AUC0-24,ss at 80 mg (ng*h/mL)"),
+  closed = c(cmin_closed, auc_closed),
+  simulated = c(cmin_sim, NA)
+) |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Closed form" = closed,
+    "Simulated" = simulated
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical patient at steady state, 80 mg once daily.")
+
+# After 21 days (more than 11 half-lives) the profile is within 0.5% of
+# true steady state.
+stopifnot(
+  abs(cmin_sim / cmin_closed - 1) < 0.005,
+  abs(cmin_pre / cmin_closed - 1) < 0.005
+)
+```
+
+## Concentration-time profiles
+
+The abstract shows no figure, so there is nothing to digitise. The plot
+shows the simulated steady-state profiles over the 0-28 h after-dose window
+the cohort was sampled in (the final dose interval is 24 h).
+
+```{r profiles}
+prof <- sim |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arms$treatment))
+
+ggplot(prof, aes(tad, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after last dose (h)", y = "Osimertinib (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = paste(
+      "Simulated steady state (with IIV and residual error): median and",
+      "5th-95th percentiles by once-daily dose."
+    )
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::transmute(id, treatment, time = time - t_last, conc = Cc)
+nca_dose <- subjects |>
+  dplyr::transmute(id, treatment, time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        cmin = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca)
+```
+
+The simulated 80 mg median AUC is checked against the typical-value closed
+form (the median of a log-normal CL/F is its typical value, and AUC at
+steady state is dose / CL/F). The model is linear, so the typical-value
+profiles at 40 and 160 mg are exact multiples of each other.
+
+```{r nca-check}
+nca_auc <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop")
+auc80 <- nca_auc$med[nca_auc$treatment == "80 mg QD"]
+# Centre only: the median of 200 subjects is robust to which subjects land
+# in the tails (sampling SE about 4%).
+stopifnot(abs(auc80 / auc_closed - 1) < 0.15)
+
+typ_id <- c(
+  min(subjects$id[subjects$treatment == "40 mg QD"]),
+  min(subjects$id[subjects$treatment == "160 mg QD"])
+)
+sim_lin <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events |> dplyr::filter(id %in% typ_id),
+  keep = "treatment", returnType = "data.frame"
+)
+c40 <- sim_lin$Cc[sim_lin$treatment == "40 mg QD"]
+c160 <- sim_lin$Cc[sim_lin$treatment == "160 mg QD"]
+# Same parameters on both sides: the ratio is 4 up to solver error.
+stopifnot(length(c40) == length(c160), all(abs(c160 / c40 - 4) < 1e-4))
+```
+
+The simulated 80 mg median AUC0-24,ss is `r round(auc80)` ng\*h/mL against
+the typical-value `r round(auc_closed)` ng\*h/mL.
+
+## Comparison against published NCA
+
+The abstract reports no NCA quantities (Cmax, trough, AUC or half-life), so
+there is no published row for `ncaComparisonTable()`. For context, the
+typical-value apparent clearance is compared with the two other osimertinib
+models it is related to. The abstract says its estimates are "in accordance"
+with Brown 2017.
+
+```{r context}
+data.frame(
+  model = c("Rodier_2021_osimertinib", "Rodier_2022_osimertinib", "Brown_2017_osimertinib"),
+  cl = c(10.4, 13.7, 14.2),
+  v = c(651, 974, 986),
+  auc80 = round(1000 * 80 / c(10.4, 13.7, 14.2))
+) |>
+  dplyr::rename(
+    "Model" = model,
+    "Typical CL/F (L/h)" = cl,
+    "Typical V/F (L)" = v,
+    "Typical AUC0-24,ss at 80 mg (ng*h/mL)" = auc80
+  ) |>
+  knitr::kable(caption = paste(
+    "Typical apparent clearance in related osimertinib models. Brown 2017",
+    "values are for the reference NSCLC patient (62 kg, albumin 39 g/L)",
+    "and its V/F is the parent volume of a parent-metabolite model."
+  ))
+```
+
+# Assumptions and deviations
+
+* **Conference-abstract source.** The model comes from the PAGE 29 (2021)
+  abstract alone. It is the base model: the univariate covariate screen is
+  reported, but the multivariate analysis was still ongoing at the time of the
+  meeting, so no covariate effect is encoded.
+* **Errata - IIV parameterisation.** The abstract prints "The IIV in CL/F and
+  V/F were 46% (RSE) and 55% (RSE)". The model was fitted in Monolix, which
+  reports omega as the standard deviation of the normally distributed random
+  effect, so 46% and 55% are taken as omega = 0.46 and 0.55, and the variances
+  are their squares (0.2116 and 0.3025). This matches the reading of the same
+  group's Rodier 2022 table, where the Discussion restates omega as "IIV".
+  Read instead as coefficients of variation, log(CV^2 + 1) would give
+  variances of 0.193 and 0.264; the difference is within the uncertainty of an
+  abstract-level estimate.
+* **Errata - missing RSEs for IIV.** The abstract prints "(RSE)" after both
+  IIV estimates with no number, apparently a placeholder that was never
+  filled. The point estimates are used; the precision is unknown.
+* **Errata - covariate effects not quantified.** In the univariate analysis
+  sex, CYP3A5\*3, ABCB1 2677G>T and a CYP1A2 inducer were associated with
+  CL/F, and P-gp inhibitor intake and ethnicity with both CL/F and V/F. The
+  abstract gives only the drop in OFV and the p-value for each, not the
+  coefficients or the functional forms, so none is encoded and the screened
+  covariates are listed in `population$notes` only. Placeholder coefficients
+  were not substituted.
+* **Fixed ka.** ka = 0.24 1/h is fixed to the Brown 2017 value, as in the
+  abstract; it is encoded with `fixed()`.
+* **Proportional residual error.** "Residual unexplained variability was
+  described by a proportional error model and was estimated to 36%" is
+  encoded as `propSd = 0.36`.
+* **Dosing in the simulation.** The cohort received 40-160 mg once daily but
+  the abstract does not give the dose distribution. The simulation uses 80 mg,
+  the labelled dose, as the main group, and 40 and 160 mg as the extremes.
+* **Units.** Doses are in mg and concentrations in ng/mL, the units of the
+  LC-MS/MS assay; `Cc` is scaled by 1000 from mg/L.

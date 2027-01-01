@@ -50,7 +50,7 @@ Song_2022_danofloxacin_carp <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Song 2022 Eq. 1: Ka_i = tvKa * (wt_i/0.38)^dKadwt * exp(eta_Ka_i), with V and CL 'calculated by the same algorithm'; 0.38 kg is the mean weight of the dosed fish. The three exponents are not reported, so e_wt_ka, e_wt_vc and e_wt_cl are placeholders held at 0 and WT has no effect until a user supplies values. Independently of this power term, the dose (mg/kg) and V/F, CL/F (per kg) are already body-weight normalised.",
+      notes = "Song 2022 Eq. 1: Ka_i = tvKa * (wt_i/0.38)^dKadwt * exp(eta_Ka_i), with V and CL 'calculated by the same algorithm'; 0.38 kg is the mean weight of the dosed fish. The three exponents are not reported, so cov_wt_ka, cov_wt_vc and cov_wt_cl are placeholders held at 0 and WT has no effect until a user supplies values. Independently of this power term, the dose (mg/kg) and V/F, CL/F (per kg) are already body-weight normalised.",
       source_name = "wt"
     )
   )
@@ -95,11 +95,11 @@ Song_2022_danofloxacin_carp <- function() {
     # are placeholders held at 0 so the published covariate structure is
     # kept and a user with the authors' values can override them.
     # =================================================================
-    e_wt_ka <- fixed(0)
+    cov_wt_ka <- fixed(0)
     label("Power exponent of body weight on Ka; unreported in source, placeholder (unitless)") # Song 2022 Eq. 1 'dKadwt', value not shown
-    e_wt_vc <- fixed(0)
+    cov_wt_vc <- fixed(0)
     label("Power exponent of body weight on V/F; unreported in source, placeholder (unitless)") # Song 2022 Eq. 1 text, V 'by the same algorithm', value not shown
-    e_wt_cl <- fixed(0)
+    cov_wt_cl <- fixed(0)
     label("Power exponent of body weight on CL/F; unreported in source, placeholder (unitless)") # Song 2022 Eq. 1 text, CL 'by the same algorithm', value not shown
 
     # =================================================================
@@ -128,9 +128,9 @@ Song_2022_danofloxacin_carp <- function() {
   model({
     # Song 2022 Eq. 1: P_i = tvP * (wt_i/0.38)^dPdwt * exp(eta_P_i) for
     # P in Ka, V, CL.
-    ka <- exp(lka + e_wt_ka * log(WT / 0.38) + etalka)
-    vc <- exp(lvc + e_wt_vc * log(WT / 0.38) + etalvc)
-    cl <- exp(lcl + e_wt_cl * log(WT / 0.38) + etalcl)
+    ka <- exp(lka + cov_wt_ka * log(WT / 0.38) + etalka)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 0.38) + etalvc)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 0.38) + etalcl)
 
     kel <- cl / vc
 

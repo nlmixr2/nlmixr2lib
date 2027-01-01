@@ -78,7 +78,7 @@ file; the table below collects them in one place.
 | Source column | Canonical column used here |
 | --- | --- |
 | `BWT` (kg) | `WT` (kg; canonical general) |
-| `DIS_DIAB` (binary 0/1) | `DIS_DIAB` (binary; canonical general; new entry, see `inst/references/covariate-columns.md`) |
+| `DIS_DIAB` (binary 0/1) | `DIS_DIAB` (binary; canonical general; new entry, see `data-raw/registers/covariates/`) |
 
 ## Population
 

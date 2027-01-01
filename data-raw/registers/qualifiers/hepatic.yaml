@@ -1,0 +1,10 @@
+names:
+- hepatic
+type_qualifier: pathway
+role: The hepatic pathway of a clearance (`clint_hepatic`). The place is `liver`.
+example_models:
+- Abdelgawad_2025_rifampicin.R
+- Adachi_2021_loxoprofen_pbpk.R
+- Ai_2024_ractopamine_goat_pbpk.R
+gloss: pathway word
+section: Pathways

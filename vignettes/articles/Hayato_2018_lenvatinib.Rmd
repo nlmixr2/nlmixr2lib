@@ -66,8 +66,8 @@ than exposure and, for the tumor model, the observed baseline tumor size.
 | `kgrow_pop` (KG) | 0.000932 /week | Table 1 |
 | `emax_pop` (Emax) | 0.0834 /week | Table 1 |
 | `lec50` (EC50) | 2.03 ug*h/mL = 2030 ng*h/mL | Table 1 |
-| `lam_pop` (lambda) | 0.170 /week | Table 1 |
-| `etakgrow`, `etaemax`, `etalam` (additive IIV) | SD 0.00858, 0.0508, 0.0791 /week | Table 1; additive form from Methods |
+| `k_resistance_on_pop` (lambda) | 0.170 /week | Table 1 |
+| `etakgrow`, `etaemax`, `etak_resistance_on` (additive IIV) | SD 0.00858, 0.0508, 0.0791 /week | Table 1; additive form from Methods |
 | `etalec50` (exponential IIV) | CV 40.5% | Table 1; exponential form from Methods |
 | `propSd`, `addSd` | 3.89% CV, 1.74 mm | Table 1 |
 | AE model `EFF = Emax*AUC/(EC50 + AUC) + eta`, `A_i = B_i + EFF`, `P(AE >= i) = exp(A_i)/(1 + exp(A_i))` | -- | Methods, "Exposure-response model for safety" |
@@ -98,7 +98,7 @@ set.seed(20181)
 cohort <- data.frame(
   sid = seq_len(n_per_arm),
   cl = exp(pk_est[["lcl"]] + rnorm(n_per_arm, 0, sqrt(pk_est[["etalcl"]]))),
-  fcap = exp(pk_est[["lfcap"]] + rnorm(n_per_arm, 0, sqrt(pk_est[["etalfcap"]]))),
+  fcap = exp(pk_est[["lfdepot_capsule"]] + rnorm(n_per_arm, 0, sqrt(pk_est[["etalfdepot_capsule"]]))),
   # Subject sensitivity of the adverse-event model (Table 2, SD 1.06), drawn
   # here rather than by rxSolve so that the same patient keeps the same
   # sensitivity in every week and every regimen.
@@ -107,7 +107,7 @@ cohort <- data.frame(
 
 auc_len <- function(dose_mg, cl, fcap) 1000 * fcap * dose_mg / cl
 
-typical_auc_24 <- auc_len(24, exp(pk_est[["lcl"]]), exp(pk_est[["lfcap"]]))
+typical_auc_24 <- auc_len(24, exp(pk_est[["lcl"]]), exp(pk_est[["lfdepot_capsule"]]))
 typical_auc_24
 summary(auc_len(24, cohort$cl, cohort$fcap))
 ```
@@ -173,8 +173,8 @@ tum_closed <- function(t, a, y0) {
   kg <- tum_ini[["kgrow_pop"]]
   em <- tum_ini[["emax_pop"]]
   c50 <- exp(tum_ini[["lec50"]])
-  lam <- tum_ini[["lam_pop"]]
-  y0 * exp(kg * t - em * (t - log((a + c50 * exp(lam * t)) / (a + c50)) / lam))
+  k_resistance_on <- tum_ini[["k_resistance_on_pop"]]
+  y0 * exp(kg * t - em * (t - log((a + c50 * exp(k_resistance_on * t)) / (a + c50)) / k_resistance_on))
 }
 ev_typ <- data.frame(id = 1, time = seq(0, 24, by = 1), evid = 0, cmt = "tumor",
                      AUC_LEN = typical_auc_24, TUM_SLD = 60)

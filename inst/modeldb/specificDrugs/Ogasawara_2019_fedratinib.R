@@ -131,14 +131,14 @@ Ogasawara_2019_fedratinib <- function() {
 
     # Covariate effects on CL/F - Table 2 footnote b:
     #   CL/F (L/h) = 13.0 * 1.54(if PV) * (CLcr/78.3)^0.294
-    e_dis_pv_cl <- 1.54; label("Multiplicative factor on CL/F for polycythemia vera (unitless)") # Table 2, PV on CL/F
-    e_crcl_cl <- 0.294; label("Power exponent of creatinine clearance on CL/F (unitless)") # Table 2, CLcr on CL/F
+    cov_dis_pv_cl <- 1.54; label("Multiplicative factor on CL/F for polycythemia vera (unitless)") # Table 2, PV on CL/F
+    cov_crcl_cl <- 0.294; label("Power exponent of creatinine clearance on CL/F (unitless)") # Table 2, CLcr on CL/F
 
     # Covariate effects on V2/F - Table 2 footnote c:
     #   V2/F (L) = 311 * 1.87(if PV) * (Weight/70.1)^0.727 * (Dose/400)^-0.279
-    e_dis_pv_vc <- 1.87; label("Multiplicative factor on V2/F for polycythemia vera (unitless)") # Table 2, PV on V2/F
-    e_wt_vc <- 0.727; label("Power exponent of body weight on V2/F (unitless)") # Table 2, Weight on V2/F
-    e_dose_vc <- -0.279; label("Power exponent of dose level on V2/F (unitless)") # Table 2, Dose on V2/F
+    cov_dis_pv_vc <- 1.87; label("Multiplicative factor on V2/F for polycythemia vera (unitless)") # Table 2, PV on V2/F
+    cov_wt_vc <- 0.727; label("Power exponent of body weight on V2/F (unitless)") # Table 2, Weight on V2/F
+    cov_dose_vc <- -0.279; label("Power exponent of dose level on V2/F (unitless)") # Table 2, Dose on V2/F
 
     # Inter-individual variability. nlmixr2 stores the variance (omega^2), which
     # is what Table 2 reports directly. CL/F and V2/F share an estimated
@@ -164,13 +164,13 @@ Ogasawara_2019_fedratinib <- function() {
     tlag <- exp(ltlag)
 
     cl <- exp(lcl + etalcl) *
-      e_dis_pv_cl^DIS_PV *
-      (CRCL / 78.3)^e_crcl_cl
+      cov_dis_pv_cl^DIS_PV *
+      (CRCL / 78.3)^cov_crcl_cl
 
     vc <- exp(lvc + etalvc) *
-      e_dis_pv_vc^DIS_PV *
-      (WT / 70.1)^e_wt_vc *
-      (DOSE / 400)^e_dose_vc
+      cov_dis_pv_vc^DIS_PV *
+      (WT / 70.1)^cov_wt_vc *
+      (DOSE / 400)^cov_dose_vc
 
     q <- exp(lq)
     vp <- exp(lvp)

@@ -79,7 +79,7 @@ MohammedAli_2025_tacrolimus <- function() {
         "model(): the absorption rate constant, the absorption lag time, and",
         "the relative bioavailability F (the latter jointly with",
         "CYP3A5_EXPR). Registered as the sibling canonical that the",
-        "FORM_TAC_IR entry of inst/references/covariate-columns.md directs",
+        "FORM_TAC_IR entry of data-raw/registers/covariates/ directs",
         "future Envarsus / LCP-Tacro models to use rather than overloading",
         "FORM_TAC_IR, whose 0 level is the Advagraf / Astagraf XL",
         "prolonged-release product and not LCP-Tac.",
@@ -229,6 +229,8 @@ MohammedAli_2025_tacrolimus <- function() {
       sep = " "
     )
   )
+
+  paper_specific_parameters <- c("acrophase_ka_ir")
 
   ini({
     # =====================================================================
@@ -452,7 +454,7 @@ MohammedAli_2025_tacrolimus <- function() {
     #    carrying the units of the parameter they modulate (L/h and 1/h), not
     #    clearances or rate constants in their own right. They are named for
     #    the amplitude they scale rather than for the parameter they enter, per
-    #    the parameter-names.md rule that a component must not be nameable as
+    #    the data-raw/registers/parameters/ rule that a component must not be nameable as
     #    the total quantity the ODE consumes.
     amp_cl_t    <- amp_cl    * cos(2 * pi * (t - tacro_cl)    / 24)
     amp_ka_ir_t <- amp_ka_ir * cos(2 * pi * (t - acrophase_ka_ir) / 24)

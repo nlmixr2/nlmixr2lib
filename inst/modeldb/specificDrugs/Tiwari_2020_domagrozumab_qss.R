@@ -25,7 +25,7 @@ Tiwari_2020_domagrozumab_qss <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "domagrozumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "myostatin (total: free + domagrozumab-bound)",
       units = "nmol/L",
       specimen = "serum",
@@ -94,35 +94,35 @@ Tiwari_2020_domagrozumab_qss <- function() {
 
     # Total domagrozumab in the central compartment (nmol/L); central (mg)
     # holds free plus myostatin-bound drug
-    Dtot_nM <- central / vc * 1e9 / mw_drug
+    Cc_total_nM <- central / vc * 1e9 / mw_drug
 
     # Eq. 5: free domagrozumab from the QSS binding equilibrium
-    bterm <- Dtot_nM - total_target - kss
-    Cc_nM <- 0.5 * (bterm + sqrt(bterm^2 + 4 * kss * Dtot_nM))
+    bterm <- Cc_total_nM - target_total - kss
+    Cc_nM <- 0.5 * (bterm + sqrt(bterm^2 + 4 * kss * Cc_total_nM))
 
     # Complex internalization (Eq. 1 last term) as an amount rate in mg/h:
     # nmol/L times vc (mL) times 1e-3 gives nmol; times mw_drug * 1e-6 gives mg
-    complex_nM <- total_target * Cc_nM / (kss + Cc_nM)
+    complex_nM <- target_total * Cc_nM / (kss + Cc_nM)
     tmdd_elim <- kint * complex_nM * vc * mw_drug * 1e-9
-    free_amt <- Cc_nM * vc * mw_drug * 1e-9 # mg of free drug in central
+    central_unbound <- Cc_nM * vc * mw_drug * 1e-9 # mg of free drug in central
 
     # Eq. 1 (amount form): linear elimination and distribution act on free drug
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - (kel + k12) * free_amt + k21 * peripheral1 - tmdd_elim
-    d/dt(peripheral1) <- k12 * free_amt - k21 * peripheral1
+    d/dt(central) <- ka * depot - (kel + k12) * central_unbound + k21 * peripheral1 - tmdd_elim
+    d/dt(peripheral1) <- k12 * central_unbound - k21 * peripheral1
     f(depot) <- fdepot
 
     # Eq. 4: total myostatin
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * total_target * Cc_nM / (kss + Cc_nM)
-    total_target(0) <- rbase
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * target_total * Cc_nM / (kss + Cc_nM)
+    target_total(0) <- rbase
 
     # Free myostatin and target coverage, the Eq. 10 form applied to the QSS
     # model (same total-myostatin equation as the MM-BK model)
-    free_target <- total_target * kss / (kss + Cc_nM)
-    coverage <- (1 - free_target / rbase) * 100
+    target_unbound <- target_total * kss / (kss + Cc_nM)
+    coverage <- (1 - target_unbound / rbase) * 100
 
     Cc <- Cc_nM
-    Myo <- total_target
+    Myo <- target_total
     Cc ~ lnorm(expSd)
     Myo ~ prop(propSd_Myo)
   })

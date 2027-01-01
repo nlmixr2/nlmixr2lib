@@ -111,10 +111,10 @@ FDA_2014_palonosetron <- function() {
     lvp <- log(130); label("Peripheral volume V2 at 33 kg (L)") # Figure 9 THETA 4 'V2' = 130 (RSE 4.48%)
 
     # Body-weight power exponents -- Figure 9 (p. 30)
-    e_wt_vp <- 1.10; label("Power exponent of (WT/33) on V2 (unitless)") # Figure 9 THETA 5 'WT-V2' = 1.10 (RSE 6.45%)
-    e_wt_cl <- 0.715; label("Power exponent of (WT/33) on CL (unitless)") # Figure 9 THETA 6 'WT-CL' = 0.715 (RSE 11.7%)
-    e_wt_q <- 1.37; label("Power exponent of (WT/33) on Q (unitless)") # Figure 9 THETA 7 'WT-Q' = 1.37 (RSE 20.8%)
-    e_wt_vc <- 0.855; label("Power exponent of (WT/33) on V1 (unitless)") # Figure 9 THETA 8 'WT-V1' = 0.855 (RSE 31.6%)
+    cov_wt_vp <- 1.10; label("Power exponent of (WT/33) on V2 (unitless)") # Figure 9 THETA 5 'WT-V2' = 1.10 (RSE 6.45%)
+    cov_wt_cl <- 0.715; label("Power exponent of (WT/33) on CL (unitless)") # Figure 9 THETA 6 'WT-CL' = 0.715 (RSE 11.7%)
+    cov_wt_q <- 1.37; label("Power exponent of (WT/33) on Q (unitless)") # Figure 9 THETA 7 'WT-Q' = 1.37 (RSE 20.8%)
+    cov_wt_vc <- 0.855; label("Power exponent of (WT/33) on V1 (unitless)") # Figure 9 THETA 8 'WT-V1' = 0.855 (RSE 31.6%)
 
     # IIV -- Figure 9 OMEGA block (diagonal), variances on the log scale.
     # The review's CV column is 100*sqrt(omega).
@@ -128,10 +128,10 @@ FDA_2014_palonosetron <- function() {
     addSd <- fixed(0.05); label("Additive residual error (ug/L)") # Figure 9 SIGMA(2,2) = 2.50e+003 (ng/L)^2, SD = 50.0 ng/L = 0.05 ug/L; SE printed '...' (fixed)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 33)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 33)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 33)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 33)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 33)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 33)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 33)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 33)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

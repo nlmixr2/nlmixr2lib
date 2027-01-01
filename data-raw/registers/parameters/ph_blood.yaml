@@ -6,5 +6,10 @@ example_models:
 - Gaohua_2015_lung_pbpk_ethambutol.R
 - Humphries_2021_kanamycin.R
 - Scotcher_2020_creatinine_bidirectionalOCT2.R
+former_names:
+- name: ph_b
+  now: ph_blood
+  models: 1
+  step: short-names
 gloss: canonical pH of blood or plasma
 section: Paper-named mechanistic parameters

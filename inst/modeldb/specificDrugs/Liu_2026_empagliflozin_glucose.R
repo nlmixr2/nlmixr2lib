@@ -21,7 +21,7 @@ Liu_2026_empagliflozin_glucose <- function() {
 
   paper_specific_compartments <- c("insulin_action")
 
-  paper_specific_parameters <- c("lfvg", "lp3")
+  paper_specific_parameters <- c("lratio_fdepot_v_glucose", "lglucose_effectiveness")
   units <- list(
     time = "min",
     dosing = "mg (oral glucose; the 75-g OGTT load is fixed inside the model)",
@@ -123,17 +123,17 @@ Liu_2026_empagliflozin_glucose <- function() {
   ini({
     # Table S1, 'Empagliflozin alone' estimate column. NONMEM code (Supplementary
     # Appendix B): every parameter is THETA * EXP(ETA), so log-scale here.
-    lfvg <- log(0.858) ; label("Absorbed glucose fraction over glucose volume F/VG (kg/dL)") # Table S1 row 'VG' = 0.858 (RSE 45%); code THETA(1) 'FVG'
-    lsg <- log(0.0177) ; label("Glucose effectiveness SG (1/min)") # Table S1 row 'SG' = 0.0177 (RSE 65%)
-    lp2 <- fixed(-4.41) ; label("Insulin-action decay rate constant P2 (1/min)") # Table S1 row 'P2' = '-4.41 (FIX)'; code P2 = DEXP(THETA(3)+ETA(3))
-    lp3 <- log(2.69e-6) ; label("Insulin-action activation rate constant P3 (1/min^2/(uU/mL))") # Table S1 row 'P3' = 2.69 (RSE 51%) in units of 1e-6; code P3 = THETA(4)*EXP(ETA(4))/1000000
+    lratio_fdepot_v_glucose <- log(0.858) ; label("Absorbed glucose fraction over glucose volume F/VG (kg/dL)") # Table S1 row 'VG' = 0.858 (RSE 45%); code THETA(1) 'FVG'
+    lglucose_effectiveness <- log(0.0177) ; label("Glucose effectiveness SG (1/min)") # Table S1 row 'SG' = 0.0177 (RSE 65%)
+    lkdecay_insulin_action <- fixed(-4.41) ; label("Insulin-action decay rate constant P2 (1/min)") # Table S1 row 'P2' = '-4.41 (FIX)'; code P2 = DEXP(THETA(3)+ETA(3))
+    lkprod_insulin_action <- log(2.69e-6) ; label("Insulin-action activation rate constant P3 (1/min^2/(uU/mL))") # Table S1 row 'P3' = 2.69 (RSE 51%) in units of 1e-6; code P3 = THETA(4)*EXP(ETA(4))/1000000
     ld1 <- log(140) ; label("Duration of the zero-order glucose input to the gut, Tabs (min)") # Table S1 row 'Tabs' = 140 (RSE 8%)
     lka <- log(0.0345) ; label("First-order gut glucose absorption rate constant (1/min)") # Table S1 row 'kel' = 0.0345 (RSE 83%); code OMEGA comment 'ka'
 
     # IIV (variances). Table S1 IIVVG, IIVP2 and IIVTabs are 0 (code '0 FIX'), so
     # lfvg, lp2 and ld1 carry no eta.
-    etalsg ~ 0.106 # Table S1 row 'IIVSG' = 0.106 (RSE 208%, shrinkage 21%)
-    etalp3 ~ 0.341 # Table S1 row 'IIVP3' = 0.341 (RSE 188%, shrinkage 20%)
+    etalglucose_effectiveness ~ 0.106 # Table S1 row 'IIVSG' = 0.106 (RSE 208%, shrinkage 21%)
+    etalkprod_insulin_action ~ 0.341 # Table S1 row 'IIVP3' = 0.341 (RSE 188%, shrinkage 20%)
     etalka ~ 0.333 # Table S1 row 'IIVkel' = 0.333 (RSE 170%, shrinkage 7%)
 
     # Residual error: Y = IPRED + IPRED*ERR(1) + ERR(2); Table S1 S2 (additive
@@ -146,10 +146,10 @@ Liu_2026_empagliflozin_glucose <- function() {
     # interval, as NONMEM does with $PK quantities used in $DES.
     nocb(INS, T_OGTT)
 
-    fvg <- exp(lfvg)
-    sg <- exp(lsg + etalsg)
-    p2 <- exp(lp2)
-    p3 <- exp(lp3 + etalp3)
+    ratio_fdepot_v_glucose <- exp(lratio_fdepot_v_glucose)
+    glucose_effectiveness <- exp(lglucose_effectiveness + etalglucose_effectiveness)
+    kdecay_insulin_action <- exp(lkdecay_insulin_action)
+    kprod_insulin_action <- exp(lkprod_insulin_action + etalkprod_insulin_action)
     d1 <- exp(ld1)
     ka <- exp(lka + etalka)
 
@@ -157,7 +157,7 @@ Liu_2026_empagliflozin_glucose <- function() {
     # the published code's DOSE1 = 75000 mg. Equivalent to a 75 g zero-order input
     # over d1 into a gut compartment emptying at rate ka, scaled by F/VG per kg.
     dose_ogtt <- 75000
-    ra_peak <- dose_ogtt * fvg / d1 / WT
+    ra_peak <- dose_ogtt * ratio_fdepot_v_glucose / d1 / WT
     if (T_OGTT < d1) {
       ra <- ra_peak * (1 - exp(-ka * T_OGTT))
     } else {
@@ -165,8 +165,8 @@ Liu_2026_empagliflozin_glucose <- function() {
     }
 
     # Glucose (concentration, mg/dL) and remote insulin action X (Eq. 2-3; code $DES).
-    d/dt(central) <- sg * FPG - (sg + insulin_action) * central + ra
-    d/dt(insulin_action) <- -p2 * insulin_action + p3 * (INS - INS_BL)
+    d/dt(central) <- glucose_effectiveness * FPG - (glucose_effectiveness + insulin_action) * central + ra
+    d/dt(insulin_action) <- -kdecay_insulin_action * insulin_action + kprod_insulin_action * (INS - INS_BL)
     central(0) <- FPG
     insulin_action(0) <- 0
 
@@ -174,7 +174,7 @@ Liu_2026_empagliflozin_glucose <- function() {
     # SAAM-II glucose volume VG = 1.45 dL/kg the Methods state. The code's $PK SI uses
     # FVG instead; Eq. 5 is the form that matches the IS values of Fig. 2.
     vg <- 1.45
-    si <- p3 / p2 * vg * 10000
+    si <- kprod_insulin_action / kdecay_insulin_action * vg * 10000
 
     Cc <- central
     Cc ~ prop(propSd)

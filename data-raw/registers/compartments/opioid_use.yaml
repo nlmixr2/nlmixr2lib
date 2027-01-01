@@ -10,7 +10,9 @@ source_aliases:
   note: '`Y` -- Lohmer 2026 Supplementary Material (''opioid use status ... 0 (no
     opioid use) or one (opioid use)'').'
   from: header
-example_models: Lohmer_2026_buprenorphine_opioidUse.R
+example_models:
+- Lohmer_2026_buprenorphine_opioidUse.R
+- Laffont_2022_buprenorphine_opioidUse.R
 notes: '**rxode2 category 1 is abstinence (the paper''s Y = 0) and category 2 is opioid
   use (Y = 1)**, so the listed probability is `prob_opioid_abstinence`; a dataset
   coding Y as 0/1 must add 1 before fitting. Spelled out rather than abbreviated,

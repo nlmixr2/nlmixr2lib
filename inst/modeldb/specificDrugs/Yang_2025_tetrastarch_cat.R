@@ -134,7 +134,7 @@ Yang_2025_tetrastarch_cat <- function() {
     # Covariate effect of general anesthesia on k10 -- Equation 8 and Table 2.
     # Gives k10_anesthetized = 0.0043 * exp(1.827) = 0.02673/min
     # (reported as 0.0267/min in Table 3).
-    e_anesth_ga_kel <- 1.827
+    cov_anesth_ga_kel <- 1.827
     label("Log-scale effect of general anesthesia on k10 (unitless)")
     # Table 2, row 'Effect of anesthesia on k10 (covariance)':
     # 1.827 (95% CI 1.16-2.49, RSE 18.5%); Equation 8.
@@ -157,7 +157,7 @@ Yang_2025_tetrastarch_cat <- function() {
   model({
     # 1. Structural parameters (typical values; Equation 8 for anesthesia on k10)
     vc <- exp(lvc)
-    kel <- exp(lkel + e_anesth_ga_kel * ANESTH_GA)
+    kel <- exp(lkel + cov_anesth_ga_kel * ANESTH_GA)
 
     # 2. ODE system -- 1-VOFS volume kinetics (Equation 4) written in terms
     #    of absolute central volume expansion central = v - V (mL). Intravenous

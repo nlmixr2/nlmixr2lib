@@ -6,6 +6,19 @@ role: Bilinear combination-interaction rate coefficient on the product of two dr
 example_models:
 - Oggianu_2023_trazodone_gabapentin_mouse.R
 - Terranova_2013_drugC1_cisplatin_mouse.R
+former_names:
+- name: lsn1
+  now: lsynergy_tau_spontaneous_generation
+  models: 1
+  step: short-names
+- name: lsn2
+  now: lsynergy_tau_seed_transmission
+  models: 1
+  step: short-names
+- name: lso
+  now: lsynergy_oligomer_aggregation
+  models: 1
+  step: short-names
 gloss: canonical bilinear combination-interaction rate coefficient on the product
   of two drug concentrations
 section: Paper-named mechanistic parameters

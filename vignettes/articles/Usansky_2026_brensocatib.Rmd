@@ -74,16 +74,16 @@ them.
 | `lq` (Q/F, 70 kg) | 5.97 L/h | Table 2 |
 | `lvp` (Vp/F, 70 kg) | 50.4 L | Table 2 |
 | `lka_fasted`, `lka_fed` | 7.61, 5.8 1/h | Table 2 |
-| `e_form_solution_ka` | 0.809 | Table 2 |
+| `cov_form_solution_ka` | 0.809 | Table 2 |
 | `e0_dose_fdepot`, `emax_dose_fdepot` | 0.29, 0.346 | Table 2 (E0, Emax) |
 | `ed50_dose_fdepot`, `hill_dose_fdepot` | 21.6 mg, 1.54 | Table 2 (EC50, H) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods; Table 2 footnote a |
-| `e_age_vc` | 0.314 | Table 2 |
-| `e_sexf_cl`, `e_race_black_cl`, `e_race_asian_cl` | -0.0957, 0.492, 0.229 | Table 2 |
-| `e_hepimp_cl` | 0.187 (fixed) | Table 2 footnote b; Data S1 THETA(17) FIX |
-| `e_conmed_rifampicin_cl` | 0.383 (fixed) | Table 2 footnote c; Data S1 THETA(12) FIX |
-| `e_conmed_clarithromycin_cl`, `_fdepot` | -0.0779, 0.388 (fixed) | Table 2 footnote d; Data S1 THETA(13), THETA(14) FIX |
-| `e_conmed_verapamil_cl`, `_fdepot` | 0.212, 0.657 (fixed) | Table 2 footnote e; Data S1 THETA(15), THETA(16) FIX |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods; Table 2 footnote a |
+| `cov_age_vc` | 0.314 | Table 2 |
+| `cov_sexf_cl`, `cov_race_black_cl`, `cov_race_asian_cl` | -0.0957, 0.492, 0.229 | Table 2 |
+| `cov_hepimp_cl` | 0.187 (fixed) | Table 2 footnote b; Data S1 THETA(17) FIX |
+| `cov_conmed_rifampicin_cl` | 0.383 (fixed) | Table 2 footnote c; Data S1 THETA(12) FIX |
+| `cov_conmed_clarithromycin_cl`, `_fdepot` | -0.0779, 0.388 (fixed) | Table 2 footnote d; Data S1 THETA(13), THETA(14) FIX |
+| `cov_conmed_verapamil_cl`, `_fdepot` | 0.212, 0.657 (fixed) | Table 2 footnote e; Data S1 THETA(15), THETA(16) FIX |
 | `etalcl`, `etalvc`, `etalvp`, `etalka`, `etalfdepot` | 0.121, 0.0492, 0.0233, 0.164, 0.0132 | Data S1 `$OMEGA` (see Assumptions) |
 | `etaiov_ka_1/_2`, `etaiov_fdepot_1/_2` | 0.184, 0.0354 | Data S1 `$OMEGA` (SAME for occasion 2) |
 | `propSd_Cc_phase1/2/3` | 0.156, 0.253, 0.345 | Data S1 `$SIGMA` variances 0.0244, 0.064, 0.119 (square roots) |

@@ -1,0 +1,675 @@
+---
+title: "Lamotrigine extended-release (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lamotrigine extended-release (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two pharmacometric models with printed final parameter
+estimates in the FDA Clinical Pharmacology/Biopharmaceutics Review of
+LAMICTAL XR (lamotrigine extended-release tablets, NDA 022115 ORIG-1, decision
+date 2009-05-29; OCP reviewer Veneeta Tandon, Ph.D.; pharmacometrics reviewer
+Joga Gobburu, Ph.D.; team leaders Ramana Uppoor, Ph.D. and Yaning Wang, Ph.D.):
+
+* `FDA_2009_lamotrigine_pk` -- the **sponsor's** (GlaxoSmithKline) final pooled
+  one-compartment population PK model for lamotrigine IR and XR tablets in
+  patients >= 13 years with partial seizures (studies LAM100034 and LEP103944,
+  N = 144, 2786 serum concentrations; review pp. 155-162 / PDF pp. 93-100).
+* `FDA_2009_lamotrigine_seizure` -- the **sponsor's** (GlaxoSmithKline) final
+  pooled sequential exposure-response model for natural-log daily total seizure
+  frequency in patients >= 13 years with partial seizures (studies LAM100034
+  and LEP103944, N = 264; review pp. 162-165 / PDF pp. 100-103).
+
+Both models were fitted by the **sponsor** (GlaxoSmithKline) using NONMEM
+(FOCE) and reviewed by FDA pharmacometrics reviewer Dr. Joga Gobburu.
+
+* PopPK citation: `r rxode2::rxode(readModelDb("FDA_2009_lamotrigine_pk"))$reference`
+* PopPK description: `r rxode2::rxode(readModelDb("FDA_2009_lamotrigine_pk"))$description`
+* Seizure E-R description: `r rxode2::rxode(readModelDb("FDA_2009_lamotrigine_seizure"))$description`
+* FDA review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022115s000_Lamotrigine_Clinpharm_BPCA.pdf>
+
+Two additional exposure-response analyses appear in the same review without
+printable full parameter sets and therefore cannot be packaged: (1) the
+sponsor's logistic regression for >= 50% seizure-frequency reduction
+(`LP = theta1 + theta2 * C + theta3 * nday`, review pp. 165-166 / PDF pp.
+103-104), which prints the model structure and predicted probability curve
+against concentration without a parameter table, and (2) the FDA reviewer's
+regional concentration-response analysis for >= 25% seizure reduction in US
+(N = 65, slope 0.0493) versus all patients (N = 192, slope 0.029) (review pp.
+19-20 / PDF pp. 19-20), which reports slopes without intercepts or full model
+specifications.
+
+No journal publication duplicating these NDA 022115 models was identified.
+The library's other lamotrigine models (`FDA_2019_lamotrigine_sponsor` and
+`FDA_2019_lamotrigine_reviewer` from NDA 020241 S-032 in infants 2.4-25.8
+months, as well as `Damnjanovic_2023_lamotrigine`, `He_2012_lamotrigine`,
+`Huo_2025_lamotrigine`, `Hussein_1997_lamotrigine`, `Karanam_2025_lamotrigine`,
+`Majid_2016_lamotrigine`, `Milosheska_2016_lamotrigine`, and
+`Wang_2019_lamotrigine`) come from distinct studies, formulations, and patient
+populations.
+
+# Population
+
+The pooled pharmacometric dataset combined two multicenter clinical studies in
+patients >= 13 years of age with partial onset seizures receiving adjunctive
+lamotrigine alongside neutral antiepileptic drugs (AEDs), enzyme-inducing AEDs
+(EIAEDs), or valproate (review pp. 15-16, 22, 141-142, 155-158):
+
+* **LAM100034** (pivotal Phase III, international multicenter, randomized,
+  double-blind, placebo-controlled, parallel-group study): lamotrigine-naive
+  patients titrated to once-daily Lamictal XR maintenance doses of 150-200 mg
+  (with valproate), 200-400 mg (with neutral AEDs), or 400-600 mg (with EIAEDs)
+  over a 19-week (133-day) double-blind treatment phase. Sparse PK samples
+  (4-6 per subject) were collected during maintenance visits (weeks 11, 15,
+  and 19). Sixteen adolescents aged 13-18 years were enrolled (7 active
+  lamotrigine, 9 placebo; review p. 33). Typical baseline seizure frequency was
+  0.3 seizures/day (review p. 163).
+* **LEP103944** (Phase I open-label, multicenter, double-conversion study):
+  44 epilepsy patients enrolled (25 male, 19 female; 38 completed Baseline, 35
+  completed study) already stabilized on twice-daily Lamictal IR, switched to
+  once-daily Lamictal XR at the same total daily dose for 2 weeks, and switched
+  back to IR for 1 week (5-week / 35-day total duration). Intense PK sampling
+  (up to 70 samples/subject across Days 13-16 and Days 27-30) was performed.
+  Mean (range) total daily doses were 363.3 mg (200-600 mg, n = 15) in the
+  neutral group, 550.0 mg (200-1200 mg, n = 15) in the induced group, and
+  282.1 mg (50-800 mg, n = 14) in the inhibited (valproate) group (review
+  p. 142). Almost all patients had adequate baseline seizure control (typical
+  baseline 0 seizures/day; review pp. 163, 165).
+
+The PK analysis population comprised **N = 144** lamotrigine-treated subjects
+contributing 2786 serum concentrations; the complete seizure-frequency efficacy
+population comprised **N = 264** subjects (144 active lamotrigine plus 120
+placebo subjects from LAM100034; review pp. 156, 161, 163). Detailed body
+weight summary statistics (including the population median weight `MWEI`) are
+not printed in the FDA review.
+
+The same population metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("FDA_2009_lamotrigine_pk"))$population` and
+`rxode2::rxode(readModelDb("FDA_2009_lamotrigine_seizure"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/FDA_2009_lamotrigine_pk.R` and
+`inst/modeldb/specificDrugs/FDA_2009_lamotrigine_seizure.R`, and consolidated
+in the tables below.
+
+## Population PK model (`FDA_2009_lamotrigine_pk`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`theta1 CL`) | `log(3.5)` L/h (s.e. 0.384) | Review p. 161 (PDF p. 99), PopPK table |
+| `cov_conmed_vpa_cl` (`theta2 VAL ON CL`) | `-1.22` L/h (s.e. 0.222) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & arithmetic |
+| `cov_conmed_eiaed_cl` (`theta3 INU ON CL`) | `+1.73` L/h (s.e. 0.486) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & arithmetic |
+| `lvc` (`theta4 V`) | `log(396)` L (s.e. 122) | Review p. 161 (PDF p. 99), PopPK table |
+| `lka_ir` (`theta5 KA IR`) | `log(0.604)` 1/h (s.e. 0.0576) | Review p. 161 (PDF p. 99), PopPK table |
+| `lka_er` (`theta6 KA XR`) | `log(0.105)` 1/h (s.e. 0.0163) | Review p. 161 (PDF p. 99), PopPK table |
+| `lfdepot` (LEP103944 anchor) | `fixed(log(1))` | Review pp. 161-162 (PDF pp. 99-100), `Frel_LAM100034/LEP103944` |
+| `cov_study_lep103944_fdepot` (`theta7 STUDY on F`) | `2.28` (s.e. 0.247) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & prose |
+| `cov_wt_cl` (CL allometric exponent) | `fixed(0.75)` | Review p. 158 (PDF p. 96), `CL= THETA(x)*(WEIG/MWEI)**0.75` |
+| `cov_wt_vc` (V allometric exponent) | `fixed(1)` | Review p. 158 (PDF p. 96), `V=THETA(y)*(WEIG/MWEI)` |
+| Reference weight `MWEI` | `70` kg (assumed) | Absent from review; standard adult 70 kg assumed |
+| `etalcl` (`omega^2_4 IIV CL`) | `0.706` (84.0% CV) | Review p. 161 (PDF p. 99), PopPK table |
+| `etalka_ir` (`omega^2_7 IIV KA IR`) | `82.6` (909% CV) | Review p. 161 (PDF p. 99), PopPK table |
+| `etalka_er_lep` (`omega^2_1 IIV KA XR LEP`) | `29.4` (542.2% CV) | Review p. 161 (PDF p. 99), PopPK table |
+| `etalka_er_lam` (`omega^2_8 IIV KA XR LAM`) | `8.01` (283.0% CV) | Review p. 161 (PDF p. 99), PopPK table |
+| `propSd` (`sigma^2 PROP`) | `sqrt(0.0243)` = `0.156` (15.6%) | Review p. 161 (PDF p. 99), PopPK table (`2.43E-02`) |
+| `addSd` (`sigma^2 ADD`) | `sqrt(0.0471)` = `0.217` ug/mL | Review p. 161 (PDF p. 99), PopPK table (`4.71E-02`, SD 0.217 ug/mL) |
+| Structural model `linCmt()` | 1-cmt oral, first-order absorption | Review pp. 158, 161 (PDF pp. 96, 99) |
+
+## Seizure-frequency exposure-response model (`FDA_2009_lamotrigine_seizure`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `e0` (`theta1 INTERCEPT`) | `-1.17` (SEE 0.219) | Review p. 163 (PDF p. 101), PKPD table |
+| `slope_drug` (`theta2 SLOPE LAMOTRIGINE`) | `-0.0452` mL/ug (SEE 0.0129) | Review p. 163 (PDF p. 101), PKPD table |
+| `emax_placebo` (`theta3 MAX DAY`) | `-0.833` (SEE 0.210) | Review p. 163 (PDF p. 101), PKPD table |
+| `lt50max` (`theta4 DAY50`) | `log(18.1)` day (SEE 8.20) | Review p. 163 (PDF p. 101), PKPD table |
+| `cov_study_lep103944_e0` (`theta5 STUDY ON INTERCEPT`) | `-1.43` (SEE 0.176) | Review p. 163 (PDF p. 101), PKPD table |
+| `cov_seizure_frequency_bl_e0` (`theta6 BASELINE ON INT`) | `0.470` day/seizure (SEE 0.114) | Review p. 163 (PDF p. 101), PKPD table |
+| `etae0` (`omega^2_1`) | `0.649` (IIV sd 0.806) | Review p. 163 (PDF p. 101), PKPD table (subscript order) |
+| `etaslope_drug` (`omega^2_2`) | `0.00528` (IIV sd 0.0727) | Review p. 163 (PDF p. 101), PKPD table (subscript order, p. 165 prose) |
+| `addSd_log_seizure_frequency` (`sigma^2_1`) | `sqrt(0.435)` = `0.660` | Review p. 163 (PDF p. 101), PKPD table |
+| Equation `log_seizure_frequency` | `e0_i + slope_i*C + emax_placebo*t/(t50max+t) + e_study*LEP103944 + e_bl*BL` | Review p. 162 (PDF p. 100) |
+
+# Virtual cohort and population PK simulation
+
+## Verification of typical apparent clearance (`CL/F`) across studies and AED groups
+
+Review p. 162 prints explicit apparent clearance values (`CL/F`) for a typical
+subject across studies and concomitant AED groups: in LEP103944, 3.50 L/h
+(neutral), 5.23 L/h (inducers, +49%), and 2.28 L/h (valproate, -35%); in
+LAM100034 (`Frel = 2.28`), 1.54 L/h (neutral), 2.29 L/h (inducers), and
+1.00 L/h (valproate). We first verify that a deterministic (`zeroRe()`)
+steady-state simulation reproduces all six values via `CL/F = DailyDose / AUC(0-24)ss`.
+
+```{r pk-clf-verify}
+mod_pk <- rxode2::rxode(readModelDb("FDA_2009_lamotrigine_pk"))
+mod_pk_typ <- mod_pk |> rxode2::zeroRe()
+
+clf_grid <- tibble::tribble(
+  ~study,      ~aed_group,  ~STUDY_LEP103944, ~CONMED_VPA, ~CONMED_EIAED, ~expected_clf,
+  "LEP103944", "Neutral",   1,                0,           0,             3.50,
+  "LEP103944", "Inducer",   1,                0,           1,             5.23,
+  "LEP103944", "Valproate", 1,                1,           0,             2.28,
+  "LAM100034", "Neutral",   0,                0,           0,             3.50 / 2.28,
+  "LAM100034", "Inducer",   0,                0,           1,             (3.50 + 1.73) / 2.28,
+  "LAM100034", "Valproate", 0,                1,           0,             (3.50 - 1.22) / 2.28
+)
+
+ev_clf <- dplyr::bind_rows(lapply(seq_len(nrow(clf_grid)), function(i) {
+  g <- clf_grid[i, ]
+  doses <- tibble::tibble(
+    time = 0, amt = 200, evid = 1L, cmt = "depot", ss = 1L, ii = 24
+  )
+  obs <- tibble::tibble(
+    time = seq(0, 24, by = 0.25), amt = NA_real_, evid = 0L,
+    cmt = "central", ss = 0L, ii = 0
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      id = i,
+      WT = 70,
+      CONMED_VPA = g$CONMED_VPA,
+      CONMED_EIAED = g$CONMED_EIAED,
+      STUDY_LEP103944 = g$STUDY_LEP103944,
+      FORM_LAMOTRIGINE_XR = 1,
+      group_label = paste(g$study, g$aed_group, sep = " - ")
+    )
+}))
+stopifnot(!anyDuplicated(unique(ev_clf[, c("id", "time", "evid")])))
+
+sim_clf <- rxode2::rxSolve(mod_pk_typ, events = ev_clf, keep = "group_label") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_clf$Cc), all(sim_clf$Cc >= -1e-6 * max(sim_clf$Cc)))
+
+# Compute AUC(0-24)ss with PKNCA to verify CL/F = Dose / AUC(0-24)ss
+conc_clf <- PKNCA::PKNCAconc(
+  sim_clf |> dplyr::select(id, time, Cc, group_label),
+  Cc ~ time | group_label + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_clf <- PKNCA::PKNCAdose(
+  ev_clf |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, group_label),
+  amt ~ time | group_label + id,
+  doseu = "mg"
+)
+nca_clf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_clf, dose_clf,
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+))
+
+clf_check <- as.data.frame(nca_clf$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(sim_clf = 200 / PPORRES) |>
+  dplyr::left_join(
+    clf_grid |>
+      dplyr::mutate(group_label = paste(study, aed_group, sep = " - ")) |>
+      dplyr::select(group_label, study, aed_group, expected_clf),
+    by = "group_label"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_clf - expected_clf) / expected_clf)
+
+stopifnot(nrow(clf_check) == 6L, max(abs(clf_check$pct_diff)) < 0.1)
+
+clf_check |>
+  dplyr::select(study, aed_group, expected_clf, sim_clf, pct_diff) |>
+  dplyr::mutate(
+    expected_clf = round(expected_clf, 3),
+    sim_clf = round(sim_clf, 3),
+    pct_diff = round(pct_diff, 3)
+  ) |>
+  dplyr::rename(
+    "Study" = study,
+    "AED group" = aed_group,
+    "Review CL/F (L/h)" = expected_clf,
+    "Simulated CL/F (L/h)" = sim_clf,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Deterministic typical-value CL/F verification against review p. 162.")
+```
+
+## Virtual LEP103944 steady-state cohort
+
+Original subject-level data are not publicly available. To compare against the
+LEP103944 steady-state NCA summaries (review pp. 142-144), we simulate 50
+virtual patients per arm across six steady-state arms (3 AED groups x 2
+formulations: IR BID and XR QD at each group's reported mean daily dose:
+550.0 mg/day induced, 282.1 mg/day inhibited, 363.3 mg/day neutral), with body
+weights drawn from a truncated normal distribution (`mean = 70 kg`, `sd = 12 kg`,
+range 45-120 kg).
+
+```{r pk-cohort}
+set.seed(20090529)
+
+arms_lep <- tibble::tribble(
+  ~treatment,          ~aed_group,  ~formulation, ~daily_dose, ~CONMED_VPA, ~CONMED_EIAED, ~FORM_LAMOTRIGINE_XR, ~ii,
+  "Induced: IR BID",   "Induced",   "IR BID",     550.0,       0,           1,             0,                    12,
+  "Induced: XR QD",    "Induced",   "XR QD",      550.0,       0,           1,             1,                    24,
+  "Inhibited: IR BID", "Inhibited", "IR BID",     282.1,       1,           0,             0,                    12,
+  "Inhibited: XR QD",  "Inhibited", "XR QD",      282.1,       1,           0,             1,                    24,
+  "Neutral: IR BID",   "Neutral",   "IR BID",     363.3,       0,           0,             0,                    12,
+  "Neutral: XR QD",    "Neutral",   "XR QD",      363.3,       0,           0,             1,                    24
+)
+
+n_per_arm <- 50L
+obs_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 12.5, 13, 14, 16, 18, 20, 22, 24)
+
+make_lep_arm <- function(row_idx, id_offset) {
+  a <- arms_lep[row_idx, ]
+  wts <- pmin(pmax(rnorm(n_per_arm, mean = 70, sd = 12), 45), 120)
+  dplyr::bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    if (a$ii == 12) {
+      doses <- tibble::tibble(
+        time = c(0, 12), amt = a$daily_dose / 2, evid = 1L,
+        cmt = "depot", ss = c(1L, 0L), ii = c(12, 0)
+      )
+    } else {
+      doses <- tibble::tibble(
+        time = 0, amt = a$daily_dose, evid = 1L,
+        cmt = "depot", ss = 1L, ii = 24
+      )
+    }
+    obs <- tibble::tibble(
+      time = obs_times, amt = NA_real_, evid = 0L,
+      cmt = "central", ss = 0L, ii = 0
+    )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(time, dplyr::desc(evid)) |>
+      dplyr::mutate(
+        id = id_offset + i,
+        WT = wts[i],
+        CONMED_VPA = a$CONMED_VPA,
+        CONMED_EIAED = a$CONMED_EIAED,
+        STUDY_LEP103944 = 1,
+        FORM_LAMOTRIGINE_XR = a$FORM_LAMOTRIGINE_XR,
+        treatment = a$treatment,
+        aed_group = a$aed_group,
+        formulation = a$formulation
+      )
+  }))
+}
+
+events_lep <- dplyr::bind_rows(lapply(
+  seq_len(nrow(arms_lep)),
+  function(k) make_lep_arm(k, (k - 1L) * n_per_arm)
+))
+stopifnot(!anyDuplicated(unique(events_lep[, c("id", "time", "evid")])))
+
+sim_lep <- rxode2::rxSolve(
+  mod_pk,
+  events = events_lep,
+  keep = c("treatment", "aed_group", "formulation")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_lep$Cc),
+  all(sim_lep$Cc >= -1e-6 * max(sim_lep$Cc))
+)
+```
+
+```{r figure-pk-profiles}
+# Steady-state 24-hour concentration-time profiles for LEP103944 IR BID vs XR QD
+# (corresponds to review pp. 24-25 median steady-state profiles by AED group)
+pk_summary <- sim_lep |>
+  dplyr::group_by(aed_group, formulation, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pk_summary, aes(x = time, y = Q50, color = formulation, fill = formulation)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~aed_group, scales = "free_y") +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Serum lamotrigine concentration (ug/mL)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Simulated LEP103944 steady-state serum lamotrigine profiles (median, 5th-95th pct)",
+    caption = "Comparable to median steady-state IR BID vs XR QD profiles in FDA NDA 022115 review pp. 24-25."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We calculate steady-state 24-hour NCA parameters (`AUC(0-24)ss`, `Cmax`,
+`Cmin`, and `Tmax`) from the simulated LEP103944 virtual cohort using `PKNCA`.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_lep$Cc),
+  all(sim_lep$Cc >= -1e-6 * max(sim_lep$Cc))
+)
+
+sim_nca <- sim_lep |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- events_lep |>
+  dplyr::filter(evid == 1, time == 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  auclast = TRUE,
+  cmax = TRUE,
+  cmin = TRUE,
+  tmax = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Observed LEP103944 steady-state geometric mean `AUC(0-24)`, `Cmax`, and `Cmin`
+(converted from `ng*h/mL` and `ng/mL` by dividing by 1000 to `ug*h/mL` and
+`ug/mL`) and median `Tmax` (h) are transcribed from the study summary tables on
+review pp. 143-144 (PDF pp. 81-82) for Day 14 (steady-state IR BID) and Day 28
+(steady-state XR QD).
+
+```{r nca-compare}
+published_lep <- tibble::tribble(
+  ~treatment,          ~auclast, ~cmax,  ~cmin,  ~tmax,
+  "Induced: IR BID",   100.369,   6.709,  2.655,  1.01,
+  "Induced: XR QD",     78.963,   4.767,  2.095,  4.00,
+  "Inhibited: IR BID", 207.853,  10.224,  7.435,  1.00,
+  "Inhibited: XR QD",  167.246,   7.769,  6.316, 11.00,
+  "Neutral: IR BID",   141.949,   7.816,  4.570,  1.50,
+  "Neutral: XR QD",    138.424,   6.831,  4.873,  6.00
+)
+
+cmp_lep <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_lep,
+  by = "treatment",
+  units = c(auclast = "ug*h/mL", cmax = "ug/mL", cmin = "ug/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_lep,
+  caption = "Simulated vs. published LEP103944 steady-state NCA (review pp. 143-144). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Several rows in the table above are flagged (`*`, >20% difference), and the
+pattern directly reflects two documented features of the sponsor's PopPK model
+rather than a transcription error:
+
+1. **Anomalously large apparent volume (`V = 396 L`) and extreme `Ka` IIVs:**
+   With `V = 396 L` and `CL = 2.28-5.23 L/h`, the model's typical elimination
+   half-life is 52-120 hours (much longer than lamotrigine's established
+   ~14-70 h range across AED groups), flattening the steady-state peak-to-trough
+   swing (`Cmax` is lower and `Cmin` closer to `Cavg` than observed) and
+   yielding wide `Tmax` dispersion because `etalka_ir ~ 82.6` and
+   `etalka_er_lep ~ 29.4`. This quantitatively corroborates the FDA reviewer's
+   explicit caution on review p. 162 that the sponsor's `V` and `Ka` estimates
+   are inaccurate.
+2. **Fixed group mean dose vs. heterogeneous individual doses and relative BA:**
+   In LEP103944, individual doses spanned 50-1200 mg/day and observed XR/IR
+   AUC ratios were 0.79 (induced) and 0.92 (inhibited), whereas the PopPK model
+   retained equal XR and IR bioavailability (`F_XR = F_IR`, review p. 161) and
+   was fitted to pooled LAM100034 + LEP103944 data with a single `CL` estimate
+   (`3.5 L/h` in LEP103944, predicting `AUC(0-24)ss = 363.3 / 3.5 = 103.8 ug*h/mL`
+   for neutral AEDs versus observed 138-142 ug*h/mL, and `282.1 / 2.28 = 123.7`
+   versus observed 167-208 ug*h/mL for valproate).
+
+# Exposure-response simulation: seizure frequency
+
+## Replicate published figure (review p. 164 / PDF p. 102)
+
+Review p. 164 plots the typical predicted daily seizure frequency at the end of
+the LAM100034 maintenance period (Day 133, typical baseline 0.3 seizures/day)
+against individual predicted lamotrigine serum concentration (0-20 ug/mL) on
+both linear (top panel) and log-linear (bottom panel) scales, together with
+dashed curves at the 90% confidence limits of the concentration slope
+(`theta2 = -0.0452`, `SEE = 0.0129`, 90% CI `[-0.0664, -0.0240]`). We reproduce
+both panels using `FDA_2009_lamotrigine_seizure` (`zeroRe()`) and verify the
+exact analytical endpoints.
+
+```{r figure-seizure-er}
+mod_sz <- rxode2::rxode(readModelDb("FDA_2009_lamotrigine_seizure"))
+mod_sz_typ <- mod_sz |> rxode2::zeroRe()
+
+conc_grid <- seq(0, 20, by = 0.5)
+
+ev_fig164 <- tibble::tibble(
+  id = 1L,
+  time = rep(133, length(conc_grid)),
+  evid = 0L,
+  CP_LAMOTRIGINE_MGL = conc_grid,
+  STUDY_LEP103944 = 0,
+  SEIZURE_FREQUENCY_BL = 0.3
+)
+
+sim_fig164 <- rxode2::rxSolve(
+  mod_sz_typ,
+  events = ev_fig164,
+  keep = "CP_LAMOTRIGINE_MGL"
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_fig164$seizure_frequency))
+
+# Analytical check at canonical concentrations (0, 5, 10, 15, 20 ug/mL)
+check_c <- c(0, 5, 10, 15, 20)
+pred_check <- sim_fig164$seizure_frequency[match(check_c, sim_fig164$CP_LAMOTRIGINE_MGL)]
+exact_check <- exp(-1.17 - 0.0452 * check_c - 0.833 * 133 / (18.1 + 133) + 0.470 * 0.3)
+stopifnot(max(abs(pred_check - exact_check)) < 1e-6)
+
+# 90% CI band on slope_drug (z_0.95 = 1.644854, SEE = 0.0129)
+z90 <- qnorm(0.95)
+see_slope <- 0.0129
+fig164_df <- sim_fig164 |>
+  dplyr::mutate(
+    sf_upper = exp(log_seizure_frequency + z90 * see_slope * CP_LAMOTRIGINE_MGL),
+    sf_lower = exp(log_seizure_frequency - z90 * see_slope * CP_LAMOTRIGINE_MGL)
+  )
+
+# Top panel: linear scale (matches review p. 164 top panel: ~0.172 at C=0 to ~0.070 at C=20)
+ggplot(fig164_df, aes(x = CP_LAMOTRIGINE_MGL, y = seizure_frequency)) +
+  geom_line(linewidth = 1.0) +
+  geom_line(aes(y = sf_upper), linetype = "dashed") +
+  geom_line(aes(y = sf_lower), linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 20), ylim = c(0, 0.20)) +
+  labs(
+    x = "Lamotrigine serum concentration (ug/mL)",
+    y = "Seizure frequency (seizures/day)",
+    title = "Predicted seizure frequency at Day 133 (LAM100034, baseline = 0.3/day; linear scale)",
+    caption = "Replicates Figure on FDA NDA 022115 review p. 164 (top panel); dashed lines show 90% CI on concentration slope."
+  ) +
+  theme_bw()
+```
+
+```{r figure-seizure-er-log}
+# Bottom panel: log-linear scale (matches review p. 164 bottom panel)
+ggplot(fig164_df, aes(x = CP_LAMOTRIGINE_MGL, y = seizure_frequency)) +
+  geom_line(linewidth = 1.0) +
+  geom_line(aes(y = sf_upper), linetype = "dashed") +
+  geom_line(aes(y = sf_lower), linetype = "dashed") +
+  scale_y_log10(limits = c(0.01, 1.00)) +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(
+    x = "Lamotrigine serum concentration (ug/mL)",
+    y = "Seizure frequency (seizures/day, log10 scale)",
+    title = "Predicted seizure frequency at Day 133 (LAM100034, baseline = 0.3/day; log-linear scale)",
+    caption = "Replicates Figure on FDA NDA 022115 review p. 164 (bottom panel); dashed lines show 90% CI on concentration slope."
+  ) +
+  theme_bw()
+```
+
+## Stochastic time-course VPC (placebo vs. maintenance lamotrigine)
+
+We also simulate a 100-subject-per-arm stochastic cohort for LAM100034
+(`SEIZURE_FREQUENCY_BL = 0.3` seizures/day) over Days 0-133 comparing placebo
+(`C = 0 ug/mL`) against typical maintenance exposure (`C = 5 ug/mL`, review
+p. 166), confirming both the saturable placebo time course (`T50 = 18.1 days`)
+and the incremental concentration-driven reduction in daily seizure frequency.
+
+```{r seizure-timecourse}
+set.seed(20090530)
+
+n_sz <- 100L
+days_grid <- c(0, 7, 14, 18.1, 28, 42, 56, 84, 112, 133)
+
+make_sz_arm <- function(n, conc_val, arm_label, id_offset) {
+  dplyr::bind_rows(lapply(seq_len(n), function(i) {
+    tibble::tibble(
+      id = id_offset + i,
+      time = days_grid,
+      evid = 0L,
+      CP_LAMOTRIGINE_MGL = ifelse(days_grid == 0, 0, conc_val),
+      STUDY_LEP103944 = 0,
+      SEIZURE_FREQUENCY_BL = 0.3,
+      arm = arm_label
+    )
+  }))
+}
+
+ev_sz_vpc <- dplyr::bind_rows(
+  make_sz_arm(n_sz, 0, "Placebo (C = 0 ug/mL)", 0L),
+  make_sz_arm(n_sz, 5, "Lamotrigine XR (C = 5 ug/mL)", n_sz)
+)
+stopifnot(!anyDuplicated(unique(ev_sz_vpc[, c("id", "time", "evid")])))
+
+sim_sz_vpc <- rxode2::rxSolve(mod_sz, events = ev_sz_vpc, keep = "arm") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_sz_vpc$seizure_frequency))
+
+# Deterministic check of half-maximal placebo effect at t = 18.1 days
+ev_t50 <- tibble::tibble(
+  id = 1L,
+  time = c(0, 18.1, 1e6),
+  evid = 0L,
+  CP_LAMOTRIGINE_MGL = 0,
+  STUDY_LEP103944 = 0,
+  SEIZURE_FREQUENCY_BL = 0.3
+)
+sim_t50 <- rxode2::rxSolve(mod_sz_typ, events = ev_t50) |> as.data.frame()
+frac_at_t50 <- (sim_t50$log_seizure_frequency[2] - sim_t50$log_seizure_frequency[1]) /
+  (sim_t50$log_seizure_frequency[3] - sim_t50$log_seizure_frequency[1])
+stopifnot(abs(frac_at_t50 - 0.5) < 1e-4)
+
+sz_vpc_summary <- sim_sz_vpc |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q10 = quantile(seizure_frequency, 0.10),
+    Q50 = quantile(seizure_frequency, 0.50),
+    Q90 = quantile(seizure_frequency, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(sz_vpc_summary, aes(x = time, y = Q50, color = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Treatment day",
+    y = "Predicted seizure frequency (seizures/day, log10 scale)",
+    color = "Arm",
+    fill = "Arm",
+    title = "Simulated LAM100034 seizure-frequency trajectory (median, 10th-90th pct)",
+    caption = "Includes IIV on intercept (sd 0.806) and concentration slope (sd 0.0727); T50 = 18.1 days."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Missing population median body weight (`MWEI`) in PopPK:** Review p. 158
+  specifies `CL = THETA(x) * (WEIG / MWEI)^0.75` and
+  `V = THETA(y) * (WEIG / MWEI)`, but `MWEI` (and all body weight summary
+  statistics for LAM100034 and LEP103944) are omitted from the 113-page review.
+  The maintainers fixed `MWEI = 70 kg` as the standard adult reference weight
+  in `FDA_2009_lamotrigine_pk`.
+- **FDA reviewer caution on PopPK `V` and `Ka`:** Review p. 162 explicitly
+  notes that the sponsor's estimated `V` (396 L) and `Ka` IIV variances
+  (`8.01-82.6`, corresponding to 283%-909% CV) appear inaccurate based on prior
+  knowledge of lamotrigine and that the PK model results should be viewed with
+  caution. All printed estimates are reproduced verbatim without tuning; the
+  model uses `linCmt()` (closed-form one-compartment solution) so that extreme
+  `Ka` random-effect draws remain numerically stable during simulation.
+- **Inter-occasion variability (IOV) omitted from PopPK:** The review table
+  (p. 161) reports two IOV variances (`omega^2_2 IOV KA XR LEP = 43.7` and
+  `omega^2_5 IOV CL = 1.63`) without defining occasion boundaries or occasion
+  counts across the pooled trials. These IOV terms are omitted from
+  `FDA_2009_lamotrigine_pk`, while all four printed IIV terms (`CL`, `KA IR`,
+  `KA XR LEP`, `KA XR LAM`) are retained verbatim.
+- **Blank `Description` rows in the seizure-frequency E-R table:** On review
+  p. 163 (PDF p. 101), the `Description` column is blank for `omega^2_1`
+  (`0.649`, IIV sd `0.806`), `omega^2_2` (`0.00528`, IIV sd `0.0727`), and
+  `sigma^2_1` (`0.435`, SD `0.660`). Consistent with NONMEM subscript order
+  (`theta1 INTERCEPT`, `theta2 SLOPE LAMOTRIGINE`) and review p. 165 prose
+  ("individual variability of this effect is negligible"), `omega^2_1` is
+  placed additively on the intercept (`etae0`), `omega^2_2` additively on the
+  lamotrigine concentration slope (`etaslope_drug`), and `sigma^2_1` as
+  additive Gaussian residual error on `log_seizure_frequency`.
+- **Minor study-duration transposition in review prose:** Review p. 163 states
+  "(0.3 and 0 seizures for studies LAM100034 and LEP103944 respectively), at
+  the end of the trial period (35 and 133 days respectively)". Study LAM100034
+  ran for 19 weeks (133 days) and LEP103944 for 5 weeks (35 days), as
+  confirmed by the p. 164 figure title ("day 133") and p. 165-166 prose
+  ("5 and 19 weeks respectively").
+- **Unextractable analyses in the same review:** The sponsor's logistic
+  regression for >= 50% response (review pp. 165-166) and the FDA reviewer's
+  US vs. non-US >= 25% response slope analysis (review pp. 19-20) do not print
+  full parameter estimates and are not packaged.
+- **Canonical naming:** The maintainers registered `STUDY_LEP103944`,
+  `SEIZURE_FREQUENCY_BL`, `CP_LAMOTRIGINE_MGL`, `FORM_LAMOTRIGINE_XR`,
+  `log_seizure_frequency`, `emax_placebo`, and the `er` formulation stratum
+  level alongside this extraction.
+- **Errata check:** No FDA review erratum or journal publication reporting the
+  same NDA 022115 models was identified as of 2026-12-30.

@@ -141,7 +141,7 @@ Muro_2011_meropenem <- function() {
 
     # Covariate effect of modified serum creatinine on CL (Table 2 & Table 3, p. 233; Results, p. 234)
     # Estimated exponent was -0.997, then fixed to -1 without significant OFV change (dOFV = +0.001).
-    e_creat_cl <- fixed(-1); label("Power exponent of modified serum creatinine on CL (unitless)") # Table 3, p. 233: PWSCR = -1 Fixed
+    cov_creat_cl <- fixed(-1); label("Power exponent of modified serum creatinine on CL (unitless)") # Table 3, p. 233: PWSCR = -1 Fixed
 
     # Inter-individual variability (exponential, Methods Eq. 2, p. 231; Table 3, p. 233)
     # Reported as 52.1% CV (RSE 21.4%; bootstrap median 50.4%, 95% CI 39.6-61.7%);
@@ -161,7 +161,7 @@ Muro_2011_meropenem <- function() {
     mscr <- max(CREAT, 0.4)
 
     # 2. Individual PK parameters (Methods Eq. 2, p. 231; final model, p. 234)
-    cl <- exp(lcl + etalcl) * (mscr / 0.7)^e_creat_cl
+    cl <- exp(lcl + etalcl) * (mscr / 0.7)^cov_creat_cl
     vc <- exp(lvc)
 
     # 3. Micro-constant

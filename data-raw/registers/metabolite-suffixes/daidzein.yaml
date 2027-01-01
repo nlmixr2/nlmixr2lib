@@ -1,0 +1,19 @@
+names:
+- daidzein
+role: Daidzein drug-name suffix for the active isoflavone metabolite formed from
+  formononetin (O-demethylation by gut microflora and CYP isoforms). Covers the
+  metabolite's PK cascade (`central_daidzein`) and the associated disposition
+  parameters (`lcl_daidzein`, `lvc_daidzein`), together with the multi-output
+  observation `Cc_daidzein` and its residual SD (`expSd_daidzein`).
+source_aliases:
+- alias: DZN
+  note: '`DZN` -- Kim 2022 abbreviation throughout the text, tables and Figure 5
+    (`CLm`, `Vm`, `Fm` carry the metabolite subscript m).'
+  from: bullet
+example_models: Kim_2022_formononetin_rat.R
+notes: Full chemical name (lowercase). Daidzein is itself the parent of the further
+  isoflavone metabolites dihydrodaidzein and equol; a future model carrying those
+  would compose `central_daidzein` with their own registered suffixes. The standalone
+  daidzein popPK literature uses bare canonical names and must not be retrofitted.
+gloss: canonical daidzein metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

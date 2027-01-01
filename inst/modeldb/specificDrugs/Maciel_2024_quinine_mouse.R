@@ -103,24 +103,24 @@ Maciel_2024_quinine_mouse <- function() {
     lvc <- fixed(log(0.00227)); label("Allometric coefficient of free-quinine central volume at WT = 1 kg (L/kg)") # Table 2: V1_SPECIE = 0.00227 x WT^-2.06
     lvp <- fixed(log(0.031)); label("Allometric coefficient of free-quinine peripheral volume at WT = 1 kg (L/kg)") # Table 2: V2_SPECIE = 0.031 x WT^-1.22
     lq <- fixed(log(0.0136)); label("Allometric coefficient of intercompartmental clearance at WT = 1 kg (L/h/kg)") # Table 2: Q_SPECIE = 0.0136 x WT^-1.93
-    e_wt_cl <- fixed(-1.43); label("Allometric exponent of body weight on clearance (unitless)") # Table 2: CL_SPECIE exponent -1.43
-    e_wt_vc <- fixed(-2.06); label("Allometric exponent of body weight on central volume (unitless)") # Table 2: V1_SPECIE exponent -2.06
-    e_wt_vp <- fixed(-1.22); label("Allometric exponent of body weight on peripheral volume (unitless)") # Table 2: V2_SPECIE exponent -1.22
-    e_wt_q <- fixed(-1.93); label("Allometric exponent of body weight on intercompartmental clearance (unitless)") # Table 2: Q_SPECIE exponent -1.93
+    cov_wt_cl <- fixed(-1.43); label("Allometric exponent of body weight on clearance (unitless)") # Table 2: CL_SPECIE exponent -1.43
+    cov_wt_vc <- fixed(-2.06); label("Allometric exponent of body weight on central volume (unitless)") # Table 2: V1_SPECIE exponent -2.06
+    cov_wt_vp <- fixed(-1.22); label("Allometric exponent of body weight on peripheral volume (unitless)") # Table 2: V2_SPECIE exponent -1.22
+    cov_wt_q <- fixed(-1.93); label("Allometric exponent of body weight on intercompartmental clearance (unitless)") # Table 2: Q_SPECIE exponent -1.93
 
     # Table 2 'Influence of Nanostructures in Mice': additive shifts on the
     # allometric free-quinine values.
-    e_form_nc_cl <- fixed(-1.353); label("Additive shift in clearance for either nanocapsule (L/h/kg)") # Table 2 mice: CL_NC = CL_FREE - 1.353
-    e_form_nc_vc <- fixed(-3.695); label("Additive shift in central volume for either nanocapsule (L/kg)") # Table 2 mice: V1_NC = V1_FREE - 3.695
-    e_form_ncp80_vp <- fixed(4.494); label("Additive shift in peripheral volume for NCP80 (L/kg)") # Table 2 mice: V2_NCP80 = V2_FREE + 4.494
-    e_form_nceud_vp <- fixed(0.274); label("Additive shift in peripheral volume for NCEUD (L/kg)") # Table 2 mice: V2_NCEUD = V2_FREE + 0.274
+    cov_form_nc_cl <- fixed(-1.353); label("Additive shift in clearance for either nanocapsule (L/h/kg)") # Table 2 mice: CL_NC = CL_FREE - 1.353
+    cov_form_nc_vc <- fixed(-3.695); label("Additive shift in central volume for either nanocapsule (L/kg)") # Table 2 mice: V1_NC = V1_FREE - 3.695
+    cov_form_ncp80_vp <- fixed(4.494); label("Additive shift in peripheral volume for NCP80 (L/kg)") # Table 2 mice: V2_NCP80 = V2_FREE + 4.494
+    cov_form_nceud_vp <- fixed(0.274); label("Additive shift in peripheral volume for NCEUD (L/kg)") # Table 2 mice: V2_NCEUD = V2_FREE + 0.274
 
     # Parasite growth and drug effect, Equation 5 and Table 3.
     lkgrow <- log(0.012); label("Parasite growth rate constant (1/h)") # Table 3: kg_pop = 0.012 h-1 (RSE 5.8%)
     lpopmax <- fixed(log(9.2)); label("Maximum parasitemia (%)") # Table 3: Nmax (%) (Fix) = 9.2
     # Table 3 reports Emax once per formulation; Results 3.4 reads them as the
     # formulation values ('from 0.055 to 0.025 and 0.069'), not as increments.
-    lemax_free <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
+    lemax_unencapsulated <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
     lemax_ncp80 <- log(0.025); label("Maximum parasite killing rate, NCP80 (1/h)") # Table 3: Emax_NCP80 = 0.025 (RSE 77.9%)
     lemax_nceud <- log(0.069); label("Maximum parasite killing rate, NCEUD (1/h)") # Table 3: Emax_NCEUD = 0.069 (RSE 61.3%)
     lec50 <- log(3.59); label("Whole-blood quinine concentration at half-maximal killing (mg/L)") # Table 3: EC50_pop = 3.59 mg/L (RSE 104.2%)
@@ -142,13 +142,13 @@ Maciel_2024_quinine_mouse <- function() {
     # Either nanocapsule (the 'NC' covariate of Table 2)
     nc <- FORM_QUININE_NCP80 + FORM_QUININE_NCEUD
 
-    cl <- exp(lcl) * WT^e_wt_cl + e_form_nc_cl * nc
-    vc <- exp(lvc) * WT^e_wt_vc + e_form_nc_vc * nc
+    cl <- exp(lcl) * WT^cov_wt_cl + cov_form_nc_cl * nc
+    vc <- exp(lvc) * WT^cov_wt_vc + cov_form_nc_vc * nc
     vp <- exp(lvp) *
-      WT^e_wt_vp +
-      e_form_ncp80_vp * FORM_QUININE_NCP80 +
-      e_form_nceud_vp * FORM_QUININE_NCEUD
-    q <- exp(lq) * WT^e_wt_q
+      WT^cov_wt_vp +
+      cov_form_ncp80_vp * FORM_QUININE_NCP80 +
+      cov_form_nceud_vp * FORM_QUININE_NCEUD
+    q <- exp(lq) * WT^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc
@@ -163,7 +163,7 @@ Maciel_2024_quinine_mouse <- function() {
     kgrow <- exp(lkgrow)
     popmax <- exp(lpopmax)
     emax <- exp(
-      lemax_free * (1 - nc) +
+      lemax_unencapsulated * (1 - nc) +
         lemax_ncp80 * FORM_QUININE_NCP80 +
         lemax_nceud * FORM_QUININE_NCEUD +
         etalemax

@@ -76,10 +76,10 @@ Winter 2024 Figure 3 and the `dosepoint()` / `deriv()` statements of
 Supplementary Data S1 describe a three-compartment disposition model fed by two
 **parallel** first-order absorption depots:
 
-* `depot1` releases with rate constant `ka1` (rapid) starting at the time of
+* `depot1` releases with rate constant `ka` (rapid) starting at the time of
   administration, and receives the fraction `ffo_capped * fdepot` of the
   nominal dose, where `ffo_capped = min(ffo, 1)`.
-* `depot2` releases with rate constant `ka2` (slow), begins only after a lag
+* `depot2` releases with rate constant `ka_depot2` (slow), begins only after a lag
   `tlag`, and receives `(1 - ffo_capped) * fdepot`.
 * `central`, `peripheral1` and `peripheral2` form the standard three-compartment
   system with clearance `cl` and inter-compartmental clearances `q` and `q2`.
@@ -114,18 +114,18 @@ table below collects them in one place.
 | `lcl` | log(62.67) mL/kg/h | Table 1, `tvCl (adult)` |
 | `lq` | log(485) mL/kg/h | Table 1, `tvCld2 (adult)` |
 | `lq2` | log(19.96) mL/kg/h | Table 1, `tvCld3 (adult)` |
-| `lka1` | log(0.214) 1/h | Table 1, `tvKa1` |
-| `lka2` | log(0.0441) 1/h | Table 1, `tvKa2` |
+| `lka` | log(0.214) 1/h | Table 1, `tvKa1` |
+| `lka_depot2` | log(0.0441) 1/h | Table 1, `tvKa2` |
 | `ltlag` | log(14.96) h | Table 1, `tvTlag for ka2` |
-| `lffo` | log(0.757) | Table 1, `tvFrapid`; scale settled by Supplementary Data S1 `stparm(Frapid = tvFrapid * exp(nFrapid))` |
+| `lf_rapid_absorption` | log(0.757) | Table 1, `tvFrapid`; scale settled by Supplementary Data S1 `stparm(Frapid = tvFrapid * exp(nFrapid))` |
 | `logitfdepot` | 1.281 (ilogit scale) | Table 1, `tvF1`; Supplementary Data S1 `stparm(F1 = ilogit(tvF1 + nF1))` |
-| `e_child_vc` | 0.320 | Table 1, `dadult_calfV1` (footnote d) |
-| `e_child_vp` | 0.159 | Table 1, `dadult_calfV2` (footnote e) |
-| `e_child_vp2` | 0.358 | Table 1, `dadult_calfV3` (footnote f) |
-| `e_child_cl` | 0.548 | Table 1, `dadult_calfCl` (footnote a) |
-| `e_child_q` | 0.190 | Table 1, `dadult_calfCld2` (footnote b) |
-| `e_child_q2` | 0.293 | Table 1, `dadult_calfCld3` (footnote c) |
-| Block OMEGA (`etalka1`, `etalka2`, `etalogitfdepot`, `etaltlag`, `etalffo`) | 5x5 lower triangle | Table 2, Omega block, rows `nKa1`-`nFrapid` |
+| `cov_child_vc` | 0.320 | Table 1, `dadult_calfV1` (footnote d) |
+| `cov_child_vp` | 0.159 | Table 1, `dadult_calfV2` (footnote e) |
+| `cov_child_vp2` | 0.358 | Table 1, `dadult_calfV3` (footnote f) |
+| `cov_child_cl` | 0.548 | Table 1, `dadult_calfCl` (footnote a) |
+| `cov_child_q` | 0.190 | Table 1, `dadult_calfCld2` (footnote b) |
+| `cov_child_q2` | 0.293 | Table 1, `dadult_calfCld3` (footnote c) |
+| Block OMEGA (`etalka`, `etalka_depot2`, `etalogitfdepot`, `etaltlag`, `etalf_rapid_absorption`) | 5x5 lower triangle | Table 2, Omega block, rows `nKa1`-`nFrapid` |
 | Block OMEGA (`etalvc`, `etalvp`, `etalvp2`, `etalcl`, `etalq`, `etalq2`) | 6x6 lower triangle | Table 2, Omega block, rows `nV1`-`nCl3` |
 | `propSd` | 0.182 | Table 1, `tvCMultStdev` (18.2%) |
 | `addSd` | 0.0069 ug/mL | Table 1, `stdev0` |
@@ -148,12 +148,12 @@ th <- mod$theta
 # Table 1 footnotes a-f: calf typical values.
 calf_tbl <- tibble::tribble(
   ~Parameter, ~simulated,                                     ~published,
-  "Cl",       exp(th[["lcl"]]  + th[["e_child_cl"]]),         108.4,
-  "Cld2",     exp(th[["lq"]]   + th[["e_child_q"]]),          586,
-  "Cld3",     exp(th[["lq2"]]  + th[["e_child_q2"]]),          26.76,
-  "V1",       exp(th[["lvc"]]  + th[["e_child_vc"]]),         174,
-  "V2",       exp(th[["lvp"]]  + th[["e_child_vp"]]),        1071,
-  "V3",       exp(th[["lvp2"]] + th[["e_child_vp2"]]),       3669
+  "Cl",       exp(th[["lcl"]]  + th[["cov_child_cl"]]),         108.4,
+  "Cld2",     exp(th[["lq"]]   + th[["cov_child_q"]]),          586,
+  "Cld3",     exp(th[["lq2"]]  + th[["cov_child_q2"]]),          26.76,
+  "V1",       exp(th[["lvc"]]  + th[["cov_child_vc"]]),         174,
+  "V2",       exp(th[["lvp"]]  + th[["cov_child_vp"]]),        1071,
+  "V3",       exp(th[["lvp2"]] + th[["cov_child_vp2"]]),       3669
 ) |>
   mutate(`% diff` = 100 * (simulated - published) / published)
 
@@ -166,7 +166,7 @@ knitr::kable(
 )
 
 # Table 1 "Definition" column: mean absorption times.
-c(MAT_ka1 = 1 / exp(th[["lka1"]]), MAT_ka2 = 1 / exp(th[["lka2"]]))
+c(MAT_ka1 = 1 / exp(th[["lka"]]), MAT_ka2 = 1 / exp(th[["lka_depot2"]]))
 # Published (from the bootstrap medians the definitions quote): 4.57 h and 22.1 h.
 
 # Both OMEGA blocks must be positive definite for stochastic simulation.
@@ -210,12 +210,12 @@ sec_adult <- secondary_params(
   exp(th[["lcl"]]), exp(th[["lq"]]),  exp(th[["lq2"]])
 )
 sec_calf <- secondary_params(
-  exp(th[["lvc"]]  + th[["e_child_vc"]]),
-  exp(th[["lvp"]]  + th[["e_child_vp"]]),
-  exp(th[["lvp2"]] + th[["e_child_vp2"]]),
-  exp(th[["lcl"]]  + th[["e_child_cl"]]),
-  exp(th[["lq"]]   + th[["e_child_q"]]),
-  exp(th[["lq2"]]  + th[["e_child_q2"]])
+  exp(th[["lvc"]]  + th[["cov_child_vc"]]),
+  exp(th[["lvp"]]  + th[["cov_child_vp"]]),
+  exp(th[["lvp2"]] + th[["cov_child_vp2"]]),
+  exp(th[["lcl"]]  + th[["cov_child_cl"]]),
+  exp(th[["lq"]]   + th[["cov_child_q"]]),
+  exp(th[["lq2"]]  + th[["cov_child_q2"]])
 )
 knitr::kable(
   data.frame(Parameter = names(sec_adult),
@@ -286,7 +286,7 @@ sim <- rxode2::rxSolve(mod, events = events, keep = "cohort", addDosing = FALSE)
 stopifnot(!anyNA(sim$Cc))
 ```
 
-The exponential IIV on the rapid-site fraction `Frapid` (`ffo`) has no upper
+The exponential IIV on the rapid-site fraction `Frapid` (`f_rapid_absorption`) has no upper
 bound, so the model splits the dose with `ffo_capped = min(ffo, 1)`. The share of
 animals at the cap is compared with the exact lognormal tail probability
 `P(Frapid > 1)`, and every animal's two depot fractions are required to lie in
@@ -294,9 +294,9 @@ animals at the cap is compared with the exact lognormal tail probability
 
 ```{r frapid-bound}
 frapid <- sim |>
-  dplyr::distinct(id, ffo, ffo_capped)
+  dplyr::distinct(id, f_rapid_absorption, ffo_capped)
 share_at_cap <- mean(frapid$ffo_capped == 1)
-expected_at_cap <- pnorm(th[["lffo"]] / sqrt(mod$omega["etalffo", "etalffo"]))
+expected_at_cap <- pnorm(th[["lf_rapid_absorption"]] / sqrt(mod$omega["etalf_rapid_absorption", "etalf_rapid_absorption"]))
 data.frame(
   n = nrow(frapid),
   n_at_cap = sum(frapid$ffo_capped == 1),
@@ -311,7 +311,7 @@ stopifnot(
   all(frapid$ffo_capped >= 0), all(frapid$ffo_capped <= 1),
   all(1 - frapid$ffo_capped >= 0),
   # The cap binds exactly where the lognormal draw reaches 1.
-  identical(frapid$ffo_capped == 1, frapid$ffo >= 1),
+  identical(frapid$ffo_capped == 1, frapid$f_rapid_absorption >= 1),
   # The count at the cap is binomial; require that neither tail is vanishingly small.
   pbinom(sum(frapid$ffo_capped == 1), nrow(frapid), expected_at_cap) > 1e-6,
   pbinom(sum(frapid$ffo_capped == 1) - 1L, nrow(frapid), expected_at_cap, lower.tail = FALSE) > 1e-6
@@ -356,7 +356,7 @@ ggplot(sim_typical |> filter(time > 0, time <= 240),
 ```
 
 The biphasic shape is the signature of the two absorption depots: the rapid
-`ka1` process drives the early peak, and the slow `ka2` process, switched on at
+`ka` process drives the early peak, and the slow `ka_depot2` process, switched on at
 `tlag` = 15 h, sustains the plateau that makes these products "long-acting".
 
 ```{r figure-3-depots}
@@ -451,7 +451,7 @@ fdepot_typ <- plogis(th[["logitfdepot"]])
 published <- tibble::tribble(
   ~cohort,        ~aucinf.obs,                                              ~half.life,
   "Adult cattle", fdepot_typ * dose_ug_per_kg / exp(th[["lcl"]]),           unname(sec_adult[["t1/2 gamma"]]),
-  "Calves",       fdepot_typ * dose_ug_per_kg / exp(th[["lcl"]] + th[["e_child_cl"]]),
+  "Calves",       fdepot_typ * dose_ug_per_kg / exp(th[["lcl"]] + th[["cov_child_cl"]]),
                                                                             unname(sec_calf[["t1/2 gamma"]])
 )
 
@@ -523,7 +523,7 @@ eta_cl <- rnorm(n_mc, 0, sqrt(omega["etalcl", "etalcl"]))
 
 fauc_for <- function(child) {
   f1 <- plogis(th[["logitfdepot"]] + eta_f1)
-  cl <- exp(th[["lcl"]] + th[["e_child_cl"]] * child + eta_cl)
+  cl <- exp(th[["lcl"]] + th[["cov_child_cl"]] * child + eta_cl)
   fu * f1 * dose_ug_per_kg / cl
 }
 fauc <- list(`Adult cattle` = fauc_for(0), Calves = fauc_for(1))

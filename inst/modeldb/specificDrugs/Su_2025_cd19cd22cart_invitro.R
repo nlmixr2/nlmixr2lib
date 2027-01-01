@@ -48,7 +48,14 @@ Su_2025_cd19cd22cart_invitro <- function() {
     "complex_cd22",
     "complex_cd19_cd22"
   )
-  paper_specific_parameters <- c("mv")
+  paper_specific_parameters <- c(
+    "lkmax_kill",
+    "ldt_cart",
+    "dens_cd19_car",
+    "dens_cd22_car",
+    "dens_cd19_tumor",
+    "dens_cd22_tumor"
+  )
 
   units <- list(
     time = "day",
@@ -101,7 +108,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     label("CAR-target complexes per tumour cell giving half-maximal killing, KC50 (complexes/cell)") # Table 1 B-ALL: KC50CAR-T = 3.57 (53% RSE)
 
     # ---- Fixed structural / system parameters (Table 1, cell-level B-ALL) ----
-    lgamma_kill <- fixed(log(1))
+    lhill_kill <- fixed(log(1))
     label("Sigmoidicity factor for tumour killing, gamma (unitless)") # Table 1 B-ALL: gammaKillTumor = 1 (fixed)
     ldt_cart <- fixed(log(0.71))
     label("CAR-T-cell doubling time, DTCAR-T (day)") # dataset doubling_time_day for Raji lines = 0.71 (Table 1 B-ALL DTCAR-T = 2.3 for SupT1)
@@ -123,7 +130,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     label("Anti-CD22 CAR equilibrium dissociation constant, KdCD22CAR; default AUTO3 (nM)") # Table 1 B-ALL: KdCD22CAR AUTO3 = 32
     tumor0 <- fixed(1e5)
     label("Initial tumour cells seeded in the well (cells)") # Table 1 B-ALL: Tumor0 = 100,000
-    mv <- fixed(1e-4)
+    v_well <- fixed(1e-4)
     label("Reaction-well volume (L)") # Table 1 B-ALL: Vwell = 100 uL = 1e-4 L
 
     # ---- Between-subject (between-replicate) variability ----
@@ -142,7 +149,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     # ---- Individual parameters ----
     kmax_kill <- exp(lkmax_kill + etalkmax_kill)
     kc50_kill <- exp(lkc50_kill + etalkc50_kill)
-    gamma <- exp(lgamma_kill)
+    hill_kill <- exp(lhill_kill)
     dt_cart <- exp(ldt_cart)
 
     # ---- Unit conversion of the binding constants (Supplement eq. notes) ----
@@ -152,10 +159,10 @@ Su_2025_cd19cd22cart_invitro <- function() {
     koff_cd22 <- kon_orig_cd22 * (kd_cd22 * 1e-9) * (60 * 60 * 24)
 
     # ---- Overall and free antigen / CAR (Supplement Eqs. 1-6) ----
-    ag_car19 <- dens_cd19_car * n_cart / mv
-    ag_car22 <- dens_cd22_car * n_cart / mv
-    ag_tum19 <- dens_cd19_tumor * n_tumor / mv
-    ag_tum22 <- dens_cd22_tumor * n_tumor / mv
+    ag_car19 <- dens_cd19_car * n_cart / v_well
+    ag_car22 <- dens_cd22_car * n_cart / v_well
+    ag_tum19 <- dens_cd19_tumor * n_tumor / v_well
+    ag_tum22 <- dens_cd22_tumor * n_tumor / v_well
     fcar19 <- ag_car19 - complex_cd19 - complex_cd19_cd22
     fcar22 <- ag_car22 - complex_cd22 - complex_cd19_cd22
     ftum19 <- ag_tum19 - complex_cd19 - complex_cd19_cd22
@@ -170,8 +177,8 @@ Su_2025_cd19cd22cart_invitro <- function() {
       kon_cd22 * fcar22 * complex_cd19 - koff_cd22 * complex_cd19_cd22
 
     # ---- Tumour killing and CAR-T growth (Supplement Eqs. 10-13) ----
-    cplxcell <- (complex_cd19 + complex_cd22 + complex_cd19_cd22) * mv / n_tumor
-    kkill <- kmax_kill * cplxcell^gamma / (kc50_kill^gamma + cplxcell^gamma)
+    cplxcell <- (complex_cd19 + complex_cd22 + complex_cd19_cd22) * v_well / n_tumor
+    kkill <- kmax_kill * cplxcell^hill_kill / (kc50_kill^hill_kill + cplxcell^hill_kill)
     d/dt(n_tumor) <- -kkill * n_tumor # tumour growth rate Kg = 0 (viability is relative to control)
     d/dt(n_cart) <- log(2) / dt_cart * n_cart
 

@@ -32,10 +32,7 @@ Owens_2024_covid19_treiv <- function() {
   vignette <- "Owens_2024_covid19_treiv"
 
   paper_specific_compartments <- c("eclipse", "refractory")
-  paper_specific_parameters <- c(
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -133,19 +130,19 @@ Owens_2024_covid19_treiv <- function() {
     # Monolix estimated beta, pi, rho and phi as NORMAL random variables on
     # the log10 scale (Table S4, 'Distribution of random effects: normal');
     # they are carried here on the natural-log scale, value * log(10).
-    lbeta <- -7.30607420630409 * log(10)
+    lkinfect <- -7.30607420630409 * log(10)
     label("Viral infectivity beta ((copies/mL)^-1*day^-1)") # Table S4 log10 beta = -7.31; populationParameters.txt log10beta_pop = -7.30607
-    lp <- 2.73846784020757 * log(10)
+    lprod_virus <- 2.73846784020757 * log(10)
     label("Viral production rate pi per productive cell (copies/mL/cell/day)") # Table S4 log10 pi = 2.74; populationParameters.txt log10pi_pop = 2.73847
-    lrho <- -1.62033020291191 * log(10)
+    lk_refractory_target <- -1.62033020291191 * log(10)
     label("Reversion rate of refractory cells to susceptible, rho (1/day)") # Table S4 log10 rho = -1.62; populationParameters.txt log10rho_pop = -1.62033
-    lphi <- -5.29266529735545 * log(10)
+    lk_target_refractory <- -5.29266529735545 * log(10)
     label("Conversion rate of susceptible to refractory cells, phi (cell^-1*day^-1)") # Table S4 log10 phi = -5.29; populationParameters.txt log10phi_pop = -5.29267
-    ldelta <- log(1.37931300333376)
+    lkdeath_infected <- log(1.37931300333376)
     label("Infected-cell clearance rate delta (1/day)") # Table S4 delta = 1.38; populationParameters.txt delta_pop = 1.37931
     lm_adapt <- log(16.3608670452505)
     label("Additional infected-cell clearance after acquired-immunity onset, m (1/day)") # Table S4 m = 16.4; populationParameters.txt m_pop = 16.36087
-    ltau <- log(15.9489447947577)
+    ltdelay_adapt <- log(15.9489447947577)
     label("Onset of acquired immunity relative to detection, tau (day)") # Table S4 tau = 15.9; populationParameters.txt tau_pop = 15.94894
     logitt_detection <- -2.156065658
     label("Delay from infection to detection tdet, logit of tdet/20 (day)") # Table S4 t0 = 2.08 day, logit [0, 20]; populationParameters.txt tzero_pop = 2.07532 -> log(2.07532 / (20 - 2.07532))
@@ -153,15 +150,15 @@ Owens_2024_covid19_treiv <- function() {
     # Categorical covariate effects (reference: pre-VOC/Alpha/Delta lineage,
     # unvaccinated / one dose / no record). phi effects are additive on the
     # log10 scale (converted to log); tau effects are additive on log tau.
-    e_omicron_lphi <- 0.323548693982717 * log(10)
+    cov_omicron_lk_target_refractory <- 0.323548693982717 * log(10)
     label("Omicron shift in log10 phi, converted to the natural-log scale (unitless)") # Table S4 0.324; populationParameters.txt beta_log10phi_tCat_LineageBroad_G_Omicron = 0.32355
-    e_variant_unknown_lphi <- 1.52549534775414 * log(10)
+    cov_variant_unknown_lk_target_refractory <- 1.52549534775414 * log(10)
     label("Undetermined-lineage shift in log10 phi, converted to the natural-log scale (unitless)") # Table S4 1.53; populationParameters.txt beta_log10phi_tCat_LineageBroad_G_None = 1.52550
-    e_omicron_ltau <- -0.364109364644388
+    cov_omicron_ltdelay_adapt <- -0.364109364644388
     label("Omicron shift in log tau (unitless)") # Table S4 -.364; populationParameters.txt beta_tau_tCat_LineageBroad_G_Omicron = -0.36411
-    e_variant_unknown_ltau <- -0.422382733980479
+    cov_variant_unknown_ltdelay_adapt <- -0.422382733980479
     label("Undetermined-lineage shift in log tau (unitless)") # Table S4 -.422; populationParameters.txt beta_tau_tCat_LineageBroad_G_None = -0.42238
-    e_vaccine_ge2doses_ltau <- -0.141254868951679
+    cov_vaccine_ge2doses_ltdelay_adapt <- -0.141254868951679
     label("Second-dose or booster vaccination shift in log tau (unitless)") # Table S4 -.141 (row label 'unvaccinated/no record'); populationParameters.txt beta_tau_tCat_VaccStatus_G_Boosted_Second_dose = -0.14125
 
     # Fixed structural constants (Methods; Table S4 'Source' column)
@@ -169,24 +166,24 @@ Owens_2024_covid19_treiv <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Methods: k = 4 per Ke et al.; Table S4 1/k = 1/4
     lkel_virus <- fixed(log(15))
     label("Free-virus clearance rate gamma (1/day)") # Methods: gamma = 15 per Goyal et al.; Table S4
-    lv0 <- fixed(log(97))
+    lvirus0 <- fixed(log(97))
     label("Initial free virus at infection V0 (copies/mL)") # Methods: V0 fixed at 97; Table S4 caption
-    lt0 <- fixed(log(1e7))
+    ltarget0 <- fixed(log(1e7))
     label("Initial susceptible target cells S0 (cells)") # Methods: (S0, R0, IE0, IP0, V0) = (1e7, 0, 0, 0, V0)
 
     # IIV. log10-scale SDs from Table S4 / populationParameters.txt are
     # multiplied by log(10) before squaring; correlations are from
     # populationParameters.txt (Table S4 reports the SDs only).
-    etalbeta ~ 0.01165063675 # omega_log10beta = 0.0468769 (Table S4 4.69e-2); (0.0468769 * log(10))^2
+    etalkinfect ~ 0.01165063675 # omega_log10beta = 0.0468769 (Table S4 4.69e-2); (0.0468769 * log(10))^2
     # Block (pi, phi, delta): SDs omega_log10pi = 0.316065, omega_log10phi = 1.19884 (log10), omega_delta = 0.564902 (log);
     # corr_log10pi_log10phi = 0.184842, corr_log10pi_delta = 0.326866, corr_log10phi_delta = -0.243699
-    etalp + etalphi + etaldelta ~ c(
+    etalprod_virus + etalk_target_refractory + etalkdeath_infected ~ c(
       0.5296429597,
       0.3713382784, 7.619992267,
       0.1343798662, -0.3800176959, 0.3191140212
     )
     # Block (tau, rho): SDs omega_tau = 0.461212 (log), omega_log10rho = 0.972320 (log10); corr_tau_log10rho = -0.538223
-    etaltau + etalrho ~ c(
+    etaltdelay_adapt + etalk_refractory_target ~ c(
       0.2127164822,
       -0.5557605073, 5.012447542
     )
@@ -198,42 +195,42 @@ Owens_2024_covid19_treiv <- function() {
   })
 
   model({
-    beta <- exp(lbeta + etalbeta)
-    p <- exp(lp + etalp)
-    rho <- exp(lrho + etalrho)
-    phi <- exp(lphi + e_omicron_lphi * SARS_VARIANT_OMICRON +
-      e_variant_unknown_lphi * SARS_VARIANT_UNKNOWN + etalphi)
-    delta <- exp(ldelta + etaldelta)
+    kinfect <- exp(lkinfect + etalkinfect)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
+    k_target_refractory <- exp(lk_target_refractory + cov_omicron_lk_target_refractory * SARS_VARIANT_OMICRON +
+      cov_variant_unknown_lk_target_refractory * SARS_VARIANT_UNKNOWN + etalk_target_refractory)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau <- exp(ltau + e_omicron_ltau * SARS_VARIANT_OMICRON +
-      e_variant_unknown_ltau * SARS_VARIANT_UNKNOWN +
-      e_vaccine_ge2doses_ltau * SARS_VACCINE_GE2DOSES + etaltau)
+    tdelay_adapt <- exp(ltdelay_adapt + cov_omicron_ltdelay_adapt * SARS_VARIANT_OMICRON +
+      cov_variant_unknown_ltdelay_adapt * SARS_VARIANT_UNKNOWN +
+      cov_vaccine_ge2doses_ltdelay_adapt * SARS_VACCINE_GE2DOSES + etaltdelay_adapt)
     # Logit-normal on [0, 20] days (Methods: t0 restricted to 0-20 days)
     tdet_ind <- logitt_detection + etalogitt_detection
     t_detection <- 20 / (1 + exp(-tdet_ind))
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    V0 <- exp(lv0)
-    T0 <- exp(lt0)
+    V0 <- exp(lvirus0)
+    T0 <- exp(ltarget0)
 
     # tau is measured from detection (Table S4); the deposited simulation
     # code integrates from -t0 on a detection-relative clock and switches m
     # on when that clock passes tau. Here t is days since infection.
     time_detect <- t - t_detection
-    m_acq <- m_adapt * (time_detect > tau)
+    m_acq <- m_adapt * (time_detect > tdelay_adapt)
     # Methods: viral production is zero when IP < 1
-    prod_virus <- p * infected * (infected >= 1)
+    virus_production_rate <- prod_virus * infected * (infected >= 1)
 
     # Solver round-off drives virus to about -1e-10 once it is cleared;
     # the infection flux uses the non-negative part (identical whenever
     # virus >= 0), and the log10 output is floored at 1e-12 copies/mL.
     virus_pos <- max(virus, 0)
 
-    d/dt(target) <- -beta * target * virus_pos - phi * infected * target + rho * refractory
-    d/dt(refractory) <- phi * infected * target - rho * refractory
-    d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - m_acq * infected
-    d/dt(virus) <- prod_virus - kel_virus * virus
+    d/dt(target) <- -kinfect * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
+    d/dt(eclipse) <- kinfect * target * virus_pos - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - m_acq * infected
+    d/dt(virus) <- virus_production_rate - kel_virus * virus
     target(0) <- T0
     virus(0) <- V0
 

@@ -66,16 +66,16 @@ and the method of verification). Representative entries:
 |----------------------|-------|-------|-----------------|
 | `kinflux` (gluten influx) | 750000 (gluten) / 7500 (GFD) | pM/h | Table 2, reaction 1 |
 | `kd_iec` (IEC death) | 0.015462 | 1/h | Table 2, reaction 4,6 (in vitro ref 14, Fig S9) |
-| `ka_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
+| `kact_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
 | `Kact_iec`, `P`, `N` (occupancy) | 5000, 3, 10 | pM, -, - | Table 2, reaction 5 (ref 29, 30) |
-| `kd_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
-| `kt_g`, `Kzln`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
+| `kdeg_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
+| `ktransport_gluten`, `ec50_zonulin_permeability`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
 | `EC50_muc / EC50_deam / EC50_tg` | 3.5e6 / 7e5 / 7e5 | pM | Table 2, reaction 18,25 (ref 32,33) |
 | `ks2_if21` (IF-21 by T cells) | 12071 | 1/h | Table 2, reaction 23 (sum IFN-g 9256.74 + IL-21 2814.39) |
-| `ks_ab` / `kab_ta` / `Kab_ta` | 1.66 / 114703 / 0.0042 | pM/h, -, pM | Table 2, reaction 25 |
+| `ksyn_antibody` / `kab_ta` / `Kab_ta` | 1.66 / 114703 / 0.0042 | pM/h, -, pM | Table 2, reaction 25 |
 | `kcat_tg` / `e0_tg` / `Km_tg` | 1140 / 35087.72 / 2.5e8 | 1/h, pM, pM | Table 2, reaction 33 (ref 37, 38) |
-| `kva` (villous area) | 48.23 | - | Table 2, VA function (in vivo ref 28, Fig S14) |
-| compartment volumes `Vlum` / `Vlam` | 4.95 / 2.18 | L | Additional file 1, 'Estimation of compartmental volumes' |
+| `shape_villous_area` (villous area) | 48.23 | - | Table 2, VA function (in vivo ref 28, Fig S14) |
+| compartment volumes `v_gut_lumen` / `v_lamina_propria` | 4.95 / 2.18 | L | Additional file 1, 'Estimation of compartmental volumes' |
 | `d/dt` system (16 ODEs) | n/a | - | Additional file 1, ODE system |
 | 34 reaction rate laws | n/a | - | Additional file 1, Reaction rates |
 
@@ -234,9 +234,9 @@ drug_ss <- function(extra) {
 scenarios <- list(
   "TG-2 inhibitor"            = c(e0_tg = 0),
   "anti-IFN-gamma"            = c(kd_if21 = 1e5),
-  "anti-IL-15"                = c(kd_il15 = 1e5),
-  "Permeability inhibitor"    = c(ka_iec = 0),
-  "DQ2-blocking peptide"      = c(ka_apc = 0)
+  "anti-IL-15"                = c(kdeg_il15 = 1e5),
+  "Permeability inhibitor"    = c(kact_iec = 0),
+  "DQ2-blocking peptide"      = c(kact_apc = 0)
 )
 drug_tab <- lapply(names(scenarios), function(nm) {
   s <- drug_ss(scenarios[[nm]])
@@ -251,7 +251,7 @@ knitr::kable(drug_tab, digits = 1, caption = "Candidate-therapy predictions vs F
 #  - TG-2 inhibition only modestly lowers antibodies and barely changes villous area;
 #  - DQ2-blocking peptides abolish antibodies and give the largest villous recovery.
 tg2 <- drug_ss(c(e0_tg = 0))
-dq2 <- drug_ss(c(ka_apc = 0))
+dq2 <- drug_ss(c(kact_apc = 0))
 stopifnot(
   100 * tg2$ab / ab_gluten > 60 && 100 * tg2$ab / ab_gluten < 85, # paper 70-75%
   tg2$VA < 20, # TG-2 inhibitor barely moves villous area
@@ -271,9 +271,9 @@ The empirical villous-area function maps total IEC concentration to villous area
 (100% at the healthy IEC level of 0.0085 pM, 0% at zero IEC).
 
 ```{r va-curve, fig.cap = "Villous area vs total IEC concentration (Additional file 1 VA function)."}
-iectot <- seq(0, 0.0085, length.out = 200)
-va <- 48.23^(1 - iectot / 0.0085) * (iectot / 0.0085)^4 * 100
-ggplot(data.frame(iectot, va), aes(iectot, va)) +
+iec_total <- seq(0, 0.0085, length.out = 200)
+va <- 48.23^(1 - iec_total / 0.0085) * (iec_total / 0.0085)^4 * 100
+ggplot(data.frame(iec_total, va), aes(iec_total, va)) +
   geom_line(linewidth = 1) +
   labs(x = "Total IEC (pM)", y = "Villous area (%)",
        title = "Empirical villous-area function")
@@ -289,7 +289,7 @@ ggplot(data.frame(iectot, va), aes(iectot, va)) +
   main-text "uM" appears to be a unit slip.
 - **Drug scenarios start from the disease steady state.** Figure 4 applies each
   therapy to an established celiac patient on a gluten-containing diet. Starting
-  a therapy that blocks IEC activation (the permeability inhibitor, `ka_iec = 0`)
+  a therapy that blocks IEC activation (the permeability inhibitor, `kact_iec = 0`)
   from the healthy resting state instead would prevent disease from ever
   developing; the paper's and this vignette's drug predictions therefore
   initialize at the gluten-diet steady state, where the pre-existing epithelial
@@ -311,8 +311,8 @@ ggplot(data.frame(iectot, va), aes(iectot, va)) +
   IIV and only a nominal residual error; it is intended for typical-value
   simulation, not for fitting individual data.
 - **Parameter naming.** The activation-rate constants keep the paper's `k_a`
-  notation (`ka_iec`, `ka_iel`, `ka_apc`, `ka_t`, `ka_t2`). The convention
-  checker flags `ka_apc` as if it were a PK absorption-rate constant that should
+  notation (`kact_iec`, `kact_iel`, `kact_apc`, `kact_tcell`, `kact_t2`). The convention
+  checker flags `kact_apc` as if it were a PK absorption-rate constant that should
   be log-transformed; here it is a mechanistic activation rate held fixed, so the
   warning is a false positive and is left as a single known convention warning.
 - No correction or erratum to Demin 2013 (BMC Syst Biol 7:56) was found as of

@@ -39,10 +39,7 @@ Merali_2023_apixaban <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "cyp3a4_hill",
-    "cyp3a4_t50"
-  )
+  paper_specific_parameters <- c("cyp3a4_hill", "cyp3a4_t50")
 
   compartmentData <- list(
     depot = list(analyte = "apixaban", units = "mg", specimen = "administration site", verified = TRUE),
@@ -80,13 +77,13 @@ Merali_2023_apixaban <- function() {
     label("Apparent peripheral volume of distribution; Vp/F (L)") # Table 2 theta5 = 18
 
     # Covariate effects: Table 2.
-    e_wt_vc <- 0.879
+    cov_wt_vc <- 0.879
     label("Power exponent on (WT / 67.4) for Vc/F (unitless)") # Table 2 theta8 = 0.879
-    e_wt_cl <- 0.71
+    cov_wt_cl <- 0.71
     label("Power exponent on (WT / 67.4) for CL/F (unitless)") # Table 2 theta9 = 0.71
-    e_age_q <- 0.663
+    cov_age_q <- 0.663
     label("Power exponent on (AGE / 25) for Q/F (unitless)") # Table 2 theta10 = 0.663
-    e_ped9m_ka <- 1.42
+    cov_ped9m_ka <- 1.42
     label("Proportional shift in ka for subjects aged 9 months to <18 years (unitless)") # Table 2 theta11 = 1.42
 
     # Fixed CYP3A4 maturation function on CL/F (Bouillon-Pichault 2011,
@@ -101,7 +98,7 @@ Merali_2023_apixaban <- function() {
 
     # Relative bioavailability: dose-dependent reduction above 2.5 mg and a
     # neonatal-formulation factor (paper equations for TVF1 and F1).
-    lgamma <- log(0.884)
+    lpow_fdepot_dose <- log(0.884)
     label("Shape parameter of the dose-relative-bioavailability relationship (unitless)") # Table 2 theta6 = 0.884
     logitifdepot50 <- -0.465
     label("Logit of the maximum fractional reduction in relative bioavailability, reached at a 50-mg dose (unitless)") # Table 2 theta7 = -0.465
@@ -139,15 +136,15 @@ Merali_2023_apixaban <- function() {
     # Indicator for ages 9 months to <18 years (PED9M); 0 below 9 months and
     # in adults.
     ped9m <- (AGE >= 0.75) * (AGE < 18)
-    ka <- exp(lka + etalka) * (1 + ped9m * e_ped9m_ka)
+    ka <- exp(lka + etalka) * (1 + ped9m * cov_ped9m_ka)
 
     # Fixed CYP3A4 maturation of CL/F.
     fmat <- cyp3a4_birth +
       (1 - cyp3a4_birth) * AGE^cyp3a4_hill / (AGE^cyp3a4_hill + cyp3a4_t50^cyp3a4_hill)
-    cl <- exp(lcl + etalcl) * (WT / 67.4)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 67.4)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 67.4)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 67.4)^cov_wt_vc
     vp <- exp(lvp + etalvp)
-    q <- exp(lq + etalq) * (AGE / 25)^e_age_q
+    q <- exp(lq + etalq) * (AGE / 25)^cov_age_q
 
     kel <- cl / vc
     k12 <- q / vc
@@ -156,10 +153,10 @@ Merali_2023_apixaban <- function() {
     # Relative bioavailability: 1 at doses of 2.5 mg or less; above 2.5 mg
     # reduced by up to expit(logitifdepot50) at 50 mg. The excess is clamped
     # at zero so lower doses cannot raise a negative base to a power.
-    gamma <- exp(lgamma)
+    pow_fdepot_dose <- exp(lpow_fdepot_dose)
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
-    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
+    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^pow_fdepot_dose
     fform <- 1 + FORM_CAPSULE * (fdepot_capsule - 1)
 
     d/dt(depot) <- -ka * depot

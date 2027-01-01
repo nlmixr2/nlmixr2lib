@@ -1,0 +1,251 @@
+---
+title: "CAR-T cell cytotoxicity and proliferation (Shah 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CAR-T cell cytotoxicity and proliferation (Shah 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Shah et al. built a data-driven ordinary-differential-equation (ODE) model of
+the cytotoxicity and proliferation of a bispecific anti-CD19/CD20 CAR-T product
+(**LV20.19**) in an *in vitro* xCELLigence co-culture assay. CD19/20+ Raji
+tumour cells are seeded into the well and grow logistically; CAR-T cells are
+added after 24 hours together with co-manufactured untransduced T cells, and the
+CAR-T cells lyse tumour through a ratio-dependent Hill cytolysis function. The
+cytolysis then drives CAR-T proliferation through a sigmoidal (Hill) function
+modulated by a Gompertz-type effector carrying-capacity term. Product-specific
+parameter sets were estimated for each of 45 patients; this article packages the
+single "mean-data" parameter set the authors estimated from the mean of all
+patient datasets.
+
+```{r model}
+mod <- readModelDb("Shah_2026_lv2019cart_invitro")
+```
+
+* Citation: `r rxode2::rxode2(mod)$reference`
+* Description: `r rxode2::rxode2(mod)$description`
+* Article: <https://doi.org/10.3389/fimmu.2026.1707783>
+* Supplement (parameter bounds and mean-data estimates, Supplementary Table 1):
+  <https://www.frontiersin.org/articles/10.3389/fimmu.2026.1707783/full#supplementary-material>
+
+# Population
+
+The parameters come from *in vitro* cytotoxicity assays of CAR-T products from
+45 patients with B-cell malignancies (CLL, DLBCL, FL, MCL) enrolled in the
+LV20.19 CAR-T trial. Each product was co-cultured with CD19/20+ Raji cells at
+effector-to-target (E:T) ratios of 1:1, 6.25:1 and 25:1, with effectors added at
+24 hours. Transduction efficiency (the fraction of effector cells expressing the
+CAR) ranged 9.8-48.8% (mean 24.87%, SD 8.75%), setting the CAR-T vs. untransduced
+split of the added effectors.
+
+```{r population}
+mod()$population[c("species", "n_subjects", "disease_state", "dose_range")]
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Shah_2026_lv2019cart_invitro.R`. The three
+ODEs are main-text Equations 6-8, the Hill cytolysis function is Equation 9, and
+the sigmoidal proliferation function is Equation 10 (all confirmed against the
+article's JATS MathML). Parameter values are the "Mean data parameter estimate"
+column of Supplementary Table 1.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| kp1 (tumour logistic growth rate) | 0.11 /h | Supp Table 1, mean-data [0, 0.40] |
+| CT (tumour carrying capacity) | 1.27e5 cells | Supp Table 1, mean-data [4e4, 3e5] |
+| kc (saturated cytolytic rate) | 0.12 /h | Supp Table 1, mean-data [0, 0.40] |
+| Kmr (ratio half-saturation) | 1.16 | Supp Table 1, mean-data [0, 4] |
+| n (cooperativity exponent) | 0.80 | Supp Table 1, mean-data [0, 4] |
+| kp2 (proliferation rate) | 0.04 /h | Supp Table 1, mean-data [0, 0.20] |
+| Kmp (proliferation half-saturation) | 2.30e3 cells/h | Supp Table 1, mean-data [1e2, 4e4] |
+| CE (effector carrying capacity) | 4.49e5 cells | Supp Table 1, mean-data [9e4, 6e5] |
+| kd (basal death rate) | 3.20e-3 /h | Supp Table 1, mean-data [0, 0.02] |
+| dT/dt = kp1*T*(1 - T/CT) - FC | n/a | Equation 6 |
+| dCART/dt = FP*ln((TC+CART)/CE) - kd*CART | n/a | Equation 7 |
+| dTC/dt = -kd*TC | n/a | Equation 8 |
+| FC = kc*(CART/T)^n / (Kmr^n + (CART/T)^n) * T | n/a | Equation 9 |
+| FP = kp2*FC^2 / (Kmp^2 + FC^2) * CART | n/a | Equation 10 |
+
+# Assay set-up
+
+The event table reproduces the published assay: 4e4 Raji cells are seeded at
+t = 0, and the effectors (CAR-T + untransduced T cells) are added at t = 24 h at
+the chosen E:T ratio. The CAR-T / untransduced split follows the mean
+transduction efficiency (24.87%).
+
+```{r assay}
+mod_tv <- rxode2::zeroRe(mod)
+
+te <- 0.2487 # mean transduction efficiency (Methods)
+tumor0 <- 4e4 # Raji cells seeded at t = 0 (Methods)
+
+solve_et <- function(ratio, tmax = 72, dt = 0.5, with_effectors = TRUE) {
+  effectors <- ratio * tumor0
+  ev <- rxode2::et(amt = tumor0, cmt = "tumor", time = 0)
+  if (with_effectors) {
+    ev <- rxode2::et(ev, amt = te * effectors, cmt = "cart", time = 24)
+    ev <- rxode2::et(ev, amt = (1 - te) * effectors, cmt = "tc", time = 24)
+  }
+  ev <- rxode2::et(ev, seq(0, tmax, by = dt))
+  s <- as.data.frame(rxode2::rxSolve(mod_tv, ev, method = "lsoda", atol = 1e-9, rtol = 1e-9))
+  s$ratio <- ratio
+  s
+}
+```
+
+# Tumour-cell trajectories across E:T ratios (Supplementary Figure 6C)
+
+Supplementary Figure 6 shows the mean-data simulation of the assay across a range
+of initial E:T ratios. We reproduce the tumour-cell population (panel C): the
+effector-free control grows logistically to its carrying capacity, and tumour
+clearance deepens with increasing E:T ratio.
+
+```{r traj}
+ratios <- c(0.5, 1, 6.25, 12.5, 25)
+sim <- dplyr::bind_rows(lapply(ratios, solve_et))
+sim$ratio_lbl <- factor(paste0(sim$ratio, ":1"), levels = paste0(ratios, ":1"))
+ctrl <- solve_et(0, with_effectors = FALSE)
+
+stopifnot(!anyNA(sim$tumor_cells), !anyNA(ctrl$tumor_cells))
+stopifnot(all(sim$tumor >= -1e-6 * max(sim$tumor)))
+
+ggplot(sim, aes(time, tumor, colour = ratio_lbl)) +
+  geom_line() +
+  geom_line(data = ctrl, aes(time, tumor), colour = "black", linetype = "dashed") +
+  geom_vline(xintercept = 24, linetype = "dotted", colour = "grey50") +
+  labs(
+    x = "Time (h)", y = "Tumour cells", colour = "E:T ratio",
+    title = "Supplementary Figure 6C - tumour-cell population by E:T ratio",
+    caption = "Dashed black: effector-free control (added at 24 h, dotted line). Replicates Supp. Fig. 6C of Shah 2026."
+  )
+```
+
+# Percent cytolysis vs. E:T ratio (Supplementary Figure 6B)
+
+Percent cytolysis is the tumour reduction relative to the effector-free control
+at the end of the assay (72 h). The paper reports that cytolysis is negligible
+below an E:T ratio of 1:2 and that it increases with E:T ratio, with the depth of
+cytolysis saturating at high ratios. The mean-data parameter set (n = 0.80) gives
+the graded cytolysis the authors describe for lower cooperativity values.
+
+```{r cytolysis}
+t_end <- 72
+tumor_ctrl_end <- ctrl$tumor[ctrl$time == t_end]
+
+cytolysis <- sim |>
+  dplyr::filter(time == t_end) |>
+  dplyr::group_by(ratio) |>
+  dplyr::summarise(
+    tumor_end = tumor[1],
+    pct_cytolysis = (1 - tumor[1] / tumor_ctrl_end) * 100,
+    .groups = "drop"
+  )
+
+cytolysis |>
+  dplyr::transmute(
+    `E:T ratio` = paste0(ratio, ":1"),
+    `Tumour cells (72 h)` = round(tumor_end),
+    `% cytolysis` = round(pct_cytolysis, 1)
+  ) |>
+  knitr::kable(caption = "Percent cytolysis at 72 h vs. the effector-free control.")
+
+ggplot(cytolysis, aes(ratio, pct_cytolysis)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    x = "Initial E:T ratio (log scale)", y = "% cytolysis at 72 h",
+    title = "Supplementary Figure 6B - cytolysis vs. E:T ratio",
+    caption = "Replicates the cytolysis-saturation trend of Supp. Fig. 6B of Shah 2026."
+  )
+```
+
+```{r structural-checks}
+# Structural checks. A mis-transcribed rate, capacity or dose would break these.
+# 1. The effector-free control grows logistically toward its carrying capacity
+#    (CT = 1.27e5) and never exceeds it.
+stopifnot(
+  tumor_ctrl_end > tumor0, # net growth from the 4e4 seed
+  tumor_ctrl_end < 1.27e5 * 1.001, # capped at CT
+  all(ctrl$tumor <= 1.27e5 * 1.001)
+)
+
+# 2. Cytolysis is monotonically non-decreasing in the E:T ratio.
+stopifnot(all(diff(cytolysis$pct_cytolysis) > 0))
+
+# 3. Negligible cytolysis at the lowest ratio (below 1:2, the paper's threshold),
+#    substantial cytolysis at the highest ratio (25:1).
+lo <- cytolysis$pct_cytolysis[cytolysis$ratio == 0.5]
+hi <- cytolysis$pct_cytolysis[cytolysis$ratio == 25]
+stopifnot(lo < 10, hi > 60)
+```
+
+# CAR-T cell proliferation (Supplementary Figure 6E)
+
+The Gompertz-type carrying-capacity term (Equation 7) lets the CAR-T population
+expand only once the total effector pool and tumour-driven proliferation support
+it; at high E:T ratios the effectors exceed the effector carrying capacity
+(CE = 4.49e5) and the proliferation term turns net-positive.
+
+```{r cart}
+sim |>
+  dplyr::filter(time >= 24) |>
+  ggplot(aes(time, cart, colour = ratio_lbl)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "CAR-T cells", colour = "E:T ratio",
+    title = "Supplementary Figure 6E - CAR-T cell population by E:T ratio",
+    caption = "Replicates Supp. Fig. 6E of Shah 2026 (effectors added at 24 h)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Typical-value (mean-data) parameter set, no IIV.** The authors estimated a
+  product-specific parameter set for each of the 45 patients by minimising an
+  unweighted sum-squared residual with the `fmincon` algorithm (MATLAB 2024b,
+  1000 Monte Carlo restarts), not a mixed-effects fit. The packaged model uses
+  the single "mean data parameter estimate" set (Supplementary Table 1); the
+  per-parameter "Mean standard deviation" column is the descriptive spread of the
+  45 individual point estimates, not an estimation variance, so no between-subject
+  variability is encoded.
+- **No residual-error model.** The deterministic SSR fit reports goodness of fit
+  (R-squared, SSR) but no residual-error magnitude, so the tumour-cell output
+  carries a fixed-zero additive error.
+- **Output is the tumour-cell population.** The assay measures a cellular-impedance
+  cell index (CI) that the authors convert to cell numbers through per-patient
+  linear calibration curves (Supplementary Figure 3). Those calibrations are
+  patient-specific and not published as universal constants, so the model works in
+  biological cell numbers and the article validates the tumour-cell population and
+  derived percent cytolysis rather than CI. The observation variable
+  `tumor_cells` is a paper-mechanistic cell-count endpoint with no canonical
+  register name; `checkModelConventions()` flags it as a non-canonical single
+  output, which is expected for this model class.
+- **The CAR-T / untransduced split uses the mean transduction efficiency.** The
+  effectors added at 24 h are split into CAR-T (`cart`) and untransduced T cells
+  (`tc`) by the cohort-mean transduction efficiency (24.87%); an individual
+  assay would use that product's own efficiency (9.8-48.8%).
+- **Units of CT.** Supplementary Table 1 lists CT with the unit "1/cells", but
+  Equation 6 uses it as `(1 - T/CT)`, which requires CT in cells (and its
+  estimation bounds, 4e4-3e5, are cell counts). The model encodes CT as a tumour
+  carrying capacity in cells, consistent with the equation and the bounds.
+- **Clinical-trial identifier.** The Methods cite clinical trial NCT04186520 as
+  the CAR-T product source; the figure captions additionally cite NCT03019055.
+  Both identifiers are recorded in the model `reference`.
+- As of the 2026-12 literature check there is no correction notice for this
+  article.
+```

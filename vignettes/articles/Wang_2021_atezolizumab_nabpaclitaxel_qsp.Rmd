@@ -121,12 +121,12 @@ data.frame(
 The SimBiology model was built with unit conversion switched on. Every `ini()`
 value is converted to one base system: day, litre (dm^3), dm^2, nmol, cell, ug
 and mU. Each line keeps the tabulated value and unit in its trailing comment.
-The authors' driver script defines two user units. `cell` is a molecule-like
+The authors' driver script defines two user units. `unit_cell` is a molecule-like
 count, and `mU` (arginase-I enzyme activity) is a concentration equal to
 mole/liter. Arginase-I only enters the model through ratios with other mU
 quantities, so it is carried in its own mU dimension. Dimensional analysis of
 every rate law and rule in the export is consistent in this system, and no
-expression needs `cell` to equal `molecule`.
+expression needs `unit_cell` to equal `molecule`.
 
 The states are chosen so that the solver's absolute tolerance is meaningful:
 
@@ -356,7 +356,7 @@ ev_typ <- do.call(rbind, lapply(seq_along(regimens), function(i) {
 }))
 typ <- solve(ev_typ) |>
   dplyr::filter(time >= t_init) |>
-  dplyr::mutate(Regimen = names(regimens)[id], day = time - t_init) |>
+  dplyr::mutate(Regimen = names(regimens)[id], unit_day = time - t_init) |>
   dplyr::group_by(Regimen) |>
   dplyr::mutate(pct_change = 100 * (tumour_diameter_cm / tumour_diameter_cm[1] - 1)) |>
   dplyr::ungroup()
@@ -365,7 +365,7 @@ typ |>
   tidyr::pivot_longer(c(pct_change, CD8_density), names_to = "Output", values_to = "value") |>
   dplyr::mutate(Output = dplyr::recode(Output, pct_change = "Tumour diameter, % change",
                                        CD8_density = "CD8+ density in tumour (cell/mL)")) |>
-  ggplot(aes(day, value, colour = Regimen)) +
+  ggplot(aes(unit_day, value, colour = Regimen)) +
   geom_line() +
   facet_wrap(~Output, scales = "free_y", ncol = 1) +
   labs(x = "Day of treatment", y = NULL) +
@@ -375,8 +375,8 @@ typ |>
 best <- typ |>
   dplyr::group_by(Regimen) |>
   dplyr::summarise(best_pct_change = min(pct_change),
-                   week8_pct_change = pct_change[day == 56],
-                   CD8_week8_over_pre = CD8_density[day == 56] / CD8_density[1])
+                   week8_pct_change = pct_change[unit_day == 56],
+                   CD8_week8_over_pre = CD8_density[unit_day == 56] / CD8_density[1])
 knitr::kable(best, digits = 2, caption = "Baseline patient: tumour response and CD8+ expansion.")
 ```
 
@@ -464,13 +464,13 @@ vp <- data.frame(
   k_c_resist = r_lnorm(1e-4, 1),
   k_secr_angiogenic_nabp = r_lnorm(0.017, 1) * 1e-6,              # pg -> ug per cell per day
   k_c1_death = r_lunif(1e-5, 1e-3),
-  k_t1 = r_lunif(0.01, 1),
+  kdeath_tcell_exhaustion = r_lunif(0.01, 1),
   k_treg = r_lunif(0.01, 1),
   c1_pdl1_base = r_lunif(9000, 180000) / navg,      # molecule -> nmol
   apc_pdl1_base = r_lunif(13000, 266666) / navg,
   k_k_g = r_unif(2.9, 6.9),
-  vmcl = r_unif(6500, 9836) * 24,                   # ug/h -> ug/day
-  kcl = r_unif(24.9, 58.9),
+  vmax_nabpaclitaxel = r_unif(6500, 9836) * 24,                   # ug/h -> ug/day
+  km_elimination_nabp = r_unif(24.9, 58.9),
   vmax_distribution_nabp = r_unif(190694, 540445) * 24,
   km_distribution_nabp = r_unif(2210, 7910),
   bsa = r_unif(1.3, 2.4) * 100,                     # m^2 -> dm^2
@@ -518,12 +518,12 @@ run_arm <- function(atezo_mg, atezo_ii, nabp_mg_m2) {
 # >= 20% (and >= 0.5 mm) from its nadir within the first 8 weeks; otherwise SD.
 recist <- function(d) {
   D <- d$tumour_diameter_cm
-  day <- d$time - d$time[1]
+  unit_day <- d$time - d$time[1]
   pc <- 100 * (D / D[1] - 1)
   i_min <- which.min(D)
   regrow <- max(D[i_min:length(D)]) >= 1.2 * D[i_min] &&
     (max(D[i_min:length(D)]) - min(D)) * 10 >= 0.5
-  t_prog <- if (regrow) day[i_min - 1 + which(D[i_min:length(D)] >= 1.2 * D[i_min])[1]] else Inf
+  t_prog <- if (regrow) unit_day[i_min - 1 + which(D[i_min:length(D)] >= 1.2 * D[i_min])[1]] else Inf
   status <- if (min(pc) <= -30) {
     if (min(D) < 0.2) "CR" else "PR"
   } else if (regrow && t_prog <= 56) "PD" else "SD"
@@ -627,7 +627,7 @@ stopifnot(
    (8.2 mL) tumour. The spreadsheet is the paper's own model table, so its
    value is used.
 
-2. **User units come from the authors' driver script.** `cell` is defined as a
+2. **User units come from the authors' driver script.** `unit_cell` is defined as a
    molecule-like count and `mU` as mole/liter. These definitions are not in the
    supplement. Both are needed to read the arginase-I rows (`k_sec_argi` in
    mU*uL/cell/day, species `ArgI` in mU) as a secretion rate and a

@@ -99,18 +99,18 @@ table below collects them in one place for review.
 | Closed-form `C(t)` | n/a | Section 2.2.1, third display equation |
 | `MATi = ai / bi`, `V/F = 100 / FAIV`, `CL/F = Dose / AUC` | n/a | Section 2.2.1, final three display equations |
 | Categorical covariate model on `log(b2)` | n/a | Section 2.2.2, categorical-covariate equation and the `log(b2)` IIV equation |
-| `lntr1` (a1 = 1280.97) | 1279.97 | Table 2, `a1` (RSE 0.25%) |
-| `lmtt1` (a1/b1) | 3.061 h | Table 2, `a1` = 1280.97 and `b1` = 418.42 1/h |
-| `lntr2` (a2 = 395.34) | 394.34 | Table 2, `a2` (RSE 2.30%) |
-| `lmtt2` (a2/b2) | 4.131 h | Table 2, `a2` = 395.34 and `b2` = 95.69 1/h |
+| `lntr_fast` (a1 = 1280.97) | 1279.97 | Table 2, `a1` (RSE 0.25%) |
+| `lmtt_fast` (a1/b1) | 3.061 h | Table 2, `a1` = 1280.97 and `b1` = 418.42 1/h |
+| `lntr_slow` (a2 = 395.34) | 394.34 | Table 2, `a2` (RSE 2.30%) |
+| `lmtt_slow` (a2/b2) | 4.131 h | Table 2, `a2` = 395.34 and `b2` = 95.69 1/h |
 | `lfdepot` (r) | 0.79 | Table 2, `r` (RSE 2.14%) |
 | `lvc` (100/FAIV) | 12.71 L | Table 2, `FAIV` = 7.87 mg/L (RSE 3.35%) |
 | `lkel` (lambda) | 1.81 1/h | Table 2, `lambda` (RSE 7.48%) |
 | `lrbase` (C0) | 2.21 mg/L | Table 2, `C0` (RSE 6.50%) |
-| `e_tx_heart_lung_hct_mtt2` | -0.59 | Table 2, `beta_b2_cardiac, pulmonary, bone marrow transplantations` = +0.59 on `log(b2)` (RSE 47.1%); sign inverts on `log(MAT2)` |
-| `e_dis_autoimmune_mtt2` | +0.17 | Table 2, `beta_b2_autoimmune diseases` = -0.17 on `log(b2)` (RSE 188%); sign inverts on `log(MAT2)` |
-| `etalmtt1` | 0.8464 | Table 2, IIV `b1` = 0.92 SD (RSE 44.9%); variance = SD^2 |
-| `etalmtt2` | 0.2704 | Table 2, IIV `b2` = 0.52 SD (RSE 16.1%) |
+| `cov_tx_heart_lung_hct_mtt_slow` | -0.59 | Table 2, `beta_b2_cardiac, pulmonary, bone marrow transplantations` = +0.59 on `log(b2)` (RSE 47.1%); sign inverts on `log(MAT2)` |
+| `cov_dis_autoimmune_mtt_slow` | +0.17 | Table 2, `beta_b2_autoimmune diseases` = -0.17 on `log(b2)` (RSE 188%); sign inverts on `log(MAT2)` |
+| `etalmtt_fast` | 0.8464 | Table 2, IIV `b1` = 0.92 SD (RSE 44.9%); variance = SD^2 |
+| `etalmtt_slow` | 0.2704 | Table 2, IIV `b2` = 0.52 SD (RSE 16.1%) |
 | `etalvc` | 0.0144 | Table 2, IIV `FAIV` = 0.12 SD (RSE 11.0%) |
 | `etalkel` | 0.1936 | Table 2, IIV `lambda` = 0.44 SD (RSE 14.2%) |
 | `etalrbase` | 0.2401 | Table 2, IIV `C0` = 0.49 SD (RSE 10.8%) |
@@ -493,7 +493,7 @@ adjusted to close the gap; the discrepancy is reported as found.
 * **Inter-occasion variability is not encoded.** Table 2 reports IOV on `b1`
   (SD 1.08, RSE 28.5%), estimated from sequential visits. Library model files
   omit IOV by nlmixr2lib convention, since no occasion column is assumed; a
-  user who needs it can add an IOV term on `lmtt1` with variance 1.08^2. The
+  user who needs it can add an IOV term on `lmtt_fast` with variance 1.08^2. The
   authors themselves caution that highly variable visit intervals (mean 201
   days, range 2 to 813) may have biased this estimate.
 * **The autoimmune-disease effect is retained despite being non-significant.**
@@ -501,7 +501,7 @@ adjusted to close the gap; the discrepancy is reported as found.
   be disregarded", but Section 4 confirms the authors "retained it in the model
   used for pcVPC simulations". It is retained here for fidelity to the model
   the authors simulated from. Users wanting the reduced model can set
-  `e_dis_autoimmune_mtt2` to 0.
+  `cov_dis_autoimmune_mtt_slow` to 0.
 * **Covariates screened but not retained** (sex, age, time since
   transplantation, immunosuppressive co-medication, analytical method) are
   recorded in the model file's `covariatesDataExcluded` list rather than

@@ -1,11 +1,20 @@
 names:
 - fm_125d3
+- fm_aat
+- fm_acinh
+- fm_bibf1202
+- fm_eddp
+- fm_hydroxy
+- fm_ina
+- fm_measured_metabolites
+- fm_napa
 - fm_1ohm
 - fm_25d3
 - fm_9oh
 - fm_9oh_em
 - fm_9oh_im
 - fm_9oh_pm
+- fm_6tgn
 - fm_aca
 - fm_acmpag
 - fm_afhpa
@@ -63,6 +72,11 @@ names:
 - fm_ugt
 - fm_ugt1a1
 - fm_vagina
+- fm_gluc_frac
+- fm_liver_t4_t3
+- fm_other_t4_t3
+- fm_liver_ceo1
+- fm_lung_ceo1
 type: paper-named-param
 role: Fraction of a parent drug's clearance routed to one named elimination pathway,
   used when a paper splits the metabolic flux across two or more identified routes
@@ -71,7 +85,7 @@ role: Fraction of a parent drug's clearance routed to one named elimination path
   route written inline as `1 - fm_a - fm_b`. The family shape is `fm_<pathway>`, where
   `<pathway>` is a lowercase token naming the route -- an enzyme (`fm_cyp3a4`, `fm_cyp3a5`)
   or the metabolite that route forms, reusing the metabolite suffix registered in
-  `compartment-names.md` (`fm_h4`, `fm_m3g`, `fm_m6g`).
+  `data-raw/registers/compartments/` (`fm_h4`, `fm_m3g`, `fm_m6g`).
 source_aliases:
 - alias: fmCYP3A4
   note: '`fmCYP3A4` -- Pei 2023 Table 1 notation for the CYP3A4 fraction (`fmCYP3A`
@@ -86,7 +100,7 @@ source_aliases:
   from: bullet
 - alias: fmcarbo
   note: '`fmcarbo` -- Jung 2024 Table 3 notation for the clopidogrel carboxylic acid
-    fraction; see the `cloca` metabolite suffix in `compartment-names.md`.'
+    fraction; see the `cloca` metabolite suffix in `data-raw/registers/compartments/`.'
   from: bullet
 - alias: fmothers
   note: '`fmothers` -- Jung 2024 Table 3 notation for the residual route, and the
@@ -119,5 +133,62 @@ example_models:
 notes: 'A new pathway may be added to the heading without a fresh naming ruling so
   long as `<pathway>` is lowercase and matches the enzyme or the canonical metabolite
   suffix it names. Three conventions the family fixes, each of which had already drifted:'
+former_names:
+- name: a2
+  now: fm_other_t4_t3
+  models: 1
+  step: one-meaning
+- name: a1
+  now: fm_liver_t4_t3
+  models: 1
+  step: numbered-series
+- name: lfm3
+  now: lfm_6tgn
+  models: 2
+  step: grandfathered-list
+- name: e_fm
+  now: fm_mpag
+  models: 1
+  step: short-names
+- name: form
+  now: fm_napa
+  models: 1
+  step: short-names
+- name: lclf
+  now: lfm_eddp
+  models: 2
+  step: short-names
+- name: lffm
+  now: lfm_bibf1202
+  models: 1
+  step: short-names
+- name: lfm1
+  now: lfm_hydroxy
+  models: 1
+  step: short-names
+- name: logitfm2
+  now: logitfm_measured_metabolites
+  models: 1
+  step: short-names
+- name: sel
+  now: fm_aat
+  models: 2
+  step: short-names
+- name: logitfr_acinh
+  now: logitfm_acinh
+  models: 1
+  step: short-stems
+- name: logitfr_ina
+  now: logitfm_ina
+  models: 1
+  step: short-stems
+- name: alphal
+  now: fm_liver_ceo1
+  models: 1
+  step: greek-fused
+- name: alphalu
+  now: fm_lung_ceo1
+  models: 1
+  step: greek-fused
 gloss: canonical fraction metabolised by a named pathway
 section: Paper-named mechanistic parameters

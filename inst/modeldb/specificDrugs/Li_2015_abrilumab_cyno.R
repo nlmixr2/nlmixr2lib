@@ -61,7 +61,7 @@ Li_2015_abrilumab_cyno <- function() {
     lk12 <- log(0.617); label("Central-to-peripheral rate constant K12 (1/day)") # Table 2: K12 = 0.617 /day (13 %SE)
     lk21 <- log(0.877); label("Peripheral-to-central rate constant K21 (1/day)") # Table 2: K21 = 0.877 /day (8.8 %SE)
     lkd <- fixed(log(0.013)); label("Equilibrium dissociation constant Kd (nmol/L)") # Table 2: Kd fixed to 0.013 nmol/L (in vitro EC50, monkey primary T cells)
-    lrtot <- log(9.18); label("Total alpha4beta7 receptor concentration Rtot (nmol/L)") # Table 2: Rtot = 9.18 nmol/L (20 %SE)
+    ltarget_total <- log(9.18); label("Total alpha4beta7 receptor concentration Rtot (nmol/L)") # Table 2: Rtot = 9.18 nmol/L (20 %SE)
     lkint <- log(0.0215); label("Internalization rate constant of the drug-receptor complex Kint (1/day)") # Table 2: Kint = 0.0215 /day (6.0 %SE)
     lfdepot <- fixed(log(1)); label("SC bioavailability F1 (fraction)") # Results: F1 'set to 1.0 (or 100%) to stabilize the model'
 
@@ -79,7 +79,7 @@ Li_2015_abrilumab_cyno <- function() {
       0.642 * sqrt(log(1 + 0.441^2) * log(1 + 0.461^2)),
       log(1 + 0.461^2)
     ) # Table 2: IIV CL 44.1%, Vc 46.1%, correlation CL-Vc 0.642
-    etalrtot ~ log(1 + 1.80^2) # Table 2: IIV Rtot 180%
+    etalreceptor_total ~ log(1 + 1.80^2) # Table 2: IIV Rtot 180%
 
     propSd <- 0.201; label("Proportional residual error (fraction)") # Table 2: proportional residual error 20.1% CV
     addSd <- 1.11; label("Additive residual error (nmol/L)") # Table 2: additive residual error SD 1.11 nmol/L
@@ -92,7 +92,7 @@ Li_2015_abrilumab_cyno <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kd <- exp(lkd)
-    rtot <- exp(lrtot + etalrtot)
+    target_total <- exp(ltarget_total + etalreceptor_total)
     kint <- exp(lkint)
     fdepot <- exp(lfdepot)
     e0 <- exp(le0)
@@ -110,29 +110,29 @@ Li_2015_abrilumab_cyno <- function() {
     # state holds total (free + bound) drug; free drug Cf solves
     # Ctot = Cf + Rtot * Cf / (Kd + Cf). Table 2 carries no receptor
     # degradation rate, so total receptor is held at Rtot (kdeg = kint).
-    ctot <- central / vc * nm_per_mgml
-    disc <- ctot - rtot - kd
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
-    cbound <- ctot - cfree
+    Cc_total <- central / vc * nm_per_mgml
+    disc <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))
+    Cc_bound <- Cc_total - Cc_unbound
 
     # Linear elimination and distribution act on free drug; the
     # drug-receptor complex is internalized at Kint.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - ((cl / vc + k12) * cfree + kint * cbound) * vc * mg_per_nmml + k21 * peripheral1
-    d/dt(peripheral1) <- k12 * cfree * vc * mg_per_nmml - k21 * peripheral1
+    d/dt(central) <- ka * depot - ((cl / vc + k12) * Cc_unbound + kint * Cc_bound) * vc * mg_per_nmml + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc * mg_per_nmml - k21 * peripheral1
 
     f(depot) <- fdepot
 
     # Free alpha4beta7 receptor MFI on total CD4+ T cells, driven by the
     # serum concentration in ug/mL (Methods Emax equation). Algebraic only:
     # the paper reports no PD variability.
-    conc_ugml <- cfree * mw / 1000
+    conc_ugml <- Cc_unbound * mw / 1000
     mfi_a4b7 <- e0 * (1 - emax * conc_ugml / (ec50 + conc_ugml))
 
     # The dependent variable is the free concentration Cf (Methods, 'PK
     # structural models'), in nmol/L. The human projection in Table 4
     # reproduces only on Cf, not on total drug.
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

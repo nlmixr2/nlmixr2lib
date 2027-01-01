@@ -76,10 +76,10 @@ str(ui$population)
 | `sensitive_cells(0) = 1`, all other states 0 | x0 = (1, 0, 0, 0, 0) | Methods, 'Computational methods' and 'Optimal control formulation' |
 | Piecewise-linear interpolation in log10(concentration) | knots 0.032, 0.32, 3.2 uM | Methods, 'Computational methods'; Supplementary Information S.1; `smoothed_rates.ipynb` (`np.interp`) |
 | `cell_count = S + R` | N = S + R | Eq 3 |
-| `lp_sens_c0p032`, `lp_sens_c0p32`, `lp_sens_c3p2` | log(0.0532), log(0.0722), log(0.0880) | Table 1, row rS |
+| `lkgrow_sens_c0p032`, `lkgrow_sens_c0p32`, `lkgrow_sens_c3p2` | log(0.0532), log(0.0722), log(0.0880) | Table 1, row rS |
 | `lkkill_sens_c0p032`, `lkkill_sens_c0p32`, `lkkill_sens_c3p2` | log(0.1855), log(0.4012), log(0.6924) | Table 1, row dS |
 | `lkmut_c0p032`, `lkmut_c0p32`, `lkmut_c3p2` | log(0.2520), log(0.1963), log(0.1048) | Table 1, row alpha |
-| `lp_resist_c0p032`, `lp_resist_c0p32`, `lp_resist_c3p2` | log(0.0532), log(0.0415), log(0.0070) | Table 1, row rR |
+| `lkgrow_resist_c0p032`, `lkgrow_resist_c0p32`, `lkgrow_resist_c3p2` | log(0.0532), log(0.0415), log(0.0070) | Table 1, row rR |
 | `lkkill_resist_c0p032`, `lkkill_resist_c0p32`, `lkkill_resist_c3p2` | log(0.0751), log(0.0699), log(0.0137) | Table 1, row dR |
 | `lke0_kill` | fixed(log(0.01)) | Methods, 'Computational methods' (gamma1 = 0.01 fixed); Supplementary Information S.1 |
 | `lke0_mut` | fixed(log(0.01)) | Methods, 'Computational methods' (gamma2 = 0.01 fixed); Supplementary Information S.1 |
@@ -186,7 +186,7 @@ were transcribed to the right concentrations.
 th <- ui$theta
 tab1 <- data.frame(
   conc_uM = c(0.032, 0.32, 3.2),
-  rR = exp(th[c("lp_resist_c0p032", "lp_resist_c0p32", "lp_resist_c3p2")]),
+  rR = exp(th[c("lkgrow_resist_c0p032", "lkgrow_resist_c0p32", "lkgrow_resist_c3p2")]),
   dR = exp(th[c("lkkill_resist_c0p032", "lkkill_resist_c0p32", "lkkill_resist_c3p2")])
 ) |>
   mutate(rR_minus_dR = rR - dR, published = c(-0.0219, -0.0284, -0.0067))

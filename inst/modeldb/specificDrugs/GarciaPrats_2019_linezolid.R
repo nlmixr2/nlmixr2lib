@@ -107,13 +107,13 @@ GarciaPrats_2019_linezolid <- function() {
     # Structural PK parameters -- Garcia-Prats 2019 Table 2 (n = 48 children).
     # ka is parameterised as ka = theta_ka + CL/V to ensure ka > kel and avoid
     # flip-flop kinetics during estimation (Table 2; Results 'Pharmacokinetic model').
-    lka <- log(0.77);  label("Additive term theta_ka in ka = theta_ka + CL/V (1/h)")       # Table 2: 'Ka (h^-1) theta_Ka + (CL/V)', theta_Ka = 0.77 (RSE 25%)
+    lka_minus_kel <- log(0.77);  label("Additive term theta_ka in ka = theta_ka + CL/V (1/h)")       # Table 2: 'Ka (h^-1) theta_Ka + (CL/V)', theta_Ka = 0.77 (RSE 25%)
     lcl <- log(4.73);  label("Apparent clearance CL/F at 70 kg reference weight (L/h)")    # Table 2: 'CL/F (L/h) = theta_CL x (WT / 70)^0.75', theta_CL = 4.73 (RSE 8%)
     lvc <- log(54.8);  label("Apparent volume of distribution V/F at 70 kg reference weight (L)") # Table 2: 'V/F (L) = theta_V x (WT / 70)', theta_V = 54.8 (RSE 8%)
 
     # Allometric scaling exponents referenced to 70 kg (canonical values, no RSE reported)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")                # Table 2 & Results: CL/F exponent 0.75 on (WT / 70)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V/F (unitless)")                 # Table 2 & Results: V/F exponent 1 on (WT / 70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")                # Table 2 & Results: CL/F exponent 0.75 on (WT / 70)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V/F (unitless)")                 # Table 2 & Results: V/F exponent 1 on (WT / 70)
 
     # Inter-individual variability -- exponential BSV reported as %CV in Table 2,
     # converted to log-normal variance via omega^2 = log(1 + CV^2).
@@ -127,12 +127,12 @@ GarciaPrats_2019_linezolid <- function() {
 
   model({
     # Individual allometrically scaled apparent PK parameters (referenced to 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # First-order elimination rate constant and flip-flop-guarded absorption rate
     kel <- cl / vc
-    ka  <- exp(lka) + kel
+    ka  <- exp(lka_minus_kel) + kel
 
     # One-compartment oral disposition model
     d/dt(depot)   <- -ka * depot

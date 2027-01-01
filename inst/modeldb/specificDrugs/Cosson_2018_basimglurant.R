@@ -162,15 +162,15 @@ Cosson_2018_basimglurant <- function() {
     ltlag_fed <- log(0.120); label("Absorption lag time in the fed state (h)") # Table 1 'Lag time under fed state' 0.120 h, RSE 9.25%
 
     # Covariate effects. Linear-proportional (1 + e * COV) forms unless noted.
-    e_race_asian_ktr_fasted <- -0.588; label("Fractional change in fasted Ktr for Asian participants (unitless)") # Table 1 'Ethnicity on Ktr_fasted' 0.588, RSE 15.2%; sign from the Ktr equation (1 - 0.588 * ETHN)
-    e_sex_cl <- 0.401; label("Fractional change in CL/F for male vs female sex; applied to 1 - SEXF (unitless)") # Table 1 'Gender on CL' 0.401, RSE 33.5%; CL/F equation (1 + 0.401 * SEX)
-    e_smoke_cl <- 1.08; label("Fractional change in CL/F for current smokers (unitless)") # Table 1 'Smoking status on CL' 1.08, RSE 20.0%; CL/F equation (1 + 1.08 * SMOK)
-    e_wt_vc <- 0.879; label("Power exponent of (WT/71) on Vc/F (unitless)") # Table 1 'Body weight on Vc/V4' 0.879, RSE 17.5%; Vc/F equation (WT/71)^0.879
-    e_smoke_vc <- 0.397; label("Fractional change in Vc/F for current smokers (unitless)") # Table 1 'Smoking status on Vc/V4' 0.397, RSE 34.5%; Vc/F equation (1 + 0.397 * SMOK)
-    e_sex_q <- -0.213; label("Fractional change in Q/F for male vs female sex; applied to 1 - SEXF (unitless)") # Table 1 'Gender on Q' -0.213, RSE 33.5%; Q/F equation (1 - 0.213 * SEX)
-    e_wt_vp <- 1.71; label("Power exponent of (WT/71) on Vp/F (unitless)") # Table 1 'Body weight on Vp/V5' 1.71, RSE 9.29%; Vp/F equation (WT/71)^1.71
-    e_sex_vp <- -0.434; label("Fractional change in Vp/F for male vs female sex; applied to 1 - SEXF (unitless)") # Table 1 'Gender on Vp/V5' -0.434, RSE 9.38%; Vp/F equation (1 - 0.434 * SEX)
-    e_race_asian_fdepot <- 1.26; label("Relative bioavailability of Asian vs non-Asian participants; applied as e^RACE_ASIAN (unitless)") # Table 1 'Ethnicity on relative bioavailability (F)' 1.26, RSE 6.75%; Figure 2 (-21% on every apparent parameter = 1/1.26) and Discussion '26%' fix the ratio reading over the printed F = 1 + 1.26 * ETHN
+    cov_race_asian_ktr_fasted <- -0.588; label("Fractional change in fasted Ktr for Asian participants (unitless)") # Table 1 'Ethnicity on Ktr_fasted' 0.588, RSE 15.2%; sign from the Ktr equation (1 - 0.588 * ETHN)
+    cov_sex_cl <- 0.401; label("Fractional change in CL/F for male vs female sex; applied to 1 - SEXF (unitless)") # Table 1 'Gender on CL' 0.401, RSE 33.5%; CL/F equation (1 + 0.401 * SEX)
+    cov_smoke_cl <- 1.08; label("Fractional change in CL/F for current smokers (unitless)") # Table 1 'Smoking status on CL' 1.08, RSE 20.0%; CL/F equation (1 + 1.08 * SMOK)
+    cov_wt_vc <- 0.879; label("Power exponent of (WT/71) on Vc/F (unitless)") # Table 1 'Body weight on Vc/V4' 0.879, RSE 17.5%; Vc/F equation (WT/71)^0.879
+    cov_smoke_vc <- 0.397; label("Fractional change in Vc/F for current smokers (unitless)") # Table 1 'Smoking status on Vc/V4' 0.397, RSE 34.5%; Vc/F equation (1 + 0.397 * SMOK)
+    cov_sex_q <- -0.213; label("Fractional change in Q/F for male vs female sex; applied to 1 - SEXF (unitless)") # Table 1 'Gender on Q' -0.213, RSE 33.5%; Q/F equation (1 - 0.213 * SEX)
+    cov_wt_vp <- 1.71; label("Power exponent of (WT/71) on Vp/F (unitless)") # Table 1 'Body weight on Vp/V5' 1.71, RSE 9.29%; Vp/F equation (WT/71)^1.71
+    cov_sex_vp <- -0.434; label("Fractional change in Vp/F for male vs female sex; applied to 1 - SEXF (unitless)") # Table 1 'Gender on Vp/V5' -0.434, RSE 9.38%; Vp/F equation (1 - 0.434 * SEX)
+    cov_race_asian_fdepot <- 1.26; label("Relative bioavailability of Asian vs non-Asian participants; applied as e^RACE_ASIAN (unitless)") # Table 1 'Ethnicity on relative bioavailability (F)' 1.26, RSE 6.75%; Figure 2 (-21% on every apparent parameter = 1/1.26) and Discussion '26%' fix the ratio reading over the printed F = 1 + 1.26 * ETHN
 
     # Between-subject variability: Table 1 reports %CV for log-normal etas;
     # omega^2 = log(CV^2 + 1). Covariances = r * sqrt(omega_i^2 * omega_j^2)
@@ -195,16 +195,16 @@ Cosson_2018_basimglurant <- function() {
     male <- 1 - SEXF
 
     # Individual parameters
-    ktr_fasted <- exp(lktr_fasted + etalktr_fasted) * (1 + e_race_asian_ktr_fasted * RACE_ASIAN)
+    ktr_fasted <- exp(lktr_fasted + etalktr_fasted) * (1 + cov_race_asian_ktr_fasted * RACE_ASIAN)
     ktr_fed <- exp(lktr_fed + etalktr_fed)
     ktr <- ktr_fasted * (1 - FED) + ktr_fed * FED
     tlag <- exp(ltlag_fasted) * (1 - FED) + exp(ltlag_fed) * FED
 
-    cl <- exp(lcl + etalcl) * (1 + e_smoke_cl * SMOKE) * (1 + e_sex_cl * male)
-    vc <- exp(lvc + etalvc) * (WT / 71)^e_wt_vc * (1 + e_smoke_vc * SMOKE)
-    q <- exp(lq + etalq) * (1 + e_sex_q * male)
-    vp <- exp(lvp + etalvp) * (1 + e_sex_vp * male) * (WT / 71)^e_wt_vp
-    fdepot <- e_race_asian_fdepot^RACE_ASIAN
+    cl <- exp(lcl + etalcl) * (1 + cov_smoke_cl * SMOKE) * (1 + cov_sex_cl * male)
+    vc <- exp(lvc + etalvc) * (WT / 71)^cov_wt_vc * (1 + cov_smoke_vc * SMOKE)
+    q <- exp(lq + etalq) * (1 + cov_sex_q * male)
+    vp <- exp(lvp + etalvp) * (1 + cov_sex_vp * male) * (WT / 71)^cov_wt_vp
+    fdepot <- cov_race_asian_fdepot^RACE_ASIAN
 
     kel <- cl / vc
     k12 <- q / vc

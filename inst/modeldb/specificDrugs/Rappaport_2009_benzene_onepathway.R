@@ -49,7 +49,7 @@ Rappaport_2009_benzene_onepathway <- function() {
         "emax * CONC_BENZENE_PPM / (ec50 + CONC_BENZENE_PPM);",
         "CONC_BENZENE_PPM = 0 yields totalMetabolites = rbase (background",
         "level only, no benzene-derived metabolites). Registered as the",
-        "canonical CONC_BENZENE_PPM in inst/references/covariate-columns.md."
+        "canonical CONC_BENZENE_PPM in data-raw/registers/covariates/."
       ),
       source_name = "(Rappaport 2009 Methods, 'Study population and air and biological monitoring'; the variable X (ppm) in Equations 1 and 2)"
     )
@@ -120,11 +120,11 @@ Rappaport_2009_benzene_onepathway <- function() {
     # an observation-level residual-error structure. The text notes a
     # 'roughly 5-fold range of metabolite levels among nonsmoking females
     # at a given air concentration' (Results, Figure 2). A placeholder
-    # proportional residual SD of 0.3 (fixed) is carried so the model is
+    # log-scale residual SD of 0.3 (fixed) is carried so the model is
     # nlmixr2-fit-compatible; see vignette Assumptions and deviations.
     # ====================================================================
-    propSd <- fixed(0.3)
-    label("Placeholder proportional residual SD on total metabolites; unreported in source (fraction)")
+    expSd <- fixed(0.3)
+    label("Placeholder residual SD on the log scale, total metabolites; unreported in source (unitless)")
   })
 
   model({
@@ -145,6 +145,6 @@ Rappaport_2009_benzene_onepathway <- function() {
     effect <-
       rbase + emax * CONC_BENZENE_PPM / (ec50 + CONC_BENZENE_PPM)
 
-    effect ~ prop(propSd)
+    effect ~ lnorm(expSd)
   })
 }

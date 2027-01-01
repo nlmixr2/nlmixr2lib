@@ -19,7 +19,13 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
   paper_specific_parameters <- c(
     "kill_max",
     "mgt_r",
-    "mgt_s"
+    "mgt_s",
+    "k_susceptible_dormant",
+    "k_dormant_susceptible",
+    "killc50",
+    "k_adapt",
+    "g_inhib_max",
+    "c_cations"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -79,9 +85,9 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     label("log10 initial constitutively-resistant inoculum; CFU_R,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, ATCC 19606
 
     # Susceptible<->dormant transition rate constants (1/h).
-    k_sd <- 0.00635
+    k_susceptible_dormant <- 0.00635
     label("Transition rate constant from susceptible into dormant state; k_SD (1/h)")  # Cheah 2016 Table 1, ATCC 19606
-    k_ds <- 3.19
+    k_dormant_susceptible <- 3.19
     label("Transition rate constant from dormant back into susceptible state; k_DS (1/h)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
@@ -137,7 +143,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # = 36.5 mg/L for tobramycin against PAO1-RH. SC50 is inherited as
     # FIXED here; the chosen fixed-from-class proxy (see vignette
     # Errata).
-    sc50 <- fixed(36.5)
+    sc50_adaptation <- fixed(36.5)
     label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 ref 31 framework -- not reported in Cheah 2016 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers)
     k_adapt <- 7.20
     label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, ATCC 19606
@@ -228,14 +234,14 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     denom_baseline  <- (kd_cations) + (c_cations)
     denom_drug      <- kd_ratio * c_polymyxin_um
     denom_total     <- (denom_baseline) + (denom_drug)
-    f_bound_cations <- c_cations / denom_total
+    f_cations_bound <- c_cations / denom_total
 
     # ---------------------------------------------------------------
     # Effective polymyxin concentration (Eqs 5, 6):
     #   F_polymyxin,eff = (1 - F_bound,cations)^H / (EC50^H + (1 - F_bound,cations)^H)
     #   C_polymyxin,eff = F_polymyxin,eff * C_polymyxin / (1 + R_adaptive)
     # ---------------------------------------------------------------
-    not_occ          <- 1 - f_bound_cations
+    not_occ          <- 1 - f_cations_bound
     # max(x, 0): past washout, integration noise can take Cc slightly
     # negative, which carries these bases below zero, where the non-integer
     # Hill power is NaN.
@@ -263,7 +269,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # effective polymyxin concentration (Stim)" but the printed Eq 8
     # uses C_polymyxin -- trust the equation, per the maintainers' policy.
     # ---------------------------------------------------------------
-    stim <- smax * Cc / ((sc50) + (Cc))
+    stim <- smax * Cc / ((sc50_adaptation) + (Cc))
 
     # ---------------------------------------------------------------
     # Fitness cost (Eq 10): only active when G_inhib_max > 0.
@@ -288,9 +294,9 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     d/dt(bact_s) <- bact_s * (
         kg_s * (1 - cfu_total / cfumax) * (1 - f_cost) -
         kill -
-        k_sd -
+        k_susceptible_dormant -
         kel_ivm
-      ) + k_ds * bact_d
+      ) + k_dormant_susceptible * bact_d
 
     # Eq 2: dCFU_R/dt = CFU_R * [k_growth,R * (1 - CFU_total/CFU_max) - CL/V]
     d/dt(bact_r) <- bact_r * (
@@ -299,7 +305,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
       )
 
     # Eq 3: dPop_D/dt = k_SD * CFU_S - (k_DS + CL/V) * Pop_D
-    d/dt(bact_d) <- k_sd * bact_s - ((k_ds) + (kel_ivm)) * bact_d
+    d/dt(bact_d) <- k_susceptible_dormant * bact_s - ((k_dormant_susceptible) + (kel_ivm)) * bact_d
 
     # Eq 9: dR_adaptive/dt = k_adapt * (Stim - R_adaptive)
     d/dt(r_adapt) <- k_adapt * (stim - r_adapt)

@@ -18,7 +18,7 @@ Chen_2023_teicoplanin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column GFR. Creatinine-based CKD-EPI estimate, already normalized to 1.73 m^2 body surface area, stored under the canonical CRCL column per inst/references/covariate-columns.md. Entered the final model as the power term (GFR/71.88)^0.437 on CL (Chen 2023 Eq. 6). The centering value 71.88 mL/min/1.73 m^2 is the study-population median as printed in Eq. 6; Table 1 reports the same median rounded to 71.9 (range 11.0-124). Renal-function distribution of the 59 subjects (Chen 2023 Results 3.1): 23.7% GFR >= 90, 33.9% GFR 60-90, 23.7% GFR 30-60, 8.5% GFR 15-30, 10.2% GFR < 15 mL/min/1.73 m^2. Patients receiving renal replacement therapy were excluded by protocol, so the covariate is not defined for dialysis records.",
+      notes = "Source column GFR. Creatinine-based CKD-EPI estimate, already normalized to 1.73 m^2 body surface area, stored under the canonical CRCL column per data-raw/registers/covariates/. Entered the final model as the power term (GFR/71.88)^0.437 on CL (Chen 2023 Eq. 6). The centering value 71.88 mL/min/1.73 m^2 is the study-population median as printed in Eq. 6; Table 1 reports the same median rounded to 71.9 (range 11.0-124). Renal-function distribution of the 59 subjects (Chen 2023 Results 3.1): 23.7% GFR >= 90, 33.9% GFR 60-90, 23.7% GFR 30-60, 8.5% GFR 15-30, 10.2% GFR < 15 mL/min/1.73 m^2. Patients receiving renal replacement therapy were excluded by protocol, so the covariate is not defined for dialysis records.",
       source_name = "GFR"
     )
   )
@@ -55,7 +55,7 @@ Chen_2023_teicoplanin <- function() {
     #   CL (L/h) = 1.03 * (GFR / 71.88)^0.437 * e^0.29
     # so the centering constant 71.88 mL/min/1.73 m^2 comes from the equation
     # (Table 1 reports the same median rounded to 71.9).
-    e_crcl_cl <- 0.437; label("Power exponent on (CRCL / 71.88) for CL (unitless)") # Chen 2023 Table 2: theta_CL_GFR = 0.437 (RSE 23.8%); Eq. 6
+    cov_crcl_cl <- 0.437; label("Power exponent on (CRCL / 71.88) for CL (unitless)") # Chen 2023 Table 2: theta_CL_GFR = 0.437 (RSE 23.8%); Eq. 6
 
     # Between-subject variability. Chen 2023 Table 2 reports interindividual
     # variability as a percentage, and Eqs. 6-9 print the corresponding exponential
@@ -78,7 +78,7 @@ Chen_2023_teicoplanin <- function() {
   model({
     # Individual PK parameters. GFR enters as a power term on CL only; V1, Q and V2
     # carry log-normal IIV with no covariate effects (Chen 2023 Eqs. 6-9).
-    cl <- exp(lcl + etalcl) * (CRCL / 71.88)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 71.88)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

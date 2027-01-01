@@ -16,7 +16,7 @@ Rymut_2023_anti_tryptase <- function() {
     depot = list(analyte = "MTPS9579A", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "MTPS9579A", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "MTPS9579A", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "TotalSerumTryptase", units = "mg", specimen = "serum", verified = FALSE),
+    target_total = list(analyte = "SerumTryptase_total", units = "mg", specimen = "serum", verified = FALSE),
     mab_isf = list(analyte = "MTPS9579A", units = "mg", specimen = "brain ISF", verified = FALSE),
     target_isf = list(analyte = "tryptase tetramer", units = "mg", specimen = "brain ISF", verified = FALSE),
     complex_isf = list(analyte = "MTPS9579A-tryptase complex", units = "mg", specimen = "brain ISF", verified = FALSE),
@@ -57,6 +57,10 @@ Rymut_2023_anti_tryptase <- function() {
     notes = "Population TMDD PK/PD model fit by SAEM in NONMEM 7.4.3 (Text S1; OFV = 7593.39; stochastic + reduced stochastic portions completed). The asthma observational cohort (n = 15) supplied the elevated baseline-tryptase constants used in prospective simulations but did not contribute parameter estimates (Methods)."
   )
 
+  paper_specific_compartments <- c("mab_isf", "monomer_isf")
+
+  paper_specific_parameters <- c("refl_lymph", "klf_tissue", "kdiss_tet_isf", "sum_kel_isf", "f_tet_isf", "kbreak_tet")
+
   ini({
     # === Systemic PK structural parameters (Rymut 2023 Table 1) ==============
     lka     <- log(0.239);  label("First-order SC absorption rate (1/day)")                                  # Table 1 row "First order absorption rate (ka)" 0.239 1/day
@@ -73,8 +77,8 @@ Rymut_2023_anti_tryptase <- function() {
     lclint <- log(0.398);   label("Internalisation clearance of the MTPS9579A-total-tryptase complex (L/day)")                   # Table 1 row "Clearance of MTPS9579A-total tryptase complex (CLint)" 0.398 L/day
 
     # === Allometric covariate effects on linear CL and central volume (Rymut 2023 Table 1) ===
-    e_wt_cl <- 0.820;  label("Allometric exponent of WT/70 on linear CL (unitless)")           # Table 1 row "Effect of weight on CL (exponential model)" 0.82 (RSE 23 percent)
-    e_wt_vc <- 0.808;  label("Allometric exponent of WT/70 on central volume V2 (unitless)")    # Table 1 row "Effect of weight on V2 (exponential model)" 0.808 (RSE 18 percent)
+    cov_wt_cl <- 0.820;  label("Allometric exponent of WT/70 on linear CL (unitless)")           # Table 1 row "Effect of weight on CL (exponential model)" 0.82 (RSE 23 percent)
+    cov_wt_vc <- 0.808;  label("Allometric exponent of WT/70 on central volume V2 (unitless)")    # Table 1 row "Effect of weight on V2 (exponential model)" 0.808 (RSE 18 percent)
 
     # === Fixed tissue-distribution / mechanism parameters (Rymut 2023 Table S2 + Methods) =====
     # The mechanistic airway PK/PD layer is parameterised from in vitro / physiological
@@ -84,7 +88,7 @@ Rymut_2023_anti_tryptase <- function() {
     # asthma, users may override bl_tryptase_isf (40 ng/mL healthy -> 140 ng/mL asthma
     # per Figure 5b) and the systemic baseline tryptase via lbase (0.223 nM healthy -> ~0.335 nM
     # asthma, i.e. 1.5x healthy) before simulation. See the vignette for worked examples.
-    kp_free          <- fixed(0.03);                       label("Biodistribution coefficient of free MTPS9579A from serum to airway ISF. Visual best fit across SAD + MAD cohorts; supported by the observed nasal-lining-fluid:serum concentration ratio; Methods, Figure 4, Figure S2 (fraction)")  # Methods "biodistribution coefficient of 3 percent" + Figure S2
+    kp_unbound          <- fixed(0.03);                       label("Biodistribution coefficient of free MTPS9579A from serum to airway ISF. Visual best fit across SAD + MAD cohorts; supported by the observed nasal-lining-fluid:serum concentration ratio; Methods, Figure 4, Figure S2 (fraction)")  # Methods "biodistribution coefficient of 3 percent" + Figure S2
     kp_bound         <- fixed(0.03);                       label("Biodistribution coefficient of the MTPS9579A-tryptase complex from serum to airway ISF; assumed equal to kp_free per Methods (fraction)")  # Methods "biodistribution coefficient was assumed to be the same for MTPS9579A and the MTPS9579A-tryptase complex"
     refl_lymph       <- fixed(0.2);                        label("Lymphatic reflection coefficient (unitless)")  # Table S2 (Shah and Betts 2012, ref 17)
     klf_tissue       <- fixed(1.2 * 24);                   label("Lymph turnover rate of the airway ISF; from 1.2 1/h * 24 (1/day)")  # Table S2 "Lymph turnover rate 1.2 1/h"; Methods: 0.2 percent of 182 L/h lung plasma flow / 0.3 L ISF volume
@@ -131,13 +135,13 @@ Rymut_2023_anti_tryptase <- function() {
     # unchanged (unit-free fraction) and addSd transforms as 2.72 nM * MW_ab(kDa) / 1000 = 0.4216 ug/mL.
     propSd                    <- 0.103;            label("Proportional residual error on serum MTPS9579A (fraction)")  # Table 1 row "Thetarized proportional error for MTPS9579A" 0.103
     addSd                     <- 2.72 * 155 / 1000; label("Additive residual error on serum MTPS9579A; converted from 2.72 nM via mAb MW 155 kDa (ug/mL)")  # Table 1 row "Thetarized additive error for MTPS9579A" 2.72 (nM, converted)
-    propSd_TotalSerumTryptase <- 0.245;            label("Proportional residual error on serum total tryptase (fraction)")  # Table 1 row "Thetarized proportional error for total tryptase" 0.245
+    propSd_SerumTryptase_total <- 0.245;            label("Proportional residual error on serum total tryptase (fraction)")  # Table 1 row "Thetarized proportional error for total tryptase" 0.245
   })
 
   model({
     # ----- Individual systemic PK / TMDD parameters (allometric on linear CL and V2) -----
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
     ka    <- exp(lka    + etalka)
     cl    <- exp(lcl    + etalcl)    * wt_cl
     vc    <- exp(lvc    + etalvc)    * wt_vc
@@ -153,7 +157,7 @@ Rymut_2023_anti_tryptase <- function() {
     # ----- Reflection coefficients back-calculated from Kp (Methods) -----
     # Solving Kp = (1 - refl_tissue) / (1 - refl_lymph) for refl_tissue, given equal influx
     # and efflux lymph flow rates, gives refl_tissue = 1 - Kp * (1 - refl_lymph).
-    refl_tissue_free  <- 1 - kp_free  * (1 - refl_lymph)
+    refl_tissue_unbound  <- 1 - kp_unbound  * (1 - refl_lymph)
     refl_tissue_bound <- 1 - kp_bound * (1 - refl_lymph)
 
     # ----- Initial ISF tryptase concentrations (rate-balance partition; Text S2) -----
@@ -175,26 +179,26 @@ Rymut_2023_anti_tryptase <- function() {
     # central tracks TOTAL mAb amount (nmol); total_target tracks TOTAL serum tryptase
     # concentration (nM). The QE quadratic for free mAb concentration is the standard
     # numerically-stable root.
-    ctot      <- central / vc                                           # total mAb conc (nM)
-    qss_disc  <- (ctot - total_target - kss)^2 + 4 * kss * ctot
-    cfree     <- 0.5 * (ctot - total_target - kss) + 0.5 * sqrt(qss_disc)  # free mAb (nM)
-    cbound    <- ctot - cfree                                           # mAb-monomer complex (nM)
+    Cc_total      <- central / vc                                           # total mAb conc (nM)
+    qss_disc  <- (Cc_total - target_total - kss)^2 + 4 * kss * Cc_total
+    Cc_unbound     <- 0.5 * (Cc_total - target_total - kss) + 0.5 * sqrt(qss_disc)  # free mAb (nM)
+    Cc_bound    <- Cc_total - Cc_unbound                                           # mAb-monomer complex (nM)
 
     # ----- Lymph fluxes to / from the airway ISF (Text S2) -----
     # All fluxes carry units of nM/day; ISF concentrations are tracked directly because the
     # lymph turnover term klf_tissue absorbs the ISF volume into the rate constant.
-    inf_free_isf  <- klf_tissue * (1 - refl_tissue_free)  * cfree              # nM/day
-    inf_bound_isf <- klf_tissue * (1 - refl_tissue_bound) * cbound             # nM/day
-    out_free_isf  <- klf_tissue * (1 - refl_lymph) * mab_isf                   # nM/day
-    out_bound_isf <- klf_tissue * (1 - refl_lymph) * complex_monomer_isf       # nM/day
+    inf_isf_unbound  <- klf_tissue * (1 - refl_tissue_unbound)  * Cc_unbound              # nM/day
+    inf_isf_bound <- klf_tissue * (1 - refl_tissue_bound) * Cc_bound             # nM/day
+    out_isf_unbound  <- klf_tissue * (1 - refl_lymph) * mab_isf                   # nM/day
+    out_isf_bound <- klf_tissue * (1 - refl_lymph) * complex_monomer_isf       # nM/day
 
     # ----- ODE system -----
     # Systemic compartments (amounts in nmol; total_target tracks concentration in nM).
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot + q * (peripheral1 / vp) - q * cfree - cl * cfree - clint * total_target * cfree / (kss + cfree)
-    d/dt(peripheral1)  <-  q * cfree - q * (peripheral1 / vp)
-    d/dt(total_target) <-  ksyn - kdeg * total_target - (clint / vc - kdeg) * cfree * total_target / (kss + cfree)
-    total_target(0)    <- rbase
+    d/dt(central)      <-  ka * depot + q * (peripheral1 / vp) - q * Cc_unbound - cl * Cc_unbound - clint * target_total * Cc_unbound / (kss + Cc_unbound)
+    d/dt(peripheral1)  <-  q * Cc_unbound - q * (peripheral1 / vp)
+    d/dt(target_total) <-  ksyn - kdeg * target_total - (clint / vc - kdeg) * Cc_unbound * target_total / (kss + Cc_unbound)
+    target_total(0)    <- rbase
 
     # ISF compartments (all states in nM):
     #   mab_isf              -- free MTPS9579A in airway ISF
@@ -204,7 +208,7 @@ Rymut_2023_anti_tryptase <- function() {
     #   monomer_isf          -- free inactive monomeric tryptase in airway ISF
     #   complex_monomer_isf  -- MTPS9579A-monomer complex in airway ISF (also receives the
     #                           systemic mAb-monomer complex via lymph influx)
-    d/dt(mab_isf) <- inf_free_isf - out_free_isf - kon_isf * mab_isf * target_isf + koff_isf * complex_isf - kon_isf * mab_isf * monomer_isf + koff_isf * complex_monomer_isf
+    d/dt(mab_isf) <- inf_isf_unbound - out_isf_unbound - kon_isf * mab_isf * target_isf + koff_isf * complex_isf - kon_isf * mab_isf * monomer_isf + koff_isf * complex_monomer_isf
 
     d/dt(target_isf) <- vin_tryp - kel_tryp_isf * target_isf - kdiss_tet_isf * target_isf - kon_isf * mab_isf * target_isf + koff_isf * complex_isf
     target_isf(0) <- tet_0
@@ -214,7 +218,7 @@ Rymut_2023_anti_tryptase <- function() {
     d/dt(monomer_isf) <- -kel_tryp_isf * monomer_isf - kon_isf * mab_isf * monomer_isf + koff_isf * complex_monomer_isf + 3 * kbreak_tet * complex_isf + 4 * kdiss_tet_isf * target_isf
     monomer_isf(0) <- mono_0
 
-    d/dt(complex_monomer_isf) <- kon_isf * mab_isf * monomer_isf - koff_isf * complex_monomer_isf + kbreak_tet * complex_isf - kel_mono_ab * complex_monomer_isf + inf_bound_isf - out_bound_isf
+    d/dt(complex_monomer_isf) <- kon_isf * mab_isf * monomer_isf - koff_isf * complex_monomer_isf + kbreak_tet * complex_isf - kel_mono_ab * complex_monomer_isf + inf_isf_bound - out_isf_bound
 
     # ----- Bioavailability + mg -> nmol unit conversion -----
     # Dose AMT is in mg; the state `central` is in nmol so that ctot = central / vc is in nM
@@ -225,16 +229,16 @@ Rymut_2023_anti_tryptase <- function() {
     # ----- Observation outputs -----
     # Cc: serum MTPS9579A in ug/mL (= mg/L). 1 nM = 1 nmol/L * MW(g/mol) * 1e-9 g/nmol
     #     = MW(kDa) * 1e-3 mg/L = MW(kDa) / 1000 ug/mL.
-    Cc <- ctot * mw_ab / 1000
+    Cc <- Cc_total * mw_ab / 1000
 
     # Serum total tryptase in nM (model native; multiply by mw_mono to obtain ng/mL).
-    TotalSerumTryptase <- total_target
+    SerumTryptase_total <- target_total
 
     # Active airway tryptase relative to baseline (Rymut 2023 Figure 3 / Table 2):
     # ratio of tetramer to its baseline value (1 = baseline, 0 = full inhibition).
     ActiveAirwayTryptase <- target_isf / tet_0
 
     Cc                 ~ add(addSd) + prop(propSd)
-    TotalSerumTryptase ~ prop(propSd_TotalSerumTryptase)
+    SerumTryptase_total ~ prop(propSd_SerumTryptase_total)
   })
 }

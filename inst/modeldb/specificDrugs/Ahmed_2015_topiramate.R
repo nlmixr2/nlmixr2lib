@@ -77,8 +77,8 @@ Ahmed_2015_topiramate <- function() {
     # Allometric exponents (fixed in the final model; CL exponent fixed
     # at the theoretical 0.75 after the 95% CI [-0.16, 0.99] of the
     # data-estimated value included 0.75; volume exponents fixed at 1).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on body weight for CL and Q (unitless)")          # Ahmed 2015 Table 2 footer / Results page 5
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent on body weight for Vc and Vp (unitless)")         # Ahmed 2015 Table 2 footer / Results page 5
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on body weight for CL and Q (unitless)")          # Ahmed 2015 Table 2 footer / Results page 5
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent on body weight for Vc and Vp (unitless)")         # Ahmed 2015 Table 2 footer / Results page 5
 
     # ------------------------------------------------------------------
     # PD structural parameters (continuous-data analysis column of
@@ -89,8 +89,8 @@ Ahmed_2015_topiramate <- function() {
     # subject has been administered the COWA test four or more times.
     # ------------------------------------------------------------------
     lrbase     <- log(42.5);   label("Typical baseline COWA score BL; words per three 60-s trials (unitless)")        # Ahmed 2015 Table 3 (BL = 42.5)
-    lke_cowa   <- log(0.157);  label("Exponential decline constant KE on COWA per plasma TPM (L/mg)")       # Ahmed 2015 Table 3 (KE = 0.157)
-    e_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations (unitless)") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
+    lslope_exponential_cowa   <- log(0.157);  label("Exponential decline constant KE on COWA per plasma TPM (L/mg)")       # Ahmed 2015 Table 3 (KE = 0.157)
+    cov_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations (unitless)") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (exponential model, NONMEM
@@ -121,10 +121,10 @@ Ahmed_2015_topiramate <- function() {
 
   model({
     # 1. Individual parameters with allometric scaling on body weight
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot)
 
@@ -153,9 +153,9 @@ Ahmed_2015_topiramate <- function() {
     # page 6 and Table 3). OCC is the canonical integer covariate for
     # the test-administration count; the threshold is OCC >= 4.
     rbase    <- exp(lrbase + etalrbase)
-    ke_cowa  <- exp(lke_cowa)
-    practice <- 1 + e_practice_cowa * (OCC >= 4)
-    COWA     <- rbase * practice * exp(-ke_cowa * Cc)
+    slope_exponential_cowa  <- exp(lslope_exponential_cowa)
+    practice <- 1 + cov_practice_cowa * (OCC >= 4)
+    COWA     <- rbase * practice * exp(-slope_exponential_cowa * Cc)
 
     # 7. Route-conditional proportional residual error on plasma TPM
     # (Ahmed 2015 Table 2): propSd collapses to propSd_Cc_oral when

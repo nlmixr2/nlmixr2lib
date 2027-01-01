@@ -92,6 +92,8 @@ Budiansah_2026_lu177psma617 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lsoe_a1", "lsoe_a2", "lsoe_a3", "lsoe_lambda1", "lsoe_lambda2", "lsoe_lambda3")
+
   ini({
     # Fixed effects (Table 1, 'Fixed effects'). The coefficients A1-A3 are in
     # percent of injected activity, the biological rate constants in 1/h.

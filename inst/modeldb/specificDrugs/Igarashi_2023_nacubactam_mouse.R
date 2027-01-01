@@ -145,8 +145,8 @@ Igarashi_2023_nacubactam_mouse <- function() {
     # 4. Observations. Table S2 was fitted to free plasma concentrations
     #    (Methods 'PK analysis'), so central / vc gives free concentration Cu
     #    directly; Cc = Cu / fu recovers total plasma concentration.
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
     Cc ~ prop(propSd)
   })
 }

@@ -136,7 +136,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
 
     # ---- Cardiac output ---------------------------------------------------
     qc_coef <- fixed(187)  ; label("Cardiac output coefficient; at 1 kg (mL/min)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
-    e_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
+    cov_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
 
     # ---- Fractional organ blood flows (fraction of cardiac output) --------
     # The supplement writes each as <pct>*CO/100; the fractions are recorded here.
@@ -207,7 +207,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
   model({
     # ---- 1. Physiology derived from body weight ---------------------------
     # Cardiac output, mL/min converted to L/h.
-    qc <- qc_coef * WT^e_wt_qc * 60 / 1000
+    qc <- qc_coef * WT^cov_wt_qc * 60 / 1000
 
     q_heart    <- fq_heart    * qc
     q_brain    <- fq_brain    * qc
@@ -272,7 +272,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
 
     # Fraction unbound in blood; hepatic elimination is defined on unbound
     # drug in blood because the partition coefficients are tissue:plasma.
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
 
     # ---- 3. Tissue concentrations -----------------------------------------
     # c_<organ> is the total tissue concentration; the well-stirred venous
@@ -322,7 +322,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
       q_pancreas * c_pancreas / kp_pancreas +
       q_stomach  * c_stomach  / kp_stomach +
       q_gut      * c_gut      / kp_gut -
-      clint * fub * c_liver / kp_liver -
+      clint * fu_blood * c_liver / kp_liver -
       q_liver * c_liver / kp_liver
 
     # Arterial blood is fed only by the lung.

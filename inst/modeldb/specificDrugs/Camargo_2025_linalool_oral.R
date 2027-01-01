@@ -143,10 +143,10 @@ Camargo_2025_linalool_oral <- function() {
     # reduces to the free-LIN reference when FORM_LINALOOL_BCD = 0. See the
     # covariateData notes, the vignette Errata, and the author-query file.
     # ------------------------------------------------------------------
-    e_FORM_LINALOOL_BCD_vc <- fixed(0)
+    cov_FORM_LINALOOL_BCD_vc <- fixed(0)
     label("Effect of beta-cyclodextrin complexation on V; unreported, placeholder (unitless)")
     # Section 2.1 / Table 4: significant on V, magnitude not reported
-    e_FORM_LINALOOL_BCD_k12 <- fixed(0)
+    cov_FORM_LINALOOL_BCD_k12 <- fixed(0)
     label("Effect of beta-cyclodextrin complexation on k12; unreported, placeholder (unitless)")
     # Section 2.1 / Table 4: significant on k12, magnitude not reported
 
@@ -184,9 +184,9 @@ Camargo_2025_linalool_oral <- function() {
     #    shifts V and k12 via fixed(0) placeholder effects, so the model
     #    reduces to the free-LIN reference when FORM_LINALOOL_BCD = 0.
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + e_FORM_LINALOOL_BCD_vc * FORM_LINALOOL_BCD + etalvc)
+    vc <- exp(lvc + cov_FORM_LINALOOL_BCD_vc * FORM_LINALOOL_BCD + etalvc)
     kel <- exp(lkel + etalkel)
-    k12 <- exp(lk12 + e_FORM_LINALOOL_BCD_k12 * FORM_LINALOOL_BCD + etalk12)
+    k12 <- exp(lk12 + cov_FORM_LINALOOL_BCD_k12 * FORM_LINALOOL_BCD + etalk12)
     k21 <- exp(lk21 + etalk21)
 
     # 2. First-order absorption from a depot into a two-compartment

@@ -87,6 +87,8 @@ Zhang_2023_valproic_acid_ddemax <- function() {
     notes = "255 total plasma valproic acid trough concentrations in 202 children (139 male / 63 female), measured by gas chromatography (LOQ 1 mg/L, calibration range 12.5-150 mg/L, CV < 10%). Observed concentrations 22.60-118.50 mg/L (median 50.40). All samples were troughs collected under steady-state conditions, so absorption and distribution parameters are only weakly identified. This model was the poorest performer of the five strategies: its objective function value (1773.0) is 20.9 points WORSE than the linear base model's (1752.1), and it had the highest MAPE (27.67%) and lowest F30 (52.94%) of the five (Zhang 2023 Table 3, Supplementary Table S3). The authors nonetheless note it is the only empirical strategy whose tendency plot reproduces a genuinely non-linear dose-clearance relationship. Baseline demographics: Zhang 2023 Table 2."
   )
 
+  paper_specific_parameters <- c("dd_emax", "dd_50", "dd_gamma")
+
   ini({
     # ----------------------------------------------------------------
     # Absorption - FIXED to the literature Ka set the authors adopted.
@@ -95,8 +97,8 @@ Zhang_2023_valproic_acid_ddemax <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    cov_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    cov_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -160,7 +162,7 @@ Zhang_2023_valproic_acid_ddemax <- function() {
   model({
     # 1. Formulation-specific absorption rate constant. Syrup is the
     #    reference (both indicators 0).
-    ka <- exp(lka + e_form_tablet_ka * FORM_TABLET + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_tablet_ka * FORM_TABLET + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Individual PK parameters. CL/F carries the sigmoid-Emax daily
     #    dose effect of Zhang 2023 Eq. 5.

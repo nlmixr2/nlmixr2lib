@@ -62,15 +62,15 @@ collects the key provenance in one place.
 
 | Equation / parameter | Value (default) | Source |
 |----------------------|-----------------|--------|
-| ACE binding `KN`, `KC`, `k-N`, `k-C` | 0.276, 0.039 nM; 0.0234, 0.00168 /min | Deddish 1996 (4 C, 300 mM NaCl); eq. 2 |
+| ACE binding `kd_ramiprilat_ace_n_site`, `kd_ramiprilat_ace_c_site`, `k-N`, `k-C` | 0.276, 0.039 nM; 0.0234, 0.00168 /min | Deddish 1996 (4 C, 300 mM NaCl); eq. 2 |
 | Two-site time-dependent binding | ODE | eq. 3 |
-| Albumin binding (56% bound in plasma) | `fwp` = 0.44 | eq. 4 / Eckert 1984; supplement I |
+| Albumin binding (56% bound in plasma) | `fu_plasma_ramiprilat` = 0.44 | eq. 4 / Eckert 1984; supplement I |
 | EC<->IC ramipril permeability | eq. 5 (fast-equilibrium limit) | eq. 5; Results (Ps standard..infinite equal) |
-| Liver/kidney ramipril metabolism | `Clint_L`=3.62, `Clint_K`=1.06 L/min, `FrL`=0.25 | Table 3 (average); eq. 6 |
-| Renal clearance of free ramiprilat | `Clu`=0.46 L/min | Table 2 (average); eq. 8-9 |
+| Liver/kidney ramipril metabolism | `Clint_L`=3.62, `Clint_K`=1.06 L/min, `f_ramiprilat_formation_liver`=0.25 | Table 3 (average); eq. 6 |
+| Renal clearance of free ramiprilat | `Cl_unbound`=0.46 L/min | Table 2 (average); eq. 8-9 |
 | Plasma ACE | `ACEplasma`=1.81 nM | Table 2 (average) |
 | Liver/kidney ramiprilat `Ps` | `PsRtL`=0.011, `PsRtK`=0.00086 /min | Table 2 (average); eq. 5 |
-| Oral gamma absorption | `Aabs`=1745 nmol, `Tabs`=55.1 min, `aabs`=4.4 | Table 4 (average); eq. 10 |
+| Oral gamma absorption | `amt_absorbed_major_ramipril`=1745 nmol, `Tabs`=55.1 min, `shape_gamma_absorption`=4.4 | Table 4 (average); eq. 10 |
 | Direct intestinal ramiprilat | `ARabs`=130 nmol | Table 4 (average) |
 | Organ weights, EC water, flows, ACE tiss/plasma ratios | per-tissue literals in `model()` | Table 1 |
 | Total/intracellular tissue water, interstitial albumin ratios | per-tissue literals in `model()` | Levitt 2003 (PMC194216) Table 6 |
@@ -253,7 +253,7 @@ peakC <- max(a1$fC_blood)
 
 # --- subject 4 IV ramiprilat (Fig 3: 72 h -> C 70%, N 24%) ---
 a2 <- solve_arm(et(amt = 6420, cmt = "Af_blood", time = 0),
-                params = c(Clu = 0.4, ACEplasma = 1.65),
+                params = c(Cl_unbound = 0.4, ACEplasma = 1.65),
                 horizon_min = 3 * 1440, by = 5)
 fC_72_iv <- approx(a2$time, a2$fC_blood, 3 * 1440)$y
 fN_72_iv <- approx(a2$time, a2$fN_blood, 3 * 1440)$y
@@ -334,10 +334,10 @@ stopifnot(
   faster than the paper reports.
 
 - **Renal clearance interpretation (eq. 8-9).** Eq. 8 defines renal excretion
-  as `Clu` times the free, unbound arterial ramiprilat concentration, applied
+  as `Cl_unbound` times the free, unbound arterial ramiprilat concentration, applied
   here literally to the true free (albumin- and ACE-free) blood concentration.
   This reproduces the headline inhibition anchors best. The paper's eq. 9
-  high-concentration limit (total renal clearance approaching `Clu` ~0.4 L/min)
+  high-concentration limit (total renal clearance approaching `Cl_unbound` ~0.4 L/min)
   would instead require clearing the non-ACE-bound (free + albumin) pool; under
   the literal eq. 8 reading used here the reconstruction's high-concentration
   total clearance is ~0.2 L/min rather than ~0.4, although the strong

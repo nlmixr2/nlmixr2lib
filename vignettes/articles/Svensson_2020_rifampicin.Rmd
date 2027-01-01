@@ -434,9 +434,9 @@ stopifnot(
 th <- ui_tte$theta
 fig1 <- dplyr::bind_rows(
   data.frame(panel = "Age (years)", x = seq(16, 81, length.out = 100)) |>
-    dplyr::mutate(rel = (x / 30)^th[["e_age_haz"]]),
+    dplyr::mutate(rel = (x / 30)^th[["cov_age_haz"]]),
   data.frame(panel = "Baseline GCS", x = seq(3, 15, length.out = 100)) |>
-    dplyr::mutate(rel = 1 + th[["e_gcs_haz"]] * (x - 13)),
+    dplyr::mutate(rel = 1 + th[["cov_gcs_haz"]] * (x - 13)),
   data.frame(panel = "Day-2 AUC0-24 (mg*h/L)", x = seq(0, 500, length.out = 100)) |>
     dplyr::mutate(rel = 1 - x / (exp(th[["lec50_auc"]]) + x))
 )
@@ -468,8 +468,8 @@ surv <- as.data.frame(rxode2::rxSolve(ui_tte, ev_tte, keep = "AUC_RIF")) |>
   dplyr::mutate(group = factor(fig2_auc$group[id], levels = fig2_auc$group))
 
 # Closed-form check (same parameters on both sides: pure numerical error).
-base <- exp(th[["lbase"]]); kd <- exp(th[["lkdec"]]); ec50 <- exp(th[["lec50_auc"]])
-surv$closed <- exp(-base / kd * (1 - exp(-kd * surv$time)) * (1 - surv$AUC_RIF / (ec50 + surv$AUC_RIF)))
+haz_base <- exp(th[["lhaz_base"]]); kd <- exp(th[["lkdecay_haz"]]); ec50 <- exp(th[["lec50_auc"]])
+surv$closed <- exp(-haz_base / kd * (1 - exp(-kd * surv$time)) * (1 - surv$AUC_RIF / (ec50 + surv$AUC_RIF)))
 stopifnot(max(abs(surv$sur - surv$closed)) < 1e-6)
 
 ggplot(surv, aes(time, sur, colour = group)) +
@@ -502,7 +502,7 @@ linked <- auc2 |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     median_auc = median(AUC_RIF),
-    mean_surv_6mo = mean(exp(-base / kd * (1 - exp(-kd * 180)) *
+    mean_surv_6mo = mean(exp(-haz_base / kd * (1 - exp(-kd * 180)) *
                                (1 - AUC_RIF / (ec50 + AUC_RIF)))),
     .groups = "drop"
   )

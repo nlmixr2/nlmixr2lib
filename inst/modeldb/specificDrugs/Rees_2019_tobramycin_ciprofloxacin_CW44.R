@@ -117,7 +117,7 @@ Rees_2019_tobramycin_ciprofloxacin_CW44 <- function() {
 
     # Log10 pre-existing mutation frequencies seeding RI and IR at t = 0 (Table 2)
     log10mf_tob <- -4.81; label("Log10 tobramycin mutation frequency seeding TOB-R/CIP-I (unitless)")    # Table 2 CW44: Log10 MFTOB = -4.81 (SE 4.01%)
-    log10mf_cip <- -7.47; label("Log10 ciprofloxacin mutation frequency seeding TOB-I/CIP-R (unitless)") # Table 2 CW44: Log10 MFCIP = -7.47 (SE 5.12%)
+    log10_mut_ciprofloxacin <- -7.47; label("Log10 ciprofloxacin mutation frequency seeding TOB-I/CIP-R (unitless)") # Table 2 CW44: Log10 MFCIP = -7.47 (SE 5.12%)
 
     # --- Killing by tobramycin (Table 2, CW44 column; Emax function) ---
     kmax_tob_ss <- 3.26; label("Maximum tobramycin killing rate constant, TOB-S/CIP-S (1/h)")    # Table 2 CW44: Kmax,SS,TOB = 3.26 h-1 (SE 19.4%)
@@ -190,7 +190,7 @@ Rees_2019_tobramycin_ciprofloxacin_CW44 <- function() {
     #    mutation frequencies; susceptible subpopulation takes the remainder;
     #    all bacteria initialized in state 1 (state 2 = 0).
     cfu_ri0 <- cfu0 * 10^log10mf_tob
-    cfu_ir0 <- cfu0 * 10^log10mf_cip
+    cfu_ir0 <- cfu0 * 10^log10_mut_ciprofloxacin
     cfu_ss0 <- cfu0 - cfu_ri0 - cfu_ir0
 
     bact_susceptible_susceptible1(0) <- cfu_ss0

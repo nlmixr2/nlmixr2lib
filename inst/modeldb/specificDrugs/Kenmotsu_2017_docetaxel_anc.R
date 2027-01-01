@@ -65,15 +65,17 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     notes = "49 of the 51 PK patients were evaluable for neutropenia (33 aged < 75 years and 16 aged >= 75 years); two were excluded for prophylactic G-CSF (Results). Percent decrease in ANC at nadir = (pretreatment ANC - nadir ANC) / pretreatment ANC * 100 (Equation 3) over the first 3-week course. Age and sex were tested on Emax and EC50 and not retained (Table S2)."
   )
 
+  paper_specific_compartments <- c("nadir_anc_pct_decrease")
+
   ini({
     # Pharmacokinetics -- identical to modellib('Kenmotsu_2017_docetaxel').
     lcl <- log(14.5)
     label("Total docetaxel clearance per m^2 body surface area at AAG = 121 mg/dL, theta1 (L/h/m^2)") # Table 2, theta1 = 14.5 (SE 0.516)
-    e_aag_cl <- -0.495
+    cov_aag_cl <- -0.495
     label("Power exponent of AAG/121 mg/dL on CL, theta2 (unitless)") # Table 2, theta2 = -0.495 (SE 0.0816)
     lvc <- log(8.89)
     label("Central volume at ALB = 3.7 g/dL, theta3 (L)") # Table 2, theta3 = 8.89 (SE 0.403)
-    e_alb_vc <- -0.550
+    cov_alb_vc <- -0.550
     label("Power exponent of ALB/3.7 g/dL on Vc, theta4 (unitless)") # Table 2, theta4 = -0.550 (SE 0.185)
     lvss <- log(129)
     label("Volume of distribution at steady state, Vss (L)") # Table 2, Vss = 129 (SE 8.28)
@@ -94,13 +96,13 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     etalvc ~ 0.00885 # Table 2, omega2 Vc = 0.00885 (SE 0.00923)
     etalvss ~ 0.0176 # Table 2, omega2 Vss = 0.0176 (SE 0.00987)
 
-    propSd <- 0.12806
-    label("Proportional (exponential) residual error on percent ANC decrease at nadir (fraction)") # Table 2, exposure-toxicity residual variability 0.0164 read as a variance -> sqrt(0.0164) = 0.12806
+    expSd <- 0.12806
+    label("Residual SD on the log scale, percent ANC decrease at nadir (unitless)") # Table 2, exposure-toxicity residual variability 0.0164 read as the variance of an exponential error -> sqrt(0.0164) = 0.12806
   })
 
   model({
-    cl <- exp(lcl + etalcl) * BSA * (AAG / 1.21)^e_aag_cl
-    vc <- exp(lvc + etalvc) * (ALB / 37)^e_alb_vc
+    cl <- exp(lcl + etalcl) * BSA * (AAG / 1.21)^cov_aag_cl
+    vc <- exp(lvc + etalvc) * (ALB / 37)^cov_alb_vc
     vss <- exp(lvss + etalvss)
     q <- exp(lq)
     vp <- vss - vc
@@ -117,7 +119,7 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     # Methods: AUC = Dose / CL for the course's dose (mg / (L/h) = ug*h/mL),
     # and the exposure driving neutropenia is the unbound AUC fu * AUC.
     auc_course <- podo(central) / cl
-    fu_auc <- FU * auc_course
+    auc_course_unbound <- FU * auc_course
 
     emax <- exp(lemax)
     hill <- exp(lhill)
@@ -126,7 +128,7 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     if (NEUT <= 4341) ec50 <- exp(lec50_neutlow)
 
     # Equation 4
-    nadir_anc_pct_decrease <- emax * fu_auc^hill / (ec50^hill + fu_auc^hill)
-    nadir_anc_pct_decrease ~ prop(propSd)
+    nadir_anc_pct_decrease <- emax * auc_course_unbound^hill / (ec50^hill + auc_course_unbound^hill)
+    nadir_anc_pct_decrease ~ lnorm(expSd)
   })
 }

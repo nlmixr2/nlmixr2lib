@@ -79,11 +79,11 @@ work in hours with the same values, and one "month" in this article is 720 h.
 | BMD indirect response | Eq 4, R_in = k_out x 100 | Paper Methods; stream `RIN_BMD`, `K_BMD` |
 | Initial conditions | L1 30,082; L2 1.4001; CMX 2.2283e-4; OC 0.0012; TGF 0.2281; ROB 0.0010; FOB 0.0040; SOB 0.0010 | Eqs 13-20; stream `IC1`-`IC8` |
 | Fixed bone rate constants | Table 1 "before estimation" | Table 1; stream `$THETA` |
-| `ld_oc` | 0.0898 /h | Table 1, after estimation (5.4% RSE) |
+| `lkdeath_oc` | 0.0898 /h | Table 1, after estimation (5.4% RSE) |
 | `lr_lumped2` | 0.00337 /h | Table 1, after estimation (9.1% RSE) |
 | `lkss_rankl` | 63.4 ng/mL | Table 1, after estimation (63.7% RSE) |
 | `lkout` (QSP) | 0.000533 /h | Results text (24.6% RSE) |
-| `gam_ob_bmd`, `gam_oc_bmd` | 0.0739, 0.0779 | Stream `$THETA` 19-20 (FIX); not printed in the paper |
+| `pow_ob_bmd`, `pow_oc_bmd` | 0.0739, 0.0779 | Stream `$THETA` 19-20 (FIX); not printed in the paper |
 | Hill constants (rho, a, delta, gamma) | see derivation check below | Stream `$PK` derivations; Table 1 |
 | Denosumab CL, V1, Q, V2, ka, F | 3.06 mL/h, 2.49 L, 37.9 mL/h, 1.36 L, 0.212 /day x (66/71.5)^-0.577, 0.638 | Stream `$THETA` 22-27 |
 | `lkint` | 0.00795 /h | Table 1; stream `$DES` |
@@ -104,15 +104,15 @@ Table 1 entries.
 ini_val <- function(ui, nm) ui$iniDf$est[ui$iniDf$name == nm]
 q <- uis$qsp
 tgf0 <- ini_val(q, "tgfb_act0")
-oc0 <- ini_val(q, "oc0")
+rbase_oc <- ini_val(q, "rbase_oc")
 pil0 <- ini_val(q, "rank_rankl0") / 10
 rho3 <- ini_val(q, "frho_tgf_rob") * tgf0
 emax3 <- ini_val(q, "emax_tgf_rob")
 rho1 <- ini_val(q, "frho_tgf_oc") * tgf0
 emax1 <- ini_val(q, "emax_tgf_oc")
 a2 <- ini_val(q, "a_cmx_oc")
-rho2 <- ini_val(q, "rho_cmx_oc")
-g2 <- ini_val(q, "gam_cmx_oc")
+rho2 <- ini_val(q, "emin_cmx_oc")
+g2 <- ini_val(q, "hill_cmx_oc")
 derived <- data.frame(
   quantity = c("rho3", "a3", "delta3", "rho1", "a1", "delta1", "delta2", "k_OC->TGF"),
   table1 = c(0.202, 4.18, 34.0, 0.200, 2.18, 16.2, 0.000013, 5.66),
@@ -120,7 +120,7 @@ derived <- data.frame(
     rho3, rho3 + emax3, emax3 * tgf0 / (tgf0 - rho3) - tgf0,
     rho1, rho1 + emax1, emax1 * tgf0 / (tgf0 - rho1) - tgf0,
     ((a2 - rho2) * (pil0^g2 / (a2 - 1)) - pil0^g2)^(1 / g2),
-    exp(ini_val(q, "ld_tgf")) * tgf0 / oc0
+    exp(ini_val(q, "ld_tgf")) * tgf0 / rbase_oc
   )
 )
 derived$rel_diff_pct <- round(100 * (derived$packaged / derived$table1 - 1), 2)

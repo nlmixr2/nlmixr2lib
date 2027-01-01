@@ -11,7 +11,7 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
   vignette <- "Ramakrishnan_2019_bortezomib_myeloma"
 
   # Paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: bortezomib in the culture medium,
+  # data-raw/registers/compartments/: bortezomib in the culture medium,
   # the ten measured signaling proteins (relative expression), the transit
   # compartments that delay pJNK / pNFkB / pAKT / pBAD (pattern below), the
   # treated and untreated relative myeloma cell numbers, and the five
@@ -218,6 +218,8 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development (complete cell death by 24-30 h); cell proliferation followed to 96 h."
   )
 
+  paper_specific_parameters <- c("pow_p21_pp53", "pow_bcl2", "pow_cas9")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.
@@ -247,17 +249,17 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
     label("pp53 degradation rate constant kdpp53 (1/h)") # Table 1 U266 'k dpp53' = 0.3222
     lkdeg_p21 <- log(4.709)
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 U266 'k dp21' = 4.709 (289 %CV)
-    gamma_p21 <- fixed(2.5)
+    pow_p21_pp53 <- fixed(2.5)
     label("Power coefficient on pp53 stimulation of p21 synthesis (unitless)") # Table 1 U266 'gamma p21' = 2.500*
     lktr_pbad <- log(0.08116)
     label("pBAD transit rate constant ktpBAD (1/h)") # Table 1 U266 'k tpBAD' = 0.08116
     lkdeg_bcl2 <- log(0.01094)
     label("Bcl-2 degradation rate constant kdBcl2 (1/h)") # Table 1 U266 'k dBcl-2' = 0.01094
-    gamma_bcl2 <- fixed(5)
+    pow_bcl2 <- fixed(5)
     label("Power coefficient on pBAD stimulation of Bcl-2 synthesis (unitless)") # Table 1 U266 'gamma Bcl-2' = 5.000*
     lkdeg_cas9 <- log(0.9148)
     label("Caspase 9 degradation rate constant kdCas9 (1/h)") # Table 1 U266 'k dCas9' = 0.9148
-    gamma_cas9 <- 1.278
+    pow_cas9 <- 1.278
     label("Power coefficient on caspase 8 stimulation of caspase 9 synthesis (unitless)") # Table 1 U266 'gamma Cas9' = 1.278
 
     # Myeloma cell growth and death -- Data S1 Eq. 19 (main text Eq. 1).
@@ -334,7 +336,7 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
 
     # Eqs. 12-13: pp53 stimulated by pJNK; p21 by pp53^gamma; both inhibited by pAKT.
     d/dt(pp53) <- kdeg_pp53 / pakt * pjnk - kdeg_pp53 * pp53
-    r_p21 <- kdeg_p21 / pakt * pp53^gamma_p21 - kdeg_p21 * p21
+    r_p21 <- kdeg_p21 / pakt * pp53^pow_p21_pp53 - kdeg_p21 * p21
     d/dt(p21) <- r_p21
 
     # Eqs. 14-16: pJNK accelerates loss of the first pBAD compartment.
@@ -343,10 +345,10 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
     d/dt(pbad) <- ktr_pbad * (pbad_transit2 - pbad)
 
     # Eq. 17: Bcl-2 stimulated by pBAD^gamma and pNFkB, inhibited by pp53.
-    d/dt(bcl2) <- kdeg_bcl2 / pp53 * pbad^gamma_bcl2 * pnfkb - kdeg_bcl2 * bcl2
+    d/dt(bcl2) <- kdeg_bcl2 / pp53 * pbad^pow_bcl2 * pnfkb - kdeg_bcl2 * bcl2
 
     # Eq. 18: caspase 9 stimulated by caspase 8^gamma, inhibited by Bcl-2 and pNFkB.
-    r_cas9 <- kdeg_cas9 / (bcl2 * pnfkb) * cas8^gamma_cas9 - kdeg_cas9 * cas9
+    r_cas9 <- kdeg_cas9 / (bcl2 * pnfkb) * cas8^pow_cas9 - kdeg_cas9 * cas9
     d/dt(cas9) <- r_cas9
 
     # Data S1 text after Eq. 19: for U266 the cell-dynamics parameters were

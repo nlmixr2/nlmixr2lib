@@ -82,6 +82,8 @@ Lacroix_2025_polymyxinB_AB122D12 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10_inoc", "log10_fmut")
+
   ini({
     # ===============================================================
     # PMB binding to mucin -- sigmoidal Emax unbound-fraction model
@@ -158,7 +160,7 @@ Lacroix_2025_polymyxinB_AB122D12 <- function() {
     # concentrations coincide (Results, "MICs in the absence of mucin
     # corresponded directly to MICu values").
     fu <- (1 - MUCIN_PRESENT) + (fu_mucin * MUCIN_PRESENT)
-    cu <- ct * fu
+    Cc_unbound <- ct * fu
 
     # --- Mucin effect on the PD parameters (main-text Eq 4) -------------
     # For AB122-D12 mucin acts on Knet and on EC50 (supplemental Fig. S2,
@@ -168,15 +170,15 @@ Lacroix_2025_polymyxinB_AB122D12 <- function() {
     ec50 <- (ec50_camhb * (1 - MUCIN_PRESENT)) + (ec50_mucin * MUCIN_PRESENT)
 
     # --- Kill rates (Eqs S7-S8): sigmoidal Emax -------------------------
-    cu_h <- cu^hill
+    Cc_unbound_h <- Cc_unbound^hill
     ec50_h <- ec50^hill
-    kill_s <- emax_s * cu_h / ((ec50_h) + (cu_h))
-    kill_r <- emax_r * cu_h / ((ec50_h) + (cu_h))
+    kill_s <- emax_s * Cc_unbound_h / ((ec50_h) + (Cc_unbound_h))
+    kill_r <- emax_r * Cc_unbound_h / ((ec50_h) + (Cc_unbound_h))
 
     # --- Bacterial dynamics (Eqs S3-S4) --------------------------------
     cfumax <- 10^log10_cfumax
-    btot <- bact_s + bact_r
-    logistic <- 1 - btot / cfumax
+    bact_total <- bact_s + bact_r
+    logistic <- 1 - bact_total / cfumax
 
     d/dt(bact_s) <- knet * logistic * bact_s - kill_s * bact_s
     d/dt(bact_r) <- knet * logistic * bact_r - kill_r * bact_r

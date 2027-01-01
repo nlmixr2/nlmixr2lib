@@ -89,7 +89,7 @@ Gordon_1998_chloroform_1cmt <- function() {
   )
 
   ini({
-    lfwb <- log(0.00054)
+    lkp_breath_water <- log(0.00054)
     label("Water-to-breath equilibrium partition constant f' (unitless)") # Table 3 (p.343), one-compartment, f' x10^3 = 0.54 -> 0.00054
     lkup <- log(1 / 8.2)
     label("Dermal-uptake rate constant = 1/tau_uptake (1/min)") # Table 3, one-compartment uptake residence time tau_uptake = 8.2 min
@@ -100,14 +100,14 @@ Gordon_1998_chloroform_1cmt <- function() {
 
     # IIV = between-subject SD of the per-subject Table 3 estimates
     # (omega^2 = log(1 + (SD/mean)^2)); includes fitting uncertainty.
-    etalfwb ~ 0.180 # Table 3 f' mean 0.54 +- SD 0.24 (x10^3): CV 0.444, omega^2 = log(1 + 0.444^2)
+    etalkp_breath_water ~ 0.180 # Table 3 f' mean 0.54 +- SD 0.24 (x10^3): CV 0.444, omega^2 = log(1 + 0.444^2)
     etalkup ~ 0.134 # Table 3 tau_uptake 8.2 +- 3.1 min: CV 0.378, omega^2 = log(1 + 0.378^2)
     etalkel ~ 0.017 # Table 3 tau_decay 7.7 +- 1.0 min: CV 0.130, omega^2 = log(1 + 0.130^2)
     etaltlag ~ 0.205 # Table 3 T0 4.4 +- 2.1 min: CV 0.477, omega^2 = log(1 + 0.477^2)
   })
 
   model({
-    fwb <- exp(lfwb + etalfwb)
+    kp_breath_water <- exp(lkp_breath_water + etalkp_breath_water)
     kup <- exp(lkup + etalkup)
     kel <- exp(lkel + etalkel)
     tlag <- exp(ltlag + etaltlag)
@@ -116,7 +116,7 @@ Gordon_1998_chloroform_1cmt <- function() {
     # fwb = f' is the breath:water ratio with both in ng/L; WATER_CHLOROFORM is
     # in ng/mL, so * 1000 converts it to ng/L before applying f'. Check:
     # 0.00054 * 86.4 ng/mL * 1000 = 46.7 ng/L ~ the Table 3 max breath ~43.6 ng/L.
-    Css <- fwb * WATER_CHLOROFORM * 1000
+    Css <- kp_breath_water * WATER_CHLOROFORM * 1000
     # Immersion is read off the exposure covariate: nonzero while in the bath.
     immersed <- (WATER_CHLOROFORM > 0)
     # Uptake begins only after the stratum-corneum lag; before tlag the state

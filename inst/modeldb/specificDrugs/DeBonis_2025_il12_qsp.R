@@ -61,6 +61,8 @@ DeBonis_2025_il12_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lntcell_lnode", "lr0_cell", "lkupreg", "lic_pstat")
+
   ini({
     lka <- log(1.6)
     label("First-order IL-12 transport rate from the SC space to the lymphatic system JLS (1/day)") # Table S7 'J_LS', Motzer column

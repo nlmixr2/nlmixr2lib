@@ -92,7 +92,7 @@ collects them in one place for review.
 | IIV Vc, Vp (shared eta) | Table 3 | CV 26.5% (omega^2 = 0.0679) |
 | IIV Ka      | Table 3 | CV 54.0% (omega^2 = 0.2559) |
 | Corr(CL, V) | Table 3 | 0.727 |
-| Residual    | Table 3 | 23.5% proportional (additive on log-transformed data) |
+| Residual    | Table 3 | 23.5%, additive on log-transformed data (`lnorm()`) |
 
 # Covariate column naming
 
@@ -104,7 +104,7 @@ collects them in one place for review.
 | `sAsthma` (binary moderate-to-severe asthma indicator) | `DIS_SASTHMA` |
 
 `DIS_UC` and `DIS_SASTHMA` were newly ratified in
-`inst/references/covariate-columns.md` (2026-04-21) as scope-specific
+`data-raw/registers/covariates/` (2026-04-21) as scope-specific
 binary indicators decomposed from the paper's four-level disease-state
 categorical (healthy volunteer, mild-to-moderate asthma,
 moderate-to-severe asthma, UC).

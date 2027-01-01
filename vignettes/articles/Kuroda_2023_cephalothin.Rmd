@@ -372,7 +372,7 @@ solve_regimen <- function(tau) {
   ) |>
     arrange(time, desc(evid))
   rxode2::rxSolve(mod_typ, events = ev, returnType = "data.frame") |>
-    filter(!is.na(Cu))
+    filter(!is.na(Cc_unbound))
 }
 
 single <- solve_regimen(NULL)
@@ -384,8 +384,8 @@ tibble(
   ),
   `Published mean +/- SD (hr)` = c("7.1 +/- 2.6", "4.7 +/- 1.4"),
   `Typical horse (hr)` = c(
-    sum(single$Cu > 0.12) * dt,
-    sum(single$Cu > 0.5) * dt
+    sum(single$Cc_unbound > 0.12) * dt,
+    sum(single$Cc_unbound > 0.5) * dt
   )
 ) |>
   knitr::kable(digits = 2)
@@ -418,7 +418,7 @@ ft_mic <- lapply(taus, function(tau) {
     tau = tau,
     mic = mic_grid,
     pct = vapply(
-      mic_grid, function(m) 100 * mean(s$Cu > m), numeric(1)
+      mic_grid, function(m) 100 * mean(s$Cc_unbound > m), numeric(1)
     )
   )
 }) |>

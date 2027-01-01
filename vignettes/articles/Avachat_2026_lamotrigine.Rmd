@@ -1,0 +1,389 @@
+---
+title: "Lamotrigine (Avachat 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lamotrigine (Avachat 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Avachat C, Long Y, Petersen A, Birnbaum AK, Patel SI. Age- and
+  sex-associated variability in lamotrigine prescription patterns and
+  clearance. Epilepsia. 2026;67(11):1256-1266.
+* Article: <https://doi.org/10.1111/epi.70028> (open access,
+  [PMC13007825](https://pmc.ncbi.nlm.nih.gov/articles/PMC13007825/))
+* Parameter estimates: Supplementary Table S3 (the paper's Supporting
+  Information, "Tables S1-S3").
+
+Avachat 2026 pooled electronic health records from the Fairview and
+University of Minnesota Physicians clinics (2015-2021). Besides a
+descriptive analysis of lamotrigine prescription rates (not a model, and not
+packaged here), the paper fitted a linear mixed-effects model to the
+apparent oral clearance of lamotrigine in adults with epilepsy at steady
+state, where each measured concentration defines
+
+$$CL/F = \frac{\text{total daily dose (mg/day)}}{\text{plasma concentration (mg/L)}}$$
+
+and
+
+$$\log Y_{ij} = \beta_0 + b_i + \beta_1 \text{AgeGroup}_{ij} + \beta_2
+\text{Sex}_i + \beta_3 \text{Inhibitor}_{ij} + \beta_4 \text{Inducer}_{ij} +
+\beta_5 \text{Smoking}_{ij} + \beta_6 \text{Weight}_{ij} + \beta_7
+\text{AgeGroup}_{ij} \times \text{Sex}_i + \varepsilon_{ij}$$
+
+with AgeGroup = 1 for 18 to < 60 years (0 for 60 and over), Sex = 1 for
+male, Inhibitor = valproic acid, Inducer = phenytoin, carbamazepine,
+eslicarbazepine, primidone, phenobarbital or oxcarbazepine, and the weight
+coefficient expressed per 10 lb. Table S3 prints every coefficient on the
+back-transformed (ratio) scale.
+
+The packaged model is the same equation solved for the steady-state
+concentration, `Cc = DOSE_LTG_MGD / cl`. It has no time course, volume or
+absorption, like `Majid_2016_lamotrigine`. The paper prints neither the
+variance of the participant random intercept `b_i` nor that of the residual
+`epsilon_ij`, so both are absent (`expSd = fixed(0)`) and the model gives
+typical values only.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Avachat_2026_lamotrigine"))
+mod$iniDf[, c("name", "est", "fix")]
+```
+
+# Population
+
+1227 adults (>= 18 years) with an epilepsy diagnosis and at least one
+steady-state lamotrigine concentration (constant dose for two or more weeks
+before sampling) contributed 2917 concentrations, a median of 2 (range 1-21)
+per patient. Table 1 of the paper splits them into four groups:
+
+| Group | N | Concentrations | Median age (y) | Median dose (mg/day) | Median concentration (mg/L) | Median CL/F (L/day) |
+|---|---|---|---|---|---|---|
+| Older women (>= 60 y) | 135 | 365 | 67.1 | 350 | 7.8 | 44 |
+| Younger women (18 to < 60 y) | 590 | 1293 | 38.1 | 400 | 7.1 | 56 |
+| Older men | 90 | 231 | 65.8 | 400 | 6.3 | 58 |
+| Younger men | 412 | 1028 | 40.2 | 400 | 7.5 | 60 |
+
+Overall 59.1% were women and 84.6% White. An enzyme inducer was
+co-administered in 18.6% and valproic acid in 11.4%; 18.4% smoked. Body
+weight is a model covariate but is not summarised in the paper.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lcl` | log(30.77 L/day) | Table S3, Intercept (beta0) |
+| `cov_age_lt60_cl` | log(1.22) | Table S3, Age group: Younger (beta1) |
+| `cov_male_cl` | log(1.09) | Table S3, Sex: Male (beta2) |
+| `cov_conmed_vpa_cl` | log(0.49) | Table S3, Inhibitor (beta3) |
+| `cov_conmed_eiaed_cl` | log(1.49) | Table S3, Inducer (beta4) |
+| `cov_smoke_cl` | log(1.11) | Table S3, Smoking Status (beta5) |
+| `cov_wt_cl` | log(1.026) per 10 lb | Table S3, Weight: 10 lb increase (beta6) |
+| `cov_age_lt60_male_cl` | log(0.87) | Table S3, Age group * Sex (beta7) |
+| `expSd` | fixed(0) | not reported (Methods, epsilon_ij) |
+| log-linear CL/F equation | -- | Methods, "Pharmacokinetic and statistical analysis" |
+| `Cc = DOSE_LTG_MGD / cl` | -- | Methods, CL/F definition |
+| Inducer and inhibitor definitions | -- | Methods |
+| Population | -- | Table 1; Results |
+
+```{r source-trace}
+printed <- c(
+  lcl = 30.77, cov_age_lt60_cl = 1.22, cov_male_cl = 1.09,
+  cov_conmed_vpa_cl = 0.49, cov_conmed_eiaed_cl = 1.49, cov_smoke_cl = 1.11,
+  cov_wt_cl = 1.026, cov_age_lt60_male_cl = 0.87
+)
+th <- setNames(mod$iniDf$est, mod$iniDf$name)
+stopifnot(
+  setequal(names(th), c(names(printed), "expSd")),
+  all(abs(exp(th[names(printed)]) - printed) < 1e-9),
+  th[["expSd"]] == 0
+)
+```
+
+# Typical-value solves
+
+The model is algebraic, so one observation row per covariate combination is
+enough. Every solve below is deterministic.
+
+```{r solve-helper}
+solve_typical <- function(covs) {
+  ev <- covs |>
+    mutate(id = seq_len(n()), time = 0, evid = 0, amt = 0)
+  # The model has no random effects; rxode2 warns about that for any
+  # multi-subject solve, and only that warning is muffled.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  stopifnot(nrow(out) == nrow(ev), !anyNA(out$cl), !anyNA(out$Cc))
+  out
+}
+```
+
+## The contrasts reported in the Results
+
+The Results quote each effect as a change in geometric-mean clearance
+between otherwise identical patients: younger women 22% above older women,
+older men 9% above older women, an inducer +49%, an inhibitor -51%,
+smoking +11% and +2.6% per 10 lb. Each is a ratio of two typical-value
+solves.
+
+```{r contrasts}
+base <- data.frame(
+  AGE_GE60 = 1, SEXF = 1, CONMED_VPA = 0, CONMED_EIAED = 0, SMOKE = 0,
+  WT = 70, DOSE_LTG_MGD = 400
+)
+scen <- bind_rows(
+  base,
+  mutate(base, AGE_GE60 = 0),
+  mutate(base, SEXF = 0),
+  mutate(base, CONMED_EIAED = 1),
+  mutate(base, CONMED_VPA = 1),
+  mutate(base, SMOKE = 1),
+  mutate(base, WT = 70 + 10 / 2.20462),
+  mutate(base, AGE_GE60 = 0, SEXF = 0)
+)
+res <- solve_typical(scen)
+contr <- data.frame(
+  Contrast = c(
+    "Younger vs older women", "Older men vs older women", "Inducer",
+    "Inhibitor (valproic acid)", "Smoking", "+10 lb body weight",
+    "Younger vs older men"
+  ),
+  Model = res$cl[2:8] / res$cl[c(1, 1, 1, 1, 1, 1, 3)],
+  Paper = c(1.22, 1.09, 1.49, 0.49, 1.11, 1.026, 1.22 * 0.87)
+)
+contr |>
+  mutate(Model = signif(Model, 4), Paper = signif(Paper, 4)) |>
+  knitr::kable()
+stopifnot(all(abs(contr$Model / contr$Paper - 1) < 1e-4))
+```
+
+The paper does not state the younger-versus-older ratio for men; the model
+gives 1.22 x 0.87 = 1.06 from the interaction term.
+
+## Weight enters uncentred
+
+The intercept 30.77 L/day is the typical CL/F of an older woman with no
+interacting co-medication at a weight of 0 lb: the Methods give the weight
+term without a centring value. A centred reading (the intercept belonging to
+a typical-weight patient) would put the typical older woman near 31 L/day,
+about 30% below the 44 L/day median in Table 1, while the uncentred reading
+puts a 77 kg older woman at
+
+```{r uncentred}
+ow77 <- solve_typical(mutate(base, WT = 77))
+signif(ow77$cl, 3)
+stopifnot(abs(ow77$cl / 44 - 1) < 0.15)
+```
+
+L/day. The cohort comparison below makes the same point with the
+co-medication mix of each group.
+
+# Virtual cohort
+
+Each Table 1 group gets 200 virtual patients. Inducer, valproic-acid and
+smoking indicators are drawn with the group's Table 1 prevalence (smoking
+among patients with a recorded status). Body weight is not reported, so it
+is drawn from normal distributions with mean 77 kg (women) and 90 kg (men)
+and SD 20 kg, typical of US adults, redrawing any value outside 40-180 kg.
+Draws use base R with a fixed seed, so the cohort is the same on every
+machine.
+
+```{r cohort}
+grp <- data.frame(
+  group = c("Older women", "Younger women", "Older men", "Younger men"),
+  n = c(135, 590, 90, 412),
+  AGE_GE60 = c(1, 0, 1, 0),
+  SEXF = c(1, 1, 0, 0),
+  n_inducer = c(27, 80, 21, 100),
+  n_inhibitor = c(7, 47, 7, 79),
+  p_smoke = c(16 / 134, 113 / 588, 12 / 89, 85 / 409),
+  dose = c(350, 400, 400, 400),
+  cl_obs = c(44, 56, 58, 60),
+  conc_obs = c(7.8, 7.1, 6.3, 7.5)
+)
+
+draw_weight <- function(n, mean_wt) {
+  w <- numeric(0)
+  while (length(w) < n) {
+    x <- rnorm(n, mean_wt, 20)
+    w <- c(w, x[x >= 40 & x <= 180])
+  }
+  w[seq_len(n)]
+}
+
+set.seed(20261230)
+n_per_group <- 200
+cohort <- bind_rows(lapply(seq_len(nrow(grp)), function(i) {
+  r <- grp[i, ]
+  data.frame(
+    group = r$group,
+    AGE_GE60 = r$AGE_GE60,
+    SEXF = r$SEXF,
+    WT = draw_weight(n_per_group, if (r$SEXF == 1) 77 else 90),
+    CONMED_EIAED = rbinom(n_per_group, 1, r$n_inducer / r$n),
+    CONMED_VPA = rbinom(n_per_group, 1, r$n_inhibitor / r$n),
+    SMOKE = rbinom(n_per_group, 1, r$p_smoke),
+    DOSE_LTG_MGD = r$dose
+  )
+}))
+sim <- solve_typical(select(cohort, -group))
+sim$group <- cohort$group
+```
+
+## Comparison with Table 1
+
+Table 1's medians include the between- and within-patient variability the
+model does not carry, but for a log-normal outcome the median is the typical
+value, so the cohort median of the typical CL/F is the right comparator.
+
+```{r table1}
+cmp <- sim |>
+  group_by(group) |>
+  summarise(cl_model = median(cl), conc_model = median(Cc), .groups = "drop") |>
+  inner_join(grp[, c("group", "cl_obs", "conc_obs")], by = "group") |>
+  mutate(
+    cl_pct = 100 * (cl_model / cl_obs - 1),
+    conc_pct = 100 * (conc_model / conc_obs - 1)
+  )
+cmp |>
+  select(group, cl_model, cl_obs, cl_pct, conc_model, conc_obs, conc_pct) |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Group" = group,
+    "Median CL/F, model (L/day)" = cl_model,
+    "Median CL/F, Table 1 (L/day)" = cl_obs,
+    "CL/F difference (%)" = cl_pct,
+    "Median Css, model (mg/L)" = conc_model,
+    "Median concentration, Table 1 (mg/L)" = conc_obs,
+    "Css difference (%)" = conc_pct
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # A mis-transcribed intercept or effect moves every group by tens of percent.
+  abs(median(cmp$cl_pct)) < 15,
+  all(abs(cmp$cl_pct) < 20),
+  all(abs(cmp$conc_pct) < 25)
+)
+```
+
+The model reproduces the ordering of Table 1: older women have the lowest
+CL/F, and the other three groups lie within a few percent of one another.
+The model's CL/F medians lie at or up to 10% above the observed ones, the largest gap
+in older women; the size of the gap depends on the assumed weight
+distribution. Model concentrations use the
+group's median daily dose for every patient, whereas Table 1's median
+concentration comes from the observed mix of doses, so that column is a
+looser check.
+
+# Typical CL/F by age, sex and body weight
+
+Figure 5 of the paper shows mean CL/F with 95% CIs by 5-year age band and
+sex. The model resolves age only as the >= 60 versus younger split, so the
+figure below shows the four typical-value curves against weight (no
+interacting co-medication, non-smoker).
+
+```{r fig-weight, fig.width = 7, fig.height = 4.5}
+grid <- expand.grid(
+  WT = seq(45, 140, by = 5), AGE_GE60 = c(0, 1), SEXF = c(0, 1)
+) |>
+  mutate(CONMED_VPA = 0, CONMED_EIAED = 0, SMOKE = 0, DOSE_LTG_MGD = 400)
+tv <- solve_typical(grid)
+tv$group <- paste(
+  ifelse(grid$AGE_GE60 == 1, "Older", "Younger"),
+  ifelse(grid$SEXF == 1, "women", "men")
+)
+ggplot(tv, aes(WT, cl, colour = group)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Body weight (kg)", y = "Typical CL/F (L/day)", colour = NULL,
+    caption = "Typical-value CL/F, no inducer, no valproic acid, non-smoker."
+  ) +
+  theme_bw()
+```
+
+## Co-medication
+
+```{r fig-comed, fig.width = 7, fig.height = 4}
+comed <- expand.grid(
+  AGE_GE60 = c(0, 1), SEXF = c(0, 1),
+  regimen = c("Lamotrigine alone", "With an inducer", "With valproic acid")
+) |>
+  mutate(
+    CONMED_EIAED = as.numeric(regimen == "With an inducer"),
+    CONMED_VPA = as.numeric(regimen == "With valproic acid"),
+    SMOKE = 0, WT = ifelse(SEXF == 1, 77, 90), DOSE_LTG_MGD = 400
+  )
+cm <- solve_typical(select(comed, -regimen))
+cm$regimen <- comed$regimen
+cm$group <- paste(
+  ifelse(comed$AGE_GE60 == 1, "Older", "Younger"),
+  ifelse(comed$SEXF == 1, "women", "men")
+)
+ggplot(cm, aes(group, Cc, fill = regimen)) +
+  geom_col(position = position_dodge()) +
+  labs(
+    x = NULL, y = "Typical steady-state concentration (mg/L)", fill = NULL,
+    caption = "400 mg/day; 77 kg women, 90 kg men; non-smokers."
+  ) +
+  theme_bw()
+```
+
+# NCA
+
+The model has no time course: it gives the average steady-state
+concentration directly, so a PKNCA analysis has nothing to compute. The
+paper reports no NCA parameters either. The steady-state concentration is
+checked against Table 1 above.
+
+# Assumptions and deviations
+
+* **No variability.** The paper fitted a participant random intercept and a
+  residual error on log(CL/F) but prints neither variance, in the article or
+  in Supplementary Tables S1-S3. The model therefore has no `eta`, and the
+  residual standard deviation is `fixed(0)`. The residual is encoded as
+  log-normal on `Cc` because an additive error on log(CL/F) is an additive
+  error on log(Css).
+* **Weight enters uncentred.** The Methods give the weight term with no
+  centring value, so `beta0` is read as the value at 0 lb. The comparison with
+  Table 1 supports this; a centred reading falls about 30% short. The model
+  converts kilograms to pounds (1 kg = 2.20462 lb).
+* **Weight distribution of the virtual cohort.** Body weight is not
+  reported. The cohort uses normal weights with means of 77 kg (women) and
+  90 kg (men), SD 20 kg, restricted to 40-180 kg.
+* **Covariate coding.** The paper's age-group indicator is 1 for 18 to < 60
+  years and its sex indicator is 1 for male; the model uses the canonical
+  `AGE_GE60` and `SEXF` and computes `younger = 1 - AGE_GE60` and
+  `male = 1 - SEXF`. A patient aged exactly 60 is in the older group (Methods:
+  "Women 60 of age and older were categorized as postmenopausal").
+* **Inhibitor and inducer columns.** The paper's inhibitor is valproic acid
+  only (`CONMED_VPA`); its inducer set is phenytoin, carbamazepine,
+  eslicarbazepine, primidone, phenobarbital and oxcarbazepine
+  (`CONMED_EIAED`).
+* **Steady state.** The model is valid only at steady state, as the paper's
+  inclusion criteria were (constant dose for two or more weeks before the
+  sample). Dosing time relative to sampling was not recorded, so the outcome
+  is closer to an average than a trough concentration.
+* **Data handling in the source.** Concentrations below the limit of
+  detection were excluded and those below the limit of quantitation set to
+  0.45 mg/L before fitting; the estimates carry whatever bias that introduced.
+* **Rounding.** Table S3 prints the ratios to two or three significant
+  figures; over a typical weight the weight term is raised to a power of
+  about 17, so the rounding of 1.026 alone moves CL/F by up to about 1%.
+* **Errata.** A search of Europe PMC on 2026-12-30 found no correction to the
+  article.

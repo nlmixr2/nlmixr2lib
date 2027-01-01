@@ -233,9 +233,9 @@ Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta <- function() {
     # PK covariate effects (Chanu 2010 Table III; log-linear / normalized power
     # parameterization of Methods 'Covariate Model (Stage 2)':
     # TVP = theta_P * (COV / rCOV)^theta_COV, combined multiplicatively).
-    e_wt_cl  <- 0.571; label("Power exponent of (WT/70 kg) on clearance (unitless)")                              # Chanu 2010 Table III: Effect of BW on CL = 0.571 (RSE 13%)
-    e_wt_vc  <- 0.443; label("Power exponent of (WT/70 kg) on volume of distribution (unitless)")                 # Chanu 2010 Table III: Effect of BW on V = 0.443 (RSE 17%)
-    e_age_vc <- 0.267; label("Power exponent of (AGE/60 years) on volume of distribution (unitless)")             # Chanu 2010 Table III: Effect of age on V = 0.267 (RSE 19%)
+    cov_wt_cl  <- 0.571; label("Power exponent of (WT/70 kg) on clearance (unitless)")                              # Chanu 2010 Table III: Effect of BW on CL = 0.571 (RSE 13%)
+    cov_wt_vc  <- 0.443; label("Power exponent of (WT/70 kg) on volume of distribution (unitless)")                 # Chanu 2010 Table III: Effect of BW on V = 0.443 (RSE 17%)
+    cov_age_vc <- 0.267; label("Power exponent of (AGE/60 years) on volume of distribution (unitless)")             # Chanu 2010 Table III: Effect of age on V = 0.267 (RSE 19%)
 
     # === PK interindividual variability (Chanu 2010 Table III) ===============
     # Table III reports IIV as CV%. Those percentages are omega itself expressed
@@ -302,8 +302,8 @@ Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta <- function() {
     # (Stage 2)' for the PD analysis: 'The parameterization and the procedure of
     # covariates selection used were similar to that described for the
     # population PK analysis').
-    e_crp_ec50  <- 0.319; label("Power exponent of (CRP/5 mg/L) on SC50 (unitless)")                              # Chanu 2010 Table IV: Effect of CRP on SC50 = 0.319 (RSE 52%)
-    e_esad_ec50 <- 0.303; label("Power exponent of (ESAD/7000 IU/week) on SC50 (unitless)")                       # Chanu 2010 Table IV: Effect of DEPO on SC50 = 0.303 (RSE 36%)
+    cov_crp_ec50  <- 0.319; label("Power exponent of (CRP/5 mg/L) on SC50 (unitless)")                              # Chanu 2010 Table IV: Effect of CRP on SC50 = 0.319 (RSE 52%)
+    cov_esad_ec50 <- 0.303; label("Power exponent of (ESAD/7000 IU/week) on SC50 (unitless)")                       # Chanu 2010 Table IV: Effect of DEPO on SC50 = 0.303 (RSE 36%)
 
     # === PD interindividual variability (Chanu 2010 Table IV) ================
     # Same CV% convention as the PK block above; see that comment for the
@@ -339,8 +339,8 @@ Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta <- function() {
     # Individual PK parameters. Covariate effects are multiplicative
     # normalized power terms (Chanu 2010 Methods: for two covariates on one
     # parameter, TVP = theta_P * (AGE/rAGE)^theta_AGE * (BW/rBW)^theta_BW).
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 60)^e_age_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 60)^cov_age_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc
@@ -375,7 +375,7 @@ Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta <- function() {
     esadf      <- (ESAD > 0)
     esad_ratio <- (ESAD * esadf + 7000 * (1 - esadf)) / 7000
 
-    ec50 <- exp(lec50 + etalec50) * (CRP / 5)^e_crp_ec50 * esad_ratio^e_esad_ec50
+    ec50 <- exp(lec50 + etalec50) * (CRP / 5)^cov_crp_ec50 * esad_ratio^cov_esad_ec50
 
     # Hemoglobin at the switch. For a previously ESA-treated patient this is the
     # observed Hbsw covariate; for an ESA-naive patient the switch value IS the

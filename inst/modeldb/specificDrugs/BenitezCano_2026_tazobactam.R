@@ -214,7 +214,7 @@ BenitezCano_2026_tazobactam <- function() {
     lcl   <- log(12.12); label("Clearance (L/h)")                                      # Table 2 Tazobactam: CL = 12.12 L/h (RSE 11%)
 
     # Linear plasma-to-ELF link parameter -- Eq. 2 and Table 2, Tazobactam column.
-    lrelf <- log(0.43);  label("ELF-to-total-plasma concentration ratio, EPR (unitless)") # Table 2 Tazobactam: EPR = 0.43 (RSE 11%); Eq. 2 C_ELF = R_ELF/plasma * C_plasma
+    lratio_elf_plasma <- log(0.43);  label("ELF-to-total-plasma concentration ratio, EPR (unitless)") # Table 2 Tazobactam: EPR = 0.43 (RSE 11%); Eq. 2 C_ELF = R_ELF/plasma * C_plasma
 
     # Inter-individual variability -- Table 2, Tazobactam column.
     # Monolix reports omega as a log-scale standard deviation (verified against
@@ -234,7 +234,7 @@ BenitezCano_2026_tazobactam <- function() {
     # Individual parameters
     cl   <- exp(lcl + etalcl)
     vc   <- exp(lvc)
-    relf <- exp(lrelf)
+    ratio_elf_plasma <- exp(lratio_elf_plasma)
 
     # Micro-constant
     kel <- cl / vc
@@ -245,7 +245,7 @@ BenitezCano_2026_tazobactam <- function() {
     # Observations: total plasma concentration (Cc) and algebraic unbound ELF
     # concentration (Celf = relf * Cc, Eq. 2)
     Cc   <- central / vc
-    Celf <- relf * Cc
+    Celf <- ratio_elf_plasma * Cc
 
     Cc   ~ prop(propSd)
     Celf ~ prop(propSd_Celf)

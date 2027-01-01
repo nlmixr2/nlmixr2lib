@@ -136,7 +136,7 @@ Oggianu_2023_trazodone_human <- function() {
     # The paper assumes the mouse PD parameters, including the trazodone
     # potency k2, hold in humans ('a similar k2 across species').
     lktr <- fixed(log(1.36)); label("Stimulus transit rate constant ktr (1/min)") # Table 2 ktr = 1.36 1/min (mouse)
-    lstim <- fixed(log(26.10)); label("Acetic-acid stimulus amplitude S at injection; writhings (count)") # Table 2 S = 26.10 (mouse)
+    lrbase_stimulus <- fixed(log(26.10)); label("Acetic-acid stimulus amplitude S at injection; writhings (count)") # Table 2 S = 26.10 (mouse)
     lkout <- fixed(log(0.104)); label("First-order loss rate constant k of the writhing compartment (1/min)") # Table 2 k = 0.104 1/min (mouse)
     lslope <- fixed(log(10.9)); label("Trazodone potency k2 on stimulus loss (L/umol/min)") # Table 4B trazodone k2 = 10.9 L/umol/min (mouse)
 
@@ -147,7 +147,7 @@ Oggianu_2023_trazodone_human <- function() {
     etalvp ~ 0.0577 # Table S2 omega2 V3/F = 0.0577 (24.0 %CV)
     etalka ~ 0.454 # Table S2 omega2 ka = 0.454 (67.4 %CV)
     etaltlag ~ 0.00148 # Table S2 omega2 alag = 0.00148 (3.85 %CV)
-    etalstim ~ fixed(0.0231) # Table 2 omega2 S = 0.0231 (mouse)
+    etalrbase_stimulus ~ fixed(0.0231) # Table 2 omega2 S = 0.0231 (mouse)
     etalkout ~ fixed(0.0349) # Table 2 omega2 k = 0.0349 (mouse)
     etalslope ~ fixed(1.42) # Table 4B trazodone omega2 k2 = 1.42 (mouse)
 
@@ -191,7 +191,7 @@ Oggianu_2023_trazodone_human <- function() {
 
     # --- Writhing PD (Supplementary Table S1B) ----------------------------
     ktr <- exp(lktr) * minPerHour
-    stim <- exp(lstim + etalstim)
+    rbase_stimulus <- exp(lrbase_stimulus + etalrbase_stimulus)
     kout <- exp(lkout + etalkout) * minPerHour
     slope <- exp(lslope + etalslope) * minPerHour
 
@@ -209,7 +209,7 @@ Oggianu_2023_trazodone_human <- function() {
 
     # The stimulus is dosed as amt = 1 into `stimulus`, scaled to the
     # subject's amplitude S (the paper's a0(0) = S).
-    f(stimulus) <- stim
+    f(stimulus) <- rbase_stimulus
 
     Cc ~ prop(propSd)
   })

@@ -154,10 +154,10 @@ Hansson_2013c_sunitinib <- function() {
     # Each VE3i shifts the corresponding starting-state baseline logit additively;
     # negative coefficients with negative BM (drug depletes sVEGFR-3) push the
     # baseline logit positive => higher fatigue probability under drug.
-    e_bm_px0 <- -1.93;  label("Slope of sVEGFR-3 relative-change BM on PX0 baseline logit; log-odds units per unit BM (unitless)")  # .lst TH14 -> bundle .mod TH13
-    e_bm_px1 <- -4.62;  label("Slope of sVEGFR-3 relative-change BM on PX1 baseline logit (unitless)")                              # .lst TH15 -> bundle .mod TH14
-    e_bm_px2 <- -4.64;  label("Slope of sVEGFR-3 relative-change BM on PX2 baseline logit (unitless)")                              # .lst TH16 -> bundle .mod TH15
-    e_bm_px3 <- -3.32;  label("Slope of sVEGFR-3 relative-change BM on PX3 baseline logit (unitless)")                              # .lst TH17 -> bundle .mod TH16
+    cov_bm_px0 <- -1.93;  label("Slope of sVEGFR-3 relative-change BM on PX0 baseline logit; log-odds units per unit BM (unitless)")  # .lst TH14 -> bundle .mod TH13
+    cov_bm_px1 <- -4.62;  label("Slope of sVEGFR-3 relative-change BM on PX1 baseline logit (unitless)")                              # .lst TH15 -> bundle .mod TH14
+    cov_bm_px2 <- -4.64;  label("Slope of sVEGFR-3 relative-change BM on PX2 baseline logit (unitless)")                              # .lst TH16 -> bundle .mod TH15
+    cov_bm_px3 <- -3.32;  label("Slope of sVEGFR-3 relative-change BM on PX3 baseline logit (unitless)")                              # .lst TH17 -> bundle .mod TH16
 
     # --- IIV on the per-state baseline logits (diagonal $OMEGA in the .mod) ---
     # The .mod adds ETA(i) only to the B1 (grade>=1) logit per state; we attach
@@ -204,24 +204,24 @@ Hansson_2013c_sunitinib <- function() {
     bm <- (svegfr3 - BAS_SVEGFR3) / BAS_SVEGFR3
 
     # 5. Cumulative logits per starting state. Each adds the per-state placebo
-    #    shift (e_bm_px<i> * bm) and the per-state shared eta. The mu-ref
+    #    shift (cov_bm_px<i> * bm) and the per-state shared eta. The mu-ref
     #    expression for each cumulative logit is therefore (single typical-value
     #    pop param) + (covariate-effect param * state-derived bm) + (eta).
-    pge10 <- expit(clge1_px0 + e_bm_px0 * bm + etaclge_px0)
-    pge20 <- expit(clge2_px0 + e_bm_px0 * bm + etaclge_px0)
-    pge30 <- expit(clge3_px0 + e_bm_px0 * bm + etaclge_px0)
+    pge10 <- expit(clge1_px0 + cov_bm_px0 * bm + etaclge_px0)
+    pge20 <- expit(clge2_px0 + cov_bm_px0 * bm + etaclge_px0)
+    pge30 <- expit(clge3_px0 + cov_bm_px0 * bm + etaclge_px0)
 
-    pge11 <- expit(clge1_px1 + e_bm_px1 * bm + etaclge_px1)
-    pge21 <- expit(clge2_px1 + e_bm_px1 * bm + etaclge_px1)
-    pge31 <- expit(clge3_px1 + e_bm_px1 * bm + etaclge_px1)
+    pge11 <- expit(clge1_px1 + cov_bm_px1 * bm + etaclge_px1)
+    pge21 <- expit(clge2_px1 + cov_bm_px1 * bm + etaclge_px1)
+    pge31 <- expit(clge3_px1 + cov_bm_px1 * bm + etaclge_px1)
 
-    pge12 <- expit(clge1_px2 + e_bm_px2 * bm + etaclge_px2)
-    pge22 <- expit(clge2_px2 + e_bm_px2 * bm + etaclge_px2)
-    pge32 <- expit(clge3_px2 + e_bm_px2 * bm + etaclge_px2)
+    pge12 <- expit(clge1_px2 + cov_bm_px2 * bm + etaclge_px2)
+    pge22 <- expit(clge2_px2 + cov_bm_px2 * bm + etaclge_px2)
+    pge32 <- expit(clge3_px2 + cov_bm_px2 * bm + etaclge_px2)
 
-    pge13 <- expit(clge1_px3 + e_bm_px3 * bm + etaclge_px3)
-    pge23 <- expit(clge2_px3 + e_bm_px3 * bm + etaclge_px3)
-    pge33 <- expit(clge3_px3 + e_bm_px3 * bm + etaclge_px3)
+    pge13 <- expit(clge1_px3 + cov_bm_px3 * bm + etaclge_px3)
+    pge23 <- expit(clge2_px3 + cov_bm_px3 * bm + etaclge_px3)
+    pge33 <- expit(clge3_px3 + cov_bm_px3 * bm + etaclge_px3)
 
     # 6. Transition probabilities (each row = P(next = 0/1/2/3+ | previous = i)).
     # The four rows each sum to 1 by construction; monotonicity of the cumulative

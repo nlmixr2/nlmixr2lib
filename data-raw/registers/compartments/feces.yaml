@@ -1,0 +1,9 @@
+names:
+- feces
+role: Cumulative amount excreted in feces, or feces as the matrix a parameter refers to.
+example_models:
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+- Bigonne_2025_bisphenolA_pbpk.R
+- Borsos_2026_alternariol_child_pbpk.R
+gloss: 'place word: feces'
+section: Body fluids, matrices and excreta

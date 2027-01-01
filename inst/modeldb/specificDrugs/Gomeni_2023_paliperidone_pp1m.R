@@ -72,10 +72,10 @@ Gomeni_2023_paliperidone_pp1m <- function() {
     # Table 1 prints TD and TD1 with the unit '(h)', but the analysis time
     # unit is days (Supplementary Material 1; Figures 2 and 3). The rate
     # scalers are the reciprocals of the printed 63.2%-release times.
-    lra <- log(1 / 9.45); label("First-process Weibull release rate scaler 1/TD (1/day)") # Table 1 PP1M: TD = 9.45 (RSE 12.90%), unit printed '(h)', analysed in days
-    lgam1 <- log(3.14); label("First-process Weibull release shape SS (unitless)") # Table 1 PP1M: SS = 3.14 (RSE 10.90%)
-    lra2 <- log(1 / 3.61); label("Second-process Weibull release rate scaler 1/TD1 (1/day)") # Table 1 PP1M: TD1 = 3.61 (RSE 27.70%), unit printed '(h)', analysed in days
-    lgam2 <- log(2.68); label("Second-process Weibull release shape SS1 (unitless)") # Table 1 PP1M: SS1 = 2.68 (RSE 12.60%)
+    lrate_weibull <- log(1 / 9.45); label("First-process Weibull release rate scaler 1/TD (1/day)") # Table 1 PP1M: TD = 9.45 (RSE 12.90%), unit printed '(h)', analysed in days
+    lshape_weibull <- log(3.14); label("First-process Weibull release shape SS (unitless)") # Table 1 PP1M: SS = 3.14 (RSE 10.90%)
+    lrate_weibull_depot2 <- log(1 / 3.61); label("Second-process Weibull release rate scaler 1/TD1 (1/day)") # Table 1 PP1M: TD1 = 3.61 (RSE 27.70%), unit printed '(h)', analysed in days
+    lshape_weibull_depot2 <- log(2.68); label("Second-process Weibull release shape SS1 (unitless)") # Table 1 PP1M: SS1 = 2.68 (RSE 12.60%)
     logitfrel <- log(0.355 / (1 - 0.355)); label("Fraction of the dose released by the first process FF; logit scale (unitless)") # Table 1 PP1M: FF = 0.355 (RSE 14.10%), printed '(%)' but a 0-1 fraction
 
     # Unit impulse response (apparent disposition)
@@ -88,10 +88,10 @@ Gomeni_2023_paliperidone_pp1m <- function() {
   })
 
   model({
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
-    ra2 <- exp(lra2)
-    gam2 <- exp(lgam2)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
+    rate_weibull_depot2 <- exp(lrate_weibull_depot2)
+    shape_weibull_depot2 <- exp(lshape_weibull_depot2)
     frel <- expit(logitfrel)
     cl <- exp(lcl)
     vc <- exp(lvc)
@@ -103,8 +103,8 @@ Gomeni_2023_paliperidone_pp1m <- function() {
     # after dose is floored because the power term is evaluated at t = 0.
     tr1 <- max(tad(depot), 1e-6)
     tr2 <- max(tad(depot2), 1e-6)
-    h1 <- gam1 * ra * (ra * tr1)^(gam1 - 1)
-    h2 <- gam2 * ra2 * (ra2 * tr2)^(gam2 - 1)
+    h1 <- shape_weibull * rate_weibull * (rate_weibull * tr1)^(shape_weibull - 1)
+    h2 <- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * tr2)^(shape_weibull_depot2 - 1)
 
     d/dt(depot) <- -h1 * depot
     d/dt(depot2) <- -h2 * depot2

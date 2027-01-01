@@ -30,7 +30,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
   compartmentData <- list(
     depot = list(analyte = "peginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "peginterferon alfa-2b", units = "ug", specimen = "plasma", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "type I interferon receptor (IFNAR)",
       units = "ug/L",
       specimen = "not applicable",
@@ -93,9 +93,9 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
     lkint <- fixed(log(0.0827)); label("Internalization rate constant of the drug-receptor complex (1/h)") # Jian 2025 Table 2 final model kint = 0.0827 /h
     lkdeg <- fixed(log(0.544)); label("First-order IFN-receptor degradation rate constant (1/h)") # Jian 2025 Table 2 final model kdeg = 0.544 /h (fixed there too)
     lkd <- fixed(log(0.0493)); label("Quasi-equilibrium dissociation constant KD (ug/L)") # Jian 2025 Table 2 final model KD = 0.0493 ug/L (fixed there too)
-    lkdes <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
-    e_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
-    e_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
+    lkdecay_ksyn <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
+    cov_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
+    cov_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
 
     etalcl ~ fixed(0.118) # Jian 2025 Data S2 OMEGA 1 = 0.118 (Table 2 IIV CL/F 34.4%)
     etalvc ~ fixed(0.232) # Jian 2025 Data S2 OMEGA 2 = 0.232 (Table 2 IIV V/F 48.2%)
@@ -112,7 +112,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
     # parameter is the CHB estimate (Table 2).
     lrbase <- log(8.74); label("Baseline white-blood-cell count WBC0, ET real-world median (10^9/L)") # Jian 2026 Results 'Extrapolation of the PK/PD relationship': ET median WBC 8.74 x10^9/L (Table 1 prints the RWD median as 8.71; the Results value used in the extrapolation is taken); replaces the CHB Table 2 WBC0 of 5.25
     lmtt <- log(212); label("Mean transit time MTT = 4 / ktr (h)") # Jian 2026 Table 2 WBC model: MTT = 212 h (RSE 8.1%; bootstrap median 212, 95% CI 188-241)
-    lgamma <- fixed(log(0.16)); label("Feedback exponent gamma on (WBC0 / WBC) (unitless)") # Jian 2026 Table 2 WBC model: gamma = 0.16 fixed (footnote a: fixed from literature, refs 25-26)
+    lpow_feedback <- fixed(log(0.16)); label("Feedback exponent gamma on (WBC0 / WBC) (unitless)") # Jian 2026 Table 2 WBC model: gamma = 0.16 fixed (footnote a: fixed from literature, refs 25-26)
     lemax <- log(0.0952); label("Maximum fractional inhibition of stem-cell proliferation Emax (unitless)") # Jian 2026 Table 2 WBC model: Emax = 0.0952 (RSE 9.1%; bootstrap median 0.0962, 95% CI 0.0847-0.113)
     lec50 <- log(1940); label("Total Pegbing concentration at half-maximal inhibition EC50 (pg/mL)") # Jian 2026 Table 2 WBC model: EC50 = 1,940 pg/mL (RSE 35.3%; bootstrap median 2,048, 95% CI 1,142-3,521)
 
@@ -134,37 +134,37 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
 
   model({
     # ================= Inherited Jian 2025 PK layer ===================
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 110.38))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 110.38))
     vc <- exp(lvc + etalvc)
     chb <- 1 - DIS_HEALTHY
-    ka <- exp(lka + etalka) * (1 + e_chb_ka * chb)
+    ka <- exp(lka + etalka) * (1 + cov_chb_ka * chb)
     rbase_target <- exp(lrbase_target)
     kint <- exp(lkint + etalkint)
     kdeg <- exp(lkdeg)
     kd <- exp(lkd)
-    kdes <- exp(lkdes)
+    kdecay_ksyn <- exp(lkdecay_ksyn)
 
     # Receptor synthesis decays from the start of treatment (Jian 2025 Data
     # S2: KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)); kdes is per day, t in hours.
-    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdecay_ksyn * t / 24)
 
-    ctot <- central / vc
-    qecore <- ctot - total_target - kd
-    cfree <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * ctot))
-    bound <- ctot - cfree
+    Cc_total <- central / vc
+    qecore <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * Cc_total))
+    Cc_bound <- Cc_total - Cc_unbound
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - kint * bound * vc
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * bound
-    total_target(0) <- rbase_target
+    d/dt(central) <- ka * depot - cl * Cc_unbound - kint * Cc_bound * vc
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * Cc_bound
+    target_total(0) <- rbase_target
 
     # Total plasma Pegbing (the ELISA-measured quantity of Jian 2025), ug/L.
-    Cc <- ctot
+    Cc <- Cc_total
 
     # ================= WBC layer (Jian 2026 Supplementary Method 1) ======
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
 
@@ -179,7 +179,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
     edrug <- 1 - emax * cpg / (ec50 + cpg)
 
     # Eqs. 1-5 (Eq. 5 prints dPLT/dt on the left for the Circ state).
-    d/dt(prol) <- ktr * prol * (rbase / circ)^gamma * edrug - ktr * prol
+    d/dt(prol) <- ktr * prol * (rbase / circ)^pow_feedback * edrug - ktr * prol
     d/dt(transit1) <- ktr * (prol - transit1)
     d/dt(transit2) <- ktr * (transit1 - transit2)
     d/dt(transit3) <- ktr * (transit2 - transit3)

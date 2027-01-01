@@ -24,6 +24,7 @@ source_aliases:
 example_models:
 - Clewe_2018_TB_MTP_GPDI_invitro.R
 - Clewe_2020_TB_MTP_rifampicin_invitro.R
+- Aljayyoussi_2017_rifampicin_intracellular.R
 notes: 'Reference: enters the sigmoidal kill function; set to 0 for regimens without
   rifampicin. Specific scope because the value is bound to rifampicin and the in-vitro
   experimental design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL`

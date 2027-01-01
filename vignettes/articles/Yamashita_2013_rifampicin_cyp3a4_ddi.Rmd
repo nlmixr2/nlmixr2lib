@@ -321,7 +321,7 @@ c(typical_72h = round(typ72, 2),
 # In-vivo bridge: CYP3A4 induction under clinical rifampicin dosing (Figure 5)
 
 Following the paper's *in vitro*-*in vivo* extrapolation, the unbound liver
-concentration from the rifampicin PBPK model (exposed as `cuh`, in mg/L) is
+concentration from the rifampicin PBPK model (exposed as `c_liver_unbound`, in mg/L) is
 converted to uM and used as the driving `CP_RIF_UM` of the induction model.
 
 ```{r ivive}
@@ -329,7 +329,7 @@ ev_rif <- make_regimen(600, 24, 10, tmax = 240)
 s_rif <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_rif, returnType = "data.frame")
 drive <- data.frame(
   id = 1L, time = s_rif$time, evid = 0L, cmt = "enzyme_3a4",
-  CP_RIF_UM = s_rif$cuh / RIF_MW_MGL_PER_UM
+  CP_RIF_UM = s_rif$c_liver_unbound / RIF_MW_MGL_PER_UM
 )
 s_cyp <- rxode2::rxSolve(rxode2::zeroRe(mod_ind), drive, returnType = "data.frame")
 ```
@@ -482,7 +482,7 @@ table1 |>
 * **In-vivo driving concentration.** The induction model's `CP_RIF_UM` is the
   rifampicin concentration driving induction: *in vitro* the culture-medium
   concentration, *in vivo* the unbound liver concentration computed from the
-  companion rifampicin PBPK model (exposed as `cuh`) and converted to uM with the
+  companion rifampicin PBPK model (exposed as `c_liver_unbound`) and converted to uM with the
   rifampicin molecular weight (822.94 g/mol).
 * **IR in Table 1 is the paper's own value.** The DDI reproduction uses the IR
   values Yamashita 2013 computed with the transcription/translation model; Eq. 18

@@ -22,6 +22,7 @@ example_models:
 - Lindauer_2025_risperidone_panss.R
 - Thorsted_2026_depemokimab.R
 - FDA_2019_teduglutide.R
+- PlumMorschel_2023_icodec.R
 notes: 'Specific scope because the arm-vs-abdomen contrast is paper-specific. Sister
   canonical to `INJSITE_THIGH` (thigh-vs-abdomen indicator; founded 2026-07-09 alongside
   the CarlssonPetri_2018_semaglutide extraction). When a source paper pools arm and

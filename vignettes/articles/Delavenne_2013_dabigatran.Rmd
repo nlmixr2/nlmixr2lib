@@ -68,7 +68,7 @@ The same information is available programmatically via
 | `lmat` (MAT) | log(1.65 h) | Table 1 |
 | `lcv_invgauss1` (CV) | log(0.622) | Table 1 |
 | `lfdepot` (F) | fixed(log(0.065)) | Table 1 'F 0.065 (fixed)'; Methods, Model development |
-| `e_conmed_clarithromycin_fdepot` (beta) | log(0.101 / 0.065) | Table 1 'F* 0.101' |
+| `cov_conmed_clarithromycin_fdepot` (beta) | log(0.101 / 0.065) | Table 1 'F* 0.101' |
 | `lvc` (Vc) | log(48.3 L) | Table 1 |
 | `lvp` (Vp) | log(68.7 L) | Table 1 |
 | `lq` (Q) | log(20.6 L/h) | Table 1 |

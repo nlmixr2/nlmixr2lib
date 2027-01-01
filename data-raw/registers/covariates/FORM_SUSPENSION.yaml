@@ -25,19 +25,27 @@ source_aliases:
   note: '`FORM` (1 = whole tablet, 2 = suspension) -- used in `Janssen_2025_rifapentine.R`
     and `Janssen_2025_isoniazid.R`; `FORM_SUSPENSION = FORM - 1`.'
   from: bullet
+- alias: FORM
+  note: '`FORM` (1 = suspension, 0 = capsule) -- used in `Heida_2026_tacrolimus.R`
+    (ESM control stream of the paediatric tacrolimus refit); the comparator is Prograf
+    capsules, and the source does not state how the oral suspension was prepared.'
+  from: bullet
 example_models:
 - Svensson_2018_bedaquiline.R
 - Valle_2005_exemestane.R
 - Janssen_2025_rifapentine.R
 - Janssen_2025_isoniazid.R
+- Nijstad_2022_dexamethasone_aprepitant.R
+- Heida_2026_tacrolimus.R
 notes: Specific scope because the per-paper comparator solid-oral form is paper-defined
   (tablets swallowed whole in Svensson 2018 paediatric-tuberculosis; sugar-coated
-  tablet swallowed whole in Valle 2005 healthy-postmenopausal-women bioequivalence).
-  Both papers contrast *the same drug substance prepared two different ways* (extemporaneous
-  liquid suspension vs swallowed-whole solid) rather than two different manufactured
-  drug products -- distinct from `FORM_TABLET` (Kyhl 2016 / Tikiso 2021 tablet vs
-  liquid solution), `FORM_CAPSULE`, and `FORM_POWDER`. Future extemporaneous-suspension
-  bioequivalence extractions should reuse this canonical and extend the example list,
-  documenting the per-paper comparator solid-oral form.
+  tablet swallowed whole in Valle 2005 healthy-postmenopausal-women bioequivalence;
+  aprepitant capsule in Nijstad 2022). These papers contrast *the same drug substance
+  prepared two different ways* (extemporaneous liquid suspension vs a swallowed-whole
+  solid or a capsule) rather than two different manufactured drug products -- distinct
+  from `FORM_TABLET` (Kyhl 2016 / Tikiso 2021 tablet vs liquid solution), `FORM_CAPSULE`,
+  and `FORM_POWDER`. Future extemporaneous-suspension bioequivalence extractions should
+  reuse this canonical and extend the example list, documenting the per-paper comparator
+  solid-oral form.
 gloss: canonical for extemporaneously-prepared liquid suspension formulation indicator
 section: Formulation / assay / study

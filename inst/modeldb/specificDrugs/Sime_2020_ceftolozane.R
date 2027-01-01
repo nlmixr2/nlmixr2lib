@@ -196,6 +196,8 @@ Sime_2020_ceftolozane <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_depot_csf")
+
   ini({
     # STRUCTURAL PARAMETERS -- Table 2, 'Ceftolozane' block, 'Mean' column.
     # Each mean is carried as the median of a log-normal marginal, following
@@ -216,7 +218,7 @@ Sime_2020_ceftolozane <- function() {
     label("Fraction of each dose entering the CSF arm, Fcsf (unitless)") # Table 2 Fcsf mean 0.253 (SD 0.18, median 0.188)
     ltlag <- log(4.348)
     label("Lag time for penetration into CSF, Tlag_csf (h)") # Table 2 Tlag_csf mean 4.348 (SD 1.923, median 3.931)
-    lka <- log(0.588)
+    lk_depot_csf <- log(0.588)
     label("First-order penetration rate constant into CSF, Kp_csf (1/h)") # Table 2 Kp_csf mean 0.588 (SD 0.74, median 0.342)
     lkel_csf <- log(0.23)
     label("Elimination rate constant from CSF, Ke_csf (1/h)") # Table 2 Ke_csf mean 0.23 (SD 0.173, median 0.139)
@@ -231,7 +233,7 @@ Sime_2020_ceftolozane <- function() {
     etalk21 ~ 0.299269 # Table 2 Kpc: CV 0.316/0.535 = 59.1%
     etalfdepot ~ 0.409576 # Table 2 Fcsf: CV 0.18/0.253 = 71.1%
     etaltlag ~ 0.178652 # Table 2 Tlag_csf: CV 1.923/4.348 = 44.2%
-    etalka ~ 0.949273 # Table 2 Kp_csf: CV 0.74/0.588 = 125.9%
+    etalk_depot_csf ~ 0.949273 # Table 2 Kp_csf: CV 0.74/0.588 = 125.9%
     etalkel_csf ~ 0.448375 # Table 2 Ke_csf: CV 0.173/0.23 = 75.2%
     etalv_csf ~ 0.056567 # Table 2 VCSF: CV 34.26/142.015 = 24.1%
 
@@ -262,7 +264,7 @@ Sime_2020_ceftolozane <- function() {
     kpc <- exp(lk21 + etalk21)
     fcsf <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag + etaltlag)
-    ka <- exp(lka + etalka)
+    k_depot_csf <- exp(lk_depot_csf + etalk_depot_csf)
     kel_csf <- exp(lkel_csf + etalkel_csf)
     v_csf <- exp(lv_csf + etalv_csf) * (WT / 74)
 
@@ -280,8 +282,8 @@ Sime_2020_ceftolozane <- function() {
 
     # CSF arm: a second dose record of the same amount into depot; Fcsf and
     # Tlag_csf apply to it, and it reaches CSF by first-order penetration.
-    d/dt(depot) <- -ka * depot
-    d/dt(csf) <- ka * depot - kel_csf * csf
+    d/dt(depot) <- -k_depot_csf * depot
+    d/dt(csf) <- k_depot_csf * depot - kel_csf * csf
     f(depot) <- fcsf
     alag(depot) <- tlag
 

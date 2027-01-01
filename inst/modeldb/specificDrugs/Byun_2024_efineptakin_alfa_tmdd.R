@@ -29,12 +29,13 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
   paper_specific_parameters <- c(
     "lc_fcrn_t",
     "lc_il7r_t",
-    "lkoff1",
-    "lkoff2",
-    "lkon1",
-    "lkon2",
-    "lkrec",
-    "lkup"
+    "lkoff_fcrn",
+    "lkoff_il7r",
+    "lkon_fcrn",
+    "lkon_il7r",
+    "lk_recycling_fcrn",
+    "lkup",
+    "f_recycling_central"
   )
 
   compartmentData <- list(
@@ -117,7 +118,7 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
     lka_sc <- log(0.665); label("Absorption rate from the subcutaneous depot (1/h)") # Table 4 case 2 TMDD Ka = 0.665 (sc); S1 Text (e) THETA(4) KASC 0.667
     lq <- log(1.21); label("Inter-compartmental clearance between central and the absorption space (L/h)") # Table 4 case 2 TMDD Q = 1.21; S1 Text (e) THETA(5)
     lv_endosome <- log(31.4); label("Apparent volume of the endosomal FcRn space (L)") # Table 4 case 2 TMDD Vd = 31.4; S1 Text (e) THETA(7) VD
-    lkrec <- log(0.000607); label("Recycling rate of the drug-FcRn complex (1/h)") # Table 4 case 2 TMDD Krecycle = 0.000607; S1 Text (e) THETA(8) 0.000608
+    lk_recycling_fcrn <- log(0.000607); label("Recycling rate of the drug-FcRn complex (1/h)") # Table 4 case 2 TMDD Krecycle = 0.000607; S1 Text (e) THETA(8) 0.000608
     lv_isf_im <- log(338); label("Volume of the absorption space, intramuscular cohort (L)") # S1 Text (e) THETA(13) VIIM = 338 (not in Table 4)
     lv_isf_sc <- log(956); label("Volume of the absorption space, subcutaneous cohorts (L)") # S1 Text (e) THETA(14) VISC = 956 (not in Table 4)
 
@@ -127,12 +128,12 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
     lkint <- fixed(log(0.642)); label("Internalisation rate of the IL-7R-drug complex (1/h)") # Table 4 case 2 Kint = 0.642 (literature); S1 Text (e) THETA(9) FIX
     lc_il7r_t <- fixed(log(1060)); label("Total IL-7R concentration in central (pmol/L)") # Table 4 case 2 Rtot = 1060 (literature); S1 Text (e) THETA(10) FIX
     lkup <- fixed(log(0.00952)); label("Uptake rate from the absorption space into the endosomal space (1/h)") # Table 4 case 2 Kuptake = 0.00952; S1 Text (e) $PK Kup = 0.00952
-    lkon1 <- fixed(log(4.068e-4)); label("Drug-FcRn association rate constant (L/pmol/h)") # S1 Text (e) $PK KON1 = 4.068/10000
-    lkoff1 <- fixed(log(12.132)); label("Drug-FcRn dissociation rate constant (1/h)") # S1 Text (e) $PK KOFF1 = 12.132
+    lkon_fcrn <- fixed(log(4.068e-4)); label("Drug-FcRn association rate constant (L/pmol/h)") # S1 Text (e) $PK KON1 = 4.068/10000
+    lkoff_fcrn <- fixed(log(12.132)); label("Drug-FcRn dissociation rate constant (1/h)") # S1 Text (e) $PK KOFF1 = 12.132
     lc_fcrn_t <- fixed(log(4e7)); label("Total FcRn concentration in the endosomal space (pmol/L)") # S1 Text (e) $PK FcRn = 40000000
-    fr <- fixed(0.715); label("Fraction of recycled drug-FcRn complex returned to central (fraction)") # S1 Text (e) $PK FR = 0.715
-    lkon2 <- fixed(log(2.0196e-3)); label("Drug-IL-7R association rate constant (L/pmol/h)") # S1 Text (e) $PK KON2 = 20.196/10000
-    lkoff2 <- fixed(log(59.76)); label("Drug-IL-7R dissociation rate constant (1/h)") # S1 Text (e) $PK KOFF2 = 59.76
+    f_recycling_central <- fixed(0.715); label("Fraction of recycled drug-FcRn complex returned to central (fraction)") # S1 Text (e) $PK FR = 0.715
+    lkon_il7r <- fixed(log(2.0196e-3)); label("Drug-IL-7R association rate constant (L/pmol/h)") # S1 Text (e) $PK KON2 = 20.196/10000
+    lkoff_il7r <- fixed(log(59.76)); label("Drug-IL-7R dissociation rate constant (1/h)") # S1 Text (e) $PK KOFF2 = 59.76
 
     etalq ~ 0.292 # Table 4 case 2 TMDD IIV Q = 0.292; S1 Text (e) OMEGA 1
 
@@ -148,15 +149,15 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
     ka_sc <- exp(lka_sc)
     q <- exp(lq + etalq)
     v_endosome <- exp(lv_endosome)
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     c_il7r_t <- exp(lc_il7r_t)
     c_fcrn_t <- exp(lc_fcrn_t)
-    kon1 <- exp(lkon1)
-    koff1 <- exp(lkoff1)
-    kon2 <- exp(lkon2)
-    koff2 <- exp(lkoff2)
+    kon_fcrn <- exp(lkon_fcrn)
+    koff_fcrn <- exp(lkoff_fcrn)
+    kon_il7r <- exp(lkon_il7r)
+    koff_il7r <- exp(lkoff_il7r)
     # S1 Text (e) also sets 'IF(TIME.EQ.0) Kup=0'. NONMEM applies the parameters
     # of a record over the interval ENDING at that record, so this touches only
     # the empty interval up to time 0 and is not reproduced.
@@ -174,14 +175,14 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
     # control stream, kon * A * R_total - kon * C * complex.
     d/dt(depot) <- -ka_im * depot
     d/dt(depot2) <- -ka_sc * depot2
-    d/dt(central) <- k43 * isf - k34 * central + krec * complex_fcrn * fr - kel * central -
-      kon2 * central * c_il7r_t + (kon2 * (central / vc) + koff2) * complex
-    d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + krec * complex_fcrn * (1 - fr) -
+    d/dt(central) <- k43 * isf - k34 * central + k_recycling_fcrn * complex_fcrn * f_recycling_central - kel * central -
+      kon_il7r * central * c_il7r_t + (kon_il7r * (central / vc) + koff_il7r) * complex
+    d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + k_recycling_fcrn * complex_fcrn * (1 - f_recycling_central) -
       k43 * isf + k34 * central
-    d/dt(endosome) <- kup * isf - kdeg * endosome - kon1 * endosome * c_fcrn_t +
-      (kon1 * (endosome / v_endosome) + koff1) * complex_fcrn
-    d/dt(complex) <- kon2 * central * c_il7r_t - (kon2 * (central / vc) + koff2 + kint) * complex
-    d/dt(complex_fcrn) <- kon1 * endosome * c_fcrn_t - (kon1 * (endosome / v_endosome) + koff1 + krec) * complex_fcrn
+    d/dt(endosome) <- kup * isf - kdeg * endosome - kon_fcrn * endosome * c_fcrn_t +
+      (kon_fcrn * (endosome / v_endosome) + koff_fcrn) * complex_fcrn
+    d/dt(complex) <- kon_il7r * central * c_il7r_t - (kon_il7r * (central / vc) + koff_il7r + kint) * complex
+    d/dt(complex_fcrn) <- kon_fcrn * endosome * c_fcrn_t - (kon_fcrn * (endosome / v_endosome) + koff_fcrn + k_recycling_fcrn) * complex_fcrn
 
     # S1 Text (e) $PK: F1 = 2, F2 = 2 -- dataset AMT is GX-I7 pmol, the model
     # works in IL-7 pmol (two IL-7 moieties per GX-I7 molecule).
@@ -189,8 +190,8 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
     f(depot2) <- 2
 
     # S1 Text (e) $ERROR: Cf = A(3)/VC (free drug); IPRED = BASE + Cf.
-    c_free <- central / vc
-    Cc <- BL_IL7 + c_free
+    Cc_unbound <- central / vc
+    Cc <- BL_IL7 + Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

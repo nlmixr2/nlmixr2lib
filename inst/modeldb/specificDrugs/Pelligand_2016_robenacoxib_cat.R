@@ -220,7 +220,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # function was used to insure that the estimated value was bounded between
     # zero and one'. logit(0.78) = 1.2657.
 
-    logitffo <- log(0.50 / (1 - 0.50))
+    logitf_first_order <- log(0.50 / (1 - 0.50))
     label("Logit of the fraction of the bioavailable dose absorbed first-order (fraction)")
     # Table 2 reports the complement, row '-Fraction absorbed through 0-order',
     # F0 = 0.50 (RSE 10%), so the first-order fraction is 1 - F0 = 0.50 and
@@ -233,7 +233,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # which is not the published ka of 0.68.
 
     # ---- Covariate effect ---------------------------------------------------
-    e_anesth_ga_vc <- log(0.33 / 0.166)
+    cov_anesth_ga_vc <- log(0.33 / 0.166)
     label("Effect of general anaesthesia on the log central volume of distribution (unitless)")
     # Table 2 carries two V1 rows, 0.16 L/kg at ANEST = 0 and 0.33 L/kg at
     # ANEST = 1 (RSE 14%); Results 'Effects of demographics and anaesthesia on
@@ -255,7 +255,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     etalvp ~ 0.0001 # Table 2 IIV(V2) = 1%; 0.01^2
     etalq ~ 0.0064 # Table 2 IIV(Q) = 8%; 0.08^2
     etalogitfdepot ~ 0.3249 # Table 2 IIV(Ftot) = 57%; 0.57^2. Results says 'an interindividual variability of 3%', which is the RSE column, not the IIV column
-    etalogitffo ~ 0.8649 # Table 2 IIV(F0) = 93%; 0.93^2. logit(1-x) = -logit(x), so the variance of the random effect is the same whether it is carried on F0 or on its complement
+    etalogitf_first_order ~ 0.8649 # Table 2 IIV(F0) = 93%; 0.93^2. logit(1-x) = -logit(x), so the variance of the random effect is the same whether it is carried on F0 or on its complement
 
     # Results 'PKs': 'Adding a correlation between ka and Tk0 (corr 5 -0.24)
     # yielded the best objective function and BIC value and was, therefore,
@@ -294,7 +294,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # Monolix enters a categorical covariate additively on the log scale, so the
     # anaesthetised cats carry exp(0.6869) = 1.99 times the conscious central
     # volume: 0.166 -> 0.330 L/kg.
-    vc <- exp(lvc + e_anesth_ga_vc * ANESTH_GA + etalvc)
+    vc <- exp(lvc + cov_anesth_ga_vc * ANESTH_GA + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)
@@ -304,7 +304,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # inputs. ffo is the first-order share; 1 - ffo is the paper's F0, the share
     # entering the central compartment by the zero-order process.
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     # ---- Micro-constants (MLXTRAN 'PK:' block of PSP4-5-625-s008.txt) ------
     # k = CL/V1, k12 = Q/V1, k21 = Q/V2.
@@ -328,8 +328,8 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # intravenous administration is a single plain bolus into `central`; with no
     # rate on that record rxode2 ignores dur(central), so the i.v. dose stays a
     # bolus and reads f(central) = 1.
-    f(depot) <- fdepot * ffo
-    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - ffo)
+    f(depot) <- fdepot * f_first_order
+    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - f_first_order)
     dur(central) <- d1
 
     # ---- Observation --------------------------------------------------------

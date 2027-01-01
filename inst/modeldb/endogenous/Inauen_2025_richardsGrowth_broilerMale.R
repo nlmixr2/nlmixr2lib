@@ -41,13 +41,15 @@ Inauen_2025_richardsGrowth_broilerMale <- function() {
     notes = "Breed-mean body weights of males from the producers' optimal performance data (Table 1, refs 55-60), deposited in Additional file 2 (Table 1 reports 796 observations for both sexes together). Broilers are not followed to maturity, so the adult weight A is an extrapolation."
   )
 
+  paper_specific_parameters <- c("dshape")
+
   ini({
     # Table 3 reports the pooled-fit point estimates with their standard errors.
     lbwmax <- log(8.40)
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Broiler M / Richpool': A (kg) = 8.40 +/- 0.38
     bw0 <- 0.05
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Broiler M / Richpool': W0 (kg) = 0.05 +/- 0+ (below 0.01)
-    lku <- log(0.0121)
+    lkgrow_max_relative <- log(0.0121)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Broiler M / Richpool': kU (10^-3 day^-1) = 12.1 +/- 0.3
     dshape <- 0.80
     label("Richards shape parameter d (unitless)") # Table 3, row 'Broiler M / Richpool': d = 0.80 +/- 0.01
@@ -63,11 +65,11 @@ Inauen_2025_richardsGrowth_broilerMale <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Richards curve, weight W(t)
     bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
-      exp(-ku * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
+      exp(-kgrow_max_relative * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
 
     bw ~ pow(propSd, powExp)
   })

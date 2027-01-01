@@ -53,11 +53,11 @@ The table below collects the entries in one place.
 |----------------------|-------|-----------------|
 | `lka` (ka)                                                                 | 0.56 1/h        | Table 3, ka row |
 | `lcl` (CL slope on GFR, male kidney reference)                             | 1.68 L/h per L/h | Table 3, theta_kidney row |
-| `e_tx_heart_cl` (heart vs kidney multiplier on CL)                         | log(0.86/1.68)   | Table 3, theta_heart row |
-| `e_tx_lungliver_cl` (lung-or-liver vs kidney multiplier on CL)             | log(1.17/1.68)   | Table 3, theta_lung/liver row |
-| `e_sexf_cl` (female vs male multiplier on CL)                              | log(1.21)        | Table 3, theta_female on CL row |
+| `cov_tx_heart_cl` (heart vs kidney multiplier on CL)                         | log(0.86/1.68)   | Table 3, theta_heart row |
+| `cov_tx_lungliver_cl` (lung-or-liver vs kidney multiplier on CL)             | log(1.17/1.68)   | Table 3, theta_lung/liver row |
+| `cov_sexf_cl` (female vs male multiplier on CL)                              | log(1.21)        | Table 3, theta_female on CL row |
 | `lvc` (V1 at 70-kg male reference)                                         | 24 L             | Table 3, theta_BW row |
-| `e_sexf_vc` (female vs male multiplier on V1)                              | log(0.78)        | Table 3, theta_female on V1 row |
+| `cov_sexf_vc` (female vs male multiplier on V1)                              | log(0.78)        | Table 3, theta_female on V1 row |
 | `lq` (Q)                                                                   | 4.1 L/h          | Table 3, Q row |
 | `lvp` (V2)                                                                 | 22 L             | Table 3, V2 row |
 | `lfdepot` (F, fixed)                                                       | 0.6              | Methods (Structural model): fixed per refs 6, 10, 19, 24 |
@@ -352,7 +352,7 @@ spread of CRCL values in the virtual population.
   slope; the model applies a shared multiplicative effect via
   `(TX_LUNG + TX_LIVER)`. Future models that estimate distinct
   lung-vs-liver effects should reuse the same indicators with
-  separate `e_tx_lung_cl` / `e_tx_liver_cl` coefficients.
+  separate `cov_tx_lung_cl` / `cov_tx_liver_cl` coefficients.
 
 - **Virtual cohort demographics.** Body weight, height, and renal
   function for the virtual cohort were sampled from log-normal

@@ -259,7 +259,7 @@ vp <- data.frame(
   lcs_mac0 = log(runif(n_vp, 1e4, 1e7)),
   lbcell_blood0 = log(rtrunc(rexp(n_vp, 1 / 128), 1, 4000)),
   ltcell_blood0 = log(rtrunc(rlnorm_ms(n_vp, 680, 1238), 1, 8000)),
-  lspd0 = log(rtrunc(rlnorm_ms(n_vp, 3663, 4018), 1, 5e4))
+  lrbase_tumor_burden = log(rtrunc(rlnorm_ms(n_vp, 3663, 4018), 1, 5e4))
 )
 
 sim_1_20 <- solve_qsp(reg_1_20, params = vp, ids = vp$id, obs_by = 0.5)

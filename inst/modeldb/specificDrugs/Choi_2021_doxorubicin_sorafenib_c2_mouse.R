@@ -64,6 +64,8 @@ Choi_2021_doxorubicin_sorafenib_c2_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("linteract_sorafenib")
+
   ini({
     # --- Doxorubicin PK: Choi 2021 Table 1, 'Dox (iv)' column (held fixed) --
     # Rate constants are printed in 1/h; model time is days, so model()

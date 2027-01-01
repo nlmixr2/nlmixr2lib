@@ -8,5 +8,10 @@ example_models:
 - Chang_2023_trastuzumab_vc_mmae_mouse_qsp.R
 - Cheng_2021_paclitaxel_nanoMSC_mouse.R
 - Scheuher_2023_ADC_human_qsp.R
+former_names:
+- name: lrcap
+  now: lr_capillary
+  models: 1
+  step: short-names
 gloss: canonical radius of a blood capillary, log-transformed and bare
 section: Paper-named mechanistic parameters

@@ -97,7 +97,7 @@ Benson_2010_reboxetine_apparent_qsp <- function() {
 
   # `target` and `complex` are canonical. The free-ligand pools and the
   # reboxetine-specific complex are paper-mechanistic roles with no canonical
-  # entry (compartment-names.md registers only the `_csf` / `_isf` location
+  # entry (data-raw/registers/compartments/ registers only the `_csf` / `_isf` location
   # suffixes on `complex`).
   paper_specific_compartments <- c("tracer", "reboxetine", "complex_reboxetine")
 

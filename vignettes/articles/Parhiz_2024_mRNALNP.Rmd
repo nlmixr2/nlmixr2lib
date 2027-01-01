@@ -76,14 +76,14 @@ collects them in one place for review.
 | `cl_spleen` (spleen non-specific uptake CL) | 0.656 mL/h | Table 1, Bare LNPs column |
 | `cl_liver` (liver non-specific uptake CL) | 16.3 mL/h | Table 1, Bare LNPs column |
 | `cl_blood` (blood elimination CL) | 1.96 mL/h | Table 1, Bare LNPs column |
-| `klnp` (intracellular LNP degradation rate k_deg) | 1.00 1/h | Table 1, Bare LNPs column |
-| `slu` (lung luciferase production rate S_lung) | 2.57e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `she` (heart luciferase production rate S_heart) | 6.70e4 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `ski` (kidney luciferase production rate S_kidney) | 1.12e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `ssp` (spleen luciferase production rate S_spleen) | 3.82e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `sli` (liver luciferase production rate S_liver) | 8.64e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
-| `kluc` (luciferase decay, non-liver) | 0.0940 1/h | Table 2, Bare LNPs homogenate column |
-| `kliv` (luciferase decay, liver) | 0.247 1/h | Table 2, Bare LNPs homogenate column |
+| `kdeg_lipid_nanoparticle` (intracellular LNP degradation rate k_deg) | 1.00 1/h | Table 1, Bare LNPs column |
+| `ksyn_lung_luciferase` (lung luciferase production rate S_lung) | 2.57e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_heart_luciferase` (heart luciferase production rate S_heart) | 6.70e4 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_kidney_luciferase` (kidney luciferase production rate S_kidney) | 1.12e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_spleen_luciferase` (spleen luciferase production rate S_spleen) | 3.82e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `ksyn_liver_luciferase` (liver luciferase production rate S_liver) | 8.64e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
+| `kdeg_luciferase` (luciferase decay, non-liver) | 0.0940 1/h | Table 2, Bare LNPs homogenate column |
+| `kdeg_luciferase_liver` (luciferase decay, liver) | 0.247 1/h | Table 2, Bare LNPs homogenate column |
 | `kdeg_mrna` (mRNA degradation rate, fixed) | 0.114 1/h | Methods text; Anderson 2011 Nucleic Acids Res ref 36 |
 | Mouse blood total volume `v_bl` | 1.533 mL | Table S3 |
 | Cardiac output `q_co` | 605.4 mL/h | Table S3 (10.1 mL/min x 60) |
@@ -108,8 +108,8 @@ collects them in one place for review.
 | Volumes | mL |
 | Blood flows | mL/h |
 | Clearances (`cl_lung`, ..., `cl_blood`) | mL/h |
-| `klnp`, `kdeg_mrna`, `kluc`, `kliv` | 1/h |
-| `slu`, `she`, ..., `sli` | LU/mg protein per ug RNA / h |
+| `kdeg_lipid_nanoparticle`, `kdeg_mrna`, `kdeg_luciferase`, `kdeg_luciferase_liver` | 1/h |
+| `ksyn_lung_luciferase`, `ksyn_heart_luciferase`, ..., `ksyn_liver_luciferase` | LU/mg protein per ug RNA / h |
 
 Doses are supplied to the `blood` compartment in ug.
 
@@ -122,7 +122,7 @@ vascular / intracellular compartments. This catches structural ODE
 errors that would not be visible from a numerical-fit comparison.
 
 ```{r mass-balance}
-mod_no_deg <- mod |> ini(lklnp = log(1e-12)) |> ini(lcl_blood = log(1e-12))
+mod_no_deg <- mod |> ini(lkdeg_lipid_nanoparticle = log(1e-12)) |> ini(lcl_blood = log(1e-12))
 
 dose_ug <- 8
 ev_bal <- et(amt = dose_ug, cmt = "blood", time = 0) |>
@@ -151,7 +151,7 @@ knitr::kable(
 ```
 
 Mass is conserved across the simulation window when the irreversible
-loss terms (`klnp`, `cl_blood`) are zeroed, confirming that the
+loss terms (`kdeg_lipid_nanoparticle`, `cl_blood`) are zeroed, confirming that the
 convective vascular flows and the per-tissue redistribution terms are
 balanced in the implementation.
 
@@ -317,15 +317,15 @@ mod_igg <- mod |>
     lcl_spleen = log(1.41),
     lcl_liver = log(5.64),
     lcl_blood = log(5.32),
-    lklnp  = log(1.21),
+    lkdeg_lipid_nanoparticle  = log(1.21),
     # BLI-assay luciferase parameters (different units than homogenate)
-    lslu   = log(1.31e8),
-    lshe   = log(5.73e7),
-    lski   = log(6.74e6),
-    lssp   = log(6.74e7),
-    lsli   = log(1.20e9),
-    lkluc  = log(0.250),
-    lkliv  = log(0.258)
+    lksyn_lung_luciferase   = log(1.31e8),
+    lksyn_heart_luciferase   = log(5.73e7),
+    lksyn_kidney_luciferase   = log(6.74e6),
+    lksyn_spleen_luciferase   = log(6.74e7),
+    lksyn_liver_luciferase   = log(1.20e9),
+    lkdeg_luciferase  = log(0.250),
+    lkdeg_luciferase_liver  = log(0.258)
   )
 ```
 
@@ -374,9 +374,9 @@ production rates `S_RI,or` are estimated separately.
   two assay formats (luciferase activity in tissue homogenates and
   bioluminescence imaging of intact organs) with different
   numerical magnitudes and decay rate constants
-  (`kluc` = 0.0940 vs 0.250 1/h; `kliv` = 0.247 vs 0.258 1/h). The
+  (`kdeg_luciferase` = 0.0940 vs 0.250 1/h; `kdeg_luciferase_liver` = 0.247 vs 0.258 1/h). The
   packaged file uses the homogenate-assay values. To switch to BLI,
-  override `lslu` through `lsli`, `lkluc`, and `lkliv` per Table 2.
+  override `lksyn_lung_luciferase` through `lksyn_liver_luciferase`, `lkdeg_luciferase`, and `lkdeg_luciferase_liver` per Table 2.
 * **mRNA degradation rate (`kdeg_mrna`) is fixed.** The paper's Methods
   section sources `kRNA = 0.114 1/h` from prior in vitro work
   (Anderson et al. 2011 *Nucleic Acids Res* 39:9329-9338, reference
@@ -395,7 +395,7 @@ production rates `S_RI,or` are estimated separately.
   typical-value mechanistic simulator. For estimation use, IIV blocks
   could be added to the structural parameters guided by the Table
   1-3 RSE values.
-* **Compartment naming deviation from `inst/references/compartment-names.md`.** The
+* **Compartment naming deviation from `data-raw/registers/compartments/`.** The
   PBPK structure has 24 compartments
   (`blood`, `bldeg`, `vp_<tissue>`, `int_<tissue>`, `mrna_<tissue>`,
   `luc_<tissue>`) that do not map onto the canonical

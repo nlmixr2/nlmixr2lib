@@ -51,7 +51,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "apc_pop4",
     "apc_pop5",
     "apc_pop6",
-    "apc_pop_free",
+    "apc_pop_unbound",
     "apc_pop_mhc",
     "apc_ing1",
     "apc_ing2",
@@ -59,7 +59,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "apc_ing4",
     "apc_ing5",
     "apc_ing6",
-    "apc_ing_free",
+    "apc_ing_unbound",
     "apc_ing_mhc",
     "ntc_pop",
     "tem_pop",
@@ -74,23 +74,18 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "bio_ab",
     "clb_coef",
     "clp_coef",
-    "drv",
     "exp_frc",
     "frc_mem",
     "hl_apc",
     "hl_depot_deg",
     "hl_uptake",
     "immune_lit",
-    "kapd",
-    "kat",
+    "k_death_cd8",
     "ket_mult",
-    "kmab",
     "kmt_mult",
-    "knt",
+    "k_turnover_naive_t_cell",
     "koni_mhc",
     "kpep50",
-    "lkdt",
-    "lkgl",
     "ltcell50",
     "pow_tum_tc",
     "smtt_pep",
@@ -213,7 +208,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    apc_pop_free = list(
+    apc_pop_unbound = list(
       analyte = "APC free-peptide uptake (popliteal)",
       units = "nmol",
       specimen = "not applicable",
@@ -261,7 +256,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    apc_ing_free = list(
+    apc_ing_unbound = list(
       analyte = "APC free-peptide uptake (inguinal)",
       units = "nmol",
       specimen = "not applicable",
@@ -338,8 +333,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # Estimated tumor-growth parameters (TC1model.txt $THETA; Table 1, TC-1)
     # ---------------------------------------------------------------------
     lkgrow <- log(0.604484); label("First-order tumor growth rate constant kG0,TC1 (1/day)") # TC1model.txt THETA(1) = 0.604484; Table 1 kG0,TC1 = 0.605
-    lkgl <- log(47.7653); label("Zero-order tumor growth rate constant KG1,TC1 (mm^3/day)") # TC1model.txt THETA(2) = 47.7653; Table 1 KG1,TC1 = 47.8
-    lkdt <- log(0.0837426); label("Maximum T-cell-induced shrinkage rate kd,TC1 (1/day)") # TC1model.txt THETA(3) = 0.0837426; Table 1 kd,TC1 = 0.0837
+    ltumor_lin_growth <- log(47.7653); label("Zero-order tumor growth rate constant KG1,TC1 (mm^3/day)") # TC1model.txt THETA(2) = 47.7653; Table 1 KG1,TC1 = 47.8
+    lkkill <- log(0.0837426); label("Maximum T-cell-induced shrinkage rate kd,TC1 (1/day)") # TC1model.txt THETA(3) = 0.0837426; Table 1 kd,TC1 = 0.0837
     lke0 <- log(0.299612); label("Effector-T-cell effect delay rate ke0,Tcell,TC1 (1/day)") # TC1model.txt THETA(4) = 0.299612; Table 1 ke0,Tcell,TC1 = 0.300
     ltcell50 <- log(1.09252); label("Effector T-cells for half-maximal shrinkage TEM50,TC1, stored value multiplied by 1000 in model (cells)") # TC1model.txt THETA(5) = 1.09252 (x1000 -> 1093 cells); Table 1 TEM50,TC1 = 1093
     pow_tum_tc <- 0.182633; label("Tumor-size effect exponent coeff,TC1 (unitless)") # TC1model.txt THETA(6) = 0.182633; Table 1 coeff,TC1 = 0.183
@@ -350,7 +345,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     kon <- fixed(0.576); label("BiAb-peptide association rate constant (1/(nM*h))") # TC1model.txt KON (STUD>=1); Table 2 kon = 0.576
     koff <- fixed(0.259); label("BiAb-peptide dissociation rate constant (1/h)") # TC1model.txt KOFF (STUD>=1); Table 2 koff = 0.259
-    drv <- fixed(50e-6); label("Injection-site binding reaction volume (L)") # TC1model.txt DRV (EXPERIMENT>=1) = 50*1e-6
+    v_injection_site <- fixed(50e-6); label("Injection-site binding reaction volume (L)") # TC1model.txt DRV (EXPERIMENT>=1) = 50*1e-6
     mtt_ln <- fixed(6.09063); label("Mean transit time, injection site to draining lymph node (h)") # TC1model.txt PLMTT = ILMTT = 6.09063
     smtt_pep <- fixed(0.249282); label("Mean absorption time of free peptide (h)") # TC1model.txt SMTTUNPEP = 0.249282
     mtt_ln_plasma <- fixed(0.0120801); label("Mean transit time, lymph node to plasma (h)") # TC1model.txt LN1CMTT = 0.0120801
@@ -360,7 +355,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     clb_coef <- fixed(0.0224383); label("BiAb linear clearance coefficient at 20 g (mL/h)") # TC1model.txt CLB (STUD>0) = 0.0224383*(WT/20)^0.75/1000
     vcb_coef <- fixed(0.929406); label("BiAb central volume coefficient at 20 g (mL)") # TC1model.txt VCB = 0.929406*(WT/20)/1000
     vmax_ab <- fixed(0.0327985); label("BiAb Michaelis-Menten maximum elimination rate, deposited value divided by 1000 in model (nmol/h)") # TC1model.txt VMAX (STUD>0) = 0.0327985/1000
-    kmab <- fixed(0.0458258); label("BiAb Michaelis-Menten constant, deposited value divided by 1000 in model (nmol/L)") # TC1model.txt KM = 0.0458258/1000
+    km_biab <- fixed(0.0458258); label("BiAb Michaelis-Menten constant, deposited value divided by 1000 in model (nmol/L)") # TC1model.txt KM = 0.0458258/1000
     clp_coef <- fixed(273.389); label("Peptide clearance coefficient at 20 g (mL/h)") # TC1model.txt CLP (STUD>0) = 273.389*(WT/20)^0.75/1000
     vcp_coef <- fixed(1.27843); label("Peptide central volume coefficient at 20 g (mL)") # TC1model.txt VCP = 1.27843*(WT/20)/1000
 
@@ -378,11 +373,11 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # Fixed T-cell dynamics constants (CD8+; TC1model.txt $PK)
     # ---------------------------------------------------------------------
     frc_mem <- fixed(0.1); label("Fraction of effector cells differentiating to central memory (fraction)") # TC1model.txt FRC_M = 0.1
-    knt <- fixed(0.0029); label("Naive T-cell turnover rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KNT = 0.0029/24
-    kat <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # TC1model.txt KAT (CD8) = 0.022/24
+    k_turnover_naive_t_cell <- fixed(0.0029); label("Naive T-cell turnover rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KNT = 0.0029/24
+    k_death_cd8 <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # TC1model.txt KAT (CD8) = 0.022/24
     ket_mult <- fixed(2.02); label("Effector-memory death-rate multiple of KAT (unitless)") # TC1model.txt KET = 2.02*KAT
     kmt_mult <- fixed(0.2); label("Central-memory death-rate multiple of KAT (unitless)") # TC1model.txt KMT = 0.2*KAT
-    kapd <- fixed(0.62754); label("CD8+ activation/proliferation/differentiation rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KAPD (CD8) = 0.62754/24 (KACT = KP = KDIFF = KAPD)
+    kact_cd8 <- fixed(0.62754); label("CD8+ activation/proliferation/differentiation rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KAPD (CD8) = 0.62754/24 (KACT = KP = KDIFF = KAPD)
     kpep50 <- fixed(11.0177e3); label("Peptide-MHC number for half-maximal T-cell effect (molecules)") # TC1model.txt KPEP50 = 11.0177*1E3
     exp_frc <- fixed(5.08485e-6); label("Peptide-specific fraction of naive lymph-node T cells (fraction)") # TC1model.txt EXP_FRC_ALL (TC-1) = 5.08485/1E6
     immune_lit <- fixed(8.5e9); label("Immune-cell density of lymph-node tissue (cells/g)") # TC1model.txt IMMUNE_LIT = 8.5E9 (Suppl. Table S4)
@@ -392,7 +387,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     # Fixed tumor-growth structural constants (TC1model.txt)
     # ---------------------------------------------------------------------
-    ts0 <- fixed(0.05); label("Tumor volume at cell inoculation TS0,TC1 (mm^3)") # TC1model.txt A_0(47)=A_0(48)=0.05; Table 1 TS0,TC1 = 0.05 (FIX)
+    rbase_tumor <- fixed(0.05); label("Tumor volume at cell inoculation TS0,TC1 (mm^3)") # TC1model.txt A_0(47)=A_0(48)=0.05; Table 1 TS0,TC1 = 0.05 (FIX)
     hill_grow <- fixed(20); label("Hill coefficient of exponential-to-linear growth switch (unitless)") # TC1model.txt HILLC = 20
 
     # ---------------------------------------------------------------------
@@ -400,7 +395,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     # BLOCK(3) on kG0, KG1, kd (Table 1 IAV 22%, 68%, 243%; correlations
     # -34% kG0~KG1, -86% kd~kG0, 47% kd~KG1).
-    etalkgrow + etalkgl + etalkdt ~ c(
+    etalkgrow + etaltumor_lin_growth + etalkkill ~ c(
       0.0477312,
       -0.0502395, 0.459245,
       -0.458534, 0.778158, 5.92435
@@ -418,12 +413,12 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
   model({
     # --- individual tumor-growth parameters (per-day estimates -> per-hour) ---
     kgrow <- exp(lkgrow + etalkgrow) / 24
-    kgl <- exp(lkgl + etalkgl) / 24
-    kdt <- exp(lkdt + etalkdt) / 24
+    tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth) / 24
+    kkill <- exp(lkkill + etalkkill) / 24
     ke0 <- exp(lke0 + etalke0) / 24
     tcell50 <- exp(ltcell50 + etaltcell50) * 1e3
     coeffTum <- pow_tum_tc + etapow_tum_tc
-    wth <- (kgl / kgrow) # exponential-to-linear switch threshold (mm^3)
+    wth <- (tumor_lin_growth / kgrow) # exponential-to-linear switch threshold (mm^3)
 
     # --- PK derived constants (hock scenario) ---
     clb <- clb_coef * (WT / 20)^0.75 / 1000
@@ -440,8 +435,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     f12 <- (1 - frac_pop) * bio_ab # BiAb fraction to inguinal depot
     f5 <- frac_pop # peptide fraction to popliteal depot
     f6 <- (1 - frac_pop) # peptide fraction to inguinal depot
-    konDpop <- kon / (drv * f11)
-    konDing <- kon / (drv * f12)
+    konDpop <- kon / (v_injection_site * f11)
+    konDing <- kon / (v_injection_site * f12)
     konP <- kon / vcb
     konLpop <- kon / (wtpln * 1e-6)
     konLing <- kon / (wtiln * 1e-6)
@@ -453,11 +448,11 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     kmhcOff <- kd_mhc * (koni_mhc / 24) # peptide-MHC dissociation
 
     # --- T-cell derived constants (CD8+) ---
-    kntH <- knt / 24
-    katH <- kat / 24
+    kntH <- k_turnover_naive_t_cell / 24
+    katH <- k_death_cd8 / 24
     ket <- ket_mult * katH
     kmt <- kmt_mult * katH
-    kapdH <- kapd / 24 # KACT = KP = KDIFF
+    kapdH <- kact_cd8 / 24 # KACT = KP = KDIFF
 
     # --- naive T-cell baselines (operator ruling B lymph-node weights) ---
     baseTnPop <- immune_lit * wtpln * 1e-3 * exp_frc
@@ -469,8 +464,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # Michaelis-Menten BiAb elimination from plasma (allometric).
     # vmaxAb and kmAb are the deposited pre-/1000 values (TC1model.txt
     # VMAX = 0.0327985/1000, KM = 0.0458258/1000).
-    totPlasmaAb <- ab_plasma + rc_plasma + rc2_plasma
-    mmScale <- ((vmax_ab / 1000) / (kmab / 1000 + totPlasmaAb / vcb)) *
+    ab_plasma_total <- ab_plasma + rc_plasma + rc2_plasma
+    mmScale <- ((vmax_ab / 1000) / (km_biab / 1000 + ab_plasma_total / vcb)) *
       (WT / 20)^0.75 / vcb
 
     # popliteal injection-site depots
@@ -543,8 +538,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     d/dt(apc_pop4) <- ktr * apc_pop3 - ktr * apc_pop4 - kapc * apc_pop4
     d/dt(apc_pop5) <- ktr * apc_pop4 - ktr * apc_pop5 - kapc * apc_pop5
     d/dt(apc_pop6) <- ktr * apc_pop5 - ktr * apc_pop6 - kapc * apc_pop6
-    d/dt(apc_pop_free) <- kup * pep_popln - kup * apc_pop_free - kapc * apc_pop_free
-    d/dt(apc_pop_mhc) <- ktr * apc_pop6 + kup * apc_pop_free -
+    d/dt(apc_pop_unbound) <- kup * pep_popln - kup * apc_pop_unbound - kapc * apc_pop_unbound
+    d/dt(apc_pop_mhc) <- ktr * apc_pop6 + kup * apc_pop_unbound -
       kapc * apc_pop_mhc - kmhcOff * apc_pop_mhc
     pepnoPop <- apc_pop_mhc * avogadro * 1e-9
 
@@ -555,8 +550,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     d/dt(apc_ing4) <- ktr * apc_ing3 - ktr * apc_ing4 - kapc * apc_ing4
     d/dt(apc_ing5) <- ktr * apc_ing4 - ktr * apc_ing5 - kapc * apc_ing5
     d/dt(apc_ing6) <- ktr * apc_ing5 - ktr * apc_ing6 - kapc * apc_ing6
-    d/dt(apc_ing_free) <- kup * pep_ingln - kup * apc_ing_free - kapc * apc_ing_free
-    d/dt(apc_ing_mhc) <- ktr * apc_ing6 + kup * apc_ing_free -
+    d/dt(apc_ing_unbound) <- kup * pep_ingln - kup * apc_ing_unbound - kapc * apc_ing_unbound
+    d/dt(apc_ing_mhc) <- ktr * apc_ing6 + kup * apc_ing_unbound -
       kapc * apc_ing_mhc - kmhcOff * apc_ing_mhc
     pepnoIng <- apc_ing_mhc * avogadro * 1e-9
 
@@ -591,19 +586,19 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # =====================================================================
     tv <- (tumor < 1e-6) * 1e-6 + (tumor >= 1e-6) * tumor
     tvVeh <- (tumorVeh < 1e-6) * 1e-6 + (tumorVeh >= 1e-6) * tumorVeh
-    tumTc <- (tv / ts0)^coeffTum
+    tumTc <- (tv / rbase_tumor)^coeffTum
     growthShift <- tv^hill_grow / (wth^hill_grow + tv^hill_grow)
     growthShiftVeh <- tvVeh^hill_grow / (wth^hill_grow + tvVeh^hill_grow)
-    totEtcells <- tem_pop + tem_ing
-    tumEff <- kdt * temDelay / (tcell50 + temDelay)
+    etcells_total <- tem_pop + tem_ing
+    tumEff <- kkill * temDelay / (tcell50 + temDelay)
 
-    d/dt(temDelay) <- ke0 * (totEtcells - temDelay * tumTc)
-    d/dt(tumor) <- kgrow * tumor * (1 - growthShift) + kgl * growthShift -
+    d/dt(temDelay) <- ke0 * (etcells_total - temDelay * tumTc)
+    d/dt(tumor) <- kgrow * tumor * (1 - growthShift) + tumor_lin_growth * growthShift -
       tumEff * tumor
-    d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + kgl * growthShiftVeh
+    d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + tumor_lin_growth * growthShiftVeh
 
-    tumor(0) <- ts0
-    tumorVeh(0) <- ts0
+    tumor(0) <- rbase_tumor
+    tumorVeh(0) <- rbase_tumor
 
     # --- bioavailability of the hock injection depots ---
     f(ab_dermis_pop) <- f11

@@ -91,7 +91,7 @@ equations, parameters, and dimensional checks in one place.
 
 Note on adsorption stoichiometry: in Eqs. S14-S15, each phage adsorption event
 removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
-`phi` numerically equals `1.2e-7 1/(h*PFU)` in Eq. S10/S12 and
+`k_adsorption_phage` numerically equals `1.2e-7 1/(h*PFU)` in Eq. S10/S12 and
 `1.2e-7 1/(h*CFU)` in Eq. S14/S15. Because lung volume is `v_lung = 1 mL`, `P_C`
 (tabulated as PFU/mL) is numerically identical to PFU in the saturation term
 `1 + (P + Pn) / P_C`.
@@ -100,38 +100,38 @@ removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
 
 | Parameter | Stored value | Status | Source location |
 |---|---|---|---|
-| `lke_c` | `log(0.14)` (1/h) | Fixed | Table S1 ($k_{eC}$, Thepen 1989); `.mlxtran` `ke_C_pop` |
+| `lkel_clodronate` | `log(0.14)` (1/h) | Fixed | Table S1 ($k_{eC}$, Thepen 1989); `.mlxtran` `ke_C_pop` |
 | `lemax_c` | `log(400)` (unitless) | Fixed | Table S1 ($E_{max,C}$); `.mlxtran` `Emax_clo_pop` |
 | `la50_c` | `log(0.16)` (mg) | Fixed (seq. est.) | Table S1 ($A_{50,C}$, RSE 34%); `.mlxtran` `CL50_pop` |
-| `lvb`, `lv_lung` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
-| `lnb0` | `log(1.8e6)` (cells/mL) | Estimated | Table S1 ($N_{B0}$, RSE 12%) |
+| `lv_blood`, `lv_lung` | `log(1.2)`, `log(1)` (mL) | Fixed | Table S1 ($V_b$, $V_l$); `.mlxtran` `0.0012 L`, `0.001 L` |
+| `lrbase_neutrophil_blood` | `log(1.8e6)` (cells/mL) | Estimated | Table S1 ($N_{B0}$, RSE 12%) |
 | `lkout_nb` | `log(0.115)` (1/h) | Fixed | Table S1 ($k_{outN}$, Boxio 2004) |
-| `lnl0` | `log(81500)` (cells/mL) | Fixed | Table S1 ($N_{L0}$); `.mlxtran` `NL0_pop` |
-| `lfcn` | `log(0.0042)` (unitless) | Fixed | `.mlxtran` `S_NL_pop = 0.0042` (Table S1 rounded `0.004`) |
-| `lrmax` | `log(0.485)` (1/h) | Fixed | `.mlxtran` `r_max_pop = 0.485` (Table S1 rounded `0.48`) |
-| `lknnb` | `log(1.4e6)` (CFU) | Fixed | Table S1 ($K_{Nn,B}$, Roach 2017) |
-| `ikm` | `0.5` (fraction) | Fixed | Table S1 ($I_{kM}$, Kooguchi 1998) |
-| `lknnm` | `log(1e6)` (cells/mL) | Fixed | Table S1 ($K_{Nn,M}$) |
-| `lmb0` | `log(4e5)` (cells/mL) | Fixed | Table S1 ($M_{B0}$) |
+| `lrbase_neutrophil_lung` | `log(81500)` (cells/mL) | Fixed | Table S1 ($N_{L0}$); `.mlxtran` `NL0_pop` |
+| `lsf_lavage_neutrophil` | `log(0.0042)` (unitless) | Fixed | `.mlxtran` `S_NL_pop = 0.0042` (Table S1 rounded `0.004`) |
+| `lkmax_recruitment_neutrophil` | `log(0.485)` (1/h) | Fixed | `.mlxtran` `r_max_pop = 0.485` (Table S1 rounded `0.48`) |
+| `lec50_bacteria_neutrophil_recruitment` | `log(1.4e6)` (CFU) | Fixed | Table S1 ($K_{Nn,B}$, Roach 2017) |
+| `f_neutrophil_recruitment_macrophage_mediated` | `0.5` (fraction) | Fixed | Table S1 ($I_{kM}$, Kooguchi 1998) |
+| `lec50_macrophage_neutrophil_recruitment` | `log(1e6)` (cells/mL) | Fixed | Table S1 ($K_{Nn,M}$) |
+| `lrbase_monocyte_blood` | `log(4e5)` (cells/mL) | Fixed | Table S1 ($M_{B0}$) |
 | `lkout_mb` | `log(0.04)` (1/h) | Fixed | Table S1 ($k_{outM}$, O'Connell 2015) |
-| `lma0` | `log(4e6)` (cells/mL) | Fixed | Table S1 ($M_{A0}$, Rodero 2015) |
-| `lfcm` | `log(0.003)` (unitless) | Fixed | Table S1 ($f_{cM}$) |
+| `lrbase_macrophage_lung` | `log(4e6)` (cells/mL) | Fixed | Table S1 ($M_{A0}$, Rodero 2015) |
+| `lsf_lavage_macrophage` | `log(0.003)` (unitless) | Fixed | Table S1 ($f_{cM}$) |
 | `lkout_am` | `log(0.001)` (1/h) | Fixed | Table S1 ($k_{outAM}$, Murphy 2008) |
-| `ldm` | `log(0.6)` (1/h) | Fixed | Table S1 ($d_M$, Kooguchi 1998) |
-| `lknm` | `log(1e5)` (CFU) | Fixed | Table S1 ($K_{Nm}$, Kooguchi 1998) |
-| `lfcb` | `log(89)` (unitless) | Estimated | Table S1 ($f_{cB}$, RSE 23%) |
-| `lalpha_s`, `w_r` | `log(0.75)` (1/h), `1` | Fixed | Table S1 ($\alpha_S = \alpha_R = 0.75$); `.mlxtran` `w_R_pop = 1` |
+| `lk_monocyte_macrophage` | `log(0.6)` (1/h) | Fixed | Table S1 ($d_M$, Kooguchi 1998) |
+| `lec50_bacteria_monocyte_differentiation` | `log(1e5)` (CFU) | Fixed | Table S1 ($K_{Nm}$, Kooguchi 1998) |
+| `lsf_lung_bacteria` | `log(89)` (unitless) | Estimated | Table S1 ($f_{cB}$, RSE 23%) |
+| `lkgrow_susceptible`, `ratio_kgrow_resistant_susceptible` | `log(0.75)` (1/h), `1` | Fixed | Table S1 ($\alpha_S = \alpha_R = 0.75$); `.mlxtran` `w_R_pop = 1` |
 | `lbmax` | `log(1e10)` (CFU) | Fixed | Table S1 ($B_{max}$) |
-| `leps_n` | `log(2.9e-7)` (mL/(h*cell)) | Estimated | Table S1 ($\varepsilon_N$, RSE 21%) |
-| `lkdn` | `log(5.4e6)` (CFU) | Fixed | Table S1 ($K_{D,N}$, Roach 2017) |
-| `lfcp` | `log(1.54)` (unitless) | Fixed (seq. est.) | `.mlxtran` `LF_P_pop = 1.54` (Table S1 rounded `1.5`, RSE 21%) |
-| `lphi` | `log(1.2e-7)` (1/(h*PFU)) | Estimated | Table S1 ($\phi$, RSE 4%) |
-| `iota_m`, `lm50`, `hill_am` | `0.3`, `log(2.4e6)`, `5` | Fixed | Table S1 ($\iota_M$, $M_{50}$, $\gamma_M$) |
-| `lpc` | `log(7.5e6)` (PFU) | Fixed | `.mlxtran` `P_C_pop = 7500000` (Table S1 misprints `7.5e5`) |
-| `lecl`, `lburst` | `log(6)` (1/h), `log(100)` (PFU/CFU) | Fixed | Table S1 ($e$, $\beta$) |
-| `lomega_p` | `log(0.023)` (1/h) | Fixed (seq. est.) | Table S1 ($\omega_P$, RSE 15%) |
-| `lpsi` | `log(1.15e-8)` (mL/(h*cell)) | Fixed (seq. est.) | `.mlxtran` `psi_pop = 1.15e-8` (Table S1 rounded `1.1e-8`, RSE 2%) |
-| `lpsi_n` | `log(3.0e-6)` (mL/(h*cell)) | Fixed | Table S1 ($\psi_n$); `.mlxtran` `psi_n_pop = 3e-6` |
+| `lkkill_neutrophil` | `log(2.9e-7)` (mL/(h*cell)) | Estimated | Table S1 ($\varepsilon_N$, RSE 21%) |
+| `lic50_bacteria_neutrophil_killing` | `log(5.4e6)` (CFU) | Fixed | Table S1 ($K_{D,N}$, Roach 2017) |
+| `lsf_lung_phage` | `log(1.54)` (unitless) | Fixed (seq. est.) | `.mlxtran` `LF_P_pop = 1.54` (Table S1 rounded `1.5`, RSE 21%) |
+| `lk_adsorption_phage` | `log(1.2e-7)` (1/(h*PFU)) | Estimated | Table S1 ($\phi$, RSE 4%) |
+| `imax_adsorption_macrophage`, `lic50_adsorption_macrophage`, `hill_am` | `0.3`, `log(2.4e6)`, `5` | Fixed | Table S1 ($\iota_M$, $M_{50}$, $\gamma_M$) |
+| `lic50_adsorption_phage` | `log(7.5e6)` (PFU) | Fixed | `.mlxtran` `P_C_pop = 7500000` (Table S1 misprints `7.5e5`) |
+| `lk_eclipse_infected`, `lburst` | `log(6)` (1/h), `log(100)` (PFU/CFU) | Fixed | Table S1 ($e$, $\beta$) |
+| `lkdecay_phage` | `log(0.023)` (1/h) | Fixed (seq. est.) | Table S1 ($\omega_P$, RSE 15%) |
+| `lkdecay_phage_macrophage_admin` | `log(1.15e-8)` (mL/(h*cell)) | Fixed (seq. est.) | `.mlxtran` `psi_pop = 1.15e-8` (Table S1 rounded `1.1e-8`, RSE 2%) |
+| `lkdecay_phage_macrophage_lytic` | `log(3.0e-6)` (mL/(h*cell)) | Fixed | Table S1 ($\psi_n$); `.mlxtran` `psi_n_pop = 3e-6` |
 | IIV variances (`eta*`) | $\omega^2$ from Table S1 SDs | 4 est. / 5 fixed | Table S1 (`omega` = SD on log scale); `.mlxtran` |
 | Residual SDs (`addSd_*`, `propSd_*`) | `0.52`, `0.44`, `0.50`, `0.44`, `0.20`, `0.45` | Estimated | Table S1 ($\sigma_{interB}$, $\sigma_{interP}$, $\sigma_{slope*}$) |
 
@@ -190,19 +190,19 @@ ss_check |>
 stopifnot(all(ss_check$Max_rel_drift < 1e-6))
 
 # Symbolic flux balance at uninfected baseline (B = 0, CL = 0):
-nb0 <- 1.8e6; kout_nb <- 0.115; rin_nb <- nb0 * kout_nb
-mb0 <- 4e5; kout_mb <- 0.04; rin_mb <- mb0 * kout_mb
-ma0 <- 4e6; ml0 <- ma0 / 3; mmax <- 3 * ma0
-vb <- 1.2; v_lung <- 1.0
+rbase_neutrophil_blood <- 1.8e6; kout_nb <- 0.115; rin_nb <- rbase_neutrophil_blood * kout_nb
+rbase_monocyte_blood <- 4e5; kout_mb <- 0.04; rin_mb <- rbase_monocyte_blood * kout_mb
+rbase_macrophage_lung <- 4e6; ml0 <- rbase_macrophage_lung / 3; mmax <- 3 * rbase_macrophage_lung
+v_blood <- 1.2; v_lung <- 1.0
 k_mbl <- 2 * kout_mb
-k_mlb <- k_mbl * mb0 / ml0 * (vb / v_lung)
+k_mlb <- k_mbl * rbase_monocyte_blood / ml0 * (v_blood / v_lung)
 kout_am <- 0.001
-alpha_am <- kout_am / (1 - ma0 / mmax)
+alpha_am <- kout_am / (1 - rbase_macrophage_lung / mmax)
 
-flux_nb <- rin_nb - kout_nb * nb0
-flux_mb <- rin_mb - (kout_mb + k_mbl) * mb0 + k_mlb * ml0 * (v_lung / vb)
-flux_ml <- k_mbl * mb0 * (vb / v_lung) - k_mlb * ml0
-flux_ma <- alpha_am * ma0 * (1 - ma0 / mmax) - kout_am * ma0
+flux_nb <- rin_nb - kout_nb * rbase_neutrophil_blood
+flux_mb <- rin_mb - (kout_mb + k_mbl) * rbase_monocyte_blood + k_mlb * ml0 * (v_lung / v_blood)
+flux_ml <- k_mbl * rbase_monocyte_blood * (v_blood / v_lung) - k_mlb * ml0
+flux_ma <- alpha_am * rbase_macrophage_lung * (1 - rbase_macrophage_lung / mmax) - kout_am * rbase_macrophage_lung
 stopifnot(max(abs(c(flux_nb, flux_mb, flux_ml, flux_ma))) < 1e-9)
 ```
 
@@ -390,8 +390,8 @@ stopifnot(
 ## Figures 5E and 5F: Adsorption inhibition sensitivity (typical-value dynamics)
 
 Figures 5E and 5F vary maximal AM-mediated phage adsorption inhibition
-(`iota_m` = 0%, 15%, 30%, 60%) with the measured AM-mediated decay rate. In
-immunocompetent mice (Fig. 5E), `iota_m = 30%` reproduces the ~18 h bacterial
+(`imax_adsorption_macrophage` = 0%, 15%, 30%, 60%) with the measured AM-mediated decay rate. In
+immunocompetent mice (Fig. 5E), `imax_adsorption_macrophage = 30%` reproduces the ~18 h bacterial
 plateau followed by clearance (~4.8 log10 CFU/mL at 22 h p.i.), whereas 0% and
 15% clear too rapidly and 60% loses bacterial control. In AM-depleted mice
 (Fig. 5F), all four inhibition values yield rapid bacterial clearance well below
@@ -429,7 +429,7 @@ sim_5ef <- dplyr::bind_rows(lapply(seq_len(nrow(grid_5ef)), function(i) {
   clo_mg <- if (g == "AM-depleted (clodronate)") 0.4 else 0
   ev <- make_inf_ev(clo_mg, phage_pfu = 5e7)
   s <- rxode2::rxSolve(
-    mod_typ, ev, params = c(iota_m = iv),
+    mod_typ, ev, params = c(imax_adsorption_macrophage = iv),
     method = "liblsoda", returnType = "data.frame"
   ) |>
     dplyr::filter(time >= 96) |>
@@ -720,7 +720,7 @@ stopifnot(
   `BPNM_clo_tr_sat_rmax_newvir_noAMkill_adsinhnonlin.txt`) separate
   administered phage ($P$, cleared by AM at $\psi$) from lysis-produced phage
   ($P_n$, cleared by AM at $\psi_n$). An older single-phage `.txt` file without
-  `psi_n` is also present in the GitFront repository; the packaged model
+  `kdecay_phage_macrophage_lytic` is also present in the GitFront repository; the packaged model
   implements the two-phage structure of Eqs. S14-S15 and the `.mlxtran`
   project, which is required to match Figures 5E-F and 6.
 * **Unrounded fixed constants from the Monolix project.** Four fixed constants
@@ -734,7 +734,7 @@ stopifnot(
   (`ml0 = ma0 / 3`, `mmax = 3 * ma0`), and monocyte lung-to-blood efflux is
   derived as `k_mlb = k_mbl * mb0 / ml0 * (vb / v_lung)` with `k_mbl = 2 * kout_mb`.
   This guarantees `1 - ma0 / mmax = 2/3 > 0` and exact baseline homeostasis
-  even when large IIV on `ma0` (`omega = 1.11`) generates individual `ma0`
+  even when large IIV on `rbase_macrophage_lung` (`omega = 1.11`) generates individual `rbase_macrophage_lung`
   above the typical `1.2e7 cells/mL`. The monocyte recruitment half-saturation
   symbol $K_{N_m,B}$ in Eqs. S4-S5 is set to $K_{N_n,B}$ (`1.4e6 CFU`),
   matching `K_rm = K_NnB` in the published code.
@@ -750,7 +750,7 @@ stopifnot(
 * **Random-effect scale.** Monolix parameterizes log-normal IIV by the standard
   deviation $\omega$; `ini()` encodes the corresponding variances $\omega^2$.
   Parameters sequentially estimated from uninfected mice and held fixed in the
-  final Monolix project (`la50_c`, `lfcp`, `lomega_p`, `lpsi`, and five fixed
+  final Monolix project (`la50_c`, `lsf_lung_phage`, `lkdecay_phage`, `lkdecay_phage_macrophage_admin`, and five fixed
   IIV variances) are wrapped in `fixed()`.
 * **Literature correction check.** Crossref and EuropePMC were checked for
   errata, corrigenda, and author corrections to DOI

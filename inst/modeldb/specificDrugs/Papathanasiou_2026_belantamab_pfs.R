@@ -85,14 +85,14 @@ Papathanasiou_2026_belantamab_pfs <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_prior_anticd38_haz <- 1.04; label("Log hazard ratio shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'PFS' 'Prior anti-CD38 treatment' = 1.040 (RSE 19.9%); HR 2.82
-    e_dis_emd_haz <- 1.15; label("Log hazard ratio shift for extramedullary disease (unitless)") # Supplementary Table 3 'PFS' 'Extramedullary disease' = 1.150 (RSE 19.0%); HR 3.17
-    e_ldh_haz <- 0.001565; label("Log hazard ratio change per unit of baseline LDH (1/(U/L))") # Supplementary Table 3 'PFS' 'Baseline LDH' printed 0.002 per U/L (one significant figure); value = midpoint of the Wald 95% CI (0.00092, 0.00221); HR 1.08 per 50 U/L
+    cov_prior_anticd38_haz <- 1.04; label("Log hazard ratio shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'PFS' 'Prior anti-CD38 treatment' = 1.040 (RSE 19.9%); HR 2.82
+    cov_dis_emd_haz <- 1.15; label("Log hazard ratio shift for extramedullary disease (unitless)") # Supplementary Table 3 'PFS' 'Extramedullary disease' = 1.150 (RSE 19.0%); HR 3.17
+    cov_ldh_haz <- 0.001565; label("Log hazard ratio change per unit of baseline LDH (1/(U/L))") # Supplementary Table 3 'PFS' 'Baseline LDH' printed 0.002 per U/L (one significant figure); value = midpoint of the Wald 95% CI (0.00092, 0.00221); HR 1.08 per 50 U/L
   })
   model({
-    lhr <- e_prior_anticd38_haz * PRIOR_ANTICD38 +
-      e_dis_emd_haz * DIS_EMD +
-      e_ldh_haz * (LDH - 191)
+    lhr <- cov_prior_anticd38_haz * PRIOR_ANTICD38 +
+      cov_dis_emd_haz * DIS_EMD +
+      cov_ldh_haz * (LDH - 191)
     hr <- exp(lhr)
   })
 }

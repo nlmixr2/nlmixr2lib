@@ -63,10 +63,10 @@ pointing at its source location. They are collected here for review.
 | `lvc` (Vc)  | 117 L    | Table 3, row "Vc (L)" |
 | `lq`  (Q)   | 21.9 L/h | Table 3, row "Q (L/h)" |
 | `lvp` (Vp)  | 122 L    | Table 3, row "Vp (L)" |
-| `e_bsa_cl_q`   | 1.33 | Table 3, rows "BSA on CL" and "BSA on Q" (footnote a constrains them equal) |
-| `e_bsa_vc_vp`  | 1.39 | Table 3, rows "BSA on Vc" and "BSA on Vp" (footnote b constrains them equal) |
-| `e_alb_q`      | 1.45 | Table 3, row "Albumin on Q" |
-| `e_conmed_carboplatin_paclitaxel_cl` | -0.441 | Table 3, row "Carboplatin + paclitaxel on CL" |
+| `cov_bsa_cl_q`   | 1.33 | Table 3, rows "BSA on CL" and "BSA on Q" (footnote a constrains them equal) |
+| `cov_bsa_vc_vp`  | 1.39 | Table 3, rows "BSA on Vc" and "BSA on Vp" (footnote b constrains them equal) |
+| `cov_alb_q`      | 1.45 | Table 3, row "Albumin on Q" |
+| `cov_conmed_carboplatin_paclitaxel_cl` | -0.441 | Table 3, row "Carboplatin + paclitaxel on CL" |
 | `etalcl`  | 0.125712 | Table 3, row "IIV_CL (%CV)" = 36.6; `log(1 + 0.366^2)` |
 | `etalvc`  | 0.125712 | Table 3, row "IIV_Vc(%CV)" = 36.6; `log(1 + 0.366^2)` |
 | `etalq`   | 0.311905 | Table 3, row "IIV_Q (%CV)" = 60.5; `log(1 + 0.605^2)` |

@@ -34,9 +34,9 @@ Gall_2023_fluorouracil_human <- function() {
   vignette <- "Gall_2023_intestinal_epithelium_toxicity"
 
   paper_specific_compartments <- c(
-    "fump",
-    "fudp",
-    "futp",
+    "fluorouridine_monophosphate",
+    "fluorouridine_diphosphate",
+    "fluorouridine_triphosphate",
     "stem",
     "prolif",
     "nonprolif",
@@ -48,8 +48,17 @@ Gall_2023_fluorouracil_human <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "b1",
-    "gam"
+    "kfluorouridine_monophosphate",
+    "kfluorouridine_diphosphate",
+    "kfluorouridine_triphosphate",
+    "kefluorouridine_triphosphate",
+    "clcitru",
+    "loss50",
+    "kdetach_apo",
+    "pow_crypt_villus_crowding",
+    "n_stem_ss",
+    "n_proliferative_ss",
+    "n_nonproliferative_ss"
   )
 
   units <- list(
@@ -77,9 +86,24 @@ Gall_2023_fluorouracil_human <- function() {
   )
 
   compartmentData <- list(
-    fump = list(analyte = "fluorouridine monophosphate (FUMP)", units = "ng/mL", specimen = "tissue", verified = TRUE),
-    fudp = list(analyte = "fluorouridine diphosphate (FUDP)", units = "ng/mL", specimen = "tissue", verified = TRUE),
-    futp = list(analyte = "fluorouridine triphosphate (FUTP)", units = "ng/mL", specimen = "tissue", verified = TRUE),
+    fluorouridine_monophosphate = list(
+      analyte = "fluorouridine monophosphate (FUMP)",
+      units = "ng/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    fluorouridine_diphosphate = list(
+      analyte = "fluorouridine diphosphate (FUDP)",
+      units = "ng/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
+    fluorouridine_triphosphate = list(
+      analyte = "fluorouridine triphosphate (FUTP)",
+      units = "ng/mL",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     stem = list(analyte = "stem cells", units = "cells", specimen = "tissue", verified = TRUE),
     prolif = list(
       analyte = "proliferative crypt progenitor cells",
@@ -130,35 +154,35 @@ Gall_2023_fluorouracil_human <- function() {
     # equal to the Gall 2023 mouse values (Table 2), applied to the
     # externally supplied human plasma 5-FU concentration.
     # ==================================================================
-    kfump <- fixed(1.555)
+    kfluorouridine_monophosphate <- fixed(1.555)
     label("5-FU conversion rate into FUMP KFUMP (1/h)") # Table 2, mouse value assumed for human
-    kfudp <- fixed(0.2973)
+    kfluorouridine_diphosphate <- fixed(0.2973)
     label("FUMP conversion rate into FUDP KFUDP (1/h)") # Table 2, mouse value assumed for human
-    kfutp <- fixed(0.8478)
+    kfluorouridine_triphosphate <- fixed(0.8478)
     label("FUDP conversion rate into FUTP KFUTP (1/h)") # Table 2, mouse value assumed for human
-    kefutp <- fixed(1.010)
+    kefluorouridine_triphosphate <- fixed(1.010)
     label("FUTP clearance rate KeFUTP (1/h)") # Table 2, mouse value assumed for human
 
     # ==================================================================
     # Human epithelial cell dynamics -- Gall 2023 Table 1, 'Human' column.
     # ==================================================================
-    lambda_s <- fixed(log(2) / (21 / 12 * 29.7))
+    kgrow_stem <- fixed(log(2) / (21 / 12 * 29.7))
     label("Stem-cell proliferation rate lambda_s (1/h)") # Table 1: ln(2)/(21/12 x 29.7), scaled using mouse stem/proliferative cycle ratio
-    lambda_p <- fixed(log(2) / 29.7)
+    kgrow_proliferative <- fixed(log(2) / 29.7)
     label("Proliferative-cell proliferation rate lambda_P (1/h)") # Table 1: ln(2)/29.7, human value [30]
-    tau_apo <- fixed(1 / 12)
+    kdetach_apo <- fixed(1 / 12)
     label("Apoptotic-cell detachment rate tau_Apo (1/h)") # Table 1: 1/12, literature value [55]
-    gam <- fixed(3.41394)
+    gain_feedback_villus <- fixed(3.41394)
     label("Villus-to-crypt proliferation feedback strength gamma (unitless)") # Table 1: 3.41, assumed from mouse
-    mm <- fixed(1.468566)
+    pow_crypt_villus_crowding <- fixed(1.468566)
     label("Crypt-to-villus migration shape coefficient m (unitless)") # Table 1: 1.469, assumed from mouse
-    sss <- fixed(2)
+    n_stem_ss <- fixed(2)
     label("Steady-state stem-cell number s_ss (cells)") # Table 1: 2, human value [25]
-    pss <- fixed(19.446)
+    n_proliferative_ss <- fixed(19.446)
     label("Steady-state proliferative-progenitor number p_ss (cells)") # Table 1: 19.446, human value [30]
-    dss <- fixed(11.154)
+    n_nonproliferative_ss <- fixed(11.154)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table 1: 11.154, human value [30]
-    vss <- fixed(4 * 32.6)
+    n_villus_ss <- fixed(4 * 32.6)
     label("Steady-state villus-cell number v_ss (cells)") # Table 1: 4 x 32.6, scaled using the mouse villus/crypt ratio
 
     # ==================================================================
@@ -169,7 +193,7 @@ Gall_2023_fluorouracil_human <- function() {
     label("5-FU proliferation-inhibition (arrest) strength k_inhib (unitless)") # Table 1: 0.7940, assumed from mouse
     kkill <- fixed(0.55509)
     label("5-FU cell-death (apoptosis) strength k_kill (unitless)") # Table 1: 0.5551, assumed from mouse
-    c50 <- fixed(1317.88)
+    ec50_fluorouridine_triphosphate <- fixed(1317.88)
     label("FUTP concentration for half-maximal effect C50 (ng/mL)") # Table 1: 1318, assumed from mouse
     hill <- fixed(5)
     label("Hill coefficient of the FUTP effect (unitless)") # Table 1: 5, assumed from mouse
@@ -179,7 +203,7 @@ Gall_2023_fluorouracil_human <- function() {
     # citrulline half-life of 0.65 h [56]; the production rate is derived at
     # the human steady state in model().
     # ==================================================================
-    citss <- fixed(7175.064)
+    rbase_citrulline <- fixed(7175.064)
     label("Steady-state plasma citrulline concentration citru_ss (ng/mL)") # Table 1: 7175.064, human value [18]
     clcitru <- fixed(1.066380278)
     label("Plasma citrulline elimination rate Cl_Citru (1/h)") # Table 1: 1.066380278, human value [56]
@@ -187,58 +211,58 @@ Gall_2023_fluorouracil_human <- function() {
     # ==================================================================
     # Probability of diarrhea -- assumed from the Gall 2023 mouse fit.
     # ==================================================================
-    b0 <- fixed(3.5)
+    logite0_diarrhea <- fixed(3.5)
     label("Diarrhea logistic intercept beta_0 (unitless)") # Table 1: 3.5, assumed from mouse
-    b1 <- fixed(-5.1298)
+    slope_diarrhea <- fixed(-5.1298)
     label("Diarrhea logistic slope beta_1 (unitless)") # Table 1: -5.1298, assumed from mouse
     loss50 <- fixed(0.069511)
     label("Villus-cell-loss value for half-maximal diarrhea odds Loss50 (unitless)") # Table 1: 0.06951, assumed from mouse
   })
   model({
     # --- Steady-state-derived epithelial transfer and shedding rates. ---
-    delta_sp <- lambda_s
-    delta_pd <- lambda_p * (1 + gam / 2) + delta_sp * sss / pss
-    delta_dv <- delta_pd * pss / dss
-    tau_v <- delta_dv * dss / vss
-    kcitru <- clcitru * citss / vss^2
+    delta_sp <- kgrow_stem
+    delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
+    delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
+    tau_v <- delta_dv * n_nonproliferative_ss / n_villus_ss
+    kcitru <- clcitru * rbase_citrulline / n_villus_ss^2
 
     # --- Intracellular 5-FU metabolism driven by external plasma 5-FU
     # (Eqs S3-S5). ------------------------------------------------------
-    d/dt(fump) <- kfump * CP_5FU_NGML - kfudp * fump
-    d/dt(fudp) <- kfudp * fump - kfutp * fudp
-    d/dt(futp) <- kfutp * fudp - kefutp * futp
+    d/dt(fluorouridine_monophosphate) <- kfluorouridine_monophosphate * CP_5FU_NGML - kfluorouridine_diphosphate * fluorouridine_monophosphate
+    d/dt(fluorouridine_diphosphate) <- kfluorouridine_diphosphate * fluorouridine_monophosphate - kfluorouridine_triphosphate * fluorouridine_diphosphate
+    d/dt(fluorouridine_triphosphate) <- kfluorouridine_triphosphate * fluorouridine_diphosphate - kefluorouridine_triphosphate * fluorouridine_triphosphate
 
     # --- Drug effects on proliferative cells (Eqs S19-S20). -------------
-    emax_futp <- futp^hill / (futp^hill + c50^hill)
-    arrest <- kinhib * emax_futp
-    kill <- kkill * emax_futp
+    emax_fluorouridine_triphosphate <- fluorouridine_triphosphate^hill / (fluorouridine_triphosphate^hill + ec50_fluorouridine_triphosphate^hill)
+    arrest <- kinhib * emax_fluorouridine_triphosphate
+    kill <- kkill * emax_fluorouridine_triphosphate
 
     # --- Human epithelial cell dynamics (Eqs S10-S18). ------------------
-    feedback <- gam * vss / (vss + villus)
-    migration <- ((stem + prolif) / (sss + pss))^mm
-    d/dt(stem) <- lambda_s * stem * (1 - arrest - kill) - delta_sp * stem * stem / sss
-    d/dt(prolif) <- delta_sp * stem * stem / sss +
-      lambda_p * prolif * (1 + feedback - arrest - kill) - delta_pd * prolif
+    feedback <- gain_feedback_villus * n_villus_ss / (n_villus_ss + villus)
+    migration <- ((stem + prolif) / (n_stem_ss + n_proliferative_ss))^pow_crypt_villus_crowding
+    d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / n_stem_ss
+    d/dt(prolif) <- delta_sp * stem * stem / n_stem_ss +
+      kgrow_proliferative * prolif * (1 + feedback - arrest - kill) - delta_pd * prolif
     d/dt(nonprolif) <- delta_pd * prolif - delta_dv * nonprolif * migration
     d/dt(villus) <- delta_dv * nonprolif * migration - tau_v * villus
-    d/dt(carr) <- arrest * (lambda_s * stem + lambda_p * prolif) - delta_dv * carr * migration
-    d/dt(capo) <- kill * (lambda_s * stem + lambda_p * prolif) -
-      delta_dv * capo * migration - tau_apo * capo
+    d/dt(carr) <- arrest * (kgrow_stem * stem + kgrow_proliferative * prolif) - delta_dv * carr * migration
+    d/dt(capo) <- kill * (kgrow_stem * stem + kgrow_proliferative * prolif) -
+      delta_dv * capo * migration - kdetach_apo * capo
     d/dt(varr) <- delta_dv * carr * migration - tau_v * varr
-    d/dt(vapo) <- delta_dv * capo * migration - tau_v * vapo - tau_apo * vapo
+    d/dt(vapo) <- delta_dv * capo * migration - tau_v * vapo - kdetach_apo * vapo
 
     # --- Plasma citrulline (Eq S21). ------------------------------------
     d/dt(citr) <- kcitru * villus^2 - clcitru * citr
 
-    stem(0) <- sss
-    prolif(0) <- pss
-    nonprolif(0) <- dss
-    villus(0) <- vss
-    citr(0) <- citss
+    stem(0) <- n_stem_ss
+    prolif(0) <- n_proliferative_ss
+    nonprolif(0) <- n_nonproliferative_ss
+    villus(0) <- n_villus_ss
+    citr(0) <- rbase_citrulline
 
     # --- Clinical-readout observables. ----------------------------------
-    vtot <- villus + varr + vapo
-    cellloss <- max(0, 1 - vtot / vss)
-    prob_diarrhea <- 1 - expit(b0 + b1 * cellloss / (cellloss + loss50))
+    villus_total <- villus + varr + vapo
+    cellloss <- max(0, 1 - villus_total / n_villus_ss)
+    prob_diarrhea <- 1 - expit(logite0_diarrhea + slope_diarrhea * cellloss / (cellloss + loss50))
   })
 }

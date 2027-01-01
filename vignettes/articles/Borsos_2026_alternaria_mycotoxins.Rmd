@@ -343,7 +343,7 @@ cat(sprintf(
   deposited code's urine term is `GFR * CVK` (glomerular filtration of the
   kidney venous-equilibrated concentration, no explicit unbound factor); the
   unbound fraction appears only in the reported free-plasma concentration
-  `Cfree`. The code governs and is reproduced as written.
+  `Cc_unbound`. The code governs and is reproduced as written.
 - **Uterus read-out compartment (female models).** The female models add a
   uterus compartment used for the endocrine-disruption endpoint. In the
   deposited code its venous-equilibrated concentration is `CU * PM` (the muscle

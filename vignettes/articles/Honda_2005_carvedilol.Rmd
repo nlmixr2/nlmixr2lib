@@ -55,8 +55,8 @@ collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lclf` = log(theta_1) | log(1.01 L/h/kg) | Table 1, theta_1 = 1.01 (95% CI 0.84-1.18) |
-| `lvf` = log(theta_2) | log(2.53 L/kg) | Table 1, theta_2 = 2.53 (95% CI 2.04-3.02) |
+| `lcl_r` = log(theta_1) | log(1.01 L/h/kg) | Table 1, theta_1 = 1.01 (95% CI 0.84-1.18) |
+| `lvc_r` = log(theta_2) | log(2.53 L/kg) | Table 1, theta_2 = 2.53 (95% CI 2.04-3.02) |
 | `lratiocl` = log(theta_3) | log(2.13) | Table 1, theta_3 = 2.13 (95% CI 1.64-2.62) |
 | `lratiov` = log(theta_4) | log(2.94) | Table 1, theta_4 = 2.94 (95% CI 1.98-3.90) |
 | `etalclf + etalvf ~ c(0.130, 0.130, 0.161)` | block IIV (lower triangle) | Table 1: omega^2(CL/F) = 0.130; omega^2(V/F) = 0.161; omega(CL/F,V/F) = 0.130 |

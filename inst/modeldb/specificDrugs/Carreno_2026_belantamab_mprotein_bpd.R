@@ -25,8 +25,6 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
   vignette <- "Carreno_2026_belantamab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c("llambda")
-
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -49,7 +47,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
       ),
       source_name = "BMPROT"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G concentration",
       units = "g/L",
       type = "continuous",
@@ -195,20 +193,20 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     lcl_t50 <- log(66.3585); label("Time of half-maximal change in clearance, TI50 (day)") # File S2 THETA6 = 66.3585 (TVTI50)
     cl_time_hill <- 2.86905; label("Hill exponent of time on clearance, gamma (unitless)") # File S2 THETA7 = 2.86905 (TVGAMMA)
 
-    e_wt_vc_vp <- 0.928527; label("Power exponent of WT on V1 and V2 (unitless)") # File S2 THETA8 = 0.928527 (WTBLonV)
-    e_wt_cl_q <- 0.54204; label("Power exponent of WT on CL and Q (unitless)") # File S2 THETA9 = 0.54204 (WTBLonCL)
-    e_alb_cl <- -0.698039; label("Power exponent of ALB on CL (unitless)") # File S2 THETA10 = -0.698039 (ALBBLonCL)
-    e_alb_vc <- -0.301545; label("Power exponent of ALB on V1 (unitless)") # File S2 THETA11 = -0.301545 (ALBBLonV1)
-    e_sbcma_cl <- 0.112764; label("Power exponent of SBCMA on CL (unitless)") # File S2 THETA12 = 0.112764 (SBCMABLonCL)
-    e_igg_cl <- 0.169878; label("Power exponent of IGG on CL (unitless)") # File S2 THETA13 = 0.169878 (IGGBLonCL)
-    e_bmi_vc <- -0.45933; label("Power exponent of BMI on V1 (unitless)") # File S2 THETA14 = -0.45933 (V1IBMIBL1)
-    e_sbcma_vc <- 0.0400974; label("Power exponent of SBCMA on V1 (unitless)") # File S2 THETA15 = 0.0400974 (V1SBCMABL1)
-    e_race_asian_cl <- 0.912487; label("Multiplicative factor on CL for Asian race (unitless)") # File S2 THETA116 = 0.912487 (CLFDARACEN1)
-    e_race_black_cl <- 0.861015; label("Multiplicative factor on CL for Black race (unitless)") # File S2 THETA117 = 0.861015 (CLFDARACEN2)
-    e_combo_imax <- 1.44166; label("Multiplicative factor on Imax for combination therapy (unitless)") # File S2 THETA118 = 1.44166 (IMAXCOMBO1)
-    e_igg_imax <- 0.191848; label("Power exponent of IGG on Imax (unitless)") # File S2 THETA119 = 0.191848 (IMAXIGGBL1)
-    e_sbcma_imax <- 0.15972; label("Power exponent of SBCMA on Imax (unitless)") # File S2 THETA120 = 0.15972 (IMAXSBCMABL1)
-    e_alb_vp <- 0.566902; label("Power exponent of ALB on V2 (unitless)") # File S2 THETA121 = 0.566902 (V2ALBBL1)
+    cov_wt_vc_vp <- 0.928527; label("Power exponent of WT on V1 and V2 (unitless)") # File S2 THETA8 = 0.928527 (WTBLonV)
+    cov_wt_cl_q <- 0.54204; label("Power exponent of WT on CL and Q (unitless)") # File S2 THETA9 = 0.54204 (WTBLonCL)
+    cov_alb_cl <- -0.698039; label("Power exponent of ALB on CL (unitless)") # File S2 THETA10 = -0.698039 (ALBBLonCL)
+    cov_alb_vc <- -0.301545; label("Power exponent of ALB on V1 (unitless)") # File S2 THETA11 = -0.301545 (ALBBLonV1)
+    cov_sbcma_cl <- 0.112764; label("Power exponent of SBCMA on CL (unitless)") # File S2 THETA12 = 0.112764 (SBCMABLonCL)
+    cov_immunoglobulin_g_cl <- 0.169878; label("Power exponent of IMMUNOGLOBULIN_G on CL (unitless)") # File S2 THETA13 = 0.169878 (IGGBLonCL)
+    cov_bmi_vc <- -0.45933; label("Power exponent of BMI on V1 (unitless)") # File S2 THETA14 = -0.45933 (V1IBMIBL1)
+    cov_sbcma_vc <- 0.0400974; label("Power exponent of SBCMA on V1 (unitless)") # File S2 THETA15 = 0.0400974 (V1SBCMABL1)
+    cov_race_asian_cl <- 0.912487; label("Multiplicative factor on CL for Asian race (unitless)") # File S2 THETA116 = 0.912487 (CLFDARACEN1)
+    cov_race_black_cl <- 0.861015; label("Multiplicative factor on CL for Black race (unitless)") # File S2 THETA117 = 0.861015 (CLFDARACEN2)
+    cov_combo_imax <- 1.44166; label("Multiplicative factor on Imax for combination therapy (unitless)") # File S2 THETA118 = 1.44166 (IMAXCOMBO1)
+    cov_immunoglobulin_g_imax <- 0.191848; label("Power exponent of IMMUNOGLOBULIN_G on Imax (unitless)") # File S2 THETA119 = 0.191848 (IMAXIGGBL1)
+    cov_sbcma_imax <- 0.15972; label("Power exponent of SBCMA on Imax (unitless)") # File S2 THETA120 = 0.15972 (IMAXSBCMABL1)
+    cov_alb_vp <- 0.566902; label("Power exponent of ALB on V2 (unitless)") # File S2 THETA121 = 0.566902 (V2ALBBL1)
 
     # ------------------------------------------------------------------
     # Serum M-protein TGI, BPd model (Table S4 'BPd model' column). File
@@ -220,10 +218,10 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     # A50 is linear (File S2: MU_6 = log(TVAL)).
     # ------------------------------------------------------------------
     lkgrow <- -5.18; label("Log M-protein growth rate constant KGR (1/day)") # Table S4 BPd: TVKGR = -5.18 (3.94 %RSE)
-    lkd <- -3.23; label("Log M-protein kill rate constant KDEATH (1/day)") # Table S4 BPd: TVKDEATH = -3.23 (3.24 %RSE)
-    llambda <- -5.25; label("Log resistance rate constant LAM (1/day)") # Table S4 BPd: TVLAM = -5.25 (2.18 %RSE)
+    lkkill <- -3.23; label("Log M-protein kill rate constant KDEATH (1/day)") # Table S4 BPd: TVKDEATH = -3.23 (3.24 %RSE)
+    lk_resistance_on <- -5.25; label("Log resistance rate constant LAM (1/day)") # Table S4 BPd: TVLAM = -5.25 (2.18 %RSE)
     lslope <- 0.432; label("Log slope S of the kill term 1 - exp(-S * C) (mL/ug)") # Table S4 BPd: TVE50 = 0.432 (12.7 %RSE)
-    la50 <- log(0.996); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BPd: TVA50 = 0.996 g/L (7.02 %RSE)
+    lec50_growth_mprotein <- log(0.996); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BPd: TVA50 = 0.996 g/L (7.02 %RSE)
     ltsmax <- fixed(log(150)); label("Logistic carrying capacity of serum M-protein (g/L)") # File S2 $DES: KGR * (1 - A(4)/150); not estimated
 
     # ------------------------------------------------------------------
@@ -244,19 +242,19 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     # M-protein IIV (Table S4 BPd). The 3x3 block is listed in NONMEM
     # lower-triangle order; the fourth entry is printed as a second
     # 'Covariance (KGR~KDEATH)' but sits in the KGR~LAM position.
-    etalkgrow + etalkd + etallambda ~ c(
+    etalkgrow + etalkkill + etalk_resistance_on ~ c(
       1.45,
       0.533, 0.816,
       0.0457, 0.745, 0.947
     ) # Table S4 BPd: omega KGR 1.45, cov KGR-KDEATH 0.533, omega KDEATH 0.816, cov KGR-LAM 0.0457, cov KDEATH-LAM 0.745, omega LAM 0.947
     etalslope ~ fixed(0.122) # Table S4 BPd: omega E50 = 0.122, held constant
-    etala50 ~ fixed(0.122) # Table S4 BPd: omega A50 = 0.122, held constant
+    etalec50_growth_mprotein ~ fixed(0.122) # Table S4 BPd: omega A50 = 0.122, held constant
 
     # Residual error. Table S4 heads the proportional row 'variance', but
     # File S2 carries it as a THETA beside the additive SD THETA, in the
     # W = sqrt(PROP^2 * IPRED^2 + ADD^2) form of its commented WBAS line,
     # so the BPd value 0.414 is likewise used as the proportional SD.
-    propSd <- 0.2516; label("PK proportional residual error (fraction)") # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: sqrt(0.0633))
+    expSd <- 0.2516; label("Residual SD on the log scale, PK (unitless)") # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: sqrt(0.0633))
     propSd_mprotein <- 0.414; label("M-protein proportional residual error (fraction)") # Table S4 BPd: residual proportional error = 0.414
     addSd_mprotein <- fixed(0.0001); label("M-protein additive residual error (g/L)") # Table S4 BPd: residual error FIXED, additive SD = 0.0001 g/L
   })
@@ -264,17 +262,17 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
   model({
     # 1. PK driver (File S2 $PK). Imax takes its covariates before the
     #    additive eta; COMBO_BELAMAF = 1 for BPd.
-    cl_time_max_i <- cl_time_max * e_combo_imax^COMBO_BELAMAF *
-      (IGG / 15)^e_igg_imax * (SBCMA / 50)^e_sbcma_imax + etacl_time_max
+    cl_time_max_i <- cl_time_max * cov_combo_imax^COMBO_BELAMAF *
+      (IMMUNOGLOBULIN_G / 15)^cov_immunoglobulin_g_imax * (SBCMA / 50)^cov_sbcma_imax + etacl_time_max
     cl_t50_i <- exp(lcl_t50 + etalcl_t50)
-    cl_base <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q * (ALB / 40)^e_alb_cl *
-      (SBCMA / 50)^e_sbcma_cl * (IGG / 15)^e_igg_cl *
-      e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK
+    cl_base <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q * (ALB / 40)^cov_alb_cl *
+      (SBCMA / 50)^cov_sbcma_cl * (IMMUNOGLOBULIN_G / 15)^cov_immunoglobulin_g_cl *
+      cov_race_asian_cl^RACE_ASIAN * cov_race_black_cl^RACE_BLACK
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50_i^cl_time_hill + t^cl_time_hill))
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp * (ALB / 40)^e_alb_vc *
-      (BMI / 27)^e_bmi_vc * (SBCMA / 50)^e_sbcma_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc_vp * (ALB / 40)^e_alb_vp
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp * (ALB / 40)^cov_alb_vc *
+      (BMI / 27)^cov_bmi_vc * (SBCMA / 50)^cov_sbcma_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc_vp * (ALB / 40)^cov_alb_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -283,10 +281,10 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     # 2. M-protein parameters (File S2 TUMOR MODEL block, without the BVd
     #    IgG covariate).
     kgrow <- exp(lkgrow + etalkgrow)
-    kd <- exp(lkd + etalkd)
-    lambda <- exp(llambda + etallambda)
+    kkill <- exp(lkkill + etalkkill)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     slope <- exp(lslope + etalslope)
-    a50 <- exp(la50 + etala50)
+    ec50_growth_mprotein <- exp(lec50_growth_mprotein + etalec50_growth_mprotein)
     tsmax <- exp(ltsmax)
 
     # 3. ODEs. Dose in mg and volume in L give Cc in mg/L = ug/mL, the
@@ -300,8 +298,8 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
 
     Cc <- central / vc
 
-    allee <- mprotein / (mprotein + a50)
-    kill <- kd * (1 - exp(-slope * Cc)) * exp(-lambda * t)
+    allee <- mprotein / (mprotein + ec50_growth_mprotein)
+    kill <- kkill * (1 - exp(-slope * Cc)) * exp(-k_resistance_on * t)
     d/dt(mprotein) <- kgrow * (1 - mprotein / tsmax) * allee * mprotein - kill * mprotein
 
     # 4. Initial M-protein: baseline value floored at 5 g/L (File S2).
@@ -310,7 +308,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     mprotein(0) <- mprot_bl
 
     # 5. Observations.
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     mprotein ~ prop(propSd_mprotein) + add(addSd_mprotein)
   })
 }

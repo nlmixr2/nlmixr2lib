@@ -17,7 +17,7 @@ Taubert_2018_finafloxacin <- function() {
     "excreted (FER1 = 0.40 healthy, FER2 = 0.21 patient) are re-parameterised",
     "into the canonical lcl_renal + lcl_nonren additive decomposition;",
     "the typical values are anchored to DIS_HEALTHY = 0 (patient reference)",
-    "per the inst/references/covariate-columns.md DIS_HEALTHY convention.",
+    "per the data-raw/registers/covariates/ DIS_HEALTHY convention.",
     "The IIV translation between the paper and the re-parameterised forms",
     "is documented in the validation vignette Assumptions and deviations",
     "(Taubert 2018)."
@@ -75,9 +75,9 @@ Taubert_2018_finafloxacin <- function() {
         "healthy, FER2 = 0.21 patient). The model file re-parameterises",
         "the paper's CL_total + FER decomposition into the canonical",
         "additive arms lcl_renal + lcl_nonren and re-anchors the typical",
-        "to DIS_HEALTHY = 0 (patient reference) per the covariate-columns.md",
+        "to DIS_HEALTHY = 0 (patient reference) per the data-raw/registers/covariates/",
         "DIS_HEALTHY convention. The healthy multiplier on CL_renal is",
-        "exp(e_dis_healthy_cl_renal) = 8.36 / 3.12 = 2.679 and on CL_nonren",
+        "exp(cov_dis_healthy_cl_renal) = 8.36 / 3.12 = 2.679 and on CL_nonren",
         "is 12.54 / 11.72 = 1.070; paper-reported typical clearances are",
         "reproduced exactly at both DIS_HEALTHY levels.",
         "Source column in the paper: PATIENT (1 = patient); DIS_HEALTHY = 1 - PATIENT."
@@ -139,7 +139,7 @@ Taubert_2018_finafloxacin <- function() {
     # This file re-parameterises the paper's structure into the canonical
     # additive decomposition lcl_renal + lcl_nonren so that the renal and
     # non-renal clearance components are first-class ini() parameters
-    # (consistent with the cefepime example registered in parameter-names.md
+    # (consistent with the cefepime example registered in data-raw/registers/parameters/
     # under Multi-component clearance).
     #
     # Numerical equivalence (paper Table 3 typicals reproduced exactly):
@@ -148,7 +148,7 @@ Taubert_2018_finafloxacin <- function() {
     #   CL_nonren_healthy = 20.9       * 0.60  = 12.54  L/h
     #   CL_nonren_patient = 14.84      * 0.79  = 11.72  L/h
     # The typicals are anchored to DIS_HEALTHY = 0 (patient) per the
-    # covariate-columns.md DIS_HEALTHY convention; the healthy effect on
+    # data-raw/registers/covariates/ DIS_HEALTHY convention; the healthy effect on
     # log scale is the log of the ratio healthy / patient.
     # ------------------------------------------------------------------------
 
@@ -164,12 +164,12 @@ Taubert_2018_finafloxacin <- function() {
     # Paper Table 3: Vp = 43.1 L (IIV 67%, IOV 22%)
 
     # Covariate effects
-    e_bsa_vc                <- 1.50 ;          label("Power exponent of (BSA / 1.829) on Vc (unitless)")
+    cov_bsa_vc                <- 1.50 ;          label("Power exponent of (BSA / 1.829) on Vc (unitless)")
     # Paper Table 3: BSA exponent on Vc = 1.50 (referenced to BSA at 70 kg / 172 cm = 1.829 m^2)
-    e_dis_healthy_cl_renal  <- 0.985 ;         label("Log-scale effect of healthy status on CL_renal (unitless)")
+    cov_dis_healthy_cl_renal  <- 0.985 ;         label("Log-scale effect of healthy status on CL_renal (unitless)")
     # = log(8.36 / 3.12) = log(2.679) = 0.985; re-derived from paper Table 3
     # CL_total_healthy (20.9) x FER1 (0.40) / (CL_total_patient (14.84) x FER2 (0.21))
-    e_dis_healthy_cl_nonrenal <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
+    cov_dis_healthy_cl_nonrenal <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
     # = log(12.54 / 11.72) = log(1.070) = 0.068; re-derived from paper Table 3
     # CL_total_healthy (20.9) x (1 - FER1) (0.60) / (CL_total_patient (14.84) x (1 - FER2) (0.79))
 
@@ -185,7 +185,7 @@ Taubert_2018_finafloxacin <- function() {
     # ------------------------------------------------------------------------
     lfdepot   <- log(0.75) ;     label("Oral bioavailability F (unitless)")
     # Paper Table 3 oral: F = 0.75 (IIV 33%, IOV 32%)
-    logitffo <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm; f1st (unitless)")
+    logitf_first_order <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm; f1st (unitless)")
     # Paper Table 3 oral: f1st = 0.77 (IIV 39%, IOV 36%)
     lka       <- log(6.61) ;     label("First-order oral absorption rate constant Ka (1/h)")
     # Paper Table 3 oral: Ka = 6.61 1/h (IIV 33%, IOV 168%)
@@ -227,7 +227,7 @@ Taubert_2018_finafloxacin <- function() {
 
     # Oral absorption IIVs (sequential fit on Trial I oral data)
     etalfdepot    ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: F IIV = 33%
-    etalogitffo  ~ log(1 + 0.39 ^ 2)    # paper Table 3 oral: f1st IIV = 39%
+    etalogitf_first_order  ~ log(1 + 0.39 ^ 2)    # paper Table 3 oral: f1st IIV = 39%
     etalka        ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: Ka IIV = 33%
     etaltlag     ~ log(1 + 0.30 ^ 2)    # paper Table 3 oral: LAG1 IIV = 30%
     etald1        ~ log(1 + 0.31 ^ 2)    # paper Table 3 oral: D0 IIV = 31%
@@ -265,16 +265,16 @@ Taubert_2018_finafloxacin <- function() {
     # ---------------------------------------------------------------------
     # Individual PK parameters with covariate effects.
     # ---------------------------------------------------------------------
-    cl_renal  <- exp(lcl_renal  + etalcl_renal  + e_dis_healthy_cl_renal  * DIS_HEALTHY)
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + e_dis_healthy_cl_nonrenal * DIS_HEALTHY)
+    cl_renal  <- exp(lcl_renal  + etalcl_renal  + cov_dis_healthy_cl_renal  * DIS_HEALTHY)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + cov_dis_healthy_cl_nonrenal * DIS_HEALTHY)
     cl        <- cl_renal + cl_nonrenal
-    vc        <- exp(lvc + etalvc) * (BSA / bsa_ref) ^ e_bsa_vc
+    vc        <- exp(lvc + etalvc) * (BSA / bsa_ref) ^ cov_bsa_vc
     q         <- exp(lq  + etalq)
     vp        <- exp(lvp + etalvp)
 
     # Oral absorption (individual)
     fdepot <- exp(lfdepot + etalfdepot)
-    f1st   <- expit(logitffo + etalogitffo)
+    f1st   <- expit(logitf_first_order + etalogitf_first_order)
     ka     <- exp(lka + etalka)
     tlag  <- exp(ltlag + etaltlag)
     d1     <- exp(ld1 + etald1)

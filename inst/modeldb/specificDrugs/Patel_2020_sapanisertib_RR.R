@@ -174,6 +174,8 @@ Patel_2020_sapanisertib_RR <- function() {
     )
   )
 
+  paper_specific_compartments <- c("d_rr")
+
   ini({
     # ==================================================================
     # Linear concentration-DeltaRR model. Both parameters are printed
@@ -269,7 +271,7 @@ Patel_2020_sapanisertib_RR <- function() {
     #
     # The observation variable is named `d_rr`, the canonical
     # change-from-baseline RR interval registered in
-    # inst/references/compartment-names.md alongside this model
+    # data-raw/registers/compartments/ alongside this model
     # (founding example). The register had no RR entry of either form,
     # and the two nearest families gave opposite guidance: the bare
     # interval names `QTcI` / `QTcF` / `QTcP` are used directly as the

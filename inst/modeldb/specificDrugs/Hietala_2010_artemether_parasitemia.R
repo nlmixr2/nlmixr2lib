@@ -169,11 +169,13 @@ Hietala_2010_artemether_parasitemia <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sf_replication_merogony", "lkspleen", "s_armdha")
+
   ini({
     # === PK parameters (Hietala 2010 Table 1) -- identical to Hietala_2010_artemether ===
     lka      <- fixed(log(1))    ; label("Absorption rate constant ka (1/h)")                  # Hietala 2010 Table 1: ka = 1 (fixed)
     lcl      <- log(2.6)         ; label("Apparent oral artemether clearance at OCC = 1, theta1 (L/h/kg)") # Hietala 2010 Table 1: theta1 = 2.6 (95% CI 1.5-2.6)
-    e_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2 (unitless)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
+    cov_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2 (unitless)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
     lvc      <- log(5.2)         ; label("Apparent artemether central volume Vc/F_ARM (L/kg)")        # Hietala 2010 Table 1: Vc/F_ARM = 5.2 (95% CI 3.5-7.1)
     lq       <- log(1.4)         ; label("Apparent artemether intercompartmental clearance Q/F_ARM (L/h/kg)") # Hietala 2010 Table 1: Q_ARM = 1.4 (95% CI 1.1-1.8); see Hietala_2010_artemether comment on the Table caption unit typo
     lvp      <- log(41.4)        ; label("Apparent artemether peripheral volume Vp/F_ARM (L/kg)")     # Hietala 2010 Table 1: Vp/F_ARM = 41.4 (95% CI 29.0-58.1)
@@ -191,21 +193,21 @@ Hietala_2010_artemether_parasitemia <- function() {
     # the parasite population grows REPL_p ^ 4 ~ 200-fold (Discussion: REPL_p
     # = 4 corresponds to a ~12-fold per-cycle multiplication factor) to reach
     # clinically realistic admission parasitemia of order 10^3-10^5 / microL.
-    p_init   <- fixed(1)         ; label("Initial parasitemia introduced into PTR at simulation start (parasites/uL)") # Hietala 2010 Table 3: P_init = 1 (fixed)
+    rbase_parasites   <- fixed(1)         ; label("Initial parasitemia introduced into PTR at simulation start (parasites/uL)") # Hietala 2010 Table 3: P_init = 1 (fixed)
 
     # Mean visible parasite transit time (VPT, h) and mean intraerythrocytic
     # cycle time (MTT, h). Inside model() the visible-stage rate constant is
     # k_VPT = 3 / VPT (three visible compartments PTR -> PSR -> PLR each
     # passing on at the same rate) and the sequestered-to-PTR rate constant
     # is k_IPT = 1 / (MTT - VPT) (Methods / Results, 'Pharmacodynamic model').
-    lvpt     <- log(15.5)        ; label("Mean visible parasite transit time VPT (h)")                # Hietala 2010 Table 3: VPT = 15.5 (95% CI 9.7-21.5)
+    lmtt_visible_parasite     <- log(15.5)        ; label("Mean visible parasite transit time VPT (h)")                # Hietala 2010 Table 3: VPT = 15.5 (95% CI 9.7-21.5)
     lmtt     <- log(48.5)        ; label("Mean intraerythrocytic cycle time MTT (h)")                 # Hietala 2010 Table 3: MTT = 48.5 (95% CI 48.0-49.1)
 
     # Replication factor at merogony for symptomatic patients. REPL_p = 4 is
     # estimated (asymptomatic REPL_a = 1 is fixed for the steady-state
     # asymptomatic cohort, not encoded here). REPL appears multiplicatively
     # in the PMT -> PTR feedback term in the dPTR/dt equation.
-    repl     <- 4                ; label("Replication factor at merogony, REPL_p (unitless)")        # Hietala 2010 Table 3: REPL_p = 4 (95% CI 3.6-4.4)
+    sf_replication_merogony     <- 4                ; label("Replication factor at merogony, REPL_p (unitless)")        # Hietala 2010 Table 3: REPL_p = 4 (95% CI 3.6-4.4)
 
     # Amplitude of the sine oscillation modulating PMT -> PTR transitions.
     # A_p = 0 (fixed) for symptomatic patients per Table 3 ('the sine function
@@ -230,7 +232,7 @@ Hietala_2010_artemether_parasitemia <- function() {
 
     # === PD IIV (Hietala 2010 Table 3) ===
     # P_init carries the only PD-side IIV; CV = 119.2% -> omega^2 = log(1.192^2 + 1).
-    etap_init ~ log(1 + 1.192^2)  # Hietala 2010 Table 3: IIV on P_init = 119.2% CV (95% CI 98-161)
+    etarbase_parasites ~ log(1 + 1.192^2)  # Hietala 2010 Table 3: IIV on P_init = 119.2% CV (95% CI 98-161)
 
     # === Residual error (Hietala 2010 Tables 1 and 3) ===
     # ARM / DHA plasma concentrations: combined additive + proportional, with
@@ -240,12 +242,10 @@ Hietala_2010_artemether_parasitemia <- function() {
     propSd_dihydroart <- 0.82                                                                                 ; label("Proportional residual SD for DHA plasma concentration (fraction)")       # Hietala 2010 Table 1: sigma_prop_DHA = 82%
     addSd_dihydroart  <- fixed(3)                                                                             ; label("Additive residual SD for DHA plasma concentration (nM)")          # Hietala 2010 Table 1: sigma_add_DHA = 3 nM (fixed)
 
-    # Parasitemia residual error. Table 3 reports sigma = 138% as a
-    # proportional residual on the log-transformed parasite-density
-    # observation (the visual predictive check in Fig. 7 plots log-
-    # transformed parasitemia). In nlmixr2's linear-concentration space the
-    # equivalent error model is proportional with propSd = 1.38.
-    propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia; log-scale sigma (fraction)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
+    # Parasitemia residual error. Table 3 reports 'sigma (%)' 138 as 'Residual
+    # error'. Fig. 7 plots log-transformed parasitemias; the paper does not state
+    # whether the error was estimated on that scale. Encoded as proportional.
+    propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia (fraction)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
   })
 
   model({
@@ -257,7 +257,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # (CL/F_ARM = theta1 * (1 + theta2 * (OCC - 1)) * exp(eta)). All
     # PK parameters are per-kg in the source; multiply by WT.
     ka     <-  exp(lka)
-    cl     <- (exp(lcl     + etalcl)     * (1 + e_occ_cl * (OCC - 1))) * WT
+    cl     <- (exp(lcl     + etalcl)     * (1 + cov_occ_cl * (OCC - 1))) * WT
     vc     <-  exp(lvc)                                                * WT
     q      <-  exp(lq)                                                 * WT
     vp     <-  exp(lvp)                                                * WT
@@ -284,13 +284,13 @@ Hietala_2010_artemether_parasitemia <- function() {
     # PMT) is three visible-stage transitions each at the same rate;
     # k_IPT = 1 / (MTT - VPT) is the single mean rate from sequestered PMT
     # back to PTR (Methods / Results).
-    p_init_i <- p_init * exp(etap_init)
-    vpt      <- exp(lvpt)
+    p_init_i <- rbase_parasites * exp(etarbase_parasites)
+    mtt_visible_parasite      <- exp(lmtt_visible_parasite)
     mtt      <- exp(lmtt)
     kspleen  <- exp(lkspleen)
 
-    k_vpt <- 3 / vpt
-    k_ipt <- 1 / (mtt - vpt)
+    k_vpt <- 3 / mtt_visible_parasite
+    k_ipt <- 1 / (mtt - mtt_visible_parasite)
 
     # Drug-kill rates from the shared log-concentration slope. The published
     # equation k_ARM = S * log[ARM] is undefined at ARM = 0; the dataset has
@@ -322,7 +322,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # Five-compartment parasite life cycle (Equations 1-5 of the paper).
     # PTR is fed by sequestered PMT cells released at rate k_IPT and
     # amplified by the merogony multiplication factor REPL.
-    d/dt(parasite_tinyrings)       <-  k_ipt * parasite_matureschizonts * repl * sin_mod - decay_visible * parasite_tinyrings
+    d/dt(parasite_tinyrings)       <-  k_ipt * parasite_matureschizonts * sf_replication_merogony * sin_mod - decay_visible * parasite_tinyrings
     d/dt(parasite_smallrings)      <-  k_vpt * parasite_tinyrings                        - decay_visible * parasite_smallrings
     d/dt(parasite_largerings)      <-  k_vpt * parasite_smallrings                       - decay_visible * parasite_largerings
     d/dt(parasite_matureschizonts) <-  k_vpt * parasite_largerings                       - parasite_matureschizonts * (k_ipt * sin_mod + k_arm + k_dihydroart)

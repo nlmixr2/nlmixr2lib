@@ -43,7 +43,6 @@ Besbassi_2026_muromonab_qsp <- function() {
   vignette <- "Besbassi_2026_cytokine_release_syndrome"
 
   paper_specific_parameters <- c(
-    "bl_tnf",
     "kmacrecruit",
     "lec50act",
     "lec50mac",
@@ -56,9 +55,8 @@ Besbassi_2026_muromonab_qsp <- function() {
     "lkdegil1b",
     "lkdegil6",
     "lkdegtnf",
-    "lkdiff",
+    "lk_tcell_activated_tcell_producing",
     "lkexhaust",
-    "lkmfb",
     "lkmrecruit",
     "lkprodifng",
     "lkprodil10mac",
@@ -70,7 +68,7 @@ Besbassi_2026_muromonab_qsp <- function() {
     "lmacpool",
     "ltactmax",
     "ltrestss",
-    "phiT"
+    "f_il6_prod_tcell"
   )
   units <- list(
     time = "h",
@@ -128,6 +126,8 @@ Besbassi_2026_muromonab_qsp <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tcell_resting", "tcell_activated", "tcell_producing", "tcell_exhausted")
+
   ini({
     # ---------------------------------------------------------------
     # Drug-specific PK (Table 1, column 'OKT3'; footnote e).
@@ -155,7 +155,7 @@ Besbassi_2026_muromonab_qsp <- function() {
     label("Activated T cell proliferation rate constant, kprolif (1/h)") # Table 1, kprolif = 0.03 1/h
     lkexhaust <- fixed(log(0.08))
     label("Cytokine-producing -> exhausted (AICD) rate constant, kexhaust (1/h)") # Table 1, kexhaust = 0.08 1/h (AICD; rapid CD3+ T cell loss, Abramowicz)
-    lkdiff <- fixed(log(0.06))
+    lk_tcell_activated_tcell_producing <- fixed(log(0.06))
     label("Activated -> cytokine-producing differentiation rate constant, kdiff (1/h)") # Table 1, kdiff = 0.06 1/h
     ltactmax <- fixed(log(5000))
     label("Logistic ceiling on activated T cells, Tact,max (cells/uL)") # Table 1, Tact,max = 5000 cells/uL
@@ -174,9 +174,9 @@ Besbassi_2026_muromonab_qsp <- function() {
     label("Macrophage IL-6 production rate constant [calib] (pg*uL/(mL*h*cells))") # Table S9, k_prod,IL6,mac = 0.108
     lmacpool <- fixed(log(465))
     label("Baseline macrophage pool size [calib] (cells/uL)") # Table S9, mac_pool = 465
-    lkfb <- fixed(log(0.528))
+    lksyn_il6_feedback <- fixed(log(0.528))
     label("IL-6 STAT3 positive-feedback gain [calib] (1/h)") # Table S9, k_fb = 0.528
-    lkmfb <- fixed(log(50))
+    lkm_il6_feedback <- fixed(log(50))
     label("IL-6 feedback half-saturation constant, Km,fb (pg/mL)") # Table S9, Km,fb = 50
     lec50mac <- fixed(log(48.6))
     label("Macrophage activation EC50 on (IFN-gamma + TNF-alpha) [calib] (pg/mL)") # Table S9, EC50,mac = 48.6
@@ -216,7 +216,7 @@ Besbassi_2026_muromonab_qsp <- function() {
     label("Resting T cell homeostatic turnover rate constant, kturn (1/h)") # Table S10, k_turn = 0.001
     ltrestss <- fixed(log(1000))
     label("Resting T cell homeostatic set point, Trest,ss (cells/uL)") # Table S10, Trest,ss = 1000
-    phiT <- fixed(0.10)
+    f_il6_prod_tcell <- fixed(0.10)
     label("T cell share of IL-6 production, phi_T (fraction)") # Table S10, phi_T = 0.10
     bl_ifng <- fixed(0.5)
     label("Baseline IFN-gamma concentration (pg/mL)") # Table S10, [IFNg]0 = 0.5
@@ -239,14 +239,14 @@ Besbassi_2026_muromonab_qsp <- function() {
     kact <- exp(lkact)
     kprolif <- exp(lkprolif)
     kexhaust <- exp(lkexhaust)
-    kdiff <- exp(lkdiff)
+    k_tcell_activated_tcell_producing <- exp(lk_tcell_activated_tcell_producing)
     tactmax <- exp(ltactmax)
     kprodifng <- exp(lkprodifng)
     kprodtnf <- exp(lkprodtnf)
     kprodil6mac <- exp(lkprodil6mac)
     macpool <- exp(lmacpool)
-    kfb <- exp(lkfb)
-    kmfb <- exp(lkmfb)
+    ksyn_il6_feedback <- exp(lksyn_il6_feedback)
+    km_il6_feedback <- exp(lkm_il6_feedback)
     ec50mac <- exp(lec50mac)
     kdegil6 <- exp(lkdegil6)
     kdegtnf <- exp(lkdegtnf)
@@ -302,7 +302,7 @@ Besbassi_2026_muromonab_qsp <- function() {
     # Eq. S18: macrophage-gated IL-6 STAT3 positive-feedback term. The
     # max() keeps feedback off below the IL-6 baseline threshold; the gate
     # is the RAW fmac (not dmac), per S1.4.5.
-    jfeedback <- kfb * max(il6 - bl_il6, 0) * (il6 / (kmfb + il6)) * fmac
+    jfeedback <- ksyn_il6_feedback * max(il6 - bl_il6, 0) * (il6 / (km_il6_feedback + il6)) * fmac
 
     # ---- drug PK (Supplement S1.4.3, Eq. S8) ----
     d/dt(central) <- -kel * central
@@ -312,8 +312,8 @@ Besbassi_2026_muromonab_qsp <- function() {
       kact * fact * tcell_resting
     d/dt(tcell_activated) <- kact * fact * tcell_resting +
       kprolif * tcell_activated * max(1 - tcell_activated / tactmax, 0) -
-      kdiff * tcell_activated - kdeathact * tcell_activated
-    d/dt(tcell_producing) <- kdiff * tcell_activated -
+      k_tcell_activated_tcell_producing * tcell_activated - kdeathact * tcell_activated
+    d/dt(tcell_producing) <- k_tcell_activated_tcell_producing * tcell_activated -
       kexhaust * tcell_producing - kdeathcyt * tcell_producing
     d/dt(tcell_exhausted) <- kexhaust * tcell_producing -
       kdeathexh * tcell_exhausted
@@ -332,7 +332,7 @@ Besbassi_2026_muromonab_qsp <- function() {
       kprodtnf * dmac * macpool_eff * fil10 - kdegtnf * tnf
     d/dt(il6) <- kdegil6 * bl_il6 +
       kprodil6mac * dmac * macpool_eff * fil10 +
-      phiT * kprodil6mac * tcell_producing * fil10 +
+      f_il6_prod_tcell * kprodil6mac * tcell_producing * fil10 +
       jfeedback - kdegil6 * il6
     d/dt(il1b) <- kdegil1b * bl_il1b +
       kprodil1bmac * dmac * macpool_eff * fil10 - kdegil1b * il1b

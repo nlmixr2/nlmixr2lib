@@ -83,7 +83,7 @@ Sime_2019_posaconazole <- function() {
         "Sets the maximum albumin binding capacity in Sime 2019 Eq. 3,",
         "Bmax = Alb * N * (Mposa / MAlb) * 1000, with N fixed to 1 and the factor 1000",
         "converting g/L to mg/L. Albumin therefore enters as a binding-capacity driver, NOT",
-        "as a covariate effect with a reference value and an e_<cov>_<param> coefficient --",
+        "as a covariate effect with a reference value and a cov_<cov>_<param> coefficient --",
         "the same kind of use the register records for AAG in Said 2025 imatinib.",
         "Cohort median 20 g/L (IQR 18-24), Sime 2019 Table 1; that median reproduces the",
         "paper's reported mean unbound fraction of 0.65 percent to three significant figures.",
@@ -225,6 +225,8 @@ Sime_2019_posaconazole <- function() {
     )
   )
 
+  paper_specific_parameters <- c("n_binding_sites_albumin")
+
   ini({
     # ------------------------------------------------------------------------
     # Structural parameters. All six values are the MEAN of the NPAG
@@ -270,7 +272,7 @@ Sime_2019_posaconazole <- function() {
     # Binding stoichiometry. Methods 'Structural base model and binding model',
     # final sentence: 'N was assumed to be 1.' Not estimated.
     # ------------------------------------------------------------------------
-    nalb <- fixed(1); label("Number of posaconazole binding sites per albumin molecule (unitless)")
+    n_binding_sites_albumin <- fixed(1); label("Number of posaconazole binding sites per albumin molecule (unitless)")
     # Methods, Eq. 3 definition list: 'N is the number of posaconazole binding sites per molecule of albumin. N was assumed to be 1.'
 
     # ------------------------------------------------------------------------
@@ -308,7 +310,7 @@ Sime_2019_posaconazole <- function() {
     # fixed(0) on both outputs rather than invented -- see vignette Errata.
     # ------------------------------------------------------------------------
     propSd <- fixed(0); label("Proportional residual SD on the total concentration; 0 because not reported in the source (fraction)")
-    propSd_Cunbound <- fixed(0); label("Proportional residual SD on the unbound concentration; 0 because not reported in the source (fraction)")
+    propSd_Cc_unbound <- fixed(0); label("Proportional residual SD on the unbound concentration; 0 because not reported in the source (fraction)")
   })
 
   model({
@@ -339,11 +341,11 @@ Sime_2019_posaconazole <- function() {
     #      Bmax = Alb * N * (Mposa / MAlb) * 1000
     #    The 1000 converts the albumin concentration from g/L to mg/L so that
     #    Bmax is a posaconazole concentration in mg/L, matching KD.
-    bmax <- ALB * nalb * (MW_POSA / MW_ALB) * 1000
+    bmax <- ALB * n_binding_sites_albumin * (MW_POSA / MW_ALB) * 1000
 
     # 4. Plasma concentrations of the two central species.
-    Cunbound <- central / vc
-    Cbound <- complex / vc
+    Cc_unbound <- central / vc
+    Cc_bound <- complex / vc
 
     # 5. Mass-action albumin binding (Sime 2019 Fig. 1, kon / koff arrows). The
     #    unoccupied binding capacity is bmax - Cbound, so the net association
@@ -351,7 +353,7 @@ Sime_2019_posaconazole <- function() {
     #      kon * Cunbound * (bmax - Cbound) * vc - koff * complex
     #    whose stationary point is exactly the Eq. 2 isotherm
     #      Cbound = bmax * Cunbound / (KD + Cunbound),  KD = koff / kon.
-    bindflux <- kon * Cunbound * (bmax - Cbound) * vc - koff * complex
+    bindflux <- kon * Cc_unbound * (bmax - Cc_bound) * vc - koff * complex
 
     # 6. ODE system. Elimination (ke) and distribution to the peripheral
     #    compartment (kcp) act on the UNBOUND central concentration, i.e. on the
@@ -364,9 +366,9 @@ Sime_2019_posaconazole <- function() {
 
     # 7. Observations. Sime 2019 Eq. 5 gives Cfree = Ctotal - Cbound, i.e. the
     #    measured total concentration is the sum of the free and bound species.
-    Cc <- Cunbound + Cbound
+    Cc <- Cc_unbound + Cc_bound
 
     Cc ~ prop(propSd)
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

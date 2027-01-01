@@ -59,7 +59,7 @@ Perlstein_2026_olanzapine_lai <- function() {
         "parameter values at the dose = 0; TD_1 and TD1_1, dose dependent changes').",
         "Because this file parameterises the release processes by their rate scalers ra / ra2",
         "(= 1 / release time), the effect is applied on the reciprocal:",
-        "ra2 = 1 / (1 / ra2_0 + e_dose_ra2 * DOSE_TV44749_MG), which is algebraically identical",
+        "ra2 = 1 / (1 / ra2_0 + cov_dose_ra2 * DOSE_TV44749_MG), which is algebraically identical",
         "to the paper's printed additive form and preserves the printed 0.0939 h/mg exactly.",
         "Doses studied: 70 and 105 mg (healthy, subtherapeutic), 283, 318, 425, 531 and 566 mg",
         "(patients). Must be supplied on every record, dose and observation alike, because it",
@@ -143,10 +143,10 @@ Perlstein_2026_olanzapine_lai <- function() {
     # each comment below because it means the ini() value is not the number
     # printed in Table 1.
     # ---------------------------------------------------------------------
-    lra   <- log(1 / 117);  label("Weibull rate-scaling parameter of the first (rapid) release process; RA = 1/TD (1/h)")     # Table 1: TD = 117 h (RSE 3.8%); ra = 1/117 = 0.008547 1/h
-    lgam1 <- log(1.4);      label("Weibull shape / sigmoidicity of the first (rapid) release process (unitless)")       # Table 1: SS = 1.4 (RSE 1.9%)
-    lra2  <- log(1 / 323);  label("Weibull rate-scaling parameter of the second (sustained) release process at zero dose; RA2 = 1/TD1_0 (1/h)")  # Table 1: TD1_0 = 323 h (RSE 5.3%); ra2 = 1/323 = 0.003096 1/h
-    lgam2 <- log(3.25);     label("Weibull shape / sigmoidicity of the second (sustained) release process (unitless)")  # Table 1: SS1 = 3.25 (RSE 4.4%)
+    lrate_weibull   <- log(1 / 117);  label("Weibull rate-scaling parameter of the first (rapid) release process; RA = 1/TD (1/h)")     # Table 1: TD = 117 h (RSE 3.8%); ra = 1/117 = 0.008547 1/h
+    lshape_weibull <- log(1.4);      label("Weibull shape / sigmoidicity of the first (rapid) release process (unitless)")       # Table 1: SS = 1.4 (RSE 1.9%)
+    lrate_weibull_depot2  <- log(1 / 323);  label("Weibull rate-scaling parameter of the second (sustained) release process at zero dose; RA2 = 1/TD1_0 (1/h)")  # Table 1: TD1_0 = 323 h (RSE 5.3%); ra2 = 1/323 = 0.003096 1/h
+    lshape_weibull_depot2 <- log(3.25);     label("Weibull shape / sigmoidicity of the second (sustained) release process (unitless)")  # Table 1: SS1 = 3.25 (RSE 4.4%)
 
     # Fraction of the dose entering the first release process. Held on the
     # logit scale so it stays inside (0, 1) for every eta draw; a log-scale
@@ -164,12 +164,12 @@ Perlstein_2026_olanzapine_lai <- function() {
     # Allometric body-weight exponents. ESTIMATED in the final model, not
     # fixed at 0.75 / 1 -- Table 1 reports an RSE for each, and a fixed
     # exponent has no RSE. See covariateData$WT and the vignette Errata.
-    e_wt_cl <- 0.31;   label("Body-weight allometric exponent on CL/F (unitless)")   # Table 1: CL_P = 0.31 (RSE 86.8%)
-    e_wt_vc <- 0.364;  label("Body-weight allometric exponent on V/F (unitless)")    # Table 1: V_P = 0.364 (RSE 110.7%)
+    cov_wt_cl <- 0.31;   label("Body-weight allometric exponent on CL/F (unitless)")   # Table 1: CL_P = 0.31 (RSE 86.8%)
+    cov_wt_vc <- 0.364;  label("Body-weight allometric exponent on V/F (unitless)")    # Table 1: V_P = 0.364 (RSE 110.7%)
 
     # Linear dose effect on the second-process release time (see
     # covariateData$DOSE_TV44749_MG for the reciprocal bookkeeping).
-    e_dose_ra2 <- 0.0939; label("Linear effect of TV-44749 dose on the second-process release time TD1 = TD1_0 + e_dose_ra2*DOSE (h/mg)")  # Table 1: TD1_1 = 0.0939 (RSE 41.4%)
+    cov_dose_rate_weibull_depot2 <- 0.0939; label("Linear effect of TV-44749 dose on the second-process release time TD1 = TD1_0 + cov_dose_ra2*DOSE (h/mg)")  # Table 1: TD1_1 = 0.0939 (RSE 41.4%)
 
     # Published Emax dopamine D2 receptor occupancy layer, inherited from
     # Mamo 2008 (the paper's reference 13) rather than estimated here, so both
@@ -190,10 +190,10 @@ Perlstein_2026_olanzapine_lai <- function() {
     # ra = 1/TD, so var(log ra) = var(-log TD) = var(log TD): the published
     # omega carries onto the reciprocal parameterisation unchanged.
     # ---------------------------------------------------------------------
-    etalra        ~ 0.0038  # Table 1 Random effect TD = 0.0038 (RSE 95.0%, shrinkage 74.5%); 6.2% CV
-    etalgam1      ~ 0.0121  # Table 1 Random effect SS = 0.0121 (RSE 21.8%, shrinkage 7.23%); 11.0% CV
-    etalra2       ~ 0.0128  # Table 1 Random effect TD1_0 = 0.0128 (RSE 22.5%, shrinkage 17.0%); 11.3% CV
-    etalgam2      ~ 0.0581  # Table 1 Random effect SS1 = 0.0581 (RSE 30.8%, shrinkage 22.9%); 24.4% CV
+    etalrate_weibull        ~ 0.0038  # Table 1 Random effect TD = 0.0038 (RSE 95.0%, shrinkage 74.5%); 6.2% CV
+    etalshape_weibull      ~ 0.0121  # Table 1 Random effect SS = 0.0121 (RSE 21.8%, shrinkage 7.23%); 11.0% CV
+    etalrate_weibull_depot2       ~ 0.0128  # Table 1 Random effect TD1_0 = 0.0128 (RSE 22.5%, shrinkage 17.0%); 11.3% CV
+    etalshape_weibull_depot2      ~ 0.0581  # Table 1 Random effect SS1 = 0.0581 (RSE 30.8%, shrinkage 22.9%); 24.4% CV
     etalogitfrel  ~ 0.0669  # Table 1 Random effect FF = 0.0669 (RSE 24.4%, shrinkage 23.8%); applied on the logit scale, see Errata
     etalcl        ~ 0.165   # Table 1 Random effect CL/F = 0.165 (RSE 24.7%, shrinkage 11.1%); 42.4% CV
     etalvc        ~ 0.131   # Table 1 Random effect V/F = 0.131 (RSE 58.9%, shrinkage 36.7%); 37.5% CV
@@ -211,24 +211,24 @@ Perlstein_2026_olanzapine_lai <- function() {
     # 1. Release input function. ra and ra2 are the reciprocals of the
     #    paper's release times TD and TD1; the dose effect is additive on the
     #    TIME scale, so it is applied to 1/ra2 (Table 1 footnote).
-    ra   <- exp(lra   + etalra)
-    gam1 <- exp(lgam1 + etalgam1)
-    gam2 <- exp(lgam2 + etalgam2)
-    ra2  <- 1 / (1 / exp(lra2 + etalra2) + e_dose_ra2 * DOSE_TV44749_MG)
+    rate_weibull   <- exp(lrate_weibull   + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
+    shape_weibull_depot2 <- exp(lshape_weibull_depot2 + etalshape_weibull_depot2)
+    rate_weibull_depot2  <- 1 / (1 / exp(lrate_weibull_depot2 + etalrate_weibull_depot2) + cov_dose_rate_weibull_depot2 * DOSE_TV44749_MG)
 
     # Fraction into the first release process, back-transformed from the
     # logit scale so that IIV is additive on the logit and frel is bounded.
     # The fixed effect and the eta are collected on their own line so the
     # term stays in a mu-referenced position (rxode2 otherwise warns that
     # etalogitfrel defaulted to non-mu-referenced); same shape as the
-    # logitfm_ind idiom registered in parameter-names.md.
+    # logitfm_ind idiom registered in data-raw/registers/parameters/.
     logitfrel_ind <- logitfrel + etalogitfrel
     frel <- expit(logitfrel_ind)
 
     # 2. Individual disposition parameters, allometrically scaled to the
     #    70 kg reference weight.
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 
@@ -245,8 +245,8 @@ Perlstein_2026_olanzapine_lai <- function() {
     #    for shape < 1 and is evaluated on every record.
     tr1 <- max(tad(depot),  1e-6)
     tr2 <- max(tad(depot2), 1e-6)
-    h1  <- gam1 * ra  * (ra  * tr1)^(gam1 - 1)
-    h2  <- gam2 * ra2 * (ra2 * tr2)^(gam2 - 1)
+    h1  <- shape_weibull * rate_weibull  * (rate_weibull  * tr1)^(shape_weibull - 1)
+    h2  <- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * tr2)^(shape_weibull_depot2 - 1)
 
     # 5. ODE system. The injected dose is recorded on both depots and split
     #    between them by the release fraction.

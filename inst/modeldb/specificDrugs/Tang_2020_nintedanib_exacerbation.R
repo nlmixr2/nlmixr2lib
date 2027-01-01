@@ -50,7 +50,7 @@ Tang_2020_nintedanib_exacerbation <- function() {
       reference_category = NULL,
       notes = paste(
         "Log-linear effect centred at 67 years, the cohort median:",
-        "exp(e_age_haz * (AGE - 67)) (Equation 8; control stream",
+        "exp(cov_age_haz * (AGE - 67)) (Equation 8; control stream",
         "BASEAGE = EXP(THETA(5)*(AGE-(67.00))))."
       ),
       source_name = "AGE"
@@ -62,7 +62,7 @@ Tang_2020_nintedanib_exacerbation <- function() {
       reference_category = NULL,
       notes = paste(
         "Log-linear effect centred at 77.36 %, the cohort median:",
-        "exp(e_fvcpp_haz * (FVC_PCTPRED - 77.36)) (Equation 8; control stream",
+        "exp(cov_fvcpp_haz * (FVC_PCTPRED - 77.36)) (Equation 8; control stream",
         "BASEB0FVCPP = EXP(THETA(2)*(B0FVCPP-(77.36)))). The OBSERVED",
         "baseline spirometry value, not a model prediction. Missing values",
         "were imputed with the median (Methods)."
@@ -92,7 +92,7 @@ Tang_2020_nintedanib_exacerbation <- function() {
       reference_category = NULL,
       notes = paste(
         "Log-linear effect centred at 0.15 L, the cohort median:",
-        "exp(e_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15)) (Equation 8,",
+        "exp(cov_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15)) (Equation 8,",
         "'PFW52 represents deltaFVC baseline->wk52 in liters'; control stream",
         "BASEPFW52 = EXP(THETA(4)*(PFW52-(0.15)))). POSITIVE values are a",
         "LOSS of FVC: the Results describe 'a decline of FVC of 150 mL' at",
@@ -147,20 +147,20 @@ Tang_2020_nintedanib_exacerbation <- function() {
   #   simulation.
   ini({
     lhaz_base <- log(0.0300); label("Baseline hazard of a first acute exacerbation at the reference covariates (1/year)") # Table 3 lower block 'lambda (year-1)' = 0.0300 (RSE 17.8%); control stream THETA(1) initial 0.029999
-    e_age_haz <- 0.0474; label("Log-hazard change per year of age above 67 years (1/year)") # Table 3 lower block 'theta AGE (year-1)' = 0.0474 (RSE 36.2%); control stream THETA(5) initial 0.0476843
-    e_fvcpp_haz <- -0.0366; label("Log-hazard change per percent of baseline FVC percent predicted above 77.36 % (1/%)") # Table 3 lower block 'theta B0FVCPP (%-1)' = -0.0366 (RSE 28.5%); control stream THETA(2) initial -0.0370536
-    e_oxysup_haz <- 1.06; label("Log-hazard change with supplemental oxygen use at baseline (unitless)") # Table 3 lower block 'theta OXYGEN' = 1.06 (RSE 28.7%); control stream THETA(3) initial 1.05349
-    e_fvcdecline_haz <- 3.69; label("Log-hazard change per litre of predicted FVC decline to week 52 above 0.15 L (1/L)") # Table 3 lower block 'theta PFW52 (dL-1)' = 0.369 (RSE 12.3%), x 10 dL/L = 3.69 per L; control stream THETA(4) initial 3.73878 per L
+    cov_age_haz <- 0.0474; label("Log-hazard change per year of age above 67 years (1/year)") # Table 3 lower block 'theta AGE (year-1)' = 0.0474 (RSE 36.2%); control stream THETA(5) initial 0.0476843
+    cov_fvcpp_haz <- -0.0366; label("Log-hazard change per percent of baseline FVC percent predicted above 77.36 % (1/%)") # Table 3 lower block 'theta B0FVCPP (%-1)' = -0.0366 (RSE 28.5%); control stream THETA(2) initial -0.0370536
+    cov_oxysup_haz <- 1.06; label("Log-hazard change with supplemental oxygen use at baseline (unitless)") # Table 3 lower block 'theta OXYGEN' = 1.06 (RSE 28.7%); control stream THETA(3) initial 1.05349
+    cov_fvcdecline_haz <- 3.69; label("Log-hazard change per litre of predicted FVC decline to week 52 above 0.15 L (1/L)") # Table 3 lower block 'theta PFW52 (dL-1)' = 0.369 (RSE 12.3%), x 10 dL/L = 3.69 per L; control stream THETA(4) initial 3.73878 per L
   })
   model({
     # Equation 8 / control stream BASECOV: proportional hazards with every
     # continuous covariate centred at its cohort median.
     hazard <- exp(
       lhaz_base +
-        e_age_haz * (AGE - 67) +
-        e_fvcpp_haz * (FVC_PCTPRED - 77.36) +
-        e_oxysup_haz * OXYSUP_LOW +
-        e_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15)
+        cov_age_haz * (AGE - 67) +
+        cov_fvcpp_haz * (FVC_PCTPRED - 77.36) +
+        cov_oxysup_haz * OXYSUP_LOW +
+        cov_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15)
     )
 
     # Control stream $DES DADT(1) = BASE; SUR = EXP(-CHZ).

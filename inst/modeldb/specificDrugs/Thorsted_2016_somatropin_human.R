@@ -118,8 +118,8 @@ Thorsted_2016_somatropin_human <- function() {
     lvc     <- log(2.51);     label("Central volume of distribution Vc at 70 kg (L)")     # Table 3
     lq      <- log(1.37);     label("Inter-compartmental clearance Q at 70 kg (L/h)")     # Table 3
     lvp     <- log(2.94);     label("Peripheral volume of distribution Vp at 70 kg (L)")  # Table 3
-    lka1    <- log(0.587);    label("First-order SC absorption rate ka1 at 70 kg - direct path with added transit (1/h)") # Table 3
-    lka2    <- log(0.237);    label("First-order SC absorption rate ka2 at 70 kg - delayed via transit (1/h)") # Table 3
+    lka    <- log(0.587);    label("First-order SC absorption rate ka1 at 70 kg - direct path with added transit (1/h)") # Table 3
+    lka_depot2    <- log(0.237);    label("First-order SC absorption rate ka2 at 70 kg - delayed via transit (1/h)") # Table 3
 
     # Bioavailabilities - corrected SC absorption model (paper Figure 5
     # narrative: F2 reduced from 0.833 to 0.50 and one transit
@@ -138,9 +138,9 @@ Thorsted_2016_somatropin_human <- function() {
     lec50   <- log(16.3);     label("rhGH concentration for 50% Emax; unscaled from rat (ug/L)") # Table 3
 
     # Allometric exponents - fixed at canonical values per Methods.
-    e_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods
-    e_wt_vc   <- fixed(0.9);   label("Allometric exponent on Vc, Vp; human (unitless)")   # Methods / Figure 4
-    e_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2, kout (unitless)")   # Methods
+    cov_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods
+    cov_wt_vc   <- fixed(0.9);   label("Allometric exponent on Vc, Vp; human (unitless)")   # Methods / Figure 4
+    cov_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2, kout (unitless)")   # Methods
 
     # IIV - inherited from the rat fit (Thorsted 2016 Methods: "with
     # variability as estimated in the PKPD model"). CV% from Table 2
@@ -150,7 +150,7 @@ Thorsted_2016_somatropin_human <- function() {
     # Vp 18.4% CV -> 0.03330; cov -> -0.01199.
     etalcl + etalvp ~ c(0.01337,
                         -0.01199, 0.03330)                                                  # Table 2 IIV CL 11.6% CV, Vp 18.4% CV, correlation -0.568
-    etalka2  ~ 0.008613                                                                     # Table 2 IIV ka2 9.3% CV (Table 3's 19.3% appears inconsistent - see Errata)
+    etalka_depot2  ~ 0.008613                                                                     # Table 2 IIV ka2 9.3% CV (Table 3's 19.3% appears inconsistent - see Errata)
     etalrbase   ~ log(1 + 0.17^2)  # Table 2 IIV R0 17.0% CV
 
     # Residual error - Thorsted 2016 Methods (Prediction of human
@@ -165,19 +165,19 @@ Thorsted_2016_somatropin_human <- function() {
     wt_norm <- WT / 70
 
     # 2. Individual PK parameters
-    cl   <- exp(lcl   + etalcl) * wt_norm^e_wt_cl
-    vmax <- exp(lvmax)          * wt_norm^e_wt_cl
+    cl   <- exp(lcl   + etalcl) * wt_norm^cov_wt_cl
+    vmax <- exp(lvmax)          * wt_norm^cov_wt_cl
     km   <- exp(lkm)
-    vc   <- exp(lvc)            * wt_norm^e_wt_vc
-    q    <- exp(lq)             * wt_norm^e_wt_cl
-    vp   <- exp(lvp   + etalvp) * wt_norm^e_wt_vc
-    ka1  <- exp(lka1)           * wt_norm^e_wt_ka
-    ka2  <- exp(lka2  + etalka2)* wt_norm^e_wt_ka
+    vc   <- exp(lvc)            * wt_norm^cov_wt_vc
+    q    <- exp(lq)             * wt_norm^cov_wt_cl
+    vp   <- exp(lvp   + etalvp) * wt_norm^cov_wt_vc
+    ka  <- exp(lka)           * wt_norm^cov_wt_ka
+    ka_depot2  <- exp(lka_depot2  + etalka_depot2)* wt_norm^cov_wt_ka
     fdepot  <- exp(lfdepot)
     fdepot2 <- exp(lfdepot2)
 
     # Individual PD parameters
-    kout <- exp(lkout)          * wt_norm^e_wt_ka
+    kout <- exp(lkout)          * wt_norm^cov_wt_ka
     rbase   <- exp(lrbase + etalrbase)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
@@ -194,11 +194,11 @@ Thorsted_2016_somatropin_human <- function() {
     # path (corrected human absorption model per Figure 5 narrative):
     # depot -> transit1 -> central (ka1 path with added transit) and
     # depot2 -> transit2 -> central (ka2 path with original transit).
-    d/dt(depot)       <- -ka1 * depot
-    d/dt(transit1)    <-  ka1 * depot  - ka1 * transit1
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit2)    <-  ka2 * depot2 - ka2 * transit2
-    d/dt(central)     <-  ka1 * transit1 + ka2 * transit2 -
+    d/dt(depot)       <- -ka * depot
+    d/dt(transit1)    <-  ka * depot  - ka * transit1
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(transit2)    <-  ka_depot2 * depot2 - ka_depot2 * transit2
+    d/dt(central)     <-  ka * transit1 + ka_depot2 * transit2 -
                           kel * central - k12 * central + k21 * peripheral1 -
                           (vmax * Cc) / (km + Cc)
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

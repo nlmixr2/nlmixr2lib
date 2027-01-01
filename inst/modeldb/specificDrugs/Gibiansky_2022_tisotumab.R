@@ -40,7 +40,7 @@ Gibiansky_2022_tisotumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 1,
-      notes = "The source codes a male indicator (Table S1 '[theta22 if male]'), so the reference is female. The male multipliers 1.09 (CL) and 1.13 (Vc) are kept as published and applied as e_sexm_*^(1 - SEXF).",
+      notes = "The source codes a male indicator (Table S1 '[theta22 if male]'), so the reference is female. The male multipliers 1.09 (CL) and 1.13 (Vc) are kept as published and applied as cov_sexm_*^(1 - SEXF).",
       source_name = "SEX"
     ),
     TUMTP_OTHER = list(
@@ -146,6 +146,8 @@ Gibiansky_2022_tisotumab <- function() {
     notes = "Pooled phase I/II innovaTV 201 (NCT02001623, n = 195), innovaTV 202 (NCT02552121, n = 33), innovaTV 204 (NCT03438396, n = 101, cervical cancer) and innovaTV 207 (NCT03485209, n = 70). 4847 ADC and 5145 MMAE concentrations; BLQ records handled by the M3 method. Antidrug antibodies in 13 patients (3.3%) had no detectable effect. Categorical demographics from Gibiansky 2022 Table 1; continuous covariates from FDA BLA 761208 review Table 45."
   )
 
+  paper_specific_parameters <- c("mwratio", "dar_excess_initial")
+
   ini({
     # ADC structural parameters (Gibiansky 2022 Table 2; reference patient
     # 75 kg, albumin 40 g/L, female).
@@ -162,37 +164,37 @@ Gibiansky_2022_tisotumab <- function() {
     lktr <- log(0.271); label("Rate constant of the MMAE delay compartment ktr (1/day)") # Table 2 theta9 = 0.271
     lcl_mmae <- log(42.8); label("Apparent MMAE clearance CL_MMAE (L/day)") # Table 2 theta10 = 42.8
     lvc_mmae <- log(2.09); label("Apparent MMAE central volume V_MMAE (L)") # Table 2 theta11 = 2.09
-    lkdar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
+    lkdecay_dar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
     fm_mmae_ns <- 0.0205; label("Fraction FR1 of DAR-scaled nonspecific ADC elimination delivered directly to central MMAE (unitless)") # Table 2 theta15 = 0.0205
     fm_mmae_mm <- 0.0508; label("Fraction FR2 of DAR-scaled Michaelis-Menten ADC elimination delivered to the MMAE delay compartment (unitless)") # Table 2 theta16 = 0.0508
-    dar0 <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
+    dar_excess_initial <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
     mwratio <- fixed(4.8); label("MMAE output scale factor: MMAE/ADC molecular-weight ratio times 1000 for mg/L -> ng/mL (unitless)") # Table S1 'MW_RATIO = 4.8'; Methods quotes 718/152 = 4.72
 
     # Covariate effects on ADC parameters (FDA BLA 761208 review Table 49,
     # theta17-theta23; Gibiansky 2022 Table S1 for the functional forms)
-    e_wt_cl <- 0.495; label("Power exponent of WT/75 on ADC CL and Q (unitless)") # FDA review Table 49 theta17 = 0.495
-    e_wt_vc <- 0.380; label("Power exponent of WT/75 on ADC Vc (unitless)") # FDA review Table 49 theta18 = 0.380
-    e_wt_vp <- 0.622; label("Power exponent of WT/75 on ADC Vp (unitless)") # FDA review Table 49 theta19 = 0.622
-    e_alb_cl <- -0.396; label("Power exponent of ALB/40 on ADC CL (unitless)") # FDA review Table 49 theta20 = -0.396
-    e_alb_vc <- -0.197; label("Power exponent of ALB/40 on ADC Vc (unitless)") # FDA review Table 49 theta21 = -0.197
-    e_sexm_cl <- 1.09; label("Multiplicative male effect on ADC CL, applied as e_sexm_cl^(1 - SEXF) (unitless)") # FDA review Table 49 theta22 = 1.09
-    e_sexm_vc <- 1.13; label("Multiplicative male effect on ADC Vc, applied as e_sexm_vc^(1 - SEXF) (unitless)") # FDA review Table 49 theta23 = 1.13
+    cov_wt_cl <- 0.495; label("Power exponent of WT/75 on ADC CL and Q (unitless)") # FDA review Table 49 theta17 = 0.495
+    cov_wt_vc <- 0.380; label("Power exponent of WT/75 on ADC Vc (unitless)") # FDA review Table 49 theta18 = 0.380
+    cov_wt_vp <- 0.622; label("Power exponent of WT/75 on ADC Vp (unitless)") # FDA review Table 49 theta19 = 0.622
+    cov_alb_cl <- -0.396; label("Power exponent of ALB/40 on ADC CL (unitless)") # FDA review Table 49 theta20 = -0.396
+    cov_alb_vc <- -0.197; label("Power exponent of ALB/40 on ADC Vc (unitless)") # FDA review Table 49 theta21 = -0.197
+    cov_sexm_cl <- 1.09; label("Multiplicative male effect on ADC CL, applied as cov_sexm_cl^(1 - SEXF) (unitless)") # FDA review Table 49 theta22 = 1.09
+    cov_sexm_vc <- 1.13; label("Multiplicative male effect on ADC Vc, applied as cov_sexm_vc^(1 - SEXF) (unitless)") # FDA review Table 49 theta23 = 1.13
 
     # Covariate effects on MMAE parameters (FDA BLA 761208 review Table 49,
     # theta24-theta35)
-    e_wt_cl_mmae <- 0.457; label("Power exponent of WT/75 on CL_MMAE (unitless)") # FDA review Table 49 theta24 = 0.457
-    e_wt_vc_mmae <- 0.895; label("Power exponent of WT/75 on V_MMAE (unitless)") # FDA review Table 49 theta25 = 0.895
-    e_alb_cl_mmae <- 0.935; label("Power exponent of ALB/40 on CL_MMAE (unitless)") # FDA review Table 49 theta26 = 0.935
-    e_tumtp_other_cl_mmae <- 1.22; label("Multiplicative non-cervical tumor effect on CL_MMAE (unitless)") # FDA review Table 49 theta27 = 1.22
-    e_tumsz_cl_mmae <- -0.147; label("Exponential coefficient of (TUMSZ/60 - 1) on CL_MMAE (unitless)") # FDA review Table 49 theta28 = -0.147
-    e_crcl_cl_mmae <- 0.271; label("Power exponent of CRCL/90 on CL_MMAE (unitless)") # FDA review Table 49 theta29 = 0.271
-    e_ecog_cl_mmae <- 0.803; label("Multiplicative ECOG >= 1 effect on CL_MMAE (unitless)") # FDA review Table 49 theta30 = 0.803
-    e_hepimp_cl_mmae <- 0.853; label("Multiplicative hepatic-impairment effect on CL_MMAE (unitless)") # FDA review Table 49 theta31 = 0.853
-    e_ecog_vc_mmae <- 0.827; label("Multiplicative ECOG >= 1 effect on V_MMAE (unitless)") # FDA review Table 49 theta32 = 0.827
-    e_alb_vc_mmae <- 0.575; label("Power exponent of ALB/40 on V_MMAE (unitless)") # FDA review Table 49 theta33 = 0.575
-    e_age_ktr <- -0.252; label("Power exponent of AGE/60 on ktr (unitless)") # FDA review Table 49 theta34 = -0.252
-    e_wt_ktr <- -0.175; label("Power exponent of WT/75 on ktr (unitless)") # FDA review Table 49 theta35 = -0.175
-    e_study_innovatv202_ruv <- 1.42; label("Multiplicative innovaTV 202 study effect on the ADC residual SD (unitless)") # FDA review Table 49 theta36 = 1.42
+    cov_wt_cl_mmae <- 0.457; label("Power exponent of WT/75 on CL_MMAE (unitless)") # FDA review Table 49 theta24 = 0.457
+    cov_wt_vc_mmae <- 0.895; label("Power exponent of WT/75 on V_MMAE (unitless)") # FDA review Table 49 theta25 = 0.895
+    cov_alb_cl_mmae <- 0.935; label("Power exponent of ALB/40 on CL_MMAE (unitless)") # FDA review Table 49 theta26 = 0.935
+    cov_tumtp_other_cl_mmae <- 1.22; label("Multiplicative non-cervical tumor effect on CL_MMAE (unitless)") # FDA review Table 49 theta27 = 1.22
+    cov_tumsz_cl_mmae <- -0.147; label("Exponential coefficient of (TUMSZ/60 - 1) on CL_MMAE (unitless)") # FDA review Table 49 theta28 = -0.147
+    cov_crcl_cl_mmae <- 0.271; label("Power exponent of CRCL/90 on CL_MMAE (unitless)") # FDA review Table 49 theta29 = 0.271
+    cov_ecog_cl_mmae <- 0.803; label("Multiplicative ECOG >= 1 effect on CL_MMAE (unitless)") # FDA review Table 49 theta30 = 0.803
+    cov_hepimp_cl_mmae <- 0.853; label("Multiplicative hepatic-impairment effect on CL_MMAE (unitless)") # FDA review Table 49 theta31 = 0.853
+    cov_ecog_vc_mmae <- 0.827; label("Multiplicative ECOG >= 1 effect on V_MMAE (unitless)") # FDA review Table 49 theta32 = 0.827
+    cov_alb_vc_mmae <- 0.575; label("Power exponent of ALB/40 on V_MMAE (unitless)") # FDA review Table 49 theta33 = 0.575
+    cov_age_ktr <- -0.252; label("Power exponent of AGE/60 on ktr (unitless)") # FDA review Table 49 theta34 = -0.252
+    cov_wt_ktr <- -0.175; label("Power exponent of WT/75 on ktr (unitless)") # FDA review Table 49 theta35 = -0.175
+    cov_study_innovatv202_ruv <- 1.42; label("Multiplicative innovaTV 202 study effect on the ADC residual SD (unitless)") # FDA review Table 49 theta36 = 1.42
 
     # Inter-individual variability (FDA BLA 761208 review Table 50, omega^2;
     # the CV column there is sqrt(omega^2), matching Gibiansky 2022 Results:
@@ -222,17 +224,17 @@ Gibiansky_2022_tisotumab <- function() {
 
   model({
     # 1. Covariate multipliers (Gibiansky 2022 Table S1)
-    cov_cl <- (WT / 75)^e_wt_cl * e_sexm_cl^(1 - SEXF) * (ALB / 40)^e_alb_cl
-    cov_q <- (WT / 75)^e_wt_cl
-    cov_vc <- (WT / 75)^e_wt_vc * e_sexm_vc^(1 - SEXF) * (ALB / 40)^e_alb_vc
-    cov_vp <- (WT / 75)^e_wt_vp
-    cov_cl_mmae <- (WT / 75)^e_wt_cl_mmae * (ALB / 40)^e_alb_cl_mmae *
-      e_tumtp_other_cl_mmae^TUMTP_OTHER * (CRCL / 90)^e_crcl_cl_mmae *
-      exp((TUMSZ / 60 - 1) * e_tumsz_cl_mmae) *
-      e_ecog_cl_mmae^ECOG_GE1 * e_hepimp_cl_mmae^HEPIMP
-    cov_vc_mmae <- (WT / 75)^e_wt_vc_mmae * e_ecog_vc_mmae^ECOG_GE1 *
-      (ALB / 40)^e_alb_vc_mmae
-    cov_ktr <- (AGE / 60)^e_age_ktr * (WT / 75)^e_wt_ktr
+    cov_cl <- (WT / 75)^cov_wt_cl * cov_sexm_cl^(1 - SEXF) * (ALB / 40)^cov_alb_cl
+    cov_q <- (WT / 75)^cov_wt_cl
+    cov_vc <- (WT / 75)^cov_wt_vc * cov_sexm_vc^(1 - SEXF) * (ALB / 40)^cov_alb_vc
+    cov_vp <- (WT / 75)^cov_wt_vp
+    cov_cl_mmae <- (WT / 75)^cov_wt_cl_mmae * (ALB / 40)^cov_alb_cl_mmae *
+      cov_tumtp_other_cl_mmae^TUMTP_OTHER * (CRCL / 90)^cov_crcl_cl_mmae *
+      exp((TUMSZ / 60 - 1) * cov_tumsz_cl_mmae) *
+      cov_ecog_cl_mmae^ECOG_GE1 * cov_hepimp_cl_mmae^HEPIMP
+    cov_vc_mmae <- (WT / 75)^cov_wt_vc_mmae * cov_ecog_vc_mmae^ECOG_GE1 *
+      (ALB / 40)^cov_alb_vc_mmae
+    cov_ktr <- (AGE / 60)^cov_age_ktr * (WT / 75)^cov_wt_ktr
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * cov_cl
@@ -244,7 +246,7 @@ Gibiansky_2022_tisotumab <- function() {
     ktr <- exp(lktr + etalktr) * cov_ktr
     cl_mmae <- exp(lcl_mmae + etalcl_mmae) * cov_cl_mmae
     vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_vc_mmae
-    kdar <- exp(lkdar)
+    kdecay_dar <- exp(lkdecay_dar)
 
     # 3. Micro-constants and the drug-to-antibody ratio, which decays from 4
     # at each dose towards 1 with time after the most recent dose
@@ -258,7 +260,7 @@ Gibiansky_2022_tisotumab <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- 1 + dar0 * exp(-kdar * tad_dar)
+    dar <- 1 + dar_excess_initial * exp(-kdecay_dar * tad_dar)
 
     # Michaelis-Menten elimination flux (mg/day); vmax is a concentration rate,
     # so the amount rate is vmax * central / (km + Cc)
@@ -275,7 +277,7 @@ Gibiansky_2022_tisotumab <- function() {
     Cc <- central / vc
     Cc_mmae <- mwratio * central_mmae / vc_mmae
 
-    ruv_fac <- e_study_innovatv202_ruv^STUDY_INNOVATV202 * exp(etaRUV)
+    ruv_fac <- cov_study_innovatv202_ruv^STUDY_INNOVATV202 * exp(etaRUV)
     ruv_fac_mmae <- exp(etaRUV_mmae)
     propSd_i <- propSd * ruv_fac
     addSd_i <- addSd * ruv_fac

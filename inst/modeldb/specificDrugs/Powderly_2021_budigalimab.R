@@ -59,8 +59,8 @@ Powderly_2021_budigalimab <- function() {
     lvp <- log(2.80); label("Peripheral volume of distribution (L)")                 # Table S4 'Peripheral Volume' 2.80 L
 
     # Body-weight power exponents, fixed (control stream $THETA 5 and 6 '.566 FIX', '.597 FIX')
-    e_wt_cl <- fixed(0.566); label("Power exponent of WT on CL (unitless)")          # Supplemental Methods control stream THETA5 '.566 FIX ; WT on CL'
-    e_wt_vc <- fixed(0.597); label("Power exponent of WT on V1 (unitless)")          # Supplemental Methods control stream THETA6 '.597 FIX ; WT on V1'
+    cov_wt_cl <- fixed(0.566); label("Power exponent of WT on CL (unitless)")          # Supplemental Methods control stream THETA5 '.566 FIX ; WT on CL'
+    cov_wt_vc <- fixed(0.597); label("Power exponent of WT on V1 (unitless)")          # Supplemental Methods control stream THETA6 '.597 FIX ; WT on V1'
 
     # IIV: Table S4 %CV column read as log-normal CV, omega^2 = log(1 + CV^2).
     # Peripheral volume has no %CV entry and carries no IIV. The CL-V1
@@ -78,8 +78,8 @@ Powderly_2021_budigalimab <- function() {
   model({
     # Individual parameters (control stream $PK: CL = EXP(MU_1 + ETA(1)),
     # MU_1 = THETA(1) + THETA(5)*LOG(WTKG/80); likewise V1 with THETA(6))
-    cl <- exp(lcl + etalcl + e_wt_cl * log(WT / 80))
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / 80))
+    cl <- exp(lcl + etalcl + cov_wt_cl * log(WT / 80))
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / 80))
     q <- exp(lq + etalq)
     vp <- exp(lvp)
 

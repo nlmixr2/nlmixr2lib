@@ -18,5 +18,62 @@ notes: In `Li_2016_MAB2_deamidation.R` the conversion is chemical rather than me
   metabolite formation out of the `presystemic` compartment rather than systemic conversion
   out of `central`. Also has a log-transformed primary form `lkmet` (`Krause_2017_selexipag.R`,
   `Koh_2025_aspirin.R`).
+former_names:
+- name: lka2
+  now: lkmet_flurbiprofenaxetil_flurbiprofen
+  models: 1
+  step: one-meaning
+- name: k24base
+  now: kmet_rest_of_body_t4_base
+  models: 1
+  step: numbered-series
+- name: k26base
+  now: kmet_liver_t4_base
+  models: 1
+  step: numbered-series
+- name: k33base
+  now: kmet_rest_of_body_t3_base
+  models: 1
+  step: numbered-series
+- name: k35base
+  now: kmet_liver_t3_base
+  models: 1
+  step: numbered-series
+- name: km
+  now: kmet
+  models: 4
+  step: short-stems
+- name: lkf
+  now: lkmet_oselcarb
+  models: 1
+  step: short-stems
+- name: lka
+  now: lkmet_canrenoate_canrenone
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_colistimethate_colistin
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_fosfluconazole_fluconazole
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_fosphenytoin_phenytoin
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_methylprednisolonesuccinate_methylprednisolone
+  models: 2
+  step: not-absorption
+- name: lka
+  now: lkmet_temsirolimus_sirolimus
+  models: 1
+  step: not-absorption
+- name: lka_depot2
+  now: lkmet_flurbiprofenaxetil_flurbiprofen
+  models: 1
+  step: not-absorption
 gloss: canonical metabolite-formation rate constant
 section: Paper-named mechanistic parameters

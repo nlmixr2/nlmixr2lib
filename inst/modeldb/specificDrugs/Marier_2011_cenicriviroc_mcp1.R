@@ -122,6 +122,8 @@ Marier_2011_cenicriviroc_mcp1 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("dmcp1")
+
   ini({
     # =========================================================================
     # Simple Emax exposure-response model, the same form the paper fitted to

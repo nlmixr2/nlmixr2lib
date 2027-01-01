@@ -335,7 +335,7 @@ approaches zero).
 # pharmacological steady state in ~ 14 days regardless of dose; see
 # Validation 2 for the lifestyle dynamics themselves.
 dose_levels_ug <- c(0, 50, 100, 150, 200, 300)
-mod_no_lsc     <- suppressMessages(rxode2::ini(mod, llsci = log(1e-12)))
+mod_no_lsc     <- suppressMessages(rxode2::ini(mod, lemax_lifestyle = log(1e-12)))
 mod_no_lsc_glp <- suppressMessages(rxode2::ini(mod_no_lsc, lecmglg = log(1e8)))
 
 simulate_avg_glucose <- function(model, dose_ug) {

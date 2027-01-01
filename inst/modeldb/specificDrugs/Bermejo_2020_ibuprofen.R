@@ -42,7 +42,7 @@ Bermejo_2020_ibuprofen <- function() {
     "jejunum_dissolved"
   )
   paper_specific_parameters <- c(
-    "lkdiss",
+    "lkdiss_sink",
     "sol_int"
   )
 
@@ -126,7 +126,7 @@ Bermejo_2020_ibuprofen <- function() {
     lkt_jejunum <- log(0.079); label("Transit rate constant of solid drug from jejunum to distal segments, K_TJ (1/h)") # Table 3 Average Subject K_TJ 7.9e-2 1/h
 
     # pH-dependent dissolution (Supplement Eqs 4-7, 12-13)
-    lkdiss <- log(9.34e-4); label("Intestinal dissolution rate constant, K_Diss (mL/(ug*h))") # Table 3 Average Subject K_Diss 9.34e-4 mL/(ug*h)
+    lkdiss_sink <- log(9.34e-4); label("Intestinal dissolution rate constant, K_Diss (mL/(ug*h))") # Table 3 Average Subject K_Diss 9.34e-4 mL/(ug*h)
     sol_int <- fixed(68); label("Intrinsic (un-ionised) solubility of ibuprofen, Cs0 (ug/mL)") # Supplement text below Eq 11: 'intrinsic solubility value Cs0 (68 ug/mL)'
     pka <- fixed(4.54); label("Acidic pKa of ibuprofen (unitless)") # Table 1 'pKa (acidic) 4.54' (ADMET Predictor 9.0); the WinNonlin pKa is not printed separately
 
@@ -150,7 +150,7 @@ Bermejo_2020_ibuprofen <- function() {
     kst <- exp(lkst)
     kt_duodenum <- exp(lkt_duodenum)
     kt_jejunum <- exp(lkt_jejunum)
-    kdiss <- exp(lkdiss)
+    kdiss_sink <- exp(lkdiss_sink)
     v_duodenum <- exp(lv_duodenum)
     v_jejunum <- exp(lv_jejunum)
     ka <- exp(lka)
@@ -169,8 +169,8 @@ Bermejo_2020_ibuprofen <- function() {
     sol_jejunum <- sol_int * (1 + 10^(PH_JEJUNUM - pka))
 
     # K_Diss (mL/(ug*h)) times solubility (ug/mL) is a first-order rate (1/h)
-    diss_duodenum <- kdiss * sol_duodenum * duodenum_undissolved
-    diss_jejunum <- kdiss * sol_jejunum * jejunum_undissolved
+    diss_duodenum <- kdiss_sink * sol_duodenum * duodenum_undissolved
+    diss_jejunum <- kdiss_sink * sol_jejunum * jejunum_undissolved
 
     # Supplement Eqs 1, 4-8. No dissolution or absorption in the stomach.
     d/dt(stomach_undissolved) <- -kst_eff * stomach_undissolved

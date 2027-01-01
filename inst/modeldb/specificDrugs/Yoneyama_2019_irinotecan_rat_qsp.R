@@ -28,17 +28,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
   )
   vignette <- "Yoneyama_2019_irinotecan"
 
-  paper_specific_parameters <- c(
-    "cv_ratio",
-    "ldmaxm",
-    "ldmaxp",
-    "ldmm",
-    "ldmp",
-    "lk_ent",
-    "lk_ppc",
-    "lk_sc",
-    "ltol_coef"
-  )
+  paper_specific_parameters <- c("cv_ratio", "ldmaxm", "ldmaxp", "lk_ent", "lk_ppc", "ltol_coef")
   units <- list(
     time = "day",
     dosing = "umol/kg",
@@ -269,7 +259,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     label("Absorption rate constant of irinotecan (1/day)") # Table 1 ka = 10 1/hour (NA); Supp 6 TH3 = 240 FIX 1/day
     ldmaxp <- log(430)
     label("Coefficient for maximum irinotecan presystemic loss during absorption (mg/kg)") # Table 1 Dmaxp = 430 mg/kg (20.0% RSE)
-    ldmp <- log(458)
+    led50_presystemic_irinotecan <- log(458)
     label("Dose of half-maximum irinotecan presystemic loss during absorption (mg/kg)") # Table 1 Dmp = 458 mg/kg (19.1% RSE)
 
     # ------------------------------------------------------------------
@@ -285,16 +275,16 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     label("Presystemic absorption rate constant of SN-38 (1/day)") # Table 1 kam = 1.47 1/hour (18.0% RSE); x24 = 35.28 1/day
     ldmaxm <- log(0.021)
     label("Coefficient for presystemic absorption of SN-38 (mg/kg)") # Table 1 Dmaxm = 0.021 mg/kg (21.2% RSE)
-    ldmm <- log(4.16)
+    led50_presystemic_sn38 <- log(4.16)
     label("Dose of half-maximum presystemic absorption of SN-38 (mg/kg)") # Table 1 Dmm = 4.16 mg/kg (38.5% RSE)
 
     # ------------------------------------------------------------------
     # Intestinal crypt-villus cell dynamics & citrulline TD (Table 1).
     # nPPC = 4 is encoded structurally by compartments ppc1..ppc4.
     # ------------------------------------------------------------------
-    lsc_ss <- fixed(log(10))
+    lrbase_stem <- fixed(log(10))
     label("Steady-state number of stem cells per crypt (cells)") # Table 1 SCss = 10 cells (NA); Supp 6 TH16 = 10 FIX (Shankaran 2018)
-    lk_sc <- fixed(log(1.5))
+    lkgrow_stem <- fixed(log(1.5))
     label("Stem cell doubling rate constant (1/day)") # Table 1 k1 = 1.5 1/day (NA); Supp 6 TH17 = 1.5 FIX (Shankaran 2018)
     lk_ppc <- fixed(log(2))
     label("Proliferative progenitor cell doubling rate constant (1/day)") # Table 1 k2 = 2 1/day (NA); Supp 6 TH18 = 2 FIX (Shankaran 2018)
@@ -304,7 +294,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     label("Number of crypts feeding each villus (unitless)") # Table 1 CV = 7 crypt/villus (NA); Supp 6 TH20 = 7 FIX (Shankaran 2018)
     lkkill <- log(12.6)
     label("Cytotoxic kill rate constant by SN-38 (1/uM/day)") # Table 1 kkill = 12.6 1/day/uM (5.3% RSE)
-    lgamma <- log(0.602)
+    lpow_feedback <- log(0.602)
     label("Feedback exponent on stem cell proliferation (unitless)") # Table 1 gamma = 0.602 (30.6% RSE)
     hill <- fixed(1)
     label("Hill coefficient on residual fraction of proliferative cells for cytotoxicity (unitless)") # Table 1 hill = 1 (NA); Supp 6 TH27 = 1 FIX
@@ -347,21 +337,21 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     vp <- exp(lvp)
     ka <- exp(lka)
     dmaxp <- exp(ldmaxp + etaldmaxp)
-    dmp <- exp(ldmp)
+    ed50_presystemic_irinotecan <- exp(led50_presystemic_irinotecan)
 
     cl_sn38 <- exp(lcl_sn38 + etalcl_sn38)
     vc_sn38 <- exp(lvc_sn38)
     fm_sn38 <- exp(lfm_sn38)
     ka_sn38 <- exp(lka_sn38)
     dmaxm <- exp(ldmaxm)
-    dmm <- exp(ldmm)
+    ed50_presystemic_sn38 <- exp(led50_presystemic_sn38)
 
-    sc_ss <- exp(lsc_ss)
-    k_sc <- exp(lk_sc)
+    rbase_stem <- exp(lrbase_stem)
+    kgrow_stem <- exp(lkgrow_stem)
     k_ppc <- exp(lk_ppc)
     k_ent <- exp(lk_ent)
     kkill <- exp(lkkill)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout)
     ktol <- exp(lktol)
@@ -373,13 +363,13 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     kel_sn38 <- cl_sn38 / vc_sn38
 
     kin <- rbase * kout
-    ppc1_ss <- sc_ss * (k_sc / k_ppc)
-    enbl <- 16 * sc_ss * (k_sc / k_ent) * cv_ratio
+    ppc1_ss <- rbase_stem * (kgrow_stem / k_ppc)
+    enbl <- 16 * rbase_stem * (kgrow_stem / k_ent) * cv_ratio
 
     # Saturable presystemic loss and SN-38 formation (Eqs. 6-7; Supp 6)
-    f_loss <- dmaxp / (dmp + DOSE)
+    f_loss <- dmaxp / (ed50_presystemic_irinotecan + DOSE)
     fdepot <- 1 - f_loss
-    fdepot_sn38 <- f_loss * dmaxm / (dmm + DOSE)
+    fdepot_sn38 <- f_loss * dmaxm / (ed50_presystemic_sn38 + DOSE)
 
     # 3. Concentrations and derived cytotoxicity / feedback terms
     # Amounts are in umol/kg and volumes in L/kg -> amount/V is in uM;
@@ -388,9 +378,9 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     c_sn38_um <- central_sn38 / vc_sn38
     Cc_sn38 <- c_sn38_um * 1000
 
-    ent_tot <- ent1 + ent2 + ent3 + ent4 + ent5
-    ent_res_frac <- ent_tot / (5 * enbl)
-    fdbc <- (1 / ent_res_frac)^gamma
+    ent_total <- ent1 + ent2 + ent3 + ent4 + ent5
+    ent_res_frac <- ent_total / (5 * enbl)
+    fdbc <- (1 / ent_res_frac)^pow_feedback
     # Supp 6 line 100: tolerance concentration is moderator4 / vc_sn38 (uM)
     kl_tadc <- kkill * c_sn38_um / (1 + tol_coef * moderator4 / vc_sn38)
 
@@ -402,8 +392,8 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     d/dt(central_sn38) <- ka_sn38 * depot_sn38 + (vmax / (km + Cc) + fm_sn38 * cl) * central / vc - kel_sn38 * central_sn38
 
     # 5. ODE system -- Intestinal crypt-villus cell dynamics (Eqs. 8-17)
-    d/dt(stem) <- k_sc * sc_ss * fdbc - k_sc * stem - kl_tadc * stem * (abs(sc_ss / stem))^hill
-    d/dt(ppc1) <- k_sc * stem - k_ppc * ppc1 - kl_tadc * ppc1 * (abs(ppc1_ss / ppc1))^hill
+    d/dt(stem) <- kgrow_stem * rbase_stem * fdbc - kgrow_stem * stem - kl_tadc * stem * (abs(rbase_stem / stem))^hill
+    d/dt(ppc1) <- kgrow_stem * stem - k_ppc * ppc1 - kl_tadc * ppc1 * (abs(ppc1_ss / ppc1))^hill
     d/dt(ppc2) <- 2 * k_ppc * ppc1 - k_ppc * ppc2 - kl_tadc * ppc2 * (abs(2 * ppc1_ss / ppc2))^hill
     d/dt(ppc3) <- 2 * k_ppc * ppc2 - k_ppc * ppc3 - kl_tadc * ppc3 * (abs(4 * ppc1_ss / ppc3))^hill
     d/dt(ppc4) <- 2 * k_ppc * ppc3 - k_ppc * ppc4 - kl_tadc * ppc4 * (abs(8 * ppc1_ss / ppc4))^hill
@@ -423,7 +413,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     d/dt(moderator4) <- ktol * (moderator3 - moderator4)
 
     # 7. Initial conditions (Supplement 7 lines 38-42; Supp 6 lines 82-92)
-    stem(0) <- sc_ss
+    stem(0) <- rbase_stem
     ppc1(0) <- ppc1_ss
     ppc2(0) <- 2 * ppc1_ss
     ppc3(0) <- 4 * ppc1_ss

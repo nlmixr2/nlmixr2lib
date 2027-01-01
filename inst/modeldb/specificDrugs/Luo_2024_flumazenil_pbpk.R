@@ -140,7 +140,7 @@ Luo_2024_flumazenil_pbpk <- function() {
     kp_gut               <- fixed(2.71);              label("flumazenil gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(2.41);              label("flumazenil kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("flumazenil blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 [ref 84]
-    fu_p                 <- fixed(0.6);               label("flumazenil fraction unbound in plasma (unitless)")  # Section 3.1.7 plasma protein binding ~40% -> fu,p 0.60 [ref 85]; Table 2 fu,b 0.6 with Rb 1 via Eq S8
+    fu_plasma                 <- fixed(0.6);               label("flumazenil fraction unbound in plasma (unitless)")  # Section 3.1.7 plasma protein binding ~40% -> fu,p 0.60 [ref 85]; Table 2 fu,b 0.6 with Rb 1 via Eq S8
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a
@@ -210,9 +210,9 @@ Luo_2024_flumazenil_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    flumazenil binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
     k12 <- exp(lk12)
@@ -243,7 +243,7 @@ Luo_2024_flumazenil_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # only; CES1 inactivates this drug so no active metabolite is formed.
-    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -264,7 +264,7 @@ Luo_2024_flumazenil_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +

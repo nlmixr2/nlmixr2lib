@@ -115,6 +115,39 @@ Hunt_2024_renal_transporter_ontogeny <- function() {
     "etalont_oct2"
   )
 
+  paper_specific_parameters <- c(
+    "oat3_t50",
+    "oat3_hill",
+    "oat3_sd0",
+    "oat1_t50",
+    "oat1_hill",
+    "oat1_sd0",
+    "pgp_t50",
+    "pgp_hill",
+    "pgp_sd0",
+    "mate1_t50",
+    "mate1_hill",
+    "mate1_sd0",
+    "mate2k_t50",
+    "mate2k_hill",
+    "mate2k_sd0",
+    "bcrp_t50",
+    "bcrp_hill",
+    "bcrp_sd0",
+    "mrp2_t50",
+    "mrp2_hill",
+    "mrp2_sd0",
+    "mrp4_t50",
+    "mrp4_hill",
+    "mrp4_sd0",
+    "urat1_t50",
+    "urat1_hill",
+    "urat1_sd0",
+    "oct2_t50",
+    "oct2_hill",
+    "oct2_sd0"
+  )
+
   ini({
     # Supplementary Table S1, first block of a / b / s rows: the
     # lognormally distributed profiles from combined protein and preterm

@@ -21,7 +21,7 @@ Simpson_2013_mefloquine <- function() {
       units = "nM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper used a doubling-dilution series from 1646.6 nM down to 1.62 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in inst/references/covariate-columns.md.",
+      notes = "Source paper used a doubling-dilution series from 1646.6 nM down to 1.62 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in data-raw/registers/covariates/.",
       source_name = "C"
     ),
     PFMDR1_86Y = list(
@@ -84,7 +84,7 @@ Simpson_2013_mefloquine <- function() {
     # normalised-uptake response variable is bounded in [0, 1] across
     # the study.
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -97,16 +97,16 @@ Simpson_2013_mefloquine <- function() {
     # effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
     lec50  <- log(53.0); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Mefloquine Genotype 1 reference
-    lgamma <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row mefloquine
+    lhill <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row mefloquine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Methods Eq. 2 modified;
     # values from Table 3 "Percent change" row, converted to fractions).
     # ---------------------------------------------------------------------
-    e_pfmdr1_86y_ec50     <- -0.59;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Mefloquine Genotype 2 percent change -59 (-72, -46)
-    e_pfmdr1_1042d_ec50   <- -0.42;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Mefloquine Genotype 3 percent change -42 (-67, -17)
-    e_pfmdr1_cn2_ec50     <-  1.39;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Mefloquine Genotype 4 percent change 139 (102, 175)
-    e_pfmdr1_cn3plus_ec50 <-  1.88;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Mefloquine Genotype 5 percent change 188 (126, 250)
+    cov_pfmdr1_86y_ec50     <- -0.59;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Mefloquine Genotype 2 percent change -59 (-72, -46)
+    cov_pfmdr1_1042d_ec50   <- -0.42;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Mefloquine Genotype 3 percent change -42 (-67, -17)
+    cov_pfmdr1_cn2_ec50     <-  1.39;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Mefloquine Genotype 4 percent change 139 (102, 175)
+    cov_pfmdr1_cn3plus_ec50 <-  1.88;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Mefloquine Genotype 5 percent change 188 (126, 250)
 
     # ---------------------------------------------------------------------
     # Between-isolate variances. EC50 variance from Table 3 footnote (the
@@ -116,7 +116,7 @@ Simpson_2013_mefloquine <- function() {
     # dropped from this extraction).
     # ---------------------------------------------------------------------
     etalec50  ~ 0.56;    # Table 3 footnote: Between-isolate variance for EC50 mefloquine = 0.56 (SE 0.043)
-    etalgamma ~ 0.1681;  # Table 1 NLME mefloquine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
+    etalhill ~ 0.1681;  # Table 1 NLME mefloquine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
 
     # ---------------------------------------------------------------------
     # Residual error (combined additive + proportional on the normalised
@@ -140,21 +140,21 @@ Simpson_2013_mefloquine <- function() {
     # Mutually-exclusive indicator setup reduces to a per-genotype constant
     # per isolate.
     # ---------------------------------------------------------------------
-    ec50_geno <- 1 + e_pfmdr1_86y_ec50     * PFMDR1_86Y +
-                     e_pfmdr1_1042d_ec50   * PFMDR1_1042D +
-                     e_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
-                     e_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
+    ec50_geno <- 1 + cov_pfmdr1_86y_ec50     * PFMDR1_86Y +
+                     cov_pfmdr1_1042d_ec50   * PFMDR1_1042D +
+                     cov_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
+                     cov_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
 
     # ---------------------------------------------------------------------
     # Individual structural parameters (multiplicative log-normal IIV).
     # ---------------------------------------------------------------------
     ec50  <- exp(lec50 + etalec50) * ec50_geno
-    gamma <- exp(lgamma + etalgamma)
+    hill <- exp(lhill + etalhill)
 
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1).
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^gamma / (conc^gamma + ec50^gamma)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model: combined additive + proportional residual error

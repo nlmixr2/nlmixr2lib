@@ -53,6 +53,8 @@ Chan_2020_fenebrutinib_das28 <- function() {
     notes = "Chan 2020 Methods 'DAS28 (CRP)', Table S3 (demographics) and Table S5 (estimates); FOCE-I in NONMEM. No covariate analysis was performed."
   )
 
+  paper_specific_parameters <- c("lt50_pbo_das28", "lt50_das28")
+
   ini({
     # Model S3 $PRED. THETA(3), THETA(4) and THETA(5) enter through EXP(),
     # so Table S5 prints them back-transformed (no RSE, CI only).

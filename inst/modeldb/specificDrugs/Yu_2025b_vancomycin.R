@@ -168,8 +168,8 @@ Yu_2025b_vancomycin <- function() {
     # median 2.8 kg. Both were FIXED, not estimated -- Results 3.2: "with the
     # power exponent fixed at 1 for Vd and 0.75 for CL". Neither appears in
     # Table 2, which lists only estimated parameters with an S.E.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT / 2.8 kg) for CL (unitless)")  # Yu 2025 Results 3.2 (fixed)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT / 2.8 kg) for Vd (unitless)")  # Yu 2025 Results 3.2 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT / 2.8 kg) for CL (unitless)")  # Yu 2025 Results 3.2 (fixed)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT / 2.8 kg) for Vd (unitless)")  # Yu 2025 Results 3.2 (fixed)
 
     # Hill maturation of clearance with postmenstrual age, in WEEKS. Results
     # 3.2: "PMA was incorporated using the Hill function in the covariate
@@ -181,7 +181,7 @@ Yu_2025b_vancomycin <- function() {
     # Serum-creatinine effect on clearance. The printed Results 3.2 CL equation
     # uses the RECIPROCAL ratio (0.3 / SCr)^0.543, so a POSITIVE exponent means
     # clearance falls as creatinine rises; identical to (CREAT / 0.3)^(-0.543).
-    e_creat_cl <- 0.543; label("Power exponent on (0.3 mg/dL / CREAT) for CL (unitless)")  # Yu 2025 Table 2 (SCr_pop = 0.543, S.E. 0.0746, R.S.E. 13.7%, 95% CI 0.417-0.708) and Results 3.2 CL equation
+    cov_creat_cl <- 0.543; label("Power exponent on (0.3 mg/dL / CREAT) for CL (unitless)")  # Yu 2025 Table 2 (SCr_pop = 0.543, S.E. 0.0746, R.S.E. 13.7%, 95% CI 0.417-0.708) and Results 3.2 CL equation
 
     # ------------------------------------------------------------------------
     # Interindividual variability, exponential (Methods 2.1.2: "All individual
@@ -260,7 +260,7 @@ Yu_2025b_vancomycin <- function() {
     #    covariateData$PAGE$notes).
     # ----------------------------------------------------------------------
     maturation_cl <- PAGE^pma_hill / (tmat50^pma_hill + PAGE^pma_hill)
-    creat_cl      <- (0.3 / CREAT)^e_creat_cl
+    creat_cl      <- (0.3 / CREAT)^cov_creat_cl
 
     # Interoccasion variability on clearance, selected by the occasion index
     # OCC (1..7; see covariateData$OCC$notes).
@@ -276,8 +276,8 @@ Yu_2025b_vancomycin <- function() {
       occ7 * etaiov_cl_7
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl + iov_cl) * maturation_cl * (WT / 2.8)^e_wt_cl * creat_cl
-    vc <- exp(lvc + etalvc) * (WT / 2.8)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * maturation_cl * (WT / 2.8)^cov_wt_cl * creat_cl
+    vc <- exp(lvc + etalvc) * (WT / 2.8)^cov_wt_vc
 
     # 3. Micro-constant
     kel <- cl / vc

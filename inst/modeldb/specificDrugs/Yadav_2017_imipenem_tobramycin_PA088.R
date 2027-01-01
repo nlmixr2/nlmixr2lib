@@ -73,6 +73,18 @@ Yadav_2017_imipenem_tobramycin_PA088 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "log10mf_ipm",
+    "log10mf_ags",
+    "kc50_ss_ipm",
+    "kc50_ri_ipm",
+    "kc50_ir_ipm",
+    "kc50_ss_ags",
+    "kc50_ri_ags",
+    "kc50_ir_ags",
+    "log10ic50sig"
+  )
+
   ini({
     # --- Bacterial growth and subpopulations (Table 3, FADDI-PA088, footnote a = tobramycin fit) ---
     log10_cfu0   <- 7.54;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 7.54 (SE 3.8%)

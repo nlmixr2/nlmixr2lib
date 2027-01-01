@@ -8,8 +8,6 @@ Rodrigues_2017_oxcarbazepine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkbt")
-
   compartmentData <- list(
     depot = list(analyte = "oxcarbazepine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "oxcarbazepine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -76,7 +74,7 @@ Rodrigues_2017_oxcarbazepine <- function() {
     # Back-transformation rate constant (MHD -> OXC). First-order on the MHD
     # central compartment amount; mass-balanced so the same flux is added to
     # the OXC central compartment.
-    lkbt    <- log(0.0622); label("MHD -> OXC back-transformation rate constant (1/h)")                         # Rodrigues 2017 Table 3 + final-model equation: KBT = 0.0622 h^-1, RSE 15%
+    lk_central_mhd_central    <- log(0.0622); label("MHD -> OXC back-transformation rate constant (1/h)")                         # Rodrigues 2017 Table 3 + final-model equation: KBT = 0.0622 h^-1, RSE 15%
 
     # Bioavailability anchor: F fixed to 1 per the source paper.
     lfdepot <- fixed(log(1)); label("OXC depot bioavailability (fraction)")                                   # Rodrigues 2017 Methods, page 2697: "Based on previous results evidencing a bioavailability of OXC of 0.99, this parameter was fixed to 1"
@@ -84,17 +82,17 @@ Rodrigues_2017_oxcarbazepine <- function() {
     # Empirical allometric exponents on the four weight-scaled parameters.
     # Reported as estimated point values (with RSEs), not "FIX" -- these are
     # NOT wrapped in fixed().
-    e_wt_cl     <- 0.798;  label("Allometric exponent on CL_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLOXC = 0.798, RSE 26%
-    e_wt_vc     <- 2.4;    label("Allometric exponent on Vc_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcOXC = 2.4, RSE 17%
-    e_wt_cl_mhd <- 0.549;  label("Allometric exponent on CL_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLMHD = 0.549, RSE 21%
-    e_wt_vc_mhd <- 1.09;   label("Allometric exponent on Vc_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcMHD = 1.09, RSE 13%
+    cov_wt_cl     <- 0.798;  label("Allometric exponent on CL_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLOXC = 0.798, RSE 26%
+    cov_wt_vc     <- 2.4;    label("Allometric exponent on Vc_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcOXC = 2.4, RSE 17%
+    cov_wt_cl_mhd <- 0.549;  label("Allometric exponent on CL_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLMHD = 0.549, RSE 21%
+    cov_wt_vc_mhd <- 1.09;   label("Allometric exponent on Vc_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcMHD = 1.09, RSE 13%
 
     # EIAED comedication effect on CL_MHD/F. Source coefficient is on the
     # absence-of-EIAED indicator (MED in the paper), so the model() block
     # applies it via (1 - CONMED_EIAED). Negative sign reduces CL_MHD when
     # EIAEDs are absent (Rodrigues 2017 Discussion: "EIAEDs increased MHD
     # clearance by 29.3%", i.e. 4.11/3.18 = 1.293).
-    e_eiaed_cl_mhd <- -0.257; label("Exponential coefficient on absence-of-EIAED for CL_MHD/F (unitless)")      # Rodrigues 2017 Table 3, empirical model: theta_nEIAEDs_CLMHD = -0.257, RSE 42%
+    cov_eiaed_cl_mhd <- -0.257; label("Exponential coefficient on absence-of-EIAED for CL_MHD/F (unitless)")      # Rodrigues 2017 Table 3, empirical model: theta_nEIAEDs_CLMHD = -0.257, RSE 42%
 
     # IIV. Rodrigues 2017 reports omega values on the log-scale (consistent
     # with the exponential IIV model in Eq. 1: theta_i = theta_TV * exp(eta_i)
@@ -107,7 +105,7 @@ Rodrigues_2017_oxcarbazepine <- function() {
     etalvp     ~ 1.588         # 1.26^2;  Rodrigues 2017 Table 3, empirical model: omega_VpOXC = 1.26, RSE 15%
     etalcl_mhd ~ 0.0552        # 0.235^2; Rodrigues 2017 Table 3, empirical model: omega_CLMHD = 0.235, RSE 14%
     etalvc_mhd ~ 0.0445        # 0.211^2; Rodrigues 2017 Table 3, empirical model: omega_VcMHD = 0.211, RSE 25%
-    etalkbt    ~ 0.397         # 0.63^2;  Rodrigues 2017 Table 3, empirical model: omega_KBT = 0.63, RSE 16%
+    etalk_central_mhd_central    ~ 0.397         # 0.63^2;  Rodrigues 2017 Table 3, empirical model: omega_KBT = 0.63, RSE 16%
 
     # Residual error. Rodrigues 2017 Methods page 2697: "The residual error
     # model used was proportional for OXC and combined for MHD." The Monolix
@@ -127,20 +125,20 @@ Rodrigues_2017_oxcarbazepine <- function() {
     # Individual parameters - parent OXC. Q_OXC/F and Vp_OXC/F are NOT
     # weight-scaled in the final empirical model.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 
     # Individual parameters - MHD metabolite. The EIAED effect from Table 3
     # is on the ABSENCE-of-EIAED indicator; convert from canonical
     # CONMED_EIAED (1 = on EIAED) via (1 - CONMED_EIAED).
-    cl_mhd <- exp(lcl_mhd + etalcl_mhd + e_eiaed_cl_mhd * (1 - CONMED_EIAED)) *
-              (WT / ref_wt)^e_wt_cl_mhd
-    vc_mhd <- exp(lvc_mhd + etalvc_mhd) * (WT / ref_wt)^e_wt_vc_mhd
+    cl_mhd <- exp(lcl_mhd + etalcl_mhd + cov_eiaed_cl_mhd * (1 - CONMED_EIAED)) *
+              (WT / ref_wt)^cov_wt_cl_mhd
+    vc_mhd <- exp(lvc_mhd + etalvc_mhd) * (WT / ref_wt)^cov_wt_vc_mhd
 
     # Back-transformation rate (1/h).
-    kbt <- exp(lkbt + etalkbt)
+    k_central_mhd_central <- exp(lk_central_mhd_central + etalk_central_mhd_central)
 
     # Micro-constants. With Fm fixed to 1 (Rodrigues 2017 Results page 2699:
     # "The fraction of OXC metabolized to MHD (Fm) was fixed to 1"), the
@@ -154,9 +152,9 @@ Rodrigues_2017_oxcarbazepine <- function() {
     # ODE system (parent depot + 2-compartment OXC, 1-compartment MHD with
     # bidirectional MHD <-> OXC exchange via KBT).
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - (kel + k12) * central + k21 * peripheral1 + kbt * central_mhd
+    d/dt(central)     <-  ka * depot - (kel + k12) * central + k21 * peripheral1 + k_central_mhd_central * central_mhd
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    d/dt(central_mhd) <-  kel * central - kelm * central_mhd - kbt * central_mhd
+    d/dt(central_mhd) <-  kel * central - kelm * central_mhd - k_central_mhd_central * central_mhd
 
     # Bioavailability on depot (anchored to 1 per the paper).
     f(depot) <- exp(lfdepot)

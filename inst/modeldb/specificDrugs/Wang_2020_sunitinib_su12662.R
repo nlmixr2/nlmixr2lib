@@ -74,8 +74,8 @@ Wang_2020_sunitinib_su12662 <- function() {
     lq_su12662 <- log(17.8); label("Apparent SU012662 intercompartmental clearance Q/F (L/h)") # Table 3 SU012662 'Q/F' = 17.8 (RSE 110%)
 
     # Covariate effects
-    e_bsa_cl_su12662 <- 0.843; label("Power exponent of BSA/1.47 on SU012662 CL/F (unitless)") # Results text CL/F = 10.9 * (BSA/1.47)^0.843; Table 3 'BSA on CL/F' = 0.84 (RSE 30.8%)
-    e_bsa_vc_su12662 <- 1.72; label("Power exponent of BSA/1.47 on SU012662 Vc/F (unitless)") # Results text Vc/F = 1030 * (BSA/1.47)^1.72; Table 3 'BSA on Vc/F' = 1.72 (RSE 23.5%)
+    cov_bsa_cl_su12662 <- 0.843; label("Power exponent of BSA/1.47 on SU012662 CL/F (unitless)") # Results text CL/F = 10.9 * (BSA/1.47)^0.843; Table 3 'BSA on CL/F' = 0.84 (RSE 30.8%)
+    cov_bsa_vc_su12662 <- 1.72; label("Power exponent of BSA/1.47 on SU012662 Vc/F (unitless)") # Results text Vc/F = 1030 * (BSA/1.47)^1.72; Table 3 'BSA on Vc/F' = 1.72 (RSE 23.5%)
 
     # IIV: Table 3 reports omega as CV%; omega^2 = log(1 + CV^2)
     etalcl_su12662 ~ 0.2081 # Table 3 SU012662 'omega (CL/F)' = 48.1%
@@ -90,8 +90,8 @@ Wang_2020_sunitinib_su12662 <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)
-    cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (BSA / 1.47)^e_bsa_cl_su12662
-    vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (BSA / 1.47)^e_bsa_vc_su12662
+    cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (BSA / 1.47)^cov_bsa_cl_su12662
+    vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (BSA / 1.47)^cov_bsa_vc_su12662
     vp_su12662 <- exp(lvp_su12662)
     q_su12662 <- exp(lq_su12662)
 

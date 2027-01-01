@@ -42,7 +42,7 @@ Li_2014_clozapine_rat <- function() {
     sep = " "
   )
   vignette <- "Li_2014_clozapine_rat"
-  paper_specific_parameters <- c("lvecf", "lvecf_norcloz")
+  paper_specific_parameters <- c("lv_brain_ecf", "lv_brain_ecf_norcloz")
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
   # Clearances are reported in L/min and rate constants in 1/min
   # (Table 1 and Figure 1), so time is minutes. Doses are 10 mg/kg
@@ -139,7 +139,7 @@ Li_2014_clozapine_rat <- function() {
 
     # Brain apparent volume of distribution, fixed to a previously
     # published value (Methods: estimating it gave very poor precision).
-    lvecf <- fixed(log(0.214))
+    lv_brain_ecf <- fixed(log(0.214))
     label("Apparent volume of distribution of clozapine in brain Vclo-b/F (L)") # Table 1: Vclo-b/F = 0.214 L FIXED
 
     lktr <- log(0.0125)
@@ -164,7 +164,7 @@ Li_2014_clozapine_rat <- function() {
     lq_norcloz <- log(0.388)
     label("Apparent inter-compartmental (brain-to-plasma) clearance of norclozapine Qmet/F (L/min)") # Table 1: Qmet/F = 0.388 L/min (RSE 45%)
 
-    lvecf_norcloz <- fixed(log(0.25))
+    lv_brain_ecf_norcloz <- fixed(log(0.25))
     label("Apparent volume of distribution of norclozapine in brain Vmet-b/F (L)") # Table 1: Vmet-b/F = 0.25 L FIXED
 
     lktr_norcloz <- log(0.00517)
@@ -208,7 +208,7 @@ Li_2014_clozapine_rat <- function() {
     vc <- exp(lvc)
     ka <- exp(lka)
     q <- exp(lq + etalq)
-    vecf <- exp(lvecf)
+    v_brain_ecf <- exp(lv_brain_ecf)
     ktr <- exp(lktr + etalktr)
     fdepot <- exp(lfdepot + etalfdepot)
 
@@ -216,7 +216,7 @@ Li_2014_clozapine_rat <- function() {
     vc_norcloz <- exp(lvc_norcloz + etalvc_norcloz)
     ka_norcloz <- exp(lka_norcloz + etalka_norcloz)
     q_norcloz <- exp(lq_norcloz)
-    vecf_norcloz <- exp(lvecf_norcloz)
+    v_brain_ecf_norcloz <- exp(lv_brain_ecf_norcloz)
     ktr_norcloz <- exp(lktr_norcloz)
     fdepot_norcloz <- exp(lfdepot_norcloz)
 
@@ -236,7 +236,7 @@ Li_2014_clozapine_rat <- function() {
       ktr * central
     d/dt(transit1) <- ktr * central - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
-    d/dt(ecf) <- ktr * transit2 - q / vecf * ecf
+    d/dt(ecf) <- ktr * transit2 - q / v_brain_ecf * ecf
 
     # Norclozapine: formed from clozapine plasma (cl_form * Cc) and / or
     # dosed directly into its own depot; one transit compartment to the
@@ -246,12 +246,12 @@ Li_2014_clozapine_rat <- function() {
     d/dt(central_norcloz) <- cl_form_norcloz / vc * central +
       ka_norcloz * depot_norcloz -
       cl_norcloz / vc_norcloz * central_norcloz +
-      q_norcloz / vecf_norcloz * ecf_norcloz -
+      q_norcloz / v_brain_ecf_norcloz * ecf_norcloz -
       ktr_norcloz * central_norcloz
     d/dt(transit1_norcloz) <- ktr_norcloz * central_norcloz -
       ktr_norcloz * transit1_norcloz
     d/dt(ecf_norcloz) <- ktr_norcloz * transit1_norcloz -
-      q_norcloz / vecf_norcloz * ecf_norcloz
+      q_norcloz / v_brain_ecf_norcloz * ecf_norcloz
 
     # Bioavailability (fixed to 1; carries between-animal variability for
     # clozapine).
@@ -260,9 +260,9 @@ Li_2014_clozapine_rat <- function() {
 
     # Unbound concentrations (amount / apparent volume).
     Cc <- central / vc
-    Cecf <- ecf / vecf
+    Cecf <- ecf / v_brain_ecf
     Cc_norcloz <- central_norcloz / vc_norcloz
-    Cecf_norcloz <- ecf_norcloz / vecf_norcloz
+    Cecf_norcloz <- ecf_norcloz / v_brain_ecf_norcloz
 
     Cc ~ prop(propSd)
     Cecf ~ prop(propSd_Cecf)

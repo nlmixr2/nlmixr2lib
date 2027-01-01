@@ -169,7 +169,7 @@ sim$treatment <- factor(sim$treatment, levels = c("5 mg", "10 mg"))
 # 1. No NaNs in any output; non-negativity within relative integrator noise.
 stopifnot(
   !anyNA(sim$Cc),
-  !anyNA(sim$Cu),
+  !anyNA(sim$Cc_unbound),
   !anyNA(sim$ro_ox1),
   !anyNA(sim$ro_ox2),
   all(sim$Cc >= -1e-6 * max(sim$Cc)),
@@ -216,18 +216,18 @@ hill_2   <- th[["hill_ox2"]]
 cu_grid <- 10^seq(-2, 1, length.out = 200)
 fig2_df <- dplyr::bind_rows(
   tibble::tibble(
-    Cu       = cu_grid,
+    Cc_unbound       = cu_grid,
     RO       = emax_val * cu_grid^hill_1 / (ec50_1^hill_1 + cu_grid^hill_1),
     receptor = "OX1 receptor"
   ),
   tibble::tibble(
-    Cu       = cu_grid,
+    Cc_unbound       = cu_grid,
     RO       = emax_val * cu_grid^hill_2 / (ec50_2^hill_2 + cu_grid^hill_2),
     receptor = "OX2 receptor"
   )
 )
 
-ggplot(fig2_df, aes(x = Cu, y = RO, color = receptor)) +
+ggplot(fig2_df, aes(x = Cc_unbound, y = RO, color = receptor)) +
   geom_line(linewidth = 0.9, linetype = "dashed", show.legend = FALSE) +
   scale_x_log10(
     limits = c(0.01, 10),
@@ -331,9 +331,9 @@ mw_vornorexant <- 447.46  # g/mol (Methods Section 2.1)
 landmarks <- sim |>
   dplyr::filter(time %in% c(0.5, 1, 6, 12, 24)) |>
   dplyr::mutate(
-    Cu_nmol_L = Cu / mw_vornorexant * 1000
+    Cu_nmol_L = Cc_unbound / mw_vornorexant * 1000
   ) |>
-  dplyr::select(treatment, time, Cc, Cu, Cu_nmol_L, ro_ox1, ro_ox2)
+  dplyr::select(treatment, time, Cc, Cc_unbound, Cu_nmol_L, ro_ox1, ro_ox2)
 
 # Verify key directional claims from Kamigaso 2026 Section 3.4:
 # - OX2 occupancy at 0.5 h exceeds 70% at both 5 and 10 mg;
@@ -364,7 +364,7 @@ ro_t12 <- sim |>
 landmarks |>
   dplyr::mutate(
     Cc        = round(Cc, 2),
-    Cu        = round(Cu, 3),
+    Cc_unbound        = round(Cc_unbound, 3),
     Cu_nmol_L = round(Cu_nmol_L, 2),
     ro_ox1    = round(ro_ox1, 1),
     ro_ox2    = round(ro_ox2, 1)
@@ -373,7 +373,7 @@ landmarks |>
     "Dose"          = treatment,
     "Time (h)"      = time,
     "Cc (ng/mL)"    = Cc,
-    "Cu (ng/mL)"    = Cu,
+    "Cu (ng/mL)"    = Cc_unbound,
     "Cu (nmol/L)"   = Cu_nmol_L,
     "OX1 RO (%)"    = ro_ox1,
     "OX2 RO (%)"    = ro_ox2

@@ -78,7 +78,7 @@ from the paper's reference 22) used 20 x 10^6 cells/mL.
 | Activation of PLA2 by 12-HPETE, 15-HPETE, LTB4 and 5-HETE | Eq. 5; SBML R1 |
 | PGE2 induction of 15-LOX, `d/dt(lox15)` | Eq. 6; SBML R16 |
 | LTA4H suicide inactivation (one enzyme lost per 129 turnovers) | Table S1 Ki13; SBML R22 |
-| Product inhibition of every enzyme (`ks_prod` = 500 uM) | SBML parameter `ks` |
+| Product inhibition of every enzyme (`ki_product` = 500 uM) | SBML parameter `ks` |
 | Constant PLA2 substrate (`pl_substrate` = 12 uM) | SBML parameter `lin` |
 | AA loss (0.1/min) and exogenous AA entry (0.5/min) | SBML R1 |
 | Initial concentrations | SBML species `initialConcentration` |
@@ -94,7 +94,7 @@ ui$iniDf |>
 
 Kcat and Km come from Table S2. The feedback constants Ki1-KI24 and a24 come
 from Table S1, which uses the same numbering. The decay constants (`kdeg_*`),
-`ks_prod`, `pl_substrate`, the AA entry and loss constants, and the initial
+`ki_product`, `pl_substrate`, the AA entry and loss constants, and the initial
 concentrations are in the SBML file only.
 
 # Agreement with the authors' SBML model
@@ -339,7 +339,7 @@ with the model's values is 0.0008, not 0.02; see the Errata.
 
 - **SBML file as the model of record.** The ODEs in Protocol S1 are embedded
   equation objects that cannot be read as text. The rate laws, decay
-  constants, product-inhibition constant `ks_prod`, PLA2 substrate
+  constants, product-inhibition constant `ki_product`, PLA2 substrate
   `pl_substrate`, the AA loss and entry constants, and the initial
   concentrations come from Dataset S1. Every parameter in Tables S1 and S2
   agrees with the SBML file.

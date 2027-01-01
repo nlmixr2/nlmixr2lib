@@ -191,14 +191,14 @@ Paiboonvong_2025_sitafloxacin <- function() {
     fu <- fixed(0.63); label("Fraction of sitafloxacin unbound in plasma (unitless)")                            # Table 2: fu = 0.63 fix; Methods 2.4 cites reference 7; Run59 K24 = QELF*0.63*PC/VBD
 
     # ---- Allometric exponents (a priori, all fixed) -----------------------
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")                    # Methods 2.2: "allometric function a priori on CL/F with the exponent fixed to 0.75"; Run59 TVCLBD = THETA(1)*((WT/52)**0.75)
-    e_wt_vc    <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")                     # Methods 2.2: "volume of distribution (V/F) with the exponent fixed to 1"; Run59 TVVBD = THETA(2)*(WT/52)
-    e_wt_q_elf <- fixed(0.75); label("Allometric exponent of body weight on Q/F_ELF (unitless)")                 # Run59 TVQELF = THETA(5)*((WT/52)**0.75) and header comment "Add allometric function on QELF"
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")                    # Methods 2.2: "allometric function a priori on CL/F with the exponent fixed to 0.75"; Run59 TVCLBD = THETA(1)*((WT/52)**0.75)
+    cov_wt_vc    <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")                     # Methods 2.2: "volume of distribution (V/F) with the exponent fixed to 1"; Run59 TVVBD = THETA(2)*(WT/52)
+    cov_wt_q_elf <- fixed(0.75); label("Allometric exponent of body weight on Q/F_ELF (unitless)")                 # Run59 TVQELF = THETA(5)*((WT/52)**0.75) and header comment "Add allometric function on QELF"
 
     # ---- Covariate effect (Table 2; Data S1 Run59) ------------------------
     # LINEAR, centered on the median age of 57 years. See covariateData$AGE
     # for the extrapolation caution: F reaches zero at 18.2 years.
-    e_age_fdepot <- 0.0258; label("Linear effect of age, centered at 57 years, on relative bioavailability (1/year)") # Table 2: AGE on F = 2.58%, RSE 7.64%, SIR 95% CI 2.09-2.84; Results 3.3 "F = 1 + (Age - 57) * 0.0258"; Run59 THETA(8)
+    cov_age_fdepot <- 0.0258; label("Linear effect of age, centered at 57 years, on relative bioavailability (1/year)") # Table 2: AGE on F = 2.58%, RSE 7.64%, SIR 95% CI 2.09-2.84; Results 3.3 "F = 1 + (Age - 57) * 0.0258"; Run59 THETA(8)
 
     # ---- Inter-individual variability (Table 2; Data S1 Run59 $OMEGA) ----
     # Table 2 reports IIV as %CV; Run59 $OMEGA carries the log-scale
@@ -229,16 +229,16 @@ Paiboonvong_2025_sitafloxacin <- function() {
   model({
     # 1. Individual parameters. Body weight is allometric on CL/F, V/F and
     #    Q/F_ELF, normalized to the cohort median of 52 kg.
-    cl    <- exp(lcl + etalcl) * (WT / 52)^e_wt_cl
-    vc    <- exp(lvc) * (WT / 52)^e_wt_vc
-    q_elf <- exp(lq_elf) * (WT / 52)^e_wt_q_elf
+    cl    <- exp(lcl + etalcl) * (WT / 52)^cov_wt_cl
+    vc    <- exp(lvc) * (WT / 52)^cov_wt_vc
+    q_elf <- exp(lq_elf) * (WT / 52)^cov_wt_q_elf
     v_elf <- exp(lv_elf)
     mtt   <- exp(lmtt + etalmtt)
     kpu_elf <- exp(lkpu_elf + etalkpu_elf)
 
     # Relative bioavailability: fixed reference value of 1, multiplied by the
     # linear age effect centered at 57 years, with exponential IIV.
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_age_fdepot * (AGE - 57))
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_age_fdepot * (AGE - 57))
 
     # 2. Micro-constants. One transit compartment, with the absorption rate
     #    constant constrained to equal the transit rate constant.

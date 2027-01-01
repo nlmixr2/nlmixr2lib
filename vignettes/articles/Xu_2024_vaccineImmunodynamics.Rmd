@@ -1,0 +1,511 @@
+---
+title: "Vaccine adaptive-immune-response immunodynamics (Xu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vaccine adaptive-immune-response immunodynamics (Xu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xu_2024_vaccineImmunodynamics"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Xu_2024_vaccineImmunodynamics"))$description`
+* Article: <https://doi.org/10.1038/s41598-024-74221-x> (open access, PMC11473516)
+
+Xu et al. build a single immunodynamic model of the humoral response to a
+vaccine and apply it to three vaccine classes by changing only the dosing and
+the antigen-replication rate. The model follows nine time-dependent variables
+(Table 3): IgM ($x_1$), free antigen ($x_2$), the IgM-antigen complex ($x_3$),
+IgG ($x_4$), the IgG-antigen complex ($x_5$), a constant self-antigen ($x_6$),
+the IgM-self-antigen complex ($x_7$), the IgG-self-antigen complex ($x_8$) and
+vaccine mRNA ($x_9$). Nineteen reactions (Table 1) connect them: reversible
+antigen binding of each isotype, immune clearance of each complex, a positive
+feedback by which each antigen-antibody complex regenerates its antibody
+(T-helper-driven germinal-centre proliferation), isotype switching of IgM to
+IgG, self-antigen binding of each isotype that sustains long-term antibody
+levels, antigen replication, mRNA translation, and first-order degradations.
+The source integrates the resulting ordinary differential equations (Equations
+1-9) with the MATLAB `ode15s` stiff solver; the self-antigen $x_6$ is held
+constant ($\mathrm{d}x_6/\mathrm{d}t = 0$) because it is rapidly replenished
+from the environment.
+
+> **The printed Table 2 does not reproduce the paper's own figures.** The
+> packaged model carries the Table 2 values. Every theoretical simulation
+> figure (Figures 2, 4, 5 and 10) reproduces to within a few percent of
+> digitised points only when the IgM-to-IgG switching rate is
+> $k_4 = 0.001$/day, where Table 2 prints 0.005. Figure 4 additionally needs
+> $k_{18} = k_{19} = 0.05$/day (Table 2: 0.1), and Figure 5 needs
+> $k_{14} = 0.2$/day (Table 2: 0.3). With the printed $k_4$, the second-dose
+> IgG peak is about 2.8-fold the published one. The adenovirus clinical fit of
+> Figure 3 is not reproducible from the printed Table 5 estimates under any
+> reading tried (see that section). The figure sections below solve both the
+> printed and the as-run values and gate each against the digitised figure.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Xu_2024_vaccineImmunodynamics"))
+
+# Full typical-value parameter vector from the packaged ini(), used as the base
+# for the figure-specific overrides below.
+ini_tbl <- as.data.frame(mod$ini)
+base_params <- setNames(ini_tbl$est, ini_tbl$name)
+base_params <- base_params[!is.na(names(base_params)) & !grepl("Sd$|^eta", names(base_params))]
+
+# Stiff mass-action system; tight tolerances and a large step budget. `override`
+# replaces individual rate constants on top of the packaged Table 2 values.
+solve_xu <- function(events, override = NULL) {
+  p <- base_params
+  if (!is.null(override)) p[names(override)] <- override
+  as.data.frame(rxode2::rxSolve(mod, events = events, params = p, method = "lsoda",
+                                atol = 1e-10, rtol = 1e-10, maxsteps = 1e7))
+}
+
+# Peak value and time of `v` over (from, to].
+peak <- function(s, v, from = -Inf, to = Inf) {
+  w <- s$time > from & s$time <= to
+  i <- which.max(s[[v]][w])
+  c(value = s[[v]][w][i], time = s$time[w][i])
+}
+
+# Value of `v` at the sampling time nearest `t`.
+value_at <- function(s, v, t) s[[v]][which.min(abs(s$time - t))]
+
+# One row of a digitised-vs-simulated comparison.
+cmp_row <- function(figure, feature, digitised, simulated, tol) {
+  data.frame(figure = figure, feature = feature, digitised = digitised,
+             simulated = simulated, ratio = simulated / digitised, tol = tol)
+}
+
+# The as-run value shared by Figures 2, 4, 5 and 10.
+as_run <- c(k_igm_igg = 0.001)
+```
+
+The three vaccine classes differ only in the dose and in $k_{14}$ (Methods,
+"A mathematical modeling of adaptive immune response in different vaccine
+types"):
+
+| Vaccine class | Dosed compartment | Inoculum | $k_{14}$ |
+|---|---|---|---|
+| Inactivated / adenovirus-vectored | `antigen` ($x_2$) | 1e6 | 0 |
+| mRNA | `mrna` ($x_9$) | 1e6 | 0 |
+| Attenuated live virus | `antigen` ($x_2$) | small (1-100) | 0.3 |
+
+# Population
+
+The structural (calibrated) parameters of Table 2 come from the authors' prior
+immunodynamic work and the cited immunological literature. The model was then
+fit to two published clinical datasets:
+
+* An adenovirus-vectored COVID-19 vaccine, antibody titres after two normal
+  doses in an 18-55 and a 56-69 age group, sampled at pre-vaccine baseline,
+  day 28 (second dose), day 42 and day 56 (Figure 3, Table 5; clinical data
+  from the authors' reference 33).
+* The BNT162b2 mRNA vaccine, IgG of 39 of 44 recipients (five had missing data)
+  sampled at pre-vaccine baseline, 2 weeks after the first dose, the day of the
+  second dose, and 1 week after the second dose, with 10 participants previously
+  infected and 29 infection-naive (Table 6 and Supplementary Table S1; clinical
+  data from reference 34).
+
+Fits minimised the sum of squared differences of log-transformed IgG (Equation
+10) in MATLAB, estimating only the subset of rate constants expected to differ
+between individuals ($k_1$, $k_2$, $k_3$, $k_{16}$, plus $k_{18}$, $k_{19}$ for
+mRNA). The same information is available programmatically via
+`readModelDb("Xu_2024_vaccineImmunodynamics")()$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing at its source location
+in `inst/modeldb/therapeuticArea/Xu_2024_vaccineImmunodynamics.R`. The table
+collects them. All amounts are molecule counts in arbitrary units; rate
+constants are per day (binding constants per molecule per day).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `kon_igm_antigen`, `kon_igg_antigen` (IgM/IgG-antigen binding) | 1e-5 | Table 2, k1 / k8 |
+| `koff_igm_antigen`, `koff_igg_antigen` (dissociation) | 1e-14 | Table 2, k-1 / k-8 |
+| `kel_igm_antigen`, `kel_igm_self`, `kel_igg_antigen`, `kel_igg_self` (complex clearance) | 1 | Table 2, k2 / k6 / k9 / k12 |
+| `kprod_igm_per_igm_antigen`, `kprod_igm_per_igm_self`, `kprod_igg_per_igg_antigen`, `kprod_igg_per_igg_self` (regeneration feedback) | 2 | Table 2, k3 / k7 / k10 / k13 |
+| `k_igm_igg` (IgM to IgG switch) | 0.005 | Table 2, k4 (figures run with 0.001) |
+| `kon_igm_self_antigen`, `kon_igg_self_antigen` (self-antigen binding) | 1e-8 | Table 2, k5 / k11 |
+| `koff_igm_self_antigen`, `koff_igg_self_antigen` (dissociation) | 1e-14 | Table 2, k-5 / k-11 |
+| `kgrow_antigen` (antigen replication) | 0 (0.3 attenuated) | Table 2, k14 (Figure 5 run with 0.2) |
+| `kdeg_igm` (IgM degradation) | 0.1 | Table 2, k15 |
+| `kdeg_igg` (IgG degradation) | 0.02 | Table 2, k16 |
+| `kdeg_antigen` (antigen degradation) | 0.02 | Table 2, k17 |
+| `kprod_antigen_per_mrna` (mRNA translation) | 0.1 | Table 2, k18 (Figure 4 run with 0.05) |
+| `kdeg_mrna` (mRNA degradation) | 0.1 | Table 2, k19 (Figure 4 run with 0.05) |
+| `rbase_igm` (IgM initial) | 100 | Table 3, x1 |
+| `rbase_self_antigen` (self-antigen, constant) | 1e6 | Table 3, x6 |
+| ODEs `d/dt(igm)` ... `d/dt(mrna)` | n/a | Equations 1-9 |
+
+
+```{r source-trace-check}
+# The packaged ini() values reproduce Table 2 / Table 3 exactly.
+getv <- function(nm) ini_tbl$est[match(nm, ini_tbl$name)]
+stopifnot(
+  isTRUE(all.equal(getv("kon_igm_antigen"), 1e-5)),
+  isTRUE(all.equal(getv("k_igm_igg"), 0.005)),
+  isTRUE(all.equal(getv("kgrow_antigen"), 0)),
+  isTRUE(all.equal(getv("kdeg_igg"), 0.02)),
+  isTRUE(all.equal(getv("kprod_antigen_per_mrna"), 0.1)),
+  isTRUE(all.equal(getv("kdeg_mrna"), 0.1)),
+  isTRUE(all.equal(getv("rbase_igm"), 100)),
+  isTRUE(all.equal(getv("rbase_self_antigen"), 1e6))
+)
+```
+
+# Figure 2 - inactivated vaccine, two doses
+
+Two 1e6 antigen doses at day 0 and day 50 ($k_{14} = 0$). The first dose raises
+IgM sharply but IgG only slightly; the booster drives a large IgG rise through
+the IgG-antigen regeneration feedback (reaction 10). The digitised values below
+were read off the published Figure 2 (peaks from the curve maxima, the day-50
+and day-100 IgG levels by pixel measurement).
+
+```{r fig2-inactivated}
+ev_inact <- rxode2::et(amt = 1e6, cmt = "antigen", time = c(0, 50)) |>
+  rxode2::et(seq(0, 100, by = 0.05))
+s_inact_printed <- solve_xu(ev_inact)
+s_inact <- solve_xu(ev_inact, as_run)
+
+fig2_cmp <- function(s, label) {
+  rbind(
+    cmp_row(label, "IgM peak, dose 1", 6.2e5, peak(s, "igm", 0, 50)[["value"]], 0.05),
+    cmp_row(label, "IgM-antigen peak, dose 1", 2.4e5, peak(s, "igm_antigen", 0, 50)[["value"]], 0.05),
+    cmp_row(label, "IgG at day 50", 7.9e3, value_at(s, "igg", 49.95), 0.20),
+    cmp_row(label, "IgM peak, dose 2", 5.7e5, peak(s, "igm", 50, 100)[["value"]], 0.05),
+    cmp_row(label, "IgM-antigen peak, dose 2", 2.3e5, peak(s, "igm_antigen", 50, 100)[["value"]], 0.05),
+    cmp_row(label, "IgG-antigen peak, dose 2", 0.7e5, peak(s, "igg_antigen", 50, 100)[["value"]], 0.10),
+    cmp_row(label, "IgG peak, dose 2", 2.15e5, peak(s, "igg", 50, 100)[["value"]], 0.05),
+    cmp_row(label, "IgG at day 100", 1.51e5, value_at(s, "igg", 100), 0.05),
+    cmp_row(label, "IgG peak time, dose 2 (day)", 58.5, peak(s, "igg", 50, 100)[["time"]], 0.02)
+  )
+}
+fig2 <- rbind(fig2_cmp(s_inact, "as-run k4 = 0.001"), fig2_cmp(s_inact_printed, "Table 2 k4 = 0.005"))
+knitr::kable(fig2, digits = 3)
+
+asrun2 <- fig2[fig2$figure == "as-run k4 = 0.001", ]
+printed2 <- fig2[fig2$figure == "Table 2 k4 = 0.005", ]
+stopifnot(
+  !anyNA(s_inact$igg), !anyNA(s_inact_printed$igg),
+  # The as-run value reproduces every digitised Figure 2 feature.
+  all(abs(asrun2$ratio - 1) < asrun2$tol),
+  # The printed value overshoots the second-dose IgG peak by more than 2-fold;
+  # this goes red if k_igm_igg in the packaged model is changed.
+  printed2$ratio[printed2$feature == "IgG peak, dose 2"] > 2,
+  # Text claims that hold for both values: second-dose IgG "> 2e5", and the
+  # first-dose IgM-antigen complex peak exceeds 2e5.
+  peak(s_inact, "igg", 50, 100)[["value"]] > 2e5,
+  peak(s_inact_printed, "igg", 50, 100)[["value"]] > 2e5,
+  peak(s_inact, "igm_antigen", 0, 50)[["value"]] > 2e5
+)
+
+bind_rows(
+  transform(s_inact, values = "as-run (k4 = 0.001)"),
+  transform(s_inact_printed, values = "Table 2 (k4 = 0.005)")
+) |>
+  select(time, values, igm, igg, igm_antigen, igg_antigen) |>
+  pivot_longer(c(igm, igg, igm_antigen, igg_antigen), names_to = "species", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~values) +
+  labs(x = "Time (days)", y = "Amount (molecules)",
+       title = "Figure 2: two inactivated-vaccine doses") +
+  theme_bw()
+```
+
+The text's claim that the IgM-antigen complex peaks "exceeding 2e5 in both
+doses" holds for the first dose only: the published figure itself shows the
+second-dose peak at about 2.3e5, and the as-run solve reproduces that, but
+with the printed $k_4$ the second-dose complex peak is about 1.2e5 because the
+larger pre-existing IgG pool captures most of the antigen.
+
+# Figure 10 - self-antigen slows antibody decay
+
+"The presence of self-antigenic moieties impedes a simple exponential
+relationship governing antibody decay, leading to extended protective periods."
+Figure 10 repeats the two-dose inactivated schedule for three cases: Case 1 is
+the original with self-antigen `rbase_self_antigen` = 1e5, Case 2 raises it to 1e6, and Case 3
+raises the self-antigen binding constants `kon_igm_self_antigen` and `kon_igg_self_antigen` from 1e-8 to 5e-8.
+Fifteen IgG values were digitised from the published figure by pixel
+measurement.
+
+```{r fig10-selfantigen}
+ev_fig10 <- rxode2::et(amt = 1e6, cmt = "antigen", time = c(0, 50)) |>
+  rxode2::et(seq(0, 500, by = 1))
+cases <- list(
+  "Case 1 (original)" = c(rbase_self_antigen = 1e5),
+  "Case 2 (more self-antigen)" = c(rbase_self_antigen = 1e6),
+  "Case 3 (higher affinity)" = c(rbase_self_antigen = 1e5, kon_igm_self_antigen = 5e-8, kon_igg_self_antigen = 5e-8)
+)
+fig10_times <- c(58, 100, 150, 200, 250)
+fig10_digitised <- list(
+  "Case 1 (original)" = c(2.19, 1.05, 0.401, 0.159, 0.061),
+  "Case 2 (more self-antigen)" = c(2.16, 1.50, 0.914, 0.562, 0.343),
+  "Case 3 (higher affinity)" = c(2.16, 1.23, 0.590, 0.280, 0.133)
+) # units of 1e5 molecules
+
+fig10_sims <- list()
+fig10_rows <- list()
+for (nm in names(cases)) {
+  for (vals in c("as-run", "Table 2")) {
+    ov <- if (vals == "as-run") c(cases[[nm]], as_run) else cases[[nm]]
+    s <- solve_xu(ev_fig10, ov)
+    fig10_sims[[paste(nm, vals)]] <- transform(s, case = nm, values = vals)
+    sim <- s$igg[match(fig10_times, s$time)] / 1e5
+    fig10_rows[[paste(nm, vals)]] <- data.frame(
+      case = nm, values = vals, day = fig10_times,
+      digitised = fig10_digitised[[nm]], simulated = sim
+    )
+  }
+}
+fig10 <- do.call(rbind, fig10_rows)
+fig10$ratio <- fig10$simulated / fig10$digitised
+knitr::kable(fig10, digits = 3, row.names = FALSE)
+
+asrun10 <- fig10[fig10$values == "as-run", ]
+printed10 <- fig10[fig10$values == "Table 2", ]
+late <- function(case, vals) fig10$simulated[fig10$case == case & fig10$values == vals & fig10$day == 250]
+stopifnot(
+  # Each digitised point within 5%, or within 0.01e5 for the smallest ones
+  # (one pixel is about 0.003e5).
+  all(abs(asrun10$ratio - 1) < 0.05 | abs(asrun10$simulated - asrun10$digitised) < 0.01),
+  # The printed k4 puts every case about 2.7-fold above the figure.
+  all(printed10$ratio > 2),
+  # The paper's claim holds for both values: more self-antigen and higher
+  # affinity both leave more IgG late on than the original.
+  late("Case 2 (more self-antigen)", "as-run") > late("Case 1 (original)", "as-run"),
+  late("Case 3 (higher affinity)", "as-run") > late("Case 1 (original)", "as-run"),
+  late("Case 2 (more self-antigen)", "Table 2") > late("Case 1 (original)", "Table 2"),
+  late("Case 3 (higher affinity)", "Table 2") > late("Case 1 (original)", "Table 2")
+)
+
+bind_rows(fig10_sims) |>
+  ggplot(aes(time, igg, colour = case)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~values, scales = "free_y") +
+  labs(x = "Time (days)", y = "IgG (molecules)",
+       title = "Figure 10: self-antigen slows IgG decay") +
+  theme_bw()
+```
+
+# Figure 4 - mRNA vaccine
+
+mRNA (1e6) is dosed at day 0 and day 50 and translated to antigen through
+$k_{18}$; $k_{14} = 0$. Figure 4 is a theoretical illustration, not a clinical
+fit. Its mRNA falls from 1e6 to about 0.8e5 by day 50, a decay rate of
+$\ln(12.5)/50 \approx 0.05$/day, so it was not drawn with the Table 2
+$k_{19} = 0.1$ (which leaves 6.7e3 at day 50); the antigen and antibody curves
+then reproduce with $k_{18} = 0.05$ as well.
+
+```{r fig4-mrna}
+ev_mrna <- rxode2::et(amt = 1e6, cmt = "mrna", time = c(0, 50)) |>
+  rxode2::et(seq(0, 100, by = 0.05))
+s_mrna <- solve_xu(ev_mrna, c(as_run, kprod_antigen_per_mrna = 0.05, kdeg_mrna = 0.05))
+s_mrna_printed <- solve_xu(ev_mrna)
+
+fig4 <- rbind(
+  cmp_row("as-run", "mRNA at day 50", 0.8e5, value_at(s_mrna, "mrna", 49.95), 0.05),
+  cmp_row("as-run", "antigen peak, dose 1", 3.5e5, peak(s_mrna, "antigen", 0, 50)[["value"]], 0.05),
+  cmp_row("as-run", "IgM peak, dose 1", 3.6e5, peak(s_mrna, "igm", 0, 50)[["value"]], 0.05),
+  cmp_row("as-run", "IgM-antigen peak, dose 1", 1.1e5, peak(s_mrna, "igm_antigen", 0, 50)[["value"]], 0.10),
+  cmp_row("as-run", "IgG at day 50", 0.22e5, value_at(s_mrna, "igg", 49.95), 0.10),
+  cmp_row("as-run", "IgM peak, dose 2", 2.2e5, peak(s_mrna, "igm", 50, 100)[["value"]], 0.10),
+  cmp_row("as-run", "IgG at day 100", 2.95e5, value_at(s_mrna, "igg", 100), 0.10)
+)
+knitr::kable(fig4, digits = 3)
+
+stopifnot(
+  !anyNA(s_mrna$igg), !anyNA(s_mrna_printed$igg),
+  all(abs(fig4$ratio - 1) < fig4$tol),
+  # The printed k19 cannot give the figure's day-50 mRNA level.
+  value_at(s_mrna_printed, "mrna", 49.95) < 0.1 * 0.8e5,
+  # Text: the IgM-antigen complex peaks are "significantly smaller" than for
+  # the inactivated vaccine, for both doses.
+  peak(s_mrna, "igm_antigen", 0, 50)[["value"]] < peak(s_inact, "igm_antigen", 0, 50)[["value"]],
+  peak(s_mrna, "igm_antigen", 50, 100)[["value"]] < peak(s_inact, "igm_antigen", 50, 100)[["value"]],
+  # Booster: IgG after two doses far above the single-dose level.
+  value_at(s_mrna, "igg", 100) > 5 * value_at(s_mrna, "igg", 49.95)
+)
+
+s_mrna |>
+  select(time, mrna, antigen, igm, igg, igm_antigen, igg_antigen) |>
+  pivot_longer(-time, names_to = "species", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time (days)", y = "Amount (molecules)",
+       title = "Figure 4: two mRNA-vaccine doses (k4 = 0.001, k18 = k19 = 0.05)") +
+  theme_bw()
+```
+
+# Figure 5 - attenuated live-virus vaccine
+
+A single inoculum of one virus particle at day 0, which replicates at rate
+$k_{14}$. With the Table 2 value $k_{14} = 0.3$ the virus peaks near day 54 at
+about 2.4e6; the published figure peaks near day 77 at 8.3e5, which
+$k_{14} = 0.2$ reproduces together with every antibody curve. The text's
+"approximately 2.5e5" IgG-antigen and "around 1.5e5" IgM-antigen peaks agree.
+
+```{r fig5-attenuated}
+ev_atten <- rxode2::et(amt = 1, cmt = "antigen", time = 0) |>
+  rxode2::et(seq(0, 100, by = 0.05))
+s_atten <- solve_xu(ev_atten, c(as_run, kgrow_antigen = 0.2))
+s_atten_printed <- solve_xu(ev_atten, c(kgrow_antigen = 0.3))
+
+fig5 <- rbind(
+  cmp_row("as-run", "virus peak", 8.3e5, peak(s_atten, "antigen")[["value"]], 0.05),
+  cmp_row("as-run", "virus peak time (day)", 77, peak(s_atten, "antigen")[["time"]], 0.02),
+  cmp_row("as-run", "IgG peak", 8.1e5, peak(s_atten, "igg")[["value"]], 0.05),
+  cmp_row("as-run", "IgM peak", 3.4e5, peak(s_atten, "igm")[["value"]], 0.05),
+  cmp_row("as-run", "IgG-virus complex peak", 2.8e5, peak(s_atten, "igg_antigen")[["value"]], 0.10),
+  cmp_row("as-run", "IgM-virus complex peak", 1.5e5, peak(s_atten, "igm_antigen")[["value"]], 0.10)
+)
+knitr::kable(fig5, digits = 3)
+
+stopifnot(
+  !anyNA(s_atten$igg), !anyNA(s_atten_printed$igg),
+  all(abs(fig5$ratio - 1) < fig5$tol),
+  # The printed k14 = 0.3 peaks more than 20 days early.
+  peak(s_atten_printed, "antigen")[["time"]] < 77 - 20,
+  # One low dose gives a larger IgG response than two inactivated doses.
+  peak(s_atten, "igg")[["value"]] > peak(s_inact, "igg")[["value"]]
+)
+
+s_atten |>
+  select(time, antigen, igm, igg, igm_antigen, igg_antigen) |>
+  pivot_longer(-time, names_to = "species", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time (days)", y = "Amount (molecules)",
+       title = "Figure 5: one attenuated-virus dose (k4 = 0.001, k14 = 0.2)") +
+  theme_bw()
+```
+
+# Figure 3 - adenovirus COVID-19 vaccine fit (not reproducible)
+
+Figure 3 shows the fit to the clinical IgG of the 18-55 and 56-69 groups, with
+the Table 5 estimates; two 1e6 antigen doses at day 0 and day 28. Following the
+paper's identifiability simplification, $k_1 = k_8$, $k_2 = k_6 = k_9 = k_{12}$
+and $k_3 = k_7 = k_{10} = k_{13}$. The published fitted curve rises from about
+$10^{-1.2}$ at day 1 to about $10^{3.85}$ at day 28 and peaks near day 37
+(18-55 group). That early rise, about 0.44 per day on the natural-log scale,
+exceeds what the Table 5 regeneration loop allows: with
+$k_3 - k_2 = 0.22$/day the IgM and IgG loops grow by at most about 0.2/day.
+Leaving $k_6$-$k_{13}$ at their Table 2 values speeds the rise but overshoots
+the level by about two log units. The fitted curve is therefore not
+reproducible from the printed estimates, with either $k_4$; the solves below
+use the printed estimates and are compared with the clinical data points
+digitised from the figure.
+
+```{r fig3-adenovirus}
+ev_adeno <- rxode2::et(amt = 1e6, cmt = "antigen", time = c(0, 28)) |>
+  rxode2::et(seq(0, 75, by = 0.05))
+shared <- function(kon_igm_antigen, kel_igm_antigen, kprod_igm_per_igm_antigen, kdeg_igg) {
+  c(kon_igm_antigen = kon_igm_antigen, kon_igg_antigen = kon_igm_antigen, kel_igm_antigen = kel_igm_antigen, kel_igm_self = kel_igm_antigen, kel_igg_antigen = kel_igm_antigen, kel_igg_self = kel_igm_antigen,
+    kprod_igm_per_igm_antigen = kprod_igm_per_igm_antigen, kprod_igm_per_igm_self = kprod_igm_per_igm_antigen, kprod_igg_per_igg_antigen = kprod_igm_per_igm_antigen, kprod_igg_per_igg_self = kprod_igm_per_igm_antigen, kdeg_igg = kdeg_igg)
+}
+groups <- list(
+  "18-55" = shared(6.95e-6, 0.44, 0.66, 0.030),
+  "56-69" = shared(1.45e-5, 0.44, 0.61, 0.022)
+)
+# Clinical data points (log10 IgG) digitised from Figure 3a/3b.
+clinical <- data.frame(
+  group = rep(c("18-55", "56-69"), each = 3),
+  day = rep(c(28, 42, 56), 2),
+  log10_igg = c(4.0, 4.45, 4.3, 3.65, 4.35, 4.2)
+)
+
+adeno <- list()
+for (g in names(groups)) {
+  for (k4v in c(0.005, 0.001)) {
+    s <- solve_xu(ev_adeno, c(groups[[g]], k_igm_igg = k4v))
+    adeno[[paste(g, k4v)]] <- transform(s, group = g, k_igm_igg = paste("k4 =", k4v))
+  }
+}
+adeno <- bind_rows(adeno)
+# Day 28 is read just before the second dose.
+fit_vs_data <- do.call(rbind, lapply(split(adeno, list(adeno$group, adeno$k_igm_igg), drop = TRUE), function(s) {
+  d <- clinical[clinical$group == s$group[1], ]
+  d$k_igm_igg <- s$k_igm_igg[1]
+  d$log10_sim <- log10(vapply(ifelse(d$day == 28, 27.95, d$day),
+                              function(t) value_at(s, "igg", t), numeric(1)))
+  d
+}))
+rownames(fit_vs_data) <- NULL
+knitr::kable(fit_vs_data, digits = 2)
+
+stopifnot(
+  !anyNA(adeno$igg), all(adeno$igg >= 0),
+  # Documents the gap: at day 28 the printed estimates sit more than 1.5 log10
+  # units below the clinical point for every group and k4. This goes red if a
+  # later change makes Figure 3 reproducible.
+  all(fit_vs_data$log10_sim[fit_vs_data$day == 28] < fit_vs_data$log10_igg[fit_vs_data$day == 28] - 1.5)
+)
+
+ggplot(adeno, aes(time, log10(pmax(igg, 1e-3)), colour = k_igm_igg)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(data = clinical, aes(day, log10_igg), inherit.aes = FALSE, shape = 8, size = 2.5) +
+  geom_vline(xintercept = 28, linetype = "dashed", colour = "grey60") +
+  facet_wrap(~group) +
+  labs(x = "Time (days after first injection)", y = "log10 IgG",
+       title = "Figure 3: Table 5 estimates vs digitised clinical IgG (stars)") +
+  theme_bw()
+```
+
+The clinical points use the paper's units for IgG, and the model's antibody
+amounts are arbitrary molecule counts. The paper does not say how the two
+scales were matched, which may be part of the gap. Table 6 (BNT162b2 per-group
+estimates) and Supplementary Table S1 (per-subject estimates) are fits of the
+same structure to a second clinical dataset; they are listed in the source but
+are not solved here, because no published figure overlays them with
+reproducible model output.
+
+# Assumptions and deviations
+
+* **Printed Table 2 vs the as-run figures.** The packaged model carries the
+  printed Table 2 values. The theoretical figures were generated with
+  $k_4 = 0.001$ (Figures 2, 4, 5, 10), $k_{18} = k_{19} = 0.05$ (Figure 4) and
+  $k_{14} = 0.2$ (Figure 5); these are applied as overrides above and gated
+  against digitised figure values. Table 2 is captioned "Initial value of the
+  calibrated model parameters", so the printed values may be starting values
+  rather than the values the figures used; the paper does not print a second
+  set.
+* **Figure 3 not reproducible.** See that section. No reading of the
+  identifiability constraints, and neither $k_4$, reproduces the fitted curve
+  from the Table 5 estimates.
+* **Deterministic typical-value model.** The paper describes its fits as
+  non-linear mixed-effects, but the objective it prints (Equation 10) is a
+  log-scale sum of squares and it reports per-group estimates and
+  between-subject mean +/- SD (Table 6), with no random-effect variances.
+  Interindividual variability and residual error are therefore fixed at zero.
+* **Self-antigen held constant.** The sixth ODE is set to zero in the source
+  ("the concentration of self-antigen-like substances is considered
+  constant"); `self_antigen` is a state with `d/dt = 0` initialised to
+  `rbase_self_antigen = 1e6` (Table 3). Figure 10's "original" Case 1 uses 1e5.
+* **Dosing vs. initial conditions.** The paper sets the antigen or mRNA
+  inoculum as the state's initial value (Table 3). Here it is delivered as a
+  bolus into the `antigen` or `mrna` compartment at the dose time, which is
+  equivalent for a state that starts at zero and makes booster schedules
+  explicit. A continuous solve through the booster reproduces Figure 2, so the
+  figure's second-dose curves continue from the first-dose state.
+* **Vaccine class via parameters, not separate models.** One structural model
+  represents all three classes; the class is selected by which compartment is
+  dosed and by `kgrow_antigen` (0 for inactivated/mRNA, 0.3 for attenuated in Table 2).
+  `kgrow_antigen` defaults to 0 in the packaged model.
+* **Arbitrary units.** Antigen, mRNA and antibody amounts are molecule counts
+  in arbitrary units, as in the source.
+* **Digitisation.** Figure values were read from the published PNG figures:
+  the Figure 2 day-50 and day-100 IgG and all Figure 10 points by pixel
+  measurement against the axis ticks, the other peaks from the curve maxima
+  against the grid. The tolerances in each table reflect that precision.
+* **Solver.** The source uses MATLAB `ode15s`; here `lsoda` with tight
+  tolerances and a large step budget is used.

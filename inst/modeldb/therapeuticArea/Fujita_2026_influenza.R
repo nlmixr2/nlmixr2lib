@@ -50,8 +50,6 @@ Fujita_2026_influenza <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lv0")
-
   compartmentData <- list(
     target = list(
       analyte = "uninfected respiratory epithelial target cells (fraction of the value at inoculation)",
@@ -99,46 +97,46 @@ Fujita_2026_influenza <- function() {
   )
 
   ini({
-    lbeta <- log(5.55e-4)
+    lkinfect <- log(5.55e-4)
     label("Scaled rate constant for infection beta, influenza A ((TCID50/mL)^-1*day^-1)") # S8 Table: beta population value 5.55 x 10^-4 (unit printed as (RNA copies/mL)^-1 day^-1)
-    lgamma <- log(14.7)
+    lkgrow_virus <- log(14.7)
     label("Maximum rate constant for viral replication gamma, influenza A (1/day)") # S8 Table: gamma population value 14.7 day^-1
-    ldelta <- log(5.18)
+    lkdeath_infected <- log(5.18)
     label("Death rate of infected cells delta, influenza A (1/day)") # S8 Table: delta population value 5.18 day^-1
-    lv0 <- log(0.492)
+    lrbase_virus <- log(0.492)
     label("Viral titre at inoculation V(0), influenza A (TCID50/mL)") # S8 Table: V(0) population value 0.492 TCID50/mL
 
-    e_influenza_b_beta <- 1.65
+    cov_influenza_b_kinfect <- 1.65
     label("Influenza B shift in log(beta) (unitless)") # S8 Table: covariate for genotype B on beta = 1.65 (Wald p = 1.37 x 10^-2)
-    e_influenza_b_gamma <- -0.739
+    cov_influenza_b_kgrow_virus <- -0.739
     label("Influenza B shift in log(gamma) (unitless)") # S8 Table: covariate for genotype B on gamma = -0.739 (Wald p = 2.47 x 10^-13)
-    e_influenza_b_delta <- -0.595
+    cov_influenza_b_kdeath_infected <- -0.595
     label("Influenza B shift in log(delta) (unitless)") # S8 Table: covariate for genotype B on delta = -0.595 (Wald p = 2.98 x 10^-3)
-    e_influenza_b_V0 <- 0.959
+    cov_influenza_b_V0 <- 0.959
     label("Influenza B shift in log(V(0)) (unitless)") # S8 Table: covariate for genotype B on V(0) = 0.959 (Wald p = 0.659)
 
     # S8 Table column 'Variance of individual parameters'. Read as the Monolix
     # standard deviation omega and squared here; see the vignette for the
     # evidence from the S9 Table individual estimates.
-    etalbeta ~ 7.1824 # S8 Table: beta 2.68; 2.68^2
-    etalgamma ~ 0.00912025 # S8 Table: gamma 9.55 x 10^-2; 0.0955^2
-    etaldelta ~ 0.168921 # S8 Table: delta 0.411; 0.411^2
-    etalv0 ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
+    etalkinfect ~ 7.1824 # S8 Table: beta 2.68; 2.68^2
+    etalkgrow_virus ~ 0.00912025 # S8 Table: gamma 9.55 x 10^-2; 0.0955^2
+    etalkdeath_infected ~ 0.168921 # S8 Table: delta 0.411; 0.411^2
+    etalrbase_virus ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
 
     addSd <- fixed(0)
     label("Additive residual SD on log10 viral titre; not reported (log10 TCID50/mL)")
   })
 
   model({
-    beta <- exp(lbeta + e_influenza_b_beta * INFLUENZA_B + etalbeta)
-    gamma <- exp(lgamma + e_influenza_b_gamma * INFLUENZA_B + etalgamma)
-    delta <- exp(ldelta + e_influenza_b_delta * INFLUENZA_B + etaldelta)
-    V0 <- exp(lv0 + e_influenza_b_V0 * INFLUENZA_B + etalv0)
+    kinfect <- exp(lkinfect + cov_influenza_b_kinfect * INFLUENZA_B + etalkinfect)
+    kgrow_virus <- exp(lkgrow_virus + cov_influenza_b_kgrow_virus * INFLUENZA_B + etalkgrow_virus)
+    kdeath_infected <- exp(lkdeath_infected + cov_influenza_b_kdeath_infected * INFLUENZA_B + etalkdeath_infected)
+    V0 <- exp(lrbase_virus + cov_influenza_b_V0 * INFLUENZA_B + etalrbase_virus)
 
     # Equation 1: target-cell fraction f and viral titre V, with free virus
     # in quasi-steady state with infected cells.
-    d/dt(target) <- -beta * target * virus
-    d/dt(virus) <- gamma * target * virus - delta * virus
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(virus) <- kgrow_virus * target * virus - kdeath_infected * virus
     target(0) <- 1
     virus(0) <- V0
 

@@ -142,8 +142,8 @@ collects them in one place for review.
 | `lvc_cloca` (Vc,iaM) | 23.7 L/70 kg | Table 2 `V_c,iaM` (95% CI 19.7-27.7) |
 | `lq_cloca` (QiaM) | 10.8 L/h/70 kg | Table 2 `Q_iaM` (95% CI 8.02-13.6) |
 | `lvp_cloca` (Vp,iaM) | 61.3 L/70 kg | Table 2 `V_p,iaM` (95% CI 50.3-72.3) |
-| `e_wt_cl` | 0.75, fixed | Methods 2.2 final paragraph |
-| `e_wt_vc` | 1, fixed | Methods 2.2 final paragraph |
+| `cov_wt_cl` | 0.75, fixed | Methods 2.2 final paragraph |
+| `cov_wt_vc` | 1, fixed | Methods 2.2 final paragraph |
 | `etalvc` | 45.82% CV | Table 2 IIV(V_c,P); omega^2 = log(1 + CV^2) |
 | `etalvc_cloca` | 25.06% CV | Table 2 IIV(V_c,iaM) |
 | `etalfdepotStudy1` / `Study2` | 42.66% / 25.88% CV | Table 2 IIV(F_st1), IIV(F_st2) |
@@ -438,7 +438,10 @@ PKNCA block, and each is run twice -- once on the individual-prediction scale
 paper's proportional residual error). The published means are means of
 *observed* subject Cmax values, so the observed-data scale is the like-for-like
 comparator; the individual-prediction scale is shown alongside to make the size
-of the residual-error contribution visible.
+of the residual-error contribution visible. Tiny negative ODE solver noise in
+`ipredSim` and occasional negative draws from the linear-scale proportional
+residual error (`sim`) are floored at `0` before PKNCA (with pre-dose `time = 0`
+set to `0`) so the sampling time grid remains intact.
 
 ```{r pknca-data}
 nca_times <- sim |>
@@ -451,8 +454,11 @@ nca_long <- sim |>
   semi_join(nca_times, by = c("study", "time")) |>
   select(id, time, arm, study, analyte, ipredSim, sim) |>
   tidyr::pivot_longer(c(ipredSim, sim), names_to = "scale", values_to = "Cc") |>
-  mutate(scale = if_else(scale == "ipredSim",
-                         "Individual prediction", "With residual error")) |>
+  mutate(
+    scale = if_else(scale == "ipredSim",
+                    "Individual prediction", "With residual error"),
+    Cc = if_else(time == 0, 0, pmax(Cc, 0))
+  ) |>
   filter(!is.na(Cc))
 
 # Guarantee a time = 0 row per profile; pre-dose concentration is zero for an

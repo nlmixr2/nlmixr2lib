@@ -16,15 +16,23 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
   paper_specific_compartments <- c(
     "dar",
     "tumor_ext_tab",
-    "tumor_bound_tab",
+    "tumor_tab_bound",
     "tumor_endo_tab",
     "tumor_intra_dxd",
     "tumor_ext_dxd",
     "gh2ax"
   )
   paper_specific_parameters <- c(
-    "lkdiff",
-    "lkup"
+    "lk_diffusion_dxd",
+    "tumor_vol_mm3",
+    "d_tab",
+    "d_dxd",
+    "rpc_n87",
+    "rpc_capan1",
+    "rpc_jimt1",
+    "rpc_mdamb468",
+    "perm_vascular_mab",
+    "perm_vascular_dxd"
   )
 
   compartmentData <- list(
@@ -48,7 +56,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    tumor_bound_tab = list(
+    tumor_tab_bound = list(
       analyte = "trastuzumab deruxtecan-HER2 complex",
       units = "nM",
       specimen = "tumor",
@@ -128,27 +136,27 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lq_tab <- log(0.078); label("Total antibody intercompartmental clearance Q_mAb (L/kg/day)") # Table S2: 0.078 (SEM 0.04); control stream THETA(3) 0.078
     lvp_tab <- log(0.0816); label("Total antibody peripheral volume Vper_mAb (L/kg)") # Table S2: 0.082 (SEM 0.007); control stream THETA(4) 0.0816
     lkdec <- log(0.034219); label("DXd deconjugation rate kdec (1/day)") # Table S2: 0.034 (SEM 0.002); control stream THETA(5) 0.034219; Results 'kdec = 0.034 day-1'
-    dar0 <- fixed(8); label("Nominal drug-to-antibody ratio at dosing DAR0 (unitless)") # Table S2: DAR0 = 8, Fixed
+    mdar <- fixed(8); label("Nominal drug-to-antibody ratio at dosing DAR0 (unitless)") # Table S2: DAR0 = 8, Fixed
     lcl_dxd <- log(96.574); label("Released DXd clearance CL_Drug (L/kg/day)") # Table S2: 96.6 (SEM 15.5); control stream THETA(6) 96.574
     lvc_dxd <- log(43.522); label("Released DXd volume Vc_Drug (L/kg)") # Table S2: 43.5 (SEM 24.9); control stream THETA(7) 43.522
 
     # Tumor geometry and transport (Table S2; Shah et al. Krogh-cylinder model)
     tumor_vol_mm3 <- fixed(300); label("Tumor volume at dosing (mm^3)") # Table S2 R_tumor and TV notes: 'assuming a 300 mm3 tumor'; control stream TV_mm = 300
     bw <- fixed(0.02); label("Mouse body weight (kg)") # Table S2 TV note: 'a 20 g mouse'; control stream BW = 20/1000
-    p_tab <- fixed(243.648); label("Antibody vascular permeability P_mAb (um/day)") # Table S2: 243.6, Fixed; control stream PADC = 243.6480
+    perm_vascular_mab <- fixed(243.648); label("Antibody vascular permeability P_mAb (um/day)") # Table S2: 243.6, Fixed; control stream PADC = 243.6480
     d_tab <- fixed(0.011); label("Antibody diffusivity D_mAb (cm^2/day)") # Table S2: 0.011, Fixed
-    eps_tab <- fixed(0.24); label("Tumor void fraction for antibody epsilon_mAb (fraction)") # Table S2: 0.24, Fixed
+    void_frac_tab <- fixed(0.24); label("Tumor void fraction for antibody epsilon_mAb (fraction)") # Table S2: 0.24, Fixed
     r_capillary <- fixed(8); label("Capillary radius R_cap (um)") # Table S2: 8
     r_krogh <- fixed(75); label("Krogh cylinder radius R_Krogh (um)") # Table S2: 75
-    p_dxd <- fixed(21000); label("DXd vascular permeability P_Drug (um/day)") # Table S2: 21000, Fixed
+    perm_vascular_dxd <- fixed(21000); label("DXd vascular permeability P_Drug (um/day)") # Table S2: 21000, Fixed
     d_dxd <- fixed(0.25); label("DXd diffusivity D_Drug (cm^2/day)") # Table S2: 0.25, Fixed
-    eps_dxd <- fixed(0.44); label("Tumor void fraction for DXd epsilon_Drug (fraction)") # Table S2: 0.44, Fixed
+    void_frac_dxd <- fixed(0.44); label("Tumor void fraction for DXd epsilon_Drug (fraction)") # Table S2: 0.44, Fixed
 
     # HER2 binding and cellular processing (Table S2)
     lkoff <- fixed(log(0.336)); label("T-DXd/HER2 dissociation rate koff (1/day)") # Table S2: 0.336, Fixed (= 0.014 1/h)
     kd <- fixed(0.0477); label("T-DXd/HER2 equilibrium dissociation constant KD (nM)") # Table S2: 0.047, Fixed; control stream KD = 47.7/(10**9) in mmol/L = 0.0477 nM
     lkdeg <- fixed(log(7.2)); label("Endosomal/lysosomal ADC degradation rate kdeg (1/day)") # Table S2: 7.2 (= in-vitro 0.3 1/h)
-    lkdiff <- fixed(log(16.8)); label("DXd influx = efflux rate across the tumor cell membrane kdiff (1/day)") # Table S2: 16.8 (= in-vitro kinD 0.7 1/h, Table S1)
+    lk_diffusion_dxd <- fixed(log(16.8)); label("DXd influx = efflux rate across the tumor cell membrane kdiff (1/day)") # Table S2: 16.8 (= in-vitro kinD 0.7 1/h, Table S1)
     lkup <- log(0.51); label("Non-specific antibody uptake into tumor cells KUP (1/day)") # Table S2: 0.51 (SEM 0.05), model derived
     v_tumor_cell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
 
@@ -181,7 +189,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     koff <- exp(lkoff)
     kon <- koff / kd
     kdeg <- exp(lkdeg)
-    kdiff <- exp(lkdiff)
+    k_diffusion_dxd <- exp(lk_diffusion_dxd)
     kup <- exp(lkup)
     kin <- exp(lkin)
     kout <- kin
@@ -203,38 +211,38 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
 
     # Exchange rate constants (1/day): vessel-wall permeation (um/day, um) plus
     # surface diffusion (cm^2/day, cm)
-    kexch_tab <- 2 * p_tab * r_capillary / r_krogh^2 + 6 * d_tab / rtumor^2
-    kexch_dxd <- 2 * p_dxd * r_capillary / r_krogh^2 + 6 * d_dxd / rtumor^2
+    kexch_tab <- 2 * perm_vascular_mab * r_capillary / r_krogh^2 + 6 * d_tab / rtumor^2
+    kexch_dxd <- 2 * perm_vascular_dxd * r_capillary / r_krogh^2 + 6 * d_dxd / rtumor^2
 
     Cc_tab <- central_tab / vc_tab
     Cc_dxd <- central_dxd / vc_dxd
 
-    dar(0) <- dar0
+    dar(0) <- mdar
     gh2ax(0) <- kin / kout
 
     # Plasma (Eqs 17-19, 11)
     d/dt(central_tab) <- -cl_tab / vc_tab * central_tab -
       q_tab * (Cc_tab - peripheral1_tab / vp_tab) -
-      tvbw * kexch_tab * (Cc_tab - tumor_ext_tab / eps_tab)
+      tvbw * kexch_tab * (Cc_tab - tumor_ext_tab / void_frac_tab)
     d/dt(peripheral1_tab) <- q_tab * (Cc_tab - peripheral1_tab / vp_tab)
     d/dt(central_dxd) <- -cl_dxd / vc_dxd * central_dxd +
       (kdec + cl_tab / vc_tab) * dar * central_tab -
-      tvbw * kexch_dxd * (Cc_dxd - tumor_ext_dxd / eps_dxd)
+      tvbw * kexch_dxd * (Cc_dxd - tumor_ext_dxd / void_frac_dxd)
     d/dt(dar) <- -kdec * dar
 
     # Tumor (Eqs 20-24); states are tumor concentrations (nM)
-    d/dt(tumor_ext_tab) <- kexch_tab * (Cc_tab - tumor_ext_tab / eps_tab) -
-      kon * tumor_ext_tab * (ag - tumor_bound_tab) / eps_tab +
-      koff * tumor_bound_tab - kup * tumor_ext_tab
-    d/dt(tumor_bound_tab) <- kon * tumor_ext_tab * (ag - tumor_bound_tab) / eps_tab -
-      koff * tumor_bound_tab - kint * tumor_bound_tab
-    d/dt(tumor_endo_tab) <- kint * tumor_bound_tab + kup * tumor_ext_tab -
+    d/dt(tumor_ext_tab) <- kexch_tab * (Cc_tab - tumor_ext_tab / void_frac_tab) -
+      kon * tumor_ext_tab * (ag - tumor_tab_bound) / void_frac_tab +
+      koff * tumor_tab_bound - kup * tumor_ext_tab
+    d/dt(tumor_tab_bound) <- kon * tumor_ext_tab * (ag - tumor_tab_bound) / void_frac_tab -
+      koff * tumor_tab_bound - kint * tumor_tab_bound
+    d/dt(tumor_endo_tab) <- kint * tumor_tab_bound + kup * tumor_ext_tab -
       kdeg * tumor_endo_tab
     d/dt(tumor_intra_dxd) <- kdeg * tumor_endo_tab * dar -
-      kdiff * (tumor_intra_dxd - tumor_ext_dxd)
-    d/dt(tumor_ext_dxd) <- kdiff * (tumor_intra_dxd - tumor_ext_dxd) +
-      kdec * dar * (tumor_bound_tab + tumor_ext_tab) +
-      kexch_dxd * (Cc_dxd - tumor_ext_dxd / eps_dxd)
+      k_diffusion_dxd * (tumor_intra_dxd - tumor_ext_dxd)
+    d/dt(tumor_ext_dxd) <- k_diffusion_dxd * (tumor_intra_dxd - tumor_ext_dxd) +
+      kdec * dar * (tumor_tab_bound + tumor_ext_tab) +
+      kexch_dxd * (Cc_dxd - tumor_ext_dxd / void_frac_dxd)
 
     # Released DXd in tumor (Eq 25)
     Ctumor_dxd <- tumor_intra_dxd + tumor_ext_dxd
@@ -244,6 +252,6 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     gh2ax_pct <- 100 * gh2ax
 
     # Intact T-DXd (Eq 16): total antibody scaled by DAR / DAR0
-    Cc <- Cc_tab * dar / dar0
+    Cc <- Cc_tab * dar / mdar
   })
 }

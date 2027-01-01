@@ -69,7 +69,7 @@ Tang_2020_nintedanib_fvc <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Exponential effect on baseline FVC, exp(e_ht_rbase * (HT - 170))",
+        "Exponential effect on baseline FVC, exp(cov_ht_rbase * (HT - 170))",
         "(Table S1 'Height on alpha' = 0.0135). Table S1 prints neither the",
         "covariate equation nor the centring value; the exponential form",
         "and the 170 cm centre are the maintainers' choice (see the vignette",
@@ -84,7 +84,7 @@ Tang_2020_nintedanib_fvc <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Exponential effect on baseline FVC, exp(e_age_rbase * (AGE - 67))",
+        "Exponential effect on baseline FVC, exp(cov_age_rbase * (AGE - 67))",
         "(Table S1 'Age on alpha' = -0.00474). Centring at 67 years, the",
         "INPULSIS median used by the exacerbation models, is the",
         "maintainers' choice; Table S1 prints none."
@@ -97,7 +97,7 @@ Tang_2020_nintedanib_fvc <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste(
-        "Exponential effect on baseline FVC, exp(e_sexf_rbase * SEXF), so a",
+        "Exponential effect on baseline FVC, exp(cov_sexf_rbase * SEXF), so a",
         "woman has a 17 % lower typical baseline FVC (Table S1 'Female sex",
         "on alpha' = -0.188; the label fixes male as the reference)."
       ),
@@ -145,9 +145,9 @@ Tang_2020_nintedanib_fvc <- function() {
     slope_dose100mg <- -0.114; label("Annual rate of change in FVC under nintedanib 100 mg twice daily (L/year)") # Table S1 part 2 'Slope for nintedanib 100 mg bid (beta 100, L/year)' = -0.114 (RSE 22.2%)
     slope_dose150mg <- -0.109; label("Annual rate of change in FVC under nintedanib 150 mg twice daily (L/year)") # Table S1 part 2 'Slope for nintedanib 150 mg bid (beta 150, L/year)' = -0.109 (RSE 10.7%)
 
-    e_ht_rbase <- 0.0135; label("Exponential effect of height on baseline FVC (1/cm)") # Table S1 part 2 'Height on alpha' = 0.0135 (RSE 5.32%)
-    e_age_rbase <- -0.00474; label("Exponential effect of age on baseline FVC (1/year)") # Table S1 part 2 'Age on alpha' = -0.00474 (RSE 14.4%)
-    e_sexf_rbase <- -0.188; label("Exponential effect of female sex on baseline FVC (unitless)") # Table S1 part 2 'Female sex on alpha' = -0.188 (RSE 7.92%)
+    cov_ht_rbase <- 0.0135; label("Exponential effect of height on baseline FVC (1/cm)") # Table S1 part 2 'Height on alpha' = 0.0135 (RSE 5.32%)
+    cov_age_rbase <- -0.00474; label("Exponential effect of age on baseline FVC (1/year)") # Table S1 part 2 'Age on alpha' = -0.00474 (RSE 14.4%)
+    cov_sexf_rbase <- -0.188; label("Exponential effect of female sex on baseline FVC (unitless)") # Table S1 part 2 'Female sex on alpha' = -0.188 (RSE 7.92%)
 
     etalrbase ~ 0.04396 # Table S1 part 2 'IIV on alpha (CV%)' = 21.2 (RSE 1.68%); log(1 + 0.212^2) = 0.04396
     etaslope_placebo ~ 0.059049 # Table S1 part 2 'IIV on beta (SD, L/year)' = 0.243 (RSE 4.33%); 0.243^2 = 0.059049; additive, shared by all four dose-level slopes
@@ -160,9 +160,9 @@ Tang_2020_nintedanib_fvc <- function() {
     # reference, centred at 170 cm and 67 years.
     rbase <- exp(
       lrbase +
-        e_ht_rbase * (HT - 170) +
-        e_age_rbase * (AGE - 67) +
-        e_sexf_rbase * SEXF +
+        cov_ht_rbase * (HT - 170) +
+        cov_age_rbase * (AGE - 67) +
+        cov_sexf_rbase * SEXF +
         etalrbase
     )
 

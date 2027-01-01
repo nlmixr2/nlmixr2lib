@@ -1,0 +1,15 @@
+names:
+- ldf_adipose
+- ldf_muscle
+- ldf_pmn
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ldf_adipose: 'Log scale. Distribution factor of adipose interstitial fluid: drug concentration there relative to plasma.'
+  ldf_muscle: Log scale. Distribution factor of muscle interstitial fluid relative to plasma.
+  ldf_pmn: Log scale. Distribution factor of polymorphonuclear leukocyte cytosol relative to plasma.
+example_models:
+- Hughes_2020_azithromycin.R
+- Zheng_2014_azithromycin.R
+gloss: tissue-fluid to plasma distribution factors of a microdialysis and leukocyte distribution model
+section: Parameters shared within one model lineage

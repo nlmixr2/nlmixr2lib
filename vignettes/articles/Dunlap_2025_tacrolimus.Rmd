@@ -61,10 +61,10 @@ The table below collects the entries in one place.
 | `lcl` (CL/F at TBW=70 kg, PM, MAC) | 23 L/h | Table 2, RCM column, TVCL/F row (Eq. 6) |
 | `lvp` (V2/F at TBW=70 kg) | 1153 L | Table 2, RCM column, TVV2/F row (Eq. 7) |
 | `lq`  (Q/F at TBW=70 kg) | 43 L/h | Table 2, RCM column, TVQ/F row (Eq. 8) |
-| `e_wt_cl_q` (allometric exponent on CL/F and Q/F) | 0.75 (FIX) | Table 2, RCM column, TVCL/F~TBW and TVQ/F~TBW rows |
-| `e_wt_vc_vp` (allometric exponent on V1/F and V2/F) | 1 (FIX) | Table 2, RCM column, TVV1/F~TBW and TVV2/F~TBW rows |
-| `e_cyp3a5_expr_cl` (CYP3A5 IM or NM factor on CL/F) | 2.14 [1.67, 2.74] | Table 2, RCM column, TVCL/F~CYP3A5 IM or NM row |
-| `e_hct_cond_ric_cl` (RIC factor on CL/F) | 0.63 [0.51, 0.77] | Table 2, RCM column, TVCL/F~RIC row |
+| `cov_wt_cl_q` (allometric exponent on CL/F and Q/F) | 0.75 (FIX) | Table 2, RCM column, TVCL/F~TBW and TVQ/F~TBW rows |
+| `cov_wt_vc_vp` (allometric exponent on V1/F and V2/F) | 1 (FIX) | Table 2, RCM column, TVV1/F~TBW and TVV2/F~TBW rows |
+| `cov_cyp3a5_expr_cl` (CYP3A5 IM or NM factor on CL/F) | 2.14 [1.67, 2.74] | Table 2, RCM column, TVCL/F~CYP3A5 IM or NM row |
+| `cov_hct_cond_ric_cl` (RIC factor on CL/F) | 0.63 [0.51, 0.77] | Table 2, RCM column, TVCL/F~RIC row |
 | IIV V1/F (omega^2 = log(0.95^2 + 1) = 0.64317) | 95% CV | Table 2, RCM column, IIV V1/F row |
 | IIV CL/F (omega^2 = log(0.55^2 + 1) = 0.26429) | 55% CV | Table 2, RCM column, IIV CL/F row |
 | IIV V2/F (omega^2 = log(0.66^2 + 1) = 0.36158) | 66% CV | Table 2, RCM column, IIV V2/F row |

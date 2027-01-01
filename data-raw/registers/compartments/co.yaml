@@ -13,7 +13,7 @@ example_models: Bienert_2020_propofol_fentanyl.R
 notes: Holds a blood flow, not a drug concentration. Lower-case, in the PD-state family
   with `hr`, `map` and `sbp`. Distinct from the ventricle-specific neonatal outputs
   `rvo` and `lvo` (mL/kg/min), from the physiological PBPK constant `qc` / `lqc` in
-  `parameter-names.md` (a fixed or randomly drawn flow parameter, not an observed
+  `data-raw/registers/parameters/` (a fixed or randomly drawn flow parameter, not an observed
   output), and from the `co` turnover state in `Snelder_2013_cardiovascular_rat.R`,
   which is the same quantity declared as a paper-specific compartment.
 gloss: canonical total cardiac output output

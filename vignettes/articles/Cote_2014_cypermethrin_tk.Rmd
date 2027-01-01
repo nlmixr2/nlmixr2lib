@@ -62,7 +62,7 @@ in the paper; the table below collects them.
 | `kmet_cis` / `kmet_trans` | 13.9 / 20.8 | 1/h | Table 2 (`kmetabolism`) |
 | `kelim_cisdcca` / `kelim_transdcca` / `kelim_3pba` | 0.184 / 0.157 / 0.095 | 1/h | Table 2 (`kelim`) |
 | `w_cisdcca` / `w_transdcca` / `w_3pba` | 0.6081 / 1.5022 / 0.2553 | 1/h^2 | derived from Table 2 asymptotic urinary % (see below) |
-| `foral` | 0.80 (fixed) | fraction | Results text |
+| `fa` | 0.80 (fixed) | fraction | Results text |
 | `fderm_cis` / `fderm_trans` | 0.0125 / 0.0082 | fraction | Table 2 (`fabs_dermal` 1.25% / 0.820%) |
 
 The ODE system reproduces Appendix S1 of the paper (one input compartment per

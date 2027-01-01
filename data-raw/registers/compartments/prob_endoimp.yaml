@@ -14,6 +14,10 @@ example_models:
 - Mukherjee_2018_tofacitinib_endoimp_ctrough.R
 - Dreesen_2019_infliximab.R
 - Yu_2024_ulcerativeColitis_endoimp_mbma.R
+- Kassir_2022_etrolizumab_hibiscus_induction_endoimp.R
+- Kassir_2022_etrolizumab_hickory_induction_endoimp.R
+- Kassir_2022_etrolizumab_hickory_maintenance_endoimp.R
+- Kassir_2022_etrolizumab_laurel_maintenance_endoimp.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
   the improvement criterion per model**: in the founding paper it is a >= 50% reduction
   from the patient''s baseline Simple Endoscopic Score for Crohn''s Disease. The distinction

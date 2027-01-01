@@ -91,12 +91,14 @@ Bulitta_2009_ceftazidime <- function() {
     notes = "In-vitro pharmacodynamic study; no human or animal subjects. Final NONMEM fit reports the additive residual SD on log10(CFU/mL) only (sigma = 0.224); IIV / between-replicate etas were not estimated because the duplicate-run variability was small. An S-ADAPT confirmation run with BSV on every parameter is reported in Table 2 but those BSV variances are not packaged. Parameters here reproduce the PAO1 NONMEM column of Table 2."
   )
 
+  paper_specific_parameters <- c("log10_frr", "lmtt12", "ratio_kout_k12", "log10_c50sig")
+
   ini({
     # ---- Initial inoculum and carrying capacity ------------------------------
     # Default log10 CFUo set to the middle of the studied range (10^7.37); the
     # paper's Table 2 lists fit values 6.01 / 7.37 / 8.10 for the three studied
     # inocula. Override this parameter to simulate other CFUo.
-    log10_cfuo <- 7.37
+    log10_cfu0 <- 7.37
     label("Initial total inoculum CFUo (log10 CFU/mL)")  # Bulitta 2009 Table 2, "Log 10 IC for 10^7 CFU/ml"
     log10_cfumax <- 9.78
     label("Maximum population size CFUmax (log10 CFU/mL)")  # Bulitta 2009 Table 2, "Log 10 CFU max"
@@ -188,7 +190,7 @@ Bulitta_2009_ceftazidime <- function() {
     ec50dr  <- exp(lec50_drug)
     kdeg    <- exp(lkdeg)
     cfumax  <- 10 ^ log10_cfumax
-    cfuo    <- 10 ^ log10_cfuo
+    cfu0    <- 10 ^ log10_cfu0
     frr     <- 10 ^ log10_frr
 
     # ---- Total viable count and replication-efficiency factor (Eqs 7-8) -----
@@ -250,14 +252,14 @@ Bulitta_2009_ceftazidime <- function() {
     # The signal-molecule peripheral pool starts at its quasi-steady-state
     # ratio CFUo*kS12/kS21 (paper Eq 12 IC) so that the signal system begins
     # at balance. Autolysin pools start at zero (no drug pre-exposure).
-    bact_s1(0) <- cfuo * (1 - frr)
+    bact_s1(0) <- cfu0 * (1 - frr)
     bact_s2(0) <- 0
-    bact_r1(0) <- cfuo * frr
+    bact_r1(0) <- cfu0 * frr
     bact_r2(0) <- 0
     alys_s(0)  <- 0
     alys_r(0)  <- 0
-    csig1(0)   <- cfuo
-    csig2(0)   <- cfuo * kS12 / kS21
+    csig1(0)   <- cfu0
+    csig2(0)   <- cfu0 * kS12 / kS21
     # cb is set by the dosing event at time 0 (user supplies the broth
     # ceftazidime concentration in mg/L as the dose amount into cb).
 

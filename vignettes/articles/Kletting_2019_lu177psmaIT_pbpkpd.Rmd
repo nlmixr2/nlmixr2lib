@@ -87,11 +87,11 @@ Table 1 of the paper.
 | Element | Value | Source location |
 |---|---|---|
 | PBPK equations (bound, internalised, vascular, interstitial, kidney, veins, arteries, protein-bound) | -- | Supplement A, Eqs. 1-13; Supplemental Figures A, B1-B3, C, D |
-| `kon`, `kd`, `kint`, `kpr`, `lambda_phy` | 0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5 /min | Supplemental Table A1 |
+| `kon`, `kd`, `kint`, `kbind_serum_protein`, `kdecay_physical` | 0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5 /min | Supplemental Table A1 |
 | `lrdens_kidney`, `lrdens_tumor1`, `lrdens_tumor2` | log(16), log(45), log(45) nmol/L | Supplemental Table C1 |
 | `lkrel_kidney`, `lkrel_tumor1`, `lkrel_tumor2` | log(2.2e-4), log(1.4e-4), log(1.4e-4) /min | Supplemental Table C1 |
 | `lq_tumor1_density`, `lq_tumor2_density`, `lq_tumor_rest_density`, `lq_kidney_density` | log(0.14), log(0.14), log(0.06), log(4.0) mL/min/g | Supplemental Table C1 |
-| `lalpha_tumor` | log(0.0172) /Gy | Abstract, Results, Table 2 |
+| `lradiosensitivity_linear_tumor` | log(0.0172) /Gy | Abstract, Results, Table 2 |
 | IIV (`etal...`) | omega^2 = log(1 + (SD/mean)^2) | Supplemental Table C1 (SDs); Table 2 (alpha) |
 | `abratio_tumor`, `krepair_tumor` | 1.49 Gy, ln(2)/60/1.9 /min | Tumor Effect Model text; Supplemental Table A2 |
 | `abratio_kidney`, `krepair_kidney` | 2.5 Gy, ln(2)/60/2.8 /min | Supplemental Table A2 |
@@ -99,8 +99,8 @@ Table 1 of the paper.
 | `rdens_salgland`, `krel_salgland`, `fperf_salgland`, `kps_salgland` | 42 nmol/L, 3.7e-4 /min, 0.16 and 0.4 mL/min/g | Supplemental Table A1 |
 | `rfrac_tumorrest`, `rfrac_prostate`, `rfrac_liver`, `rfrac_spleen`, `rfrac_gi` | 1, 0.1, 0.05, 0.2, 0.06 | Supplemental Table A1 (prostate factor: see Assumptions) |
 | `q_prostate_density`, `ps_tumor_density`, `ps_muscle_density`, `ps_liver_density`, `ps_prostate_density` | 0.18, 0.6, 0.02, 2, 0.1 mL/min/g | Supplemental Table A1 |
-| `phi_gfr`, `f_ex` | 0.66, 0.96 | Supplemental Table A1 |
-| `xk` | 0.18 | Begum 2018 Supplemental Table C1 (see Assumptions) |
+| `ratio_sieving_ligand_edta`, `f_excreted_filtered` | 0.66, 0.96 | Supplemental Table A1 |
+| `f_filtration` | 0.18 | Begum 2018 Supplemental Table C1 (see Assumptions) |
 | Renal serum flow `F_K = (f_K,C - 0.026*Age) * V_K * (1-H)`, `GFR = F_K * x_k` | -- | Supplemental Table A1 |
 | Organ volumes (`c * BW/71`), vascular and interstitial fractions, alpha ratios, serum flow fractions | -- | Supplemental Table A1 |
 | Tumour volume (Eq. 1), BED (Eq. 2), Lea-Catcheside factor (Eq. 3), dose rate and dose (Eqs. 4-5) | -- | Main text; Supplement A Eqs. 14-18 |
@@ -495,7 +495,7 @@ predictions: the reduction rises with BED and lesions with BED below about
 The same structure describes the 68Ga-PSMA-HBED-CC PET tracer with the 68Ga
 decay constant and the PET sieving ratio of Supplemental Table A1. The PET
 ligand is injected as a bolus at time zero, so the simulation below sets
-`lambda_phy` and `phi_gfr` for the tracer and doses patient 1's mean tracer
+`kdecay_physical` and `ratio_sieving_ligand_edta` for the tracer and doses patient 1's mean tracer
 amount (1.6 nmol, 115 MBq; Methods).
 
 ```{r pet, fig.cap = "Typical-value 68Ga-PSMA PET tracer in patient 1: fraction of the injected activity in the kidneys and the two lesions during the first 2 h."}
@@ -507,7 +507,7 @@ ev_pet <- bind_rows(
 ) |> arrange(time, desc(evid))
 ev_pet$id <- 1
 for (nm in COVS) ev_pet[[nm]] <- p[[nm]]
-pet <- rxode2::rxSolve(mod_typ, ev_pet, params = c(lambda_phy = 1.03e-2, phi_gfr = 0.75),
+pet <- rxode2::rxSolve(mod_typ, ev_pet, params = c(kdecay_physical = 1.03e-2, ratio_sieving_ligand_edta = 0.75),
                        returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
 # Fraction of injected activity, decay-corrected to the injection time.
 pet_long <- pet |>
@@ -635,8 +635,8 @@ stopifnot(
   packaged model.
 - **PET tracer.** The fit ran the 68Ga PET tracer and the therapy in one
   timeline. The packaged model has one labelled system; the PET tracer is
-  simulated separately by setting `lambda_phy = 1.03e-2` and
-  `phi_gfr = 0.75`, with the same binding constants (Supplemental Table A1,
+  simulated separately by setting `kdecay_physical = 1.03e-2` and
+  `ratio_sieving_ligand_edta = 0.75`, with the same binding constants (Supplemental Table A1,
   footnote a). The tracer's 1.6 nmol occupies a negligible share of the
   binding sites by the time of therapy.
 - **Residual error.** The fit weighted the posttherapy tumour volumes with an

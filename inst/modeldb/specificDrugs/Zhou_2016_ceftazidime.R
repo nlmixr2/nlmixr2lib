@@ -82,7 +82,7 @@ Zhou_2016_ceftazidime <- function() {
     lq <- log(20.5); label("Inter-compartmental clearance (L/h)") # Table S4: Q 20.5 (L/h)
     lvp <- log(9.0); label("Peripheral volume of distribution (L)") # Table S4: V2 9.0 (L)
 
-    e_crcl_cl <- 0.4; label("Exponent of (CRCL/100) on CL (unitless)") # Table S4: 'CRCL effect on CL (CRCL/100)^theta' = 0.4
+    cov_crcl_cl <- 0.4; label("Exponent of (CRCL/100) on CL (unitless)") # Table S4: 'CRCL effect on CL (CRCL/100)^theta' = 0.4
 
     # IIV. Table S4 'IIV (% CV)' is the log-scale omega SD x 100 (see the
     # meropenem cross-check in Zhou_2016_avibactam.R). 'Omega block between
@@ -99,7 +99,7 @@ Zhou_2016_ceftazidime <- function() {
     addSd <- 0.0792; label("Additive residual error (mg/L)") # Table S4: A err 79.2 ng/mL = 0.0792 mg/L
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

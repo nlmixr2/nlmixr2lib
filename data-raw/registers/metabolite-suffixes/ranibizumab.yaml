@@ -1,0 +1,12 @@
+names:
+- ranibizumab
+role: Ranibizumab drug-name suffix for comparative models of several intravitreal
+  anti-VEGF agents, covering its vitreous state (`vitreous_ranibizumab`), its parameters
+  (`lkel_ranibizumab`, `mw_ranibizumab`, `kd_ranibizumab`, `lcthres_ranibizumab`)
+  and outputs (`C_vitreous_ranibizumab`, `vegf_supp_ranibizumab`).
+example_models: Eissing_2021_aflibercept_brolucizumab_ranibizumab.R
+notes: Full INN name (lowercase); see the `aflibercept` entry. The standalone ranibizumab
+  models (`Mulyukov_2018_ranibizumab.R`, `Fidler_2020_ranibizumab.R`, `HuttonSmith_2018_ranibizumab.R`)
+  use bare canonical names and must not be retrofitted.
+gloss: canonical ranibizumab sibling-drug suffix
+section: K-PD virtual drug compartments

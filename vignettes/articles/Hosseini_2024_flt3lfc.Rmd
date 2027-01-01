@@ -90,7 +90,7 @@ system's ODEs and contains a transcription error (see *Errata*).
 | `d/dt(target)` | n/a | Manuscript Eq 2; supplement ODE `d(TargetCentral_nM)` |
 | `d/dt(complex_sb)` | n/a | Manuscript Eq 3; supplement ODE `d(Complex_SB_Central_nM)` |
 | `d/dt(complex_db)` | n/a | Manuscript Eq 4 (see *Errata*); supplement ODE `d(Complex_DB_Central_nM)` |
-| `ro_db`, `target_tot`, `ro_sb`, `ro` | n/a | Manuscript Eq 5-8; supplement repeated assignments `RO_DB`, `Target_Tot_nM`, `RO_SB`, `RO` |
+| `ro_db`, `target_total`, `ro_sb`, `ro` | n/a | Manuscript Eq 5-8; supplement repeated assignments `RO_DB`, `Target_Tot_nM`, `RO_SB`, `RO` |
 | `d/dt(depot)`, `d/dt(central)` (CDX-301) | n/a | Manuscript Eq 9-11; supplement ODEs `d(SCdepot_CDX_ugkg)`, `d(CenAmt_CDX_ugkg)` |
 | `d/dt(cdc1)`, `d/dt(cdc2)` and transit chains | n/a | Manuscript Eq 12; supplement ODEs `d(PD_DC1)`, `d(PD_DC2)`, `d(C1_DC1)`, `d(C2_DC1)`, `d(C1_DC2)`, `d(C2_DC2)` |
 | `cdrive` (PD driver switch) | n/a | Supplement repeated assignment `C_CDX_FC` |
@@ -100,14 +100,14 @@ system's ODEs and contains a transcription error (see *Errata*).
 | `v_plasma` | 0.09 / 2.6 L | Table S2 Vplasma |
 | `v_lymph` | 0.086 / 5.2 L | Table S2 Vlymph |
 | `visf` | 0.579 / 15.6 L | Table S2 ISF |
-| `kp` | 0.8 | Table S2 Kp |
+| `f_isf_available` | 0.8 | Table S2 Kp |
 | `q_lymph_total` | 0.012 / 0.121 L/h | Table S2 L |
-| `clp` | 4.2e-4 / 6.94e-3 L/h | Table S2 CLp |
-| `sigma_tight`, `sigma_leaky`, `sigma_l` | 0.985, 0.656, 0.2 | Table S2 |
+| `cl_nonspecific` | 4.2e-4 / 6.94e-3 L/h | Table S2 CLp |
+| `reflection_vascular_tight`, `reflection_vascular_leaky`, `reflection_lymph` | 0.985, 0.656, 0.2 | Table S2 |
 | `vtight`, `vleaky`, `ltight`, `lleaky` | derived | Cao 2013 mPBPK partition; verified against the SimBiology project (see *Errata*) |
 | `rbase_target` | 11.3 / 4 nM | Table S2 CR,0 |
 | `kdeg` | 0.016 /h | Table S2 kdeg |
-| `kon1`, `kd1`, `kon2`, `kd2` | 0.1, 9, 3.6, 0.2 | Table S2 |
+| `kon_complex_sb`, `kd_complex_sb`, `kon_complex_db`, `kd_complex_db` | 0.1, 9, 3.6, 0.2 | Table S2 |
 | `vmax_prolif` | 1.90e-3 / 3.30e-3 /h | Table S2 vmprolif |
 | `km_prolif` | 0.547 / 0.02 | Table S2 kmprolif |
 | `hill_prolif` | 3.93 / 1 | Table S2 alpha |
@@ -351,7 +351,7 @@ ggplot(study1, aes(time / 24, cdc1, colour = treatment)) +
 ```
 
 ```{r cdx-dctotal, fig.cap = "Replicates Figure 4C-D of Hosseini 2024: total DC expansion saturates between 10 and 100 ug/kg/day given for 14 days."}
-ggplot(study2, aes(time / 24, DCtotal, colour = treatment)) +
+ggplot(study2, aes(time / 24, DC_total, colour = treatment)) +
   geom_line(linewidth = 0.7) +
   labs(x = "Time (days)", y = "Total DC (cells/mL)", colour = NULL) +
   theme_bw()
@@ -366,7 +366,7 @@ around day 10.
 peakStudy2 <-
   study2 |>
   group_by(ugkg) |>
-  summarise(peakDCtotal = max(DCtotal), .groups = "drop")
+  summarise(peakDCtotal = max(DC_total), .groups = "drop")
 knitr::kable(peakStudy2, digits = 0,
              caption = "Peak total DC count after 14 days of daily recombinant FLT3L.")
 
@@ -376,7 +376,7 @@ stopifnot(
   all(diff(peakStudy2$peakDCtotal) > 0),
   max(peakStudy2$peakDCtotal) / min(peakStudy2$peakDCtotal) < 1.5,
   # Baseline is held exactly in the absence of drug.
-  abs(study2$DCtotal[study2$time == 0][1] - (1180 + 12700)) < 1e-6
+  abs(study2$DC_total[study2$time == 0][1] - (1180 + 12700)) < 1e-6
 )
 ```
 
@@ -411,12 +411,12 @@ fcCyno <- bind_rows(lapply(doses, solveFc, params = CYNO_DERIVED))
 
 ```{r fc-figures, fig.height = 8, fig.cap = "Replicates Figure 6 of Hosseini 2024: projected FLT3L-Fc PK, cDC1 and total DC for q3w IV dosing under the human-derived scenario."}
 fcHum |>
-  select(time, treatment, Cc, cdc1, DCtotal) |>
-  pivot_longer(c(Cc, cdc1, DCtotal), names_to = "output", values_to = "value") |>
+  select(time, treatment, Cc, cdc1, DC_total) |>
+  pivot_longer(c(Cc, cdc1, DC_total), names_to = "output", values_to = "value") |>
   mutate(output = recode(output,
                          Cc = "FLT3L-Fc (ug/mL)",
                          cdc1 = "cDC1 (cells/mL)",
-                         DCtotal = "Total DC (cells/mL)")) |>
+                         DC_total = "Total DC (cells/mL)")) |>
   ggplot(aes(time / 24, value, colour = treatment)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~output, ncol = 1, scales = "free_y") +
@@ -461,7 +461,7 @@ plateau <-
     fcCyno |> mutate(scenario = "Cyno-derived")
   ) |>
   group_by(scenario, dose_mgkg) |>
-  summarise(peak_cDC1 = max(cdc1), peak_DCtotal = max(DCtotal),
+  summarise(peak_cDC1 = max(cdc1), peak_DCtotal = max(DC_total),
             .groups = "drop") |>
   arrange(desc(scenario), dose_mgkg)
 knitr::kable(plateau, digits = 0,
@@ -499,7 +499,7 @@ stopifnot(
   single-bound complex), and the supplement's SimBiology export confirms Eq 3:
   `kon2_1nMh*Complex_SB_Central_nM*TargetCentral_nM`. The mechanism requires the
   latter --- a homodimer is one drug bridging two receptors --- and only the
-  latter conserves drug mass, which is why the plasma ODE carries no `kon2`
+  latter conserves drug mass, which is why the plasma ODE carries no `kon_complex_db`
   term. The models encode the supplement form.
 * **`km_prolif` is on the fraction scale, not the percentage scale.** The
   manuscript calls it "the percentage of FLT3 RODB to achieve 50% of maximum

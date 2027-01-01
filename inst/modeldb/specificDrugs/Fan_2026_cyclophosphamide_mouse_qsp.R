@@ -48,7 +48,37 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "th_lung",
     "treg_lung"
   )
-  paper_specific_parameters <- c("lvecf")
+  paper_specific_parameters <- c(
+    "lk_blood_spleen",
+    "lk_spleen_blood",
+    "lk_blood_lnode",
+    "lk_lnode_blood",
+    "lk_blood_liver",
+    "lk_liver_blood",
+    "lk_blood_gut",
+    "lk_gut_blood",
+    "lk_blood_lung",
+    "lk_lung_blood",
+    "lkprol_tc",
+    "lkprol_th",
+    "lkprol_treg",
+    "lh50_tc",
+    "lh50_th",
+    "lh50_treg",
+    "lt50_thymus",
+    "lshape_thymus",
+    "cap_spleen_tc",
+    "cap_spleen_th",
+    "cap_spleen_treg",
+    "cap_lnode_tc",
+    "cap_lnode_th",
+    "cap_lnode_treg",
+    "cap_liver_tc",
+    "cap_liver_th",
+    "cap_liver_treg",
+    "graft_splenocytes",
+    "ratio_cd4_cd8"
+  )
 
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide", units = "umol", specimen = "plasma", verified = TRUE),
@@ -176,34 +206,34 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     lvc <- fixed(log(0.65)); label("Cyclophosphamide central volume Vc (L/kg)") # Table S2: CY Vc = 0.65
     lq <- fixed(log(0.18)); label("Cyclophosphamide peripheral clearance Q (L/h/kg)") # Table S2: CY Q = 0.18
     lvp <- fixed(log(0.062)); label("Cyclophosphamide peripheral volume Vp (L/kg)") # Table S2: CY Vp = 0.062
-    lclin <- fixed(log(4.3e-4)); label("Cyclophosphamide ECF influx clearance CLin (L/h/kg)") # Table S2: CY CLin = 4.3e-4
-    lclef <- fixed(log(2.4e-3)); label("Cyclophosphamide ECF efflux clearance CLef (L/h/kg)") # Table S2: CY CLef = 2.4e-3
+    lcl_influx_brain_ecf <- fixed(log(4.3e-4)); label("Cyclophosphamide ECF influx clearance CLin (L/h/kg)") # Table S2: CY CLin = 4.3e-4
+    lcl_efflux_brain_ecf <- fixed(log(2.4e-3)); label("Cyclophosphamide ECF efflux clearance CLef (L/h/kg)") # Table S2: CY CLef = 2.4e-3
     fu <- fixed(0.26); label("Cyclophosphamide plasma fraction unbound (fraction)") # Table S2: CY Fu = 0.26
 
     lcl_4ohctx <- fixed(log(11)); label("4HCY central clearance CL (L/h/kg)") # Table S2: 4HCY CL = 11
     lvc_4ohctx <- fixed(log(2.4)); label("4HCY central volume Vc (L/kg)") # Table S2: 4HCY Vc = 2.4
     lq_4ohctx <- fixed(log(0.075)); label("4HCY peripheral clearance Q (L/h/kg)") # Table S2: 4HCY Q = 0.075
     lvp_4ohctx <- fixed(log(0.22)); label("4HCY peripheral volume Vp (L/kg)") # Table S2: 4HCY Vp = 0.22
-    lclin_4ohctx <- fixed(log(2.3e-4)); label("4HCY ECF influx clearance CLin (L/h/kg)") # Table S2: 4HCY CLin = 2.3e-4
-    lclef_4ohctx <- fixed(log(3.3e-3)); label("4HCY ECF efflux clearance CLef (L/h/kg)") # Table S2: 4HCY CLef = 3.3e-3
+    lcl_influx_brain_ecf_4ohctx <- fixed(log(2.3e-4)); label("4HCY ECF influx clearance CLin (L/h/kg)") # Table S2: 4HCY CLin = 2.3e-4
+    lcl_efflux_brain_ecf_4ohctx <- fixed(log(3.3e-3)); label("4HCY ECF efflux clearance CLef (L/h/kg)") # Table S2: 4HCY CLef = 3.3e-3
     fu_4ohctx <- fixed(0.39); label("4HCY plasma fraction unbound (fraction)") # Table S2: 4HCY Fu = 0.39
 
     lcl_cepm <- fixed(log(6.4)); label("CEPM central clearance CL (L/h/kg)") # Table S2: CEPM CL = 6.4
     lvc_cepm <- fixed(log(1.1)); label("CEPM central volume Vc (L/kg)") # Table S2: CEPM Vc = 1.1
     lq_cepm <- fixed(log(1.6)); label("CEPM peripheral clearance Q (L/h/kg)") # Table S2: CEPM Q = 1.6
     lvp_cepm <- fixed(log(1.7)); label("CEPM peripheral volume Vp (L/kg)") # Table S2: CEPM Vp = 1.7
-    lclin_cepm <- fixed(log(8.8e-5)); label("CEPM ECF influx clearance CLin (L/h/kg)") # Table S2: CEPM CLin = 8.8e-5
-    lclef_cepm <- fixed(log(1.5e-3)); label("CEPM ECF efflux clearance CLef (L/h/kg)") # Table S2: CEPM CLef = 1.5e-3
+    lcl_influx_brain_ecf_cepm <- fixed(log(8.8e-5)); label("CEPM ECF influx clearance CLin (L/h/kg)") # Table S2: CEPM CLin = 8.8e-5
+    lcl_efflux_brain_ecf_cepm <- fixed(log(1.5e-3)); label("CEPM ECF efflux clearance CLef (L/h/kg)") # Table S2: CEPM CLef = 1.5e-3
     fu_cepm <- fixed(0.31); label("CEPM plasma fraction unbound (fraction)") # Table S2: CEPM Fu = 0.31
 
-    lvecf <- fixed(log(0.001)); label("Brain extracellular-fluid volume Vecf, all three compounds (L/kg)") # Table S2: Vecf = 0.001
+    lv_brain_ecf <- fixed(log(0.001)); label("Brain extracellular-fluid volume Vecf, all three compounds (L/kg)") # Table S2: Vecf = 0.001
 
     # ---- Drug effect: sigmoid Emax of central 4HCY through four transit
     # compartments (Eqs. 2-4). Calibrated by hand to day-7 T-cell counts.
     lemax <- fixed(log(350)); label("Maximum 4HCY-stimulated T-cell removal rate Emax (1/day)") # Table 1: Emax = 350 (calibrated)
     lec50 <- fixed(log(85)); label("Central 4HCY concentration at half-maximal effect EC50 (umol/L)") # Table 1: EC50 = 85 (calibrated)
     lhill <- fixed(log(4)); label("Hill coefficient of the 4HCY effect (unitless)") # Table 1: gamma = 4 (calibrated)
-    ltau <- fixed(log(0.4)); label("Mean transit time of each signal-transduction compartment tau (day)") # Table 1: tau = 0.4 (calibrated)
+    lmtt_transit <- fixed(log(0.4)); label("Mean transit time of each signal-transduction compartment tau (day)") # Table 1: tau = 0.4 (calibrated)
 
     # ---- T-cell migration rate constants between blood (1) and spleen (2),
     # lymph node (3), liver (4), intestine (5), lung (6); 1/h, converted to
@@ -231,10 +261,10 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     lh50_treg <- log(4289.14); label("Regulatory T-cell amount at half-maximal proliferation hreg (cells)") # Table 1: hreg = 4.3e3 (RSE 24.6%); full precision 0.428914e4 from the authors' notebook
 
     # ---- Thymic output lambda_i(t) (Eq. 10)
-    llambda_b <- log(28.7); label("Time after transplant at which thymic output reaches half of lambda0 (day)") # Table 1: lambda_b = 28.7 (RSE 4.64%)
-    llambda_r <- fixed(log(20)); label("Steepness of the thymic-output rise lambda_r (unitless)") # Table 1: lambda_r = 20 (calibrated)
-    llambda0_tc <- log(4.65186605e9); label("Zero-order thymic output of cytotoxic and helper T cells lambda0 (cells/day)") # Table 1: lambda0,c = 4.65e9 (RSE 6.84%), lambda0,h assumed equal; full precision from the authors' notebook
-    llambda0_treg <- log(6.865977e7); label("Zero-order thymic output of regulatory T cells lambda0,reg (cells/day)") # Table 1: lambda0,reg = 6.87e7 (RSE 9.68%); full precision from the authors' notebook
+    lt50_thymus <- log(28.7); label("Time after transplant at which thymic output reaches half of lambda0 (day)") # Table 1: lambda_b = 28.7 (RSE 4.64%)
+    lshape_thymus <- fixed(log(20)); label("Steepness of the thymic-output rise lambda_r (unitless)") # Table 1: lambda_r = 20 (calibrated)
+    lkprod_thymus_tc <- log(4.65186605e9); label("Zero-order thymic output of cytotoxic and helper T cells lambda0 (cells/day)") # Table 1: lambda0,c = 4.65e9 (RSE 6.84%), lambda0,h assumed equal; full precision from the authors' notebook
+    lkprod_thymus_treg <- log(6.865977e7); label("Zero-order thymic output of regulatory T cells lambda0,reg (cells/day)") # Table 1: lambda0,reg = 6.87e7 (RSE 9.68%); full precision from the authors' notebook
 
     # ---- Homing capacities (Eq. 11): amount giving 50% inhibition of entry.
     # 'Maximum of observations' in Table 1; full precision from the notebook.
@@ -279,56 +309,56 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     vc <- exp(lvc)
     q <- exp(lq) * 24
     vp <- exp(lvp)
-    clin <- exp(lclin) * 24
-    clef <- exp(lclef) * 24
+    cl_influx_brain_ecf <- exp(lcl_influx_brain_ecf) * 24
+    cl_efflux_brain_ecf <- exp(lcl_efflux_brain_ecf) * 24
     cl_4ohctx <- exp(lcl_4ohctx) * 24
     vc_4ohctx <- exp(lvc_4ohctx)
     q_4ohctx <- exp(lq_4ohctx) * 24
     vp_4ohctx <- exp(lvp_4ohctx)
-    clin_4ohctx <- exp(lclin_4ohctx) * 24
-    clef_4ohctx <- exp(lclef_4ohctx) * 24
+    cl_influx_brain_ecf_4ohctx <- exp(lcl_influx_brain_ecf_4ohctx) * 24
+    cl_efflux_brain_ecf_4ohctx <- exp(lcl_efflux_brain_ecf_4ohctx) * 24
     cl_cepm <- exp(lcl_cepm) * 24
     vc_cepm <- exp(lvc_cepm)
     q_cepm <- exp(lq_cepm) * 24
     vp_cepm <- exp(lvp_cepm)
-    clin_cepm <- exp(lclin_cepm) * 24
-    clef_cepm <- exp(lclef_cepm) * 24
-    vecf <- exp(lvecf)
+    cl_influx_brain_ecf_cepm <- exp(lcl_influx_brain_ecf_cepm) * 24
+    cl_efflux_brain_ecf_cepm <- exp(lcl_efflux_brain_ecf_cepm) * 24
+    v_brain_ecf <- exp(lv_brain_ecf)
 
     Cc <- central / vc
     Cc_4ohctx <- central_4ohctx / vc_4ohctx
     Cc_cepm <- central_cepm / vc_cepm
-    Cecf <- ecf / vecf
-    Cecf_4ohctx <- ecf_4ohctx / vecf
-    Cecf_cepm <- ecf_cepm / vecf
+    Cecf <- ecf / v_brain_ecf
+    Cecf_4ohctx <- ecf_4ohctx / v_brain_ecf
+    Cecf_cepm <- ecf_cepm / v_brain_ecf
 
     # All of CY clearance forms 4HCY and all of 4HCY clearance forms CEPM
     # (molar, Fm = 1), as in the authors' code.
-    d/dt(central) <- -cl * Cc - q * (Cc - peripheral1 / vp) - fu * clin * Cc + clef * Cecf
+    d/dt(central) <- -cl * Cc - q * (Cc - peripheral1 / vp) - fu * cl_influx_brain_ecf * Cc + cl_efflux_brain_ecf * Cecf
     d/dt(peripheral1) <- q * (Cc - peripheral1 / vp)
-    d/dt(ecf) <- fu * clin * Cc - clef * Cecf
+    d/dt(ecf) <- fu * cl_influx_brain_ecf * Cc - cl_efflux_brain_ecf * Cecf
     d/dt(central_4ohctx) <- cl * Cc - cl_4ohctx * Cc_4ohctx -
       q_4ohctx * (Cc_4ohctx - peripheral1_4ohctx / vp_4ohctx) -
-      fu_4ohctx * clin_4ohctx * Cc_4ohctx + clef_4ohctx * Cecf_4ohctx
+      fu_4ohctx * cl_influx_brain_ecf_4ohctx * Cc_4ohctx + cl_efflux_brain_ecf_4ohctx * Cecf_4ohctx
     d/dt(peripheral1_4ohctx) <- q_4ohctx * (Cc_4ohctx - peripheral1_4ohctx / vp_4ohctx)
-    d/dt(ecf_4ohctx) <- fu_4ohctx * clin_4ohctx * Cc_4ohctx - clef_4ohctx * Cecf_4ohctx
+    d/dt(ecf_4ohctx) <- fu_4ohctx * cl_influx_brain_ecf_4ohctx * Cc_4ohctx - cl_efflux_brain_ecf_4ohctx * Cecf_4ohctx
     d/dt(central_cepm) <- cl_4ohctx * Cc_4ohctx - cl_cepm * Cc_cepm -
       q_cepm * (Cc_cepm - peripheral1_cepm / vp_cepm) -
-      fu_cepm * clin_cepm * Cc_cepm + clef_cepm * Cecf_cepm
+      fu_cepm * cl_influx_brain_ecf_cepm * Cc_cepm + cl_efflux_brain_ecf_cepm * Cecf_cepm
     d/dt(peripheral1_cepm) <- q_cepm * (Cc_cepm - peripheral1_cepm / vp_cepm)
-    d/dt(ecf_cepm) <- fu_cepm * clin_cepm * Cc_cepm - clef_cepm * Cecf_cepm
+    d/dt(ecf_cepm) <- fu_cepm * cl_influx_brain_ecf_cepm * Cc_cepm - cl_efflux_brain_ecf_cepm * Cecf_cepm
 
     # ---- Drug effect (Eqs. 2-4): transit4 is the removal rate M4 (1/day) ----
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    tau <- exp(ltau)
+    mtt_transit <- exp(lmtt_transit)
     Cpos_4ohctx <- max(Cc_4ohctx, 0)
     edrug <- emax * Cpos_4ohctx^hill / (ec50^hill + Cpos_4ohctx^hill)
-    d/dt(transit1) <- (edrug - transit1) / tau
-    d/dt(transit2) <- (transit1 - transit2) / tau
-    d/dt(transit3) <- (transit2 - transit3) / tau
-    d/dt(transit4) <- (transit3 - transit4) / tau
+    d/dt(transit1) <- (edrug - transit1) / mtt_transit
+    d/dt(transit2) <- (transit1 - transit2) / mtt_transit
+    d/dt(transit3) <- (transit2 - transit3) / mtt_transit
+    d/dt(transit4) <- (transit3 - transit4) / mtt_transit
 
     # ---- T-cell kinetics (Eqs. 5-11) ----
     k_blood_spleen <- exp(lk_blood_spleen) * 24
@@ -350,17 +380,17 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     h50_tc <- exp(lh50_tc)
     h50_th <- exp(lh50_th)
     h50_treg <- exp(lh50_treg)
-    lambda_b <- exp(llambda_b)
-    lambda_r <- exp(llambda_r)
-    lambda0_tc <- exp(llambda0_tc)
-    lambda0_th <- lambda0_tc
-    lambda0_treg <- exp(llambda0_treg)
+    t50_thymus <- exp(lt50_thymus)
+    shape_thymus <- exp(lshape_thymus)
+    kprod_thymus_tc <- exp(lkprod_thymus_tc)
+    lambda0_th <- kprod_thymus_tc
+    kprod_thymus_treg <- exp(lkprod_thymus_treg)
 
     # Thymic output (Eq. 10); t is days since transplant
-    thymus <- (1 - exp(-2 * t / lambda_b)) / (1 + exp(lambda_r * (1 - t / lambda_b)))
-    lambda_tc <- lambda0_tc * thymus
+    thymus <- (1 - exp(-2 * t / t50_thymus)) / (1 + exp(shape_thymus * (1 - t / t50_thymus)))
+    lambda_tc <- kprod_thymus_tc * thymus
     lambda_th <- lambda0_th * thymus
-    lambda_treg <- lambda0_treg * thymus
+    lambda_treg <- kprod_thymus_treg * thymus
 
     # Saturable homing into spleen, lymph node and liver (Eq. 11); the spleen
     # and lymph-node amounts include both residence sub-compartments.

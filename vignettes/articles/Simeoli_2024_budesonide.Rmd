@@ -55,9 +55,9 @@ Figure 2 schematic.
 | `ld2` (zero-order duration D2) | log(7.95 h) | Table S1, theta5 |
 | `lka` (Ka) | log(11.7 1/h) | Table S1, theta6 |
 | `ltlag` (ALAG2) | log(0.91 h) | Table S1, theta9 |
-| `logitffo_mix1` | qlogis(1 - 0.50) | Table S1, theta8 (F2, prevalent first-order class) |
-| `logitffo_mix2` | qlogis(1 - 0.94) | Table S1, theta7 (F2, prevalent zero-order class) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Table S1 parameter equations, reference weight 73 kg |
+| `logitf_first_order_prevalent_first` | qlogis(1 - 0.50) | Table S1, theta8 (F2, prevalent first-order class) |
+| `logitf_first_order_prevalent_zero` | qlogis(1 - 0.94) | Table S1, theta7 (F2, prevalent zero-order class) |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Table S1 parameter equations, reference weight 73 kg |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.878, 0.218, 0.12, 0.23 | Table S1, omega^2 of eta1-eta4 |
 | `propSd` | 0.15 | Table S1, theta10 with SIGMA(EPS1) = 1 FIX |
 | Two-compartment disposition, first-order elimination | n/a | Results 3.2; Figure 2 |
@@ -480,7 +480,7 @@ the typical-value curves match Figure S3 within digitisation error.
   group was assigned (a NONMEM `$MIXTURE` or a dataset flag) and reports no
   class probability. The maintainers encode it as the covariate
   `MIX_ZERO_ORDER_ABS` (1 = prevalent zero-order), read at each dose, and the
-  fractions on the logit scale (`logitffo_mix1`, `logitffo_mix2`) as the
+  fractions on the logit scale (`logitf_first_order_prevalent_first`, `logitf_first_order_prevalent_zero`) as the
   first-order fraction `F1 = 1 - F2`.
 - **The class can change between doses.** In Figure S3 the patients of panels
   4 and 8 have first-order-class doses up to 48 h and a zero-order-class dose

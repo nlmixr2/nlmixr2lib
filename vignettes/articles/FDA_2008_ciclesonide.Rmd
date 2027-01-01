@@ -1,0 +1,299 @@
+---
+title: "Ciclesonide cortisol suppression (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciclesonide cortisol suppression (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r models}
+modEst <- rxode2::rxode(nlmixr2lib::readModelDb("FDA_2008_ciclesonide"))
+modFix <- rxode2::rxode(nlmixr2lib::readModelDb("FDA_2008_ciclesonide_emax100"))
+```
+
+* Citation: `r modEst$reference`
+* Document: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/r_021658s000_Ciclesonide(Alvesco)_Clinpharm_PREA.pdf>
+
+Ciclesonide (Alvesco) is an inhaled corticosteroid prodrug. Esterases in the
+airway convert it to des-ciclesonide (desisobutyryl-ciclesonide, sponsor code
+RM1), the active glucocorticoid. As with any inhaled corticosteroid, the
+systemic safety question is suppression of the hypothalamic-pituitary-adrenal
+axis, measured as a fall in endogenous cortisol.
+
+The FDA Clinical Pharmacology Review of the NDA 21-658 Complete Response
+(reviewer Sandra Suarez-Sharp, acting team leader Wei Qiu, signed 14 December
+2007; Drugs@FDA decision date 10 January 2008) reproduces, in its Appendix 4.2,
+the question-based review of the original submission. Section 2.2.4.2 of that
+appendix (review page 33) summarises the **sponsor's** population PK/PD
+analysis: "The direct effect of individual predicted systemic RM1
+concentrations on cortisol concentrations at a given time was assessed with an
+Emax model." The sponsor fitted the model; the FDA reviewer reports and
+interprets it but did not refit it. Two fits are printed, and both are
+packaged:
+
+| Model file | Emax | EC50 |
+|---|---|---|
+| `FDA_2008_ciclesonide` | 41% (estimated) | 0.59 ng/mL |
+| `FDA_2008_ciclesonide_emax100` | 100% (fixed) | 1.96 ng/mL |
+
+Both are deterministic direct-effect curves:
+
+$$\text{cortisol suppression (\%)} = \frac{E_{max} \cdot C_{RM1}}{EC_{50} + C_{RM1}}$$
+
+where $C_{RM1}$ is the systemic des-ciclesonide concentration, supplied as the
+covariate `CONC_DESCICLESONIDE_NGML` (ng/mL). There is no effect compartment
+and no ODE state: each concentration maps to one suppression value at the same
+time. The review prints no standard errors, no inter-individual variability
+and no residual error for either fit.
+
+The same analysis also contained a one-compartment population PK model for RM1
+and a one-compartment turnover model for endogenous cortisol. The review
+prints only a few of their values (70-kg CL/F 302 L/h and V/F 1310 L for RM1,
+a range of 7.3-10.8 1/h for Ka across subpopulations, and no cortisol-model
+values at all), so neither can be rebuilt and neither is packaged. This is why
+the Emax models take the RM1 concentration as a covariate instead of a dose.
+
+No other ciclesonide model is in nlmixr2lib. Rohatagi et al. (2003, J Clin
+Pharmacol 43:365-378, doi:10.1177/0091270002250998) published a population
+PK/PD analysis of ciclesonide from the same sponsor programme. It pooled nine
+Phase I studies (151 subjects) and described cortisol with a release-rate
+model, so it is an earlier data cut with another PD structure, not the analysis
+summarised in this review; it is not cited as a second source for these fits.
+
+# Population
+
+```{r population}
+pop <- modEst$meta$population
+tibble::tibble(
+  Field = c(
+    "Species", "Subjects", "Studies", "Age", "Sex (female)", "Race",
+    "Disease state", "Doses"
+  ),
+  Value = c(
+    pop$species, as.character(pop$n_subjects), as.character(pop$n_studies),
+    pop$age_range, paste0(pop$sex_female_pct, "%"), pop$race_ethnicity,
+    pop$disease_state, pop$dose_range
+  )
+) |>
+  knitr::kable()
+```
+
+The population PK/PD data set pooled 12 Phase I studies, 3 adult Phase III
+studies and 2 pediatric Phase III studies: 635 subjects with 2750 ciclesonide,
+5238 RM1 and 4470 cortisol records (review p. 41). Phase I studies sampled
+intensively; Phase III studies sampled sparsely at -1.5, 1, 2.5 and 6-10 hours
+after dosing. The review describes the data set as 8% pediatric, 84% adult and
+3% elderly; 74% White, 11% Japanese, 3% Black and 11% other; and 47% male,
+49% female (p. 5). These percentages do not sum to 100% in the review itself.
+
+# Source trace
+
+```{r source_trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity, ~Value, ~`Source location`,
+  "Direct Emax model of RM1 concentration on cortisol", "--", "Review p. 33, Appendix 4.2 Section 2.2.4.2",
+  "FDA_2008_ciclesonide: emax", "41% (estimated)", "Review p. 33",
+  "FDA_2008_ciclesonide: ec50", "0.59 ng/mL", "Review p. 33",
+  "FDA_2008_ciclesonide_emax100: emax", "100% (fixed)", "Review p. 33",
+  "FDA_2008_ciclesonide_emax100: ec50", "1.96 ng/mL", "Review p. 33",
+  "Mean RM1 Cmax at 1600 ug (study 56E/99)", "0.875 ng/mL", "Review p. 33",
+  "Subjects / studies / records", "635 / 17 / 4470 cortisol", "Review p. 41",
+  "Demographic percentages", "--", "Review p. 5",
+  "Residual error, IIV (both fits)", "addSd = 0; none", "Not printed"
+) |>
+  knitr::kable()
+```
+
+# Simulation helper
+
+The models are algebraic, so a "simulation" is one row per concentration. The
+concentrations are laid out as successive observation times of one subject,
+which is equivalent for a model with no state.
+
+```{r solve_helper}
+solveConc <- function(model, conc) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc) - 1,
+    CONC_DESCICLESONIDE_NGML = conc
+  )
+  rxode2::rxSolve(model, ev, returnType = "data.frame")
+}
+
+grid <- c(0, 10^seq(-3, log10(20), length.out = 300))
+pred <- dplyr::bind_rows(
+  solveConc(modEst, grid) |> dplyr::mutate(fit = "Emax estimated (41%, EC50 0.59 ng/mL)"),
+  solveConc(modFix, grid) |> dplyr::mutate(fit = "Emax fixed (100%, EC50 1.96 ng/mL)")
+)
+stopifnot(!anyNA(pred$cortisol_suppression))
+```
+
+# Concentration-response curves
+
+The review prints no figure of either Emax curve; its Figure 4 plots cortisol
+against RM1 AUC0-24h, a different exposure metric, so it cannot be overlaid.
+The figure below draws both packaged curves over the RM1 concentrations the
+review discusses.
+
+```{r curves, fig.cap = "Cortisol suppression against systemic des-ciclesonide (RM1) concentration for the two fits printed on page 33 of the review. The dotted vertical line marks the mean RM1 Cmax after 1600 ug ciclesonide, 0.875 ng/mL (study 56E/99)."}
+ggplot2::ggplot(
+  pred,
+  ggplot2::aes(CONC_DESCICLESONIDE_NGML, cortisol_suppression, colour = fit)
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_vline(xintercept = 0.875, linetype = "dotted") +
+  ggplot2::coord_cartesian(xlim = c(0, 5)) +
+  ggplot2::labs(
+    x = "Systemic des-ciclesonide (RM1) concentration (ng/mL)",
+    y = "Cortisol suppression (%)",
+    colour = NULL
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# Checks against the review
+
+The review gives no curve to digitise, so the checks pin the packaged models
+to the printed values and to the statements the reviewer makes about them.
+
+**Closed form.** The solve must equal the printed equation with the printed
+estimates. Both sides use the same values, so the difference is pure
+numerical error and a tight bound is correct.
+
+```{r check_closed_form}
+closedForm <- function(emax, ec50, conc) emax * conc / (ec50 + conc)
+cf <- pred |>
+  dplyr::mutate(
+    expected = ifelse(
+      grepl("estimated", fit),
+      closedForm(41, 0.59, CONC_DESCICLESONIDE_NGML),
+      closedForm(100, 1.96, CONC_DESCICLESONIDE_NGML)
+    )
+  )
+stopifnot(all(abs(cf$cortisol_suppression - cf$expected) < 1e-8))
+```
+
+**Half-maximum at EC50 and the plateau.** At the EC50 the suppression is half
+of Emax; at a concentration far above any therapeutic value it approaches
+Emax: 41% for the estimated fit ("the maximum suppression of cortisol with
+ciclesonide is 41%") and 100% for the fixed fit.
+
+```{r check_landmarks}
+landmarks <- dplyr::bind_rows(
+  solveConc(modEst, c(0, 0.59, 1e6)) |>
+    dplyr::mutate(fit = "Emax estimated", expected = c(0, 20.5, 41)),
+  solveConc(modFix, c(0, 1.96, 1e6)) |>
+    dplyr::mutate(fit = "Emax fixed", expected = c(0, 50, 100))
+) |>
+  dplyr::select(
+    fit,
+    "RM1 (ng/mL)" = CONC_DESCICLESONIDE_NGML,
+    "Suppression (%)" = cortisol_suppression,
+    "Expected (%)" = expected
+  )
+knitr::kable(landmarks, digits = 3)
+stopifnot(all(abs(landmarks[["Suppression (%)"]] - landmarks[["Expected (%)"]]) < 1e-3))
+```
+
+**The reviewer's reading of the two fits.** The review says the estimated
+EC50 (0.59 ng/mL) "is similar to the mean Cmax of RM1 observed following
+1600 ug (maximum therapeutic dose) administration of ciclesonide (0.875 ng/mL,
+from study 56E/99)", and that the fixed-Emax EC50 (1.96 ng/mL) "is similar to
+the 90th percentile of RM1 concentrations for the 1600 ug dose". The table
+gives the suppression each fit predicts at the mean 1600 ug Cmax and at
+1.96 ng/mL.
+
+```{r check_reference_points}
+ref <- c(0.875, 1.96)
+refTab <- tibble::tibble(
+  "RM1 (ng/mL)" = ref,
+  "Reference point" = c("Mean Cmax at 1600 ug (study 56E/99)", "About the 90th percentile at 1600 ug"),
+  "Emax estimated (%)" = solveConc(modEst, ref)$cortisol_suppression,
+  "Emax fixed (%)" = solveConc(modFix, ref)$cortisol_suppression
+)
+knitr::kable(refTab, digits = 1)
+stopifnot(
+  abs(refTab[["Emax estimated (%)"]][1] - 41 * 0.875 / (0.59 + 0.875)) < 1e-6,
+  abs(refTab[["Emax fixed (%)"]][2] - 50) < 1e-6
+)
+```
+
+At the mean RM1 Cmax of the maximum therapeutic dose the two fits predict a
+peak suppression of about 24% (estimated Emax) and 31% (fixed Emax). The
+curves cross at 0.36 ng/mL (where 100 (0.59 + C) = 41 (1.96 + C)); below it
+the estimated fit is up to 1.2 percentage points higher, and above it the
+fixed fit is higher, by 8.0 points at 1 ng/mL. They part
+only at concentrations above the therapeutic range, where the estimated fit
+plateaus at 41% and the constrained fit continues towards complete
+suppression. The review's conclusion that "in the range of doses studied (up
+to 3520 ug) the maximum suppression of cortisol with ciclesonide is 41%" rests
+on the estimated fit.
+
+```{r check_agreement}
+cross <- (41 * 1.96 - 100 * 0.59) / (100 - 41)
+at <- c(cross - 0.01, cross, cross + 0.01, 1)
+gap <- solveConc(modFix, at)$cortisol_suppression -
+  solveConc(modEst, at)$cortisol_suppression
+stopifnot(
+  abs(cross - 0.362) < 0.001,
+  gap[1] < 0, abs(gap[2]) < 1e-8, gap[3] > 0,
+  abs(gap[4] - (100 / 2.96 - 41 / 1.59)) < 1e-8,
+  abs(gap[4] - 8.0) < 0.01
+)
+```
+
+# Noncompartmental analysis
+
+No PKNCA analysis is run. These are exposure-response models with no PK
+component: the RM1 concentration is an input, and the output is a percent
+suppression, so there is no concentration-time profile to analyse.
+
+# Assumptions and deviations
+
+* **Who fitted the model.** The sponsor (Sanofi-Aventis) fitted both Emax
+  models as part of its population PK/PD analysis; the FDA reviewer summarised
+  them in the question-based review of the original submission, reproduced as
+  Appendix 4.2 of this review.
+* **Output scale.** The review describes the effect as the suppression of
+  cortisol concentrations, with Emax in percent, and prints no baseline
+  cortisol. The models therefore output the percent suppression from the
+  drug-free cortisol value (0% with no RM1), not a cortisol concentration. To
+  obtain a cortisol concentration, multiply a baseline by
+  `1 - cortisol_suppression / 100`; the review does not say how baseline and
+  circadian rhythm were handled in the fit.
+* **Driver.** The fits used individual predicted RM1 concentrations from the
+  sponsor's PK model. That PK model cannot be rebuilt from the review (no
+  population Ka, allometric exponents, variability or residual error are
+  printed), so the concentration is a covariate. It is the total RM1
+  concentration; RM1 is 97.5-99% protein bound (p. 41).
+* **Variability.** The review prints no standard errors, inter-individual
+  variability or residual error for either fit. The models carry
+  `addSd = fixed(0)` and no random effects: they give the typical curve only.
+* **Emax fixed to 100%.** `FDA_2008_ciclesonide_emax100` holds `lemax` at
+  `log(100)` with `fixed()`, as the review states the sponsor did.
+* **Observation name.** `cortisol_suppression` is declared as a
+  model-specific output name (`paper_specific_compartments`). The convention
+  check on single-output observation variables does not consult that
+  declaration, so it reports `cortisol_suppression` as non-canonical with a
+  warning; the name is intentional.
+* **Dose-level cortisol results not reproduced.** The review reports mean
+  suppression of cortisol AUC of 13%, 8% and 49% after 800-1200 ug, 1600 ug and
+  3600 ug (p. 33), and notes that variability prevented a clear dose-response.
+  Reproducing these would need the RM1 PK model, which is not printed.

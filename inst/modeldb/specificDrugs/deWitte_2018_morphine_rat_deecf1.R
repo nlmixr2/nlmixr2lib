@@ -126,7 +126,7 @@ deWitte_2018_morphine_rat_deecf1 <- function() {
     # dataset, same ECF structure, which S1 calls 'the original one
     # compartment ECF model'), converted with the morphine free-base molar
     # mass 285.34 g/mol: 9.92 * 1000 / 285.34 = 34.77 nM.
-    lc50 <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
+    lkm_influx_bbb <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
 
     # ------------------------------------------------------------------
     # EEG PD -- Table 7, column 'DEECF1 direct effect' (OFV 26284.0,
@@ -134,7 +134,7 @@ deWitte_2018_morphine_rat_deecf1 <- function() {
     # ------------------------------------------------------------------
     le0 <- log(48.9); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 48.9 uV (CV 6%)
     lemax <- log(23.4); label("Maximal morphine-induced increase in EEG amplitude, Emax (uV)") # Table 7: Emax = 23.4 uV (CV 18%)
-    e_conmed_elacridar_emax <- log(41.6 / 23.4); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 41.6 uV (CV 14%)
+    cov_conmed_elacridar_emax <- log(41.6 / 23.4); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 41.6 uV (CV 14%)
     lec50 <- log(173); label("Brain-ECF concentration giving half-maximal effect, EC50 (nM)") # Table 7: EC50 = 173 nM (CV 22%)
     lhill <- log(2.3); label("Hill coefficient, NH (unitless)") # Table 7: NH = 2.3 (CV 41%)
     slope_time <- -0.0359; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0359 uV/min (CV 17%)
@@ -192,17 +192,17 @@ deWitte_2018_morphine_rat_deecf1 <- function() {
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
     NstarMax <- exp(lnstar_max + etalnstar_max)
-    c50 <- exp(lc50)
+    km_influx_bbb <- exp(lkm_influx_bbb)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-      NstarMax * Cc / (c50 + Cc) -
+      NstarMax * Cc / (km_influx_bbb + Cc) -
       kefflux_bbb * brain_ecf
 
     Cbrain_ecf <- brain_ecf
 
     # ---- EEG amplitude, sigmoidal Emax (Figure 4a) ----
     e0 <- exp(le0 + etale0)
-    emax <- exp(lemax + e_conmed_elacridar_emax * CONMED_ELACRIDAR)
+    emax <- exp(lemax + cov_conmed_elacridar_emax * CONMED_ELACRIDAR)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     cdrv <- max(brain_ecf, 0)

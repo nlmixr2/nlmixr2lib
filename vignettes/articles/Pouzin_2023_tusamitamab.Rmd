@@ -96,8 +96,8 @@ Table 4); its article carries their source trace. The IVIVE layer:
 | `kdeg_3a4` / `kdeg_1a2` / `kdeg_2b6` | 0.0193 / 0.0183 / 0.0217 h^-1 (x 24 for 1/day) | Table 2 (Simcyp V22 library) |
 | `cyp0_3a4` / `cyp0_1a2` / `cyp0_2b6` | 137 / 52.0 / 21.6 pmol/mg protein | Table 2 (Simcyp V22 library) |
 | `fu` | 0.01 | Table 2 (in vitro binding assay) |
-| `fuhep` | 0.0909 | Table 2; Table 1 condition 3 |
-| `fumic` | 0.286 | Table 2; Table 1 condition 2 |
+| `fu_hepatocytes` | 0.0909 | Table 2; Table 1 condition 3 |
+| `fu_microsomes` | 0.286 | Table 2; Table 1 condition 2 |
 | `rmax_3a4` / `rmax_1a2` / `rmax_2b6` | 0.0859 / 0.0194 / 0.212 | Table 2; Supplementary Table S1 donor means |
 | `ec50_3a4` / `ec50_1a2` / `ec50_2b6` | 0.0118 / 0.0159 / 0.0169 uM | Table 2; Supplementary Table S1 donor means |
 | `kinact_3a4` | 6.12 h^-1 (x 24 for 1/day) | Table 2; Methods p. 280 |
@@ -113,11 +113,11 @@ printed in the Methods. Recomputing them confirms the Table 2 inputs:
 fu_scale <- function(c_new, c_ref = 0.100, fu_ref = 0.500) {
   1 / (c_new / c_ref * (1 - fu_ref) / fu_ref + 1)
 }
-fu_recomputed <- c(fumic = fu_scale(0.250), fuhep = fu_scale(1.00))
+fu_recomputed <- c(fu_microsomes = fu_scale(0.250), fu_hepatocytes = fu_scale(1.00))
 fu_recomputed
 stopifnot(
-  abs(fu_recomputed[["fumic"]] - 0.286) < 5e-4,
-  abs(fu_recomputed[["fuhep"]] - 0.0909) < 5e-5
+  abs(fu_recomputed[["fu_microsomes"]] - 0.286) < 5e-4,
+  abs(fu_recomputed[["fu_hepatocytes"]] - 0.0909) < 5e-5
 )
 ```
 
@@ -260,7 +260,7 @@ corresponding `model()` lines.
 
 ```{r table-4}
 ui_1 <- rxode2::rxode2(mod)
-ui_2 <- rxode2::model(ui_1, cu_perp <- fu * Cc_medm4)
+ui_2 <- rxode2::model(ui_1, c_perp_unbound <- fu * Cc_medm4)
 ui_3 <- rxode2::model(ui_2, kmbi_3a4 <- 0)
 
 q2w <- regimens[["100 mg/m2 Q2W"]]

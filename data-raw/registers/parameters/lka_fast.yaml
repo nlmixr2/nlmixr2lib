@@ -31,5 +31,14 @@ notes: Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PM
   third parallel route named by its kinetics rather than its speed (a linearly ramping
   one, say) takes its own name -- see `lka_slope`. A third speed tier FASTER than
   `lka_fast` -- an initial burst / rapid-release pathway -- is `lka_burst` (below).
+former_names:
+- name: lka1
+  now: lka_fast
+  models: 1
+  step: one-meaning
+- name: lka2
+  now: lka_slow
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed rate constants of a PARALLEL two-route depot release
 section: Bare structural PK parameters

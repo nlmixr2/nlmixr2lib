@@ -97,8 +97,8 @@ OHanlon_2024_milrinone <- function() {
     lvc <- log(20.8); label("Mature volume of distribution for a 56.1 kg FFM (70 kg) adult (L)") # Table 2 'V' = 20.8 L/70 kg; ctl $THETA POP_V = 20.8
 
     # Theory-based allometric exponents on normal fat mass (Eq. 1, 13, 14).
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on CL (unitless)") # Eq. 13 exponent 3/4; ctl FSZ_CL_RF = (NFM/NFM_STD)**0.75
-    e_ffm_vc <- fixed(1); label("Allometric exponent of FFM on V (unitless)") # Eq. 14 exponent 1; ctl FSZ_V = NFM/NFM_STD
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on CL (unitless)") # Eq. 13 exponent 3/4; ctl FSZ_CL_RF = (NFM/NFM_STD)**0.75
+    cov_ffm_vc <- fixed(1); label("Allometric exponent of FFM on V (unitless)") # Eq. 14 exponent 1; ctl FSZ_V = NFM/NFM_STD
 
     # Sigmoid postmenstrual-age maturation of CL (Eq. 4).
     ltmat50 <- log(49.8); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 'TM50' = 49.8 weeks PMA; ctl TM50_RF = 49.8
@@ -129,8 +129,8 @@ OHanlon_2024_milrinone <- function() {
   })
   model({
     # Size: Ffat = 0, so NFM = FFM and NFMstd = 56.1 kg.
-    fsize_cl <- (FFM / 56.1)^e_ffm_cl
-    fsize_vc <- (FFM / 56.1)^e_ffm_vc
+    fsize_cl <- (FFM / 56.1)^cov_ffm_cl
+    fsize_vc <- (FFM / 56.1)^cov_ffm_vc
 
     # Sigmoid PMA maturation of CL; PAGE in weeks.
     tmat50 <- exp(ltmat50)

@@ -163,7 +163,7 @@ par_row <- function(ui) {
     `ka (1/h)`      = exp(pick(th, "lka")),
     `V (L)`         = exp(pick(th, "lvc")),
     `Cl (L/h)`      = exp(pick(th, "lcl")),
-    `coef WT on V`  = pick(th, "e_wt_vc"),
+    `coef WT on V`  = pick(th, "cov_wt_vc"),
     `IIV ka`        = sqrt(pick(eta, "etalka")),
     `IIV V`         = sqrt(pick(eta, "etalvc")),
     `IIV Cl`        = sqrt(pick(eta, "etalcl")),
@@ -562,7 +562,7 @@ wt_ci$width <- wt_ci$upper - wt_ci$lower
 # The point estimates in the table must be the ones packaged in ini().
 packaged <- vapply(wt_ci$arm, function(a) {
   d <- uis[[a]]$iniDf
-  d$est[d$name == "e_wt_vc"]
+  d$est[d$name == "cov_wt_vc"]
 }, numeric(1))
 stopifnot(max(abs(packaged - wt_ci$estimate)) < 1e-12)
 

@@ -46,7 +46,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
       reference_category = "male (SEXF = 0)",
       notes = paste(
         "Table 1 'Female on Vc' = -0.0928, encoded as the proportional shift",
-        "Vc * (1 + e_sexf_vc * SEXF). The paper's figures code SEX = 1 male,",
+        "Vc * (1 + cov_sexf_vc * SEXF). The paper's figures code SEX = 1 male,",
         "SEX = 2 female; SEXF = SEX - 1."
       ),
       source_name = "SEX"
@@ -57,7 +57,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Uncentred exponential effect on Vmax, exp(e_age_vmax * AGE). Neither the",
+        "Uncentred exponential effect on Vmax, exp(cov_age_vmax * AGE). Neither the",
         "functional form nor a centring value is printed; this form reproduces the",
         "paper's simulated trough PAA (Table 2, Supplementary Table S4) where",
         "centring on the 12.5-year dataset median does not. See the vignette's",
@@ -143,12 +143,12 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     lvmax <- log(0.583); label("Maximum saturable elimination capacity Vmax at 1.47 m^2, before the age effect (IU/h)") # Table 1 Human PK: Vmax = 0.583 U/h
     lkm <- log(0.00100); label("PAA at half-maximum saturable elimination Km (IU/L)") # Table 1 Human PK: Km = 0.00100 U/L
 
-    e_bsa_vc <- 1.23; label("Power exponent of BSA on Vc (unitless)") # Table 1 Human PK: BSA on Vc = 1.23
-    e_sexf_vc <- -0.0928; label("Proportional shift in Vc for women (fraction)") # Table 1 Human PK: Female on Vc = -0.0928
-    e_bsa_cl <- 1.19; label("Power exponent of BSA on CL (unitless)") # Table 1 Human PK: BSA on CL = 1.19
-    e_bsa_vmax_tr <- 0.726; label("Power exponent of BSA on VmaxTR (unitless)") # Table 1 Human PK: BSA on VmaxTR = 0.726
-    e_bsa_vmax <- 1.24; label("Power exponent of BSA on Vmax (unitless)") # Table 1 Human PK: BSA on Vmax = 1.24
-    e_age_vmax <- -0.0166; label("Exponential effect of age on Vmax (1/year)") # Table 1 Human PK: AGE on Vmax = -0.0166
+    cov_bsa_vc <- 1.23; label("Power exponent of BSA on Vc (unitless)") # Table 1 Human PK: BSA on Vc = 1.23
+    cov_sexf_vc <- -0.0928; label("Proportional shift in Vc for women (fraction)") # Table 1 Human PK: Female on Vc = -0.0928
+    cov_bsa_cl <- 1.19; label("Power exponent of BSA on CL (unitless)") # Table 1 Human PK: BSA on CL = 1.19
+    cov_bsa_vmax_tr <- 0.726; label("Power exponent of BSA on VmaxTR (unitless)") # Table 1 Human PK: BSA on VmaxTR = 0.726
+    cov_bsa_vmax <- 1.24; label("Power exponent of BSA on Vmax (unitless)") # Table 1 Human PK: BSA on Vmax = 1.24
+    cov_age_vmax <- -0.0166; label("Exponential effect of age on Vmax (1/year)") # Table 1 Human PK: AGE on Vmax = -0.0166
 
     # ---------------------------------------------------------------------
     # Tumor-growth-inhibition parameters carried from the JHH-5 xenograft fit
@@ -159,7 +159,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     ldrug_slope <- fixed(log(3.22e-5)); label("Slope of the linear PAA kill effect slp (L/IU/h)") # Table 1 Mice PKPD TGI: slp = 3.22 x 10^-5 L/IU/h
     ldamage_transit <- fixed(log(1 / 41.1)); label("Transit rate through the dying-cell stages 1/tau (1/h)") # Table 1 Mice PKPD TGI: tau = 41.1 h
     lrbase_tumor <- fixed(log(152)); label("Tumor volume at time zero W0 (mm^3)") # Table 1 Mice PKPD TGI: W0 = 152 mm3
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 1 Mice PKPD TGI: psi = 20 FIX
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 1 Mice PKPD TGI: psi = 20 FIX
 
     # IIV. Table 1 reports IIV as SD of the log-normal random effect, so the
     # variance is SD^2. CL-k21 covariance = 0.582 * 0.441 * 0.519.
@@ -172,10 +172,10 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     etaldrug_slope ~ fixed(0.128881) # Table 1 Mice PKPD TGI: IIV SD slp = 0.359
     etalrbase_tumor ~ fixed(0.012996) # Table 1 Mice PKPD TGI: IIV SD W0 = 0.114
 
-    # Residual error. The PK model's proportional error (additive on the log
+    # Residual error. The PK model's error ("proportional", additive on the log
     # scale) is named in Methods but its magnitude is not reported, so it is
     # carried as fixed(0). The tumor-volume error is the xenograft fit's.
-    propSd <- fixed(0); label("Proportional residual error on PAA; ZERO -- not reported in the source (fraction)")
+    expSd <- fixed(0); label("Residual SD on the log scale, PAA; ZERO -- not reported in the source (unitless)")
     addSd_tumor_vol <- fixed(0.827); label("Additive residual error on tumor volume (mm^3)") # Table 1 Mice PKPD TGI: RUV1 SD additive component = 0.827
     propSd_tumor_vol <- fixed(0.437); label("Proportional residual error on tumor volume (fraction)") # Table 1 Mice PKPD TGI: RUV2 SD proportional component = 0.437
   })
@@ -186,12 +186,12 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     # age effect on Vmax is uncentred.
     bsa_ratio <- BSA / 1.47
 
-    vc <- exp(lvc + etalvc) * bsa_ratio^e_bsa_vc * (1 + e_sexf_vc * SEXF)
-    cl <- exp(lcl + etalcl) * bsa_ratio^e_bsa_cl
-    vmax_tr <- exp(lvmax_tr) * bsa_ratio^e_bsa_vmax_tr
+    vc <- exp(lvc + etalvc) * bsa_ratio^cov_bsa_vc * (1 + cov_sexf_vc * SEXF)
+    cl <- exp(lcl + etalcl) * bsa_ratio^cov_bsa_cl
+    vmax_tr <- exp(lvmax_tr) * bsa_ratio^cov_bsa_vmax_tr
     km_tr <- exp(lkm_tr)
     k21 <- exp(lk21 + etalk21)
-    vmax <- exp(lvmax) * bsa_ratio^e_bsa_vmax * exp(e_age_vmax * AGE)
+    vmax <- exp(lvmax) * bsa_ratio^cov_bsa_vmax * exp(cov_age_vmax * AGE)
     km <- exp(lkm)
 
     tumorExpGrowth <- exp(ltumor_exp_growth + etaltumor_exp_growth)
@@ -213,7 +213,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     # Hoeben 2026 Equations 1-2 with the xenograft parameters (Figure 5).
     drugEffectCyclingCells <- drugSlope * Cc
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^psi)^(1 / psi) -
+      (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch) -
       drugEffectCyclingCells * cycling_cells
     d/dt(damaged_cells1) <- drugEffectCyclingCells * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)
@@ -222,7 +222,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
 
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     tumor_vol ~ add(addSd_tumor_vol) + prop(propSd_tumor_vol)
   })
 }

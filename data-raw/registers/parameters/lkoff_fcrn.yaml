@@ -8,5 +8,10 @@ example_models:
 - Bloomingdale_2021_mab_brain_mpbpk_human.R
 - Dua_2015_tmdd_fcrn_recycling.R
 - Pressly_2023_trastuzumab_mpbpk_fcrn.R
+former_names:
+- name: lkoff1
+  now: lkoff_fcrn
+  models: 2
+  step: one-meaning
 gloss: canonical drug-FcRn dissociation rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

@@ -20,6 +20,7 @@ example_models:
 - Xie_2022_colistinSulfate.R
 - Yang_2025_axatilimab_irr.R
 - Hughes_2025_ervogastat_clesacostat_liverfat.R
+- FDA_2014_entecavir_pd.R
 notes: 'Reference: used with power scaling `(ALT / ref)^exponent`. Hepatic-function
   marker. Commonly reported alongside `AST` and `TBILI`. `SGPT` is the older lab-reporting
   name; values and units are identical to `ALT`.'

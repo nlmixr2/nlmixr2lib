@@ -18,6 +18,15 @@ notes: 'A compartment-suffixed member of the `kel_<compartment>` pattern documen
   under `lkel_saliva`. Not interchangeable with `k21`: `k21` returns drug to `central`,
   `kel_peripheral1` removes it from the system. Generalises to `kel_peripheral2` for
   loss out of a second peripheral compartment.'
+former_names:
+- name: k6
+  now: kel_peripheral1
+  models: 1
+  step: one-meaning
+- name: lkdt
+  now: lkel_peripheral1
+  models: 4
+  step: one-meaning
 gloss: canonical irreversible elimination rate constant from the first peripheral
   compartment
 section: Paper-named mechanistic parameters

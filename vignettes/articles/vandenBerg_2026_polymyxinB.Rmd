@@ -242,8 +242,8 @@ nca_wide |>
 # Reproducing the Table 2 targets
 
 Each PK/PD model couples the typical PK to the variable-slope sigmoid Emax model
-of fAUC0-24/MIC. The internal state `fauc_0_24` integrates the unbound
-concentration over the first 24 h of treatment; `fauc_mic` divides it by the
+of fAUC0-24/MIC. The internal state `auc_0_24_unbound` integrates the unbound
+concentration over the first 24 h of treatment; `aucmic_unbound` divides it by the
 isolate MIC; the Emax change `dlog10cfu` is the 24 h change in thigh burden. The
 paper reports the fAUC0-24/MIC producing stasis, a 1-log kill and a 2-log kill
 (Table 2); feeding the reconstructed Emax curve those index values must return
@@ -324,12 +324,12 @@ index_grid <- 10^seq(-0.3, 2, length.out = 200)
 curves <- dplyr::bind_rows(lapply(targets$model, function(mn) {
   tibble(
     isolate = sub("vandenBerg_2026_polymyxinB_Abaumannii", "", mn),
-    fauc_mic = index_grid,
+    aucmic_unbound = index_grid,
     dlog10cfu = vapply(index_grid, function(i) emax_change(mn, i), numeric(1))
   )
 }))
 
-ggplot(curves, aes(fauc_mic, dlog10cfu)) +
+ggplot(curves, aes(aucmic_unbound, dlog10cfu)) +
   geom_line() +
   geom_hline(yintercept = c(0, -1, -2), linetype = "dotted") +
   facet_wrap(~isolate, ncol = 4) +
@@ -344,7 +344,7 @@ ggplot(curves, aes(fauc_mic, dlog10cfu)) +
 # Running the full PK/PD model end to end
 
 The PK/PD files are driven by a dosing regimen: the PK layer accumulates the
-index `fauc_mic`, the Emax change `dlog10cfu` at `t = 24 h` is the predicted 24 h
+index `aucmic_unbound`, the Emax change `dlog10cfu` at `t = 24 h` is the predicted 24 h
 change in burden, and the observed output `log_cfu` adds that change to the
 start-of-therapy burden (6.28 log10 cfu/thigh, the shared cohort average). For a
 q12h dose-response arm the attained fAUC/MIC, burden change and 24 h burden are:
@@ -361,7 +361,7 @@ run_regimen <- function(D) {
 end <- dplyr::bind_rows(lapply(c(1, 2, 4, 8, 16, 32), function(D) {
   r <- run_regimen(D)
   tibble(
-    dose_q12h = D, fauc_mic_24h = round(r$fauc_mic, 2),
+    dose_q12h = D, fauc_mic_24h = round(r$aucmic_unbound, 2),
     dlog10cfu_24h = round(r$dlog10cfu, 3), log_cfu_24h = round(r$log_cfu, 3)
   )
 }))

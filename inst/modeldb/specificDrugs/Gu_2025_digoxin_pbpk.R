@@ -157,7 +157,7 @@ Gu_2025_digoxin_pbpk <- function() {
 
   ini({
     # ---- Physicochemical / binding properties (Supplementary Table S2) ----
-    fu_p       <- fixed(0.71);    label("Fraction unbound in plasma (unitless)")  # Table S2 fu,plasma [6] Neuhoff 2013
+    fu_plasma       <- fixed(0.71);    label("Fraction unbound in plasma (unitless)")  # Table S2 fu,plasma [6] Neuhoff 2013
     bpr        <- fixed(1);    label("Blood:plasma concentration ratio Rb (unitless)")  # Table S2 Rbp assumed (footnote c)
     # Table S2 gives fu,g = 1 assumed (footnote c), but digoxin has no
     # tabulated intestinal-wall intrinsic clearance (CLGWi,int is '/' in
@@ -277,13 +277,13 @@ Gu_2025_digoxin_pbpk <- function() {
     #    q_liver / q_kidney in the ODEs below carry the HF rescaling.
     # =========================================================
     hct    <- 0.43                            # Supplementary text after Eq S9 [1]
-    fu_b   <- fu_p / bpr
+    fu_blood   <- fu_plasma / bpr
     q_liver_ref  <- 1.518                     # Table S1 healthy hepatic flow 1518 mL/min
     q_kidney_ref <- 1.24                      # Table S1 healthy renal flow 1240 mL/min
     cl_liver_b <- exp(lcl_liver) / (1 - hct + bpr * hct)
     cl_renal_b <- exp(lcl_renal) / (1 - hct + bpr * hct)
-    cl_liver_int <- q_liver_ref  * cl_liver_b / ((q_liver_ref  - cl_liver_b) * fu_b)
-    cl_renal_int <- q_kidney_ref * cl_renal_b / ((q_kidney_ref - cl_renal_b) * fu_b)
+    cl_liver_int <- q_liver_ref  * cl_liver_b / ((q_liver_ref  - cl_liver_b) * fu_blood)
+    cl_renal_int <- q_kidney_ref * cl_renal_b / ((q_kidney_ref - cl_renal_b) * fu_blood)
 
     # =========================================================
     # 5. Segment absorption rate constants.
@@ -384,7 +384,7 @@ Gu_2025_digoxin_pbpk <- function() {
 
     # Kidney, Eq S10.
     d/dt(kidney) <- q_kidney * c_arterial -
-      (q_kidney + fu_b * cl_renal_int) * eff_kidney
+      (q_kidney + fu_blood * cl_renal_int) * eff_kidney
 
     # Liver, Eq S5: hepatic artery plus stomach, spleen and all five
     # intestinal-wall effluents in, well-stirred hepatic extraction out.
@@ -392,7 +392,7 @@ Gu_2025_digoxin_pbpk <- function() {
       q_spleen * eff_spleen + q_duodenum * eff_wall_duodenum +
       q_jejunum * eff_wall_jejunum + q_ileum * eff_wall_ileum +
       q_cecum * eff_wall_cecum + q_colon * eff_wall_colon -
-      (q_liver + fu_b * cl_liver_int) * eff_liver
+      (q_liver + fu_blood * cl_liver_int) * eff_liver
 
     # Venous blood, Eq S2; lung, Eq S3; arterial blood, Eq S4.
     d/dt(venous) <- q_liver * eff_liver + q_kidney * eff_kidney +

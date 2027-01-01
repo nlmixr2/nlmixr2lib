@@ -38,7 +38,7 @@ Wang_2024_evorpacept_qsp <- function() {
   vignette <- "Wang_2024_evorpacept_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -52,15 +52,19 @@ Wang_2024_evorpacept_qsp <- function() {
     "k_cl_actla4",
     "k_cl_apd1",
     "k_cl_apdl1",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_actla4",
-    "koff_ctla4_cd80",
-    "koff_pd1_apd1",
-    "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "vol_v_endo",
+    "d_syn",
+    "k_cl_acd47",
+    "rbc_cd47",
+    "krec_acd47",
+    "k_m1p0_tcr_nonsignal",
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -101,11 +105,11 @@ Wang_2024_evorpacept_qsp <- function() {
 
     # ---- model parameters (Supplementary Table S2) ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Table S2 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1.6605390671738466e-15); label("unit parameter for calculation (nmol)")  # Table S2 (cell = 1 cell)
-    day <- fixed(1.0); label("unit parameter for calculation (day)")  # Table S2 (day = 1 day)
+    unit_cell <- fixed(1.6605390671738466e-15); label("unit parameter for calculation (nmol)")  # Table S2 (cell = 1 cell)
+    unit_day <- fixed(1.0); label("unit parameter for calculation (day)")  # Table S2 (day = 1 day)
     vol_cell <- fixed(1521.9824287231045); label("Average volume of cancer cell Volume of a cancer cell calculated based on cancer ... (L/nmol)")  # Table S2 (vol_cell = 2527.3112824468485 micrometer^3/cell)
     vol_tcell <- fixed(105.3969239624137); label("Average volume of T cells Volume of a T cell calculated based on the average T ce... (L/nmol)")  # Table S2 (vol_Tcell = 175.01570979953922 micrometer^3/cell)
-    ve_t <- fixed(0.75); label("Void fraction of the tumor (Zhang 2010, PMID: 20713014) (unitless)")  # Table S2 (Ve_T = 0.75 dimensionless)
+    void_frac_tumor <- fixed(0.75); label("Void fraction of the tumor (Zhang 2010, PMID: 20713014) (unitless)")  # Table S2 (Ve_T = 0.75 dimensionless)
     k_c1_growth <- fixed(0.007); label("Cancer cell growth rate (Usuda 1994, PMID: 7922975) (1/day)")  # Table S2 (k_C1_growth = 0.007 1/day)
     c_max <- fixed(0.000249080860076077); label("Cancer cell capacity estimated (nmol)")  # Table S2 (C_max = 150000000000 cell)
     k_c1_death <- fixed(0.0001); label("Cancer cell death rate from innate immune cells (Palsson 2013, PMID: 24074340) (1/day)")  # Table S2 (k_C1_death = 0.0001 1/day)
@@ -131,7 +135,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_il2_sec <- fixed(433594134720.0); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, PMID:... (nmol/nmol/day)")  # Table S2 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430770) (nM)")  # Table S2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 3116143) (nM)")  # Table S2 (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2.0); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2.0); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N0 = 2 dimensionless)
     n_costim <- fixed(3.0); label("numer of activated T cell generation by co-stimulatory signaling only (Marchingo ... (unitless)")  # Table S2 (N_costim = 3 dimensionless)
     n_il2_cd8 <- fixed(11.0); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8.0); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N_IL2_CD4 = 8 dimensionless)
@@ -153,7 +157,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_nt1_pro <- fixed(5.313725014956309e-07); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (nmol/day)")  # Table S2 (k_nT1_pro = 320000000 cell/day)
     km_nt1_pro <- fixed(1.6605390671738465e-06); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (nmol)")  # Table S2 (K_nT1_pro = 1000000000 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S2 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S2 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S2 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S2 (k_C_T1 = 0.9 1/day)
     k_ifng_tsec <- fixed(240.8856304); label("rate of IFNg secretion from CD8 T cells (Autenshlyus 2021, PMID: 34059727; Borj 2... (nmol/nmol/day)")  # Table S2 (k_IFNg_Tsec = 4e-13 nanomole/cell/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio (Robertson-Tessi 2012, PMID: 2205... (unitless)")  # Table S2 (K_T_C = 1.2 dimensionless)
@@ -165,8 +169,8 @@ Wang_2024_evorpacept_qsp <- function() {
     apc0_t <- fixed(6.642156268695386e-07); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equ... (nmol/L)")  # Table S2 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1.9926468806086156e-06); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)-... (nmol/L)")  # Table S2 (APC0_LN = 1200000 cell/milliliter)
     n_sites_apc <- fixed(10.0); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMI... (unitless)")  # Table S2 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kout = 28.8 1/day)
     k_p0_up <- fixed(8671882694400000.0); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/nmol)")  # Table S2 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2.0); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Table S2 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (k_P0_deg = 17.28 1/day)
@@ -183,9 +187,9 @@ Wang_2024_evorpacept_qsp <- function() {
     k_m1p0_tcr_on <- fixed(5203129616.640002); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*nmol/dm^2))")  # Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400.0); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p0_TCR_off = 1 1/second)
     k_m1p0_tcr_p <- fixed(86400.0); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p0_TCR_p = 1 1/second)
-    phi_m1p0_tcr <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p0_TCR = 0.09 1/second)
+    k_m1p0_tcr_nonsignal <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10.0); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S2 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p0_total <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
     k_p1_up <- fixed(8671882694400000.0); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/nmol)")  # Table S2 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2.0); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Table S2 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (k_P1_deg = 17.28 1/day)
@@ -197,27 +201,27 @@ Wang_2024_evorpacept_qsp <- function() {
     k_m1p1_tcr_on <- fixed(5203129616.640002); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*nmol/dm^2))")  # Table S2 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400.0); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400.0); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10.0); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S2 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p1_total <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
     q_P_aPD1 <- fixed(0.791424); label("Capillary filtration rate of aPD1 between central and peripheral compartment(Aham... (L/day)")  # Table S2 (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Capillary filtration rate of aPD1 between central and tumor compartment(Wang 2019... (L/day)")  # Table S2 (q_T_aPD1 = 8.52e-05 milliliter/second)
     q_lymph_node_apd1 <- fixed(0.0002808); label("Capillary filtration rate of aPD1 between central and TDLN compartment(Meijer 201... (L/day)")  # Table S2 (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996, PMI... (1/day)")  # Table S2 (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Table S2 (k_cl_aPD1 = 0.315 liter/day)
-    gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ah... (unitless)")  # Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
-    gamma_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment... (unitless)")  # Table S2 (gamma_P_aPD1 = 0.0789 dimensionless)
-    gamma_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coug... (unitless)")  # Table S2 (gamma_T_aPD1 = 0.522 dimensionless)
-    gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang ... (unitless)")  # Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
+    f_volume_available_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ah... (unitless)")  # Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
+    f_volume_available_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment... (unitless)")  # Table S2 (gamma_P_aPD1 = 0.0789 dimensionless)
+    f_volume_available_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coug... (unitless)")  # Table S2 (gamma_T_aPD1 = 0.522 dimensionless)
+    f_volume_available_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang ... (unitless)")  # Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aPDL1 <- fixed(0.48038400000000003); label("Capillary filtration rate of aPDL1 between central and peripheral compartment(Bav... (L/day)")  # Table S2 (q_P_aPDL1 = 5.56e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Capillary filtration rate of aPDL1 between central and tumor compartment(Wang 201... (L/day)")  # Table S2 (q_T_aPDL1 = 8.52e-05 milliliter/second)
     q_lymph_node_apdl1 <- fixed(0.0002808); label("Capillary filtration rate of aPDL1 between central and TDLN compartment(Meijer 20... (L/day)")  # Table S2 (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996, PM... (1/day)")  # Table S2 (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.33); label("Clearance rate of aPDL1 from central compartment(Baverel 2018, PMID: 29243223) (L/day)")  # Table S2 (k_cl_aPDL1 = 0.33 liter/day)
-    gamma_c_apdl1 <- fixed(0.7); label("Volume fraction of interstitial space available to aPDL1 in central compartment(B... (unitless)")  # Table S2 (gamma_C_aPDL1 = 0.7 dimensionless)
-    gamma_p_apdl1 <- fixed(0.057); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartmen... (unitless)")  # Table S2 (gamma_P_aPDL1 = 0.057 dimensionless)
-    gamma_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Cou... (unitless)")  # Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
-    gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang... (unitless)")  # Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
+    f_volume_available_c_apdl1 <- fixed(0.7); label("Volume fraction of interstitial space available to aPDL1 in central compartment(B... (unitless)")  # Table S2 (gamma_C_aPDL1 = 0.7 dimensionless)
+    f_volume_available_p_apdl1 <- fixed(0.057); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartmen... (unitless)")  # Table S2 (gamma_P_aPDL1 = 0.057 dimensionless)
+    f_volume_available_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Cou... (unitless)")  # Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
+    f_volume_available_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang... (unitless)")  # Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
     vmax_apdl1 <- fixed(5.6); label("Non-linear clearance rate of aPDL1 from central compartment(fitted) (nmol/day)")  # Table S2 (k_cln_aPDL1 = 5.6 nanomole/day)
     km_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clearanc... (nmol/L)")  # Table S2 (Kc_aPDL1 = 1.69 nanomole/liter)
     q_P_aCTLA4 <- fixed(0.4605984); label("Capillary filtration rate of aCTLA4 between central and peripheral compartment(Wa... (L/day)")  # Table S2 (q_P_aCTLA4 = 5.331e-06 liter/second)
@@ -225,10 +229,10 @@ Wang_2024_evorpacept_qsp <- function() {
     q_lymph_node_actla4 <- fixed(0.0002808); label("Capillary filtration rate of aCTLA4 between central and TDLN compartment(Meijer 2... (L/day)")  # Table S2 (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 1996, P... (1/day)")  # Table S2 (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment(Wang 2014, PMID: 24737343) (L/day)")  # Table S2 (k_cl_aCTLA4 = 0.3276 liter/day)
-    gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(... (unitless)")  # Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
-    gamma_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartme... (unitless)")  # Table S2 (gamma_P_aCTLA4 = 0.062 dimensionless)
-    gamma_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Co... (unitless)")  # Table S2 (gamma_T_aCTLA4 = 0.522 dimensionless)
-    gamma_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wan... (unitless)")  # Table S2 (gamma_LN_aCTLA4 = 0.2 dimensionless)
+    f_volume_available_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(... (unitless)")  # Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
+    f_volume_available_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartme... (unitless)")  # Table S2 (gamma_P_aCTLA4 = 0.062 dimensionless)
+    f_volume_available_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Co... (unitless)")  # Table S2 (gamma_T_aCTLA4 = 0.522 dimensionless)
+    f_volume_available_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wan... (unitless)")  # Table S2 (gamma_LN_aCTLA4 = 0.2 dimensionless)
     kon_pd1_pdl1 <- fixed(518400000.0); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Table S2 (kon_PD1_PDL1 = 0.06 1/(micromolarity*nanometer*second))
     k_out_pdl1 <- fixed(8.302695335869233e-11); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (nmol/day)")  # Table S2 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1.0); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Table S2 (k_in_PDL1 = 1 1/day)
@@ -254,9 +258,9 @@ Wang_2024_evorpacept_qsp <- function() {
     koff_cd80_pdl1 <- fixed(519782.4); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (Cheng 2014... (1/day)")  # Table S2 (koff_CD80_PDL1 = 6.016 1/second)
     koff_ctla4_actla4 <- fixed(602.25984); label("koff of CTLA4-aCTLA4 binding calculated based on the measured kd and kon (Wang 20... (1/day)")  # Table S2 (koff_CTLA4_aCTLA4 = 0.0069706 1/second)
     koff_cd80_cd80 <- fixed(866.5920000000001); label("koff of CD80 self-association calculated based on the measured kd and kon (Ikemiz... (1/day)")  # Table S2 (koff_CD80_CD80 = 0.01003 1/second)
-    chi_pd1_apd1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PD1_aPD1 = 33.33333309532274 1/nanometer)
-    chi_pdl1_apdl1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PDL1_aPDL1 = 33.33333309532274 1/nanometer)
-    chi_ctla4_actla4 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_CTLA4_aCTLA4 = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_pd1_apd1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PD1_aPD1 = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_pdl1_apdl1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PDL1_aPDL1 = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_ctla4_actla4 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_CTLA4_aCTLA4 = 33.33333309532274 1/nanometer)
     pd1_50 <- fixed(9.963234403043078e-05); label("PD1/PDL1 concentration for half-maximal T cell inactivation (Jafarnejad 2019, PMI... (nmol/dm^2)")  # Table S2 (PD1_50 = 6 molecule/micrometer^2)
     n_pd1 <- fixed(2.0); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (estimated) (unitless)")  # Table S2 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(0.0033210781343476926); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation estimat... (nmol/dm^2)")  # Table S2 (CD28_CD8X_50 = 200 molecule/micrometer^2)
@@ -316,10 +320,10 @@ Wang_2024_evorpacept_qsp <- function() {
     q_lymph_node_acd47 <- fixed(0.0002808); label("Capillary filtration rate of aCD47 between central and TDLN compartment(Meijer 20... (L/day)")  # Table S2 (q_LN_aCD47 = 3.25e-06 milliliter/second)
     q_LD_aCD47 <- fixed(2.16); label("Rate of lymphatic drainage of aCD47 from TDLN to central compartment(Zhu 1996, PM... (1/day)")  # Table S2 (q_LD_aCD47 = 0.0015 1/minute)
     k_cl_acd47 <- fixed(0.679); label("Clearance rate of aCD47 from central compartment(fitted) (L/day)")  # Table S2 (k_cl_aCD47 = 0.679 liter/day)
-    gamma_c_acd47 <- fixed(0.58); label("Volume fraction of interstitial space available to aCD47 in central compartment(f... (unitless)")  # Table S2 (gamma_C_aCD47 = 0.58 dimensionless)
-    gamma_p_acd47 <- fixed(0.074); label("Volume fraction of interstitial space available to aCD47 in peripheral compartmen... (unitless)")  # Table S2 (gamma_P_aCD47 = 0.074 dimensionless)
-    gamma_t_acd47 <- fixed(0.2); label("Volume fraction of interstitial space available to aCD47 in tumor compartment(Wan... (unitless)")  # Table S2 (gamma_T_aCD47 = 0.2 dimensionless)
-    gamma_ln_acd47 <- fixed(0.2); label("Volume fraction of interstitial space available to aCD47 in TDLN compartment(Wang... (unitless)")  # Table S2 (gamma_LN_aCD47 = 0.2 dimensionless)
+    f_volume_available_c_acd47 <- fixed(0.58); label("Volume fraction of interstitial space available to aCD47 in central compartment(f... (unitless)")  # Table S2 (gamma_C_aCD47 = 0.58 dimensionless)
+    f_volume_available_p_acd47 <- fixed(0.074); label("Volume fraction of interstitial space available to aCD47 in peripheral compartmen... (unitless)")  # Table S2 (gamma_P_aCD47 = 0.074 dimensionless)
+    f_volume_available_t_acd47 <- fixed(0.2); label("Volume fraction of interstitial space available to aCD47 in tumor compartment(Wan... (unitless)")  # Table S2 (gamma_T_aCD47 = 0.2 dimensionless)
+    f_volume_available_ln_acd47 <- fixed(0.2); label("Volume fraction of interstitial space available to aCD47 in TDLN compartment(Wang... (unitless)")  # Table S2 (gamma_LN_aCD47 = 0.2 dimensionless)
     rbc_cd47 <- fixed(1474.0); label("CD47 expression on RBCs (fitted) (nmol)")  # Table S2 (RBC_CD47 = 1.474 micromole)
     kdeg_CD47 <- fixed(0.125); label("Degradation rate of free CD47 on RBCs (fitted) (1/day)")  # Table S2 (kdeg_CD47 = 0.125 1/day)
     kint_CD47 <- fixed(9.9); label("Internalization rate of bound CD47 on RBCs (fitted) (1/day)")  # Table S2 (kint_CD47 = 9.9 1/day)
@@ -330,7 +334,7 @@ Wang_2024_evorpacept_qsp <- function() {
     kdeg_aCD47 <- fixed(3.0); label("Degradation rate of anti-CD47 antibody in the endosomal compartment (Kendrick 201... (1/day)")  # Table S2 (kdeg_aCD47 = 3 1/day)
     kon_cd47_acd47 <- fixed(0.792); label("Association rate of anti-CD47 antibody and CD47 (1/day/nM)")  # Table S2 (kon_CD47_aCD47 = 0.00055 1/minute/nanomolarity)
     koff_cd47_acd47 <- fixed(1.584); label("Dissociation rate of anti-CD47 antibody and CD47 (fitted) (1/day)")  # Table S2 (koff_CD47_aCD47 = 0.0011 1/minute)
-    chi_cd47_acd47_3d <- fixed(100.0); label("aCD47 antibody cross-arm binding strength (unitless)")  # Table S2 (Chi_CD47_aCD47_3D = 100 dimensionless)
+    crossarm_efficiency_cd47_acd47_3d <- fixed(100.0); label("aCD47 antibody cross-arm binding strength (unitless)")  # Table S2 (Chi_CD47_aCD47_3D = 100 dimensionless)
     kon_cd47_sirpa <- fixed(9000000.0); label("kon of CD47-SIRPa binding (Hayes 2020, PMID: 31964705) (1/(nM*day*dm))")  # Table S2 (kon_CD47_SIRPa = 0.0625 1/(micromolarity*minute*nanometer))
     koff_cd47_sirpa <- fixed(432.0); label("koff of CD47-SIRPa binding (Hayes 2020, PMID: 31964705) (1/day)")  # Table S2 (koff_CD47_SIRPa = 0.3 1/minute)
     sirpa_50 <- fixed(0.0006143994548543231); label("SIRPa occupancy for half-maximal CD47/SIRPa inhibition on phagocytosis of cancer ... (nmol/dm^2)")  # Table S2 (SIRPa_50 = 37 molecule/micrometer^2)
@@ -404,14 +408,14 @@ Wang_2024_evorpacept_qsp <- function() {
     a_IL2_50_Treg <- il2_50_treg
     a_Kc_aPDL1 <- km_apdl1
     a_Kc_rec <- kc_rec
-    a_N0 <- n0
+    a_N0 <- n_generations_tcr
     a_NO_50_Teff <- no_50_teff
-    a_TCR_p0_tot <- tcr_p0_tot
-    a_TCR_p1_tot <- tcr_p1_tot
+    a_TCR_p0_total <- tcr_p0_total
+    a_TCR_p1_total <- tcr_p1_total
     a_TGFb_50 <- tgfb_50
     a_TGFb_50_Teff <- tgfb_50_teff
     a_TGFbase <- tgfbase
-    a_cell <- cell
+    a_cell <- unit_cell
     a_k_C1_death <- k_c1_death
     a_k_M1p0_TCR_off <- k_m1p0_tcr_off
     a_k_M1p0_TCR_p <- k_m1p0_tcr_p
@@ -419,8 +423,8 @@ Wang_2024_evorpacept_qsp <- function() {
     a_k_M1p1_TCR_p <- k_m1p1_tcr_p
     a_p0_50 <- p0_50
     a_p1_50 <- p1_50
-    a_phi_M1p0_TCR <- phi_m1p0_tcr
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p0_TCR <- k_m1p0_tcr_nonsignal
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---- compartment capacities ----
     m_V_C <- vol_v_c
@@ -580,7 +584,7 @@ Wang_2024_evorpacept_qsp <- function() {
     C_total <- 0*a_cell+x_V_T_C1   # Table S5 (C_total)
     T_total <- 0*a_cell+x_V_T_T0+x_V_T_T1+x_V_T_Th   # Table S5 (T_total)
     M_total <- x_V_T_Mac_M1+x_V_T_Mac_M2   # Table S5 (M_total)
-    vol_V_T <- ((x_V_T_C_x+C_total)*vol_cell+(x_V_T_T1_exh+x_V_T_Th_exh+T_total)*vol_tcell)/ve_t+M_total*vol_mcell/ve_t   # Table S5 rule 1
+    vol_V_T <- ((x_V_T_C_x+C_total)*vol_cell+(x_V_T_T1_exh+x_V_T_Th_exh+T_total)*vol_tcell)/void_frac_tumor+M_total*vol_mcell/void_frac_tumor   # Table S5 rule 1
     x_V_T_IFNg <- q_V_T_IFNg/vol_V_T
     x_V_T_P0 <- q_V_T_P0/vol_V_T
     x_V_T_P1 <- q_V_T_P1/vol_V_T
@@ -596,16 +600,16 @@ Wang_2024_evorpacept_qsp <- function() {
     x_V_T_aCD47 <- q_V_T_aCD47/vol_V_T
 
     # ---- algebraic / repeated-assignment rules (Table S5) ----
-    T_total_LN <- 0*a_cell+x_V_LN_T0+x_V_LN_T1+x_V_LN_Th   # Table S5 (T_total_LN)
-    k_C1_therapy <- 0/day   # Table S5 (k_C1_therapy)
+    T_LN_total <- 0*a_cell+x_V_LN_T0+x_V_LN_T1+x_V_LN_Th   # Table S5 (T_total_LN)
+    k_C1_therapy <- 0/unit_day   # Table S5 (k_C1_therapy)
     Tregs_ <- x_V_T_T0   # Table S5 (Tregs_)
     H_APC <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT0*n_t0_clones+a_cell)   # Table S5 (H_APC)
     H_mAPC <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT1*n_t1_clones+a_cell)   # Table S5 (H_mAPC)
     H_APCh <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT0*n_t1_clones+a_cell)   # Table S5 (H_APCh)
-    pTCR_p0_MHC_tot <- a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR)*(a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p))^n_m1p0_tcr*(0.5*(x_A_s_M1p0/n_t0_clones+a_TCR_p0_tot+a_k_M1p0_TCR_off/k_m1p0_tcr_on-a_TCR_p0_tot*sqrt(((x_A_s_M1p0/n_t0_clones+a_TCR_p0_tot+a_k_M1p0_TCR_off/k_m1p0_tcr_on)/a_TCR_p0_tot)^2-4*x_A_s_M1p0/n_t0_clones/a_TCR_p0_tot)))   # Table S5 (pTCR_p0_MHC_tot)
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+a_p0_50)   # Table S5 (H_P0)
-    pTCR_p1_MHC_tot <- a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR)*(a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p))^n_m1p1_tcr*(0.5*(x_A_s_M1p1/n_t1_clones+a_TCR_p1_tot+a_k_M1p1_TCR_off/k_m1p1_tcr_on-a_TCR_p1_tot*sqrt(((x_A_s_M1p1/n_t1_clones+a_TCR_p1_tot+a_k_M1p1_TCR_off/k_m1p1_tcr_on)/a_TCR_p1_tot)^2-4*x_A_s_M1p1/n_t1_clones/a_TCR_p1_tot)))   # Table S5 (pTCR_p1_MHC_tot)
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+a_p1_50)   # Table S5 (H_P1)
+    pTCR_p0_MHC_total <- a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR)*(a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p))^n_m1p0_tcr*(0.5*(x_A_s_M1p0/n_t0_clones+a_TCR_p0_total+a_k_M1p0_TCR_off/k_m1p0_tcr_on-a_TCR_p0_total*sqrt(((x_A_s_M1p0/n_t0_clones+a_TCR_p0_total+a_k_M1p0_TCR_off/k_m1p0_tcr_on)/a_TCR_p0_total)^2-4*x_A_s_M1p0/n_t0_clones/a_TCR_p0_total)))   # Table S5 (pTCR_p0_MHC_tot)
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total+a_p0_50)   # Table S5 (H_P0)
+    pTCR_p1_MHC_total <- a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR)*(a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p))^n_m1p1_tcr*(0.5*(x_A_s_M1p1/n_t1_clones+a_TCR_p1_total+a_k_M1p1_TCR_off/k_m1p1_tcr_on-a_TCR_p1_total*sqrt(((x_A_s_M1p1/n_t1_clones+a_TCR_p1_total+a_k_M1p1_TCR_off/k_m1p1_tcr_on)/a_TCR_p1_total)^2-4*x_A_s_M1p1/n_t1_clones/a_TCR_p1_total)))   # Table S5 (pTCR_p1_MHC_tot)
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total+a_p1_50)   # Table S5 (H_P1)
     x_syn_T_C1_PDL1_total <- x_syn_T_C1_PDL1+x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PDL1_aPDL1+2*x_syn_T_C1_PDL1_aPDL1_PDL1+x_syn_T_C1_PDL1_CD80+x_syn_T_C1_PDL1_CD80_CD28+x_syn_T_C1_PDL1_CD80_CTLA4   # Table S5 (syn_T_C1.PDL1_total)
     x_syn_T_C1_PDL2_total <- x_syn_T_C1_PD1_PDL2+x_syn_T_C1_PDL2   # Table S5 (syn_T_C1.PDL2_total)
     H_PD1_C1 <- ((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50)^n_pd1/(((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50)^n_pd1+1)   # Table S5 (H_PD1_C1)
@@ -629,7 +633,7 @@ Wang_2024_evorpacept_qsp <- function() {
     H_IL10 <- x_V_T_IL10/(a_IL10_50+x_V_T_IL10)   # Table S5 (H_IL10)
     H_IL10_phago <- x_V_T_IL10/(a_IL10_50_phago+x_V_T_IL10)   # Table S5 (H_IL10_phago)
     H_IL12 <- x_V_T_IL12/(a_IL12_50+x_V_T_IL12)   # Table S5 (H_IL12)
-    R_Tcell <- 0*a_cell/day+(a_k_C1_death+k_C1_therapy)*x_V_T_C1+k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # Table S5 (R_Tcell)
+    R_Tcell <- 0*a_cell/unit_day+(a_k_C1_death+k_C1_therapy)*x_V_T_C1+k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # Table S5 (R_Tcell)
     N_aT <- a_N0+n_costim*H_CD28_APC+n_il2_cd8*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Table S5 (N_aT)
     N_aT0 <- a_N0+n_costim*H_CD28_APC+n_il2_cd4*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Table S5 (N_aT0)
 
@@ -685,7 +689,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v49 <- k_t1_death*x_V_T_T1   # R49 T cell death in the tumor compartment
     v50 <- k_cell_clear*x_V_T_T1*(a_Kc_rec/(C_total^2+a_Kc_rec))   # R50 T cell clearance upon antigen clearance
     v51 <- k_treg*x_V_T_T1*Tregs_/(x_V_T_T1+Tregs_+a_cell)*H_IL10   # R51 T cell death from Tregs
-    v52 <- k_t1*x_V_T_T1*C_total/(C_total+x_V_T_T1+a_cell)*H_PD1_C1   # R52 T cell death from cancer
+    v52 <- kdeath_tcell_exhaustion*x_V_T_T1*C_total/(C_total+x_V_T_T1+a_cell)*H_PD1_C1   # R52 T cell death from cancer
     v53 <- q_T1_P_in*x_V_C_T1   # R53 T cell transport into the peripheral compartment
     v54 <- q_T1_P_out*x_V_P_T1   # R54 T cell transport out of the peripheral compartment
     v55 <- q_T1_T_in*vol_V_T*x_V_C_T1*(C_total^2/(C_total^2+a_Kc_rec))   # R55 T cell transport into the tumor compartment
@@ -699,7 +703,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v63 <- k_apc_mig*x_V_T_mAPC   # R63 APC migration to the lymph node
     v64 <- k_mapc_death*x_V_T_mAPC   # R64 mAPC death in the tumour
     v65 <- k_mapc_death*x_V_LN_mAPC   # R65 mAPC death in the lymph node
-    v66 <- kout*x_A_e_M1*m_A_e-kin*x_A_s_M1*m_A_s   # R66 MHC translocation
+    v66 <- kexternalization_mhc*x_A_e_M1*m_A_e-kint_mhc*x_A_s_M1*m_A_s   # R66 MHC translocation
     v67 <- n_t0_clones*(p0_c1*(a_k_C1_death+k_C1_therapy)*x_V_T_C1+p0_c1*k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC))   # R67 Antigen deposition from dying cancer cells
     v68 <- k_xp0_deg*x_V_T_P0*vol_V_T   # R68 Free antigen degradation
     v69 <- k_p0_up*x_V_T_APC*x_V_T_P0*vol_V_T   # R69 Antigen uptake by mature antigen presenting cells
@@ -709,7 +713,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v73 <- k_p0_on*x_V_e_p0*x_A_e_M1*m_A_e   # R73 Antigen-MHC binding in endosome
     v74 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R74 Antigen-MHC unbinding in endosome
     v75 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R75 Antigen-MHC unbinding on APC surface
-    v76 <- kout*x_A_e_M1p0*m_A_e   # R76 Antigen-MHC translocation
+    v76 <- kexternalization_mhc*x_A_e_M1p0*m_A_e   # R76 Antigen-MHC translocation
     v77 <- n_t1_clones*(p1_c1*(a_k_C1_death+k_C1_therapy)*x_V_T_C1+p1_c1*k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC))   # R77 Antigen deposition from dying cancer cells
     v78 <- k_xp1_deg*x_V_T_P1*vol_V_T   # R78 Free antigen degradation
     v79 <- k_p1_up*x_V_T_APC*x_V_T_P1*vol_V_T   # R79 Antigen uptake by mature antigen presenting cells
@@ -719,25 +723,25 @@ Wang_2024_evorpacept_qsp <- function() {
     v83 <- k_p1_on*x_V_e_p1*x_A_e_M1*m_A_e   # R83 Antigen-MHC binding in endosome
     v84 <- k_p1_d1*k_p1_on*x_A_e_M1p1*m_A_e   # R84 Antigen-MHC unbinding in endosome
     v85 <- k_p1_d1*k_p1_on*x_A_s_M1p1*m_A_s   # R85 Antigen-MHC unbinding on APC surface
-    v86 <- kout*x_A_e_M1p1*m_A_e   # R86 Antigen-MHC translocation
-    v87 <- q_P_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_P_aPD1/gamma_p_apd1)   # R87 aPD1 diffusive transport to peripheral compartment
-    v88 <- q_T_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_T_aPD1/gamma_t_apd1)   # R88 aPD1 diffusive transport to tumor compartment
-    v89 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_aPD1/gamma_ln_apd1)   # R89 aPD1 diffusive transport to lymph node compartment
-    v90 <- q_LD_aPD1*vol_V_T*x_V_T_aPD1/gamma_t_apd1   # R90 aPD1 convective transport from tumor to lymph node
-    v91 <- q_LD_aPD1*vol_V_T*x_V_LN_aPD1/gamma_ln_apd1   # R91 aPD1 convective transport from lymph node to central
+    v86 <- kexternalization_mhc*x_A_e_M1p1*m_A_e   # R86 Antigen-MHC translocation
+    v87 <- q_P_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_P_aPD1/f_volume_available_p_apd1)   # R87 aPD1 diffusive transport to peripheral compartment
+    v88 <- q_T_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_T_aPD1/f_volume_available_t_apd1)   # R88 aPD1 diffusive transport to tumor compartment
+    v89 <- q_lymph_node_apd1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_LN_aPD1/f_volume_available_ln_apd1)   # R89 aPD1 diffusive transport to lymph node compartment
+    v90 <- q_LD_aPD1*vol_V_T*x_V_T_aPD1/f_volume_available_t_apd1   # R90 aPD1 convective transport from tumor to lymph node
+    v91 <- q_LD_aPD1*vol_V_T*x_V_LN_aPD1/f_volume_available_ln_apd1   # R91 aPD1 convective transport from lymph node to central
     v92 <- k_cl_apd1*x_V_C_aPD1   # R92 Drug clearance from central compartment
-    v93 <- q_P_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_P_aPDL1/gamma_p_apdl1)   # R93 aPDL1 diffusive transport to peripheral compartment
-    v94 <- q_T_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_T_aPDL1/gamma_t_apdl1)   # R94 aPDL1 diffusive transport to tumor compartment
-    v95 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_aPDL1/gamma_ln_apdl1)   # R95 aPDL1 diffusive transport to lymph node compartment
-    v96 <- q_LD_aPDL1*vol_V_T*x_V_T_aPDL1/gamma_t_apdl1   # R96 aPDL1 convective transport from tumor to lymph node
-    v97 <- q_LD_aPDL1*vol_V_T*x_V_LN_aPDL1/gamma_ln_apdl1   # R97 aPDL1 convective transport from lymph node to central
+    v93 <- q_P_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_P_aPDL1/f_volume_available_p_apdl1)   # R93 aPDL1 diffusive transport to peripheral compartment
+    v94 <- q_T_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_T_aPDL1/f_volume_available_t_apdl1)   # R94 aPDL1 diffusive transport to tumor compartment
+    v95 <- q_lymph_node_apdl1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_LN_aPDL1/f_volume_available_ln_apdl1)   # R95 aPDL1 diffusive transport to lymph node compartment
+    v96 <- q_LD_aPDL1*vol_V_T*x_V_T_aPDL1/f_volume_available_t_apdl1   # R96 aPDL1 convective transport from tumor to lymph node
+    v97 <- q_LD_aPDL1*vol_V_T*x_V_LN_aPDL1/f_volume_available_ln_apdl1   # R97 aPDL1 convective transport from lymph node to central
     v98 <- k_cl_apdl1*x_V_C_aPDL1   # R98 Drug clearance from central compartment
     v99 <- vmax_apdl1*x_V_C_aPDL1/(x_V_C_aPDL1+a_Kc_aPDL1)   # R99 Nonlinear clearance of aPDL1 from central compartment
-    v100 <- q_P_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_P_aCTLA4/gamma_p_actla4)   # R100 aCTLA4 diffusive transport to peripheral compartment
-    v101 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_aCTLA4/gamma_t_actla4)   # R101 aCTLA4 diffusive transport to tumor compartment
-    v102 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_aCTLA4/gamma_ln_actla4)   # R102 aCTLA4 diffusive transport to lymph node compartment
-    v103 <- q_LD_aCTLA4*vol_V_T*x_V_T_aCTLA4/gamma_t_actla4   # R103 aCTLA4 convective transport from tumor to lymph node
-    v104 <- q_LD_aCTLA4*vol_V_T*x_V_LN_aCTLA4/gamma_ln_actla4   # R104 aCTLA4 convective transport from lymph node to central
+    v100 <- q_P_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_P_aCTLA4/f_volume_available_p_actla4)   # R100 aCTLA4 diffusive transport to peripheral compartment
+    v101 <- q_T_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_T_aCTLA4/f_volume_available_t_actla4)   # R101 aCTLA4 diffusive transport to tumor compartment
+    v102 <- q_lymph_node_actla4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_LN_aCTLA4/f_volume_available_ln_actla4)   # R102 aCTLA4 diffusive transport to lymph node compartment
+    v103 <- q_LD_aCTLA4*vol_V_T*x_V_T_aCTLA4/f_volume_available_t_actla4   # R103 aCTLA4 convective transport from tumor to lymph node
+    v104 <- q_LD_aCTLA4*vol_V_T*x_V_LN_aCTLA4/f_volume_available_ln_actla4   # R104 aCTLA4 convective transport from lymph node to central
     v105 <- k_cl_actla4*x_V_C_aCTLA4   # R105 Drug clearance from central compartment
     v106 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # R106 Translocation of PDL1 between cell surface and cytoplasm
     v107 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # R107 Translocation of PDL2 between cell surface and cytoplasm
@@ -745,10 +749,10 @@ Wang_2024_evorpacept_qsp <- function() {
     v109 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_T_C1_PDL2_total)   # R109 Translocation of PDL2 between cell surface and cytoplasm
     v110 <- kon_pd1_pdl1*x_syn_T_C1_PD1*x_syn_T_C1_PDL1-koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1   # R110 binding and unbinding of PD1 PDL1 in synapse
     v111 <- kon_pd1_pdl2*x_syn_T_C1_PD1*x_syn_T_C1_PDL2-koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2   # R111 binding and unbinding of PD1 PDL2 in synapse
-    v112 <- 2*kon_pd1_apd1*(x_syn_T_C1_PD1*x_V_T_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_T_C1_PD1_aPD1   # R112 binding and unbinding of PD1 to aPD1 on T surface in synapse
-    v113 <- chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_PD1_aPD1_PD1   # R113 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
-    v114 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1   # R114 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v115 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1_PDL1   # R115 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
+    v112 <- 2*kon_pd1_apd1*(x_syn_T_C1_PD1*x_V_T_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_T_C1_PD1_aPD1   # R112 binding and unbinding of PD1 to aPD1 on T surface in synapse
+    v113 <- crossarm_efficiency_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_PD1_aPD1_PD1   # R113 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
+    v114 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1   # R114 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v115 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1_PDL1   # R115 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
     v116 <- 2*kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD80-koff_cd28_cd80*x_syn_T_C1_CD28_CD80   # R116 binding and unbinding of CD28 and CD80 in synapse
     v117 <- kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD28_CD80-2*koff_cd28_cd80*x_syn_T_C1_CD28_CD80_CD28   # R117 binding and unbinding of CD28-CD80 and CD28 in synapse
     v118 <- kon_cd28_cd86*x_syn_T_C1_CD28*x_syn_T_C1_CD86-koff_cd28_cd86*x_syn_T_C1_CD28_CD86   # R118 binding and unbinding of CD28 and CD86 in synapse
@@ -759,24 +763,24 @@ Wang_2024_evorpacept_qsp <- function() {
     v123 <- 4*kon_ctla4_cd80*x_syn_T_C1_CTLA4*x_syn_T_C1_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_C1_CD80_CTLA4_CD80_CTLA4   # R123 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v124 <- 2*kon_ctla4_cd86*x_syn_T_C1_CTLA4*x_syn_T_C1_CD86-koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4   # R124 binding and unbinding of CTLA4 and CD86 in synapse
     v125 <- kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4*x_syn_T_C1_CD86-2*koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4_CD86   # R125 binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v126 <- 4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_V_T_aCTLA4/gamma_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4   # R126 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v127 <- 2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4_CTLA4   # R127 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v126 <- 4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_V_T_aCTLA4/f_volume_available_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4   # R126 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v127 <- 2*crossarm_efficiency_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4_CTLA4   # R127 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v128 <- kon_cd80_cd80*x_syn_T_C1_CD80m*x_syn_T_C1_CD80m-koff_cd80_cd80*x_syn_T_C1_CD80   # R128 self-association and dissociation of CD80 monomers in synapse
     v129 <- kon_cd80_pdl1*x_syn_T_C1_CD80m*x_syn_T_C1_PDL1-koff_cd80_pdl1*x_syn_T_C1_PDL1_CD80   # R129 binding and unbinding of CD80 and PDL1 in synapse
     v130 <- kon_cd28_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CD28-koff_cd28_cd80*x_syn_T_C1_PDL1_CD80_CD28   # R130 binding and unbinding of PDL1-CD80 and CD28 in synapse
     v131 <- 2*kon_ctla4_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CTLA4-koff_ctla4_cd80*x_syn_T_C1_PDL1_CD80_CTLA4   # R131 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
-    v132 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1   # R132 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v133 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1_TPDL1   # R133 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
+    v132 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1   # R132 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v133 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1_TPDL1   # R133 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
     v134 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # R134 Translocation of PDL1 between cell surface and cytoplasm
     v135 <- k_out_pdl1*r_pdl2apc*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2apc))   # R135 Translocation of PDL2 between cell surface and cytoplasm
     v136 <- k_in_pdl1*(apc_pdl1_base/a_cancer_cell-x_syn_T_APC_PDL1_total)   # R136 Translocation of PDL1 between cell surface and cytoplasm
     v137 <- k_in_pdl1*(apc_pdl1_base/a_cancer_cell*r_pdl2apc-x_syn_T_APC_PDL2_total)   # R137 Translocation of PDL2 between cell surface and cytoplasm
     v138 <- kon_pd1_pdl1*x_syn_T_APC_PD1*x_syn_T_APC_PDL1-koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1   # R138 binding and unbinding of PD1 PDL1 in synapse
     v139 <- kon_pd1_pdl2*x_syn_T_APC_PD1*x_syn_T_APC_PDL2-koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2   # R139 binding and unbinding of PD1 PDL2 in synapse
-    v140 <- 2*kon_pd1_apd1*(x_syn_T_APC_PD1*x_V_LN_aPD1/gamma_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_PD1_aPD1   # R140 binding and unbinding of PD1 to aPD1 on T surface in synapse
-    v141 <- chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_PD1_aPD1_PD1   # R141 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
-    v142 <- 2*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_V_LN_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1   # R142 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v143 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1_PDL1   # R143 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
+    v140 <- 2*kon_pd1_apd1*(x_syn_T_APC_PD1*x_V_LN_aPD1/f_volume_available_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_PD1_aPD1   # R140 binding and unbinding of PD1 to aPD1 on T surface in synapse
+    v141 <- crossarm_efficiency_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_PD1_aPD1_PD1   # R141 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
+    v142 <- 2*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_V_LN_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1   # R142 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v143 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1_PDL1   # R143 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
     v144 <- 2*kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD80-koff_cd28_cd80*x_syn_T_APC_CD28_CD80   # R144 binding and unbinding of CD28 and CD80 in synapse
     v145 <- kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD28_CD80-2*koff_cd28_cd80*x_syn_T_APC_CD28_CD80_CD28   # R145 binding and unbinding of CD28-CD80 and CD28 in synapse
     v146 <- kon_cd28_cd86*x_syn_T_APC_CD28*x_syn_T_APC_CD86-koff_cd28_cd86*x_syn_T_APC_CD28_CD86   # R146 binding and unbinding of CD28 and CD86 in synapse
@@ -787,14 +791,14 @@ Wang_2024_evorpacept_qsp <- function() {
     v151 <- 4*kon_ctla4_cd80*x_syn_T_APC_CTLA4*x_syn_T_APC_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_APC_CD80_CTLA4_CD80_CTLA4   # R151 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v152 <- 2*kon_ctla4_cd86*x_syn_T_APC_CTLA4*x_syn_T_APC_CD86-koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4   # R152 binding and unbinding of CTLA4 and CD86 in synapse
     v153 <- kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4*x_syn_T_APC_CD86-2*koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4_CD86   # R153 binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v154 <- 4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_V_LN_aCTLA4/gamma_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4   # R154 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v155 <- 2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4_CTLA4   # R155 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v154 <- 4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_V_LN_aCTLA4/f_volume_available_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4   # R154 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v155 <- 2*crossarm_efficiency_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4_CTLA4   # R155 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v156 <- kon_cd80_cd80*x_syn_T_APC_CD80m*x_syn_T_APC_CD80m-koff_cd80_cd80*x_syn_T_APC_CD80   # R156 self-association and dissociation of CD80 monomers in synapse
     v157 <- kon_cd80_pdl1*x_syn_T_APC_CD80m*x_syn_T_APC_PDL1-koff_cd80_pdl1*x_syn_T_APC_PDL1_CD80   # R157 binding and unbinding of CD80 and PDL1 in synapse
     v158 <- kon_cd28_cd80*x_syn_T_APC_PDL1_CD80*x_syn_T_APC_CD28-koff_cd28_cd80*x_syn_T_APC_PDL1_CD80_CD28   # R158 binding and unbinding of PDL1-CD80 and CD28 in synapse
     v159 <- 2*kon_ctla4_cd80*x_syn_T_APC_PDL1_CD80*x_syn_T_APC_CTLA4-koff_ctla4_cd80*x_syn_T_APC_PDL1_CD80_CTLA4   # R159 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
-    v160 <- 2*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_V_LN_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1   # R160 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v161 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1_TPDL1   # R161 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
+    v160 <- 2*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_V_LN_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1   # R160 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v161 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1_TPDL1   # R161 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
     v162 <- k_th_act*H_APCh*H_P1*x_V_LN_nT0   # R162 Naive T cell activation
     v163 <- k_th_act*H_APCh*H_P1*x_V_LN_nT0*n_t1_clones   # R163 Naive T cell activation
     v164 <- k_t0_pro/N_aTh*x_V_LN_aTh   # R164 aTh cell proliferation
@@ -836,19 +840,19 @@ Wang_2024_evorpacept_qsp <- function() {
     v200 <- k_il10_deg*x_V_T_IL10   # R200 Degradation of IL-10 in tumor
     v201 <- k_m2_pol*x_V_T_Mac_M1*(x_V_T_TGFb/(x_V_T_TGFb+a_TGFb_50)+x_V_T_IL10/(x_V_T_IL10+a_IL10_50))   # R201 M1 to M2 macrophage polarization in tumor
     v202 <- k_m1_pol*x_V_T_Mac_M2*(x_V_T_IL12/(x_V_T_IL12+a_IL12_50)+x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50))   # R202 M2 to M1 macrophage polarization in tumor
-    v203 <- q_P_aCD47*(x_V_C_aCD47/gamma_c_acd47-x_V_P_aCD47/gamma_p_acd47)   # R203 aCD47 diffusive transport to peripheral compartment
-    v204 <- q_T_aCD47*(x_V_C_aCD47/gamma_c_acd47-x_V_T_aCD47/gamma_t_acd47)   # R204 aCD47 diffusive transport to tumor compartment
-    v205 <- q_lymph_node_acd47*(x_V_C_aCD47/gamma_c_acd47-x_V_LN_aCD47/gamma_ln_acd47)   # R205 aCD47 diffusive transport to lymph node compartment
-    v206 <- q_LD_aCD47*vol_V_T*x_V_T_aCD47/gamma_t_acd47   # R206 aCD47 convective transport from tumor to lymph node
-    v207 <- q_LD_aCD47*vol_V_T*x_V_LN_aCD47/gamma_ln_acd47   # R207 aCD47 convective transport from lymph node to central
+    v203 <- q_P_aCD47*(x_V_C_aCD47/f_volume_available_c_acd47-x_V_P_aCD47/f_volume_available_p_acd47)   # R203 aCD47 diffusive transport to peripheral compartment
+    v204 <- q_T_aCD47*(x_V_C_aCD47/f_volume_available_c_acd47-x_V_T_aCD47/f_volume_available_t_acd47)   # R204 aCD47 diffusive transport to tumor compartment
+    v205 <- q_lymph_node_acd47*(x_V_C_aCD47/f_volume_available_c_acd47-x_V_LN_aCD47/f_volume_available_ln_acd47)   # R205 aCD47 diffusive transport to lymph node compartment
+    v206 <- q_LD_aCD47*vol_V_T*x_V_T_aCD47/f_volume_available_t_acd47   # R206 aCD47 convective transport from tumor to lymph node
+    v207 <- q_LD_aCD47*vol_V_T*x_V_LN_aCD47/f_volume_available_ln_acd47   # R207 aCD47 convective transport from lymph node to central
     v208 <- k_cl_acd47*x_V_C_aCD47   # R208 Drug clearance from central compartment
-    v209 <- kdeg_CD47*rbc_cd47/gamma_c_acd47   # R209 Production of CD47 on red blood cell
-    v210 <- kdeg_CD47*x_V_C_CD47/gamma_c_acd47   # R210 Internalization of CD47 on red blood cell
-    v211 <- kint_CD47*x_V_C_CD47_aCD47/gamma_c_acd47   # R211 Internalization of CD47-aCD47 on red blood cell
-    v212 <- kint_CD47*x_V_C_CD47_aCD47_CD47/gamma_c_acd47   # R212 Internalization of CD47-aCD47-CD47 on red blood cell
-    v213 <- 2*kon_cd47_acd47*x_V_C_aCD47/gamma_c_acd47*x_V_C_CD47/gamma_c_acd47-koff_cd47_acd47*x_V_C_CD47_aCD47/gamma_c_acd47   # R213 Binding and unbinding of anti-CD47 antibody to CD47 on red blood cell
-    v214 <- chi_cd47_acd47_3d*kon_cd47_acd47*x_V_C_CD47_aCD47/gamma_c_acd47*x_V_C_CD47/gamma_c_acd47-2*koff_cd47_acd47*x_V_C_CD47_aCD47_CD47/gamma_c_acd47   # R214 Binding and unbinding of CD47-aCD47 complex to CD47 on red blood cell
-    v215 <- kint_aCD47*x_V_C_aCD47/gamma_c_acd47   # R215 Internalization of anti-CD47 antibody by endothelial cells
+    v209 <- kdeg_CD47*rbc_cd47/f_volume_available_c_acd47   # R209 Production of CD47 on red blood cell
+    v210 <- kdeg_CD47*x_V_C_CD47/f_volume_available_c_acd47   # R210 Internalization of CD47 on red blood cell
+    v211 <- kint_CD47*x_V_C_CD47_aCD47/f_volume_available_c_acd47   # R211 Internalization of CD47-aCD47 on red blood cell
+    v212 <- kint_CD47*x_V_C_CD47_aCD47_CD47/f_volume_available_c_acd47   # R212 Internalization of CD47-aCD47-CD47 on red blood cell
+    v213 <- 2*kon_cd47_acd47*x_V_C_aCD47/f_volume_available_c_acd47*x_V_C_CD47/f_volume_available_c_acd47-koff_cd47_acd47*x_V_C_CD47_aCD47/f_volume_available_c_acd47   # R213 Binding and unbinding of anti-CD47 antibody to CD47 on red blood cell
+    v214 <- crossarm_efficiency_cd47_acd47_3d*kon_cd47_acd47*x_V_C_CD47_aCD47/f_volume_available_c_acd47*x_V_C_CD47/f_volume_available_c_acd47-2*koff_cd47_acd47*x_V_C_CD47_aCD47_CD47/f_volume_available_c_acd47   # R214 Binding and unbinding of CD47-aCD47 complex to CD47 on red blood cell
+    v215 <- kint_aCD47*x_V_C_aCD47/f_volume_available_c_acd47   # R215 Internalization of anti-CD47 antibody by endothelial cells
     v216 <- koff_fcrn_acd47/kd_FcRn_aCD47*x_V_endo_aCD47*x_V_endo_FcRn-koff_fcrn_acd47*x_V_endo_FcRn_aCD47   # R216 Binding and unbinding of anti-CD47 antibody to neonatal Fc receptor in the endosomal compartment
     v217 <- krec_acd47*x_V_endo_FcRn_aCD47   # R217 Recycling of anti-CD47 antibody from endothelial cell back into plasma
     v218 <- kdeg_aCD47*x_V_endo_aCD47   # R218 Degradation of anti-CD47 antibody in the endosomal compartment
@@ -861,14 +865,14 @@ Wang_2024_evorpacept_qsp <- function() {
     v225 <- kon_cd47_sirpa*x_syn_M_C_CD47*x_syn_M_C_SIRPa-koff_cd47_sirpa*x_syn_M_C_CD47_SIRPa   # R225 binding and unbinding of CD47-SIRPa in synapse
     v226 <- kon_pd1_pdl1*x_syn_M_C_PD1*x_syn_M_C_PDL1-koff_pd1_pdl1*x_syn_M_C_PD1_PDL1   # R226 binding and unbinding of PD1 PDL1 in synapse
     v227 <- kon_pd1_pdl2*x_syn_M_C_PD1*x_syn_M_C_PDL2-koff_pd1_pdl2*x_syn_M_C_PD1_PDL2   # R227 binding and unbinding of PD1 PDL2 in synapse
-    v228 <- 2*kon_pd1_apd1*(x_syn_M_C_PD1*x_V_T_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_M_C_PD1_aPD1   # R228 binding and unbinding of PD1 to aPD1 on macrophage surface in synapse
-    v229 <- chi_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_PD1*x_syn_M_C_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_PD1_aPD1_PD1   # R229 binding and unbinding of PD1 to PD1-aPD1 on macrophage surface in synapse
-    v230 <- 2*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1   # R230 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v231 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_syn_M_C_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1_PDL1   # R231 binding and unbinding of PDL1 to PDL1-aPDL1 on cancer cell surface in synapse
+    v228 <- 2*kon_pd1_apd1*(x_syn_M_C_PD1*x_V_T_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_M_C_PD1_aPD1   # R228 binding and unbinding of PD1 to aPD1 on macrophage surface in synapse
+    v229 <- crossarm_efficiency_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_PD1*x_syn_M_C_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_PD1_aPD1_PD1   # R229 binding and unbinding of PD1 to PD1-aPD1 on macrophage surface in synapse
+    v230 <- 2*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1   # R230 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v231 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_syn_M_C_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1_PDL1   # R231 binding and unbinding of PDL1 to PDL1-aPDL1 on cancer cell surface in synapse
     v232 <- kon_cd80_cd80*x_syn_M_C_CD80m*x_syn_M_C_CD80m-koff_cd80_cd80*x_syn_M_C_CD80   # R232 self-association and dissociation of CD80 monomers in synapse
     v233 <- kon_cd80_pdl1*x_syn_M_C_CD80m*x_syn_M_C_PDL1-koff_cd80_pdl1*x_syn_M_C_PDL1_CD80   # R233 binding and unbinding of CD80 and PDL1 in synapse
-    v234 <- 2*kon_cd47_acd47*(x_syn_M_C_CD47*x_V_T_aCD47/gamma_t_acd47)-koff_cd47_acd47*x_syn_M_C_CD47_aCD47   # R234 binding and unbinding of CD47 to aCD47 on cancer cell surface in synapse
-    v235 <- chi_cd47_acd47_3d*kon_cd47_acd47/d_syn*(x_syn_M_C_CD47*x_syn_M_C_CD47_aCD47)-2*koff_cd47_acd47*x_syn_M_C_CD47_aCD47_CD47   # R235 binding and unbinding of CD47 to CD47-aCD47 on cancer cell surface in synapse
+    v234 <- 2*kon_cd47_acd47*(x_syn_M_C_CD47*x_V_T_aCD47/f_volume_available_t_acd47)-koff_cd47_acd47*x_syn_M_C_CD47_aCD47   # R234 binding and unbinding of CD47 to aCD47 on cancer cell surface in synapse
+    v235 <- crossarm_efficiency_cd47_acd47_3d*kon_cd47_acd47/d_syn*(x_syn_M_C_CD47*x_syn_M_C_CD47_aCD47)-2*koff_cd47_acd47*x_syn_M_C_CD47_aCD47_CD47   # R235 binding and unbinding of CD47 to CD47-aCD47 on cancer cell surface in synapse
     v236 <- kint_CD47*x_syn_M_C_CD47_aCD47   # R236 Internalization of CD47-aCD47 on cancer cell
     v237 <- kint_CD47*x_syn_M_C_CD47_aCD47_CD47   # R237 Internalization of CD47-aCD47-CD47 on cancer cell
     v238 <- k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # R238 M1 macrophage-mediated killing of cancer cell

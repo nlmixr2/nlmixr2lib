@@ -48,8 +48,8 @@ cat("\n* **Description (EBW):** ", ebw_ui$description, "\n", sep = "")
 
 | Model | Fitted by | Allometric weight exponents (ref 88 kg) | Role in FDA review | Source |
 |---|---|---|---|---|
-| `FDA_2017_ustekinumab_fbw` | Applicant (Janssen Biotech, Inc.) | Fixed (`e_wt_cl = 0.75`, `e_wt_vc = 1`) | Applicant exposure bridging (Figure 9, Table 15) and E-R concentration driver (Section 4.2) | Table 13 (p. 21) |
-| `FDA_2017_ustekinumab_ebw` | Applicant (Janssen Biotech, Inc.) | Estimated (`e_wt_cl = 0.988`, `e_wt_vc = 0.784`) | FDA reviewer independent exposure bridging simulation (Figure 5, pp. 16 and 24) | Table 14 (p. 21) |
+| `FDA_2017_ustekinumab_fbw` | Applicant (Janssen Biotech, Inc.) | Fixed (`cov_wt_cl = 0.75`, `cov_wt_vc = 1`) | Applicant exposure bridging (Figure 9, Table 15) and E-R concentration driver (Section 4.2) | Table 13 (p. 21) |
+| `FDA_2017_ustekinumab_ebw` | Applicant (Janssen Biotech, Inc.) | Estimated (`cov_wt_cl = 0.988`, `cov_wt_vc = 0.784`) | FDA reviewer independent exposure bridging simulation (Figure 5, pp. 16 and 24) | Table 14 (p. 21) |
 
 ## Relationship to other ustekinumab models in nlmixr2lib
 
@@ -124,11 +124,11 @@ collects all equations and parameter values side by side for audit.
 | `lcl` (`CL/F`, L/day at 88 kg) | `log(0.322)` (RSE 5.5%) | `log(0.323)` (RSE 4.98%) | Tables 13-14, p. 21 (TH 1) |
 | `lvc` (`V/F`, L at 88 kg) | `log(10.3)` (RSE 5.51%) | `log(10.2)` (RSE 5.02%) | Tables 13-14, p. 21 (TH 2) |
 | `lka` (`KA`, 1/day) | `log(0.254)` (RSE 13.5%) | `log(0.264)` (RSE 12.5%) | Tables 13-14, p. 21 (TH 3) |
-| `e_wt_cl` (`WGT on CL/F`) | `fixed(0.75)` | `0.988` (RSE 4.53%) | Tables 13-14, p. 21 (TH 8) |
-| `e_wt_vc` (`WGT on V/F`) | `fixed(1)` | `0.784` (RSE 5.57%) | Tables 13-14, p. 21 (TH 9) |
+| `cov_wt_cl` (`WGT on CL/F`) | `fixed(0.75)` | `0.988` (RSE 4.53%) | Tables 13-14, p. 21 (TH 8) |
+| `cov_wt_vc` (`WGT on V/F`) | `fixed(1)` | `0.784` (RSE 5.57%) | Tables 13-14, p. 21 (TH 9) |
 | `lfdepot_t08_t09` (`Assay bias F1, T08/T09`) | `log(0.654)` (RSE 5.05%) | `log(0.654)` (RSE 4.68%) | Tables 13-14, p. 21 (TH 10) |
-| `e_ada_pos_cl` (`IRPO on CL/F`) | `0.831` (RSE 11.2%) | `0.724` (RSE 13.4%) | Tables 13-14, p. 21 (TH 11) |
-| `e_dis_diab_cl` (`DIAB on CL/F`) | `0.274` (RSE 12.1%) | `0.201` (RSE 17.3%) | Tables 13-14, p. 21 (TH 12) |
+| `cov_ada_pos_cl` (`IRPO on CL/F`) | `0.831` (RSE 11.2%) | `0.724` (RSE 13.4%) | Tables 13-14, p. 21 (TH 11) |
+| `cov_dis_diab_cl` (`DIAB on CL/F`) | `0.274` (RSE 12.1%) | `0.201` (RSE 17.3%) | Tables 13-14, p. 21 (TH 12) |
 | `etalcl` (IIV on `CL/F`, variance `log(CV^2 + 1)`) | `0.172571` (43.4% CV, RSE 8.03%, shr 5.69%) | `0.167486` (42.7% CV, RSE 7.86%, shr 5.72%) | Tables 13-14, p. 21 (IIV CL/F) |
 | `etalvc` (IIV on `V/F`, variance `log(CV^2 + 1)`) | `0.096910` (31.9% CV, RSE 15.4%, shr 29.6%) | `0.093462` (31.3% CV, RSE 15.5%, shr 29.3%) | Tables 13-14, p. 21 (IIV V/F) |
 | `propSd_Cc_t08_t09` (T08/T09 prop SD, fraction) | `0.312` (RSE 2.1%) | `0.313` (RSE 2.1%) | Tables 13-14, p. 21 (TH 4, EPS1 = 1 FIX) |

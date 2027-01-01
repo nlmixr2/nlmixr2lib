@@ -96,7 +96,7 @@ Faraj_2020_clofazimine <- function() {
   covariatesDataExcluded <- list(
     WT = list(
       description = "Body weight",
-      units = "kg",
+      units = "kgrow",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -146,6 +146,14 @@ Faraj_2020_clofazimine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_fast_nonm",
+    "lk_slow_nonm",
+    "lk_slow_fast",
+    "lk_nonm_slow",
+    "lk_fast_slow_time_slope"
+  )
+
   ini({
     # =========================================================================
     # Clofazimine two-compartment oral PopPK parameters (Faraj 2020 Table 1;
@@ -179,25 +187,25 @@ Faraj_2020_clofazimine <- function() {
     # estimates of Clewe et al. 2016 except Bmax). Time scale of these rates
     # is days; Supplementary Text 4 converts to hours inside $DES via /24.
     # =========================================================================
-    lkg <- fixed(log(0.206))
+    lkgrow <- fixed(log(0.206))
     label("Fast-multiplying bacterial growth rate kG, from Clewe 2016 (1/day)") # Table 1 MTP model parameters: kG = 0.206 day^-1 (FIX)
 
-    lkfn <- fixed(log(8.98e-7))
+    lk_fast_nonm <- fixed(log(8.98e-7))
     label("Transfer rate from fast- to nonmultiplying state kFN, from Clewe 2016 (1/day)") # Table 1: kFN = 8.98e-7 day^-1 (FIX); Text 4 uses 8.97e-7
 
-    lksn <- fixed(log(0.186))
+    lk_slow_nonm <- fixed(log(0.186))
     label("Transfer rate from slow- to nonmultiplying state kSN, from Clewe 2016 (1/day)") # Table 1: kSN = 0.186 day^-1 (FIX)
 
-    lksf <- fixed(log(0.0145))
+    lk_slow_fast <- fixed(log(0.0145))
     label("Transfer rate from slow- to fast-multiplying state kSF, from Clewe 2016 (1/day)") # Table 1: kSF = 0.0145 day^-1 (FIX)
 
-    lkns <- fixed(log(0.00123))
+    lk_nonm_slow <- fixed(log(0.00123))
     label("Transfer rate from non- to slow-multiplying state kNS, from Clewe 2016 (1/day)") # Table 1: kNS = 0.00123 day^-1 (FIX); Eq. 2-3 and Text 4 confirm N->S
 
-    lkfslin <- fixed(log(0.00166))
+    lk_fast_slow_time_slope <- fixed(log(0.00166))
     label("Time-dependent slope of fast-to-slow transfer kFSlin, from Clewe 2016 (1/day^2)") # Table 1: kFSlin = 0.00166 day^-2 (FIX)
 
-    lf0 <- fixed(log(4.11))
+    lrbase_fast <- fixed(log(4.11))
     label("Initial fast-multiplying bacterial count at infection F0, from Clewe 2016 (CFU/mL)") # Table 1: F0 = 4.11 mL^-1 (FIX); Text 4 uses 4.1
 
     lrbase <- fixed(log(9770))
@@ -206,7 +214,7 @@ Faraj_2020_clofazimine <- function() {
     # =========================================================================
     # Clofazimine exposure-response parameters (Faraj 2020 Table 1).
     # =========================================================================
-    lndk <- log(1.63)
+    lkkill_nonmultiplying <- log(1.63)
     label("Second-order nonmultiplying state death rate NDslope (L/(mg*day))") # Table 1 Exposure-response parameters of CLO: NDslope = 1.63 L/(mg*day) (11.5% RSE)
 
     lbmax <- log(0.06e9)
@@ -266,26 +274,26 @@ Faraj_2020_clofazimine <- function() {
     k21 <- q / vp
 
     # 4. Individual MTP disease and drug-effect parameters (day-based rates).
-    kg <- exp(lkg)
-    kfn <- exp(lkfn)
-    ksn <- exp(lksn)
-    ksf <- exp(lksf)
-    kns <- exp(lkns)
-    kfslin <- exp(lkfslin)
-    f0 <- exp(lf0)
+    kgrow <- exp(lkgrow)
+    k_fast_nonm <- exp(lk_fast_nonm)
+    k_slow_nonm <- exp(lk_slow_nonm)
+    k_slow_fast <- exp(lk_slow_fast)
+    k_nonm_slow <- exp(lk_nonm_slow)
+    k_fast_slow_time_slope <- exp(lk_fast_slow_time_slope)
+    rbase_fast <- exp(lrbase_fast)
     rbase <- exp(lrbase)
     bmax <- exp(lbmax + etalbmax)
-    ndk <- exp(lndk)
+    kkill_nonmultiplying <- exp(lkkill_nonmultiplying)
 
     # 5. Derived MTP terms (Supplementary Text 4 $DES).
     # Time t is elapsed hours since infection; treatment begins at stationary
     # phase t = 150 days = 3600 h. kfs is scaled to days: kfslin * (t / 24).
     Cc <- central / vc
-    total_bact <- fast + slow + nonm + 1e-6
-    growth <- kg * log(bmax / total_bact)
+    bact_total <- fast + slow + nonm + 1e-6
+    growth <- kgrow * log(bmax / bact_total)
     if (growth < 0) growth <- 0
-    kfs <- kfslin * t / 24
-    nd_eff <- ndk * Cc
+    k_fast_slow <- k_fast_slow_time_slope * t / 24
+    nd_eff <- kkill_nonmultiplying * Cc
     if (nd_eff < 0) nd_eff <- 0
 
     # 6. PK ODE system (h^-1).
@@ -295,14 +303,14 @@ Faraj_2020_clofazimine <- function() {
 
     # 7. MTP PD ODE system (Eqs. 1-4; Supplementary Text 4 divides day^-1
     #    rates by 24 to integrate on the hour time grid).
-    d/dt(fast) <- (fast * growth + ksf * slow - kfs * fast - kfn * fast) / 24
-    d/dt(slow) <- (kfs * fast + kns * nonm - ksn * slow - ksf * slow) / 24
-    d/dt(nonm) <- (ksn * slow + kfn * fast - kns * nonm - nd_eff * nonm) / 24
+    d/dt(fast) <- (fast * growth + k_slow_fast * slow - k_fast_slow * fast - k_fast_nonm * fast) / 24
+    d/dt(slow) <- (k_fast_slow * fast + k_nonm_slow * nonm - k_slow_nonm * slow - k_slow_fast * slow) / 24
+    d/dt(nonm) <- (k_slow_nonm * slow + k_fast_nonm * fast - k_nonm_slow * nonm - nd_eff * nonm) / 24
 
     # 8. Initial conditions and dosing modifiers.
     alag(depot) <- tlag
     f(depot) <- fdepot
-    fast(0) <- f0
+    fast(0) <- rbase_fast
     slow(0) <- rbase
     nonm(0) <- 0
 

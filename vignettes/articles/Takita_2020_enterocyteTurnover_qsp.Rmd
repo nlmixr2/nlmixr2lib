@@ -71,7 +71,7 @@ rounded values in Supplementary Table S1.
 | `n_cells` | 100 | Table S1; `NEWE_run.m` psa(1) |
 | `kin_lumen` | 4 /h | Table S1; `NEWE_run.m` psa(3) |
 | `kout_lumen` | 0.21 /h | Table S1; `NEWE_run.m` psa(4) |
-| `p_single` | 0.1 cm/h (0.001 cm/h for the low-permeability scenario) | Table S1; Fig. 1 caption; `NEWE_run.m` psa(6) |
+| `perm_enterocyte_membrane` | 0.1 cm/h (0.001 cm/h for the low-permeability scenario) | Table S1; Fig. 1 caption; `NEWE_run.m` psa(6) |
 | `kon` | 100 /nM/h | Fig. 1 caption; `NEWE_run.m` psa(7) = 1e5 L/umol/h |
 | `koff` | 0.1 /h | Fig. 1 caption; `NEWE_run.m` psa(8) |
 | `thalf_target` | 300 h | Fig. 1 caption; `NEWE_run.m` psa(10) |

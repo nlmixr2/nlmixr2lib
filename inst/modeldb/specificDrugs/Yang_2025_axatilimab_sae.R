@@ -116,9 +116,9 @@ Yang_2025_axatilimab_sae <- function() {
     # Endpoint: any serious treatment-emergent adverse event.
 
     logit_ref <- -0.736 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless)")  # Yang 2025 Table S7, Intercept -0.736 (95% CI -1.1 to -0.39), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.000546 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.000546 (95% CI 0.0000154-0.00112), P 0.0484; Table 2 OR per 50 ug*day/mL 1.028 = exp(50 * 0.000546)
-    e_alb_logit <- -0.0964 ; label("Log-odds per 1 g/L increase in baseline ALB above the reference 40 g/L (unitless)")  # Yang 2025 Table S7, estimate -0.0964 (95% CI -0.157 to -0.0393), P 0.00125, OR 0.909
-    e_ecog_ge2_logit <- 0.687 ; label("Log-odds for ECOG_GE2 = 1 versus 0 (unitless)")  # Yang 2025 Table S7, estimate 0.687 (95% CI 0.175-1.2), P 0.00874, OR 2.002
+    cov_auc_axatilimab_ss_logit <- 0.000546 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.000546 (95% CI 0.0000154-0.00112), P 0.0484; Table 2 OR per 50 ug*day/mL 1.028 = exp(50 * 0.000546)
+    cov_alb_logit <- -0.0964 ; label("Log-odds per 1 g/L increase in baseline ALB above the reference 40 g/L (unitless)")  # Yang 2025 Table S7, estimate -0.0964 (95% CI -0.157 to -0.0393), P 0.00125, OR 0.909
+    cov_ecog_ge2_logit <- 0.687 ; label("Log-odds for ECOG_GE2 = 1 versus 0 (unitless)")  # Yang 2025 Table S7, estimate 0.687 (95% CI 0.175-1.2), P 0.00874, OR 2.002
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
@@ -131,9 +131,9 @@ Yang_2025_axatilimab_sae <- function() {
     # Continuous covariates are centred at the analysis-population median,
     # as in the analysis script (Yang 2025 Data S2); the exposure term is not.
     logit_sae <- logit_ref +
-      e_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS +
-      e_alb_logit * (ALB - 40) +
-      e_ecog_ge2_logit * ECOG_GE2
+      cov_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS +
+      cov_alb_logit * (ALB - 40) +
+      cov_ecog_ge2_logit * ECOG_GE2
 
     prob_sae <- expit(logit_sae)
 

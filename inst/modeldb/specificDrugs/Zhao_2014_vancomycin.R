@@ -25,7 +25,7 @@ Zhao_2014_vancomycin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Zhao 2014 Table 1: mean 199.8 (SD 63.3), median 191, range 48.7-457 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2014 Methods footnote b 'Creatinine clearance was calculated by the Schwartz formula'). Reference value 191 mL/min/1.73 m^2 (population median) used in the renal-function factor RF = (CLCR/191)^theta5 multiplying CL (Table 3 footnote and Results equation 7). Stored under canonical CRCL per inst/references/covariate-columns.md, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
+      notes = "Zhao 2014 Table 1: mean 199.8 (SD 63.3), median 191, range 48.7-457 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2014 Methods footnote b 'Creatinine clearance was calculated by the Schwartz formula'). Reference value 191 mL/min/1.73 m^2 (population median) used in the renal-function factor RF = (CLCR/191)^theta5 multiplying CL (Table 3 footnote and Results equation 7). Stored under canonical CRCL per data-raw/registers/covariates/, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
       source_name = "CLCR"
     )
   )
@@ -57,9 +57,9 @@ Zhao_2014_vancomycin <- function() {
     # Covariate effects (Zhao 2014 Table 3 footnote and Results Eq. 5-7):
     #   V  = theta1 * (WT / 20.2)^theta2
     #   CL = theta3 * (WT / 20.2)^theta4 * (CRCL / 191)^theta5
-    e_wt_vc   <- 0.838; label("Power exponent on (WT/20.2) for V (unitless)")                                      # Zhao 2014 Table 3: theta2 = 0.838 (RSE 25.1%)
-    e_wt_cl   <- 0.677; label("Power exponent on (WT/20.2) for CL (unitless)")                                     # Zhao 2014 Table 3: theta4 = 0.677 (RSE 12.2%)
-    e_crcl_cl <- 1.03;  label("Power exponent on (CRCL/191) for CL (unitless)")                                    # Zhao 2014 Table 3: theta5 = 1.03  (RSE 21.2%)
+    cov_wt_vc   <- 0.838; label("Power exponent on (WT/20.2) for V (unitless)")                                      # Zhao 2014 Table 3: theta2 = 0.838 (RSE 25.1%)
+    cov_wt_cl   <- 0.677; label("Power exponent on (WT/20.2) for CL (unitless)")                                     # Zhao 2014 Table 3: theta4 = 0.677 (RSE 12.2%)
+    cov_crcl_cl <- 1.03;  label("Power exponent on (CRCL/191) for CL (unitless)")                                    # Zhao 2014 Table 3: theta5 = 1.03  (RSE 21.2%)
 
     # Inter-individual variability (Zhao 2014 Table 3 "Interindividual variability
     # (%)" rows, exponential model theta_i = theta_TV * exp(eta_i)); for
@@ -74,8 +74,8 @@ Zhao_2014_vancomycin <- function() {
   model({
     # Individual PK parameters. V scales by (WT/20.2)^0.838; CL scales by
     # (WT/20.2)^0.677 and by the renal-function factor (CRCL/191)^1.03.
-    vc <- exp(lvc + etalvc) * (WT / 20.2)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 20.2)^e_wt_cl * (CRCL / 191)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 20.2)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 20.2)^cov_wt_cl * (CRCL / 191)^cov_crcl_cl
 
     kel <- cl / vc
 

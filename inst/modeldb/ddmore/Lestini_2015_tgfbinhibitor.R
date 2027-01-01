@@ -74,7 +74,7 @@ Lestini_2015_tgfbinhibitor <- function() {
     lcl   <- log(9.91);  label("Apparent clearance (L/h)")                   # Output_simulated_PKPD.txt: Cl = 9.91
     lvc   <- log(95.1);  label("Apparent central volume of distribution (L)") # Output_simulated_PKPD.txt: V = 95.1
     lkout <- log(0.269); label("Biomarker turnover rate constant (1/h)")      # Output_simulated_PKPD.txt: kout = 0.269
-    lc50  <- log(0.307); label("Concentration giving 50% of maximal TGF-beta inhibition (mg/L)")  # Output_simulated_PKPD.txt: C50 = 0.307
+    lic50  <- log(0.307); label("Concentration giving 50% of maximal TGF-beta inhibition (mg/L)")  # Output_simulated_PKPD.txt: C50 = 0.307
 
     # IIV: Output_simulated_PKPD.txt reports omega values as standard deviations
     # on the log scale (Monolix globalSettings withVariance=no). nlmixr2's eta ini
@@ -83,7 +83,7 @@ Lestini_2015_tgfbinhibitor <- function() {
     etalvc   ~ 0.553536  # omega_V    = 0.744 -> 0.744^2  (Output_simulated_PKPD.txt)
     etalcl   ~ 0.670761  # omega_Cl   = 0.819 -> 0.819^2  (Output_simulated_PKPD.txt)
     etalkout ~ 0.498436  # omega_kout = 0.706 -> 0.706^2  (Output_simulated_PKPD.txt)
-    etalc50  ~ 0.675684  # omega_C50  = 0.822 -> 0.822^2  (Output_simulated_PKPD.txt)
+    etalic50  ~ 0.675684  # omega_C50  = 0.822 -> 0.822^2  (Output_simulated_PKPD.txt)
 
     # Residual error per the .mlxtran OBSERVATIONS block:
     #   y1 = {prediction=Cc, error=proportional}  -> proportional on Cc (parent: bare propSd)
@@ -101,7 +101,7 @@ Lestini_2015_tgfbinhibitor <- function() {
     cl   <- exp(lcl   + etalcl)
     vc   <- exp(lvc   + etalvc)
     kout <- exp(lkout + etalkout)
-    c50  <- exp(lc50  + etalc50)
+    ic50  <- exp(lic50  + etalic50)
 
     kel <- cl / vc
 
@@ -120,7 +120,7 @@ Lestini_2015_tgfbinhibitor <- function() {
     #    With Imax = 1, the production term saturates at kout and the
     #    steady-state under sustained Cc -> infinity is E -> 1.
     # ------------------------------------------------------------------
-    d/dt(effect) <- kout * Cc / (Cc + c50) - kout * effect
+    d/dt(effect) <- kout * Cc / (Cc + ic50) - kout * effect
     effect(0)    <- 0
     E <- effect
 

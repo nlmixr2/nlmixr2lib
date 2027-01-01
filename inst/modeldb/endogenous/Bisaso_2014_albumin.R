@@ -18,7 +18,7 @@ Bisaso_2014_albumin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lq0")
+  paper_specific_parameters <- c("lk_baseline_steady_state")
 
   compartmentData <- list(
     central = list(analyte = "albumin", units = "g", specimen = "plasma", verified = FALSE)
@@ -66,9 +66,9 @@ Bisaso_2014_albumin <- function() {
     # group (matching HIV_POS / SNP_* register conventions). The model
     # behaviour is identical to the paper -- only the labelling of the
     # reference subgroup changes.
-    lq0  <- log(0.1248)
+    lksyn_baseline  <- log(0.1248)
     label("Baseline albumin secretion rate at HIV-only / ABCB1-CC reference Q0 (g/dL/day)")  # Bisaso 2014 Table 3 'Q 0 (HIV only)' row
-    lqss <- log(0.1464)
+    lksyn_steady_state <- log(0.1464)
     label("Steady-state albumin secretion rate following treatment Qss (g/dL/day)")           # Bisaso 2014 Table 3 'Q ss (g/dl/day)' row
     lk_baseline_steady_state   <- log(0.0072)
     label("Rate of change from Q0 to Qss R (1/day)")                                          # Bisaso 2014 Table 3 'R (1/day)' row
@@ -76,12 +76,12 @@ Bisaso_2014_albumin <- function() {
     label("First-order plasma albumin elimination rate constant K; half-life 20.6 d (1/day)") # Bisaso 2014 Table 2 / Table 3 'K (1/day) ... FIX' and Methods 'Data analysis' (fixed to literature value, half-life 20.6 d)
 
     # ----- Covariate effects on Q0 (multiplicative, linear on natural scale) -----
-    # Encoded as Q0 = exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) * (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
+    # Encoded as Q0 = exp(lq0) * (1 + cov_tb_pos_q0 * TB_POS) * (1 + cov_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
     # so that TB_POS = 0 and SNP_ABCB1_RS1045642 = 0 reproduce exp(lq0) = 0.1248.
-    e_tb_pos_q0            <- -0.308
+    cov_tb_pos_ksyn_baseline            <- -0.308
     label("Multiplicative shift on Q0 for TB co-infection (fraction)")
     # Bisaso 2014 derived from Table 3: 0.0864 / 0.1248 - 1 = -0.308 (paper text frames the same effect as a 44.2% reduction relative to the TB-HIV cohort)
-    e_snp_abcb1_rs1045642_q0 <- 0.167
+    cov_snp_abcb1_rs1045642_ksyn_baseline <- 0.167
     label("Multiplicative shift on Q0 for ABCB1 c.3435C>T (rs1045642) carriage (fraction)")
     # Bisaso 2014 derived from Table 3: 0.1008 / 0.0864 - 1 = +0.167 (paper text reports as a 16% increase)
 
@@ -91,7 +91,7 @@ Bisaso_2014_albumin <- function() {
     # therefore dropped from the model." Only IIV on Q0 (15.0% CV per
     # Table 3 original-dataset column) is included.
     # Variance on the log scale: log(CV^2 + 1) = log(0.15^2 + 1) = 0.02225.
-    etalq0 ~ 0.02225  # Bisaso 2014 Table 3 IIV_Q0 = 15.0% CV; log-normal IIV per Methods 'Data analysis'
+    etalksyn_baseline ~ 0.02225  # Bisaso 2014 Table 3 IIV_Q0 = 15.0% CV; log-normal IIV per Methods 'Data analysis'
 
     # ----- Residual error -- proportional (Bisaso 2014 Methods 'Data analysis': "modeled as proportional but additive and additive plus proportional error models were also tested") -----
     propSd <- 0.182
@@ -101,14 +101,14 @@ Bisaso_2014_albumin <- function() {
   model({
     # ----- Typical-value parameters (paper symbols on natural scale) -----
     # Q0 with multiplicative TB and ABCB1 effects.
-    q0_typ  <- exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) *
-      (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
-    qss_typ <- exp(lqss)
+    q0_typ  <- exp(lksyn_baseline) * (1 + cov_tb_pos_ksyn_baseline * TB_POS) *
+      (1 + cov_snp_abcb1_rs1045642_ksyn_baseline * SNP_ABCB1_RS1045642)
+    qss_typ <- exp(lksyn_steady_state)
     R_typ   <- exp(lk_baseline_steady_state)
     kel       <- exp(lkel)
 
     # ----- Individual Q0 (log-normal IIV) -----
-    q0 <- q0_typ * exp(etalq0)
+    ksyn_baseline <- q0_typ * exp(etalksyn_baseline)
 
     # ----- Time-varying albumin secretion rate Q(t) -----
     # Verhulst logistic transition from q0 (at t = 0) to qss (as t -> inf)
@@ -116,7 +116,7 @@ Bisaso_2014_albumin <- function() {
     # dQ/dt = R * Q * (1 - Q/Qss)):
     #   Q(t) = q0 * qss / (q0 + (qss - q0) * exp(-R * t))
     # Validations: Q(0) = q0; Q(inf) = qss; reduces to qss if q0 == qss.
-    Qt <- q0 * qss_typ / (q0 + (qss_typ - q0) * exp(-R_typ * t))
+    Qt <- ksyn_baseline * qss_typ / (ksyn_baseline + (qss_typ - ksyn_baseline) * exp(-R_typ * t))
 
     # ----- Plasma albumin ODE (Bisaso 2014 Eq. 6) -----
     # dX/dt = Q(t) - K * X
@@ -124,7 +124,7 @@ Bisaso_2014_albumin <- function() {
     d/dt(central) <- Qt - kel * central
 
     # Initial condition X(0) = Q0 / K (Bisaso 2014, derivation following Eq. 7).
-    central(0) <- q0 / kel
+    central(0) <- ksyn_baseline / kel
 
     # ----- Observation: plasma albumin concentration (g/dL) -----
     # Cc here is the plasma-compartment endogenous-biomarker concentration

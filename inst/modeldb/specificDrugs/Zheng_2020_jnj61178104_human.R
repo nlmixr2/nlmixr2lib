@@ -6,13 +6,13 @@ Zheng_2020_jnj61178104_human <- function() {
     time = "day",
     dosing = "mg/kg",
     concentration = "ug/mL",
-    Ctotal_tnf = "pg/mL",
-    Cfree_tnf = "pg/mL",
-    Ctotal_il17a = "pg/mL",
-    Cfree_il17a = "pg/mL"
+    Ctnf_total = "pg/mL",
+    Ctnf_unbound = "pg/mL",
+    Cil17a_total = "pg/mL",
+    Cil17a_unbound = "pg/mL"
   )
 
-  paper_specific_compartments <- c("total_target_tnf", "total_target_il17a")
+  paper_specific_compartments <- c("target_tnf_total", "target_il17a_total")
 
   compartmentData <- list(
     central = list(
@@ -27,13 +27,13 @@ Zheng_2020_jnj61178104_human <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    total_target_tnf = list(
+    target_tnf_total = list(
       analyte = "TNF-alpha (total: free + JNJ-61178104-bound)",
       units = "pmol/L",
       specimen = "serum",
       verified = TRUE
     ),
-    total_target_il17a = list(
+    target_il17a_total = list(
       analyte = "IL-17A (total: free + JNJ-61178104-bound)",
       units = "pmol/L",
       specimen = "serum",
@@ -74,8 +74,8 @@ Zheng_2020_jnj61178104_human <- function() {
 
     # ---- Residual error (not reported in Table 2) ----
     propSd <- fixed(0); label("Proportional residual error, serum total JNJ-61178104; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
-    propSd_Ctotal_tnf <- fixed(0); label("Proportional residual error, serum total TNF-alpha; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
-    propSd_Ctotal_il17a <- fixed(0); label("Proportional residual error, serum total IL-17A; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
+    propSd_Ctnf_total <- fixed(0); label("Proportional residual error, serum total TNF-alpha; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
+    propSd_Cil17a_total <- fixed(0); label("Proportional residual error, serum total IL-17A; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
   })
 
   model({
@@ -100,52 +100,52 @@ Zheng_2020_jnj61178104_human <- function() {
     kd_il17a <- exp(lkd_il17a)
     ksyn_il17a <- rbase_il17a * kdeg_il17a
 
-    total_target_tnf(0) <- rbase_tnf
-    total_target_il17a(0) <- rbase_il17a
+    target_tnf_total(0) <- rbase_tnf
+    target_il17a_total(0) <- rbase_il17a
 
-    ctot_pM <- central * pmol_per_mg_mab / vc
+    Cc_total_pM <- central * pmol_per_mg_mab / vc
 
-    a_tnf <- ctot_pM - total_target_tnf - kd_tnf
-    sq_tnf <- sqrt(a_tnf * a_tnf + 4 * kd_tnf * ctot_pM)
+    a_tnf <- Cc_total_pM - target_tnf_total - kd_tnf
+    sq_tnf <- sqrt(a_tnf * a_tnf + 4 * kd_tnf * Cc_total_pM)
     if (a_tnf >= 0) {
-      cfree_tnf <- 0.5 * (a_tnf + sq_tnf)
+      c_tnf_arm_unbound <- 0.5 * (a_tnf + sq_tnf)
     } else {
-      cfree_tnf <- 2 * kd_tnf * ctot_pM / (sq_tnf - a_tnf)
+      c_tnf_arm_unbound <- 2 * kd_tnf * Cc_total_pM / (sq_tnf - a_tnf)
     }
-    rc_tnf <- total_target_tnf * cfree_tnf / (kd_tnf + cfree_tnf)
-    rfree_tnf <- total_target_tnf * kd_tnf / (kd_tnf + cfree_tnf)
+    rc_tnf <- target_tnf_total * c_tnf_arm_unbound / (kd_tnf + c_tnf_arm_unbound)
+    target_tnf_unbound <- target_tnf_total * kd_tnf / (kd_tnf + c_tnf_arm_unbound)
 
-    a_il17a <- ctot_pM - total_target_il17a - kd_il17a
-    sq_il17a <- sqrt(a_il17a * a_il17a + 4 * kd_il17a * ctot_pM)
+    a_il17a <- Cc_total_pM - target_il17a_total - kd_il17a
+    sq_il17a <- sqrt(a_il17a * a_il17a + 4 * kd_il17a * Cc_total_pM)
     if (a_il17a >= 0) {
-      cfree_il17a <- 0.5 * (a_il17a + sq_il17a)
+      c_il17a_arm_unbound <- 0.5 * (a_il17a + sq_il17a)
     } else {
-      cfree_il17a <- 2 * kd_il17a * ctot_pM / (sq_il17a - a_il17a)
+      c_il17a_arm_unbound <- 2 * kd_il17a * Cc_total_pM / (sq_il17a - a_il17a)
     }
-    rc_il17a <- total_target_il17a * cfree_il17a / (kd_il17a + cfree_il17a)
-    rfree_il17a <- total_target_il17a * kd_il17a / (kd_il17a + cfree_il17a)
+    rc_il17a <- target_il17a_total * c_il17a_arm_unbound / (kd_il17a + c_il17a_arm_unbound)
+    target_il17a_unbound <- target_il17a_total * kd_il17a / (kd_il17a + c_il17a_arm_unbound)
 
     d/dt(central) <- -(cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1 -
       (kint_tnf * rc_tnf + kint_il17a * rc_il17a) * vc / pmol_per_mg_mab
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
-    d/dt(total_target_tnf) <- ksyn_tnf - kdeg_tnf * total_target_tnf -
+    d/dt(target_tnf_total) <- ksyn_tnf - kdeg_tnf * target_tnf_total -
       (kint_tnf - kdeg_tnf) * rc_tnf
-    d/dt(total_target_il17a) <- ksyn_il17a - kdeg_il17a * total_target_il17a -
+    d/dt(target_il17a_total) <- ksyn_il17a - kdeg_il17a * target_il17a_total -
       (kint_il17a - kdeg_il17a) * rc_il17a
 
     Cc <- central / vc
-    Cc_nM <- ctot_pM / 1000
-    Ctotal_tnf <- total_target_tnf * mw_tnf_kda
-    Ctotal_tnf_nM <- total_target_tnf / 1000
-    Cfree_tnf <- rfree_tnf * mw_tnf_kda
-    Cfree_tnf_nM <- rfree_tnf / 1000
-    Ctotal_il17a <- total_target_il17a * mw_il17a_kda
-    Ctotal_il17a_nM <- total_target_il17a / 1000
-    Cfree_il17a <- rfree_il17a * mw_il17a_kda
-    Cfree_il17a_nM <- rfree_il17a / 1000
+    Cc_nM <- Cc_total_pM / 1000
+    Ctnf_total <- target_tnf_total * mw_tnf_kda
+    Ctnf_total_nM <- target_tnf_total / 1000
+    Ctnf_unbound <- target_tnf_unbound * mw_tnf_kda
+    Ctnf_unbound_nM <- target_tnf_unbound / 1000
+    Cil17a_total <- target_il17a_total * mw_il17a_kda
+    Cil17a_total_nM <- target_il17a_total / 1000
+    Cil17a_unbound <- target_il17a_unbound * mw_il17a_kda
+    Cil17a_unbound_nM <- target_il17a_unbound / 1000
 
     Cc ~ prop(propSd)
-    Ctotal_tnf ~ prop(propSd_Ctotal_tnf)
-    Ctotal_il17a ~ prop(propSd_Ctotal_il17a)
+    Ctnf_total ~ prop(propSd_Ctnf_total)
+    Cil17a_total ~ prop(propSd_Cil17a_total)
   })
 }

@@ -67,9 +67,9 @@ Figure 1 caption). Free Ang-2 was quantifiable in only 25% of the 771 samples.
 | `lvc` | 3.48 L | Table S2 Vc |
 | `lq` | 0.0326 L/h | Table S2 Q |
 | `lvp` | 2.79 L | Table S2 Vp |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Table S2 'CL, Q weight' |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table S2 'Vc, VP weight' |
-| `e_alb_cl` | -0.744 | Table S2 CLHSA |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Table S2 'CL, Q weight' |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table S2 'Vc, VP weight' |
+| `cov_alb_cl` | -0.744 | Table S2 CLHSA |
 | `sd_ratio_q` | 0.973 | Table S2 'IIV Q scale' and footnote |
 | `sd_ratio_vp` | 1.30 | Table S2 'IIV Vp scale' and footnote |
 | `etalcl` | 23.1% CV | Table S2 omega CL |
@@ -86,7 +86,7 @@ Figure 1 caption). Free Ang-2 was quantifiable in only 25% of the 771 samples.
 | `lcl_complex` | 0.313 L/h | Table S3 'CL complex' |
 | `etalrbase_target`, `etalcl_complex`, `etalkon` | 43.2%, 40.6%, 79.1% CV | Table S3 |
 | `etaiov_ksyn_*` | 27.8% CV | Table S3 'IOV-synthesis Ang-2' |
-| `propSd_Ctotal_target`, `propSd_Ctarget` | 28.6%, 59.8% | Table S3 sigma Total / Free Ang-2 |
+| `propSd_Ctarget_total`, `propSd_Ctarget` | 28.6%, 59.8% | Table S3 sigma Total / Free Ang-2 |
 
 The model equations are
 
@@ -169,7 +169,7 @@ typ$dose_lab <- factor(paste(typ$dose, "mg q3w"), levels = paste(doses, "mg q3w"
 
 typ_long <- typ |>
   select(time, dose_lab, `BI 836880 (mg/L)` = Cc, `Free Ang-2 (ug/L)` = Ctarget,
-         `Total Ang-2 (ug/L)` = Ctotal_target) |>
+         `Total Ang-2 (ug/L)` = Ctarget_total) |>
   pivot_longer(-c(time, dose_lab))
 
 ggplot(typ_long, aes(time / 24, value, colour = dose_lab)) +
@@ -214,14 +214,14 @@ cyc1 <- sim |>
   filter(time <= tau) |>
   group_by(dose_lab, time) |>
   summarise(
-    across(c(Ctarget, Ctotal_target), list(
+    across(c(Ctarget, Ctarget_total), list(
       med = median, lo = ~ quantile(.x, 0.1), hi = ~ quantile(.x, 0.9)
     )),
     .groups = "drop"
   )
 
-ggplot(cyc1, aes(time, Ctotal_target_med, colour = dose_lab, fill = dose_lab)) +
-  geom_ribbon(aes(ymin = Ctotal_target_lo, ymax = Ctotal_target_hi), alpha = 0.15, colour = NA) +
+ggplot(cyc1, aes(time, Ctarget_total_med, colour = dose_lab, fill = dose_lab)) +
+  geom_ribbon(aes(ymin = Ctarget_total_lo, ymax = Ctarget_total_hi), alpha = 0.15, colour = NA) +
   geom_line() +
   labs(x = "Time (h)", y = "Total Ang-2 (ug/L)", colour = "Dose", fill = "Dose",
        title = "Simulated total Ang-2, cycle 1 (median, 10th-90th percentile)",
@@ -239,7 +239,7 @@ ggplot(cyc1, aes(time, Ctarget_med, colour = dose_lab, fill = dose_lab)) +
 tot_168 <- sim |>
   filter(time == 168) |>
   group_by(dose) |>
-  summarise(median_total = median(Ctotal_target), median_free = median(Ctarget))
+  summarise(median_total = median(Ctarget_total), median_free = median(Ctarget))
 knitr::kable(tot_168, digits = 2,
              caption = "Simulated median total and free Ang-2 (ug/L) at 168 h, cycle 1.")
 stopifnot(

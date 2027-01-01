@@ -23,7 +23,7 @@ source_aliases:
 example_models:
 - DAgate_2020_bph_ipss_mbma.R
 - DAgate_2021_bph_aurs_mbma.R
-notes: 'Reference: enters as a centred linear term `1 + e_ipss_bl_<param> * (IPSS_BL
+notes: 'Reference: enters as a centred linear term `1 + cov_ipss_bl_<param> * (IPSS_BL
   - <ref>)`. Reference value observed: 16 points (D''Agate 2020 and D''Agate 2021
   pooled-population median). Member of the `_BL` per-subject-baseline instrument-readout
   family, on the `QTC_BL` / `CRT_BL` / `DSST_BL` precedent: an observed pre-treatment

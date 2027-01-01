@@ -1,0 +1,327 @@
+---
+title: "Vilanterol maximal QTcF and heart rate (Kempsford 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vilanterol maximal QTcF and heart rate (Kempsford 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kempsford_2014_vilanterol_peak_qtcf"))$reference`
+* Article: <https://doi.org/10.1111/bcp.12243> (open access, PMC3952721)
+* Models:
+  * `Kempsford_2014_vilanterol_peak_qtcf`: `r rxode2::rxode(readModelDb("Kempsford_2014_vilanterol_peak_qtcf"))$description`
+  * `Kempsford_2014_vilanterol_peak_hr`: `r rxode2::rxode(readModelDb("Kempsford_2014_vilanterol_peak_hr"))$description`
+
+Kempsford 2014 is a repeat-dose thorough QT study of the inhaled
+corticosteroid / long-acting beta2-agonist combination fluticasone furoate /
+vilanterol (FF/VI). Its one pharmacometric model is a NONMEM 7 (FOCEI)
+exposure-response analysis that relates the day-7 vilanterol Cmax to two
+per-subject endpoints: the **maximal postdose QTcF** and the **maximal postdose
+heart rate** over 0-24 h on day 7 (Table 5). Both relationships are linear in
+Cmax (step-linear and log-linear models were tested and rejected), and both
+carry the subject's baseline as a covariate on the intercept. Fluticasone
+furoate showed no exposure-response relationship and was not modelled. The two
+endpoints were fitted separately and are packaged as two files.
+
+There is no PK layer: the vilanterol Cmax enters as the `CMAX` data column (pg/mL),
+which in the source was the observed noncompartmental Cmax on day 7 (placebo
+periods entered with `CMAX = 0`).
+
+# Population
+
+Eighty-five healthy nonsmoking adults were randomised to a four-way crossover
+of FF/VI 200/25 ug, FF/VI 800/100 ug and placebo (each once daily for 7 days by
+dry-powder inhaler) and single-dose oral moxifloxacin 400 mg, at one UK site.
+The PK population, used for the PK-PD modelling, comprised 82 subjects.
+Table 1 (all randomised subjects): median age 28.0 years (range 18-65); 58%
+male; mean weight 68.95 kg (SD 11.22); mean BMI 23.86 kg/m^2; 71% White, 11%
+African American / African heritage, 12% Central / South Asian, 5% East /
+South-East Asian, 2% other. Day-7 vilanterol Cmax (Table 4, geometric mean,
+CV%): 115 pg/mL (56.9%) at 200/25 ug and 527 pg/mL (37.2%) at 800/100 ug.
+
+# Source trace
+
+| Quantity | Model name | Value | Source |
+|---|---|---|---|
+| Maximal-QTcF intercept | `le0` (QTcF file) | log(74.6) ms | Table 5, 'Intercept' 74.6 ms [40.1, 109.0] |
+| Maximal-QTcF slope | `slope` (QTcF file) | 0.00751 ms/(pg/mL) | Table 5 and Results text |
+| Baseline effect, QTcF | `cov_qtc_bl_e0` | 4.53 | Table 5, 'Baseline covariate effect' [1.98, 7.08] |
+| IIV in intercept, QTcF | `etale0` | omega^2 = log(1 + 0.00446^2) | Table 5, 'Intersubject variability in intercept (%)' 0.446 |
+| IIV in baseline effect, QTcF | -- | not included | Table 5, 'NC' (not calculated) |
+| Residual, QTcF | `addSd` | sqrt(50.7) = 7.12 ms | Table 5, 'Residual error' 50.7, precision column 712 = 100 * sqrt(50.7) |
+| Maximal-HR intercept | `le0` (HR file) | log(23.6) beats/min | Table 5, 'Intercept' 23.6 beats/min [15.2, 32.0] |
+| Maximal-HR slope | `slope` (HR file) | 0.0173 beats/min/(pg/mL) | Table 5 (0.01730) and Results text (0.0173) |
+| Baseline effect, HR | `cov_hr_bl_e0` | 1.86 | Table 5, 'Baseline covariate effect' [0.839, 2.880] |
+| IIV in intercept, HR | `etale0` | omega^2 = log(1 + 0.000132^2) | Table 5, 'Intersubject variability in intercept (%)' 0.0132 |
+| IIV in baseline effect, HR | `etacov_hr_bl_e0` | omega^2 = log(1 + 0.00485^2) | Table 5, 'Intersubject variability in baseline (%)' 0.485 |
+| Residual, HR | `addSd` | sqrt(24.2) = 4.92 beats/min | Table 5, 'Residual error' 24.2, precision column 492 = 100 * sqrt(24.2) |
+| Linear-in-Cmax structure | `model()` | -- | Results, PK-PD modelling ('linearly related to VI Cmax') |
+| Baseline on the intercept | `model()` | ratio form, see below | Results, PK-PD modelling ('baseline as a significant covariate on the estimate of the intercept'); form not printed |
+| Baseline references | `qtc_bl_ref`, `hr_bl_ref` | 400 ms, 60 beats/min | not printed; rounded values |
+| Placebo coded as Cmax 0 | `CMAX` | 0 pg/mL | Methods, PK-PD modelling |
+
+# Reading Table 5
+
+Table 5 prints an intercept, a slope and a 'baseline covariate effect' for each
+endpoint, but not the equation that combines them, nor the baseline value the
+covariate is referred to. Read naively, the printed intercepts (74.6 ms and
+23.6 beats/min) cannot be a maximal QTcF or a maximal heart rate. One reading of
+the printed numbers reproduces the paper's own visual predictive checks
+(Figure S3) exactly: the baseline enters as a ratio to a reference baseline,
+multiplying the intercept,
+
+$$
+\text{peak} = \theta_\text{int} \left(1 + \theta_\text{BL} \frac{\text{BL}}{\text{BL}_\text{ref}}\right) + \theta_\text{slope} \cdot C_\text{max},
+$$
+
+so that a subject at the reference baseline has a maximal QTcF of
+74.6 x (1 + 4.53) = 412.5 ms and a maximal heart rate of
+23.6 x (1 + 1.86) = 67.5 beats/min at Cmax 0. Those are the medians at Cmax 0 in
+Figure S3a and S3b. The coincidence holds in both endpoints, to the precision
+the figure can be read, which no other standard reading achieves (see
+Assumptions and deviations). The reference baselines are not printed: 400 ms
+and 60 beats/min are rounded values for healthy adults. They do not change the
+prediction for a subject at the reference; they set how strongly the
+prediction follows an individual's baseline (about 0.85 ms per ms of baseline
+QTcF and 0.73 beats/min per beat/min of baseline heart rate).
+
+The variability rows are read as printed. The 'Intersubject variability (%)'
+rows are CVs in percent, which are very small (0.446%, 0.0132%, 0.485%); with
+the baseline as a covariate there is little intercept variability left. The
+residual rows print 50.7 ms and 24.2 beats/min, but their 'Precision (CV%)'
+entries, 712 and 492, are exactly 100 x sqrt(50.7) and 100 x sqrt(24.2), so the
+printed values are variances and the residual SDs are 7.12 ms and
+4.92 beats/min. This is also the reading that matches the width of the
+prediction bands in Figure S3.
+
+```{r models}
+mod_qtcf <- rxode2::rxode(readModelDb("Kempsford_2014_vilanterol_peak_qtcf"))
+mod_hr <- rxode2::rxode(readModelDb("Kempsford_2014_vilanterol_peak_hr"))
+```
+
+# Typical-value replication of Figure S3
+
+Figure S3 shows the median (blue) and 5th / 95th percentiles (red) of the
+simulated maximal QTcF and maximal heart rate against VI Cmax. The maintainers
+digitised the median lines from the supplementary TIFFs: at Cmax 0 they are
+at 412.6 ms and 67.6 beats/min, and they rise by about 0.00745 ms and
+0.0172 beats/min per pg/mL. The typical-value prediction of the packaged models,
+for a subject at the reference baseline, is compared below.
+
+```{r typical}
+cmax_grid <- seq(0, 1050, by = 25)
+ev_typ <- data.frame(
+  id = seq_along(cmax_grid), time = 0, evid = 0,
+  CMAX = cmax_grid, QTC_BL = 400, HR_BL = 60
+)
+typ_qtcf <- rxode2::rxSolve(rxode2::zeroRe(mod_qtcf), ev_typ, returnType = "data.frame")
+typ_hr <- rxode2::rxSolve(rxode2::zeroRe(mod_hr), ev_typ, returnType = "data.frame")
+stopifnot(!anyNA(typ_qtcf$peak_qtcf), !anyNA(typ_hr$peak_hr))
+
+digitised <- data.frame(
+  endpoint = c("Maximal QTcF (ms)", "Maximal heart rate (beats/min)"),
+  figure_cmax0 = c(412.6, 67.6),
+  model_cmax0 = c(typ_qtcf$peak_qtcf[1], typ_hr$peak_hr[1]),
+  figure_slope = c(0.00745, 0.0172),
+  model_slope = c(
+    diff(range(typ_qtcf$peak_qtcf)) / 1050,
+    diff(range(typ_hr$peak_hr)) / 1050
+  )
+)
+knitr::kable(
+  dplyr::rename(digitised,
+    Endpoint = endpoint,
+    "Figure S3 median at Cmax 0" = figure_cmax0,
+    "Model at Cmax 0" = model_cmax0,
+    "Figure S3 slope (per pg/mL)" = figure_slope,
+    "Model slope (per pg/mL)" = model_slope
+  ),
+  digits = 5
+)
+
+# Deterministic typical-value check; tolerance is the digitisation error.
+stopifnot(
+  abs(typ_qtcf$peak_qtcf[1] - 412.6) < 1,
+  abs(typ_hr$peak_hr[1] - 67.6) < 0.5
+)
+```
+
+```{r fig-typical, fig.cap = "Typical-value maximal QTcF and heart rate against vilanterol Cmax; replicates the median lines of Figure S3 of Kempsford 2014. Points mark the digitised medians at Cmax 0 and 1050 pg/mL."}
+typ_both <- dplyr::bind_rows(
+  data.frame(cmax = cmax_grid, value = typ_qtcf$peak_qtcf, endpoint = "Maximal QTcF (ms)"),
+  data.frame(cmax = cmax_grid, value = typ_hr$peak_hr, endpoint = "Maximal heart rate (beats/min)")
+)
+fig_pts <- data.frame(
+  cmax = c(0, 1050, 0, 1050),
+  value = c(412.6, 412.6 + 0.00745 * 1050, 67.6, 67.6 + 0.0172 * 1050),
+  endpoint = c(rep("Maximal QTcF (ms)", 2), rep("Maximal heart rate (beats/min)", 2))
+)
+ggplot(typ_both, aes(cmax, value)) +
+  geom_line(colour = "blue") +
+  geom_point(data = fig_pts, shape = 4, size = 3) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "VI Cmax (pg/mL)", y = NULL)
+```
+
+# Effect at the therapeutic Cmax (Discussion check)
+
+The Discussion states that at the VI Cmax of the 200/25 ug strength
+(115 pg/mL) the models predict an increase in mean maximal heart rate of
+approximately 2 beats/min and in mean maximal QTcF of less than 1 ms.
+
+```{r discussion}
+ev_disc <- data.frame(id = 1:2, time = 0, evid = 0, CMAX = c(0, 115), QTC_BL = 400, HR_BL = 60)
+d_qtcf <- diff(rxode2::rxSolve(rxode2::zeroRe(mod_qtcf), ev_disc, returnType = "data.frame")$peak_qtcf)
+d_hr <- diff(rxode2::rxSolve(rxode2::zeroRe(mod_hr), ev_disc, returnType = "data.frame")$peak_hr)
+c(delta_qtcf_ms = d_qtcf, delta_hr_bpm = d_hr)
+stopifnot(d_qtcf < 1, abs(d_hr - 2) < 0.1)
+```
+
+# Simulated visual predictive check
+
+The variability of Figure S3 comes from three sources: the subjects' baselines,
+the (tiny) between-subject variability and the residual error. The paper does
+not print the spread of baseline QTcF or heart rate, so the virtual cohort below
+uses normal baselines with mean at the reference and SDs of 16 ms and
+9 beats/min, typical of healthy adults. Note that these SDs are what the width of
+the Figure S3 bands implies under the model (with dMAX/dBL of 0.85 and 0.73 and
+residual SDs of 7.12 ms and 4.92 beats/min), so the band comparison below is a
+consistency check of the residual reading, not an independent validation. Each
+of 80 virtual subjects contributes one placebo period (Cmax 0) and one period at
+each FF/VI strength, with Cmax drawn log-normally from the Table 4 geometric
+means and CVs.
+
+```{r vpc}
+set.seed(20140101)
+rxode2::rxSetSeed(20140101)
+n_sub <- 80
+cv_to_sdlog <- function(cv) sqrt(log(1 + cv^2))
+subj <- data.frame(
+  sid = seq_len(n_sub),
+  QTC_BL = rnorm(n_sub, 400, 16),
+  HR_BL = rnorm(n_sub, 60, 9)
+)
+cohort <- dplyr::bind_rows(
+  dplyr::mutate(subj, treatment = "Placebo", CMAX = 0),
+  dplyr::mutate(subj, treatment = "FF/VI 200/25 ug", CMAX = 115 * exp(rnorm(n_sub, 0, cv_to_sdlog(0.569)))),
+  dplyr::mutate(subj, treatment = "FF/VI 800/100 ug", CMAX = 527 * exp(rnorm(n_sub, 0, cv_to_sdlog(0.372))))
+)
+# Each subject-period is its own record; the IIV is a subject property, but it
+# is so small (CV < 0.5%) that drawing it per period changes nothing visible.
+cohort$id <- seq_len(nrow(cohort))
+cohort$time <- 0
+cohort$evid <- 0
+sim_qtcf <- rxode2::rxSolve(mod_qtcf, cohort, keep = c("treatment", "sid"), returnType = "data.frame")
+sim_hr <- rxode2::rxSolve(mod_hr, cohort, keep = c("treatment", "sid"), returnType = "data.frame")
+stopifnot(!anyNA(sim_qtcf$sim), !anyNA(sim_hr$sim))
+
+band_tbl <- dplyr::bind_rows(
+  dplyr::mutate(sim_qtcf[sim_qtcf$treatment == "Placebo", ], endpoint = "Maximal QTcF (ms)"),
+  dplyr::mutate(sim_hr[sim_hr$treatment == "Placebo", ], endpoint = "Maximal heart rate (beats/min)")
+) |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(
+    p05 = unname(quantile(sim, 0.05)),
+    p50 = median(sim),
+    p95 = unname(quantile(sim, 0.95)),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    data.frame(
+      endpoint = c("Maximal QTcF (ms)", "Maximal heart rate (beats/min)"),
+      fig_p05 = c(386.4, 54.5), fig_p50 = c(412.6, 67.6), fig_p95 = c(437.5, 81.2)
+    ),
+    by = "endpoint"
+  )
+knitr::kable(
+  dplyr::rename(band_tbl,
+    Endpoint = endpoint,
+    "Simulated 5th" = p05, "Simulated median" = p50, "Simulated 95th" = p95,
+    "Figure S3 5th" = fig_p05, "Figure S3 median" = fig_p50, "Figure S3 95th" = fig_p95
+  ),
+  digits = 1,
+  caption = "Placebo (Cmax 0) percentiles of the simulated cohort and of Figure S3."
+)
+
+# Centre and robust envelope only (see the package notes on cohort extremes):
+# the medians must sit near the figure's medians, and the 5-95% width within
+# 25% of the figure's.
+stopifnot(
+  abs(band_tbl$p50 - band_tbl$fig_p50) < c(5, 3)[match(band_tbl$endpoint, c("Maximal QTcF (ms)", "Maximal heart rate (beats/min)"))],
+  abs((band_tbl$p95 - band_tbl$p05) / (band_tbl$fig_p95 - band_tbl$fig_p05) - 1) < 0.25
+)
+```
+
+```{r fig-vpc, fig.cap = "Simulated maximal QTcF (A) and maximal heart rate (B) against vilanterol Cmax with the typical-value line; replicates Figure S3 of Kempsford 2014."}
+sim_both <- dplyr::bind_rows(
+  dplyr::mutate(sim_qtcf, endpoint = "Maximal QTcF (ms)"),
+  dplyr::mutate(sim_hr, endpoint = "Maximal heart rate (beats/min)")
+)
+ggplot(sim_both, aes(CMAX, sim)) +
+  geom_point(shape = 1, alpha = 0.6) +
+  geom_line(data = typ_both, aes(cmax, value), colour = "blue") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "VI Cmax (pg/mL)", y = NULL)
+```
+
+# NCA
+
+PKNCA does not apply to these models: they have no time course and no dose
+events. The exposure metric (day-7 vilanterol Cmax) is an input, and the outputs
+are one maximal QTcF and one maximal heart rate per subject and period. The
+validation is the replication of Figure S3 and of the Discussion statement
+above.
+
+# Assumptions and deviations
+
+* **Functional form of the baseline effect.** Table 5 gives no equation. The
+  packaged form `e0 = theta_int * (1 + theta_BL * BL / BL_ref)` is the one
+  standard form under which the printed values reproduce the medians of
+  Figure S3 (412.5 vs 412.6 ms; 67.5 vs 67.6 beats/min). The alternatives
+  miss the figure badly with the same printed values:
+  * centred additive, `74.6 + 4.53 * (QTC_BL - 400)`: 74.6 ms at the reference,
+    338 ms below the figure (23.6 vs 67.6 beats/min for heart rate);
+  * uncentred additive, `74.6 + 4.53 * QTC_BL`: 1886.6 ms at 400 ms
+    (135.2 beats/min at 60 beats/min);
+  * power, `74.6 * (QTC_BL / 400)^4.53`: 74.6 ms at the reference.
+* **Baseline references.** The reference baselines are not printed; 400 ms
+  (QTcF) and 60 beats/min (heart rate) are rounded values for healthy adults.
+  A different reference leaves the prediction at the reference unchanged and
+  rescales the sensitivity to the individual baseline. Which baseline was used
+  (subject baseline from day -1 and day 1 predose, or day-7 predose period
+  baseline) is not stated.
+* **Residual error read as a variance.** Table 5 prints 'Residual error 50.7 ms'
+  and '24.2 beats min-1', but the precision column gives 712 and 492, which are
+  100 x sqrt(50.7) and 100 x sqrt(24.2). The packaged SDs are 7.12 ms and
+  4.92 beats/min. Read as SDs, the printed values would give a 90% residual
+  band alone of +/- 83 ms and +/- 40 beats/min, against total bands of about
+  +/- 25 ms and +/- 13 beats/min in Figure S3.
+* **Between-subject variability read as CVs in percent.** The rows are headed
+  '(%)'. Read instead as variances of exponential random effects on the
+  intercept (omega^2 = 0.446, CV about 73%), the 90% interval of maximal QTcF at
+  the reference would span roughly 137-1240 ms, which Figure S3 rules out. The
+  QTcF 'Intersubject variability in baseline' is 'NC' and is not included. The
+  heart-rate 'baseline' variability is placed, exponentially, on the baseline
+  coefficient `cov_hr_bl_e0`; with a CV of 0.485% the placement makes no
+  practical difference.
+* **Absolute endpoints.** The endpoints are the maximal postdose values on
+  day 7 (Table 5 and Figure S3 axes 'Maximum QTcF' and 'Maximum Heart Rate'),
+  not changes from baseline or from placebo; the outputs are named `peak_qtcf`
+  and `peak_hr` to keep them apart from the time-varying `QTcF` and `hr`.
+* **Exposure input.** `CMAX` is the observed day-7 vilanterol Cmax in pg/mL;
+  the model has no PK layer. Moxifloxacin periods were not part of the model.
+* **Visual predictive check cohort.** Baseline SDs (16 ms, 9 beats/min) are
+  assumptions; the paper reports no baseline QTcF or heart-rate distribution.

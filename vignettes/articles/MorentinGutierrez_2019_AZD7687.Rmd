@@ -80,14 +80,14 @@ Table 1.
 | `lcl` | 28.1 L/h | 0.73 L/h/kg | 2.17 L/h/kg | S1 / S2 / S3 |
 | `lvc` | 320.2 L | 8.66 L/kg | 13.14 L/kg | S1 / S2 / S3 |
 | `lq`, `lvp` | 50.8 L/h, 136.8 L | - | - | S1 |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_vp` | 1.05, 1.18, 1.89 | - | - | S1, eqs 1-3 (WT / 85.3 kg) |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_vp` | 1.05, 1.18, 1.89 | - | - | S1, eqs 1-3 (WT / 85.3 kg) |
 | `ltlag_tg` (h) | 1.63 | 1.24 | 0.98 | S4 / S5 / S6 |
 | `lka_tg` (1/h) | 0.74 | 0.37 | 2.10 | S4 / S5 / S6 |
 | `lvc_tg` (dL) | 250.4 | 2.19 | 0.012 | S4 / S5 / S6 |
 | `lrbase_tg` (mg/dL) | 97.8 | 109.2 | 178.07 | S4 / T1 / S6 |
 | `lkout_tg` (1/h) | 0.70 | 0.28 | 4.41 | S4 / S5 / S6 |
 | `lic50_tg` (umol/L, free) | 0.0078 | 0.162 | 0.081 | S4 / S5 / T1 |
-| `e_bmi_rbase_tg` | 1.28 | - | - | S4, eq 4 (BMI / 27.5 kg/m^2) |
+| `cov_bmi_rbase_tg` | 1.28 | - | - | S4, eq 4 (BMI / 27.5 kg/m^2) |
 | IIV CL, V1 (corr) | 21.8%, 19.4% (0.59) | 45.4%, 11.7% | 35.9%, 27.7% (0.419) | S1 / S2 / S3 |
 | IIV ka, V2 | 62.4%, 47.0% | - | - | S1 |
 | IIV TlagTAG | - | 4.53% | 0.19% | S5 / S6 |

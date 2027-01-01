@@ -6,7 +6,7 @@ role: THRX-195518, the major circulating metabolite of the inhaled long-acting m
   muscarinic receptors and dissociates faster from the human M3 receptor, and its
   systemic exposure exceeds the parent's by about three- to six-fold. Carries `central_thrx195518`,
   `peripheral1_thrx195518`, the `Cc_thrx195518` observation, `lcl_thrx195518` / `lvc_thrx195518`
-  / `lq_thrx195518` / `lvp_thrx195518`, the `e_age_cl_thrx195518` covariate effect
+  / `lq_thrx195518` / `lvp_thrx195518`, the `cov_age_cl_thrx195518` covariate effect
   and the `propSd_thrx195518` / `addSd_thrx195518` residuals.
 example_models: Lo_2021_revefenacin.R
 notes: 'Same token-construction rule as [[or1855]]: the sponsor development code lowercased

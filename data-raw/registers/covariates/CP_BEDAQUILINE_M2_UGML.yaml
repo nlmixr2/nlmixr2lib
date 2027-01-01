@@ -1,0 +1,29 @@
+names:
+- CP_BEDAQUILINE_M2_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of M2 (N-desmethyl-bedaquiline), the
+  bedaquiline metabolite responsible for QTc prolongation, supplied directly as a
+  time-varying covariate column rather than computed from a coupled PK model. Used
+  in PD-only linear mixed-effects concentration-QTc models.
+source_aliases:
+- alias: concentration_M2
+  note: '`concentration_M2` -- Li 2019 final-model equation for DeltaQTc.'
+  from: bullet
+example_models:
+- Li_2019_pretomanid_QTcN.R
+- Li_2019_pretomanid_QTcF.R
+- Li_2019_pretomanid_QTcB.R
+notes: 'Reference: enters as a linear-slope term `DeltaQTc = intercept + slope_bedaquiline_m2
+  * CP_BEDAQUILINE_M2_UGML + ...` with the slope in ms per ug/mL. Set to 0 to recover
+  the metabolite-free prediction. Reference values observed: the mean M2 concentration
+  in the Nix-TB BPaL study was 0.25 ug/mL (Li 2019 Table 4). Follows the `CP_<drug>[_<metabolite>]_<units>`
+  precedent. The drug and metabolite are spelled out in full (`BEDAQUILINE_M2`) rather
+  than using the bare positional `M2` token, to stay unambiguous against the abemaciclib
+  M2 metabolite register entry (`CP_M2_NGML`) and to match the registered `AUC_BEDAQUILINE_M2`
+  covariate in `Koele_2025_bedaquiline_QTcTBT.R`. Distinct from `CP_M2_NGML` (abemaciclib
+  M2). Can be fed from a simulated bedaquiline/M2 PK profile.'
+gloss: canonical for instantaneous bedaquiline M2 metabolite plasma concentration
+  as a time-varying PD driver
+section: Drug exposure metrics

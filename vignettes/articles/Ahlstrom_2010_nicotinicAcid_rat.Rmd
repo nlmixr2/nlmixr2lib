@@ -60,14 +60,14 @@ The table below collects them in one place for review.
 | Vc (`lvc`)             | 0.345 L/kg (RSE 0.559%)              | Table 1                               |
 | Cld -> Q (`lq`)        | 0.0203 L/min/kg (RSE 3.08%)          | Table 1                               |
 | Vt -> Vp (`lvp`)       | 3.54 L/kg (RSE 7.66%)                | Table 1                               |
-| Synt (`lsynt`)         | 0.0346 umol/min/kg (RSE 4.10%)       | Table 1                               |
+| Synt (`lksyn_nicotinic_acid`)         | 0.0346 umol/min/kg (RSE 4.10%)       | Table 1                               |
 | R0 (`lr0`)             | 0.606 mmol/L (RSE 3.51%)             | Table 2                               |
 | kout (`lkout`)         | 0.411 L/mmol/min (RSE 9.22%)         | Table 2                               |
 | ktol (`lktol`)         | 0.0267 1/min (RSE 3.40%)             | Table 2                               |
 | IC50 (`lic50`)         | 0.0446 umol/L (RSE 7.20%)            | Table 2                               |
-| gamma (`lgam`)         | 1.48 (RSE 3.79%)                     | Table 2                               |
-| p (`lpmod`)            | 1.21 (RSE 6.64%)                     | Table 2                               |
-| kcap (`lkcap`)         | 0.0318 mmol/L/min (RSE 6.51%)        | Table 2                               |
+| gamma (`lhill`)         | 1.48 (RSE 3.79%)                     | Table 2                               |
+| p (`lpow_moderator`)            | 1.21 (RSE 6.64%)                     | Table 2                               |
+| kcap (`lkprod_nefa_capillary`)         | 0.0318 mmol/L/min (RSE 6.51%)        | Table 2                               |
 | Imax                   | 1 (fixed)                            | Table 2 + Discussion                  |
 | IIV Vmax2 (CV)         | 98.2% (RSE 24.8)                     | Table 1                               |
 | IIV Cld (CV)           | 54.5% (RSE 88.6)                     | Table 1                               |
@@ -204,26 +204,26 @@ typical <- list(
   r0     = 0.606,
   kout   = 0.411,
   ic50   = 0.0446,
-  gam    = 1.48,
-  pmod   = 1.21,
-  kcap   = 0.0318,
+  hill    = 1.48,
+  pow_moderator   = 1.21,
+  kprod_nefa_capillary   = 0.0318,
   imax   = 1
 )
 
 # Closed-form tolerant Rss (paper Eq. 15): solves
 #   0 = kin*(1 - I(Cp)) / Rss^p + kcap - kout * Rss^2
 # numerically for a grid of Cp.
-inh <- function(Cp, par) par$imax * Cp^par$gam / (par$ic50^par$gam + Cp^par$gam)
+inh <- function(Cp, par) par$imax * Cp^par$hill / (par$ic50^par$hill + Cp^par$hill)
 solve_rss_tol <- function(Cp, par) {
-  kin <- par$r0^par$pmod * (par$kout * par$r0^2 - par$kcap)
-  f <- function(R) kin * (1 - inh(Cp, par)) / R^par$pmod + par$kcap -
+  kin <- par$r0^par$pow_moderator * (par$kout * par$r0^2 - par$kprod_nefa_capillary)
+  f <- function(R) kin * (1 - inh(Cp, par)) / R^par$pow_moderator + par$kprod_nefa_capillary -
                     par$kout * R^2
   uniroot(f, lower = 1e-4, upper = 5)$root
 }
 # Closed-form non-tolerant Rss (paper Eq. 17): no moderator amplification.
 solve_rss_notol <- function(Cp, par) {
-  kin <- par$kout * par$r0^2 - par$kcap
-  f <- function(R) kin * (1 - inh(Cp, par)) + par$kcap - par$kout * par$r0 * R
+  kin <- par$kout * par$r0^2 - par$kprod_nefa_capillary
+  f <- function(R) kin * (1 - inh(Cp, par)) + par$kprod_nefa_capillary - par$kout * par$r0 * R
   uniroot(f, lower = 1e-4, upper = 5)$root
 }
 

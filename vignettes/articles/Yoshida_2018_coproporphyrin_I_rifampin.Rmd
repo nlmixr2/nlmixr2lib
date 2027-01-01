@@ -35,8 +35,8 @@ The same context is available programmatically via `readModelDb("Yoshida_2018_co
 |----------------------|---------------|-----------------|
 | `lrbase`             | log(0.863)    | Yoshida 2018 Table 2, RIF-CPI column 'Baseline (nM)' = 0.863 (RSE 4.61%) |
 | `lkdeg`              | log(2.55)     | Yoshida 2018 Table 2, RIF-CPI column 'kdeg (1/h)' = 2.55 (RSE 8.88%) |
-| `logitfnh`           | qlogis(0.129) | Yoshida 2018 Table 2, RIF-CPI column 'fNH' = 12.9 % (RSE 6.66%); estimated |
-| `lkiu`               | log(0.0203)   | Yoshida 2018 Table 2, RIF-CPI column 'Ki,u (uM)' = 0.0203 (RSE 17.0%) |
+| `logitf_nonhepatic`           | qlogis(0.129) | Yoshida 2018 Table 2, RIF-CPI column 'fNH' = 12.9 % (RSE 6.66%); estimated |
+| `lki_oatp_rif`               | log(0.0203)   | Yoshida 2018 Table 2, RIF-CPI column 'Ki,u (uM)' = 0.0203 (RSE 17.0%) |
 | `propSd`             | 0.0513        | Yoshida 2018 Table 2, RIF-CPI column 'Proportional residual error' = 5.13 %CV |
 | ODE form             | n/a           | Yoshida 2018 Methods (Model-based analysis with inhibitor kinetics) and Figure S1b |
 | Steady-state baseline (analytic) | `Ksyn / kdeg = Baseline` | Derived from `d(Cc)/dt = 0` with no inhibitor: `Cc_ss = Baseline = 0.863 nmol/L` |
@@ -129,26 +129,26 @@ ggplot(recovery, aes(time, Cc, colour = start)) +
 At a sustained constant perpetrator concentration `CP_RIF_UM = Cinh`, the new steady-state plasma CPI is `Css(Cinh) = Baseline * kdeg / kdeg_eff(Cinh) = Baseline / (fnh + (1 - fnh) / (1 + Cinh / Ki,u))`. This is a property of the model algebra itself (no time-course is involved); the figure below shows the inhibition response curve over a range of constant Cinh values spanning unbound concentrations typical of a 600 mg oral rifampin dose. This is **not** a reproduction of the original Yoshida 2018 fit -- the original used a time-varying Simcyp-predicted portal-vein profile that is not reproducible from the available sources.
 
 ```{r inhib-curve}
-fnh <- 0.129
-kiu <- 0.0203
+f_nonhepatic <- 0.129
+ki_oatp_rif <- 0.0203
 baseline <- 0.863
 
 cinh_grid <- 10 ^ seq(-4, 2, length.out = 100)
-css_grid  <- baseline / (fnh + (1 - fnh) / (1 + cinh_grid / kiu))
+css_grid  <- baseline / (f_nonhepatic + (1 - f_nonhepatic) / (1 + cinh_grid / ki_oatp_rif))
 ratio_grid <- css_grid / baseline
 
 inhib_df <- data.frame(cinh = cinh_grid, css = css_grid, ratio = ratio_grid)
 ggplot(inhib_df, aes(cinh, ratio)) +
   geom_line(linewidth = 1) +
   scale_x_log10() +
-  geom_hline(yintercept = 1 / fnh, linetype = "dashed", alpha = 0.6) +
-  geom_vline(xintercept = kiu, linetype = "dotted", alpha = 0.6) +
+  geom_hline(yintercept = 1 / f_nonhepatic, linetype = "dashed", alpha = 0.6) +
+  geom_vline(xintercept = ki_oatp_rif, linetype = "dotted", alpha = 0.6) +
   labs(x = "Sustained rifampin unbound portal-vein concentration (umol/L, log scale)",
        y = "Steady-state CPI ratio (Css / Baseline)",
        title = "Yoshida 2018 RIF-CPI inhibition response (algebra-only)",
        caption = paste0(
-         "Dotted vertical line: Ki,u = ", kiu, " umol/L; ",
-         "dashed horizontal asymptote: 1 / fNH = ", round(1 / fnh, 2),
+         "Dotted vertical line: Ki,u = ", ki_oatp_rif, " umol/L; ",
+         "dashed horizontal asymptote: 1 / fNH = ", round(1 / f_nonhepatic, 2),
          " (complete hepatic inhibition).")) +
   theme_minimal()
 ```

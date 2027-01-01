@@ -62,7 +62,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear (non-power) proportional shift on CL:",
-        "CL = [1 + e_alb_cl * (ALB_gdL - 4.1)] * clphase * theta1 (Bian 2024",
+        "CL = [1 + cov_alb_cl * (ALB_gdL - 4.1)] * clphase * theta1 (Bian 2024",
         "Equation 1). The structural coefficient was calibrated in g/dL, so",
         "model() applies the inline SI-to-US conversion alb_gdL <- ALB * 0.1",
         "required by the covariate register's ALB Units note. Reference",
@@ -80,7 +80,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear proportional shift on the first peripheral volume:",
-        "Vp1 = theta4 * vp1phase * (1 + e_wt_vp * (WT - 78)) (Bian 2024",
+        "Vp1 = theta4 * vp1phase * (1 + cov_wt_vp * (WT - 78)) (Bian 2024",
         "Equation 4). Reference 78 kg is the pooled model-building cohort",
         "median weight (Supplementary Table S5, Total column). Supplementary",
         "Table S2 prints the row 'The effect of WTKG on Vp1' as 1.00637, i.e.",
@@ -180,6 +180,8 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpenratio_elf", "pwr_penratio_elf")
+
   ini({
     # ================================================================
     # Structural fixed effects -- Bian 2024 Supplementary Table S2
@@ -201,7 +203,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
 
     # Absorption -- see the original-ppb companion for the structure.
     lka   <- log(0.686); label("First-order absorption rate constant, immediate route (1/h)")        # theta7, Table S2
-    lka2  <- log(1.34);  label("First-order absorption rate constant, delayed transit route (1/h)")  # theta8, Table S2
+    lktr_depot2  <- log(1.34);  label("First-order absorption rate constant, delayed transit route (1/h)")  # theta8, Table S2
     ltlag <- log(0.124); label("Absorption lag time, both oral routes (h)")                          # theta11 ALAG, Table S2
 
     # Oral bioavailability, carried on the logit scale per Equations
@@ -223,9 +225,9 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     cup50 <- fixed(0.814);  label("Unbound plasma concentration giving half the maximal increment in fu (mg/L)")  # theta14 fu50, Table S2, Fixed
 
     # ---- Food effect (multipliers; Equations 7-9) -----------------
-    e_fed_ka     <- 0.0525; label("Fed-state multiplier on ka (unitless)")                         # theta19 Kafed, Table S2
-    e_fed_ka2    <- 0.513;  label("Fed-state multiplier on ka2 (unitless)")                        # theta17 Ka2fed, Table S2
-    e_fed_fdepot <- 0.802;  label("Fed-state multiplier on total oral bioavailability (unitless)") # theta18 Ftot,fed, Table S2
+    cov_fed_ka     <- 0.0525; label("Fed-state multiplier on ka (unitless)")                         # theta19 Kafed, Table S2
+    cov_fed_ktr_depot2    <- 0.513;  label("Fed-state multiplier on ka2 (unitless)")                        # theta17 Ka2fed, Table S2
+    cov_fed_fdepot <- 0.802;  label("Fed-state multiplier on total oral bioavailability (unitless)") # theta18 Ftot,fed, Table S2
 
     # ================================================================
     # Covariate effects. As in Table S1, Table S2 prints these rows as
@@ -234,14 +236,14 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     # is the clearest internal evidence for the multiplier reading.
     # Phase 3 is the reference stratum.
     # ================================================================
-    e_alb_cl    <- 0.2;     label("Additive effect of albumin on CL, per g/dL above 4.1 g/dL (1/(g/dL))") # theta20; Table S2 prints 1 + theta20 = 1.2
-    e_phase1_cl <- 0.710;   label("Proportional shift in CL for Phase 1 subjects (unitless)")   # theta22; Table S2 prints 1 + theta22 = 1.710
-    e_phase2_cl <- 0.707;   label("Proportional shift in CL for Phase 2 subjects (unitless)")   # theta21; Table S2 prints 1 + theta21 = 1.707
-    e_phase1_q  <- 0.788;   label("Proportional shift in CLd1 for Phase 1 subjects (unitless)") # theta24; Table S2 prints 1 + theta24 = 1.788
-    e_phase2_q  <- 0.192;   label("Proportional shift in CLd1 for Phase 2 subjects (unitless)") # theta23; Table S2 prints 1 + theta23 = 1.192
-    e_phase1_vp <- 0.889;   label("Proportional shift in Vp1 for Phase 1 subjects (unitless)")  # theta26; Table S2 prints 1 + theta26 = 1.889
-    e_phase2_vp <- 0.28;    label("Proportional shift in Vp1 for Phase 2 subjects (unitless)")  # theta25; Table S2 prints 1 + theta25 = 1.28
-    e_wt_vp     <- 0.00637; label("Additive effect of body weight on Vp1, per kg above 78 kg (1/kg)") # theta27; Table S2 prints 1 + theta27 = 1.00637
+    cov_alb_cl    <- 0.2;     label("Additive effect of albumin on CL, per g/dL above 4.1 g/dL (1/(g/dL))") # theta20; Table S2 prints 1 + theta20 = 1.2
+    cov_phase1_cl <- 0.710;   label("Proportional shift in CL for Phase 1 subjects (unitless)")   # theta22; Table S2 prints 1 + theta22 = 1.710
+    cov_phase2_cl <- 0.707;   label("Proportional shift in CL for Phase 2 subjects (unitless)")   # theta21; Table S2 prints 1 + theta21 = 1.707
+    cov_phase1_q  <- 0.788;   label("Proportional shift in CLd1 for Phase 1 subjects (unitless)") # theta24; Table S2 prints 1 + theta24 = 1.788
+    cov_phase2_q  <- 0.192;   label("Proportional shift in CLd1 for Phase 2 subjects (unitless)") # theta23; Table S2 prints 1 + theta23 = 1.192
+    cov_phase1_vp <- 0.889;   label("Proportional shift in Vp1 for Phase 1 subjects (unitless)")  # theta26; Table S2 prints 1 + theta26 = 1.889
+    cov_phase2_vp <- 0.28;    label("Proportional shift in Vp1 for Phase 2 subjects (unitless)")  # theta25; Table S2 prints 1 + theta25 = 1.28
+    cov_wt_vp     <- 0.00637; label("Additive effect of body weight on Vp1, per kg above 78 kg (1/kg)") # theta27; Table S2 prints 1 + theta27 = 1.00637
 
     # ================================================================
     # Algebraic ELF penetration -- Bian 2024 Equation 21, adopted
@@ -290,7 +292,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     etalq          ~ 0.064;  label("IIV on CLd1 (variance)")                 # eta3, Table S2 (25.3%CV)
     etalvp         ~ 0.0875; label("IIV on Vp1 (variance)")                  # eta4, Table S2 (29.6%CV)
     etalka         ~ 2.65;   label("IIV on ka (variance)")                   # eta7, Table S2 (162.8%CV)
-    etalka2        ~ 0.264;  label("IIV on ka2 (variance)")                  # eta8, Table S2 (51.4%CV)
+    etalktr_depot2        ~ 0.264;  label("IIV on ka2 (variance)")                  # eta8, Table S2 (51.4%CV)
     etalogitfdepot ~ 0.791;  label("IIV on logit total oral bioavailability (variance)") # eta9, Table S2 (88.9%CV)
     etalogitfrac   ~ 0.716;  label("IIV on logit delayed-route fraction (variance)")     # eta10, Table S2 (87.2%CV)
 
@@ -312,29 +314,29 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     # ---- Covariate preparation ------------------------------------
     alb_gdL <- ALB * 0.1
 
-    clphase <- 1 + e_phase1_cl * STUDY_LEFAMULIN_PHASE1 +
-                   e_phase2_cl * STUDY_LEFAMULIN_PHASE2
-    qphase  <- 1 + e_phase1_q  * STUDY_LEFAMULIN_PHASE1 +
-                   e_phase2_q  * STUDY_LEFAMULIN_PHASE2
-    vpphase <- 1 + e_phase1_vp * STUDY_LEFAMULIN_PHASE1 +
-                   e_phase2_vp * STUDY_LEFAMULIN_PHASE2
+    clphase <- 1 + cov_phase1_cl * STUDY_LEFAMULIN_PHASE1 +
+                   cov_phase2_cl * STUDY_LEFAMULIN_PHASE2
+    qphase  <- 1 + cov_phase1_q  * STUDY_LEFAMULIN_PHASE1 +
+                   cov_phase2_q  * STUDY_LEFAMULIN_PHASE2
+    vpphase <- 1 + cov_phase1_vp * STUDY_LEFAMULIN_PHASE1 +
+                   cov_phase2_vp * STUDY_LEFAMULIN_PHASE2
 
     # ---- Individual PK parameters (Equations 1-6) -----------------
     # Equations 3 and 4 as printed omit theta3 and theta4; Table S2
     # supplies them as CLd1 = 187 L/hr and Vp1 = 1300 L.
-    cl  <- exp(lcl + etalcl) * (1 + e_alb_cl * (alb_gdL - 4.1)) * clphase
+    cl  <- exp(lcl + etalcl) * (1 + cov_alb_cl * (alb_gdL - 4.1)) * clphase
     vc  <- exp(lvc + etalvc)
     q   <- exp(lq + etalq) * qphase
-    vp  <- exp(lvp + etalvp) * vpphase * (1 + e_wt_vp * (WT - 78))
+    vp  <- exp(lvp + etalvp) * vpphase * (1 + cov_wt_vp * (WT - 78))
     q2  <- exp(lq2)
     vp2 <- exp(lvp2)
 
-    ka   <- exp(lka + etalka)   * (1 - FED + e_fed_ka  * FED)
-    ka2  <- exp(lka2 + etalka2) * (1 - FED + e_fed_ka2 * FED)
+    ka   <- exp(lka + etalka)   * (1 - FED + cov_fed_ka  * FED)
+    ktr_depot2  <- exp(lktr_depot2 + etalktr_depot2) * (1 - FED + cov_fed_ktr_depot2 * FED)
     tlag <- exp(ltlag)
 
     fdepot_typ <- expit(logitfdepot)
-    bio        <- fdepot_typ * (1 - FED + e_fed_fdepot * FED)
+    bio        <- fdepot_typ * (1 - FED + cov_fed_fdepot * FED)
     fpo        <- log(bio / (1 - bio))
     fdepot     <- expit(fpo + etalogitfdepot)
     frac       <- expit(logitfrac + etalogitfrac)
@@ -342,21 +344,21 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     penratio_elf <- exp(lpenratio_elf)
 
     # ---- Concentrations -------------------------------------------
-    Cu <- central / vc
-    fu <- fumin + fumax * Cu / (cup50 + Cu)
+    Cc_unbound <- central / vc
+    fu <- fumin + fumax * Cc_unbound / (cup50 + Cc_unbound)
 
     # ---- ODE system (Figure 2) ------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit1)    <-  ka2 * depot2   - ka2 * transit1
-    d/dt(transit2)    <-  ka2 * transit1 - ka2 * transit2
-    d/dt(transit3)    <-  ka2 * transit2 - ka2 * transit3
-    d/dt(central)     <-  ka * depot + ka2 * transit3 -
-                          cl * Cu -
-                          q  * (Cu - peripheral1 / vp) -
-                          q2 * (Cu - peripheral2 / vp2)
-    d/dt(peripheral1) <-  q  * (Cu - peripheral1 / vp)
-    d/dt(peripheral2) <-  q2 * (Cu - peripheral2 / vp2)
+    d/dt(depot2)      <- -ktr_depot2 * depot2
+    d/dt(transit1)    <-  ktr_depot2 * depot2   - ktr_depot2 * transit1
+    d/dt(transit2)    <-  ktr_depot2 * transit1 - ktr_depot2 * transit2
+    d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
+    d/dt(central)     <-  ka * depot + ktr_depot2 * transit3 -
+                          cl * Cc_unbound -
+                          q  * (Cc_unbound - peripheral1 / vp) -
+                          q2 * (Cc_unbound - peripheral2 / vp2)
+    d/dt(peripheral1) <-  q  * (Cc_unbound - peripheral1 / vp)
+    d/dt(peripheral2) <-  q2 * (Cc_unbound - peripheral2 / vp2)
 
     # ---- Bioavailability and lag time (Equations 13-15) -----------
     f(depot)     <- fdepot * (1 - frac)
@@ -370,7 +372,7 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     # BEFORE the power is applied. The constant is hardcoded because it
     # is part of the published link function rather than an estimate of
     # this analysis.
-    Cc   <- Cu / fu
+    Cc   <- Cc_unbound / fu
     Celf <- penratio_elf * (Cc * 0.0379)^pwr_penratio_elf
     Cc   ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

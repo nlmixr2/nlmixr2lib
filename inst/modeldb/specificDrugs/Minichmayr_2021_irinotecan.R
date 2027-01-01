@@ -144,7 +144,7 @@ Minichmayr_2021_irinotecan <- function() {
     # SN-38. Apparent parameters (divided by the formation fraction).
     # ---------------------------------------------------------------
     lcl_sn38 <- log(1040); label("SN-38 apparent clearance in UGT1A1 wild type, CL_SN-38_WT (L/h)") # Table I CLSN-38_WT = 1040 L/h
-    e_ugt1a1pm_cl_sn38 <- fixed(-0.357); label("Fractional change in SN-38 clearance in UGT1A1 poor metabolisers (unitless)") # Methods 'CLSN-38 -35.7% for UGT1A1*28/*28 or *1/*28' (ref 17); Table I CLSN-38_PM '(668.7) calc.' = 1040 * (1 - 0.357)
+    cov_ugt1a1pm_cl_sn38 <- fixed(-0.357); label("Fractional change in SN-38 clearance in UGT1A1 poor metabolisers (unitless)") # Methods 'CLSN-38 -35.7% for UGT1A1*28/*28 or *1/*28' (ref 17); Table I CLSN-38_PM '(668.7) calc.' = 1040 * (1 - 0.357)
     lq_sn38 <- log(1690); label("SN-38 apparent intercompartmental clearance in wild type, Q5_WT (L/h)") # Table I Q5WT = 1690 L/h
     lq_sn38_pm <- log(1290); label("SN-38 apparent intercompartmental clearance in poor metabolisers, Q5_PM (L/h)") # Table I Q5PM = 1290 L/h
     lvc_sn38 <- log(411); label("SN-38 apparent central volume V4 (L)") # Table I V4 = 411 L
@@ -163,7 +163,7 @@ Minichmayr_2021_irinotecan <- function() {
     # ---------------------------------------------------------------
     lcirc0 <- log(5.58); label("Baseline circulating neutrophil count Circ0 (10^9/L)") # Table I Circ0 = 5.58 x10^9/L
     lmtt <- log(92.8); label("Mean transit time MTT = 4 / ktr (h)") # Table I MTT = 92.8 h
-    lgamma <- log(0.165); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)") # Table I gamma = 0.165
+    lpow_feedback <- log(0.165); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)") # Table I gamma = 0.165
     lslope <- log(26.8); label("Linear SN-38 effect on proliferation, SLO (L/umol)") # Table I SLO = 26.8 uM^-1; Methods 'slope = 26.8 uM-1'
 
     # ---------------------------------------------------------------
@@ -219,7 +219,7 @@ Minichmayr_2021_irinotecan <- function() {
     # Mixture subpopulations: separate SN-38 clearance IIV and Q5 per group
     cl_sn38 <- bsa_scale *
       ((1 - ugt1a1_pm) * exp(lcl_sn38 + etalcl_sn38) +
-        ugt1a1_pm * exp(lcl_sn38 + etalcl_sn38_pm) * (1 + e_ugt1a1pm_cl_sn38))
+        ugt1a1_pm * exp(lcl_sn38 + etalcl_sn38_pm) * (1 + cov_ugt1a1pm_cl_sn38))
     q_sn38 <- bsa_scale *
       ((1 - ugt1a1_pm) * exp(lq_sn38 + q_sn38_eta_scale * etalcl_sn38) +
         ugt1a1_pm * exp(lq_sn38_pm + q_sn38_pm_eta_scale * etalcl_sn38_pm))
@@ -233,7 +233,7 @@ Minichmayr_2021_irinotecan <- function() {
 
     circ0 <- exp(lcirc0 + etalcirc0)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope + etalslope)
     # kprol = ktr = kcirc; three transit compartments (Figure 1)
     ktr <- 4 / mtt
@@ -270,7 +270,7 @@ Minichmayr_2021_irinotecan <- function() {
     # a value printed in the paper.
     edrug <- slope * Cc_sn38 / 392.4
 
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4

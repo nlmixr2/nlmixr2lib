@@ -1,0 +1,10 @@
+names:
+- biliary
+type_qualifier: pathway
+role: The biliary pathway of a clearance or excretion. The fluid is `bile`.
+example_models:
+- Bigonne_2025_bisphenolA_pbpk.R
+- Koller_2021_indocyanineGreen_pbpk.R
+- Ming_2017_alirocumab_qsp.R
+gloss: pathway word
+section: Pathways

@@ -1,14 +1,9 @@
 names:
 - lkn_max
-- lnt0
-- lpn50
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
   lkn_max: log-transformed maximum neutrophil phagocytosis and digestion rate constant.
-  lnt0: log-transformed peak time of a surge function.
-  lpn50: log-transformed phagocytosed-bacteria-to-neutrophil ratio halving phagocytosis
-    rate.
 example_models:
 - Saporta_2026_afabicin_invitro_mouse.R
 - Thorsted_2023_neutrophil_invitro.R

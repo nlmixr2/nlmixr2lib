@@ -91,7 +91,7 @@ survivors, 32 non-survivors). The same information is in the model's
 | Rate laws and ODEs | -- | Model archive version 1.0.0 (doi:10.5281/zenodo.5552405), `models/icg_body_flat.xml` |
 | `covbw` (COBW) | 0.8333 mL/s/kg | Table 2 (printed 0.83) |
 | `hct`, `fvasc_organ` | 0.51, 0.02 | Table 2 |
-| `fvbi`, `fvol_liver`, `fvol_venous`, `fvol_arterial`, `fvol_portal_vein`, `fvol_hepatic_vein` | 0.00071, 0.021, 0.0587, 0.0184, 0.001, 0.001 L/kg | Table 2 |
+| `fvol_bile`, `fvol_liver`, `fvol_venous`, `fvol_arterial`, `fvol_portal_vein`, `fvol_hepatic_vein` | 0.00071, 0.021, 0.0587, 0.0184, 0.001, 0.001 L/kg | Table 2 |
 | `fvol_gut`, `fvol_lung` | 0.0297, 0.0076 L/kg | Model archive; Table 2 prints 0.0171 and 0.0297 (see Errata) |
 | `fq_gut`, `fq_hepatic_vein` | 0.19, 0.255 | Table 2 |
 | `fq_lung` | 1 | Section 2.4 ("must be 1") |

@@ -60,13 +60,13 @@ below collects them in one place for review.
 | `lvp` (V_3/F MPA peripheral) | 213 L | Table 3 Final Model |
 | `lcl_mpag` (CL_MPAG/F) | 1.38 L/h | Table 3 Final Model |
 | `lvc_mpag` (V_4/F MPAG central) | 4.40 L | Table 3 Final Model |
-| `lehcp` (EHCP biliary fraction) | 0.291 | Table 3 Final Model |
-| `lk51` (gallbladder release rate) | 67.5 1/h | Table 3 Final Model |
-| `ltet1` (first meal time, fixed) | 4 h | Methods p. 5 (study-1 schedule) |
-| `ltet2` (second meal time, fixed) | 10 h | Methods p. 5 (study-1 schedule) |
+| `lf_ehc` (EHCP biliary fraction) | 0.291 | Table 3 Final Model |
+| `lkehc` (gallbladder release rate) | 67.5 1/h | Table 3 Final Model |
+| `lt_ehc_first` (first meal time, fixed) | 4 h | Methods p. 5 (study-1 schedule) |
+| `lt_ehc_second` (second meal time, fixed) | 10 h | Methods p. 5 (study-1 schedule) |
 | `ldur_gb` (bolus duration, fixed) | 0.01 h | Methods p. 5 |
-| `psi_q_cl_mpag` (eta link 'q') | 1.33 | Table 3 Final Model |
-| `e_wt_cl / e_wt_q / e_wt_vp` (WT exponents) | fixed at 1 | Methods Eq 5 (slope without intercept, WT_m = 65.5 kg) |
+| `sf_eta_q_cl_mpag` (eta link 'q') | 1.33 | Table 3 Final Model |
+| `cov_wt_cl / cov_wt_q / cov_wt_vp` (WT exponents) | fixed at 1 | Methods Eq 5 (slope without intercept, WT_m = 65.5 kg) |
 | WT reference | 65.5 kg | Table 1 median |
 | `fm` (MPA -> MPAG conversion) | fixed at 1.0 | Methods p. 5 identifiability assumption |
 | IIV t_lag / k_12 / Q/F / CL_MPA/F / V_2/F / V_3/F / V_4/F / EHCP | 57.3% / 60.3% / 13.7% / 18.9% / 34.5% / 22.7% / 23.1% / 29.0% CV | Table 3 Final Model |
@@ -316,7 +316,7 @@ knitr::kable(
 - **Meal-time schedule.** Two postprandial gallbladder emptying events are
   modelled at 4 h (lunch) and 10 h (dinner) post-dose, matching the study-1
   meal schedule (Methods, p. 5). Study 2 used a 9.5 h dinner; users wishing to
-  simulate that schedule can override `ltet2` to `log(9.5)`.
+  simulate that schedule can override `lt_ehc_second` to `log(9.5)`.
 - **EHC re-routing.** Paper Methods state 'all MPAG secreted from GB to
   intestine were completely converted to MPA and was followed by reabsorption
   into the system'. The gallbladder pool empties into the GI depot, and
@@ -333,12 +333,12 @@ knitr::kable(
   q = 1.33 (RSE 27.2%) defined as eta(CL_MPAG/F) = q * eta(Q/F). This is a
   deterministic linear relationship between the two random effects rather
   than a covariance block. Encoded as `cl_mpag <- exp(lcl_mpag +
-  psi_q_cl_mpag * etalq)` with `psi_q_cl_mpag` estimated; no separate eta on
+  psi_q_cl_mpag * etalq)` with `sf_eta_q_cl_mpag` estimated; no separate eta on
   lcl_mpag is declared. A nlmixr2 IIV block with rho = 1 would be singular,
   so the eta-linkage form is the only faithful encoding.
 - **Body-weight scaling.** Eq 5 (slope without intercept) was selected by the
   paper over Eq 6 (linear with intercept) and Eq 7 (power). Encoded as
-  `(WT / 65.5)^e_wt_cl` etc. with `e_wt_cl / e_wt_q / e_wt_vp` fixed at 1;
+  `(WT / 65.5)^cov_wt_cl` etc. with `cov_wt_cl / cov_wt_q / cov_wt_vp` fixed at 1;
   the fixed-exponent form is the structural way to record that the paper
   did not estimate a weight exponent.
 - **Gallbladder bolus window.** A 0.01 h bolus window with k51 = 67.5 1/h

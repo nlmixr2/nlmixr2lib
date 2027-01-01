@@ -97,6 +97,8 @@ Carter_2020_pitavastatin_eltrombopag_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lclurine")
+
   ini({
     # Absorption and enterohepatic recycling (shared by both drugs)
     lkst <- fixed(log(0.1)); label("Gastric emptying rate constant, k_ge (1/min)") # Table 2, k_ge 0.1 (inverse of a 10-min gastric emptying time); script ktransP_v mean 0.1

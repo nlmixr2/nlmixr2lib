@@ -61,18 +61,18 @@ fraction, the N-oxide metabolite and the FLT3 / ERK exposure-response models.
 | `lka` (Ka, every transit step) | log(3.75) 1/h | Table 2 |
 | `lcl` (CL, total outflow from central) | log(14.1) L/h | Table 2 |
 | `lvc` (V) | log(171) L | Table 2 |
-| `fent` (fENT) | 0.502 | Table 2 (50.20%) |
+| `f_central_gallbladder` (fENT) | 0.502 | Table 2 (50.20%) |
 | `lkehc` (K64) | log(0.173) 1/h | Table 2 |
 | `ltprime` (TENT) | log(5.48) h | Table 2 |
 | `lfu` (fu) | log(0.0181) | Table 2 (1.81%) |
 | `lcl_noxsora` (CLm) | log(116) L/h | Table 2 |
 | `lvc_noxsora` (V7) | log(89.8) L | Table 2 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods, CL / CLm / V / V7 equations (reference 80 kg) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods, CL / CLm / V / V7 equations (reference 80 kg) |
 | `pot_noxsora` | 14.59 (fixed) | Methods, Cadjusted equation (in vitro FLT3-ITD potency) |
 | `lic50_flt3`, `imax_flt3` | log(69.3) ng/mL, 1 (fixed) | Table 2; Results ('Imax ... fixed to 100%') |
 | `lic50_erk`, `imax_erk` | log(85.7) ng/mL, 0.84 | Table 2 |
 | `etalka`, `etalvc`, `etalvc_noxsora`, `etalcl`, `etalfu`, `etalcl_noxsora` | log(1 + CV^2) of 63.4, 74.4, 122, 55.0, 1.26, 117% | Table 2 BSV column |
-| `propSd`, `propSd_Cu` | 0.476 | Table 2 (one proportional error for total and unbound sorafenib) |
+| `propSd`, `propSd_Cc_unbound` | 0.476 | Table 2 (one proportional error for total and unbound sorafenib) |
 | `propSd_noxsora`, `addSd_noxsora` | 0.424, 1.06 ng/mL | Table 2 |
 | `propSd_flt3_activity`, `propSd_erk_activity` | 0.879, 0.394 | Table 2 |
 | Transit chain, gallbladder, metabolite ODEs | n/a | Figure 1 |
@@ -177,7 +177,7 @@ indiv <- sim_ss |>
   dplyr::group_by(id) |>
   dplyr::summarise(cl = dplyr::first(cl), cl_noxsora = dplyr::first(cl_noxsora),
                    .groups = "drop")
-fent <- rxode2::rxode2(mod)$theta[["fent"]]
+f_central_gallbladder <- rxode2::rxode2(mod)$theta[["f_central_gallbladder"]]
 
 auc_wide <- dplyr::bind_rows(
   as.data.frame(nca_parent) |> dplyr::mutate(analyte = "parent"),
@@ -189,10 +189,10 @@ auc_wide <- dplyr::bind_rows(
   dplyr::left_join(indiv, by = "id") |>
   dplyr::mutate(
     # Dose in mg, AUC in ng*h/mL: Dose / CLnet [mg*h/L] * 1000 = ng*h/mL.
-    auc_expected = 400 / (cl * (1 - fent)) * 1000,
+    auc_expected = 400 / (cl * (1 - f_central_gallbladder)) * 1000,
     pct_parent = 100 * (parent / auc_expected - 1),
     ratio = metab / parent,
-    ratio_expected = cl * (1 - fent) / cl_noxsora,
+    ratio_expected = cl * (1 - f_central_gallbladder) / cl_noxsora,
     pct_ratio = 100 * (ratio / ratio_expected - 1)
   )
 
@@ -481,7 +481,7 @@ not adjusted.
   of 1.26% is taken at face value as a CV, which makes it negligible.
 * **Shared residual error.** The paper used one proportional error for total
   and unbound sorafenib. nlmixr2 cannot share an error parameter between two
-  endpoints, so the unbound endpoint carries its own `propSd_Cu` at the same
+  endpoints, so the unbound endpoint carries its own `propSd_Cc_unbound` at the same
   value (0.476). Simulation is unaffected; a re-estimation would estimate the
   two separately.
 * **EHYN switch.** The paper describes EHYN as a binary, time-dependent switch

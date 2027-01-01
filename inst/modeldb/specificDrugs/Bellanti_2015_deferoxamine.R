@@ -12,7 +12,7 @@ Bellanti_2015_deferoxamine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lslp")
+  paper_specific_parameters <- c("lsclref", "lshpref", "lcrt_mult")
 
   compartmentData <- list(
     central = list(analyte = "deferoxamine", units = "mg", specimen = "plasma", verified = FALSE)
@@ -77,18 +77,18 @@ Bellanti_2015_deferoxamine <- function() {
     label("Reference shape factor SHP_ref in exp(-SHP * FERRITIN) (L/ug)")  # Bellanti 2015 Table III (FIX, prior unpublished disease model)
 
     # ----- Disease-status feedback exponents (estimated; Bellanti 2015 Table III Eq. 5/Eq. 6) -----
-    e_dis_scl <- 0.845
+    cov_dis_scl <- 0.845
     label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SCL; Eq. 5 (unitless)")  # Bellanti 2015 Table III row DIS-exp-on-SCL
-    e_dis_shp <- 1.29
+    cov_dis_shp <- 1.29
     label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SHP; Eq. 6 (unitless)")  # Bellanti 2015 Table III row DIS-exp-on-SHP
 
     # ----- Drug effect (estimated; Bellanti 2015 Table III Eq. 4) -----
     # SLP units: 1/(ug/mL) so DFO = SLP * CSS_DFO is dimensionless inside Kout * (1 + DFO).
-    lslp <- log(4.81)
+    lslope <- log(4.81)
     label("Slope of deferoxamine concentration-effect on Kout (1/(ug/mL))")  # Bellanti 2015 Table III row Slope
 
     # ----- Between-subject variability -----
-    etalslp ~ 0.082   # Bellanti 2015 Table III row IIV-on-Slope (variance, log-normal IIV)
+    etalslope ~ 0.082   # Bellanti 2015 Table III row IIV-on-Slope (variance, log-normal IIV)
 
     # Bellanti 2015 reports inter-occasion variability (IOV) of 0.252 (variance) on the
     # conversion rate CRT. nlmixr2lib has no canonical pattern for occasion-keyed IOV without
@@ -122,7 +122,7 @@ Bellanti_2015_deferoxamine <- function() {
     shpref <- exp(lshpref)
 
     # ----- Individual drug-effect slope (log-normal IIV) -----
-    slp <- exp(lslp + etalslp)
+    slope <- exp(lslope + etalslope)
 
     # ----- Multiplicative CRT factor (typical value 1; carries IIV-encoded-as-IOV) -----
     crt_mult <- exp(lcrt_mult + etalcrt_mult)
@@ -131,8 +131,8 @@ Bellanti_2015_deferoxamine <- function() {
     # SCL_i and SHP_i depend on the current ferritin value; the disease state continuously
     # modulates its own production dynamics through these non-linear feedback terms.
     fr <- central / FERRITIN_MED
-    scl <- sclref * fr^e_dis_scl
-    shp <- shpref * fr^e_dis_shp
+    scl <- sclref * fr^cov_dis_scl
+    shp <- shpref * fr^cov_dis_shp
 
     # ----- Transfusion-driven production CRT (Bellanti 2015 Eq. 2) -----
     crt <- scl * exp(-shp * central) * crt_mult
@@ -142,7 +142,7 @@ Bellanti_2015_deferoxamine <- function() {
     # an externally-computed average steady-state concentration CssAV; this implementation
     # accepts CSS_DFO as a time-varying covariate so a user can encode any dose schedule
     # (constant typical-Css, intermittent dosing, drug holidays) directly.
-    dfo <- slp * CSS_DFO
+    dfo <- slope * CSS_DFO
 
     # ----- Ferritin ODE in canonical 'central' compartment (Bellanti 2015 Eq. 3) -----
     # 'central' here is the plasma ferritin pool (ug/L); compartment name follows the

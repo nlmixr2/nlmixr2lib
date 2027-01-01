@@ -104,11 +104,11 @@ Keller_2024_BI836880 <- function() {
     lvp <- log(2.79); label("Peripheral volume at 70 kg, Vp (L)") # Table S2 Vp 2.79 L (RSE 4.82%)
 
     # ---- PK covariate effects ----
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed (one shared exponent)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on Vc (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on Vp (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed (one shared exponent)
-    e_alb_cl <- -0.744; label("Power exponent of ALB/40 on CL (unitless)") # Table S2 CLHSA -0.744 (RSE 16.9%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed (one shared exponent)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on Vc (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on Vp (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed (one shared exponent)
+    cov_alb_cl <- -0.744; label("Power exponent of ALB/40 on CL (unitless)") # Table S2 CLHSA -0.744 (RSE 16.9%)
 
     # ---- Shared Vc/Vp/Q random effect (Table S2 footnote) ----
     # One eta is shared by Vc, Vp and Q; Vp and Q apply it scaled:
@@ -164,15 +164,15 @@ Keller_2024_BI836880 <- function() {
     addSd_Cc_study1 <- 2.27; label("Additive residual SD, BI 836880, study 1336.1 (mg/L)") # Table S2 'sigma add (study .1)' 2.27 mg/L (RSE 10.6%)
     addSd_Cc_study6 <- 0.803; label("Additive residual SD, BI 836880, study 1336.6 (mg/L)") # Table S2 'sigma add (study .6)' 0.803 mg/L (RSE 18.8%)
     propSd_Ctarget <- 0.598; label("Proportional residual SD, free Ang-2 (fraction)") # Table S3 sigma 'Free Ang-2' 59.8% CV (RSE 4.39%)
-    propSd_Ctotal_target <- 0.286; label("Proportional residual SD, total Ang-2 (fraction)") # Table S3 sigma 'Total Ang-2' 28.6% CV (RSE 3.45%)
+    propSd_Ctarget_total <- 0.286; label("Proportional residual SD, total Ang-2 (fraction)") # Table S3 sigma 'Total Ang-2' 28.6% CV (RSE 3.45%)
   })
 
   model({
     # ---- Individual PK parameters (Table S2 footnote) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 40)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + sd_ratio_q * etalvc) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + sd_ratio_vp * etalvc) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 40)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + sd_ratio_q * etalvc) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + sd_ratio_vp * etalvc) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -223,12 +223,12 @@ Keller_2024_BI836880 <- function() {
     d/dt(complex) <- kon * Cc * target - koff * complex - kint * complex
 
     Ctarget <- target
-    Ctotal_target <- target + complex
+    Ctarget_total <- target + complex
 
     addSd <- addSd_Cc_study1 * (1 - STUDY_1336_6) + addSd_Cc_study6 * STUDY_1336_6
 
     Cc ~ add(addSd) + prop(propSd)
     Ctarget ~ prop(propSd_Ctarget)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

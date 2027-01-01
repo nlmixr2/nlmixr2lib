@@ -36,6 +36,8 @@ Rambiritch_2016_glibenclamide_dose_meanglucose <- function() {
     notes = "Rambiritch 2016 Patients and methods: 24 subjects; subject 16 did not escalate beyond 5 mg/day (hypoglycaemia) and subjects 20, 21 and 24 had incomplete data sets, but all 24 were included in the PKPD data set. The paper does not reprint baseline demographics; the age and weight ranges are those of the same study cohort as printed in the companion population PK paper (Rambiritch 2016, Clin Pharmacol 2016;8:83-92, Table 1, which characterises 22 subjects at entry: 20 female, 2 male). Glucose was measured with a glucometer over an 8-hour sampling day (breakfast at time 0, lunch about 4 hours later) at each dose level; the mean glucose concentration is the area under the glucose-time curve over the sampling day divided by its duration (Rambiritch 2016, Model 3 description)."
   )
 
+  paper_specific_compartments <- c("glucose_mean")
+
   ini({
     le0 <- log(16.70); label("Baseline (drug-free) mean blood glucose over the sampling day E0 (mmol/L)") # Rambiritch 2016 Table 2, Dose-mean glucose model: E0 = 16.70 mmol/L (RSE 5.74%)
     lemax <- log(0.34); label("Maximum fractional inhibition of mean blood glucose Emax (unitless)") # Rambiritch 2016 Table 2, Dose-mean glucose model: Emax = 0.34 (RSE 14.32%)
@@ -47,7 +49,7 @@ Rambiritch_2016_glibenclamide_dose_meanglucose <- function() {
     etalemax ~ 0.259998 # Rambiritch 2016 Table 2: BSV Emax 50.99% CV -> 0.5099^2
     etaled50 ~ 1.4500976 # Rambiritch 2016 Table 2: BSV ED50 120.42% CV -> 1.2042^2
 
-    propSd <- 0.0875; label("Proportional residual error on mean blood glucose (fraction)") # Rambiritch 2016 Table 2: residual variance 0.008 (8.75% CV); sqrt(0.008) = 0.0894 agrees with the printed CV to rounding of the variance
+    expSd <- 0.0875; label("Residual SD on the log scale, mean blood glucose (unitless)") # Rambiritch 2016 Table 2: residual variance 0.008 (8.75% CV); sqrt(0.008) = 0.0894 agrees with the printed CV to rounding of the variance
   })
 
   model({
@@ -59,7 +61,7 @@ Rambiritch_2016_glibenclamide_dose_meanglucose <- function() {
     glucose_mean <- e0 * (1 - DOSE * emax / (DOSE + ed50))
 
     # Glucose was log-transformed and fitted with an additive log-scale error;
-    # Equation 7 prints the equivalent proportional form Cij = C*ij (1 + eps_ij).
-    glucose_mean ~ prop(propSd)
+    # Equation 7 also writes it as Cij = C*ij (1 + eps_ij).
+    glucose_mean ~ lnorm(expSd)
   })
 }

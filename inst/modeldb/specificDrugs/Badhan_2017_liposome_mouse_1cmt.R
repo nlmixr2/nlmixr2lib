@@ -28,13 +28,13 @@ Badhan_2017_liposome_mouse_1cmt <- function() {
   )
 
   ini({
-    lk10 <- log(0.0306); label("log site-of-injection elimination rate constant k10 (day^-1)")  # Table 2 (Liposome): K10 = 0.0306 day^-1 (t1/2 22.6 days)
+    lkel <- log(0.0306); label("log site-of-injection elimination rate constant k10 (day^-1)")  # Table 2 (Liposome): K10 = 0.0306 day^-1 (t1/2 22.6 days)
   })
 
   model({
-    k10 <- exp(lk10)
+    kel <- exp(lkel)
     # Equation 1: dC1/dt = -k10 * C1. Apparent volume 1; Cc is the central amount.
-    d/dt(central) <- -k10 * central
+    d/dt(central) <- -kel * central
     Cc <- central
   })
 }

@@ -90,8 +90,8 @@ AlYacoub_2025_naloxone <- function() {
 
     # Allometric exponents, fixed (Results: 'The exponents for clearance
     # (0.75) and volume of distribution (1.0) were fixed in the model').
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Results equations; supplement code (WT/70)**0.75
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V1/F and V2/F (unitless)") # Results equations; supplement code (WT/70)
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Results equations; supplement code (WT/70)**0.75
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V1/F and V2/F (unitless)") # Results equations; supplement code (WT/70)
 
     # Between-subject variability -- Table 2 'BSV' column holds the omega^2
     # variance with CV% = sqrt(exp(omega^2) - 1) in parentheses (footnote b).
@@ -108,10 +108,10 @@ AlYacoub_2025_naloxone <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     d1 <- exp(ld1 + etald1)
 
     kel <- cl / vc

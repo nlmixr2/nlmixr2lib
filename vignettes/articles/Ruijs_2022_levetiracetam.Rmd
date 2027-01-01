@@ -1,0 +1,295 @@
+---
+title: "Levetiracetam effect on TMS motor-evoked potentials (Ruijs 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam effect on TMS motor-evoked potentials (Ruijs 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  message = FALSE
+)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ruijs et al. (2022) gave single oral doses of levetiracetam 2000 mg, valproic
+acid 1000 mg, lorazepam 2 mg and placebo to healthy men in a randomised,
+double-blind, 4-way cross-over study, and measured cortical excitability with
+transcranial magnetic stimulation (TMS) combined with electromyography (EMG)
+and electroencephalography before dosing and 1.5, 7 and 24 h after it. The
+primary analysis was a mixed-model ANCOVA. As an exploratory analysis, the
+authors fitted concentration-effect models of the single-pulse motor-evoked
+potential (MEP) amplitude in NONMEM 7.4. Only levetiracetam showed a
+concentration-effect relationship; none was found for valproic acid or
+lorazepam, so levetiracetam is the only model the paper contributes.
+
+The model is PD-only. No levetiracetam PK model was fitted: each measured
+serum concentration was linked to the closest MEP measurement, so the
+concentration enters the packaged model as the time-varying input column
+`CP_LEVETIRACETAM_MGL` (mg/L).
+
+```{r load-model}
+mod <- readModelDb("Ruijs_2022_levetiracetam")
+mod_ui <- rxode2::rxode2(mod)
+mod_ui
+```
+
+The structure is
+
+$$
+\mathrm{MEP}_{ij} = \mathrm{BASE} \cdot e^{\eta_i + \kappa_{ij}} \cdot
+\left(1 + \frac{E_{\max}}{100} \cdot \frac{C}{EC_{50} + C}\right)
+\cdot (1 + \varepsilon)
+$$
+
+with log-normal between-subject ($\eta_i$) and between-occasion
+($\kappa_{ij}$) variability on the baseline, an Emax function without a Hill
+exponent, and proportional residual error.
+
+# Population
+
+Seventeen healthy men were enrolled and 16 completed all four periods (one was
+withdrawn after the first visit for a positive drug screen). Table 1 of the
+paper gives age 20-44 years (mean 25), weight 54-109 kg (mean 75) and BMI
+19-32 kg/m^2. The MEP was recorded from the dominant abductor digiti minimi:
+50 single pulses at 120% of the resting motor threshold, averaged per session.
+The concentration-effect data set used the placebo and levetiracetam periods
+(the two "occasions" of Figure S6) at all time points up to 24 h.
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Baseline MEP amplitude `le0` | log(633.5 uV) | Table S2, 'Baseline' (RSE 18.35%) |
+| EC50 `lec50` | log(6.069 mg/L) | Table S2, 'EC50' (RSE 90.38%) |
+| Emax `emax` | -43.35 % | Table S2, 'Emax' (RSE 26.35%) |
+| IIV on baseline `etale0` | variance 0.1287 | Table S2, 'IIV' (RSE 41.13%) |
+| BOV on baseline `etaiov_le0` | variance 0.4290 | Table S2, 'BOV' (RSE 35.25%) |
+| Proportional residual error `propSd` | sqrt(0.1246) = 0.353 | Table S2, 'Proportional error' sigma^2 (RSE 20.97%) |
+| Proportional Emax effect on baseline, no Hill term | equation | Results, 'Concentration-effect relationship of MEP amplitude'; Figure S6 |
+| Log-normal IIV and BOV on baseline only | structure | Results, same section ('Inclusion of IIV for EC50 or EMAX did not improve the model') |
+| Concentration linked to the nearest MEP measurement | data handling | Methods, 'PKPD analysis' |
+| Two occasions: placebo and levetiracetam periods | data handling | Figure S6 legend |
+| Mean concentrations used for the time course below | 39.68, 23.37, 5.03 mg/L | Table S1 (1 h 22 min, 6 h 52 min, 23 h 52 min) |
+
+# Typical concentration-effect curve
+
+Replicates the solid line of Figure S6 of Ruijs 2022 (MEP change from
+baseline, %, against levetiracetam concentration, typical individual).
+
+```{r typical-curve}
+conc_grid <- c(seq(0, 55, by = 0.5), 6.069)
+ev_curve <- data.frame(
+  id = 1L,
+  time = seq_along(conc_grid) - 1,
+  evid = 0L,
+  CP_LEVETIRACETAM_MGL = conc_grid,
+  # zeroRe() sets the occasion eta to 0, but rxode2 still needs two OCC levels
+  # in the table to expand the `| OCC` random effect.
+  OCC = rep(1:2, length.out = length(conc_grid))
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_curve, returnType = "data.frame")
+stopifnot(!anyNA(typ$mep_abductor_digiti_minimi))
+
+typ <- typ |>
+  mutate(
+    CP_LEVETIRACETAM_MGL = conc_grid,
+    pct_change = 100 * (mep_abductor_digiti_minimi / 633.5 - 1),
+    closed_form = -43.35 * CP_LEVETIRACETAM_MGL / (6.069 + CP_LEVETIRACETAM_MGL)
+  )
+
+# The solve and its closed form share every parameter, so any difference is
+# numerical; a tight bound is correct here.
+stopifnot(max(abs(typ$pct_change - typ$closed_form)) < 1e-6)
+# At C = EC50 the change is exactly half of Emax.
+stopifnot(abs(typ$pct_change[typ$CP_LEVETIRACETAM_MGL == 6.069][1] - (-43.35 / 2)) < 1e-6)
+
+ggplot(filter(typ, time < length(conc_grid) - 1), aes(CP_LEVETIRACETAM_MGL, pct_change)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Levetiracetam (mg/L)",
+    y = "MEP change from baseline (%)",
+    caption = "Replicates the typical-individual Emax curve of Figure S6 of Ruijs 2022."
+  ) +
+  theme_bw()
+```
+
+The maintainers read three points off the solid line of Figure S6. The
+packaged model reproduces them within the reading precision of the figure.
+
+```{r figure-s6-check}
+fig_s6 <- data.frame(
+  conc = c(5, 10, 55),
+  figure_s6 = c(-20, -27, -39)
+)
+fig_s6$model <- -43.35 * fig_s6$conc / (6.069 + fig_s6$conc)
+fig_s6$diff <- fig_s6$model - fig_s6$figure_s6
+stopifnot(all(abs(fig_s6$diff) < 3))
+fig_s6 |>
+  dplyr::rename(
+    "Levetiracetam (mg/L)" = conc,
+    "Figure S6 (%, read off)" = figure_s6,
+    "Model (%)" = model,
+    "Difference (percentage points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Time course after 2000 mg
+
+The packaged model has no PK. To show the expected MEP time course, the mean
+serum concentrations of Table S1 at the samples drawn just before each TMS
+session are carried to the 1.5, 7 and 24 h measurements, as the authors linked
+concentrations to the nearest MEP measurement.
+
+```{r time-course}
+tms <- data.frame(
+  time = c(0, 1.5, 7, 24),
+  conc = c(0, 39.68, 23.37, 5.03)
+)
+tms$typical_mep <- 633.5 * (1 - 0.4335 * tms$conc / (6.069 + tms$conc))
+tms |>
+  dplyr::rename(
+    "Time after dose (h)" = time,
+    "Mean levetiracetam (mg/L), Table S1" = conc,
+    "Typical MEP (uV)" = typical_mep
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# Comparison with the ANCOVA estimate
+
+The paper's primary analysis estimated the difference between levetiracetam
+and placebo in postdose MEP amplitude up to 7 h as -378.4 uV (95% CI -644.3 to
+-112.5 uV). With log-normal baseline variability, the population mean of the
+model's MEP is the typical value times `exp((omega_IIV^2 + omega_BOV^2) / 2)`;
+the mean model difference over the 1.5 and 7 h sessions is therefore computed
+deterministically.
+
+```{r ancova-check}
+mean_inflation <- exp((0.1287 + 0.4290) / 2)
+eff_post <- 1 - 0.4335 * tms$conc[tms$time %in% c(1.5, 7)] / (6.069 + tms$conc[tms$time %in% c(1.5, 7)])
+mean_placebo <- 633.5 * mean_inflation
+mean_lev <- mean(633.5 * mean_inflation * eff_post)
+model_diff <- mean_lev - mean_placebo
+
+ancova <- data.frame(
+  quantity = c("Postdose mean, placebo (uV)", "Postdose mean, levetiracetam (uV)", "Difference (uV)"),
+  model = c(mean_placebo, mean_lev, model_diff),
+  paper = c(889.3, 510.9, -378.4)
+)
+stopifnot(model_diff > -644.3, model_diff < -112.5)
+ancova |>
+  dplyr::rename("Quantity" = quantity, "Model" = model, "Paper (ANCOVA)" = paper) |>
+  knitr::kable(digits = 1)
+```
+
+The model difference lies inside the ANCOVA 95% confidence interval. The two
+analyses are not expected to agree exactly: the ANCOVA adjusts for the
+period's predose value and covers only the sessions up to 7 h, while the
+concentration-effect model uses all sessions up to 24 h. The proportional
+residual SD of `r round(sqrt(0.1246), 3)` agrees with the paper's within-subject
+CV of MEP amplitude of 35% from the placebo periods.
+
+# Stochastic simulation
+
+A virtual cross-over of 200 subjects, each with a placebo occasion (`OCC = 1`)
+and a levetiracetam occasion (`OCC = 2`) and the Table S1 mean concentrations.
+
+```{r stochastic}
+n_sub <- 200L
+ev_sim <- bind_rows(
+  expand.grid(id = seq_len(n_sub), time = tms$time) |>
+    mutate(OCC = 1L, CP_LEVETIRACETAM_MGL = 0),
+  expand.grid(id = seq_len(n_sub), time = tms$time) |>
+    mutate(
+      OCC = 2L,
+      CP_LEVETIRACETAM_MGL = tms$conc[match(time, tms$time)],
+      time = time + 168
+    )
+) |>
+  mutate(evid = 0L) |>
+  arrange(id, time)
+
+rxode2::rxSetSeed(20221)
+sim <- rxode2::rxSolve(mod, events = ev_sim, returnType = "data.frame")
+stopifnot(!anyNA(sim$mep_abductor_digiti_minimi))
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_le0", by = "OCC")
+
+sim <- sim |>
+  mutate(
+    period = ifelse(OCC == 1, "Placebo", "Levetiracetam 2000 mg"),
+    tad = ifelse(OCC == 1, time, time - 168)
+  )
+
+ggplot(sim, aes(factor(tad), mep_abductor_digiti_minimi, fill = period)) +
+  geom_boxplot(outlier.size = 0.5) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "MEP amplitude (uV)", fill = NULL) +
+  theme_bw()
+```
+
+Within subject, the ratio of the levetiracetam to the placebo MEP at 1.5 h
+has a median equal to the typical drug effect, because the between-occasion
+and residual terms are symmetric on the log scale. The check is on the median,
+not the tails, and its tolerance (0.3 on the log scale) is about three
+standard errors of the median for 200 subjects.
+
+```{r stochastic-check}
+ratio_15 <- sim |>
+  filter(tad == 1.5) |>
+  select(id, period, mep_abductor_digiti_minimi) |>
+  tidyr::pivot_wider(names_from = period, values_from = mep_abductor_digiti_minimi) |>
+  mutate(ratio = `Levetiracetam 2000 mg` / Placebo)
+typical_ratio <- 1 - 0.4335 * 39.68 / (6.069 + 39.68)
+stopifnot(abs(log(median(ratio_15$ratio)) - log(typical_ratio)) < 0.3)
+c(median_ratio = median(ratio_15$ratio), typical_ratio = typical_ratio)
+```
+
+# NCA
+
+The model is PD-only: there are no dosing records and no concentration output,
+so a PKNCA analysis does not apply. The paper summarises levetiracetam PK by
+NCA only (mean Cmax 45.92 mg/L, median Tmax 0.51 h); those values describe the
+input column, not anything the model computes.
+
+# Assumptions and deviations
+
+- **Concentration input.** The paper fitted no levetiracetam PK model, so the
+  packaged model takes the serum concentration as the input column
+  `CP_LEVETIRACETAM_MGL`. The time-course and stochastic examples use the mean
+  concentrations of Table S1 for every subject; in the study each subject
+  carried their own measured values.
+- **Occasions.** Figure S6 identifies two occasions per subject in the
+  concentration-effect data, the placebo and the levetiracetam periods. They
+  are coded `OCC = 1` and `OCC = 2`, and the between-occasion variability is
+  drawn once per subject and occasion through `etaiov_le0 ~ 0.4290 | OCC`. The
+  paper reports BOV as a single variance, so the same variance applies to both
+  occasions.
+- **Emax units.** Emax is kept as printed (-43.35%) and divided by 100 in the
+  model.
+- **Residual error.** Table S2 gives the proportional error as a variance
+  (sigma^2 = 0.1246); `propSd` is its square root.
+- **Figure S6 read-off.** The three comparison points were read off the
+  typical-individual line of Figure S6 by the maintainers; the gate allows 3
+  percentage points for reading precision.
+- **Errata.** No erratum or correction to Ruijs 2022 was found in a Europe PMC
+  search on 2026-12-29.

@@ -75,9 +75,9 @@ final estimates for the weekly-spaced data.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | PK layer (all three models): `lcl`, `lvc`, `lkd_aag`, `lka` | log 7.19, 4.06, -2.88, 2.2 (all fixed) | Model S1 THETA(1)-(4), FIXED |
-| `e_healthy_ka`, `e_form_phaseI_f`, `e_healthy_f`, `e_form_phaseI_ka` | 0.671, -1.06, 0.881, -0.602 (fixed) | Model S1 THETA(5)-(8), FIXED |
-| `e_age_cl`, `e_wt_vc` | -0.527, 0.66 (fixed) | Model S1 THETA(9)-(10), FIXED |
-| Saturable AAG binding, elimination of unbound drug | quadratic for `Cu` | Model S1 $DES ('CTOT', 'T1', 'U449') |
+| `cov_healthy_ka`, `cov_form_phaseI_f`, `cov_healthy_f`, `cov_form_phaseI_ka` | 0.671, -1.06, 0.881, -0.602 (fixed) | Model S1 THETA(5)-(8), FIXED |
+| `cov_age_cl`, `cov_wt_vc` | -0.527, 0.66 (fixed) | Model S1 THETA(9)-(10), FIXED |
+| Saturable AAG binding, elimination of unbound drug | quadratic for `Cc_unbound` | Model S1 $DES ('CTOT', 'T1', 'U449') |
 | PO biophase `d/dt(effect) = ke0 (Cu - effect)` | Eq. 1 | Methods Eq. 1; Model S1 'DADT(4)' |
 | PO `lke0` | log(0.034) /day | Table 1 PO keo |
 | PO `b1_ae`, `b2b1_ae` | -4.03, -4.33 | Table 1 PO B1, B2-B1 |
@@ -89,7 +89,7 @@ final estimates for the weekly-spaced data.
 | DTMM `lslp_ae`, `etalslp_ae` | log(18.8), 0.211^2 | Table 1 DTMM Slope, CV% (slope) 21.1 |
 | DTMM previous-grade conditioning (`PREV_AE_SCORE`) | Eq. 7 | Methods; Model S1 'PDV' blocks |
 | CTMM `lslp01_ae`, `lslp10_ae`, `lslp02_ae`, `lslp20_ae` | log 0.053, 32.14, 0.014, 8.94 | Table 1 CTMM Slope01, Slope10, Slope02, Slope20 |
-| CTMM `llambda10` (K10) | log(0.115) /day | Table 1 CTMM K10 |
+| CTMM `lk_muscle_spasm_g1_g0` (K10) | log(0.115) /day | Table 1 CTMM K10 |
 | CTMM slope12 = 0.1 x typical slope01; K20 = K10; K21 = 0.01 x K10 | fixed relations | Table 1 CTMM; Model S1 'SLP12=0.1*EXP(MU_1)', 'K20=K10', 'K21=0.01*K10' |
 | CTMM `etalslp01_ae`, `etalslp10_ae`, `etalslp02_ae`, `etalslp20_ae` | 0.860^2, 0.975^2, 1.463^2, 0.804^2 | Table 1 CTMM CV% 86.0, 97.5, 146.3, 80.4 |
 | CTMM transition rates and floors at zero | Eqs. 8-13 | Methods; Model S1 $DES ('IF (KT10.LT.0) KT10=0') |
@@ -149,7 +149,7 @@ sim_pk <- rxode2::rxSolve(rxode2::zeroRe(mod_po, which = "omega"), pk_fine, retu
 
 ```{r pk-figure, fig.cap = "Replicates Figure S1 (top two panels) of Lu 2020: total and unbound vismodegib, 150 mg once daily for 12 weeks."}
 sim_pk |>
-  dplyr::select(time, `Total (uM)` = Cc, `Unbound (uM)` = Cu) |>
+  dplyr::select(time, `Total (uM)` = Cc, `Unbound (uM)` = Cc_unbound) |>
   tidyr::pivot_longer(-time) |>
   ggplot(aes(time / 7, value)) +
   geom_line() +
@@ -164,9 +164,9 @@ Lu 2015 (Css,trough 22.8 uM total and 0.172 uM unbound for a 60-year-old,
 ```{r pknca}
 pk_conc <- sim_pk |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, Cc, Cu) |>
+  dplyr::select(id, time, Cc, Cc_unbound) |>
   dplyr::distinct(id, time, .keep_all = TRUE) |>
-  tidyr::pivot_longer(c(Cc, Cu), names_to = "analyte", values_to = "conc") |>
+  tidyr::pivot_longer(c(Cc, Cc_unbound), names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(treatment = "150 mg QD")
 pk_dose <- pk_ev |>
   dplyr::filter(evid == 1) |>
@@ -181,7 +181,7 @@ nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = interv
 sim_nca <- as.data.frame(nca_res$result) |>
   dplyr::filter(PPTESTCD == "cmin") |>
   dplyr::select(analyte, PPTESTCD, PPORRES)
-published_nca <- data.frame(analyte = c("Cc", "Cu"), cmin = c(22.8, 0.172))
+published_nca <- data.frame(analyte = c("Cc", "Cc_unbound"), cmin = c(22.8, 0.172))
 
 pk_cmp <- nlmixr2lib::ncaComparisonTable(
   simulated = sim_nca,
@@ -196,7 +196,7 @@ pk_cmp |>
 
 stopifnot(
   abs(sim_nca$PPORRES[sim_nca$analyte == "Cc"] / 22.8 - 1) < 0.05,
-  abs(sim_nca$PPORRES[sim_nca$analyte == "Cu"] / 0.172 - 1) < 0.05
+  abs(sim_nca$PPORRES[sim_nca$analyte == "Cc_unbound"] / 0.172 - 1) < 0.05
 )
 ```
 

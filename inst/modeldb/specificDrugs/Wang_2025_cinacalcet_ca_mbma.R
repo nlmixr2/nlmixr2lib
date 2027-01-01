@@ -113,8 +113,8 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
     # Vitamin-D-use covariate on Emax (Wang 2025 Table 1 'theta (VD) on
     # Emax'): linear additive slope, centered at the 66% median arm
     # proportion.
-    #   TVEM = emax + (CONMED_VITAMIN_D_PCT - 66) * e_conmed_vitamin_d_pct_emax
-    e_conmed_vitamin_d_pct_emax <- -0.00588
+    #   TVEM = emax + (CONMED_VITAMIN_D_PCT - 66) * cov_conmed_vitamin_d_pct_emax
+    cov_conmed_vitamin_d_pct_emax <- -0.00588
     label("Linear slope of calcium Emax on the arm percentage using vitamin D compounds, centered at 66 percent (mg/dL/%)")
     # Wang 2025 Table 1: theta(VD) on Emax = -0.00588 (RSE 20.7%); bootstrap median -0.00586 (-0.00826, -0.00274)
 
@@ -122,7 +122,7 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
     # positive; the paper reports it on the linear scale (Table 1 "K").
     # No study-level random effect on k in the calcium model (NONMEM:
     # k = TVk).
-    lkel <- log(4.64)
+    lkonset <- log(4.64)
     label("Log first-order onset rate of the calcium effect (paper: K); back-transformed 4.64 /month; half-maximal at ln(2)/k = 0.15 month (1/month)")
     # Wang 2025 Table 1: K = 4.64 (RSE 13.9%); bootstrap median 4.67 (3.14, 6.14)
 
@@ -158,18 +158,18 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
     # exponential study-level random effect multiplies (Wang 2025
     # Supplementary Method 5: TVEM = THETA(1) + (VitaminD-66)*THETA(3);
     # EM = TVEM * exp(ETA(1))).
-    emaxArm <- (emax + (CONMED_VITAMIN_D_PCT - 66) * e_conmed_vitamin_d_pct_emax) *
+    emaxArm <- (emax + (CONMED_VITAMIN_D_PCT - 66) * cov_conmed_vitamin_d_pct_emax) *
       exp(eta_study_emax)
 
     # First-order onset rate (no random effect in the calcium model).
-    kel <- exp(lkel)
+    konset <- exp(lkonset)
 
     # Study-arm mean CHANGE FROM BASELINE in serum calcium (mg/dL,
     # negative). Cc is the canonical observation name; here it is a
     # change from baseline, NOT a drug concentration. At time 0 the
     # bracket is 0 so Cc = 0; as time grows large Cc approaches -emaxArm.
     # Absolute calcium is baseline + Cc (computed in the vignette).
-    Cc <- -emaxArm * (1 - exp(-kel * time))
+    Cc <- -emaxArm * (1 - exp(-konset * time))
 
     # Additive residual on the arm mean (Wang 2025: Y = EFT + W*ERR).
     Cc ~ add(addSd)

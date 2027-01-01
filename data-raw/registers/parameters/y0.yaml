@@ -1,0 +1,29 @@
+names:
+- y0
+- x0
+type: paper-named-param
+role: Estimated initial conditions (normalized, unitless) of the two latent states
+  of the Ohashi 2015 glucose-insulin feedback model. `y0` is the initial effective
+  glucose for insulin secretion (`glucose_effective(0)`) and `x0` the initial pancreatic
+  secreted insulin (`insulin_pancreas(0)`). Used log-transformed (`ly0`, `lx0`).
+  Unlike the measured blood-glucose and blood-insulin initial conditions (set from
+  data as fixed `glucose(0)` / `insulin(0)` constants), `y0` and `x0` are fitted per
+  subject; the models carry each group's median.
+source_aliases:
+- alias: Y0
+  note: '`Y0`, `X0` -- Ohashi 2015 S7 Table ("bestIndvs") columns.'
+  from: bullet
+- alias: X0
+  note: '`X0` -- Ohashi 2015 S7 Table initial pancreatic secreted insulin.'
+  from: bullet
+example_models:
+- Ohashi_2015_glucoseInsulin_ngt.R
+- Ohashi_2015_glucoseInsulin_igt.R
+- Ohashi_2015_glucoseInsulin_t2dm.R
+notes: Maintainers' ruling 2026-12-29 with the Ohashi 2015 extraction. Distinct from
+  `gauss_center`, the registered center of a Gaussian secretion pulse (Hong 2013 framework),
+  which `lx0` resembles once the `l` prefix and case are set aside but which is a time,
+  not an initial state. `y0` / `x0` are latent-state initial conditions specific to
+  this feedback-model lineage.
+gloss: canonical bare initial conditions of the Ohashi 2015 feedback-model latent states
+section: Paper-named mechanistic parameters

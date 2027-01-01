@@ -14,14 +14,6 @@ description: 'Calibrated total (free plus drug-bound) anti-drug-antibody concent
   not a property of the column itself. Time-varying, matched in time to the PK sample.
   Units: baked into the canonical name per the `CONC_<ANALYTE>_<UNIT>` family convention;
   document per-model via `covariateData[[CONC_ADA_NGML]]$units`.'
-source_aliases:
-- alias: ADA
-  note: '`ADA` -- printed name in Song 2025 Table 2 (`theta ADA-CL`, `theta ADA-F`)
-    and in the p. 380 final-model equations, where it enters as `(ADA/10)^theta`.
-    A bare `ADA` column name is ambiguous across the ADA family; check the source''s
-    Methods for whether the modelled quantity is a concentration, a titer, or a positivity
-    flag before mapping it here.'
-  from: bullet
 example_models:
 - Song_2025_infliximab.R
 - Xiong_2021_infliximab.R

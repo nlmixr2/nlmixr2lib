@@ -72,8 +72,8 @@ The table below collects the source-paper anchors in one place.
 | `lcl` (CL2, free dox to doxorubicinol) | 0.450 L/h | Table 2 row CL2 (RSE 11%) |
 | `lvc_doxol` (V4, doxorubicinol) | 8152 L | Table 2 row V4 (RSE 12%) |
 | `lcl_doxol` (CL4, doxorubicinol elimination) | 74.6 L/h | Table 2 row CL4 (RSE 7%) |
-| `e_bsa_vc` (BSA exponent on V2) | 4.47 | Table 2 row V2_BSA (RSE 19%) |
-| `e_bsa_vp` (BSA exponent on V3) | 11.5 | Table 2 row V3_BSA (RSE 18%) |
+| `cov_bsa_vc` (BSA exponent on V2) | 4.47 | Table 2 row V2_BSA (RSE 19%) |
+| `cov_bsa_vp` (BSA exponent on V3) | 11.5 | Table 2 row V3_BSA (RSE 18%) |
 | `theta_shared` (shared eta scale for V1) | 0.643 | Table 2 row theta_shared (RSE 10%) |
 | IIV CL1 (release) | 45.1% CV | Table 2 row IIV CL1 (RSE 11%) |
 | IIV V1 (entrapped) | 28.2% CV | Table 2 row IIV V1 (shared-eta, RSE 11%) |
