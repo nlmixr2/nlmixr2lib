@@ -1,0 +1,506 @@
+---
+title: "Isavuconazole and serum galactomannan in invasive mold disease (Kovanda 2017b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isavuconazole and serum galactomannan in invasive mold disease (Kovanda 2017b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+ui <- rxode2::rxode(readModelDb("Kovanda_2017b_isavuconazole"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1093/cid/cix198>
+* Erratum: <https://doi.org/10.1093/cid/cix563>
+
+Kovanda 2017 (Clinical Infectious Diseases) analysed serial serum
+galactomannan index (GMI) values from the phase 3 SECURE trial of isavuconazole
+versus voriconazole for invasive mold disease. It contains two kinds of
+analysis:
+
+1. **Statistical analyses of GMI against outcome** (both arms, 158 patients): a
+   joint longitudinal-GMI and Cox event-time model fitted with `joineR`, then
+   Cox and logistic regressions of the predicted day-7 and day-14 change in GMI
+   against death by day 42 and overall response at the end of therapy. The
+   paper prints only the derived hazard and odds ratios, not the joint model's
+   fixed and random effects, so these analyses cannot be executed and are not
+   packaged.
+2. **A linked population PK/PD model** (78 isavuconazole-treated patients),
+   fitted in two steps with the nonparametric adaptive grid (NPAG) algorithm of
+   Pmetrics: a one-compartment PK model with an absorptive compartment, then,
+   with each patient's Bayesian posterior PK parameters fixed, a model of the
+   GMI time course (Supplemental Methods Eqs. 1-3, Supplemental Table 2). This
+   is the packaged model; its outputs are the plasma concentration `Cc` (mg/L)
+   and the serum galactomannan index `galactomannan` (unitless).
+
+The model file is `Kovanda_2017b_isavuconazole` because
+`Kovanda_2017_isavuconazole` is a different 2017 paper by the same first
+author (the mucositis population PK analysis of SECURE and VITAL in
+Antimicrobial Agents and Chemotherapy).
+
+The galactomannan equation is
+
+`d/dt(GMI) = Kpmax * (1 - GMI / popmax) * GMI - Ksmax * C^Hs / (EC50^Hs + C^Hs) * GMI`,
+
+with `C = X(2)/V` the plasma isavuconazole concentration and `GMI(0) = IC`:
+logistic production of galactomannan up to a carrying capacity, suppressed by
+a sigmoid Emax function of the drug concentration.
+
+Because the model has two residual-error endpoints, every observation row in an
+event table nominates one through `dvid` (1 = `Cc`, 2 = `galactomannan`);
+rxode2 returns both outputs as columns on every row.
+
+# Population
+
+The PK/PD subset was 78 of the 79 isavuconazole-treated patients in the
+galactomannan analysis set: adults in the modified intent-to-treat population
+of SECURE (proven or probable invasive mold disease) with a positive baseline
+serum GMI (optical density 0.5 or more) and at least one GMI after day 7. Table
+1 describes the 79: 43 (54%) women; 67 White, 11 Asian and 1 of other race;
+mean age 52.4 years (SD 16.1) and mean weight 68.4 kg (SD 14.6); 97% with a
+hematological malignancy, 34% after allogeneic HSCT and 78% neutropenic at
+baseline; median baseline GMI 0.8 (range 0.1 to 6.2); mean duration of therapy
+50.2 days (median 53, range 5 to 85). Isavuconazonium sulfate 372 mg
+(200 mg isavuconazole) was given i.v. every 8 h on days 1 and 2, then once
+daily i.v. or orally, for up to 84 days.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot)` | n/a | Supplemental Methods, Eq. 1: `dX(1)/dt = -Ka * X(1)` |
+| `d/dt(central)` | n/a | Supplemental Methods, Eq. 2: `dX(2)/dt = RATEIV(1) + Ka * X(1) - (Cl/V) * X(2)` |
+| `Cc` | n/a | Supplemental Methods: `X(2)/V` is the concentration driving Eq. 3 |
+| `d/dt(galactomannan)` | n/a | Supplemental Methods, Eq. 3 |
+| `galactomannan(0)` | n/a | Supplemental Table 2 footnote: `IC`, 'initial condition of GMI prior to drug exposure' |
+| `lka` | `log(4.85)` | Supplemental Table 2, `Ka (h-1)` mean |
+| `lcl` | `log(2.08)` | Supplemental Table 2, `Cl/F (L/h)` mean |
+| `lvc` | `log(274.74)` | Supplemental Table 2, `V/F (L)` mean |
+| `lkgrow` | `log(0.01)` | Supplemental Table 2, `Kpmax (GMI/h)` mean |
+| `lpopmax` | `log(5.24)` | Supplemental Table 2, `Popmax (GMI)` mean |
+| `lkkill` | `log(0.01)` | Supplemental Table 2, `Ksmax (GMI/h)` mean |
+| `lec50` | `log(0.90)` | Supplemental Table 2, `EC50 (mg/L)` mean |
+| `lhill` | `log(14.80)` | Supplemental Table 2, `Hs` mean |
+| `lrbase` | `log(1.27)` | Supplemental Table 2, `IC (GMI)` mean |
+| `etalka` | `0.472641` | Supplemental Table 2, Ka SD 3.77: `log(1 + (3.77/4.85)^2)` |
+| `etalcl` | `0.182248` | Supplemental Table 2, Cl/F SD 0.93: `log(1 + (0.93/2.08)^2)` |
+| `etalvc` | `0.543134` | Supplemental Table 2, V/F SD 233.35: `log(1 + (233.35/274.74)^2)` |
+| `etalkgrow` | `2.302590` | Supplemental Table 2, Kpmax SD 0.03: `log(1 + (0.03/0.01)^2)` |
+| `etalpopmax` | `0.181838` | Supplemental Table 2, Popmax SD 2.34: `log(1 + (2.34/5.24)^2)` |
+| `etalkkill` | `2.833210` | Supplemental Table 2, Ksmax SD 0.04: `log(1 + (0.04/0.01)^2)` |
+| `etalec50` | `1.289670` | Supplemental Table 2, EC50 SD 1.46: `log(1 + (1.46/0.90)^2)` |
+| `etalhill` | `0.122813` | Supplemental Table 2, Hs SD 5.35: `log(1 + (5.35/14.80)^2)` |
+| `etalrbase` | `0.912103` | Supplemental Table 2, IC SD 1.55: `log(1 + (1.55/1.27)^2)` |
+| `propSd`, `addSd_galactomannan` | `0` (fixed) | Not published (see Assumptions and deviations) |
+
+The paper's printed constants are restated once here and used from this list
+throughout, so that the checks below are driven by numbers transcribed from
+the paper rather than by the model's own variables.
+
+```{r paper-constants}
+paper <- list(
+  # Supplemental Table 2: means of the NPAG marginals
+  ka = 4.85, # 1/h
+  cl = 2.08, # L/h
+  v = 274.74, # L
+  kpmax = 0.01, # 1/h (printed 'GMI/h')
+  hs = 14.80,
+  ec50 = 0.90, # mg/L
+  ksmax = 0.01, # 1/h (printed 'GMI/h')
+  ic = 1.27, # GMI
+  popmax = 5.24, # GMI
+  # Methods, 'Study Design': isavuconazole doses
+  dose = 200, # mg isavuconazole (372 mg isavuconazonium sulfate)
+  load_times = seq(0, 40, by = 8), # every 8 h on days 1 and 2
+  # Table 1: median duration of therapy in the isavuconazole arm (days)
+  ndays = 53L,
+  # Results and Figure 5
+  auc_ec50_gmi_neg = 108.6, # AUC:EC50 at or above which GMI < 0.5
+  fig5 = c(top = 7.2, span = 6.9, x50 = 35.1, gamma = 2.8),
+  tinf = 1 # h; assumed (see Assumptions and deviations)
+)
+```
+
+# Deterministic structural checks
+
+These checks use the typical-value model (`zeroRe()`) and compare it against
+arithmetic carried out independently from the printed constants. They are
+deterministic, so they are asserted tightly.
+
+```{r typical-model}
+ui_typ <- rxode2::zeroRe(ui)
+
+dose_times <- function(ndays) c(paper$load_times, seq(48, 24 * (ndays - 1), by = 24))
+
+# Typical patient on i.v. dosing throughout, observed every 0.25 h.
+make_events <- function(ndays, route = c("iv", "oral"), n_id = 1L,
+                        tgrid = seq(0, 24 * ndays, by = 0.25)) {
+  route <- match.arg(route)
+  tt <- dose_times(ndays)
+  # Loading doses are always i.v.; maintenance follows `route`.
+  maint_oral <- route == "oral" & tt >= 48
+  dose <- tidyr::crossing(id = seq_len(n_id), k = seq_along(tt)) |>
+    mutate(
+      time = tt[k], evid = 1L, amt = paper$dose,
+      cmt = ifelse(maint_oral[k], "depot", "central"),
+      rate = ifelse(maint_oral[k], 0, paper$dose / paper$tinf),
+      dvid = NA_integer_
+    ) |>
+    select(-k)
+  obs <- tidyr::crossing(id = seq_len(n_id), time = tgrid, dvid = 1:2) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "central", rate = NA_real_)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid), dvid) |>
+    as.data.frame()
+}
+
+ev_typ <- make_events(paper$ndays, "iv")
+sim_typ <- rxode2::rxSolve(ui_typ, events = ev_typ, returnType = "data.frame") |>
+  distinct(time, .keep_all = TRUE)
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$galactomannan))
+```
+
+## Pharmacokinetics against the one-compartment infusion solution
+
+```{r closed-form-pk}
+onecmt_iv <- function(times, p) {
+  k <- p$cl / p$v
+  r <- p$dose / paper$tinf
+  step <- function(u) ifelse(u <= 0, 0, r / k * (1 - exp(-k * pmax(u, 0))))
+  amt <- rep(0, length(times))
+  for (t0 in dose_times(paper$ndays)) amt <- amt + step(times - t0) - step(times - t0 - paper$tinf)
+  amt / p$v
+}
+ref_cc <- onecmt_iv(sim_typ$time, paper)
+keep <- sim_typ$time > 0
+rel_err_pk <- max(abs(sim_typ$Cc[keep] - ref_cc[keep]) / ref_cc[keep])
+# Two solutions of the same linear ODE: the difference is solver error only.
+stopifnot(rel_err_pk < 1e-4)
+rel_err_pk
+```
+
+## Galactomannan with no drug: the logistic solution
+
+With no drug the GMI equation is the logistic equation, whose solution is
+`GMI(t) = popmax / (1 + (popmax / IC - 1) * exp(-Kpmax * t))`.
+
+```{r closed-form-untreated}
+ev_nodrug <- make_events(paper$ndays, "iv") |> filter(evid == 0)
+sim_nodrug <- rxode2::rxSolve(ui_typ, events = ev_nodrug, returnType = "data.frame") |>
+  distinct(time, .keep_all = TRUE)
+ref_logis <- paper$popmax / (1 + (paper$popmax / paper$ic - 1) * exp(-paper$kpmax * sim_nodrug$time))
+rel_err_logis <- max(abs(sim_nodrug$galactomannan - ref_logis) / ref_logis)
+stopifnot(rel_err_logis < 1e-5)
+rel_err_logis
+```
+
+## Galactomannan under full suppression
+
+Once the concentration is many times `EC50` (with `Hs` near 15 the suppression
+is effectively on/off), the suppression term equals `Ksmax`. Because the
+printed means `Kpmax` and `Ksmax` are both 0.01/h, the equation then reduces
+to `d/dt(GMI) = -Kpmax * GMI^2 / popmax`, whose solution from a reference time
+`t0` is `GMI(t) = 1 / (1 / GMI(t0) + Kpmax * (t - t0) / popmax)`.
+
+```{r closed-form-suppressed}
+t0 <- 48
+stopifnot(min(sim_typ$supp[sim_typ$time >= t0]) > 1 - 1e-6)
+g0 <- sim_typ$galactomannan[sim_typ$time == t0]
+late <- sim_typ |> filter(time >= t0)
+ref_supp <- 1 / (1 / g0 + paper$kpmax * (late$time - t0) / paper$popmax)
+rel_err_supp <- max(abs(late$galactomannan - ref_supp) / ref_supp)
+stopifnot(rel_err_supp < 1e-4)
+rel_err_supp
+```
+
+The first dose gives a peak of about `r signif(max(sim_typ$Cc[sim_typ$time <= 8]), 2)`
+mg/L, below `EC50` (0.90 mg/L), so the index rises slightly over the first
+day; from the second day on, suppression is complete. The typical patient's
+GMI then falls from `r signif(g0, 3)` at 48 h to
+`r signif(sim_typ$galactomannan[sim_typ$time == 168], 3)` on day 7 and
+`r signif(tail(sim_typ$galactomannan, 1), 3)` after `r paper$ndays` days,
+below the 0.5 positivity cut-off from about day
+`r ceiling(min(sim_typ$time[sim_typ$galactomannan < 0.5]) / 24)`.
+
+## Steady-state exposure
+
+At steady state the AUC over a dosing interval equals `Dose / CL`. The
+average AUC Kovanda 2017 uses (total AUC over the course divided by the days
+on therapy) is the same quantity once the loading phase is a small share of the
+course; for the typical patient it gives the AUC:EC50 below.
+
+```{r typical-auc}
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+last <- sim_typ |> filter(time >= 24 * (paper$ndays - 2), time <= 24 * (paper$ndays - 1))
+auc_tau_typ <- trap(last$time, last$Cc)
+auc_ave_typ <- trap(sim_typ$time, sim_typ$Cc) / paper$ndays
+tibble(
+  Quantity = c("Dose / CL", "AUC over the last full dosing interval", "Average daily AUC over the course"),
+  "mg*h/L" = c(paper$dose / paper$cl, auc_tau_typ, auc_ave_typ),
+  "AUC:EC50" = c(paper$dose / paper$cl, auc_tau_typ, auc_ave_typ) / paper$ec50
+) |>
+  knitr::kable(digits = 1, caption = "Typical patient, 200 mg isavuconazole once daily after the 48-h loading phase.")
+# The typical half-life is about 92 h, so day 52 is close to, not at, steady state.
+stopifnot(abs(auc_tau_typ / (paper$dose / paper$cl) - 1) < 0.02)
+```
+
+# Virtual cohort
+
+Observed data are not public. The cohort below has 100 patients on each of two
+maintenance routes (i.v. and oral), each with the 48-h i.v. loading phase and a
+`r paper$ndays`-day course (the median duration in Table 1). The model has no
+covariates, so no demographics are drawn.
+
+```{r cohort}
+# rxode2's eta sampler is partitioned per solver thread, so the drawn cohort
+# can differ across machines; every assertion below is on a centre, not on an
+# extreme.
+rxode2::rxSetSeed(20170601)
+n_arm <- 100L
+tgrid <- c(seq(0, 24 * (paper$ndays - 2), by = 24), seq(24 * (paper$ndays - 2), 24 * paper$ndays, by = 0.5))
+ev_cohort <- bind_rows(
+  make_events(paper$ndays, "iv", n_arm, tgrid) |> mutate(treatment = "i.v. maintenance"),
+  make_events(paper$ndays, "oral", n_arm, tgrid) |> mutate(id = id + n_arm, treatment = "oral maintenance")
+) |>
+  distinct()
+
+sim <- rxode2::rxSolve(ui, events = ev_cohort, keep = "treatment", returnType = "data.frame") |>
+  distinct(id, time, .keep_all = TRUE)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$galactomannan))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Each subject's index starts at its own initial condition IC.
+t0_rows <- sim |> filter(time == 0)
+stopifnot(nrow(t0_rows) == 2 * n_arm, max(abs(t0_rows$galactomannan - t0_rows$rbase) / t0_rows$rbase) < 1e-8)
+```
+
+## Steady-state AUC with PKNCA
+
+```{r pknca}
+tau_start <- 24 * (paper$ndays - 2)
+conc_df <- sim |>
+  filter(time >= tau_start, time <= tau_start + 24) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_cohort |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = tau_start, end = tau_start + 24, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(sim |> distinct(id, cl, ec50), by = "id") |>
+  mutate(ratio = auclast * cl / paper$dose, auc_ec50 = auclast / ec50)
+stopifnot(nrow(nca_wide) == 2 * n_arm, !anyNA(nca_wide$auclast))
+
+nca_wide |>
+  group_by(treatment) |>
+  summarise(
+    "Median AUCtau (mg*h/L)" = median(auclast),
+    "Median Cmax (mg/L)" = median(cmax),
+    "Median Cmin (mg/L)" = median(cmin),
+    "Median AUCtau * CL / Dose" = median(ratio),
+    "Median AUC:EC50" = median(auc_ec50),
+    .groups = "drop"
+  ) |>
+  rename(Treatment = treatment) |>
+  knitr::kable(digits = 2, caption = "Simulated steady-state exposure over day 52.")
+
+# Per-subject mass balance at near steady state: AUCtau = Dose / CL_i. Subjects
+# with a long half-life are still accumulating, so assert on the centre.
+stopifnot(abs(median(nca_wide$ratio) - 1) < 0.03)
+```
+
+The paper does not tabulate exposure (it reports only that no relationship was
+found between average AUC and the change in GMI), so there is no published NCA
+table to compare against. The reference value for the AUC is the closed form
+`Dose / CL = ` `r round(paper$dose / paper$cl, 1)` mg\*h/L for the typical
+patient.
+
+## Galactomannan time course
+
+```{r gmi-course}
+sim |>
+  filter(time %% 24 == 0) |>
+  ggplot(aes(time / 24, galactomannan, group = id)) +
+  geom_line(alpha = 0.15) +
+  geom_line(
+    data = sim_typ |> filter(time %% 24 == 0), aes(time / 24, galactomannan),
+    inherit.aes = FALSE, linewidth = 1, colour = "firebrick"
+  ) +
+  geom_hline(yintercept = 0.5, linetype = 2) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Day of therapy", y = "Serum galactomannan index",
+    caption = "Simulated patients (grey) and the typical patient (red); dashed line: GMI 0.5."
+  ) +
+  theme_bw()
+```
+
+## Terminal GMI against AUC:EC50 (Figure 5)
+
+Figure 5 relates each patient's average AUC divided by their own Bayesian
+posterior `EC50` to the predicted GMI at the end of therapy, with an inhibitory
+sigmoid Emax curve printed in the panel,
+
+`Effect = 7.2 - 6.9 * (AUC:EC50)^2.8 / (35.1^2.8 + (AUC:EC50)^2.8)`.
+
+That curve is a regression on per-patient posterior quantities: its input,
+the AUC:EC50 ratio, needs each patient's individually estimated `EC50` and
+cannot be measured, so it is not packaged as a model. The plot below draws the
+published curve over the simulated cohort's average AUC:EC50 and terminal
+GMI.
+
+```{r figure-5}
+auc_ave <- sim |>
+  group_by(id, treatment) |>
+  summarise(auc_ave = trap(time, Cc) / paper$ndays, ec50 = first(ec50), gmi_eot = last(galactomannan), .groups = "drop") |>
+  mutate(auc_ec50 = auc_ave / ec50)
+
+fig5 <- function(x) {
+  with(as.list(paper$fig5), top - span * x^gamma / (x50^gamma + x^gamma))
+}
+curve_df <- tibble(x = 10^seq(0, 4, length.out = 200)) |> mutate(y = fig5(x))
+
+ggplot(auc_ave, aes(auc_ec50, gmi_eot)) +
+  geom_point(shape = 15, alpha = 0.5) +
+  geom_line(data = curve_df, aes(x, y), colour = "firebrick") +
+  geom_hline(yintercept = 0.5, linetype = 3) +
+  scale_x_log10() +
+  coord_cartesian(xlim = c(1, 1e4), ylim = c(0, 8)) +
+  labs(
+    x = "AUC:EC50", y = "Terminal GMI",
+    caption = "Replicates Figure 5 of Kovanda 2017: simulated patients (squares) and the published curve (red)."
+  ) +
+  theme_bw()
+
+tibble(
+  Quantity = c(
+    "Median simulated AUC:EC50",
+    "Simulated patients with GMI < 0.5 at end of therapy (%)",
+    "Published curve at AUC:EC50 = 108.6"
+  ),
+  Value = c(median(auc_ave$auc_ec50), 100 * mean(auc_ave$gmi_eot < 0.5), fig5(paper$auc_ec50_gmi_neg))
+) |>
+  knitr::kable(digits = 2)
+```
+
+The simulated AUC:EC50 runs from about
+`r signif(quantile(auc_ave$auc_ec50, 0.05), 2)` to
+`r signif(quantile(auc_ave$auc_ec50, 0.95), 2)` (5th to 95th percentile),
+median `r signif(median(auc_ave$auc_ec50), 2)`. The patients in Figure 5,
+read off the figure by the maintainers, run from about 20 to 3,500, with most
+between about 100 and 1,500, so the simulated cohort sits lower and is
+narrower. The likely cause is the `EC50` marginal: its SD (1.46 mg/L) is
+larger than its mean (0.90 mg/L), so the NPAG distribution is strongly
+right-skewed and its median, which the paper does not print, is below the
+mean. Carrying the mean as the log-normal median, as done here, raises the
+typical `EC50` and lowers every AUC:EC50. The typical patient's AUC:EC50 of
+`r round(paper$dose / paper$cl / paper$ec50)` (`Dose / CL / EC50` with the
+printed means) lies close to the 108.6 the Results quote, but the cohort
+is not a reconstruction of the fitted population.
+
+The scatter of the simulated terminal GMI is wide at every exposure, as in the
+paper, where the curve explains little of the variation (r2 = 0.237). With
+independent log-normal `Kpmax` and `Ksmax` (coefficients of variation of 300%
+and 400%), some simulated patients have production faster than maximal
+suppression, and their GMI rises towards `popmax` even at high exposure; this
+also comes from the parametric approximation (see Assumptions and deviations),
+not from the paper.
+
+The printed curve gives `r signif(fig5(paper$auc_ec50_gmi_neg), 2)` at the
+AUC:EC50 of 108.6 that the Results quote as the threshold for a GMI below 0.5;
+the curve itself crosses 0.5 at about
+`r signif(with(as.list(paper$fig5), x50 * ((top - 0.5) / (span - (top - 0.5)))^(1 / gamma)), 3)`.
+The threshold quoted in the text may come from the data rather than from the
+rounded coefficients in the figure; the article does not say.
+
+# Assumptions and deviations
+
+* **Typical values are the NPAG means.** Pmetrics reports the mean and SD of
+  each parameter's nonparametric marginal (Supplemental Table 2; no medians are
+  printed). The means are used as typical values, as in the same group's other
+  Pmetrics models in this package (`Hope_2019_fluconazole`,
+  `Le_2019_amphotericinB_deoxycholate`).
+* **Inter-individual variability.** Each NPAG marginal is approximated by an
+  independent log-normal with the reported coefficient of variation,
+  `omega^2 = log(1 + (SD/mean)^2)`, with the mean carried as the log-normal
+  median. The support-point distribution and its correlations are not
+  published. For `Kpmax` (CV 300%) and `Ksmax` (CV 400%) this approximation is
+  coarse, and because the two are drawn independently it produces patients
+  whose galactomannan production outruns maximal suppression; a correlation
+  between the two in the fitted support points, which the paper does not
+  report, would reduce that.
+* **Rounded rate constants.** `Kpmax` and `Ksmax` are printed to two decimal
+  places (0.01/h each, with SDs 0.03 and 0.04). Their equality in the typical
+  model, which makes the GMI decline under full suppression purely
+  density-dependent, is a property of the printed values; the unrounded
+  estimates may differ.
+* **Rate-constant units.** Supplemental Table 2 prints `Kpmax` and `Ksmax` in
+  "GMI/h", but both multiply the GMI state in Eq. 3, so they are first-order
+  rate constants in 1/h.
+* **Clearance and volume labels.** Supplemental Table 2 labels them `Cl/F`
+  and `V/F`, but the model has no bioavailability parameter and i.v. doses
+  enter the central compartment with the same `Cl` and `V` (Eq. 2). They are
+  packaged as `cl` and `vc` acting for both routes, so oral bioavailability is
+  1 in this model.
+* **Residual error.** Pmetrics weights observations by an assay-error
+  polynomial plus an additional error term; Kovanda 2017 publishes neither for
+  the PK nor for the GMI. Both residual SDs are fixed at zero (a proportional
+  error on `Cc` and an additive error on the GMI). The article reports the
+  galactomannan assay's inter-assay variability (6.8% to 29.2%) but not the
+  LC-MS/MS assay's, so neither error could be set from an assay value.
+* **Initial condition and pre-treatment drug.** The GMI starts at the
+  patient's `IC` and the PK compartments start empty, as for a new patient.
+* **Infusion duration.** Not stated in the article. The simulations use a
+  1-h infusion, the minimum infusion time in the isavuconazonium sulfate label,
+  as in the sibling `Kovanda_2017_isavuconazole` article. It is an event-table
+  choice, not a model parameter.
+* **Route split.** The article does not report how many patients received
+  oral maintenance. The cohort has equal i.v. and oral arms; with bioavailability
+  1 the two give the same exposure.
+* **Course length.** The cohort uses the median duration of therapy in the
+  isavuconazole arm (53 days, Table 1) for every patient, whereas the observed
+  durations ranged from 5 to 85 days. Terminal GMI in Figure 5 is at each
+  patient's own end of therapy.
+* **Statistical analyses not packaged.** The joint longitudinal-GMI and event
+  model, the Cox and logistic regressions of the GMI change against death and
+  response, and the Figure 5 curve are regressions on predicted or posterior
+  quantities and are not part of the PK/PD model. The joint model's estimates
+  are not printed, and the Figure 5 input (each patient's AUC divided by their
+  own posterior `EC50`) cannot be derived by a user; the Figure 5 coefficients
+  are reproduced above as published values.
+* **Erratum.** Clin Infect Dis 2017;65(8):1431-1433
+  (doi:10.1093/cid/cix563) corrects a fault in which the typesetter's test
+  script replaced single characters in parenthetical text of articles in the
+  15 May and 1 June 2017 issues with the issue's volume and number; this
+  article is listed. The Europe PMC copy of the article still shows the fault
+  (for example "No. (11)" for "No. (%)" in the Table 1 footnote, and "died (11)
+  and survived (11)" for "(A)" and "(B)" in the Figure 2 legend). No model
+  equation or parameter is affected: the equations and estimates are in the
+  supplement, which was not typeset. The population percentages above are
+  recomputed from the Table 1 counts. Checked 2026-12-30.
