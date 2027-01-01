@@ -1,0 +1,296 @@
+---
+title: "Ad5-nCoV and CoronaVac booster neutralizing-antibody waning (Shen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ad5-nCoV and CoronaVac booster neutralizing-antibody waning (Shen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Shen et al. (2026) pooled longitudinal SARS-CoV-2 neutralizing-antibody titers
+from three randomized trials in Jiangsu, China, in which adults primed with two
+doses of the inactivated vaccine CoronaVac received a booster 3-6 months later:
+aerosolized Ad5-nCoV, intramuscular Ad5-nCoV, or a third dose of CoronaVac. For
+each of four assays they fitted linear mixed-effects models (R `lmer`) of
+log10 titer with an exponential and a power-law time term, and selected the
+power law for all four (every Delta AICc < 0, Table 3). The four power-law
+models are packaged here as independent model files:
+
+| Model | Assay | Arms in the fit (reference first) |
+|---|---|---|
+| `Shen_2026_ad5ncov_prototype` | live-virus, prototype strain | aerosolized Ad5-nCoV, intramuscular Ad5-nCoV, CoronaVac |
+| `Shen_2026_ad5ncov_delta` | live-virus, Delta (B.1.617.2) | intramuscular Ad5-nCoV, CoronaVac |
+| `Shen_2026_ad5ncov_ba1` | live-virus, Omicron BA.1 | aerosolized Ad5-nCoV, intramuscular Ad5-nCoV, CoronaVac |
+| `Shen_2026_ad5ncov_ba45` | pseudovirus, Omicron BA.4/5 | aerosolized Ad5-nCoV, CoronaVac |
+
+Each is the power-law equation of the Methods with the covariates kept by
+backward elimination (Supplementary Table 1):
+
+log10(titer) = b0 + b2 V2 + b3 V3 + (b1 + b4 V2 + b5 V3) log10(t + 1)
++ b7 AGE + b8 log10(Ad5 titer) + b9 log10(interval + 1),
+
+with t in days after the booster, V2 and V3 the arm indicators
+(`TRT_AD5NCOV_IM`, `TRT_CORONAVAC`), and the interval in months. The output
+`nab_activity` is the titer itself (reciprocal dilution).
+
+```{r model-load}
+model_names <- c(
+  prototype = "Shen_2026_ad5ncov_prototype",
+  delta = "Shen_2026_ad5ncov_delta",
+  ba1 = "Shen_2026_ad5ncov_ba1",
+  ba45 = "Shen_2026_ad5ncov_ba45"
+)
+mods <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+* Citation: `r mods$prototype$reference`
+* Article: <https://doi.org/10.1080/21645515.2026.2614833>
+
+# Population
+
+Table 1 of Shen 2026 describes the 485 pooled participants: 77 boosted with
+aerosolized Ad5-nCoV, 182 with intramuscular Ad5-nCoV and 226 with a third
+dose of CoronaVac. Mean ages were 39.34, 57.77 and 52.64 years; 53.25%, 37.91%
+and 42.92% were female; the prime-boost interval averaged 5.27, 4.22 and 4.48
+months; and the geometric mean pre-existing Ad5 neutralizing-antibody titers
+were 1328.88, 1051.65 and 697.01. Trials NCT04892459 and NCT04952727 (same
+design, different age groups) compared intramuscular Ad5-nCoV with CoronaVac;
+trial NCT05043259 compared aerosolized Ad5-nCoV with CoronaVac and is the only
+source of the BA.4/5 pseudovirus titers. No participant was infected with
+SARS-CoV-2 during follow-up.
+
+The arm means of Table 1 are used below as the typical covariates of each arm.
+
+```{r arm-covariates}
+arms <- data.frame(
+  arm = c("Aerosolized Ad5-nCoV", "Intramuscular Ad5-nCoV", "CoronaVac x3"),
+  TRT_AD5NCOV_IM = c(0, 1, 0),
+  TRT_CORONAVAC = c(0, 0, 1),
+  AGE = c(39.34, 57.77, 52.64),
+  AD5_NEUTRALIZING_TITER_BL = c(1328.88, 1051.65, 697.01),
+  DUR_PRIME_BOOST_MO = c(5.27, 4.22, 4.48)
+)
+knitr::kable(arms)
+
+# Arms present in each fit (Supplementary Table 1).
+model_arms <- list(
+  prototype = arms$arm,
+  delta = arms$arm[2:3],
+  ba1 = arms$arm,
+  ba45 = arms$arm[c(1, 3)]
+)
+```
+
+# Source trace
+
+| Item | Source location |
+|---|---|
+| Power-law equation, `toffset` c = 1 | Methods, 'Model formulation' (power-law equation and 'c, time offset constant (set to 1)') |
+| Arm coding (Vaccine 1/2/3) | Table 2 |
+| Covariates retained (sex dropped everywhere, interval dropped for BA.4/5) | Supplementary Table 1 and its notes; Results, 'Determinants of neutralizing antibody waning' |
+| `bint`, `bslope`, `cov_*` (all four models) | Supplementary Table 1, Power Law columns, beta0-beta9 of each assay block |
+| Prototype `cov_trt_ad5ncov_im_bslope` = 0.1459, `cov_trt_coronavac_bslope` = 0.1611 | Back-calculated from Table 3 prototype power-law decay rates (-0.7518, -0.7366) minus beta1 (-0.8977); see Assumptions |
+| Random effects (prototype: intercept and slope; others: intercept only) | Methods, 'Model variables'; Supplementary Table 1 footnote (variances not reported) |
+| `expSd` = fixed(0) | Placeholder; only the conditional R^2 is reported (Table 3) |
+| Decay rates and half-lives for comparison | Table 3, power-law rows |
+| Model-predicted mean titers for comparison | Results, 'Quantitative comparison of model predictions with trial measurements' (Figure 2) |
+| Covariate means | Table 1 |
+
+# Typical titer courses (Figure 1, power-law panels)
+
+```{r typical}
+times <- 0:365
+solve_typical <- function(key) {
+  ev <- arms |>
+    filter(arm %in% model_arms[[key]]) |>
+    mutate(id = row_number()) |>
+    tidyr::crossing(time = times) |>
+    mutate(evid = 0) |>
+    arrange(id, time) |>
+    as.data.frame()
+  out <- rxode2::rxSolve(mods[[key]], ev, returnType = "data.frame", keep = "arm")
+  out$model <- key
+  out
+}
+typ <- bind_rows(lapply(names(model_names), solve_typical))
+stopifnot(!anyNA(typ$nab_activity), all(typ$nab_activity > 0))
+
+typ |>
+  mutate(model = factor(model,
+    levels = names(model_names),
+    labels = c("Prototype (live virus)", "Delta (live virus)", "Omicron BA.1 (live virus)", "Omicron BA.4/5 (pseudovirus)")
+  )) |>
+  ggplot(aes(time, nab_activity, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~model, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Days after the booster", y = "Neutralizing-antibody titer",
+    colour = NULL,
+    title = "Power-law typical courses (cf. Figure 1 of Shen 2026, panels ii)",
+    caption = "Typical values at the Table 1 arm-mean covariates; random effects not reported."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Decay rates and half-lives (Table 3)
+
+For the power law the decay rate of an arm is its slope of log10 titer on
+log10(t + 1): b1 for the reference arm, b1 + b4 or b1 + b5 for the others. The
+paper's power-law "half-life" (Methods, 'Half-life estimation') is
+90 x 0.5^(1 / rate), evaluated at day 90.
+
+```{r decay-rates}
+slope_of <- function(key, im, cv) {
+  p <- mods[[key]]$theta
+  get0 <- function(nm) if (nm %in% names(p)) p[[nm]] else 0
+  p[["bslope"]] + im * get0("cov_trt_ad5ncov_im_bslope") + cv * get0("cov_trt_coronavac_bslope")
+}
+table3 <- data.frame(
+  model = c(rep("prototype", 3), rep("delta", 2), rep("ba1", 3), rep("ba45", 2)),
+  arm = c(arms$arm, arms$arm[2:3], arms$arm, arms$arm[c(1, 3)]),
+  table3_rate = c(-0.8977, -0.7518, -0.7366, -0.6263, -0.5006, -0.5539, -1.1152, -0.8894, -0.5770, -0.2028),
+  table3_half_life = c(194.78, 226.27, 230.62, 272.20, 359.42, 314.53, 167.56, 196.21, 299.20, 2744.42)
+)
+rates <- table3 |>
+  left_join(arms[, c("arm", "TRT_AD5NCOV_IM", "TRT_CORONAVAC")], by = "arm") |>
+  rowwise() |>
+  mutate(model_rate = slope_of(model, TRT_AD5NCOV_IM, TRT_CORONAVAC)) |>
+  ungroup() |>
+  mutate(
+    paper_formula_half_life = 90 * 0.5^(1 / table3_rate),
+    model_half_life = 90 * 0.5^(1 / model_rate)
+  )
+rates |>
+  select(model, arm, table3_rate, model_rate, table3_half_life, paper_formula_half_life, model_half_life) |>
+  dplyr::rename(
+    "Model" = model, "Arm" = arm, "Table 3 rate" = table3_rate,
+    "Packaged rate" = model_rate, "Table 3 half-life (d)" = table3_half_life,
+    "90 x 0.5^(1/Table 3 rate)" = paper_formula_half_life,
+    "Packaged half-life (d)" = model_half_life
+  ) |>
+  knitr::kable(digits = c(0, 0, 4, 4, 2, 2, 2))
+
+# The half-life formula reproduces every Table 3 half-life from its rate
+# (the 2744.42 d BA.4/5 CoronaVac value is exquisitely sensitive to the
+# fourth decimal of the rate, hence the relative tolerance).
+stopifnot(all(abs(rates$paper_formula_half_life / rates$table3_half_life - 1) < 0.01))
+# Prototype and BA.4/5 fits are the same fits as Table 3: rates agree.
+same_fit <- rates$model %in% c("prototype", "ba45")
+stopifnot(all(abs(rates$model_rate[same_fit] - rates$table3_rate[same_fit]) < 0.001))
+```
+
+The packaged prototype and BA.4/5 rates match Table 3 to the fourth decimal
+(the prototype intramuscular and CoronaVac rates by construction, see
+Assumptions). The Delta and Omicron BA.1 rates do not: the Table 3 footnote
+says its decay rates were computed after excluding antibody-negative subjects
+(titer < 8) and the measurements after a titer fell below the detection limit,
+whereas Supplementary Table 1, the only source of a complete set of
+coefficients, is the fit to all data. Censored late values flatten the fitted
+slope, so the packaged Delta and BA.1 models decay more slowly than Table 3
+(for example, BA.1 CoronaVac: rate -0.24 against -0.89).
+
+# Model-predicted mean titers (Figure 2)
+
+The Results quote six power-law predictions from Figure 2. The packaged models
+are evaluated at the Table 1 arm-mean covariates.
+
+```{r fig2}
+fig2 <- data.frame(
+  model = c("prototype", "prototype", "delta", "ba1", "ba1", "ba45"),
+  arm = arms$arm[c(1, 1, 2, 1, 2, 3)],
+  time = c(28, 90, 90, 28, 28, 180),
+  paper = c(1239.18, 443.89, 20.20, 31.67, 14.68, 16.35),
+  paper_lo = c(985.12, 360.32, 17.54, 25.77, 12.93, 12.46),
+  paper_hi = c(1537.73, 549.57, 23.36, 38.39, 16.84, 20.96)
+)
+fig2_cmp <- fig2 |>
+  left_join(typ[, c("model", "arm", "time", "nab_activity")], by = c("model", "arm", "time")) |>
+  mutate(ratio = nab_activity / paper)
+stopifnot(!anyNA(fig2_cmp$nab_activity))
+fig2_cmp |>
+  dplyr::rename(
+    "Model" = model, "Arm" = arm, "Day" = time, "Paper (Figure 2)" = paper,
+    "95% CI low" = paper_lo, "95% CI high" = paper_hi,
+    "Packaged, arm-mean covariates" = nab_activity, "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+
+# Structural check: a mis-transcribed intercept or slope moves a prediction by
+# an order of magnitude; the paper's means average over subjects and use its
+# own fit, so only a factor-of-2 envelope is asserted, centred near 1.
+stopifnot(
+  abs(median(log10(fig2_cmp$ratio))) < 0.1,
+  all(abs(log10(fig2_cmp$ratio)) < log10(2))
+)
+```
+
+The packaged typical values lie within about 20% of the quoted predictions
+for the prototype (both days) and the Omicron BA.1 and BA.4/5 comparisons, and
+inside the quoted 95% CI in four of the six. The Delta day-90 prediction (13.5)
+is about two-thirds of the quoted 20.20. Three differences
+are expected: the paper's values are means of model predictions over the
+observed subjects rather than a prediction at mean covariates; the Delta and
+BA.1 curves of Figure 2 may come from the LOD-excluded fits behind Table 3;
+and the Delta and BA.4/5 fits use subsets of the pooled cohort (the
+intramuscular trials, and NCT05043259) whose covariate means are not reported,
+so the Table 1 arm means are only approximate for them. Nothing was tuned.
+
+# Non-compartmental analysis
+
+Not applicable. The models describe an antibody titer after a vaccine booster,
+not a drug concentration, and the paper reports no Cmax- or AUC-type summary.
+The validation uses the Table 3 decay rates and half-lives and the Figure 2
+predictions above.
+
+# Assumptions and deviations
+
+* **Typical-value models only.** The paper estimated a random intercept for
+  every assay and a random slope for the prototype strain, plus a residual
+  error, but reports none of their variances; Table 3 gives only the
+  conditional R^2 (0.93, 0.77, 0.78 and 0.84). The models carry no random
+  effects, and the residual error `expSd` is a `fixed(0)` placeholder, so
+  simulations return the population-typical titer and cannot reproduce
+  between-subject spread.
+* **Prototype time-by-arm coefficients back-calculated.** In Supplementary
+  Table 1 the prototype power-law rows 'Time x Vaccine 2 (beta4)' and
+  'Time x Vaccine 3 (beta5)' repeat the values and standard errors of
+  'Vaccine 2 (beta2)' and 'Vaccine 3 (beta3)' (-1.0405, SE 0.1034; -1.8146,
+  SE 0.1004), which would give implausible decay rates of -1.94 and -2.71.
+  Table 3, whose aerosolized-arm rate (-0.8977) equals beta1 exactly, gives
+  rates of -0.7518 (intramuscular) and -0.7366 (CoronaVac), so the packaged
+  beta4 = -0.7518 - (-0.8977) = 0.1459 and beta5 = -0.7366 - (-0.8977) =
+  0.1611. The intercept shifts beta2 and beta3 are used as printed.
+* **Delta and BA.1 from the full-data fit.** Supplementary Table 1 is the only
+  complete coefficient set, so the Delta and BA.1 models reproduce it and not
+  the LOD-excluded decay rates of Table 3 (see above).
+* **Interval term.** The prime-boost interval enters as
+  log10(interval + 1), with c = 1 as printed in the Methods equation.
+* **Arm coverage.** The Delta model covers the intramuscular Ad5-nCoV and
+  CoronaVac arms only and the BA.4/5 model the aerosolized Ad5-nCoV and
+  CoronaVac arms only; a subject from another arm falls to the reference arm
+  of the model and is outside its data.
+* **Uncentred covariates.** Age, log10 Ad5 titer and log10(interval + 1) are
+  uncentred, so `bint` is the log10 titer at t = 0 for age 0, an Ad5 titer of
+  1 and a zero interval, and is not interpretable on its own. The Ad5 titer
+  must be strictly positive.
+* **Table 1 age means.** The printed intramuscular-arm mean age (57.77 years)
+  lies outside its printed 95% CI (52.76-56.78), and the aerosolized-arm mean
+  (39.34) is not central in its CI (38.87-41.81); the printed means are used.
+* **"Half-life" definition.** The paper's power-law half-life,
+  90 x 0.5^(1 / rate), is the day after the booster at which the titer reaches
+  half its day-90 value (ignoring the offset c), not the time taken to halve
+  from day 90; the table above reproduces the paper's definition.
+* **Errata search.** No erratum or correction for Shen 2026 was found as of
+  2027-01-01.

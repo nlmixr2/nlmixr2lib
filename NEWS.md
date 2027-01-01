@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Shen 2026 Ad5-nCoV and CoronaVac booster neutralizing-antibody waning, power-law models for the prototype, Delta, Omicron BA.1 and BA.4/5 titers ([doi:10.1080/21645515.2026.2614833](https://doi.org/10.1080/21645515.2026.2614833)) -- adults in China primed with two doses of CoronaVac.
+
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
 - Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.
