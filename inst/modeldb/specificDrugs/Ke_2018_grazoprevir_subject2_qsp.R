@@ -35,8 +35,8 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     "lkcure",
     "lksuper",
     "log10_i0_s2",
-    "log10_phi_s1",
-    "log10_phi_s2",
+    "log10_ratio_conc_ec50_s1",
+    "log10_ratio_conc_ec50_s2",
     "lfitness_s2",
     "fitness_s1",
     "t_stop_grazoprevir",
@@ -119,8 +119,8 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
 
     log10_i0_s2 <- -4.8; label("Pre-treatment log10 ratio of strain 2 Q80K+D168E to strain 1 infected cells (unitless)") # Table S4 Full Model: Log10(I0,2/I0,1) = -4.8
     lfitness_s2 <- log(1.55); label("Relative replication fitness of strain 2 Q80K+D168E (unitless)") # Table S4 Full Model: r2 (green) = 1.55
-    log10_phi_s1 <- 3.14; label("On-treatment log10 drug-to-EC50 ratio for strain 1 Q80K baseline (unitless)") # Table S4 Full Model: Log10(1-e1) = 3.14
-    log10_phi_s2 <- 1.91; label("On-treatment log10 drug-to-EC50 ratio for strain 2 Q80K+D168E (unitless)") # Table S4 Full Model: Log10(1-e2) = 1.91
+    log10_ratio_conc_ec50_s1 <- 3.14; label("On-treatment log10 drug-to-EC50 ratio for strain 1 Q80K baseline (unitless)") # Table S4 Full Model: Log10(1-e1) = 3.14
+    log10_ratio_conc_ec50_s2 <- 1.91; label("On-treatment log10 drug-to-EC50 ratio for strain 2 Q80K+D168E (unitless)") # Table S4 Full Model: Log10(1-e2) = 1.91
   })
 
   model({
@@ -131,8 +131,8 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     ksuper <- exp(lksuper)
     fitness_s2 <- exp(lfitness_s2)
 
-    phi_s1 <- 10^log10_phi_s1
-    phi_s2 <- 10^log10_phi_s2
+    phi_s1 <- 10^log10_ratio_conc_ec50_s1
+    phi_s2 <- 10^log10_ratio_conc_ec50_s2
 
     # 2. Pre-treatment chronic steady-state initial conditions
     t0_ss <- kdeath_infected * kel_virus / (kinfect * prod_virus)

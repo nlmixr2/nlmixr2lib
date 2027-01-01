@@ -165,5 +165,9 @@ former_names:
   now: lemax_kill_nk
   models: 3
   step: greek-abbreviations
+- name: ldeltaf
+  now: lemax_fdepot
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed maximal drug-effect increment
 section: Paper-named mechanistic parameters

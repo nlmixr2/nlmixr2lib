@@ -445,7 +445,7 @@ quantification before day 15.
 * **beta in the all-patient model.** Table 3 reports `R0` rather than `beta`.
   `beta` is solved from the paper's `R0` definition with `F(0) = 0`; IIV is
   applied to `beta`, as in the authors' code, not to `R0`. The eta keeps the
-  name `etalbeta` (matching the age model) even though this file has no
+  name `etalkinfect` (matching the age model) even though this file has no
   `lbeta` fixed effect, which the naming-convention check reports as a
   warning.
 * **Age model values.** The parameters of the age-on-`kdeath_infected` model are not

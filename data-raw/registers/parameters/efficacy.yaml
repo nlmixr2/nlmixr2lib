@@ -133,5 +133,9 @@ former_names:
   now: efficacy_mutant
   models: 1
   step: incoming-models
+- name: epsart
+  now: efficacy_art
+  models: 1
+  step: greek-fused
 gloss: canonical fractional efficacy blocking a mechanistic step
 section: Paper-named mechanistic parameters

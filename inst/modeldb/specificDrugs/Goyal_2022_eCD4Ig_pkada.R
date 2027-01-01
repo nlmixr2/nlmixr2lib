@@ -41,8 +41,6 @@ Goyal_2022_eCD4Ig_pkada <- function() {
   # Liao_2020_adalimumab. central and peripheral1 are canonical.
   paper_specific_compartments <- c("ada")
 
-  paper_specific_parameters <- c("llambdad")
-
   units <- list(
     time = "day",
     dosing = "ug (eCD4Ig infused into blood; 1, 10 or 30 mg/kg * WT)",
@@ -107,7 +105,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S5: b50 = 0.14
     lkprod_ada_max <- log(93.3)
     label("Maximum ADA production rate rd (not stated)") # Table S5: rd = 93.3
-    llambdad <- log(4.4)
+    lkprod_ada_baseline <- log(4.4)
     label("Basal ADA production rate lambdad (not stated)") # Table S5: lambda_d = 4.4
     ltlag_ada <- log(9.3)
     label("Delay before ADA expansion tau (day)") # Table S5: tau = 9.3
@@ -123,7 +121,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
       0.67^2,
       0.65 * 0.67 * 0.60, 0.60^2
     ) # SD(kbt)=0.67, SD(cb)=0.60, corr(kbt,cb)=0.65
-    etalkel_ada_mediated + etallambdad ~ c(
+    etalkel_ada_mediated + etalkprod_ada_baseline ~ c(
       1.24^2,
       -0.94 * 1.24 * 1.61, 1.61^2
     ) # SD(kbd)=1.24, SD(lambdad)=1.61, corr(kbd,lambdad)=-0.94
@@ -148,7 +146,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     kel_ada_mediated <- exp(lkel_ada_mediated + etalkel_ada_mediated)
     km_ada_elimination <- exp(lkm_ada_elimination + etalkm_ada_elimination)
     kprod_ada_max <- exp(lkprod_ada_max + etalkprod_ada_max)
-    lambdad <- exp(llambdad + etallambdad)
+    kprod_ada_baseline <- exp(lkprod_ada_baseline + etalkprod_ada_baseline)
     tlag_ada <- exp(ltlag_ada + etaltlag_ada)
     d50 <- exp(lec50_ada_feedback + etalec50_ada_feedback)
 
@@ -162,8 +160,8 @@ Goyal_2022_eCD4Ig_pkada <- function() {
       kel_ada_mediated * central * ada / (1 + central / (km_ada_elimination * fb)) -
       kel * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(ada) <- lambdad + rt * central / (d50 * fb + central) - kel_ada * ada
-    ada(0) <- lambdad / kel_ada # Ad(0) = lambda_d / c_d (Methods, step 1)
+    d/dt(ada) <- kprod_ada_baseline + rt * central / (d50 * fb + central) - kel_ada * ada
+    ada(0) <- kprod_ada_baseline / kel_ada # Ad(0) = lambda_d / c_d (Methods, step 1)
 
     Cc <- central / fb # eCD4Ig concentration (ug/mL)
 

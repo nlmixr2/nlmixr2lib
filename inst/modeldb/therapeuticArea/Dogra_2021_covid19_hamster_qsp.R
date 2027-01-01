@@ -70,7 +70,6 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     "k_transport_coronary_vein",
     "k_transport_carotid_artery",
     "k_transport_jugular_vein",
-    "epsIFN",
     "Eexcr"
   )
 
@@ -195,7 +194,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
 
     # ---- Innate immunity: interferon (Table 1 hamster + Table 2) ----
     kprod_ifn_infected <- 3.67; label("IFN production rate from infected cells, mRNA.mL per gamma-actin per cell per day (not stated)") # Table 2 'PIFN'
-    epsIFN <- 2.59; label("IFN efficacy in suppressing viral production, gamma-actin per mRNA (not stated)") # Table 2 'epsilon'
+    slope_inhibition_ifn <- 2.59; label("IFN efficacy in suppressing viral production, gamma-actin per mRNA (not stated)") # Table 2 'epsilon'
     kprod_ifn_baseline <- fixed(38.8); label("Baseline IFN production rate, mRNA per gamma-actin per day (not stated)") # Table 1 hamster 'GIFN'
     kdeg_ifn <- fixed(24); label("Degradation rate of IFN (1/day)") # Table 1 hamster 'DIFN'
 
@@ -220,7 +219,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     # virus production is Pv * infected cells / (1 + epsIFN * IFN). The
     # reduced model has no antibody neutralization and no CD8-mediated
     # infected-cell death (those terms appear only in the full model).
-    supp <- 1 + epsIFN * IFN
+    supp <- 1 + slope_inhibition_ifn * IFN
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
     d/dt(yUH) <- -kinfect * yUH * v_upper

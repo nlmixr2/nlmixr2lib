@@ -63,5 +63,9 @@ former_names:
   now: lkint_il6
   models: 1
   step: short-stems
+- name: alphaAgE
+  now: kint_ag_e
+  models: 1
+  step: greek-fused
 gloss: canonical internalisation rate
 section: Paper-named mechanistic parameters

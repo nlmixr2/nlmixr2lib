@@ -136,8 +136,10 @@ isAnySymbol <- function(name) {
 }
 
 # The token pairs one map row implies in a model whose symbols are `symbols`.
-# `isOwn` is ownsLongerName()'s; by default every symbol counts.
-derivedPairs <- function(from, to, symbols, isOwn = isAnySymbol) {
+# `isOwn` is ownsLongerName()'s; by default every symbol counts. `takesEffects`
+# is FALSE for a state or an output, which no covariate effect is written on:
+# `cov_wt_v_csf` beside the state `csf` belongs to the computed volume `v_csf`.
+derivedPairs <- function(from, to, symbols, isOwn = isAnySymbol, takesEffects = TRUE) {
   old <- bareName(from)
   new <- bareName(to)
   stems <- list(c(from, to))
@@ -175,7 +177,7 @@ derivedPairs <- function(from, to, symbols, isOwn = isAnySymbol) {
   }
   # A covariate effect is written on the back-transformed name (`cov_wt_vd`) or,
   # for an additive shift of the log, on the `ini()` spelling (`cov_form_sol_lvd`).
-  for (st in stems) {
+  for (st in stems[takesEffects]) {
     for (e in grep(paste0("^(eta)?l?cov_.+_", gsub(".", "[.]", st[[1L]], fixed = TRUE), "$"), symbols, value = TRUE)) {
       lead <- substring(e, 1L, nchar(e) - nchar(st[[1L]]))
       before <- underscoreTokens(sub("^(eta)?l?cov_", "", sub("_$", "", lead)))
@@ -426,7 +428,13 @@ planModel <- function(file, rows) {
     rbind,
     Map(
       function(from, to) {
-        derived <- derivedPairs(from, to, union(variables, rows$from), function(name) isOwnName(text, name))
+        derived <- derivedPairs(
+          from,
+          to,
+          union(variables, rows$from),
+          isOwn = function(name) isOwnName(text, name),
+          takesEffects = !kindOf(text, from) %in% c("state", "output")
+        )
         cbind(derived, source = rep(from, nrow(derived)), stringsAsFactors = FALSE)
       },
       rows$from,

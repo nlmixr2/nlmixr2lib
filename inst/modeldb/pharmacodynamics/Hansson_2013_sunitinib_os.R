@@ -86,8 +86,6 @@ Hansson_2013_sunitinib_os <- function() {
     notes = "Hansson 2013 e85 Methods: 'The underlying distribution of the observed survival data was evaluated by exponential, Weibull, log-logistic, extreme value, and Gompertz probability density functions.' The Weibull was selected as the baseline-hazard form. Censoring was described by a separate Weibull (lambdacens = 0.0019/week, alphacens = 1.27 per Table 2) applied in simulations. n_events = 163 reported in the paper text ('The median number of simulated events (n = 151, range: 126-176) was in accordance with the number of observed events (n = 163)')."
   )
 
-  paper_specific_parameters <- c("llamcens_haz", "lalfacens_haz")
-
   ini({
     # ----------------------------------------------------------------------
     # Final estimates from Hansson 2013 e85 Table 2 'Survival model' block.
@@ -110,8 +108,8 @@ Hansson_2013_sunitinib_os <- function() {
     # a way that would parameterise the dropout sub-model separately;
     # values are point-only). Wrapped in fixed() per data-raw/registers/parameters/
     # 'Fixed parameters' guidance.
-    llamcens_haz  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
-    lalfacens_haz <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)
+    lhaz_rate_cens  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
+    lhaz_shape_cens <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)
 
     # ----------------------------------------------------------------------
     # IIV. The paper does not report estimated IIV for the OS hazard
@@ -132,8 +130,8 @@ Hansson_2013_sunitinib_os <- function() {
     # Back-transformed structural parameters
     haz_rate       <- exp(lhaz_rate)
     haz_shape      <- exp(lhaz_shape)
-    lamcens_haz   <- exp(llamcens_haz)
-    alfacens_haz  <- exp(lalfacens_haz)
+    haz_rate_cens   <- exp(lhaz_rate_cens)
+    haz_shape_cens  <- exp(lhaz_shape_cens)
 
     # Weibull baseline hazard with log-linear covariate modulators.
     # The DEL = 1e-6 small-time offset keeps the (lam * t)^(alpha - 1) term
@@ -149,7 +147,7 @@ Hansson_2013_sunitinib_os <- function() {
     sur          <- exp(-cumhaz)
 
     # Censoring Weibull (no covariate modulators).
-    hazard_cens <- lamcens_haz * alfacens_haz * (lamcens_haz * (t + del))^(alfacens_haz - 1)
+    hazard_cens <- haz_rate_cens * haz_shape_cens * (haz_rate_cens * (t + del))^(haz_shape_cens - 1)
     d/dt(cumhaz_cens) <- hazard_cens
     cumhaz_cens(0)    <- 0
     sur_cens          <- exp(-cumhaz_cens)

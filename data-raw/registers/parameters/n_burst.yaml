@@ -22,5 +22,9 @@ former_names:
   now: n_burst
   models: 4
   step: grandfathered-list
+- name: alphav
+  now: n_burst
+  models: 2
+  step: greek-fused
 gloss: viral burst size
 section: Parameters shared within one model lineage

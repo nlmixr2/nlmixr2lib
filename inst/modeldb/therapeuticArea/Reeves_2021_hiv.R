@@ -39,13 +39,7 @@ Reeves_2021_hiv <- function() {
   )
   vignette <- "Reeves_2021_hiv"
 
-  paper_specific_parameters <- c(
-    "ldur_deterministic_phase",
-    "lalphaS",
-    "ldeltaS",
-    "lkilling_exponent",
-    "lk_production_virus"
-  )
+  paper_specific_parameters <- c("ldur_deterministic_phase", "lkilling_exponent", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -114,9 +108,9 @@ Reeves_2021_hiv <- function() {
 
     ldur_deterministic_phase <- log(10.52)
     label("Deterministic phase duration from V0 to first positive viral load tdet (day)") # Table S2: tdet_pop = 10.52 days (RSE 5.69%)
-    lalphaS <- log(42.7)
+    lkprod_target <- log(42.7)
     label("Constant production rate of susceptible target cells alphaS (cells/uL/day)") # Table S2: alphaS_pop = 42.7 cells/uL/day (RSE 49.78%); no IIV in Model 2h
-    ldeltaS <- log(0.001)
+    lkdeath_target <- log(0.001)
     label("Natural death rate of susceptible target cells deltaS (1/day)") # Table S2: deltaS_pop = 0.001 1/day (RSE 28.17%)
     lkinfect <- -4.31 * log(10)
     label("Mass-action viral infectivity beta (uL/virion/day)") # Table S2: log10(beta)_pop = -4.31 (RSE 2.95%); 10^-4.31 = 4.898e-5 uL/virion/day
@@ -160,7 +154,7 @@ Reeves_2021_hiv <- function() {
     etaldur_deterministic_phase ~ 0.2704 # Table S2: omega_tdet = 0.52 (RSE 11.46%); 0.52^2
     etalkilling_exponent ~ 0.0484 # Table S2: omega_h = 0.22 (RSE 41.45%); 0.22^2
 
-    etaldeltaS + etalkinfect + etalk_production_virus + etalkdeath_infected ~ c(
+    etalkdeath_target + etalkinfect + etalk_production_virus + etalkdeath_infected ~ c(
       2.016400,
       1.332876, 1.972836,
       0.831391, -0.336698, 1.325475,
@@ -175,8 +169,8 @@ Reeves_2021_hiv <- function() {
   model({
     # 1. Individual parameters (Methods Section 4.2 & Table S2)
     dur_deterministic_phase <- exp(ldur_deterministic_phase + etaldur_deterministic_phase)
-    alphaS <- exp(lalphaS)
-    deltaS <- exp(ldeltaS + etaldeltaS)
+    kprod_target <- exp(lkprod_target)
+    kdeath_target <- exp(lkdeath_target + etalkdeath_target)
     kinfect <- exp(lkinfect + etalkinfect)
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
@@ -189,7 +183,7 @@ Reeves_2021_hiv <- function() {
     # target (S), infected (I) and virus (V) are in per-uL units, so
     # V(0) = V0 (copies/mL) / 1000 = 1e-5 copies/uL.
     V0_uL <- rbase_viral_load / 1000
-    S0 <- alphaS / deltaS
+    S0 <- kprod_target / kdeath_target
     I0 <- kel_virus * V0_uL / k_production_virus
 
     target(0) <- S0
@@ -201,7 +195,7 @@ Reeves_2021_hiv <- function() {
     # Guard infected with max(infected, 0) to prevent NaN from non-integer
     # power (h + 1) if LSODA makes a tiny negative trial excursion.
     I_pos <- max(infected, 0)
-    d/dt(target) <- alphaS - deltaS * target - kinfect * target * virus
+    d/dt(target) <- kprod_target - kdeath_target * target - kinfect * target * virus
     d/dt(infected) <- kinfect * target * virus - kdeath_infected * I_pos^(h + 1)
     d/dt(virus) <- k_production_virus * infected - kel_virus * virus - kinfect * target * virus
 

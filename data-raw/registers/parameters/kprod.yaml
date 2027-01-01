@@ -501,5 +501,37 @@ former_names:
   now: kprod_teff
   models: 1
   step: incoming-models
+- name: alphaAb
+  now: kprod_ab
+  models: 1
+  step: greek-fused
+- name: lalphaS
+  now: lkprod_target
+  models: 1
+  step: greek-fused
+- name: lambdaE
+  now: kprod_effector
+  models: 1
+  step: greek-fused
+- name: lambdaN
+  now: kprod_nk
+  models: 1
+  step: greek-fused
+- name: lambdad
+  now: kprod_ada_baseline
+  models: 2
+  step: greek-fused
+- name: llambdad
+  now: lkprod_ada_baseline
+  models: 1
+  step: greek-fused
+- name: lsigmai
+  now: lkprod_il6
+  models: 1
+  step: greek-fused
+- name: lsigmam
+  now: lkprod_macrophage_naive
+  models: 1
+  step: greek-fused
 gloss: canonical production rate
 section: Paper-named mechanistic parameters

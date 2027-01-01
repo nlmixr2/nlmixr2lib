@@ -109,7 +109,7 @@ Chen_2019_cinacalcet <- function() {
     etalrbase_ca ~ 0.0043465 # Table 4 'omega Ca0' = 6.60% CV
     etalratio ~ 0.49968 # Table 4 'omega Ratio' = 80.51% CV
     etalpow_pth ~ 0.81795 # Table 4 'omega Power on PTH' = 112.51% CV
-    etalambda_ro ~ 0.44696 # Table 4 'omega Power on RO' = 75.07% CV (exponential IIV on a negative typical value)
+    etapow_ro ~ 0.44696 # Table 4 'omega Power on RO' = 75.07% CV (exponential IIV on a negative typical value)
 
     # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV.
     # The printed %CV are SDs, not variances x 100. The FDA review of NDA 021688
@@ -152,7 +152,7 @@ Chen_2019_cinacalcet <- function() {
       lpow_pth_patient * (1 - hv) + lpow_pth_hv * hv + etalpow_pth
     )
     lambda_ro <- (pow_ro_patient * (1 - hv) + pow_ro_hv * hv) *
-      exp(etalambda_ro)
+      exp(etapow_ro)
 
     # Table 2 Eq. 6: Kin,Ca = Ca0 * Kout,Ca
     kin_ca <- rbase_ca * kout_ca

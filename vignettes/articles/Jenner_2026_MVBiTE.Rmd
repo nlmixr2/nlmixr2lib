@@ -102,8 +102,8 @@ ptab <- tibble::tribble(
   "kmBite (gamma)", "4.25e-3", "4.25e-3", "ug/mL", "Table 2 (S2 Fig)",
   "dD", "5.8", "5.8", "1/day", "Table 2, Fig 4C-E",
   "dV", "23.11", "23.11", "1/day", "Table 2 (S1 Fig)",
-  "alphav", "100.56", "100.56", "virions/cell", "Table 2 (S1 Fig)",
-  "alphab", "4.6e4", "87.85", "1/cell", "Table 2 / S1 sec 3",
+  "n_burst", "100.56", "100.56", "virions/cell", "Table 2 (S1 Fig)",
+  "prod_bite", "4.6e4", "87.85", "1/cell", "Table 2 / S1 sec 3",
   "dB", "2.65", "2.65", "1/day", "Table 2, Fig 4C-E",
   "k_recruitment_t_cell", "28.7", "28.7", "1/day", "Table 2, Fig 4C-E",
   "dT", "0.35", "0.35", "1/day", "Table 2 (ref 47)",
@@ -145,7 +145,7 @@ mouse_arm <- function(virus = FALSE, bite = FALSE, pars = NULL, tmax = 25) {
 arms <- dplyr::bind_rows(
   dplyr::mutate(mouse_arm(FALSE, FALSE, c(tcell0 = 0)), arm = "mock (control)"),
   dplyr::mutate(mouse_arm(FALSE, TRUE), arm = "BiTE only"),
-  dplyr::mutate(mouse_arm(TRUE, FALSE, c(alphab = 0)), arm = "MV only"),
+  dplyr::mutate(mouse_arm(TRUE, FALSE, c(prod_bite = 0)), arm = "MV only"),
   dplyr::mutate(mouse_arm(TRUE, TRUE), arm = "MV-BiTE")
 )
 arms$arm <- factor(arms$arm, levels = c("mock (control)", "BiTE only", "MV only", "MV-BiTE"))

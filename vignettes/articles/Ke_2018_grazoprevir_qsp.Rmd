@@ -172,7 +172,7 @@ shared_trace |>
 
 ```{r source-trace-subjects, echo = FALSE}
 subj_trace <- tibble::tribble(
-  ~subject,    ~p_day, ~c_day, ~kcure, ~ksuper, ~log10_phi_s1, ~strains_summary,                                                                                                    ~source_loc,
+  ~subject,    ~p_day, ~c_day, ~kcure, ~ksuper, ~log10_ratio_conc_ec50_s1, ~strains_summary,                                                                                                    ~source_loc,
   "Subject 1", 28.1,   7.74,   0.17,   3.62,    3.64,          "s2(Red A156T/V): I0=-2.58, r=0.67, EC50x=280; s3(Blue Y56H+D168N/V): I0=-10.29, r=0.79, phi=-0.29; s4(Green D168T/E): I0=-7.88, r=0.87, phi=0.63; s5(Orange R155G/W): I0=-6.17, r=0.62, EC50x=3080", "SI Table S2, S3 (Full Model)",
   "Subject 2", 14.3,   12.75,  0.12,   2.47,    3.14,          "s2(Green Q80K+D168E): I0=-4.8, r=1.55, phi=1.91",                                                                   "SI Table S2, S4 (Full Model)",
   "Subject 3", 33.4,   9.23,   0.12,   0.03,    3.76,          "s2(LtBlue Q80K+Y56H): I0=-9.18, r=0.96, phi=0.32; s3(Green Q80K+D168E): I0=-14.45, r=1.99, phi=1.18; s4(DkBlue Q80K+Y56H+R62K): I0=-14.24, r=1.97, phi=1.24", "SI Table S2, S5 (Full Model)",
@@ -186,7 +186,7 @@ subj_trace |>
     "c (1/day)"       = c_day,
     "kcure (1/day)"   = kcure,
     "ksuper"          = ksuper,
-    "log10(D/EC50,1)" = log10_phi_s1,
+    "log10(D/EC50,1)" = log10_ratio_conc_ec50_s1,
     "Mutant strain parameters (I0 = log10(I0,i/I0,1), phi = log10(D/EC50,i))" = strains_summary,
     "Source"          = source_loc
   ) |>
@@ -412,7 +412,7 @@ pub_s8 <- tibble::tribble(
 
 calc_s8 <- lapply(seq_along(models), function(idx) {
   th <- models[[idx]]$theta
-  phi1 <- 10^th[["log10_phi_s1"]]
+  phi1 <- 10^th[["log10_ratio_conc_ec50_s1"]]
   eps1 <- phi1 / (1 + phi1)
   kc <- exp(th[["lkcure"]])
   cr <- kc * log10(1 + phi1)
@@ -590,9 +590,9 @@ mod4_sup <- models[[4]] |> rxode2::ini(c(
   lfitness_s2 = log(0.67),
   lfitness_s3 = log(0.73),
   lfitness_s4 = log(0.89),
-  log10_phi_s1 = 5.00,
-  log10_phi_s3 = -0.83,
-  log10_phi_s4 = 2.05
+  log10_ratio_conc_ec50_s1 = 5.00,
+  log10_ratio_conc_ec50_s3 = -0.83,
+  log10_ratio_conc_ec50_s4 = 2.05
 ))
 
 sol4_sup <- rxode2::rxSolve(mod4_sup, ev_fig2, rtol = 1e-10, atol = 1e-12) |>

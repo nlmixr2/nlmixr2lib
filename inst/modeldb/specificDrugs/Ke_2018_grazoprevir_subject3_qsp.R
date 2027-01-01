@@ -42,10 +42,10 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     "log10_i0_s2",
     "log10_i0_s3",
     "log10_i0_s4",
-    "log10_phi_s1",
-    "log10_phi_s2",
-    "log10_phi_s3",
-    "log10_phi_s4",
+    "log10_ratio_conc_ec50_s1",
+    "log10_ratio_conc_ec50_s2",
+    "log10_ratio_conc_ec50_s3",
+    "log10_ratio_conc_ec50_s4",
     "lfitness_s2",
     "lfitness_s3",
     "lfitness_s4",
@@ -162,10 +162,10 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     lfitness_s3 <- log(1.99); label("Relative replication fitness of strain 3 Q80K+D168E (unitless)") # Table S5 Full Model: r3 (green) = 1.99
     lfitness_s4 <- log(1.97); label("Relative replication fitness of strain 4 Q80K+Y56H+R62K (unitless)") # Table S5 Full Model: r4 (dark blue) = 1.97
 
-    log10_phi_s1 <- 3.76; label("On-treatment log10 drug-to-EC50 ratio for strain 1 Q80K baseline (unitless)") # Table S5 Full Model: Log10(1-e1) = 3.76
-    log10_phi_s2 <- 0.32; label("On-treatment log10 drug-to-EC50 ratio for strain 2 Q80K+Y56H (unitless)") # Table S5 Full Model: Log10(1-e2) = 0.32
-    log10_phi_s3 <- 1.18; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Q80K+D168E (unitless)") # Table S5 Full Model: Log10(1-e3) = 1.18
-    log10_phi_s4 <- 1.24; label("On-treatment log10 drug-to-EC50 ratio for strain 4 Q80K+Y56H+R62K (unitless)") # Table S5 Full Model: Log10(1-e4) = 1.24
+    log10_ratio_conc_ec50_s1 <- 3.76; label("On-treatment log10 drug-to-EC50 ratio for strain 1 Q80K baseline (unitless)") # Table S5 Full Model: Log10(1-e1) = 3.76
+    log10_ratio_conc_ec50_s2 <- 0.32; label("On-treatment log10 drug-to-EC50 ratio for strain 2 Q80K+Y56H (unitless)") # Table S5 Full Model: Log10(1-e2) = 0.32
+    log10_ratio_conc_ec50_s3 <- 1.18; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Q80K+D168E (unitless)") # Table S5 Full Model: Log10(1-e3) = 1.18
+    log10_ratio_conc_ec50_s4 <- 1.24; label("On-treatment log10 drug-to-EC50 ratio for strain 4 Q80K+Y56H+R62K (unitless)") # Table S5 Full Model: Log10(1-e4) = 1.24
   })
 
   model({
@@ -179,10 +179,10 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     fitness_s3 <- exp(lfitness_s3)
     fitness_s4 <- exp(lfitness_s4)
 
-    phi_s1 <- 10^log10_phi_s1
-    phi_s2 <- 10^log10_phi_s2
-    phi_s3 <- 10^log10_phi_s3
-    phi_s4 <- 10^log10_phi_s4
+    phi_s1 <- 10^log10_ratio_conc_ec50_s1
+    phi_s2 <- 10^log10_ratio_conc_ec50_s2
+    phi_s3 <- 10^log10_ratio_conc_ec50_s3
+    phi_s4 <- 10^log10_ratio_conc_ec50_s4
 
     # 2. Pre-treatment chronic steady-state initial conditions
     t0_ss <- kdeath_infected * kel_virus / (kinfect * prod_virus)

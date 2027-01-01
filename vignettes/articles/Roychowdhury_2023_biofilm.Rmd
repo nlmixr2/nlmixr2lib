@@ -99,7 +99,7 @@ end of the simulation for continuous exposure).
 | Combination structure | -- | Section 3 (last paragraph); Figure 8A |
 | `kgrow` (mu_B, growth rate, 1/h) | 0.0321 / 0.0001 | Table 1 |
 | `kkill_biofilm` ((ug/mL)^-gamma/h) | 0.0002 / 0.0082 | Table 1 |
-| `betadiff` (beta, normalised diffusivity, 1/h) | 0.2088 / 0.3986 | Table 1 |
+| `kdiff_biofilm` (beta, normalised diffusivity, 1/h) | 0.2088 / 0.3986 | Table 1 |
 | `hill` (gamma, cooperativity) | 3.5330 / 4.4313 | Table 1 |
 | `ktr` (k_t, transit rate, 1/h) | 0.5424 / 1.8924 | Table 1 |
 | `bl_viable` (initial viable biovolume) | 0.81 / 0.89 | Section 2.2 |

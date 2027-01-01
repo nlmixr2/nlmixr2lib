@@ -570,6 +570,10 @@ test_that("a derived spelling that belongs to a longer name of the model is left
   )
   expect_identical(sort(effect$old), c("central", "cov_wt_central"))
   expect_identical(effect$new[effect$old == "cov_wt_central"], "cov_wt_plasma")
+  # A state takes no covariate effect, so one that ends in its name is left to
+  # the computed variable it belongs to, which nothing declares.
+  state <- tool$derivedPairs("csf", "csf_total", c("csf", "v_csf", "cov_wt_v_csf"), takesEffects = FALSE)
+  expect_identical(state$old, "csf")
   # No name to derive from is no pair, not an error.
   expect_identical(nrow(tool$derivedPairs("lka", "lktr", character())), 0L)
 })

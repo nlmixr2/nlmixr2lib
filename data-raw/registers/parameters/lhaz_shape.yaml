@@ -146,5 +146,17 @@ former_names:
   now: lhaz_shape_drop
   models: 1
   step: greek-abbreviations
+- name: alphd
+  now: haz_shape_dropout
+  models: 1
+  step: greek-fused
+- name: alphh
+  now: haz_shape_os
+  models: 1
+  step: greek-fused
+- name: lalfacens_haz
+  now: lhaz_shape_cens
+  models: 1
+  step: greek-fused
 gloss: canonical shape of a log-logistic hazard
 section: Paper-named mechanistic parameters

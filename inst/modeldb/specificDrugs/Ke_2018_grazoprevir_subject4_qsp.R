@@ -43,9 +43,9 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     "log10_i0_s2",
     "log10_i0_s3",
     "log10_i0_s4",
-    "log10_phi_s1",
-    "log10_phi_s3",
-    "log10_phi_s4",
+    "log10_ratio_conc_ec50_s1",
+    "log10_ratio_conc_ec50_s3",
+    "log10_ratio_conc_ec50_s4",
     "lfitness_s2",
     "lfitness_s3",
     "lfitness_s4",
@@ -163,9 +163,9 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     lfitness_s3 <- log(0.80); label("Relative replication fitness of strain 3 Y56H+D168V (unitless)") # Table S6 Full Model: r3 (blue) = 0.80 (0.78, 0.81)
     lfitness_s4 <- log(0.92); label("Relative replication fitness of strain 4 D168E/A/Y (unitless)") # Table S6 Full Model: r4 (green) = 0.92 (0.87, 0.95)
 
-    log10_phi_s1 <- 3.12; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S6 Full Model: Log10(1-e1) = 3.12 (3.0, 3.18)
-    log10_phi_s3 <- 0.84; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Y56H+D168V (unitless)") # Table S6 Full Model: Log10(1-e3) = 0.84 (0.75, 0.89)
-    log10_phi_s4 <- 0.94; label("On-treatment log10 drug-to-EC50 ratio for strain 4 D168E/A/Y (unitless)") # Table S6 Full Model: Log10(1-e4) = 0.94 (0.83, 0.98)
+    log10_ratio_conc_ec50_s1 <- 3.12; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S6 Full Model: Log10(1-e1) = 3.12 (3.0, 3.18)
+    log10_ratio_conc_ec50_s3 <- 0.84; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Y56H+D168V (unitless)") # Table S6 Full Model: Log10(1-e3) = 0.84 (0.75, 0.89)
+    log10_ratio_conc_ec50_s4 <- 0.94; label("On-treatment log10 drug-to-EC50 ratio for strain 4 D168E/A/Y (unitless)") # Table S6 Full Model: Log10(1-e4) = 0.94 (0.83, 0.98)
   })
 
   model({
@@ -179,10 +179,10 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     fitness_s3 <- exp(lfitness_s3)
     fitness_s4 <- exp(lfitness_s4)
 
-    phi_s1 <- 10^log10_phi_s1
+    phi_s1 <- 10^log10_ratio_conc_ec50_s1
     phi_s2 <- phi_s1 / ec50_ratio_s2
-    phi_s3 <- 10^log10_phi_s3
-    phi_s4 <- 10^log10_phi_s4
+    phi_s3 <- 10^log10_ratio_conc_ec50_s3
+    phi_s4 <- 10^log10_ratio_conc_ec50_s4
 
     # 2. Pre-treatment chronic steady-state initial conditions
     t0_ss <- kdeath_infected * kel_virus / (kinfect * prod_virus)

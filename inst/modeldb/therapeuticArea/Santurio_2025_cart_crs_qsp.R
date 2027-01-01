@@ -55,19 +55,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     "Ma",
     "IL6"
   )
-  paper_specific_parameters <- c(
-    "lbetab",
-    "lbetac",
-    "lbetak",
-    "ldeltai",
-    "ldeltam",
-    "lk_ci_ce",
-    "lsf_kkill_antigen_negative",
-    "lsigmai",
-    "lsigmam",
-    "lk_cp_ce",
-    "lk_memory_formation"
-  )
+  paper_specific_parameters <- c("lk_ci_ce", "lsf_kkill_antigen_negative", "lk_cp_ce", "lk_memory_formation")
 
   compartmentData <- list(
     CI = list(analyte = "injected CAR-T cells", units = "cells", specimen = "blood cell", verified = TRUE),
@@ -145,21 +133,21 @@ Santurio_2025_cart_crs_qsp <- function() {
     # -------------------------------------------------------------------
     # Macrophage and IL-6 layer (Eqs 8-11). Patient M44 fitted values, S3 Table.
     # -------------------------------------------------------------------
-    lsigmam <- log(1.04e8)
+    lkprod_macrophage_naive <- log(1.04e8)
     label("Basal production rate of naive macrophages; sigmaM (cells/day)") # S3 Table, patient M44 sigmaM = 1.04e8
-    ldeltam <- log(0.6286)
+    lkdeath_macrophage <- log(0.6286)
     label("Macrophage death rate (naive and activated); deltaM (1/day)") # S3 Table, patient M44 deltaM = 0.6286
-    lsigmai <- log(29.901)
+    lkprod_il6 <- log(29.901)
     label("Endogenous IL-6 production rate; sigmaI (ng/(L*day))") # S3 Table, patient M44 sigmaI = 29.901 (= deltaI * min IL-6; S2 Table note G)
-    ldeltai <- log(5.9801)
+    lkdeg_il6 <- log(5.9801)
     label("IL-6 natural decay rate; deltaI (1/day)") # S3 Table, patient M44 deltaI = 5.9801
     lksyn_il6_macrophage <- log(1.621e-6)
     label("IL-6 release rate by activated macrophages; alpha (ng/(L*day*cell))") # S3 Table, patient M44 alpha = 1.621e-6
-    lbetab <- log(9.777e-12)
+    lkact_macrophage_antigen_binding <- log(9.777e-12)
     label("Macrophage activation rate, antigen-binding mechanism; betaB (1/(day*cell))") # S3 Table, patient M44 betaB = 9.777e-12
-    lbetak <- log(7.038e-15)
+    lkact_macrophage_damps <- log(7.038e-15)
     label("Macrophage activation rate, DAMPs-release mechanism; betaK (1/(day*cell))") # S3 Table, patient M44 betaK = 7.038e-15
-    lbetac <- log(6.92e-9)
+    lkact_macrophage_cd40_contact <- log(6.92e-9)
     label("Macrophage activation rate, CD40-CD40L contact mechanism; betaC (1/(day*cell))") # S3 Table, patient M44 CD40 term (row 'betaM') = 6.92e-9
     lec50_cd40_contact <- fixed(log(1e10))
     label("Half-saturation constant for CD40-contact activation; C (cells)") # S2/S3 Table C = 1e10 (fixed; within [1e9, 1e11] macrophage range)
@@ -194,14 +182,14 @@ Santurio_2025_cart_crs_qsp <- function() {
     sf_kkill_antigen_negative <- exp(lsf_kkill_antigen_negative)
     tsmax <- exp(ltsmax)
     k_cp_ce <- exp(lk_cp_ce)
-    sigmaM <- exp(lsigmam)
-    deltaM <- exp(ldeltam)
-    sigmaI <- exp(lsigmai)
-    deltaI <- exp(ldeltai)
+    sigmaM <- exp(lkprod_macrophage_naive)
+    deltaM <- exp(lkdeath_macrophage)
+    sigmaI <- exp(lkprod_il6)
+    deltaI <- exp(lkdeg_il6)
     ksyn_il6_macrophage <- exp(lksyn_il6_macrophage)
-    betaB <- exp(lbetab)
-    betaK <- exp(lbetak)
-    betaC <- exp(lbetac)
+    betaB <- exp(lkact_macrophage_antigen_binding)
+    betaK <- exp(lkact_macrophage_damps)
+    betaC <- exp(lkact_macrophage_cd40_contact)
     Csat <- exp(lec50_cd40_contact)
 
     CI(0) <- exp(lrbase_cart_injected)

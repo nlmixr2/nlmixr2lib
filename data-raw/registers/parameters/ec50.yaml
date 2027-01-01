@@ -407,5 +407,13 @@ former_names:
   now: ec50_death
   models: 1
   step: incoming-models
+- name: thetaRev
+  now: ec50_rev
+  models: 1
+  step: greek-fused
+- name: thetaTat
+  now: ec50_tat
+  models: 1
+  step: greek-fused
 gloss: canonical bare effect-compartment EC50
 section: Paper-named mechanistic parameters

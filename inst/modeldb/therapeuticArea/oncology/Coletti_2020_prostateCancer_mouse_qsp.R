@@ -65,7 +65,6 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     "kantiII",
     "kantiMM",
     "kantiRR",
-    "lamICB",
     "kmigrate_ctl",
     "kmigrate_dc",
     "kmigrate_treg",
@@ -330,7 +329,7 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     kel_anti_il2  <- fixed(9.90e-2); label("Anti-IL-2 antibody decay rate, t1/2 = 7 day (1/day)")            # Table S1, p. 12 & Eq. 16: 'lamAI' = 9.90e-2 day^-1
     kel_anti_treg  <- fixed(9.90e-2); label("Anti-Treg antibody decay rate, t1/2 = 7 day (1/day)")            # Table S1, p. 12 & Eq. 17: 'lamAR' = 9.90e-2 day^-1
     kel_anti_mdsc  <- fixed(4.75);    label("Cabozantinib (anti-MDSC) decay rate, t1/2 = 3.5 h (1/day)")      # Table S1, p. 12 & Eq. 18: 'lamAM' = 4.75 day^-1
-    lamICB <- fixed(1.39e-1); label("ICB antibody cocktail decay rate, t1/2 = 5 day (1/day)")         # Table S1, p. 12 & Eq. 19: 'lamICB' = 1.39e-1 day^-1
+    kel_icb <- fixed(1.39e-1); label("ICB antibody cocktail decay rate, t1/2 = 5 day (1/day)")         # Table S1, p. 12 & Eq. 19: 'lamICB' = 1.39e-1 day^-1
   })
 
   model({
@@ -394,7 +393,7 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     d/dt(antiI) <- -kel_anti_il2 * antiI                                             # Eq. 16 (anti-IL-2)
     d/dt(antiR) <- -kel_anti_treg * antiR                                             # Eq. 17 (anti-Treg)
     d/dt(antiM) <- -kel_anti_mdsc * antiM                                             # Eq. 18 (cabozantinib / anti-MDSC)
-    d/dt(ICB)   <- -lamICB * ICB                                              # Eq. 19 (anti-CTLA-4 + anti-PD-1 ICB)
+    d/dt(ICB)   <- -kel_icb * ICB                                              # Eq. 19 (anti-CTLA-4 + anti-PD-1 ICB)
 
     # ---- Observable (ColettiPCa.m y1 = X1 + X2) -----------------------------
     tumor_total <- tumorTot

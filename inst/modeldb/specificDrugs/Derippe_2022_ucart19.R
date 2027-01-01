@@ -60,7 +60,7 @@ Derippe_2022_ucart19 <- function() {
   paper_specific_parameters <- c(
     "autologous_like",
     "baseline_il7",
-    "deltak_cmem",
+    "kcmem_increment",
     "elim_emfold",
     "elim_scmfold",
     "expansion_cm_from_scm",
@@ -296,7 +296,7 @@ Derippe_2022_ucart19 <- function() {
     label("Complement of first-order SCM-to-CM transformation (1/day)") # Table S1 (fixed)
     kcmem_low <- fixed(0.002)
     label("Basal TCM-to-TEM transformation rate (1/day)") # Table S1 (fixed)
-    deltak_cmem <- fixed(0.2)
+    kcmem_increment <- fixed(0.2)
     label("Added TCM-to-TEM rate during expansion and contraction (1/day)") # Table S1 (fixed)
     tend_cmemhigh <- fixed(15)
     label("Time after expansion end when high TCM-to-TEM transformation stops (day)") # Table S1 (fixed)
@@ -443,7 +443,7 @@ Derippe_2022_ucart19 <- function() {
     if (t < 14 + texpanstart) {
       kCMEM <- kcmem_low
     } else if (t < 14 + texpanstart + durationexpansion + tend_cmemhigh) {
-      kCMEM <- kcmem_low + deltak_cmem
+      kCMEM <- kcmem_low + kcmem_increment
     } else {
       kCMEM <- kcmem_low
     }

@@ -133,7 +133,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "C_GCSF_cent_ref",
     "D_GCSF_F",
     "D_GCSF_P",
-    "Delta_SO2",
+    "diff_so2_arteriovenous",
     "EPO_Vc",
     "EPO_serum_0",
     "HB_nor",
@@ -780,7 +780,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     b_EPO          <- fixed(log(200)) ; label("Sensitivity of endogenous EPO production to kidney pO2 (unitless)") # Supp Table A.2, p. 11 (set [6,7])
     P50_O2         <- fixed(26.5)     ; label("Oxygen tension at 50% hemoglobin saturation (mmHg)")            # Supp Table A.2, p. 11 ([6,7])
     P_A_O2_nor     <- fixed(97)       ; label("Normal arterial oxygen tension (mmHg)")                         # Supp Table A.2, p. 11 ([6,7])
-    Delta_SO2      <- fixed(20)       ; label("Normal arteriovenous hemoglobin oxygen desaturation (%)")       # Supp Table A.2, p. 11 ([6,7])
+    diff_so2_arteriovenous      <- fixed(20)       ; label("Normal arteriovenous hemoglobin oxygen desaturation (%)")       # Supp Table A.2, p. 11 ([6,7])
     hill_O2       <- fixed(2.65)     ; label("Hill coefficient of hemoglobin oxygen dissociation curve (unitless)") # Supp Table A.2, p. 11 ([6,7])
     EPO_Vc         <- fixed(0.032)    ; label("EPO central distribution volume per body weight (L/kg)")        # Supp Table A.5, p. 21 (set [9])
     EPO_serum_0    <- fixed(15)       ; label("Baseline endogenous serum EPO concentration (IU/L)")            # Supp Table A.5, p. 21 (set [9])
@@ -1178,9 +1178,9 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # 8. Endogenous EPO production & EPO PK/TMDD (Supplement pp. 11-14)
     # =========================================================================
     S_O2_art   <- 100 / ((P50_O2 / P_A_O2_nor)^hill_O2 + 1)
-    S_O2_nor   <- S_O2_art - Delta_SO2
+    S_O2_nor   <- S_O2_art - diff_so2_arteriovenous
     P_t_O2_nor <- P50_O2 * (S_O2_nor / (100 - S_O2_nor))^(1 / hill_O2)
-    S_O2       <- min(max(S_O2_art - Delta_SO2 * (RET_nor + ERY_nor) / max(RET + ERY_total, 1e-12), 0.001), 99.999)
+    S_O2       <- min(max(S_O2_art - diff_so2_arteriovenous * (RET_nor + ERY_nor) / max(RET + ERY_total, 1e-12), 0.001), 99.999)
     P_t_O2     <- P50_O2 * (S_O2 / (100 - S_O2))^(1 / hill_O2)
     EPO_prod   <- P_endo_max_EPO * exp(-b_EPO * P_t_O2 / P_t_O2_nor)
 

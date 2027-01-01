@@ -309,5 +309,9 @@ former_names:
   now: lkgrow_virus
   models: 1
   step: incoming-models
+- name: llambdap
+  now: lkgrow_proliferative
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed growth-rate parameter
 section: Paper-named mechanistic parameters

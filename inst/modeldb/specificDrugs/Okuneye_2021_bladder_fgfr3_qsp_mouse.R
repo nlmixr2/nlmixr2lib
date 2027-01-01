@@ -56,7 +56,6 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
   paper_specific_parameters <- c(
     "receptor_fgfr3_total",
-    "gammaT",
     "receptor_pd1_per_ctl",
     "receptor_pdl1_per_cell",
     "ratio_pdl1_upregulation"
@@ -158,7 +157,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     kgrow <- fixed(0.337)  ; label("Intrinsic (FGFR3-independent) tumor proliferation rate (1/day)")  # Table 2 alpha1 = 0.337 d^-1 (best fit, this paper; 95% CI 0.33-0.3439)
     kgrow_fgfr3 <- fixed(0.00774); label("FGFR3-mediated tumor proliferation rate (1/day)")                 # Table 2 alpha2 = 0.00774 d^-1 (best fit, this paper; 95% CI 0.0072-0.01)
     kkill_ctl <- fixed(1.1e-7) ; label("Cytotoxic-T-cell-mediated tumor death rate (1/(cell*day))")       # Table 2 delta1 = 1.1e-7 cell^-1 d^-1, baseline of (1-2.5)e-7, ref [19]
-    gammaT <- fixed(0.3018) ; label("FGFR3-enhanced tumor survival sensitivity (unitless)")            # Table 2 gammaT = 0.3018 (best fit, this paper; 95% CI 0.3-0.304)
+    slope_inhibition_kkill_ctl_fgfr3 <- fixed(0.3018) ; label("FGFR3-enhanced tumor survival sensitivity (unitless)")            # Table 2 gammaT = 0.3018 (best fit, this paper; 95% CI 0.3-0.304)
 
     # --- Cytotoxic T cell dynamics (Table 2, "T cell related") ---
     kin_ctl     <- fixed(1.3e4)    ; label("T cell recruitment/activation rate (cell/day)")             # Table 2 mu = 1.3e4, baseline of (1-2)e4, ref [19] (table prints cell^-1 d^-1; dimensionally cell d^-1)
@@ -193,7 +192,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # FGFR-dependent tumor proliferation P(T,phiD) and cytotoxic death
     # D(T,Y,phiD), as defined inside Equation 3 (each includes the T factor).
     pprolif <- (kgrow + kgrow_fgfr3 * phiD) * tumor
-    ddeath <- kkill_ctl * ctl / (1 + gammaT * phiD) * tumor
+    ddeath <- kkill_ctl * ctl / (1 + slope_inhibition_kkill_ctl_fgfr3 * phiD) * tumor
 
     # Molar PD-1 and PD-L1 within the tumor microenvironment (Equations 5-6).
     pd1 <- receptor_pd1_per_ctl * ctl

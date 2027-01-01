@@ -33,8 +33,6 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
   )
   vignette <- "Brown_2017_sofosbuvir_ledipasvir"
   paper_specific_parameters <- c(
-    "alphad1r",
-    "alphas",
     "fracres0",
     "lec50d1r",
     "lec50d1s",
@@ -133,7 +131,7 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     label("Log Hill coefficient of LDV for the susceptible population, HD1-s (unitless)") # Table 2: HD1-s 0.997
     lhill_sof_susceptible <- log(2.985)
     label("Log Hill coefficient of SOF for the susceptible population, HD2-s (unitless)") # Table 2: HD2-s 2.985
-    alphas <- 0.315
+    greco_int_susceptible <- 0.315
     label("Greco URSA drug-interaction term for the susceptible population, alpha-s (unitless)") # Table 2: alpha-s 0.315 (95% CI -0.15 to 2.4; CI crosses 0 = additive)
 
     # ---- LDV-resistant subpopulation (Table 2) ----
@@ -145,7 +143,7 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     label("Log EC50 of LDV for the LDV-resistant population, EC50-D1R (pg/mL)") # Table 2: EC50-D1R 18.625 pg/ml (4.5-fold higher than EC50-D1s)
     lhill_ldv_resistant <- log(3.253)
     label("Log Hill coefficient of LDV for the LDV-resistant population, HD1-R (unitless)") # Table 2: HD1-R 3.253
-    alphad1r <- 0.334
+    greco_int_resistant <- 0.334
     label("Greco URSA drug-interaction term for the LDV-resistant population, alpha-D1r (unitless)") # Table 2: alpha-D1r 0.334 (95% CI -2.6 to 0.63; CI crosses 0 = additive)
 
     # ---- Shared carrying capacity (Table 2) ----
@@ -189,7 +187,7 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     # reach machine precision from the dominant-single-drug seed; see vignette).
     c1s <- d1 / ec50d1s
     c2s <- d2 / ec50d2s
-    c3s <- alphas * c1s * c2s
+    c3s <- greco_int_susceptible * c1s * c2s
     a1s <- 1 / hill_ldv_susceptible
     a2s <- 1 / hill_sof_susceptible
     a3s <- 0.5 / hill_ldv_susceptible + 0.5 / hill_sof_susceptible
@@ -236,7 +234,7 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     # and alpha but the shared SOF EC50/Hill (it stays fully SOF-susceptible).
     c1r <- d1 / ec50d1r
     c2r <- d2 / ec50d2s
-    c3r <- alphad1r * c1r * c2r
+    c3r <- greco_int_resistant * c1r * c2r
     a1r <- 1 / hill_ldv_resistant
     a2r <- 1 / hill_sof_susceptible
     a3r <- 0.5 / hill_ldv_resistant + 0.5 / hill_sof_susceptible

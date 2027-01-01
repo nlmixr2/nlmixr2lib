@@ -307,5 +307,25 @@ former_names:
   now: kel_mtx
   models: 3
   step: greek-abbreviations
+- name: betaAb
+  now: kel_ab
+  models: 1
+  step: greek-fused
+- name: betaCmp
+  now: kel_cmp
+  models: 1
+  step: greek-fused
+- name: betaMS
+  now: kel_ms
+  models: 1
+  step: greek-fused
+- name: kclear_virion
+  now: kel_virus
+  models: 1
+  step: greek-fused
+- name: lamICB
+  now: kel_icb
+  models: 1
+  step: greek-fused
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

@@ -185,8 +185,6 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     "vmaxc_lung",
     "vmaxc_lung_ceo1",
     "mwceo",
-    "alphal",
-    "alphalu",
     "vmaxc1",
     "kmlu1",
     "vmaxc1o",
@@ -257,8 +255,8 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     km_oxidation_lung <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
 
     # --- Split of CP oxidation to 1-CEO vs 2-CEO (Table 1, mouse) ------------
-    alphal <- fixed(0.02); label("Fraction of liver CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHAL
-    alphalu <- fixed(0.03); label("Fraction of lung CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHALU
+    fm_liver_ceo1 <- fixed(0.02); label("Fraction of liver CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHAL
+    fm_lung_ceo1 <- fixed(0.03); label("Fraction of lung CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHALU
     # BETA is the fraction of formed 1-CEO that escapes intracellular first-pass
     # hydration to the diol and is available for distribution / metabolism.
     # Table 1 reports 0.33; equivalently 1 - 0.67, the 67% of butadiene-derived
@@ -364,10 +362,10 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # two oxiranes (mg/h of CP mass).
     ram <- vmax * cvl / (km + cvl)
     ramlu <- vmaxlu * cvlu / (km_oxidation_lung + cvlu)
-    ramcp_1ceo <- ram * alphal
-    ramcp_2ceo <- ram * (1 - alphal)
-    ramlucp_1ceo <- ramlu * alphalu
-    ramlucp_2ceo <- ramlu * (1 - alphalu)
+    ramcp_1ceo <- ram * fm_liver_ceo1
+    ramcp_2ceo <- ram * (1 - fm_liver_ceo1)
+    ramlucp_1ceo <- ramlu * fm_lung_ceo1
+    ramlucp_2ceo <- ramlu * (1 - fm_lung_ceo1)
 
     # -------------------------------------------------------------------
     # 4. Parent CP mass balance (amounts, mg).

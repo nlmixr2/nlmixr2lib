@@ -50,11 +50,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     "kentry",
     "kftop",
     "kupCPT",
-    "kupSN",
-    "phiABCcpt",
-    "phiABCsn",
-    "phiCES",
-    "phiUGT"
+    "kupSN"
   )
   units <- list(
     time = "h",
@@ -189,10 +185,10 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     kdprot <- fixed(1); label("Enzyme/transporter degradation rate (1/h)") # Eq. 12 text: kd set to 1 so mean protein activity = 1
     kdtop <- fixed(1); label("TOP1 degradation rate (1/h)") # Not tabulated; assumed = kdprot (common protein kd=1), giving TOP1 steady state kftop/kdtop = 0.018 uM (Text S1: TOP1 total ~0.025 uM)
     period_circadian <- fixed(26.833); label("Circadian period (h)") # Table 1 / Results: 26 h 50 min
-    phiCES <- fixed(16.667); label("CES circadian phase (h)") # Table 1 CES2 phase 16 h 40 min
-    phiUGT <- fixed(14.533); label("UGT circadian phase (h)") # Table 1 UGT1A1 phase 14 h 32 min
-    phiABCcpt <- fixed(15.967); label("ABC_CPT circadian phase (h)") # Table 1 ABCB1 phase 15 h 58 min (dominant CPT11 effluxer; matches Figure 7A)
-    phiABCsn <- fixed(13.6); label("ABC_SN circadian phase (h)") # Table 1 ABCG2 phase 13 h 36 min (dominant SN38 effluxer; matches Figure 7A)
+    tacro_ces <- fixed(16.667); label("CES circadian phase (h)") # Table 1 CES2 phase 16 h 40 min
+    tacro_ugt <- fixed(14.533); label("UGT circadian phase (h)") # Table 1 UGT1A1 phase 14 h 32 min
+    tacro_abc_cpt11 <- fixed(15.967); label("ABC_CPT circadian phase (h)") # Table 1 ABCB1 phase 15 h 58 min (dominant CPT11 effluxer; matches Figure 7A)
+    tacro_abc_sn38 <- fixed(13.6); label("ABC_SN circadian phase (h)") # Table 1 ABCG2 phase 13 h 36 min (dominant SN38 effluxer; matches Figure 7A)
     v_extracellular <- fixed(2.5e-3); label("Extracellular medium volume (L)") # Model description: Vout = 2.5e-3 L
     v_intracellular <- fixed(8e-6); label("Total intracellular volume (L)") # Model description: 8e-12 L/cell x 1e6 cells = 8e-6 L
   })
@@ -218,10 +214,10 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     omega <- 2 * 3.141592653589793 / period_circadian
     atten <- 1 / sqrt(kdprot * kdprot + omega * omega)
     plag <- atan(omega / kdprot)
-    CES <- Mprot / kdprot + ampCES * atten * cos(omega * (t - phiCES) - plag)
-    UGT <- Mprot / kdprot + ampUGT * atten * cos(omega * (t - phiUGT) - plag)
-    ABCcpt <- Mprot / kdprot + ampABCcpt * atten * cos(omega * (t - phiABCcpt) - plag)
-    ABCsn <- Mprot / kdprot + ampABCsn * atten * cos(omega * (t - phiABCsn) - plag)
+    CES <- Mprot / kdprot + ampCES * atten * cos(omega * (t - tacro_ces) - plag)
+    UGT <- Mprot / kdprot + ampUGT * atten * cos(omega * (t - tacro_ugt) - plag)
+    ABCcpt <- Mprot / kdprot + ampABCcpt * atten * cos(omega * (t - tacro_abc_cpt11) - plag)
+    ABCsn <- Mprot / kdprot + ampABCsn * atten * cos(omega * (t - tacro_abc_sn38) - plag)
 
     # --- Michaelis-Menten fluxes (uM/h) ---
     efflux_cpt <- veffcpt * ABCcpt * cpt11_in / (KeffCPT + cpt11_in)

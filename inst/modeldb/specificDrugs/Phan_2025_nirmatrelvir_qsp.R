@@ -184,7 +184,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # SD; see Errata on the code applying it as SD_RE^2 in simulation).
     etanlbeta ~ 0.2704 # SD_RE(1) = 0.52; 0.52^2
     etalprod_virus ~ 0.001225 # SD_RE(2) = 0.035; 0.035^2
-    etarho ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
+    etak_refractory_target ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
     etakdeath_infected_base ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
     etat_adaptive_immunity ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
@@ -209,7 +209,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     prod_virus <- 10^(lprod_virus * exp(etalprod_virus))
 
     # rho: logit-normal on [0, 1].
-    rho <- expit(log(k_refractory_target_pop / (1 - k_refractory_target_pop)) + etarho)
+    rho <- expit(log(k_refractory_target_pop / (1 - k_refractory_target_pop)) + etak_refractory_target)
 
     # phi: -log10(phi) is logit-normal on [5, 12].
     nlphi_lo <- 5

@@ -42,7 +42,7 @@ Bousema_2010_malaria_gametocyte_prevalence_tanzania <- function() {
 
   # The patient random effect is additive on the logit of the probability of
   # gametocyte positivity; it has no typical-value theta of its own.
-  paper_specific_etas <- c("etalogitgam")
+  paper_specific_etas <- c("etalogitp_gametocytepos")
 
   compartmentData <- list(
     s_gametocyteneg = list(
@@ -125,7 +125,7 @@ Bousema_2010_malaria_gametocyte_prevalence_tanzania <- function() {
     lmdur_act <- log(28.6); label("Mean duration of gametocyte carriage, 1/r, ACT arm (day)") # Table 3 Tanzania ACT 28.6 (17.0-48.0); Figure 5 caption
     lmdur_actpq <- log(6.3); label("Mean duration of gametocyte carriage, 1/r, ACT-PQ arm (day)") # Table 3 Tanzania ACT-PQ 6.3 (4.7-8.5); Figure 5 caption
 
-    etalogitgam ~ fixed(0) # Methods: Normal patient random effect on the logit of gametocyte positivity; variance not reported
+    etalogitp_gametocytepos ~ fixed(0) # Methods: Normal patient random effect on the logit of gametocyte positivity; variance not reported
   })
 
   model({
@@ -139,8 +139,8 @@ Bousema_2010_malaria_gametocyte_prevalence_tanzania <- function() {
     d/dt(s_gametocytepos) <- f * s_gametocyteneg - r * s_gametocytepos
 
     # expit(logit(I) + eta) written so that it stays finite at I = 0 or 1.
-    p_gametocytepos <- s_gametocytepos * exp(etalogitgam) /
-      (1 - s_gametocytepos + s_gametocytepos * exp(etalogitgam))
+    p_gametocytepos <- s_gametocytepos * exp(etalogitp_gametocytepos) /
+      (1 - s_gametocytepos + s_gametocytepos * exp(etalogitp_gametocytepos))
     p0_gametocyte <- 1 - p_gametocytepos
     gametocyte_status ~ c(p0_gametocyte)
   })

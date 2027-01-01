@@ -74,7 +74,7 @@ renders them only as images).
 | `kftop` | 0.018 uM/h | Table 2 |
 | `ampCES`, `ampUGT`, `ampABCcpt`, `ampABCsn` | 0.9, 0.45, 0.37, 0.22 | Table 2 |
 | `period_circadian` | 26.833 h | Results / Table 1 (26 h 50 min) |
-| `phiCES`, `phiUGT`, `phiABCcpt`, `phiABCsn` | 16.667, 14.533, 15.967, 13.6 h | Table 1 (CES2, UGT1A1, ABCB1, ABCG2 phases) |
+| `tacro_ces`, `tacro_ugt`, `tacro_abc_cpt11`, `tacro_abc_sn38` | 16.667, 14.533, 15.967, 13.6 h | Table 1 (CES2, UGT1A1, ABCB1, ABCG2 phases) |
 | `Mprot`, `kdprot`, `kdtop` | 1, 1, 1 | Eq. 12 text (set); `kdtop` assumed = `kdprot` |
 | `v_extracellular`, `v_intracellular` | 2.5e-3 L, 8e-6 L | Model description |
 | ODEs `d/dt(cpt11_out...icompl)` | n/a | Equations 1-11 |

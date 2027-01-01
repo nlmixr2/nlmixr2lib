@@ -965,5 +965,25 @@ former_names:
   now: kdeg_necrotic
   models: 3
   step: greek-abbreviations
+- name: betaAgE
+  now: kdeg_ag_e
+  models: 1
+  step: greek-fused
+- name: betaMHC
+  now: kdeg_mhc
+  models: 1
+  step: greek-fused
+- name: betaPM
+  now: kdeg_pm
+  models: 1
+  step: greek-fused
+- name: betaPep
+  now: kdeg_pep
+  models: 1
+  step: greek-fused
+- name: ldeltai
+  now: lkdeg_il6
+  models: 1
+  step: greek-fused
 gloss: canonical degradation rate
 section: Paper-named mechanistic parameters

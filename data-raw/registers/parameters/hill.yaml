@@ -652,5 +652,33 @@ former_names:
   now: lhill_obese
   models: 1
   step: greek-abbreviations
+- name: gammab_imm
+  now: hill_imm_cfu
+  models: 1
+  step: greek-fused
+- name: gammal
+  now: hill_feedback_leukocyte
+  models: 1
+  step: greek-fused
+- name: gammapac
+  now: hill_pac1
+  models: 1
+  step: greek-fused
+- name: gammar
+  now: hill_feedback_erythrocytes
+  models: 1
+  step: greek-fused
+- name: gammat_imm
+  now: hill_imm_time
+  models: 1
+  step: greek-fused
+- name: gammatr
+  now: hill_trail
+  models: 1
+  step: greek-fused
+- name: ldeltapd
+  now: lhill
+  models: 1
+  step: greek-fused
 gloss: canonical Hill / sigmoid-shape coefficient
 section: Paper-named mechanistic parameters

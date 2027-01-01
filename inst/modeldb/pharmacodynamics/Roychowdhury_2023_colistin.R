@@ -9,10 +9,7 @@ Roychowdhury_2023_colistin <- function() {
   )
 
   paper_specific_compartments <- c("viable", "dead")
-  paper_specific_parameters <- c(
-    "betadiff",
-    "bl_viable"
-  )
+  paper_specific_parameters <- c("kdiff_biofilm")
 
   compartmentData <- list(
     viable = list(
@@ -68,7 +65,7 @@ Roychowdhury_2023_colistin <- function() {
     label("Specific growth rate of the viable biofilm population, mu_B (1/h)") # Table 1, row 'mu_B', CST column
     kkill_biofilm <- 0.0082
     label("Rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 4.4313 ((mL/ug)^4.4313/h)") # Table 1, row 'alpha', CST column
-    betadiff <- 0.3986
+    kdiff_biofilm <- 0.3986
     label("Normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', CST column
     hill <- 4.4313
     label("Cooperativity exponent on the bulk concentration, gamma (unitless)") # Table 1, row 'gamma', CST column
@@ -86,7 +83,7 @@ Roychowdhury_2023_colistin <- function() {
     # 1 + 2 * sum((-1)^n * exp(-n^2 * beta * t)), the bracket of Eq. 8,
     # evaluated by its large-time series for beta * t >= 1 and by the
     # equivalent small-time (Jacobi-transformed) series below that.
-    btd <- betadiff * t
+    btd <- kdiff_biofilm * t
     fon <- 0
     if (btd >= 1) {
       fon <- 1 + 2 * (-exp(-btd) + exp(-4 * btd) - exp(-9 * btd) + exp(-16 * btd) - exp(-25 * btd) + exp(-36 * btd) - exp(-49 * btd) + exp(-64 * btd))
@@ -99,8 +96,8 @@ Roychowdhury_2023_colistin <- function() {
     # rearranged as theta3(t*) * F(t') - (8/pi) * sum_m s_m/m exp(-m^2 beta t'/4) c_m
     # with c_m = sum_n e_n n^2 / (n^2 - m^2/4), e_n = exp(-n^2 beta t*), so the
     # slowly converging part is carried in closed form by F(t').
-    bts <- betadiff * T_EXPOSURE_COLISTIN
-    btp <- betadiff * max(t - T_EXPOSURE_COLISTIN, 0)
+    bts <- kdiff_biofilm * T_EXPOSURE_COLISTIN
+    btp <- kdiff_biofilm * max(t - T_EXPOSURE_COLISTIN, 0)
     e1 <- exp(-1 * bts)
     e2 <- exp(-4 * bts)
     e3 <- exp(-9 * bts)

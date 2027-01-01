@@ -138,7 +138,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # Supplement S2 simulation code: ombeta, omdelta, omv0, omphi, omtheta =
     # 0.01 (variances, drawn as rnorm(sd = sqrt(om))), equal to the estimation
     # initial values; final IIV estimates are not reported in the paper.
-    etalbeta ~ 0.01
+    etalkinfect ~ 0.01
     etalkdeath_infected ~ 0.01
     etalvirus0 ~ 0.01
     etalemax_clearance_immune ~ 0.01
@@ -165,7 +165,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # phi*F0/(F0 + theta))) with F0 = F(0) = 0, solved for the typical beta.
     # IIV then acts on beta (Supplement S2: beta = exp(tbeta + ebeta)).
     beta_typ <- R0 * delta_typ * kel_virus / (T0 * (k_production_virus - R0 * delta_typ))
-    beta <- beta_typ * exp(etalbeta)
+    beta <- beta_typ * exp(etalkinfect)
 
     # Eq. 3-7: blockade of de novo infection, (1 - eta*H(t)) * beta.
     treated <- (t >= t_intervention)

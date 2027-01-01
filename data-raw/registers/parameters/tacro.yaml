@@ -30,5 +30,21 @@ former_names:
   now: tacro_midday
   models: 1
   step: short-names
+- name: phiABCcpt
+  now: tacro_abc_cpt11
+  models: 1
+  step: greek-fused
+- name: phiABCsn
+  now: tacro_abc_sn38
+  models: 1
+  step: greek-fused
+- name: phiCES
+  now: tacro_ces
+  models: 1
+  step: greek-fused
+- name: phiUGT
+  now: tacro_ugt
+  models: 1
+  step: greek-fused
 gloss: canonical bare acrophase
 section: Bare structural PK parameters
