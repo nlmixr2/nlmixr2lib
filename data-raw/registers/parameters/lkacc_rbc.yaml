@@ -1,0 +1,23 @@
+names:
+- lkacc_rbc
+- kacc_rbc
+type: paper-named-param
+role: First-order accumulation rate constant (1 / time) at which the intracellular
+  red-cell pool (`rbc_<analyte>`) approaches its asymptotic maximum `emax_rbc` while
+  repeated dosing continues. Enters as `d/dt(rbc_<analyte>) = kacc_rbc * (emax_rbc
+  - rbc_<analyte>)`; the accumulation half-life is `log(2) / kacc_rbc`.
+source_aliases:
+- alias: b
+  note: '`b` -- used in `Morrison_2021_methotrexate.R` (paper Equation 1, `y = a *
+    (1 - EXP(-b * x))`, with `b = LN(2) / t1/2(a)`).'
+  from: bullet
+example_models: Morrison_2021_methotrexate.R
+notes: An empirical relaxation rate during treatment, which lumps red-cell uptake,
+  polyglutamation and loss into one constant. It is therefore distinct from `lkinf_rbc`,
+  which multiplies the plasma concentration in a mechanistic influx term, and from
+  `lkeff_rbc`, the first-order washout rate once dosing stops; a model with both phases
+  carries `kacc_rbc` and `keff_rbc` as separate parameters because the two half-lives
+  differ (Morrison 2021, 6.5 vs 3.1 weeks).
+gloss: canonical first-order on-treatment accumulation rate constant of the red-cell
+  analyte pool
+section: Paper-named mechanistic parameters

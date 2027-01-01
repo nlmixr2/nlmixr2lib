@@ -9836,6 +9836,8 @@ navbar:
         href: articles/Mao_2022_methotrexate.html
       - text: "Methotrexate (MedellinGaribay 2020)"
         href: articles/Wang_2023_methotrexate.html
+      - text: "Methotrexate (Morrison 2021)"
+        href: articles/Morrison_2021_methotrexate.html
       - text: "Methotrexate (Olivo 2024)"
         href: articles/Olivo_2024_methotrexate.html
       - text: "Methotrexate (Panetta 2010)"
@@ -20961,6 +20963,7 @@ articles:
   - articles/Morita_2026_pemetrexed
   - articles/Morris_2011_artesunate
   - articles/Morris_2011_telapristone
+  - articles/Morrison_2021_methotrexate
   - articles/Morrissey_2019_atezolizumab
   - articles/Morschhauser_2018_ibritumomabTiuxetan
   - articles/Morse_2012_ghb_rbc_invitro

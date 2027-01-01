@@ -12,6 +12,10 @@ source_aliases:
 example_models:
 - Gebhard_2023_methotrexate.R
 - Gebhard_2023_mercaptopurine_anc.R
-notes: Distinct from `erythrocytes`, which is a red-cell *count* pool.
+- Morrison_2021_methotrexate.R
+notes: Distinct from `erythrocytes`, which is a red-cell *count* pool. The concentration
+  units are set per model -- `Morrison_2021_methotrexate.R` carries total methotrexate
+  polyglutamates in nmol/L as an empirical accumulation / washout state with no plasma
+  layer.
 gloss: canonical intracellular red-cell methotrexate pool
 section: Cell populations and lymphoid tissues

@@ -16,6 +16,7 @@ example_models:
 - Gebhard_2023_mercaptopurine.R
 - Gebhard_2023_mercaptopurine_anc.R
 - Liu_2020_hydroxychloroquine_monkey.R
+- Morrison_2021_methotrexate.R
 notes: Because the rate is lumped, its reciprocal half-life is a red-cell residence
   property rather than a pure membrane-transport property -- Gebhard 2023's Discussion
   validates `K_eff^MTX = 0.018 1/day` against literature red-cell methotrexate half-lives

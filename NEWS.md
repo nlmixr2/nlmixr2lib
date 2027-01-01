@@ -35,7 +35,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Tosca 2021 progesterone vaginal-ring IVIVC ([doi:10.3390/pharmaceutics13020255](https://doi.org/10.3390/pharmaceutics13020255)) -- healthy premenopausal women with suppressed endogenous progesterone.
+- Add Morrison 2021 methotrexate red-cell polyglutamate missed-dose model ([doi:10.2147/OARRR.S329178](https://doi.org/10.2147/OARRR.S329178)) -- adults with rheumatoid arthritis taking weekly oral methotrexate.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
