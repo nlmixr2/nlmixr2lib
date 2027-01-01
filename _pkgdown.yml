@@ -2106,6 +2106,12 @@ navbar:
         href: articles/Zhang_2023_brazikumab.html
       - text: "Brensocatib (Usansky 2026)"
         href: articles/Usansky_2026_brensocatib.html
+      - text: "Brensocatib exac rate (Usansky 2026)"
+        href: articles/Usansky_2026_brensocatib_exposure_response.html
+      - text: "Brensocatib hyperkeratosis (Usansky 2026)"
+        href: articles/Usansky_2026_brensocatib_exposure_response.html
+      - text: "Brensocatib ttfpex (Usansky 2026)"
+        href: articles/Usansky_2026_brensocatib_exposure_response.html
       - text: "Brentuximab (Choules 2024)"
         href: articles/Choules_2024_vedotin_ddi.html
       - text: "Brentuximab (Li 2017)"
@@ -22162,6 +22168,7 @@ articles:
   - articles/Urien_2013_anakinra
   - articles/Usach_2022_nortriptyline
   - articles/Usansky_2026_brensocatib
+  - articles/Usansky_2026_brensocatib_exposure_response
   - articles/Usman_2022_valproic_acid
   - articles/Vaccari_2024_pfas_italy
   - articles/Vaddady_2020_doravirine

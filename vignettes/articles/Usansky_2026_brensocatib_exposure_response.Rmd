@@ -1,0 +1,523 @@
+---
+title: "Brensocatib exposure-response in bronchiectasis (Usansky 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Brensocatib exposure-response in bronchiectasis (Usansky 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Usansky_2026_brensocatib_hyperkeratosis"))$reference`
+* Article: <https://doi.org/10.1002/cpt.70591> (open access; the
+  hyperkeratosis model is in Supplementary Table S3)
+* Companion population PK model: `Usansky_2026_brensocatib`
+  (<https://doi.org/10.1002/psp4.70340>), which supplied the exposures
+
+Brensocatib is an oral, reversible inhibitor of dipeptidyl peptidase 1 (DPP1),
+which activates neutrophil serine proteases during neutrophil maturation in the
+bone marrow. Usansky 2026 related the post hoc steady-state daily exposure
+(AUC24) of brensocatib, predicted by the population PK model, to efficacy and
+safety in patients with non-cystic fibrosis bronchiectasis in the phase III
+ASPEN study (10 or 25 mg once daily, or placebo, for 52 weeks). The paper
+contributes three models to the package, one per endpoint for which it prints
+the estimates:
+
+| Model | Endpoint | Form | Source |
+|---|---|---|---|
+| `Usansky_2026_brensocatib_exac_rate` | annualized rate of pulmonary exacerbations (PEx) | negative binomial GEE, log link | Table 2 |
+| `Usansky_2026_brensocatib_ttfpex` | time to first PEx (TTFPEx) | Cox proportional hazards | Table 2 |
+| `Usansky_2026_brensocatib_hyperkeratosis` | mild to moderate hyperkeratosis | logistic regression | Table S3 |
+
+The two PEx models enter exposure as a three-level group: placebo, AUC24 at
+or below 1100 ng*h/mL, and AUC24 above it. The threshold came from refitting the
+model over a grid of candidate thresholds. The hyperkeratosis model is linear in
+log10 AUC24, and placebo patients enter with log10 AUC24 fixed at 2.25. None of
+the models has a PK layer or an ODE: AUC24 is a covariate column
+(`AUC_BRENSOCATIB_SS`, 0 for placebo).
+
+The change from baseline in post-bronchodilator FEV1 was analysed with a
+repeated-measures mixed model (AUC24 above or below 1531 ng*h/mL, visit, their
+interaction, BMI, Bronchiectasis Severity Index and the stratification factors).
+The paper shows only its least-squares means (Figure 1) and no coefficients, so
+that model is not packaged. Periodontal disease and pneumonia showed no
+exposure relationship and have no model.
+
+```{r models}
+exac <- readModelDb("Usansky_2026_brensocatib_exac_rate")
+ttfpex <- readModelDb("Usansky_2026_brensocatib_ttfpex")
+hk <- readModelDb("Usansky_2026_brensocatib_hyperkeratosis")
+
+# The E-R models have no ODE and no dose: each row of `covs` is one
+# evaluation point, supplied as an observation record with its covariates.
+er_eval <- function(model, covs, out, time = 1) {
+  ev <- data.frame(id = seq_len(nrow(covs)), time = time, amt = 0, evid = 0L, covs)
+  res <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(res) == nrow(covs), !anyNA(res[[out]]))
+  res[[out]]
+}
+
+# A reference patient of the PEx models: Europe, adolescent, no inhaled
+# corticosteroid, P. aeruginosa negative, fewer than 3 prior exacerbations,
+# placebo.
+ref_pex <- data.frame(
+  AUC_BRENSOCATIB_SS = 0, TRT_ICS = 0, RACE_AMIND = 0,
+  DIS_PSEUDOMONAS_SPUTUM = 0, NEXAC12M = 2, REGION_JAPAN = 0,
+  REGION_NORTHAMERICA = 0, REGION_ROW = 0, ADOLESCENT = 1
+)
+```
+
+# Population
+
+The E-R population (Table 1, Table S1) was 1189 ASPEN patients: all 563
+placebo patients and the 626 brensocatib patients with evaluable PK (303 on
+10 mg, 323 on 25 mg); 530 brensocatib patients without PK samples were
+excluded. 39 were adolescents (12 to < 18 years), 64.7% were female and the
+mean age was 58.8 to 60.0 years by arm. Sites were in Europe (37.1%), Japan
+(6.2%), North America (15.7%) and the rest of the world (41.0%). The geometric
+mean (CV%) AUC24 was 1370 (40.9%) ng*h/mL at 10 mg and 4130 (40.1%) ng*h/mL at
+25 mg. Hyperkeratosis occurred in 4 of 563 placebo, 5 of 303 10-mg and 12 of 323
+25-mg patients (Table 3). The same information is in the `population` field of
+each model.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| PEx log annualized rate, intercept `larr0` | -0.108 | Table 2 |
+| PEx, AUC24 <= 1100 vs placebo `e_auc_low_arr` | 0.107 | Table 2 |
+| PEx, AUC24 > 1100 vs placebo `e_auc_high_arr` | -0.155 | Table 2 |
+| PEx, inhaled corticosteroid `e_ics_arr` | 0.279 | Table 2 |
+| PEx, P. aeruginosa positive `e_pseudomonas_arr` | 0.103 | Table 2 |
+| PEx, >= 3 prior PEx `e_nexac12m_ge3_arr` | 0.548 | Table 2 |
+| PEx, Japan / North America / rest of world vs Europe | -0.579 / -0.0758 / -0.280 | Table 2 |
+| PEx, adult vs adolescent `e_adult_arr` | 0.147 | Table 2, footnote c |
+| TTFPEx, AUC24 <= 1100 / > 1100 vs placebo | 0.200 / -0.211 | Table 2 |
+| TTFPEx, inhaled corticosteroid `e_ics_haz` | 0.226 | Table 2 |
+| TTFPEx, American Indian or Alaska Native `e_race_amind_haz` | -1.36 | Table 2 |
+| TTFPEx, P. aeruginosa positive / >= 3 prior PEx | 0.171 / 0.482 | Table 2 |
+| TTFPEx, Japan / North America / rest of world vs Europe | -0.647 / 0.0578 / -0.193 | Table 2 |
+| TTFPEx, adult vs adolescent `e_adult_haz` | 0.287 | Table 2, footnote c |
+| AUC24 threshold `auc_cut` (both PEx models, fixed) | 1100 ng*h/mL | Table 2; Results |
+| Hyperkeratosis intercept `logit_ref` | -7.85 | Table S3 |
+| Hyperkeratosis, log10 AUC24 `e_log10auc_logit` | 1.33 | Table S3 |
+| Hyperkeratosis, eosinophils (per 10^9/L) `e_eos_logit` | -2.50 | Table S3, footnote b |
+| Hyperkeratosis, asthma history `e_asthma_logit` | 0.742 | Table S3 |
+| log10 AUC24 for placebo `log10auc_placebo` (fixed) | 2.25 | Table S3 footnote a; Methods |
+| `log_arr` linear predictor; `exac_count <- arr * t` | n/a | Methods, negative binomial model of the annualized rate |
+| `lhr` linear predictor, `hr <- exp(lhr)` | n/a | Methods, Cox proportional-hazards model |
+| `prob_hyperkeratosis <- expit(logit)` | n/a | Methods, logistic regression |
+
+# Rate, hazard and odds ratios (Table 2, Table S3)
+
+Each printed ratio is `exp(estimate)`. Evaluating the packaged models at the
+reference patient and at each one-factor contrast recovers the column, and the
+printed 95% confidence limits of Table 2 are the Wald limits
+`exp(estimate +/- 1.96 SE)`.
+
+```{r table2}
+table2 <- tibble::tribble(
+  ~endpoint, ~term, ~est, ~se, ~ratio, ~lo, ~hi,
+  "PEx rate", "AUC24 <= 1100", 0.107, 0.123, 1.11, 0.874, 1.42,
+  "PEx rate", "AUC24 > 1100", -0.155, 0.0790, 0.857, 0.734, 1.00,
+  "PEx rate", "Inhaled corticosteroid", 0.279, 0.0811, 1.32, 1.13, 1.55,
+  "PEx rate", "P. aeruginosa positive", 0.103, 0.0759, 1.11, 0.955, 1.29,
+  "PEx rate", ">= 3 prior PEx", 0.548, 0.0753, 1.73, 1.49, 2.00,
+  "PEx rate", "Japan", -0.579, 0.198, 0.560, 0.380, 0.827,
+  "PEx rate", "North America", -0.0758, 0.108, 0.927, 0.750, 1.15,
+  "PEx rate", "Rest of world", -0.280, 0.0856, 0.756, 0.639, 0.894,
+  "PEx rate", "Adult", 0.147, 0.255, 1.16, 0.703, 1.91,
+  "TTFPEx", "AUC24 <= 1100", 0.200, 0.142, 1.22, 0.924, 1.61,
+  "TTFPEx", "AUC24 > 1100", -0.211, 0.0834, 0.810, 0.688, 0.954,
+  "TTFPEx", "Inhaled corticosteroid", 0.226, 0.0846, 1.25, 1.06, 1.48,
+  "TTFPEx", "American Indian or Alaska Native", -1.36, 0.582, 0.257, 0.0823, 0.805,
+  "TTFPEx", "P. aeruginosa positive", 0.171, 0.0827, 1.19, 1.01, 1.39,
+  "TTFPEx", ">= 3 prior PEx", 0.482, 0.0823, 1.62, 1.38, 1.90,
+  "TTFPEx", "Japan", -0.647, 0.200, 0.524, 0.354, 0.776,
+  "TTFPEx", "North America", 0.0578, 0.114, 1.06, 0.848, 1.32,
+  "TTFPEx", "Rest of world", -0.193, 0.0917, 0.825, 0.689, 0.987,
+  "TTFPEx", "Adult", 0.287, 0.249, 1.33, 0.819, 2.17
+)
+
+# One-factor contrasts against the reference patient.
+contrast <- function(term) {
+  x <- ref_pex
+  switch(term,
+    "AUC24 <= 1100" = x$AUC_BRENSOCATIB_SS <- 900,
+    "AUC24 > 1100" = x$AUC_BRENSOCATIB_SS <- 4000,
+    "Inhaled corticosteroid" = x$TRT_ICS <- 1,
+    "American Indian or Alaska Native" = x$RACE_AMIND <- 1,
+    "P. aeruginosa positive" = x$DIS_PSEUDOMONAS_SPUTUM <- 1,
+    ">= 3 prior PEx" = x$NEXAC12M <- 3,
+    "Japan" = x$REGION_JAPAN <- 1,
+    "North America" = x$REGION_NORTHAMERICA <- 1,
+    "Rest of world" = x$REGION_ROW <- 1,
+    "Adult" = x$ADOLESCENT <- 0
+  )
+  x
+}
+covs_pex <- bind_rows(lapply(table2$term[table2$endpoint == "PEx rate"], contrast))
+covs_tte <- bind_rows(lapply(table2$term[table2$endpoint == "TTFPEx"], contrast))
+
+arr_ref <- er_eval(exac, ref_pex, "arr")
+hr_ref <- er_eval(ttfpex, ref_pex, "hr")
+table2$model <- c(
+  er_eval(exac, covs_pex, "arr") / arr_ref,
+  er_eval(ttfpex, covs_tte, "hr") / hr_ref
+)
+table2 <- table2 |>
+  mutate(
+    wald_lo = exp(est - 1.96 * se),
+    wald_hi = exp(est + 1.96 * se),
+    pct_diff = 100 * (model - ratio) / ratio
+  )
+
+table2 |>
+  select(endpoint, term, est, ratio, model, pct_diff, lo, wald_lo, hi, wald_hi) |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Term" = term, "Estimate" = est,
+    "Ratio (Table 2)" = ratio, "Ratio (model)" = model, "Diff %" = pct_diff,
+    "Lower (Table 2)" = lo, "Lower (Wald)" = wald_lo,
+    "Upper (Table 2)" = hi, "Upper (Wald)" = wald_hi
+  ) |>
+  knitr::kable(digits = 3)
+
+# The printed ratios are exp(estimate) rounded to three significant figures.
+stopifnot(max(abs(table2$pct_diff)) < 0.6)
+# Every printed confidence limit is the Wald limit to within rounding of the
+# printed estimate and SE.
+stopifnot(
+  max(abs(table2$wald_lo / table2$lo - 1)) < 0.01,
+  max(abs(table2$wald_hi / table2$hi - 1)) < 0.01
+)
+```
+
+The reference-patient annualized rate is `exp(-0.108)` = `r signif(arr_ref, 3)`
+exacerbations per year, which Table 2 prints as the intercept rate ratio 0.898.
+
+```{r tableS3}
+s3 <- tibble::tribble(
+  ~term, ~est, ~or,
+  "Intercept", -7.85, 0.000390,
+  "log10 AUC24", 1.33, 3.77,
+  "Baseline eosinophils (per 10^9/L)", -2.50, 0.0824,
+  "Asthma", 0.742, 2.10
+)
+base_hk <- data.frame(AUC_BRENSOCATIB_SS = 1, EOS = 0, DIS_ASTHMA = 0)
+odds <- function(p) p / (1 - p)
+o0 <- odds(er_eval(hk, base_hk, "prob_hyperkeratosis"))
+o_auc <- odds(er_eval(hk, mutate(base_hk, AUC_BRENSOCATIB_SS = 10), "prob_hyperkeratosis"))
+o_eos <- odds(er_eval(hk, mutate(base_hk, EOS = 1000), "prob_hyperkeratosis"))
+o_ast <- odds(er_eval(hk, mutate(base_hk, DIS_ASTHMA = 1), "prob_hyperkeratosis"))
+s3$model <- c(o0, o_auc / o0, o_eos / o0, o_ast / o0)
+s3$pct_diff <- 100 * (s3$model - s3$or) / s3$or
+s3 |>
+  dplyr::rename(
+    "Term" = term, "Estimate" = est, "Odds ratio (Table S3)" = or,
+    "Odds ratio (model)" = model, "Diff %" = pct_diff
+  ) |>
+  knitr::kable(digits = 5)
+stopifnot(max(abs(s3$pct_diff)) < 0.6)
+```
+
+The confidence limits of Table S3 are not the Wald limits (for log10 AUC24,
+`exp(1.33 +/- 1.96 * 0.425)` gives 1.64 to 8.70 against the printed 1.72 to 9.31),
+consistent with profile-likelihood intervals from the logistic fit; they are
+not checked.
+
+# Exposure bridge: steady-state AUC24 from the population PK model
+
+The E-R models take AUC24 from the companion population PK model. A typical
+70-kg woman (the majority sex; 64.7% female), fasted, on no interacting
+medication, is simulated from that model on 10 and 25 mg once daily to steady
+state, and AUC24 over the last dosing interval is computed with PKNCA. With
+linear clearance AUC24 at steady state is `F(dose) * dose / CL`, so it is checked
+against that closed form, and against the paper's simulated cohort medians:
+Usansky 2026 reports the medians 11.4% and 4.2% below the ASPEN post hoc
+geometric means, which gives 1214 and 3957 ng*h/mL. Covariate effects cancel in
+the 25-to-10 mg ratio, which isolates the dose-dependent bioavailability of the
+PK model.
+
+```{r pk-bridge}
+pk <- readModelDb("Usansky_2026_brensocatib")
+pk_typ <- rxode2::zeroRe(pk)
+
+doses <- c(10, 25)
+tau <- 24
+n_dose <- 22
+t_last <- (n_dose - 1) * tau
+ev_pk <- bind_rows(lapply(seq_along(doses), function(i) {
+  dose_rows <- data.frame(
+    id = i, time = 0, amt = doses[i], evid = 1L, cmt = "depot",
+    ii = tau, addl = n_dose - 1
+  )
+  obs_rows <- data.frame(
+    id = i, time = seq(0, t_last + tau, by = 0.5), amt = 0, evid = 0L,
+    cmt = "central", ii = 0, addl = 0
+  )
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(
+      DOSE = doses[i], WT = 70, AGE = 60, SEXF = 1, RACE_BLACK = 0,
+      RACE_ASIAN = 0, HEPIMP = 0, FED = 0, FORM_SOLUTION = 0,
+      CONMED_RIFAMPICIN = 0, CONMED_CLARITHROMYCIN = 0, CONMED_VERAPAMIL = 0,
+      OCC = 1, STUDY_PHASE2 = 0, STUDY_PHASE3 = 1
+    )
+}))
+sim_pk <- rxode2::rxSolve(pk_typ, events = ev_pk, returnType = "data.frame")
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+sim_pk$treatment <- paste0(doses[sim_pk$id], " mg QD")
+
+conc <- PKNCA::PKNCAconc(sim_pk, Cc ~ time | treatment + id)
+dose_df <- ev_pk |>
+  filter(evid == 1) |>
+  mutate(treatment = paste0(DOSE, " mg QD"))
+dose_df <- dose_df[rep(seq_len(nrow(dose_df)), each = n_dose), ]
+dose_df$time <- rep((seq_len(n_dose) - 1) * tau, length(doses))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = t_last, end = t_last + tau, auclast = TRUE, cmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, auc24 = PPORRES)
+stopifnot(nrow(nca_res) == 2, !anyNA(nca_res$auc24))
+
+# Closed form F(dose) * dose / CL from the PK model's typical parameters.
+th <- rxode2::rxode(pk)$theta
+f_dose <- function(d) {
+  th[["e0_dose_fdepot"]] + th[["emax_dose_fdepot"]] * d^th[["hill_dose_fdepot"]] /
+    (th[["ed50_dose_fdepot"]]^th[["hill_dose_fdepot"]] + d^th[["hill_dose_fdepot"]])
+}
+cl_typ <- exp(th[["lcl"]]) * (1 + th[["e_sexf_cl"]])
+nca_res <- nca_res |>
+  mutate(
+    dose = c(10, 25)[match(treatment, c("10 mg QD", "25 mg QD"))],
+    closed_form = 1000 * f_dose(dose) * dose / cl_typ,
+    paper_sim_median = c(1370 * (1 - 0.114), 4130 * (1 - 0.042))[match(dose, c(10, 25))],
+    aspen_geomean = c(1370, 4130)[match(dose, c(10, 25))]
+  )
+knitr::kable(
+  nca_res |>
+    select(treatment, auc24, closed_form, paper_sim_median, aspen_geomean) |>
+    dplyr::rename(
+      "Regimen" = treatment, "AUC24 PKNCA (ng*h/mL)" = auc24,
+      "F * dose / CL" = closed_form, "Paper simulated median" = paper_sim_median,
+      "ASPEN post hoc geometric mean" = aspen_geomean
+    ),
+  digits = 0
+)
+
+ratio_model <- nca_res$auc24[nca_res$dose == 25] / nca_res$auc24[nca_res$dose == 10]
+ratio_paper <- (4130 * (1 - 0.042)) / (1370 * (1 - 0.114))
+stopifnot(
+  # Same drawn parameters on both sides: pure numerical error.
+  max(abs(nca_res$auc24 / nca_res$closed_form - 1)) < 0.005,
+  # Dose dependence of bioavailability against the paper's own simulation.
+  abs(ratio_model / ratio_paper - 1) < 0.02,
+  # A typical-value solve against a cohort median: covariate mix differs.
+  max(abs(nca_res$auc24 / nca_res$paper_sim_median - 1)) < 0.10
+)
+```
+
+The typical-patient AUC24 ratio of 25 to 10 mg is `r round(ratio_model, 3)`,
+against `r round(ratio_paper, 3)` for the medians of the paper's simulated
+cohort; the ratio of the ASPEN post hoc geometric means is
+`r round(4130 / 1370, 3)`.
+
+# Hyperkeratosis: predicted probability by regimen
+
+Usansky 2026 simulated about 3000 patients resampled from ASPEN and reports the
+geometric mean (CV%) predicted probability of hyperkeratosis in adults as
+0.520% (62.9%) on placebo, 1.55% (67.0%) on 10 mg and 3.01% (66.3%) on 25 mg.
+The resampled cohort is not available, so the packaged model is evaluated on a
+deterministic quadrature over the covariate distributions the paper reports:
+AUC24 log-normal with the simulated medians above and the ASPEN CVs (40.9% and
+40.1%), baseline eosinophils log-normal with mean 0.215 x 10^9/L and CV 99%
+(Table 1, placebo arm), and a history of asthma in 20% (Table S1). Ten
+equal-probability nodes are used for AUC24 and for eosinophils, with both asthma
+levels, which gives 200 weighted points per regimen; the eosinophil nodes are
+rescaled to the reported mean, which ten quantile midpoints of so skewed a
+distribution understate. The geometric mean of a small probability depends
+almost only on the mean of the linear predictor (the mean of log10 AUC24 and of
+eosinophils, and the asthma prevalence), so the comparison is insensitive to
+the shape assumed for each distribution.
+
+```{r hk-regimens}
+lnorm_nodes <- function(gm, cv, n = 10) {
+  sdlog <- sqrt(log(1 + cv^2))
+  exp(log(gm) + sdlog * qnorm((seq_len(n) - 0.5) / n))
+}
+eos_mean <- 0.215
+eos_cv <- 0.99
+eos_nodes <- 1000 * lnorm_nodes(eos_mean / sqrt(1 + eos_cv^2), eos_cv)
+# Ten quantile midpoints of a distribution this skewed understate its mean,
+# and the logit is linear in eosinophils, so rescale the nodes to the
+# reported mean.
+eos_nodes <- eos_nodes * 1000 * eos_mean / mean(eos_nodes)
+stopifnot(abs(mean(eos_nodes) - 215) < 1e-9)
+p_asthma <- 0.20
+
+regimens <- tibble::tibble(
+  regimen = c("Placebo", "10 mg QD", "25 mg QD"),
+  auc_gm = c(NA, 1370 * (1 - 0.114), 4130 * (1 - 0.042)),
+  auc_cv = c(NA, 0.409, 0.401),
+  published = c(0.520, 1.55, 3.01)
+)
+grid_for <- function(gm, cv) {
+  auc <- if (is.na(gm)) 0 else lnorm_nodes(gm, cv)
+  g <- expand.grid(AUC_BRENSOCATIB_SS = auc, EOS = eos_nodes, DIS_ASTHMA = c(0, 1))
+  g$w <- ifelse(g$DIS_ASTHMA == 1, p_asthma, 1 - p_asthma)
+  g$w <- g$w / sum(g$w)
+  g
+}
+hk_res <- regimens |>
+  rowwise() |>
+  mutate(
+    model = {
+      g <- grid_for(auc_gm, auc_cv)
+      p <- er_eval(hk, g[, c("AUC_BRENSOCATIB_SS", "EOS", "DIS_ASTHMA")], "prob_hyperkeratosis")
+      100 * exp(sum(g$w * log(p)))
+    }
+  ) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model - published) / published)
+
+hk_res |>
+  select(regimen, published, model, pct_diff) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Geometric mean % (paper, adults)" = published,
+    "Geometric mean % (model)" = model, "Diff %" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+# Deterministic quadrature, no random draws; the residual difference is the
+# covariate mix of the resampled cohort.
+stopifnot(max(abs(hk_res$pct_diff)) < 2.5)
+```
+
+```{r hk-curve, fig.cap = "Predicted probability of mild to moderate hyperkeratosis against steady-state AUC24, for 215 eosinophils/uL without asthma (solid) and with asthma (dashed). The placebo value is drawn at log10 AUC24 = 2.25. Compare Figure 2 of Usansky 2026, which shows the univariable fit."}
+curve_df <- expand.grid(
+  AUC_BRENSOCATIB_SS = c(0, 10^seq(2.4, log10(14000), length.out = 60)),
+  EOS = 215, DIS_ASTHMA = c(0, 1)
+)
+curve_df$prob <- er_eval(hk, curve_df, "prob_hyperkeratosis")
+curve_df$auc_plot <- ifelse(curve_df$AUC_BRENSOCATIB_SS == 0, 10^2.25, curve_df$AUC_BRENSOCATIB_SS)
+ggplot(curve_df, aes(auc_plot, 100 * prob, linetype = factor(DIS_ASTHMA))) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "Steady-state AUC24 (ng*h/mL)", y = "Probability of hyperkeratosis (%)",
+    linetype = "History of asthma"
+  ) +
+  theme_bw()
+```
+
+# PEx rate and TTFPEx by exposure group
+
+The packaged PEx models return the annualized rate `arr` (and the expected count
+`exac_count = arr * t` for an observation `t` years after the start) and the
+relative hazard `hr`. The table below gives both for the reference patient by
+exposure group, and the expected 52-week count for an adult in Europe with
+inhaled corticosteroids, a P. aeruginosa-positive sputum and three or more prior
+exacerbations.
+
+```{r pex-groups}
+grp <- bind_rows(
+  mutate(ref_pex, group = "Placebo"),
+  mutate(ref_pex, group = "AUC24 <= 1100", AUC_BRENSOCATIB_SS = 900),
+  mutate(ref_pex, group = "AUC24 > 1100", AUC_BRENSOCATIB_SS = 4000)
+)
+covs_grp <- select(grp, -group)
+high_risk <- mutate(covs_grp, ADOLESCENT = 0, TRT_ICS = 1, DIS_PSEUDOMONAS_SPUTUM = 1, NEXAC12M = 3)
+grp_res <- tibble::tibble(
+  group = grp$group,
+  arr_reference = er_eval(exac, covs_grp, "arr"),
+  hr = er_eval(ttfpex, covs_grp, "hr"),
+  count52w_high_risk = er_eval(exac, high_risk, "exac_count", time = 52 / 52.1775)
+)
+knitr::kable(
+  grp_res |>
+    dplyr::rename(
+      "Exposure group" = group, "Annualized rate, reference patient" = arr_reference,
+      "Relative hazard of first PEx" = hr, "Expected 52-week count, high-risk adult" = count52w_high_risk
+    ),
+  digits = 3
+)
+stopifnot(
+  abs(grp_res$arr_reference[1] - exp(-0.108)) < 1e-6,
+  abs(grp_res$hr[3] - exp(-0.211)) < 1e-6
+)
+```
+
+Usansky 2026 also reports simulated PEx outcomes of its resampled cohort: the
+geometric mean PEx rate 8% (10 mg) and 21% (25 mg) below placebo, and a
+predicted TTFPEx of 37 weeks on placebo and 10 mg and 51 weeks on 25 mg. These
+are not reproduced here. All 25-mg patients in the E-R data were above the
+threshold, so with the published coefficients the 25-mg rate is
+`exp(-0.155)` = 0.857 of placebo (14% lower) whatever the covariates; with the
+69.3% of 10-mg patients above the threshold (Table S2) the 10-mg rate is
+`r round(100 * (1 - exp(0.307 * 0.107 + 0.693 * -0.155)), 1)`% lower. The
+simulation procedure behind the published 21% is not described in enough detail
+to locate the difference, and the TTFPEx medians need the Cox baseline hazard,
+which the paper does not print.
+
+# Assumptions and deviations
+
+* **Negative binomial dispersion.** The PEx rate model is a negative binomial
+  GEE model whose dispersion is not printed. The count is declared Poisson
+  (`exac_count ~ pois(exac_count)`): the expected count and rate are the
+  published ones, but simulated counts understate the between-patient
+  variability of the fit.
+* **Cox baseline hazard.** The TTFPEx model is semiparametric; its baseline
+  hazard is not printed, so only `hr` and `lhr` are returned, and only ratios of
+  `hr` between patients are meaningful.
+* **Exposure groups at the threshold.** Table 2 labels the groups
+  `AUC24 < 1100` and `AUC24 > 1100`. A treated patient with AUC24 exactly 1100
+  ng*h/mL is put in the lower group. Placebo is identified by
+  `AUC_BRENSOCATIB_SS = 0`.
+* **Prior-exacerbation stratum.** The fit used the ASPEN stratification
+  indicator (fewer than 3, or 3 or more, exacerbations in the previous 12
+  months). The models take the count `NEXAC12M` and compute the indicator.
+* **Adult effect.** Table 2 references adolescents, so the adult coefficient
+  multiplies `(1 - ADOLESCENT)`.
+* **Eosinophil units.** The hyperkeratosis fit used eosinophils in 10^9
+  cells/L (Table 1 means of 0.206 to 0.215; Table S3 footnote b). The model
+  takes `EOS` in cells/uL and divides by 1000.
+* **Placebo exposure in the hyperkeratosis model.** Placebo patients enter with
+  log10 AUC24 = 2.25, as in the fit (Table S3 footnote a), encoded as the fixed
+  parameter `log10auc_placebo`.
+* **Placeholder residual on the probability.** The logistic fit has a Bernoulli
+  likelihood with no residual error. `addSd_prob_hyperkeratosis` is a tiny fixed
+  additive SD that only gives rxode2 an error model to attach; it is not from
+  the source.
+* **Hyperkeratosis at the highest exposure.** The Results give a probability of
+  6.84% at the highest predicted AUC24 of 13,883 ng*h/mL, calling the odds of
+  0.000390 the odds for placebo; 0.000390 is the odds at the intercept
+  (`exp(-7.85)`). The multivariable model gives
+  `r round(100 * er_eval(hk, data.frame(AUC_BRENSOCATIB_SS = 13883, EOS = 0, DIS_ASTHMA = 0), "prob_hyperkeratosis"), 2)`%
+  at zero eosinophils without asthma and
+  `r round(100 * er_eval(hk, data.frame(AUC_BRENSOCATIB_SS = 13883, EOS = 215, DIS_ASTHMA = 0), "prob_hyperkeratosis"), 2)`%
+  at 215 cells/uL. The 6.84% figure probably comes from the univariable fit of
+  Figure 2, whose coefficients are not printed.
+* **Table 1 comorbidity rows.** The counts in the Table 1 rows 'Chronic use of
+  antibiotics', 'History of asthma' and 'History of COPD' (111/56/70, 102/36/32,
+  133/87/95) match the Table S1 rows for asthma (111 and 126), COPD (102 and 68)
+  and chronic antibiotics (133 and 182) respectively, so the Table 1 labels look
+  rotated. The 20% asthma prevalence used above is from Table S1.
+* **Cohort for the regimen comparison.** The paper's simulated cohort (about
+  3000 patients resampled from ASPEN) is not available; the comparison uses the
+  quadrature described above, with AUC24 centred on the medians the paper
+  reports for its simulated cohort.
+* **Not packaged.** The FEV1 mixed model (coefficients not printed), and the
+  periodontal disease and pneumonia analyses (no exposure relationship found).
+* **Errata.** No erratum or correction was found in a EuropePMC search on
+  2026-12-30.
