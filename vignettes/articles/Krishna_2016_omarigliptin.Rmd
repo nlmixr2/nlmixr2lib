@@ -1,0 +1,289 @@
+---
+title: "Omarigliptin DPP-4 inhibition and concentration-QTc (Krishna 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omarigliptin DPP-4 inhibition and concentration-QTc (Krishna 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Krishna_2016_omarigliptin_dpp4")()$reference`
+* Article: <https://doi.org/10.1002/jcph.773>
+
+Omarigliptin is a once-weekly oral dipeptidyl peptidase-4 (DPP-4) inhibitor
+for type 2 diabetes. Krishna et al. (2016) report the first-in-human single
+ascending dose study (study 1, 0.5-400 mg) and a multiple once-weekly dose
+study (study 2, 10-100 mg on days 1, 8 and 15) in healthy men. The plasma
+pharmacokinetics were analysed by non-compartmental analysis only (Tables 1
+and 2), so there is no population PK model to package. Two concentration-effect
+models were fitted to the single-dose data and are packaged here as two
+PD-only models that take the omarigliptin plasma concentration as data:
+
+1. `Krishna_2016_omarigliptin_dpp4` -- a three-parameter sigmoid Emax model of
+   the baseline-adjusted percent inhibition of plasma DPP-4 activity
+   (Methods 'DPP-4 Activity and PK-PD Analysis'; Results; Figure 2B):
+
+   $$
+   \mathrm{Inhibition}(\%) = \frac{E_{max}\,C^{\gamma}}{IC_{50}^{\gamma} + C^{\gamma}}
+   $$
+
+2. `Krishna_2016_omarigliptin_QTcF` -- a linear mixed-effects model of the
+   absolute Fridericia-corrected QT interval (average of triplicate ECGs) on the
+   time-matched concentration (Methods 'ECG Analysis and PK/QTc Relationships';
+   Results; Figure 4):
+
+   $$
+   \mathrm{QTcF} = \theta_0 + \theta_1\,C
+   $$
+
+Both take the concentration in nmol/L as the covariate `CP_OMARIGLIPTIN_NM`;
+the QTcF model divides it by 1000 because its slope is published per umol/L.
+Placebo records carry a concentration of 0. The package holds no omarigliptin
+population PK model, so this article drives both models with concentration
+grids and with the observed geometric-mean concentrations of Tables 1 and 2.
+
+# Population
+
+Both models were fitted to study 1: 24 healthy, normoglycemic, nonobese
+(BMI 18-30 kg/m^2) nonsmoking men aged 19-45 years and weighing 59-106 kg with
+a creatinine clearance of at least 80 mL/min (inclusion criteria; Methods
+'Subjects'). Panels A and B alternately received single oral doses of 0.5 to
+400 mg (6 active, 2 placebo per period) and panel C received 10 mg fasted and
+after a high-fat breakfast. The study was run at a single site in Antwerpen,
+Belgium. The paper reports no baseline demographic summary.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| DPP-4 model form | population three-parameter Emax (Emax, IC50, Hill slope); no baseline term | Methods 'DPP-4 Activity and PK-PD Analysis' |
+| `limax` (Emax) | log(96.8) % inhibition | Results 'Pharmacodynamics': 96.8% (SE 0.2) |
+| `lic50` (IC50) | log(2.5) nmol/L | Results: 2.5 nM (SE 0.05) |
+| `hill` (gamma) | 1.1 | Results: 1.1 (SE 0.03) |
+| DPP-4 random effects and residual SD | not reported; `addSd` fixed(0) | (none) |
+| QTcF model form | linear mixed-effects model with slope and intercept | Methods 'ECG Analysis and PK/QTc Relationships' |
+| `e0` (intercept) | 393.76 ms | Figure 4 annotation 'QTcF = 393.76 + 0.280 x Conc.' |
+| `slope` | 0.280 ms per umol/L | Figure 4 annotation; Results 0.28 (95% CI -0.25, 0.81) |
+| QTcF random effects and residual SD | not reported; `addSd` fixed(0) | (none) |
+| Concentration unit of the QTcF slope | umol/L | Figure 4 caption; Discussion '0.3 ms/uM ... 2.8-millisecond QTc prolongation at a Cmax of 10 uM' |
+| Validation targets | 168-h inhibition 96.7% at 400 mg; 2.8 ms at 10 umol/L | Results 'Pharmacodynamics'; Discussion |
+| Observed concentrations used as inputs | C168h and Cmax geometric means | Tables 1 and 2 |
+
+# Models
+
+```{r models}
+mod_dpp4 <- readModelDb("Krishna_2016_omarigliptin_dpp4")
+mod_qtc <- readModelDb("Krishna_2016_omarigliptin_QTcF")
+
+# Both models are algebraic in the concentration covariate: no dosing records
+# and no ODE states. The rows share one id with arbitrary increasing times.
+pd_events <- function(conc_nm) {
+  data.frame(
+    id = 1L, time = seq_along(conc_nm), evid = 0L, amt = 0,
+    CP_OMARIGLIPTIN_NM = conc_nm
+  )
+}
+
+solve_pd <- function(model, conc_nm) {
+  out <- as.data.frame(rxode2::rxSolve(model, events = pd_events(conc_nm)))
+  stopifnot(nrow(out) == length(conc_nm))
+  out
+}
+```
+
+# Structural checks
+
+The DPP-4 model must return zero inhibition at zero concentration and exactly
+half of Emax at the IC50; the QTcF model must return the intercept at zero
+concentration. These are identities of the encoding and are asserted at
+machine precision.
+
+```{r structural}
+chk_dpp4 <- solve_pd(mod_dpp4, c(0, 2.5, 1e6))$dpp4_inhibition
+chk_qtc <- solve_pd(mod_qtc, c(0, 1000))$QTcF
+stopifnot(
+  !anyNA(chk_dpp4), !anyNA(chk_qtc),
+  isTRUE(all.equal(chk_dpp4[1], 0)),
+  isTRUE(all.equal(chk_dpp4[2], 96.8 / 2, tolerance = 1e-12)),
+  abs(chk_dpp4[3] - 96.8) < 0.01,
+  isTRUE(all.equal(chk_qtc[1], 393.76, tolerance = 1e-12)),
+  # 1000 nmol/L = 1 umol/L adds one slope unit
+  isTRUE(all.equal(chk_qtc[2] - chk_qtc[1], 0.280, tolerance = 1e-10))
+)
+```
+
+# DPP-4 inhibition versus concentration (Figure 2B)
+
+```{r fig2b, fig.cap = "Typical DPP-4 inhibition over the omarigliptin concentration range of the single-dose study. Replicates the model fit line of Figure 2B of Krishna 2016 (main panel 0-300 nM; the right panel matches the 0-20 nM inset)."}
+conc_grid <- c(seq(0, 20, by = 0.1), seq(21, 300, by = 1))
+fig2b <- data.frame(
+  conc = conc_grid,
+  inhibition = solve_pd(mod_dpp4, conc_grid)$dpp4_inhibition
+)
+stopifnot(!anyNA(fig2b$inhibition), all(diff(fig2b$inhibition) >= 0))
+
+fig2b_panels <- dplyr::bind_rows(
+  dplyr::mutate(fig2b, panel = "0-300 nM"),
+  dplyr::mutate(dplyr::filter(fig2b, conc <= 20), panel = "0-20 nM (inset)")
+)
+ggplot(fig2b_panels, aes(conc, inhibition)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Omarigliptin plasma concentration (nM)",
+       y = "DPP-4 % inhibition") +
+  theme_bw()
+```
+
+```{r ec-levels}
+target <- c(50, 80, 90)
+# Closed-form inverse of the Hill equation with the published values
+conc_at <- 2.5 * (target / (96.8 - target))^(1 / 1.1)
+check_inv <- solve_pd(mod_dpp4, conc_at)$dpp4_inhibition
+stopifnot(isTRUE(all.equal(check_inv, target, tolerance = 1e-10)))
+data.frame(
+  "Inhibition (%)" = target,
+  "Concentration (nM)" = signif(conc_at, 3),
+  check.names = FALSE
+) |>
+  knitr::kable(caption = "Omarigliptin concentration giving 50%, 80% and 90% DPP-4 inhibition.")
+```
+
+The curve rises steeply: 80% inhibition is reached at
+`r signif(conc_at[2], 2)` nM and 90% at `r signif(conc_at[3], 2)` nM, well
+below the 168-hour concentrations of the clinical doses, which is why
+inhibition stays high across the once-weekly dosing interval.
+
+# Inhibition at the observed 168-hour concentrations
+
+The paper reports the 168-hour inhibition point estimates only at the ends of
+the single-dose range (32.2% at 0.5 mg and 96.7% at 400 mg), and for the
+multiple-dose study only placebo-corrected differences (active minus placebo)
+of 77.3% to 90.9% on day 1 and 77.7% to 88.3% on day 15 over 10-100 mg
+(Results 'Pharmacodynamics'). The model, evaluated at the geometric-mean C168h
+of Tables 1 and 2, is compared with these below.
+
+The comparison is approximate for two reasons. Inhibition evaluated at a
+geometric-mean concentration is not the mean of the individual inhibitions,
+and the multiple-dose targets are placebo-corrected whereas the model predicts
+absolute inhibition (placebo inhibition at 168 hours is about 5% in Figure 2A).
+The 0.5 mg C168h was not assessable (below the 1 ng/mL assay limit, about
+2.5 nM at the omarigliptin molecular weight of 398.4 g/mol), consistent with the 32.2% observed there being
+below the 48.4% the model gives at the IC50.
+
+```{r c168}
+c168 <- data.frame(
+  study = c("Single dose", rep("Multiple dose, day 1", 4), rep("Multiple dose, day 15", 4)),
+  dose_mg = c(400, 10, 25, 50, 100, 10, 25, 50, 100),
+  c168_nm = c(174, 8.8, 18.8, 26.5, 51.5, 11.9, 17.1, 32.8, 61.1)
+)
+c168$model <- solve_pd(mod_dpp4, c168$c168_nm)$dpp4_inhibition
+stopifnot(!anyNA(c168$model))
+
+stopifnot(
+  # Single dose 400 mg: published point estimate 96.7%
+  abs(c168$model[1] - 96.7) < 2,
+  # Multiple dose: every prediction lies within 5 points of the published
+  # placebo-corrected range (77.3% to 90.9%) shifted up by placebo (~5%)
+  all(c168$model[-1] > 77.3 - 5 & c168$model[-1] < 90.9 + 5)
+)
+
+c168 |>
+  dplyr::mutate(model = round(model, 1)) |>
+  dplyr::rename(
+    "Study" = study,
+    "Dose (mg)" = dose_mg,
+    "Observed GM C168h (nM)" = c168_nm,
+    "Model inhibition at C168h (%)" = model
+  ) |>
+  knitr::kable(caption = "Typical DPP-4 inhibition at the observed geometric-mean 168-hour concentrations (Table 1, Table 2).")
+```
+
+# QTcF versus concentration (Figure 4)
+
+```{r fig4, fig.cap = "Typical QTcF over the omarigliptin concentration range of the single-dose study. Replicates the linear mixed-effects model line of Figure 4 of Krishna 2016."}
+conc_um_grid <- seq(0, 10, by = 0.1)
+fig4 <- data.frame(
+  conc_um = conc_um_grid,
+  QTcF = solve_pd(mod_qtc, conc_um_grid * 1000)$QTcF
+)
+stopifnot(!anyNA(fig4$QTcF))
+ggplot(fig4, aes(conc_um, QTcF)) +
+  geom_line(linetype = "dashed") +
+  coord_cartesian(ylim = c(350, 450)) +
+  labs(x = "Plasma concentration (umol/L)", y = "QTcF interval (ms)") +
+  theme_bw()
+```
+
+The Discussion states that the slope predicts a 2.8 ms QTc prolongation at a
+Cmax of 10 umol/L, about a 20-fold margin over the 25 mg clinical dose. The
+table below evaluates the model at that concentration, at the observed
+geometric-mean Cmax of the 400 mg single dose (Table 1) and at the day-15
+Cmax of 25 mg once weekly (Table 2).
+
+```{r qtc-effects}
+qtc_tab <- data.frame(
+  scenario = c("Discussion: Cmax of 10 umol/L", "400 mg single dose, GM Cmax",
+               "25 mg once weekly, day 15 GM Cmax"),
+  conc_nm = c(10000, 9290, 565)
+)
+qtc_tab$delta_ms <- solve_pd(mod_qtc, qtc_tab$conc_nm)$QTcF - 393.76
+stopifnot(
+  !anyNA(qtc_tab$delta_ms),
+  # Discussion: 2.8 ms at 10 umol/L (0.280 * 10)
+  isTRUE(all.equal(qtc_tab$delta_ms[1], 2.8, tolerance = 1e-10))
+)
+
+qtc_tab |>
+  dplyr::mutate(delta_ms = round(delta_ms, 2)) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Concentration (nM)" = conc_nm,
+    "Predicted QTcF increase over zero concentration (ms)" = delta_ms
+  ) |>
+  knitr::kable(caption = "Typical concentration-driven QTcF change.")
+```
+
+# PKNCA validation
+
+Not applicable: both packaged models are PD-only and take the plasma
+concentration as data, and the paper's pharmacokinetics were analysed by NCA
+rather than by a population PK model, so there is no simulated concentration
+profile to run through PKNCA. The published NCA values (Tables 1 and 2) are
+used above as inputs to the PD models.
+
+# Assumptions and deviations
+
+* **Random effects and residual error.** The DPP-4 fit is described as a
+  population model and the QTcF fit as a linear mixed-effects model, but
+  neither the random-effect structure, its variances, nor the residual SD is
+  reported. No random effect is carried and the residual SD of each model is
+  `fixed(0)`, so both models give typical-value predictions only.
+* **Concentration covariate and units.** One covariate,
+  `CP_OMARIGLIPTIN_NM` in nmol/L, drives both models; the DPP-4 IC50 is in nM
+  and the QTcF slope is per umol/L, so the QTcF model divides the covariate by
+  1000.
+* **Figure 4 axis unit.** The Figure 4 x-axis label prints 'mM'. The caption
+  ('umol/L'), the Discussion (0.3 ms/uM; 2.8 ms at 10 uM) and the 400 mg Cmax
+  of 9290 nM in Table 1 all show the axis is in umol/L; the model uses umol/L.
+* **QTcF is absolute, not a change from baseline.** The intercept of
+  393.76 ms is the typical QTcF at zero concentration; the model has no
+  baseline, time or treatment term because the paper reports none.
+* **Which data were fitted.** Both models are fitted to the single ascending
+  dose study only (Figure 2B, Figure 4). Figure 2B pools every single-dose
+  panel, including the 10 mg fed period.
+* **No PK layer.** The library has no omarigliptin population PK model, and the
+  paper reports NCA only, so no PK model is coupled to these PD models.
+* **Errata.** A search of Europe PMC on 2027-01-01 found no erratum or
+  correction for this article.
