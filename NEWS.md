@@ -33,7 +33,8 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Howard 2018 doxorubicin two-population chemoresistance dose-response models ([doi:10.1038/s41598-018-30467-w](https://doi.org/10.1038/s41598-018-30467-w)) -- in vitro, MCF-7 breast cancer cells after a 500 nM doxorubicin pulse, untreated controls, and MCF-7 / MCF-7/ADR mixtures.
+- Add Morales-Ramirez 2018 GSK3532795 ([doi:10.1371/journal.pone.0205368](https://doi.org/10.1371/journal.pone.0205368)) -- treatment-naive adults with HIV-1 on tenofovir disoproxil fumarate/emtricitabine.
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Huang 2018 VRC01 per-exposure HIV-1 prevention efficacy (NHP and 5-fold models) ([doi:10.1080/21645515.2018.1462640](https://doi.org/10.1080/21645515.2018.1462640)) -- SHIV-challenged macaques, projected to adults in the AMP trials.
