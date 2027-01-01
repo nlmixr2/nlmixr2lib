@@ -1,0 +1,20 @@
+names:
+- irlscfb
+role: 'Change from baseline in the International Restless Legs Syndrome Study Group
+  Rating Scale (IRLS) sum score, the standard severity measure in restless legs syndrome:
+  ten items each scored 0-4, so the score runs 0-40 points and the change is bounded
+  by the baseline. Used as the modelled endpoint by models that fit the change score
+  directly. Signed: a NEGATIVE value is improvement (fewer or milder symptoms).'
+source_aliases:
+- alias: E(t)
+  note: '`E(t)`, `delta IRLS` -- FDA 2012 rotigotine review (NDA 021829) Equation 2
+    and Table 7, which model the REDUCTION in IRLS (positive = improvement); `irlscfb`
+    is its negative.'
+  from: header
+example_models: FDA_2012_rotigotine_irls.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`). The absolute score, `IRLS_BL + irlscfb`, is returned by the founding
+  model as the algebraic output `irls`. The founding model does not enforce the 0-40
+  bound.
+gloss: canonical change-from-baseline IRLS sum score
+section: Paper-specific PD-endpoint output states

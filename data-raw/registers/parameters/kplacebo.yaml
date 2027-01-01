@@ -14,9 +14,13 @@ source_aliases:
   note: '`beta` -- Gupta 1999 Eq. 5 (the decay constant of the time (placebo) effect
     on the log weekly urge urinary incontinence count).'
   from: bullet
+- alias: TK
+  note: '`TK` -- FDA 2012 rotigotine review (NDA 021829) Table 8 and Equation 2, the rate constant of the onset term `1 - exp(-TK * t)` of the IRLS placebo effect.'
+  from: header
 example_models:
 - Gupta_1999_oxybutynin_uui.R
 - Johnston_2019_empagliflozin.R
+- FDA_2012_rotigotine_irls.R
 notes: Ratified 2026-12-23 alongside the Gupta 1999 oxybutynin extraction; the maintainers
   confirmed the name the Johnston 2019 model already used. Spelled with the full `placebo`
   token, as `kon_placebo`, `slope_placebo` and `logit_placebo` are. Distinct from

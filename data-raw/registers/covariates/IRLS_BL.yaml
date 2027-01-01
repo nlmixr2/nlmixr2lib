@@ -1,0 +1,26 @@
+names:
+- IRLS_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Subject''s observed International Restless Legs Syndrome Study Group
+  Rating Scale (IRLS) sum score at the baseline visit, carried into a model as a
+  time-fixed per-subject covariate. Ten items each scored 0-4, so the sum runs from
+  0 (no restless legs symptoms) to 40 (maximum severity in all symptoms). Units: IRLS
+  points (0-40).'
+source_aliases:
+- alias: Baseline
+  note: '`Baseline`, `E0` -- FDA 2012 rotigotine review (NDA 021829) Equation 2 and
+    Table 8 (`E0 = baseline IRLS score`); no value transformation.'
+  from: bullet
+example_models:
+- FDA_2012_rotigotine_irls.R
+notes: 'Reference: enters as a centred linear term `<param> + e_irls_bl_<param> *
+  (IRLS_BL - <ref>)`; reference value observed: 25 points (FDA 2012 rotigotine).
+  Member of the `_BL` per-subject-baseline instrument-readout family (`IPSS_BL`,
+  `PANSS_BL`, `SPGA_BL`): an observed pre-treatment readout of the same instrument
+  the model predicts, used as a data column rather than an estimated baseline parameter.
+  A screening-visit IRLS, if ever needed, must be a separate canonical, never overloaded
+  onto this one.'
+gloss: canonical for per-subject baseline IRLS sum score
+section: Disease severity scores
