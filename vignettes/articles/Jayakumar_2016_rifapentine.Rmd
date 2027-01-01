@@ -1,0 +1,304 @@
+---
+title: "Rifapentine (Jayakumar 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifapentine (Jayakumar 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jayakumar et al. (2016) modelled the quantitative output of the Xpert
+MTB/RIF assay, the PCR cycle threshold (CT), in serial sputum samples from
+115 adults with smear-positive pulmonary tuberculosis enrolled in the Xpert
+substudy of TBTC Study 29X. Participants received rifapentine 10, 15 or
+20 mg/kg/day or rifampin 10 mg/kg/day with isoniazid, pyrazinamide and
+ethambutol, and sputum was tested at weeks 0, 2, 4, 6, 8 and 12. A lower
+CT means more *M. tuberculosis* DNA, so a rising CT reflects clearance.
+Samples with no detectable DNA (217 of 786) were treated as upper-censored
+with the M3 method at the assay ceiling of 40 cycles.
+
+The model is linear in time on treatment `t` (weeks):
+
+  CT(t) = rbase + slope * t,
+
+  slope = 0.80 * (1 + 0.11 * AUC / 100) * exp(eta_slope),
+
+  rbase = 19.81 * exp(eta_rbase),
+
+where AUC is the individual rifapentine AUC (ug*h/mL) derived from the
+parent trial's population PK model, and 0 for the rifampin arm. The library
+model is `Jayakumar_2016_rifapentine`; it has no dosing events and no
+differential equations, and its output is `xpert_cycle_threshold`.
+
+* Citation: `r rxode2::rxode(readModelDb("Jayakumar_2016_rifapentine"))$reference`
+* Article: <https://doi.org/10.1128/JCM.01313-16>
+
+The same trial's rifapentine PK is in the library as `Savic_2017_rifapentine`,
+and its MGIT time-to-positivity exposure-response models as
+`Gewitz_2021_rifampicin_ttp` and `Gewitz_2021_rifapentine_ttp`.
+
+# Population
+
+From Table 1 of the paper (n = 115): 67% male; age 18-35 years 47%,
+36-50 years 25%, over 50 years 28%; Black 65%, White 22%, Asian 3%,
+multiracial 2%, not reported 9%; HIV infected 7%; history of smoking 51%;
+body-mass index below 18.5 kg/m^2 in 35%; cavitation on chest radiograph
+74%. Treatment arms: rifampin 10 mg/kg/day 27, rifapentine 10 mg/kg/day 34,
+15 mg/kg/day 25 and 20 mg/kg/day 29. Sites were in Spain, Peru, Kenya,
+South Africa and the United States.
+
+# Source trace
+
+| Item | Source location | Value |
+|---|---|---|
+| Linear CT trajectory (baseline + rate of change) | Methods, "Statistical analysis" | -- |
+| M3 upper censoring of undetectable samples | Methods, "Statistical analysis" | ceiling 40 (Figure 1) |
+| Baseline CT, `lrbase` | Results p. 3030 | 19.81 (95% CI 18.64-20.98) |
+| BSV on baseline, `etalrbase` | Results p. 3030 | 24% |
+| Slope at AUC = 0, `lslope` | Figure 2, median line (digitised) | 0.80 CT/week |
+| AUC effect on slope, `cov_auc_slope` | Results p. 3030; Figure 2 | 0.11 per 100 ug*h/mL (95% CI 0.05-0.17) |
+| BSV on slope, `etalslope` | Results p. 3030 | CV 102% |
+| Residual error, `addSd` | not reported | fixed at 0 |
+| AUC 5th and 95th percentiles | Figure 2 vertical lines (digitised) | 205.6 and 741.9 ug*h/mL |
+| Rifampin-arm slope (separate model) | Results p. 3030 | 0.88 CT/week (95% CI 0.61-1.14) |
+| Pooled rifapentine median slope | Results p. 3030 | 1.18 CT/week |
+| Censored fraction at weeks 8 and 12 | Results p. 3030 | 30% and 40% |
+
+```{r model}
+mod <- readModelDb("Jayakumar_2016_rifapentine")
+ini_df <- rxode2::rxode(mod)$iniDf
+est <- function(nm) ini_df$est[ini_df$name == nm]
+rbase_tv <- exp(est("lrbase"))
+slope0_tv <- exp(est("lslope"))
+beta_auc <- est("cov_auc_slope")
+
+# Typical slope and CT written from the equations above, independently of model().
+slope_closed <- function(auc) slope0_tv * (1 + beta_auc * auc / 100)
+ct_closed <- function(t, auc) rbase_tv + slope_closed(auc) * t
+```
+
+# The packaged model solves to the printed equations
+
+With the random effects set to zero, the model must equal the closed form
+above at every AUC and time. Both sides use the same parameters, so the
+only difference is floating-point error.
+
+```{r identity}
+ev_id <- expand.grid(AUC_RIFAPENTINE = c(0, 205.6, 400, 741.9), time = c(0, 2, 4, 6, 8, 12)) |>
+  dplyr::mutate(id = as.integer(factor(AUC_RIFAPENTINE)), evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+sol_id <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_id, returnType = "data.frame")
+closed_id <- ct_closed(ev_id$time, ev_id$AUC_RIFAPENTINE)
+stopifnot(
+  nrow(sol_id) == nrow(ev_id),
+  !anyNA(sol_id$xpert_cycle_threshold),
+  max(abs(sol_id$xpert_cycle_threshold - closed_id)) < 1e-8
+)
+max(abs(sol_id$xpert_cycle_threshold - closed_id))
+```
+
+# Exposure-response relationship (Figure 2)
+
+The maintainers read the median line of Figure 2 at six AUC values. The
+packaged typical slope reproduces it.
+
+```{r figure2}
+fig2 <- data.frame(
+  auc = c(0, 100, 200, 400, 600, 800),
+  figure = c(0.802, 0.889, 0.978, 1.153, 1.329, 1.506)
+) |>
+  dplyr::mutate(
+    model = slope_closed(auc),
+    prose_additive = 0.88 + 0.11 * auc / 100,
+    pct_diff = 100 * (model / figure - 1)
+  )
+fig2 |>
+  dplyr::rename(
+    "AUC (ug*h/mL)" = auc, "Figure 2 (digitised)" = figure,
+    "Packaged model" = model, "Additive prose reading" = prose_additive,
+    "Model vs figure (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 3, 3, 3, 1), caption = "Typical CT slope (CT/week) against rifapentine AUC.")
+stopifnot(max(abs(fig2$pct_diff)) < 1)
+```
+
+```{r figure2_plot, fig.cap = "Replicates Figure 2 of Jayakumar 2016: typical weekly rate of change of CT against rifapentine AUC (line), digitised Figure 2 median (points), and the 5th and 95th AUC percentiles (dotted)."}
+auc_axis <- seq(0, 830, by = 10)
+ggplot(data.frame(auc = auc_axis, slope = slope_closed(auc_axis)), aes(auc, slope)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = fig2, aes(auc, figure), colour = "firebrick", size = 2) +
+  geom_vline(xintercept = c(205.6, 741.9), linetype = "dotted", colour = "darkgreen") +
+  coord_cartesian(ylim = c(0.2, 2.4)) +
+  labs(x = "Rifapentine AUC (ug*h/mL)", y = "Xpert CT weekly rate of change") +
+  theme_bw()
+```
+
+The paper's text states the AUC effect as "0.11 CT/week" per
+100 ug*h/mL and gives the rifampin slope as 0.88 CT/week. Read literally
+as `0.88 + 0.11 * AUC / 100`, that line departs from Figure 2 by 10% at
+AUC = 0 and 17% at AUC = 800 (table above). The figure is reproduced to
+within 1% by `0.80 * (1 + 0.11 * AUC / 100)`: the intercept 0.80 of the
+joint exposure-response model, and 0.11 as the fractional increase per
+100 ug*h/mL (0.088 CT/week at the intercept). The library follows the
+figure; the 0.88 CT/week is the estimate of the earlier rifampin-only model.
+
+# Pooled rifapentine slope
+
+The paper reports a median rate of change of 1.18 CT/week across the three
+rifapentine arms. With AUC taken as log-normal through the Figure 2
+percentiles, the typical slope at the median AUC is close to that value.
+
+```{r pooled}
+auc_p <- c(205.6, 741.9)
+auc_meanlog <- mean(log(auc_p))
+auc_sdlog <- diff(log(auc_p)) / (2 * stats::qnorm(0.95))
+auc_median <- exp(auc_meanlog)
+pooled <- data.frame(
+  quantity = c("Median rifapentine AUC (ug*h/mL)", "Typical slope at median AUC (CT/week)", "Reported pooled median slope (CT/week)"),
+  value = c(auc_median, slope_closed(auc_median), 1.18)
+)
+pooled |>
+  dplyr::rename("Quantity" = quantity, "Value" = value) |>
+  knitr::kable(digits = 3)
+stopifnot(abs(slope_closed(auc_median) / 1.18 - 1) < 0.05)
+```
+
+# Stochastic simulation with censoring
+
+A simulated trial of 200 participants on rifampin (AUC 0) and 200 on
+rifapentine (AUC log-normal through the Figure 2 percentiles), sampled at
+the study weeks and censored at 40 cycles as in the analysis. The censored
+fractions are compared with a large Monte Carlo of the same model written
+in base R, and with the observed fractions.
+
+```{r stochastic}
+rxode2::rxSetSeed(2016)
+set.seed(2016)
+n_arm <- 200L
+obs_weeks <- c(0, 2, 4, 6, 8, 12)
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  arm = rep(c("Rifampin", "Rifapentine"), each = n_arm),
+  AUC_RIFAPENTINE = c(rep(0, n_arm), exp(stats::rnorm(n_arm, auc_meanlog, auc_sdlog)))
+)
+ev_st <- merge(cohort, data.frame(time = obs_weeks)) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+sim <- rxode2::rxSolve(mod, ev_st, returnType = "data.frame", keep = "arm")
+stopifnot(nrow(sim) == nrow(ev_st), !anyNA(sim$xpert_cycle_threshold))
+sim <- sim |>
+  dplyr::mutate(ct_obs = pmin(xpert_cycle_threshold, 40), censored = xpert_cycle_threshold >= 40)
+
+# Expected censored fraction from 1e5 draws of the same model in base R.
+omega <- ini_df$est[match(c("etalrbase", "etalslope"), ini_df$name)]
+n_mc <- 1e5
+mc <- data.frame(
+  arm = rep(c("Rifampin", "Rifapentine"), each = n_mc),
+  auc = c(rep(0, n_mc), exp(stats::rnorm(n_mc, auc_meanlog, auc_sdlog)))
+) |>
+  dplyr::mutate(
+    rbase = rbase_tv * exp(stats::rnorm(2 * n_mc, 0, sqrt(omega[1]))),
+    slope = slope_closed(auc) * exp(stats::rnorm(2 * n_mc, 0, sqrt(omega[2])))
+  )
+expected <- merge(mc, data.frame(time = obs_weeks)) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(expected = mean(rbase + slope * time >= 40), .groups = "drop")
+
+cens <- sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(simulated = mean(censored), median_ct = median(xpert_cycle_threshold), .groups = "drop") |>
+  dplyr::left_join(expected, by = c("arm", "time"))
+cens |>
+  dplyr::rename("Arm" = arm, "Week" = time, "Simulated censored (n = 200)" = simulated,
+                "Expected censored" = expected, "Median latent CT" = median_ct) |>
+  knitr::kable(digits = 3, caption = "Fraction of samples at or above the 40-cycle ceiling.")
+stopifnot(
+  # A trial of 200 per arm sits around the exact expectation (binomial SE <= 0.035).
+  abs(median(cens$simulated - cens$expected)) < 0.05,
+  quantile(abs(cens$simulated - cens$expected), 0.9) < 0.10
+)
+pooled_cens <- sim |>
+  dplyr::filter(time %in% c(8, 12)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(simulated = mean(censored), .groups = "drop") |>
+  dplyr::mutate(observed = c(0.30, 0.40))
+pooled_cens |>
+  dplyr::rename("Week" = time, "Simulated censored (both arms)" = simulated, "Observed (Results)" = observed) |>
+  knitr::kable(digits = 3)
+```
+
+The simulated fractions at weeks 8 and 12 sit below the observed 30% and
+40%. The model carries no residual error (it was not reported), so
+sample-to-sample scatter that pushes single results over the ceiling is
+missing; the between-subject variability alone does not reach the observed
+censoring.
+
+```{r stochastic_plot, fig.cap = "Simulated individual CT trajectories (censored at the 40-cycle ceiling, dashed line), 200 participants per arm; compare Figure 1 of Jayakumar 2016."}
+ggplot(sim, aes(time, ct_obs, group = id)) +
+  geom_line(alpha = 0.15) +
+  stat_summary(aes(group = arm), fun = median, geom = "line", colour = "firebrick", linewidth = 1) +
+  geom_hline(yintercept = 40, linetype = "dashed") +
+  facet_wrap(~arm) +
+  scale_x_continuous(breaks = obs_weeks) +
+  labs(x = "Time on treatment (weeks)", y = "Xpert MTB/RIF CT") +
+  theme_bw()
+```
+
+# NCA
+
+No NCA is performed: the model describes a sputum biomarker against time on
+treatment, with exposure entering as an individual AUC covariate and no
+drug concentrations or dosing events, so PKNCA does not apply. The closed
+form, Figure 2 and pooled-slope checks above take its place.
+
+# Assumptions and deviations
+
+* **Slope equation (Errata).** The text gives the AUC effect as "0.11
+  CT/week" per 100 ug*h/mL and the rifampin-arm slope as 0.88 CT/week;
+  Figure 2 is the proportional-linear line `0.80 * (1 + 0.11 * AUC / 100)`
+  to within 1% over 0-800 ug*h/mL, and that form also gives the reported
+  pooled rifapentine median of 1.18 CT/week at a typical AUC. The additive
+  reading `0.88 + 0.11 * AUC / 100` misses Figure 2 by 10-17%. The library
+  follows the figure, with the intercept 0.80 digitised by the maintainers.
+  The 0.88 CT/week is read as the estimate of the rifampin-only model that
+  was developed first (Methods).
+* **Residual error (Errata).** The paper reports no residual error, though
+  it notes large within-subject variability. `addSd` is fixed at 0, so
+  simulations show the between-subject spread only and under-predict the
+  fraction of censored samples (above).
+* **IIV scale and distribution.** The paper gives 24% and 102% "between-subject
+  variability" without a definition; the variances are `log(1 + CV^2)` for
+  log-normal random effects, the reading consistent with the reported
+  "median" baseline and slope. Because the AUC effect is proportional, it
+  makes no difference whether the slope IIV acts before or after it.
+* **Correlation.** A negative correlation of 0.57 between baseline and slope
+  was found only when censored data were excluded and disappeared with
+  them included, so the final model has no correlation.
+* **Censoring.** The M3 likelihood for samples with no detectable DNA is a
+  property of the estimation: fit with `CENS = -1` and `DV = 40` on those
+  records. `xpert_cycle_threshold` is the latent, uncensored CT; the
+  simulations here censor it at 40 after the fact.
+* **AUC covariate.** Individual rifapentine AUC came from the parent trial's
+  population PK model (Dorman 2015), which the paper does not describe; its
+  interval is assumed to be the steady-state 0-24 h AUC used by the parent
+  trial. The simulated cohort takes AUC as log-normal through the Figure 2
+  5th and 95th percentiles (about 206 and 742 ug*h/mL), read by the
+  maintainers. The per-arm slopes (1.34, 1.38 and 1.10 CT/week) and per-dose
+  slopes in the text come from arm and dose models, not from this one.
+* **Figure 2 confidence band.** The grey band of Figure 2 is exactly 0.5 and
+  1.5 times the median line; the model carries no parameter uncertainty, so
+  it is not reproduced.
+* **Covariates not retained.** Smoking and radiographic extent of disease
+  were associated with CT in univariate analyses but were not in the final
+  model.
