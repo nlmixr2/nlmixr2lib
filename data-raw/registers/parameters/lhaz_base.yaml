@@ -24,6 +24,7 @@ source_aliases:
     `Wang_2022_aripiprazole_relapse.R`, whose `ini()` value is the printed log value).'
   from: bullet
 example_models:
+- Yin_2021_pexidartinib_alt.R
 - Jones_2019_olaratumab_os_cmin1.R
 - Jones_2019_olaratumab_pfs_cavg.R
 - Hong_2026_datopotamab_os.R

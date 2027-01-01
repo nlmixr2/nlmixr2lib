@@ -52,6 +52,7 @@ example_models:
 - Lacy_2018_cabozantinib_dose_modification.R
 - Sano_2023_fesoterodine_mcc.R
 - Yin_2021_pexidartinib.R
+- Yin_2021_pexidartinib_alt.R
 - Panday_2025_sert_tremor_cavg_mbma.R
 - Feng_2019_ipilimumab.R
 - Huh_2024_ritlecitinib.R

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tiraboschi 2022 olipudase alfa ([PAGE 30 Abstr 9977](https://www.page-meeting.org/?abstract=9977)) -- adult and pediatric patients with acid sphingomyelinase deficiency (ASMD).
+- Add Yin 2021 pexidartinib overall-response and time-to-ALT-elevation exposure-response models ([doi:10.1002/psp4.12712](https://doi.org/10.1002/psp4.12712)) -- adults with tenosynovial giant cell tumor (ENLIVEN) and, for ALT, other advanced solid tumors (PLX108-01).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

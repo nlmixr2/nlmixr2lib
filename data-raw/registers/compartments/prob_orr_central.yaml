@@ -7,6 +7,7 @@ role: 'Probability (0..1) that a patient achieves an overall response (complete 
   the two adjudications are separate endpoints fit as separate models on different
   analysis sets, and central review is the regulatory-grade assessment.'
 example_models:
+- Yin_2021_pexidartinib_orr.R
 - Fukae_2024_valemetostat_orr_central.R
 - Liu_2024_saf189s_orr.R
 - Babel_2026_telisotuzumab_orr.R
