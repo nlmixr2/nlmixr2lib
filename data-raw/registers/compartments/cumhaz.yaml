@@ -21,6 +21,11 @@ example_models:
 - Liu_2026_ipf_mortality_placebo_mbma.R
 - Koomen_2020_dapagliflozin_gti.R
 - Koomen_2020_dapagliflozin_uti.R
+- GarciaCremades_2022_hiv_iprex.R
+- GarciaCremades_2022_hiv_voice.R
+- GarciaCremades_2022_hiv_partners_prep.R
+- GarciaCremades_2022_hiv_bts.R
+- GarciaCremades_2022_hiv_tdf2.R
 notes: Source NONMEM idiom is `$MODEL COMP=(CUMHAZ)` with `DADT(<cumhaz>) = HAZARD`.
   The pre-2026-06-19 register carried a separate `cumHazard` canonical for single-hazard
   models (used in `Zecchin_2016_survival.R`); the 2026-06-19 audit collapsed it into

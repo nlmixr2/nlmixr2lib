@@ -46,6 +46,11 @@ example_models:
 - DAgate_2021_bph_aurs_mbma.R
 - Tan_2025_pazopanib_livertox.R
 - Chigutsa_2026_abemaciclib.R
+- GarciaCremades_2022_hiv_iprex.R
+- GarciaCremades_2022_hiv_voice.R
+- GarciaCremades_2022_hiv_partners_prep.R
+- GarciaCremades_2022_hiv_bts.R
+- GarciaCremades_2022_hiv_tdf2.R
 notes: 'Preferred over `llambda0_<event>`, because `llambda0` already has a non-hazard
   meaning in shipped models. The cumulative hazard it feeds is the `cumhaz` state.
   A model with more than one event type suffixes the event (`lhaz_base_os`, `lhaz_base_pfs`,

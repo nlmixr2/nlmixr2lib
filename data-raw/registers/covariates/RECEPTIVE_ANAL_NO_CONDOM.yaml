@@ -1,0 +1,25 @@
+names:
+- RECEPTIVE_ANAL_NO_CONDOM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = reported ANY condomless receptive anal intercourse in the 3 months
+  before screening (yes), 0 = reported none (no). Time-fixed per subject. Note the
+  direction, where 1 is the higher-risk behaviour.
+reference_category: 1 (yes, condomless receptive anal intercourse reported; 60 percent
+  of the iPrEx placebo arm, against 40 percent no). The published coefficient is relative
+  to this category and applies to 0, as 1 + theta * (1 - RECEPTIVE_ANAL_NO_CONDOM).
+source_aliases:
+- alias: SCCRAI
+  note: '`SCCRAI` -- iPrEx placebo-arm column in Garcia-Cremades 2022 (Supplementary
+    control stream: SCCRAI = 1 is the reference, SCCRAI = 0 carries THETA(2)); same
+    orientation as the canonical.'
+  from: bullet
+example_models:
+- GarciaCremades_2022_hiv_iprex.R
+notes: Keeps the source's polarity (1 = yes) so the published coefficient is used
+  verbatim. Because the reference category is 1, a model reads the effect through
+  `(1 - RECEPTIVE_ANAL_NO_CONDOM)`; a reader who assumes 0 is the reference inverts
+  the effect and nothing fails, so state the reference in every model that uses it.
+gloss: specific to iPrEx HIV-risk model (condomless receptive anal intercourse indicator)
+section: Lifestyle / medical history
