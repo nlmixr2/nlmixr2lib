@@ -1,0 +1,295 @@
+---
+title: "Doxorubicin quinone redox cycling (Kelly 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxorubicin quinone redox cycling (Kelly 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Kelly_2019_doxorubicin_redox_qsp")
+ui <- rxode2::rxode2(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Sci Rep 9:6333](https://doi.org/10.1038/s41598-019-42799-2)
+* Supplement (model equations, parameters, initial conditions): <https://doi.org/10.1038/s41598-019-42799-2>
+
+Kelly et al. build an *in silico* model of doxorubicin quinone redox cycling and
+fit it to cell-free oxygen consumption rate (OCR) data that report doxorubicin
+hydroquinone auto-oxidation. Three mechanistic variants were proposed (a reduced
+model, a triad model and a comproportionation model); the **triad model** was
+selected by AIC/BIC and a Sobol global sensitivity analysis and is the model
+packaged here.
+
+In the triad model a single well-stirred compartment holds the parent quinone
+`quinone` (Q), the semiquinone radical anion `semiquinone` (SQ.-), the
+hydroquinone `hydroquinone` (H2Q), superoxide `superoxide` (O2.-) and hydrogen
+peroxide `peroxide` (H2O2). Molecular oxygen is held constant and lumped into the
+constant `ko2`. The reactions are (supplement eqs 1-4):
+
+* R1 quinone single-electron reduction: `r1 = kp1*Q - km1*SQ`
+* R2 superoxide formation: `r2 = kp2*ko2*SQ - km2*Q*O2.-` (this flux is the OCR)
+* R3 superoxide dismutation to H2O2: `r3 = kp3*(O2.-)^2`
+* R4 semiquinone reduction to hydroquinone: `r4 = kp4*SQ - km4*H2Q`
+
+The paper later couples this triad model to the Reed et al. 2008 hepatic
+glutathione metabolism model (BioModels BIOMD0000000268) to study glutathione
+depletion; that combined model is **not** packaged here (see
+*Assumptions and deviations*).
+
+# Population
+
+This is a cell-free *in vitro* / *in silico* system: doxorubicin in unbuffered
+Seahorse XF assay medium at pH 7.0 and 37 C. The OCR was measured by
+extracellular flux analysis (Agilent XFe96) at five doxorubicin concentrations
+(10, 12.5, 25, 37.5 and 50 uM; the 37.5 and 25 uM profiles were the training
+data and the other three were withheld for blind validation). There are no
+subjects, no covariates, no between-subject variability and no residual error;
+the model is a deterministic chemical-kinetics system.
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+Every parameter and equation is traced to its source in the in-file comments of
+`inst/modeldb/specificDrugs/Kelly_2019_doxorubicin_redox_qsp.R`. The table below
+collects them.
+
+| Equation / parameter | Value | Units | Source location |
+|----------------------|-------|-------|-----------------|
+| `kp1` | 3600 | 1/h | supplement Table 8 |
+| `km1` | 72000 | 1/h | supplement Table 8 |
+| `kp2` | 0.11 | 1/(uM*h) | supplement Table 8 |
+| `km2` | 0.36 | 1/(uM*h) | supplement Table 8 |
+| `kp3` | 1.44 | 1/(uM*h) | supplement Table 8 |
+| `kp4` | 72000 | 1/h | supplement Table 8 |
+| `km4` | 27000 | 1/h | supplement Table 8 |
+| `ko2` | 293.80 | uM | supplement Table 8 |
+| `r1 = kp1*Q - km1*SQ` | n/a | uM/h | supplement eq 1 |
+| `r2 = kp2*ko2*SQ - km2*Q*O2.-` | n/a | uM/h | supplement eq 2 / eq 6 (OCR) |
+| `r3 = kp3*(O2.-)^2` | n/a | uM/h | supplement eq 3 |
+| `r4 = kp4*SQ - km4*H2Q` | n/a | uM/h | main-text Table 1 (see note below) |
+| `d/dt(quinone) = -r1 + r2` | n/a | uM/h | supplement Appendix C eq 55 (R5 = 0) |
+| `d/dt(semiquinone) = r1 - r2 - r4` | n/a | uM/h | supplement Appendix C eq 56 |
+| `d/dt(hydroquinone) = r4` | n/a | uM/h | supplement Appendix C eq 57 |
+| `d/dt(superoxide) = r2 - 2*r3` | n/a | uM/h | supplement Appendix C eq 58 (R6 = 0) |
+| `d/dt(peroxide) = r3` | n/a | uM/h | supplement Appendix C eq 59 (R6 = 0) |
+| `peroxide(0)` | 0.01 | uM | supplement Table 10 |
+| `quinone(0)` | 50 (override with `inits`) | uM | supplement Table 10 (50 uM case) |
+
+**Units check.** Every rate has units uM/h: a first-order term is
+`(1/h)*uM = uM/h`; a second-order term is `(1/(uM*h))*uM*uM = uM/h`. So every
+`d/dt(state)` is uM/h, matching a concentration state in uM over hours.
+
+# Simulation
+
+The network is stiff (rate constants span 0.11 to 72000 /h), so every solve
+below uses a stiff integrator with tight tolerances and a large step budget. The
+initial doxorubicin concentration is the `quinone` initial condition
+(supplement Table 10); each scenario overrides it with `inits`.
+
+```{r solver}
+concs <- c(50, 37.5, 25, 12.5, 10)
+
+solve_dose <- function(conc, times) {
+  s <- rxode2::rxSolve(
+    ui, rxode2::et(times),
+    inits = c(quinone = conc),
+    method = "lsoda", atol = 1e-10, rtol = 1e-8, maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+  s$conc <- conc
+  s
+}
+```
+
+# Mass conservation
+
+In the standalone triad model there is no adduct removal (R5 = 0), so the total
+quinone pool `quinone + semiquinone + hydroquinone` is conserved and must equal
+the administered dose at all times. This is the primary structural check.
+
+```{r mass-balance}
+sim_long <- dplyr::bind_rows(lapply(concs, solve_dose, times = seq(0, 2.35, length.out = 120)))
+stopifnot(!anyNA(sim_long$quinone_total))
+# Deterministic model: the conserved pool must equal the dose to solver tolerance.
+pool_err <- sim_long |>
+  dplyr::group_by(conc) |>
+  dplyr::summarise(max_rel_err = max(abs(quinone_total / conc - 1)), .groups = "drop")
+print(pool_err)
+stopifnot(all(pool_err$max_rel_err < 1e-4))
+```
+
+# Redox species dynamics (Figure 6, top panel)
+
+A single 50 uM doxorubicin exposure rapidly redistributes the quinone pool into
+semiquinone and hydroquinone. The paper reports (Fig. 6) peak increases of
+**2.10 uM** semiquinone and **5.57 uM** hydroquinone for a 50 uM exposure. The
+packaged standalone model reproduces these peaks: over the short (sub-30-min)
+timescale on which they occur, the standalone and the combined (GSH-coupled)
+model are essentially identical, because glutathione removal of the quinone only
+matters over longer times.
+
+```{r species-peaks}
+s50 <- solve_dose(50, seq(0, 0.5, length.out = 121))
+sq_peak <- max(s50$semiquinone)
+h2q_peak <- max(s50$hydroquinone)
+cat(sprintf("semiquinone peak = %.3f uM (paper 2.10)\n", sq_peak))
+cat(sprintf("hydroquinone peak = %.3f uM (paper 5.57)\n", h2q_peak))
+# Deterministic: assert against the paper's reported peak concentrations.
+stopifnot(
+  abs(sq_peak / 2.10 - 1) < 0.05,
+  abs(h2q_peak / 5.57 - 1) < 0.05
+)
+```
+
+```{r figure-6}
+s50 |>
+  dplyr::select(time, quinone, semiquinone, hydroquinone) |>
+  tidyr::pivot_longer(-time, names_to = "species", values_to = "conc_uM") |>
+  ggplot(aes(time * 60, conc_uM, colour = species)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (min)", y = "Concentration (uM)",
+    title = "Figure 6 (top panel) - quinone redistribution after 50 uM doxorubicin",
+    caption = "Replicates the Q / SQ.- / H2Q dynamics of Figure 6 of Kelly et al. 2019."
+  )
+```
+
+# Oxygen consumption rate (Figures 3 and 5)
+
+The model observable is the superoxide-formation flux OCR = R2 (supplement eq 6),
+in uM/h; the experimental data are in M/s. The cell-free OCR data below are the
+baseline-subtracted, auto-oxidation-attributable rates digitised from the
+authors' deposited dataset (supplement Dataset 1), aligned so the first
+post-injection measurement is near time zero.
+
+```{r ocr-data}
+ocr_data <- tibble::tibble(
+  time_h = c(
+    0.1120, 0.2217, 0.3321, 0.4417, 0.5538, 0.6649, 0.7772, 0.8907, 1.0045,
+    1.1166, 1.2456, 1.3594, 1.4749, 1.5930, 1.9994, 2.1180, 2.2407, 2.3506
+  ),
+  `50` = c(1.399e-08, 8.653e-09, 7.008e-09, 6.463e-09, 6.227e-09, 6.119e-09, 6.042e-09, 5.992e-09, 5.982e-09, 5.947e-09, 5.973e-09, 6.012e-09, 6.004e-09, 6.009e-09, 6.055e-09, 6.026e-09, 5.981e-09, 5.937e-09),
+  `37.5` = c(1.205e-08, 7.611e-09, 6.177e-09, 5.711e-09, 5.501e-09, 5.412e-09, 5.335e-09, 5.329e-09, 5.302e-09, 5.290e-09, 5.346e-09, 5.391e-09, 5.386e-09, 5.422e-09, 5.487e-09, 5.500e-09, 5.447e-09, 5.425e-09),
+  `25` = c(1.049e-08, 6.774e-09, 5.440e-09, 5.009e-09, 4.748e-09, 4.679e-09, 4.597e-09, 4.529e-09, 4.510e-09, 4.465e-09, 4.454e-09, 4.487e-09, 4.445e-09, 4.499e-09, 4.521e-09, 4.631e-09, 4.434e-09, 4.559e-09),
+  `12.5` = c(7.152e-09, 4.892e-09, 4.075e-09, 3.753e-09, 3.573e-09, 3.471e-09, 3.394e-09, 3.377e-09, 3.336e-09, 3.314e-09, 3.301e-09, 3.290e-09, 3.328e-09, 3.291e-09, 3.405e-09, 3.366e-09, 3.352e-09, 3.328e-09),
+  `10` = c(3.935e-09, 2.797e-09, 2.308e-09, 2.158e-09, 1.984e-09, 1.922e-09, 1.862e-09, 1.856e-09, 1.793e-09, 1.778e-09, 1.778e-09, 1.786e-09, 1.802e-09, 1.802e-09, 1.829e-09, 1.831e-09, 1.791e-09, 1.797e-09)
+) |>
+  tidyr::pivot_longer(-time_h, names_to = "conc", values_to = "ocr_Ms") |>
+  dplyr::mutate(conc = as.numeric(conc))
+
+# Model OCR, uM/h -> M/s (1 uM = 1e-6 M; 1 h = 3600 s).
+sim_ocr <- sim_long |>
+  dplyr::transmute(time_h = time, conc, ocr_Ms = ocr * 1e-6 / 3600)
+```
+
+```{r figure-5}
+ggplot(sim_ocr, aes(time_h, ocr_Ms, colour = factor(conc))) +
+  geom_line(linewidth = 1) +
+  geom_point(data = ocr_data, aes(time_h, ocr_Ms, colour = factor(conc)), size = 1.4) +
+  labs(
+    x = "Time (h)", y = "OCR (M/s)", colour = "Doxorubicin (uM)",
+    title = "Figures 3 / 5 - OCR: model (lines) vs cell-free data (points)",
+    caption = "Replicates the triad-model OCR fits of Figure 5 of Kelly et al. 2019."
+  )
+```
+
+The model reproduces the plateau OCR and its concentration dependence. The data
+show a higher reading at the first post-injection measurement than the model's
+plateau; this is the initial auto-oxidation transient, which the model also
+produces but which has largely settled by the first experimental sampling time.
+
+```{r ocr-check}
+plateau <- function(df, tmin = 1) {
+  df |>
+    dplyr::filter(time_h >= tmin) |>
+    dplyr::group_by(conc) |>
+    dplyr::summarise(ocr_Ms = mean(ocr_Ms), .groups = "drop")
+}
+mod_plateau <- plateau(sim_ocr)
+dat_plateau <- plateau(ocr_data)
+cmp <- dplyr::inner_join(mod_plateau, dat_plateau, by = "conc",
+                         suffix = c("_model", "_data")) |>
+  dplyr::arrange(conc) |>
+  dplyr::mutate(rel_diff = ocr_Ms_model / ocr_Ms_data - 1)
+print(cmp)
+# Deterministic model vs fixed data: plateau OCR within ~50% at every
+# concentration, and OCR rises monotonically with concentration in both.
+stopifnot(
+  all(abs(cmp$rel_diff) < 0.5),
+  all(diff(cmp$ocr_Ms_model) > 0),
+  all(diff(cmp$ocr_Ms_data) > 0)
+)
+```
+
+# Assumptions and deviations
+
+- **Only the triad model is packaged.** The paper proposed three redox-cycling
+  variants (reduced, triad, comproportionation). The authors selected the triad
+  model (AIC/BIC plus a Sobol sensitivity analysis showing the comproportionation
+  reaction R5 to be the least influential), so the maintainers packaged the
+  triad model as the model of record. The reduced and comproportionation
+  variants are not packaged.
+
+- **The combined triad + glutathione model is not packaged.** The paper's
+  headline simulations (glutathione depletion, Figures 7-8) couple the triad
+  model to the Reed et al. 2008 hepatic glutathione metabolism model via adduct
+  formation (R5 = `kQGSH*Q*GSH`) and enzymatic superoxide dismutase (R6 =
+  `kSOD*(O2.-)^2`). That backbone is an entire separately-published model whose
+  ~40 ordinary differential equations are reproduced in the supplement but whose
+  initial conditions are held only in the BioModels deposit BIOMD0000000268, not
+  in the paper's own sources. It is therefore treated as an upstream structural
+  dependency and is not re-implemented here; the standalone triad model, which is
+  self-contained and has its own validation target (the OCR data), is the model
+  packaged. The coupling terms R5, R6, `kQGSH = 0.0036 1/(uM*h)` and
+  `kSOD = 144 1/(uM*h)` are recorded in the model file for a future combined
+  extraction.
+
+- **R3 and R4 follow the supplement equations and the reaction mechanism, not the
+  main-text Table 1.** The main-text Table 1 prints `R3 = kp3*[SQ]^2`, but the
+  supplement eq 3 and the Appendix C balance `d[O2.-]/dt = R2 - 2*R3` require
+  `R3 = kp3*[O2.-]^2` (superoxide dismutation); the maintainers used the
+  supplement form. Conversely the supplement eq 4 prints
+  `R4 = kp4*[SQ] - km4*[Q]`, but that form drives the hydroquinone negative at
+  time zero (`r4 = -km4*Q`) and is numerically impossible to fit; the reaction is
+  "semiquinone reduction (reversible)" SQ <-> H2Q, so the maintainers used the
+  main-text Table 1 form `R4 = kp4*[SQ] - km4*[H2Q]`, which is self-limiting and
+  which the authors' successful fit (Table 8 `km4`) and Figure 5 require. The
+  supplement eq 4 is recorded as a likely misprint.
+
+- **Superoxide and hydrogen peroxide accumulate higher than in the combined
+  model.** The paper's reported maxima for a 50 uM exposure (Fig. 6) of
+  ~0.42 uM superoxide and ~1e-3 uM hydrogen peroxide are properties of the
+  *combined* model, in which enzymatic superoxide dismutase (R6) and glutathione
+  peroxidase remove these species rapidly. The standalone triad model has only
+  the slow non-enzymatic dismutation (R3) and no peroxide sink, so both species
+  reach higher values; these are not expected to match the combined-model
+  figures and are not asserted here.
+
+- **Doxorubicin enters as an initial condition, not a dose.** The model is
+  concentration-based (single well-stirred space, unit volume) and the supplement
+  Table 10 specifies the quinone starting concentration as an initial condition,
+  so the model carries `quinone(0) = 50 uM` (the Table 10 case) with
+  `peroxide(0) = 0.01 uM` and all other species 0. Other concentrations are
+  obtained by overriding the initial condition with `inits = c(quinone = conc)`
+  rather than by a dosing event.
+
+- **No correction notice** for this article was found as of 2026-12-31.
+```
