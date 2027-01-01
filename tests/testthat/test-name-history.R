@@ -94,6 +94,25 @@ test_that("a name renamed again by a later step is listed under the spelling in 
   expect_identical(tool$currentNames(ledger[c(3, 1), ], c("first", "second", "third")), c("lhaz_scale", "lhaz_scale"))
 })
 
+test_that("a name renamed away and back ends at itself, and an unknown step is an error", {
+  tool <- .historyTool()
+  ledger <- data.frame(
+    step = c("first", "second"),
+    model = c("A_2020_drug", "A_2020_drug"),
+    from = c("lka", "lkrel"),
+    to = c("lkrel", "lka"),
+    stringsAsFactors = FALSE
+  )
+  # The first row ends where it began, which formerNames() drops; the second
+  # keeps `lkrel` as a former name of `lka`.
+  expect_identical(tool$currentNames(ledger, c("first", "second")), c("lka", "lka"))
+  expect_error(
+    tool$currentNames(ledger, "first"),
+    "the ledger names step(s) that steps.tsv does not list: second",
+    fixed = TRUE
+  )
+})
+
 test_that("the ledger is well formed", {
   tool <- .historyTool()
   root <- .sourceTreeRoot()
