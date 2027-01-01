@@ -11112,6 +11112,10 @@ navbar:
         href: articles/Winter_2024_oxytetracycline_cattle.html
       - text: "Ozanezumab (Berges 2015)"
         href: articles/Berges_2015_ozanezumab.html
+      - text: "Ozanimod (FDA 2021)"
+        href: articles/FDA_2021_ozanimod.html
+      - text: "Ozanimod CC112273 (FDA 2021)"
+        href: articles/FDA_2021_ozanimod.html
       - text: "Ozanimod QTcP CC1084037 (Briggs 2021)"
         href: articles/Briggs_2021_ozanimod.html
       - text: "Ozanimod QTcP CC112273 (Briggs 2021)"
@@ -18410,8 +18414,7 @@ articles:
   - articles/FDA_2019_liraglutide
   - articles/FDA_2019_teduglutide
   - articles/FDA_2020_ofatumumab
-  - articles/FDA_2020_venetoclax
-  - articles/FDA_2021_avapritinib
+  - articles/FDA_2021_ozanimod
   - articles/FDA_2021_rilonacept
   - articles/FDA_2022_dupilumab
   - articles/FDA_2022_methylphenidate

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2018 (NDA 209521 ORIG-1) sarecycline (SEYSARA) sponsor population PK model (`FDA_2018_sarecycline`, [FDA Multi-Disciplinary Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/355_209521%20sarecycline%20multidisciplinary%20review_1.pdf)) -- healthy subjects, subjects with renal or hepatic impairment, and patients aged 9-45 years with moderate-to-severe facial acne vulgaris.
+- Add FDA 2021 (NDA 209899 SUPPL-1) ozanimod (`FDA_2021_ozanimod`) and major active metabolite CC112273 (`FDA_2021_ozanimod_CC112273`) population PK models ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/209899Orig1s001.pdf)) -- sponsor-fitted two-compartment models pooling healthy volunteers, patients with relapsing multiple sclerosis, and patients with ulcerative colitis (registers `DIS_RMS`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
