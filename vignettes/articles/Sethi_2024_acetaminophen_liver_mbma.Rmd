@@ -1,0 +1,419 @@
+---
+title: "Acetaminophen liver safety MBMA (Sethi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetaminophen liver safety MBMA (Sethi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 3.6)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sethi_2024_acetaminophen_liver_mbma"))$reference`
+* Article: <https://doi.org/10.1007/s40122-023-00566-2> (open access, PMC10796898)
+* Supplementary material (Tables S1-S4, Figures S1-S5): included with the
+  article at the DOI above.
+
+Sethi 2024 is a model-based meta-analysis (MBMA) of the risk of liver-enzyme
+elevation with oral acetaminophen. It was written to support combining oral
+acetaminophen with topical diclofenac in mild-to-moderate osteoarthritis pain,
+alongside a companion MBMA from the same authors on the opioid-sparing effect of
+acetaminophen and diclofenac
+(`modellib("Sethi_2024_acetaminophen_diclofenac_mbma")`, a different paper,
+doi:10.1007/s40122-023-00569-z).
+
+The endpoint is the proportion of subjects in a trial arm with an alanine and/or
+aspartate aminotransferase (ALT/AST) elevation at the trial's primary time
+point, in three threshold categories that the authors call mild, moderate and
+severe:
+
+| Output | Threshold |
+| --- | --- |
+| `prob_aminotransferase_gt1uln` | > 0-1 x ULN (mild) |
+| `prob_aminotransferase_gt1p5uln` | > 1.5-2 x ULN (moderate) |
+| `prob_aminotransferase_gt3uln` | > 3 x ULN (severe) |
+
+The final model (paper Eqs 3-4) is additive on the probability scale:
+
+$$P_{ijk} = e0_{ik} + f(\mathrm{Drug}_{ij}) + \pi_{k,\mathrm{add}}, \qquad \pi_{\text{>0-1 ULN}} = 0$$
+
+with a non-parametric background (placebo) probability $e0_{ik}$ per trial
+and threshold, one dose-independent drug effect for acetaminophen and one
+shared by all other active treatments, and a constant shift $\pi_k$ of the drug
+effect at the two higher thresholds. The model is static: no time course, no
+dose events and no pharmacokinetics.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Sethi_2024_acetaminophen_liver_mbma"))
+mod
+```
+
+# Population
+
+Fifteen randomized controlled trials (35 arms, 4869 subjects) reporting ALT/AST
+elevation after at least 2 weeks of oral acetaminophen were included (paper
+Table 1, Table 2). Eight trials enrolled patients with osteoarthritis of the hip
+or knee, four enrolled healthy volunteers, and three enrolled patients with
+asthma, open-angle glaucoma, or stable warfarin therapy. Trial mean ages ranged
+from 29 to 70 years. Acetaminophen was given at 1500-4000 mg/day for 2 to 26
+weeks.
+
+```{r population}
+pop_tab <- data.frame(
+  drug = c("Acetaminophen", "Diclofenac (+ misoprostol)", "Ibuprofen",
+           "Levobunolol (topical)", "Naproxen", "Placebo", "Total"),
+  patients = c(2920, 227, 353, 9, 291, 1069, 4869),
+  trials = c(15, 1, 2, 1, 1, 9, 15),
+  arms = c(20, 1, 3, 1, 1, 9, 35),
+  arms_gt1 = c(7, 1, 2, 0, 0, 3, 13),
+  arms_gt1p5 = c(14, 1, 1, 0, 1, 7, 24),
+  arms_gt3 = c(12, 1, 1, 1, 0, 6, 21)
+)
+# Table 2 internal consistency: the per-drug rows sum to the printed totals.
+stopifnot(
+  sum(pop_tab$patients[1:6]) == 4869,
+  sum(pop_tab$arms[1:6]) == 35,
+  sum(pop_tab$arms_gt1[1:6]) == 13,
+  sum(pop_tab$arms_gt1p5[1:6]) == 24,
+  sum(pop_tab$arms_gt3[1:6]) == 21
+)
+knitr::kable(
+  pop_tab |>
+    dplyr::rename(
+      "Treatment" = drug, "Patients" = patients, "Trials" = trials,
+      "Arms" = arms, "Arms > 0-1 ULN" = arms_gt1,
+      "Arms > 1.5-2 ULN" = arms_gt1p5, "Arms > 3 ULN" = arms_gt3
+    ),
+  caption = "Data contributing to the MBMA (Sethi 2024 Table 2)."
+)
+```
+
+# Source trace
+
+The paper prints the model equations but **no parameter-estimate table**. What it
+prints are the model's simulated typical predictions, in percent: the
+placebo-adjusted risk (Table 3) and the absolute risk (Supplementary Table S4),
+each the mean over 1000 parameter sets drawn from the final model's
+variance-covariance matrix. Because the model is additive in its parameters, the
+mean prediction equals the prediction at the estimates, so the maintainers
+recovered every parameter by differencing printed cells. All values are
+converted from percent to probability.
+
+```{r source-trace}
+trace <- data.frame(
+  item = c(
+    "Model structure (additive threshold shift)", "Binomial likelihood / weighting",
+    "e0_gt1uln", "e0_gt1p5uln", "e0_gt3uln",
+    "e_acetaminophen_e0", "e_trt_comparator_e0",
+    "pi_add_gt1p5uln", "pi_add_gt3uln",
+    "addSd_prob_aminotransferase_gt1uln"
+  ),
+  value = c("", "", "0.0548", "0.006", "0.0025", "0.2358", "0.2354",
+            "-0.2223", "-0.2357", "0.001 (fixed)"),
+  source = c(
+    "Methods Eqs 3-4; Results: shared effect for other drugs, combination arm treated as acetaminophen",
+    "Methods Eqs 5-6",
+    "Table S4, Placebo/background > 0-1 ULN = 5.48 %",
+    "Table S4, Placebo/background > 1.5-2 ULN = 0.6 %",
+    "Table S4, Placebo/background > 3 ULN = 0.25 %",
+    "Table 3, Acetaminophen > 0-1 ULN = 23.58 % (back-solved)",
+    "Table 3, Other drugs > 0-1 ULN = 23.54 % (back-solved)",
+    "Table 3, Acetaminophen 1.35 - 23.58 % (back-solved)",
+    "Table 3, Acetaminophen 0.01 - 23.58 % (back-solved)",
+    "Placeholder, not from the source"
+  )
+)
+knitr::kable(
+  trace |>
+    dplyr::rename("Equation / parameter" = item, "Value" = value, "Source location" = source),
+  caption = "Source location of every model element."
+)
+```
+
+# Study-arm design
+
+The model consumes two binary study-arm indicators. A placebo arm has both set to
+0. The single ibuprofen + acetaminophen arm (Doherty 2011) was treated as
+acetaminophen in the final analysis, so an arm with `ACETAMINOPHEN = 1` takes the
+acetaminophen effect whatever `TRT_COMPARATOR` is.
+
+```{r arms}
+arms <- data.frame(
+  id             = 1:4,
+  time           = 0,
+  amt            = 0,
+  evid           = 0L,
+  arm            = c("Placebo/background", "Acetaminophen", "Other drugs",
+                     "Ibuprofen + acetaminophen"),
+  ACETAMINOPHEN  = c(0, 1, 0, 1),
+  TRT_COMPARATOR = c(0, 0, 1, 1),
+  stringsAsFactors = FALSE
+)
+knitr::kable(
+  arms |>
+    dplyr::select(arm, ACETAMINOPHEN, TRT_COMPARATOR) |>
+    dplyr::rename("Treatment arm" = arm),
+  caption = "Study-arm design matrix."
+)
+```
+
+# Simulation
+
+The model has no between-study random effect and no estimated residual error, so
+the predictions are deterministic typical values. The placeholder residual SD
+sits on `prob_aminotransferase_gt1uln` only so the model is accepted by nlmixr2;
+the columns used below are the algebraic predictions.
+
+```{r simulate}
+# rxSolve() returns columns literally named `sim` and `ipredSim`; drop them so
+# they cannot shadow a data frame inside a dplyr data mask.
+armPred <- rxode2::rxSolve(mod, events = arms, keep = "arm") |>
+  as.data.frame() |>
+  dplyr::select(-dplyr::any_of(c("sim", "ipredSim"))) |>
+  dplyr::mutate(arm = as.character(arm))
+
+stopifnot(nrow(armPred) == 4)
+outs <- c("prob_aminotransferase_gt1uln", "prob_aminotransferase_gt1p5uln",
+          "prob_aminotransferase_gt3uln")
+stopifnot(!anyNA(armPred[, outs]))
+
+knitr::kable(
+  armPred |>
+    dplyr::mutate(dplyr::across(dplyr::all_of(outs), ~ 100 * .x)) |>
+    dplyr::select(arm, dplyr::all_of(outs)) |>
+    dplyr::rename(
+      "Treatment arm" = arm,
+      "> 0-1 x ULN (%)" = prob_aminotransferase_gt1uln,
+      "> 1.5-2 x ULN (%)" = prob_aminotransferase_gt1p5uln,
+      "> 3 x ULN (%)" = prob_aminotransferase_gt3uln
+    ),
+  digits = 2,
+  caption = "Typical predicted probability of an ALT/AST elevation, by arm and threshold."
+)
+```
+
+The combination arm must reproduce acetaminophen exactly, and a placebo arm must
+return the fixed background probabilities:
+
+```{r identities}
+p_of <- function(a) unlist(armPred[armPred$arm == a, outs])
+stopifnot(
+  all(abs(p_of("Ibuprofen + acetaminophen") - p_of("Acetaminophen")) < 1e-12),
+  all(abs(p_of("Placebo/background") - c(0.0548, 0.006, 0.0025)) < 1e-12)
+)
+```
+
+# Replication of Supplementary Table S4 and Table 3
+
+```{r published}
+thr_lab <- c("> 0-1 x ULN", "> 1.5-2 x ULN", "> 3 x ULN")
+pub_abs <- data.frame(
+  arm = rep(c("Acetaminophen", "Other drugs", "Placebo/background"), times = 3),
+  threshold = rep(thr_lab, each = 3),
+  pub_pct = c(29.06, 29.02, 5.48, 1.95, 1.9, 0.6, 0.26, 0.22, 0.25)
+)
+pub_adj <- data.frame(
+  arm = rep(c("Acetaminophen", "Other drugs"), times = 3),
+  threshold = rep(thr_lab, each = 2),
+  pub_pct = c(23.58, 23.54, 1.35, 1.30, 0.01, 0.00)
+)
+
+predLong <- armPred |>
+  dplyr::select(arm, dplyr::all_of(outs)) |>
+  tidyr::pivot_longer(dplyr::all_of(outs), names_to = "output", values_to = "p") |>
+  dplyr::mutate(threshold = thr_lab[match(output, outs)], sim_pct = 100 * p)
+
+placeboLong <- predLong |>
+  dplyr::filter(arm == "Placebo/background") |>
+  dplyr::select(threshold, placebo_pct = sim_pct)
+
+cmp_abs <- pub_abs |>
+  dplyr::left_join(predLong |> dplyr::select(arm, threshold, sim_pct),
+                   by = c("arm", "threshold")) |>
+  dplyr::mutate(diff_pp = sim_pct - pub_pct)
+
+cmp_adj <- pub_adj |>
+  dplyr::left_join(predLong |> dplyr::select(arm, threshold, sim_pct),
+                   by = c("arm", "threshold")) |>
+  dplyr::left_join(placeboLong, by = "threshold") |>
+  dplyr::mutate(sim_adj_pct = sim_pct - placebo_pct, diff_pp = sim_adj_pct - pub_pct)
+
+stopifnot(!anyNA(cmp_abs$sim_pct), !anyNA(cmp_adj$sim_adj_pct))
+
+knitr::kable(
+  cmp_abs |>
+    dplyr::rename(
+      "Treatment arm" = arm, "Threshold" = threshold,
+      "Sethi 2024 Table S4 (%)" = pub_pct, "Simulated (%)" = sim_pct,
+      "Difference (percentage points)" = diff_pp
+    ),
+  digits = 3,
+  caption = "Absolute risk of ALT/AST elevation: simulated versus Supplementary Table S4."
+)
+
+knitr::kable(
+  cmp_adj |>
+    dplyr::select(arm, threshold, pub_pct, sim_adj_pct, diff_pp) |>
+    dplyr::rename(
+      "Treatment arm" = arm, "Threshold" = threshold,
+      "Sethi 2024 Table 3 (%)" = pub_pct, "Simulated (%)" = sim_adj_pct,
+      "Difference (percentage points)" = diff_pp
+    ),
+  digits = 3,
+  caption = "Placebo-adjusted risk of ALT/AST elevation: simulated versus Table 3."
+)
+```
+
+Both sides are deterministic functions of the same parameters, so the only
+possible discrepancy is the rounding of the printed cells (to 0.01 percentage
+points, or 0.1 for two Table S4 cells printed as `1.9` and `0.6`). The bounds are
+tight for that reason. Seven cells fix the seven parameters (the three Table S4
+placebo cells and four acetaminophen and comparator cells of Table 3). The
+comparator cells at the two higher thresholds -- two in Table 3 and two in
+Table S4 -- were not used, and are the independent check that the shift is
+constant across drugs, i.e. that the additive threshold-shift structure is right.
+
+```{r comparison-gate}
+stopifnot(
+  # All nine absolute-risk cells, including the comparator rows that were not
+  # used to derive the threshold shifts.
+  all(abs(cmp_abs$diff_pp) <= 0.011 + 0.05 * (cmp_abs$pub_pct %in% c(1.9, 0.6))),
+  # Every placebo-adjusted cell except the clamped one discussed below.
+  all(abs(cmp_adj$diff_pp[!(cmp_adj$arm == "Other drugs" & cmp_adj$threshold == "> 3 x ULN")]) <= 0.011)
+)
+```
+
+The single exception is the "Other drugs" > 3 x ULN cell of Table 3, printed as
+0.00 (95% CI 0.00-0.35). The additive model puts the comparator's
+placebo-adjusted effect at that threshold slightly *below* zero (-0.03
+percentage points), and Supplementary Table S4 confirms it: the comparator's
+absolute risk there (0.22%) is lower than the background (0.25%). Table 3
+therefore reports that cell truncated at zero. The model reproduces Table S4's
+unclamped value, and the comparison below pins both facts:
+
+```{r clamped-cell}
+oth3 <- cmp_adj$sim_adj_pct[cmp_adj$arm == "Other drugs" & cmp_adj$threshold == "> 3 x ULN"]
+stopifnot(oth3 < 0, abs(oth3 - (0.22 - 0.25)) <= 0.011)
+```
+
+```{r figure-s4, fig.height = 3.4}
+ggplot(cmp_abs, aes(x = threshold, y = sim_pct, fill = arm)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_point(aes(y = pub_pct), position = position_dodge(width = 0.8),
+             shape = 4, size = 2.5, colour = "black") +
+  scale_y_log10() +
+  labs(x = "ALT/AST elevation threshold", y = "Absolute risk (%), log scale",
+       fill = NULL,
+       caption = "Bars: simulated; crosses: Sethi 2024 Supplementary Table S4.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Supplementary Table S4 of Sethi 2024 (the paper has no figure of
+these values).
+
+# The headline claim
+
+The abstract states that acetaminophen 1500-4000 mg/day carries a 23%, 1.35% and
+0.01% increased risk of mild, moderate and severe liver abnormality versus
+placebo. Those are the acetaminophen rows of the placebo-adjusted table above,
+reproduced to the printed rounding.
+
+```{r headline}
+ace_adj <- cmp_adj$sim_adj_pct[cmp_adj$arm == "Acetaminophen"]
+stopifnot(abs(ace_adj - c(23.58, 1.35, 0.01)) <= 0.011)
+ace_adj
+```
+
+# Dose independence is a scope limit
+
+The paper found no dose-response over 1500-4000 mg/day, so the model has no dose
+input. Every acetaminophen arm, at any dose in that range, receives the same
+prediction; the model makes no prediction above 4000 mg/day.
+
+# Simulating an observed arm proportion
+
+The source treats each arm's event count as binomial, $N_{\text{event}} \sim
+\mathrm{binomial}(N, P)$ (Eq 5), with the per-arm variance $P(1 - P)/N$ (Eq 6).
+To simulate an observed proportion rather than the typical probability, draw
+the event count from the binomial. The table below gives the binomial SD for an
+arm of 200 subjects; it shows why the > 3 x ULN category, at about 0.25%, is
+almost uninformative in a single trial.
+
+```{r binomial-sd}
+n_arm <- 200
+binSd <- predLong |>
+  dplyr::filter(arm %in% c("Acetaminophen", "Placebo/background")) |>
+  dplyr::mutate(sd_pct = 100 * sqrt(p * (1 - p) / n_arm),
+                expected_events = n_arm * p) |>
+  dplyr::select(arm, threshold, sim_pct, sd_pct, expected_events)
+knitr::kable(
+  binSd |>
+    dplyr::rename("Treatment arm" = arm, "Threshold" = threshold,
+                  "Typical risk (%)" = sim_pct, "Binomial SD, N = 200 (%)" = sd_pct,
+                  "Expected events, N = 200" = expected_events),
+  digits = 2,
+  caption = "Binomial sampling variability of an observed arm proportion (Eq 6)."
+)
+```
+
+# NCA
+
+There is no drug concentration in this model, so non-compartmental analysis
+(PKNCA) does not apply. Validation is the deterministic reproduction of the
+paper's two tables of simulated typical risks above.
+
+# Assumptions and deviations
+
+* **No parameter table is printed.** The paper reports the model only as
+  equations plus simulated typical risks. The drug effects
+  (`e_acetaminophen_e0`, `e_trt_comparator_e0`) and the threshold shifts
+  (`pi_add_gt1p5uln`, `pi_add_gt3uln`) were back-solved by the maintainers from
+  the acetaminophen and comparator rows of Table 3 and Supplementary Table S4.
+  The printed values are means over 1000 resampled parameter sets; in this
+  additive model the mean prediction equals the prediction at the estimates
+  unless the authors truncated probabilities at zero in the resampling. The
+  > 3 x ULN cells sit close to zero, so a small truncation bias there cannot be
+  ruled out. The nine absolute-risk cells all agree to the printed rounding.
+* **Which of the two printed model forms is final.** Methods gives a
+  multiplicative threshold scaling (Eqs 1-2) and an additive shift (Eqs 3-4)
+  without saying which was retained. Only the additive form reproduces Table S4
+  for both drug classes: the multiplicative form would need the same
+  > 1.5-2 / > 0-1 ratio for acetaminophen and the comparators (it is 0.057 and
+  0.055) and cannot give the two drugs opposite-signed effects at > 3 x ULN.
+  The model encodes Eqs 3-4.
+* **The threshold shift applies to the drug effect only.** Table S4's placebo
+  row equals the background for every threshold, so `pi_add_*` multiplies an
+  active-arm indicator and a placebo arm returns `e0_*`.
+* **Background probabilities.** The trial-specific background $e0_{ik}$ was
+  fitted non-parametrically and the per-trial values are not printed, so the
+  trial-arm predictions of Figure 3 cannot be reproduced. `e0_*` are fixed to
+  the typical background values of Supplementary Table S4 that the paper used
+  for its own simulations.
+* **Pooled comparator effect.** Diclofenac (given with misoprostol), ibuprofen,
+  naproxen and topical levobunolol share one effect because few trials studied
+  them. Use `TRT_COMPARATOR = 1` for any of them; the model cannot separate
+  them.
+* **Topical diclofenac is not in the data.** The title's combination of oral
+  acetaminophen with topical diclofenac is argued in the Discussion from the
+  low systemic exposure of topical diclofenac; it is not a fitted arm.
+* **No uncertainty.** No variance-covariance matrix is printed, so the 95%
+  confidence intervals of Table 3 and Table S4 cannot be reproduced.
+* **Residual error.** The source uses binomial weighting (Eq 6) and estimates
+  no residual parameter; `addSd_prob_aminotransferase_gt1uln` is a fixed
+  placeholder so the model loads in nlmixr2. Simulate observed arm proportions
+  from the binomial as shown above.
+* **Threshold categories are not nested.** Each trial reported its own
+  definition, binned into one of three categories (Methods, Outcomes), so the
+  three outputs are separate endpoints and need not be monotone in the
+  threshold for an individual trial.
+* **Literature check.** No erratum or correction to this article was found in
+  Crossref (no update or relation records) or Europe PMC as of 2026-12-30.

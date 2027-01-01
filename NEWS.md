@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Anderson 2023 glioblastoma tumor-immune QSP model ([doi:10.1007/s00285-023-02027-y](https://doi.org/10.1007/s00285-023-02027-y)) -- preclinical mouse (KR158 orthotopic glioma); glioma cell, T cell and MDSC dynamics with PD-L1-PD-1 and MDSC immunosuppression.
+- Add Sethi 2024 acetaminophen liver-safety MBMA ([doi:10.1007/s40122-023-00566-2](https://doi.org/10.1007/s40122-023-00566-2)) -- adults in osteoarthritis, healthy-volunteer and other randomized trials of oral acetaminophen.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
