@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chow 2024 protein-bound uremic toxins and urea ([doi:10.1007/s10439-023-03397-6](https://doi.org/10.1007/s10439-023-03397-6)) — adults on maintenance hemodialysis.
+- Add Cao 2024 P. vivax lactate dehydrogenase dynamics ([doi:10.1038/s42003-024-05956-6](https://doi.org/10.1038/s42003-024-05956-6)) -- age-structured within-host (human volunteer infection, chloroquine-treated) and ex vivo (clinical-isolate culture) models of P. vivax parasite maturation and PvLDH biomarker turnover, written with rxode2 `grid()` age advection.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
