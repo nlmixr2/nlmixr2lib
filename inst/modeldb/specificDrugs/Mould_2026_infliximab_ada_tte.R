@@ -111,14 +111,14 @@ Mould_2026_infliximab_ada_tte <- function() {
     # 0-500 with steps at the week-14, week-30 and week-54 ADA visits
     # (about days 98, 210 and 378).
     lhaz_base <- -5.72; label("Baseline hazard of first ADA detection at CL_INDIV = 0.32 L/day, DOSE = 328 mg and no immunomodulator, log scale (1/day)") # Supplementary Table 5 'Intercept' -5.72 (SE 0.123)
-    e_cl_indiv_haz <- 4.79; label("Log hazard ratio of first ADA detection per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 5 'B1' 4.79 (SE 0.649), HR 1.61 (1.42-1.83) per 0.1 L/day
-    e_conmed_immunomod_haz <- -0.891; label("Log hazard ratio of first ADA detection on a concomitant immunomodulator (unitless)") # Supplementary Table 5 'B2' -0.891 (SE 0.201), HR 0.410 (0.277-0.608)
-    e_dose_haz <- -0.00344; label("Log hazard ratio of first ADA detection per mg of infliximab dose (1/mg)") # Supplementary Table 5 'B3' -0.00344 (SE 0.00146), HR 0.709 (0.533-0.944) per 100 mg
+    cov_cl_indiv_haz <- 4.79; label("Log hazard ratio of first ADA detection per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 5 'B1' 4.79 (SE 0.649), HR 1.61 (1.42-1.83) per 0.1 L/day
+    cov_conmed_immunomod_haz <- -0.891; label("Log hazard ratio of first ADA detection on a concomitant immunomodulator (unitless)") # Supplementary Table 5 'B2' -0.891 (SE 0.201), HR 0.410 (0.277-0.608)
+    cov_dose_haz <- -0.00344; label("Log hazard ratio of first ADA detection per mg of infliximab dose (1/mg)") # Supplementary Table 5 'B3' -0.00344 (SE 0.00146), HR 0.709 (0.533-0.944) per 100 mg
   })
   model({
-    hazard <- exp(lhaz_base + e_cl_indiv_haz * (CL_INDIV - 0.32) +
-      e_conmed_immunomod_haz * CONMED_IMMUNOMOD +
-      e_dose_haz * (DOSE - 328))
+    hazard <- exp(lhaz_base + cov_cl_indiv_haz * (CL_INDIV - 0.32) +
+      cov_conmed_immunomod_haz * CONMED_IMMUNOMOD +
+      cov_dose_haz * (DOSE - 328))
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

@@ -82,12 +82,12 @@ Li_2017_voriconazole <- function() {
     lvc <- log(22.47); label("Volume of distribution, CYP2C19 rapid-metabolizer reference (L)") # Table 5 final model: theta_V = 22.47 L
 
     # V = theta_V * [1 + theta_1*(EM=1)] * [1 + theta_2*(IM=1)] * [1 + theta_3*(PM=1)]
-    e_cyp2c19_em_vc <- 2.21; label("Fractional increase in V for CYP2C19 EM vs RM (unitless)") # Table 5 final model: theta_1 = 2.21
-    e_cyp2c19_im_vc <- 4.67; label("Fractional increase in V for CYP2C19 IM vs RM (unitless)") # Table 5 final model: theta_2 = 4.67
-    e_cyp2c19_pm_vc <- 3.30; label("Fractional increase in V for CYP2C19 PM vs RM (unitless)") # Table 5 final model: theta_3 = 3.30
+    cov_cyp2c19_em_vc <- 2.21; label("Fractional increase in V for CYP2C19 EM vs RM (unitless)") # Table 5 final model: theta_1 = 2.21
+    cov_cyp2c19_im_vc <- 4.67; label("Fractional increase in V for CYP2C19 IM vs RM (unitless)") # Table 5 final model: theta_2 = 4.67
+    cov_cyp2c19_pm_vc <- 3.30; label("Fractional increase in V for CYP2C19 PM vs RM (unitless)") # Table 5 final model: theta_3 = 3.30
 
     # CL = theta_CL * (AST/33)^theta_4
-    e_ast_cl <- -0.23; label("Power exponent of AST/33 on CL (unitless)") # Table 5 final model: theta_4 = -0.23
+    cov_ast_cl <- -0.23; label("Power exponent of AST/33 on CL (unitless)") # Table 5 final model: theta_4 = -0.23
 
     # Table 4/5 print omega as an SD; the Abstract's final-model equation
     # prints the variances exp(0.96) and exp(0.14), which equal 0.98^2 and
@@ -107,11 +107,11 @@ Li_2017_voriconazole <- function() {
     cyp2c19_em <- 1 - CYP2C19_RM - CYP2C19_IM - CYP2C19_PM - CYP2C19_UM
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (AST / 33)^e_ast_cl
+    cl <- exp(lcl + etalcl) * (AST / 33)^cov_ast_cl
     vc <- exp(lvc + etalvc) *
-      (1 + e_cyp2c19_em_vc * cyp2c19_em) *
-      (1 + e_cyp2c19_im_vc * CYP2C19_IM) *
-      (1 + e_cyp2c19_pm_vc * CYP2C19_PM)
+      (1 + cov_cyp2c19_em_vc * cyp2c19_em) *
+      (1 + cov_cyp2c19_im_vc * CYP2C19_IM) *
+      (1 + cov_cyp2c19_pm_vc * CYP2C19_PM)
 
     kel <- cl / vc
 

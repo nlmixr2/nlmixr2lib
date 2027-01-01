@@ -349,9 +349,9 @@ shrinkage rate kd. The typical never smoker and current smoker differ in kd by
 ```{r smoker}
 smoker <- tibble::tibble(
   Model = names(models),
-  `kd ratio smoker / never` = c(exp(th("BiExp")[["e_smoke_kse"]]),
-                                exp(th("LExp")[["e_smoke_kse"]]),
-                                exp(th("TGI")[["e_smoke_kkill"]]))
+  `kd ratio smoker / never` = c(exp(th("BiExp")[["cov_smoke_kse"]]),
+                                exp(th("LExp")[["cov_smoke_kse"]]),
+                                exp(th("TGI")[["cov_smoke_kkill"]]))
 )
 knitr::kable(smoker, digits = 3)
 stopifnot(all(smoker$`kd ratio smoker / never` > 0.15 &

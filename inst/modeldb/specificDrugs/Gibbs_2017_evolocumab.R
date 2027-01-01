@@ -78,7 +78,7 @@ Gibbs_2017_evolocumab <- function() {
     lkint         <- log(0.0529); label("Evolocumab-PCSK9 complex elimination (internalisation) rate constant kint (1/day)") # Table 2: kint = 0.0529 1/day (RSE 3.5%)
 
     # ---- Covariate effect (Table 2, theta 1) ----
-    e_dis_healthy_rbase_target <- 0.637; label("Fold change in baseline PCSK9 for healthy subjects vs statin-treated patients (unitless)") # Table 2: theta1 = 0.637 (RSE 4.1%); Results: 5.27 * 0.637 = 3.36 nM (242 ng/mL) in healthy subjects
+    cov_dis_healthy_rbase_target <- 0.637; label("Fold change in baseline PCSK9 for healthy subjects vs statin-treated patients (unitless)") # Table 2: theta1 = 0.637 (RSE 4.1%); Results: 5.27 * 0.637 = 3.36 nM (242 ng/mL) in healthy subjects
 
     # ================= LDL-C indirect response (Gibbs 2017 Table 3) =================
     lkout      <- log(0.305);      label("Maximal first-order LDL-C elimination rate constant kout, i.e. in the absence of PCSK9 (1/day)") # Table 3: kout = 0.305 1/day (RSE 4.0%); Discussion: "half-life of approximately 2.3 days ... in the absence of PCSK9"
@@ -154,7 +154,7 @@ Gibbs_2017_evolocumab <- function() {
     # Baseline PCSK9 set point. theta1 multiplies BASE_PCSK9 for healthy
     # subjects; the statin-treated patient (DIS_HEALTHY = 0) is the reference.
     rbase_target <- exp(lrbase_target + etalrbase_target) *
-                    e_dis_healthy_rbase_target^DIS_HEALTHY
+                    cov_dis_healthy_rbase_target^DIS_HEALTHY
 
     # Zero-order PCSK9 production. Methods: ksyn and kdeg are "related to the
     # baseline PCSK9 (BASE_PCSK9) level as ksyn/kdeg", i.e. ksyn = kdeg * BASE.

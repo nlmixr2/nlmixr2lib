@@ -72,16 +72,16 @@ bioavailability F): the trial had no intravenous arm.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` = log(CL/F) at CRCL 108 mL/min | 23.7 L/h | Table 2, `theta_CL` (RSE 5%); Results text "the estimated CL/F value for a woman with CLCR of 108 mL/min is 23.7 L/h" |
-| `e_crcl_cl` | 0.0060 (mL/min)^-1 | Table 2, `theta_CLCR` (RSE 38%), in `CL/F = theta_CL * e^(theta_CLCR * (CLCR - 108))` |
+| `cov_crcl_cl` | 0.0060 (mL/min)^-1 | Table 2, `theta_CLCR` (RSE 38%), in `CL/F = theta_CL * e^(theta_CLCR * (CLCR - 108))` |
 | `lvc` = log(V1/F) at 64 kg | 24.4 L | Table 2, `theta_V1` (RSE 14%); Results text "the typical value for V1/F ... 24.4 L" |
-| `e_wt_vc` | 1 (fixed) | Table 2, `V1/F (L) = theta_V1 * (BW/64)` -- the ratio enters to the first power; no exponent is estimated |
+| `cov_wt_vc` | 1 (fixed) | Table 2, `V1/F (L) = theta_V1 * (BW/64)` -- the ratio enters to the first power; no exponent is estimated |
 | `lq` = log(Q/F) | 4.04 L/h | Table 2, `theta_Q` (RSE 24%); Results text "inter-compartmental clearance (Q/F) ... 4.04 L/h" |
 | `lvp` = log(V2/F) at 64 kg | 24.4 x 4.94 = 120.536 L | Table 2, `theta_V2` = 4.94 (RSE 38%) as the V2/V1 ratio in `Vss/F = (V1 * (1 + theta_V2))` |
-| `e_wt_vp` | 1 (fixed) | Inherited from `lvc` through the `V2 = V1 * theta_V2` ratio parameterisation |
+| `cov_wt_vp` | 1 (fixed) | Inherited from `lvc` through the `V2 = V1 * theta_V2` ratio parameterisation |
 | `lka` = log(ka), capsule | 0.15 1/h | Table 2, `theta_KA1` (RSE 10%) |
-| `e_form_syrup_ka` | log(1.17) | Table 2, `theta_KA2` (RSE 9%), in `KA (suspension) = theta_KA1 x theta_KA2` |
+| `cov_form_syrup_ka` | log(1.17) | Table 2, `theta_KA2` (RSE 9%), in `KA (suspension) = theta_KA1 x theta_KA2` |
 | `ltlag` = log(TLAG), capsule | 0.84 h | Table 2, `theta_TLAG1` (RSE 2%) |
-| `e_form_syrup_tlag` | log(0.84) | Table 2, `theta_TLAG2` (RSE 5%), in `TLAG (suspension) = theta_TLAG1 x theta_TLAG2` |
+| `cov_form_syrup_tlag` | log(0.84) | Table 2, `theta_TLAG2` (RSE 5%), in `TLAG (suspension) = theta_TLAG1 x theta_TLAG2` |
 | `etalcl` | log(1 + 0.157^2) | Table 2, "IIV on CL/F (%)" = 15.7 (RSE 27%, eta-shrinkage 34%) |
 | `etalvc` | log(1 + 0.294^2) | Table 2, "IIV on V1/F (%)" = 29.4 (RSE 47%, eta-shrinkage 43%) |
 | `etalka` | log(1 + 0.327^2) | Table 2, "IIV on KA (%)" = 32.7 (RSE 18%, eta-shrinkage 6.0%) |
@@ -700,7 +700,7 @@ across occasions, encoded with the registered NONMEM-`SAME`-equivalent idiom
 (occasion 1 estimated, occasions 2-4 fixed to it).
 
 **Weight exponents.** Table 2 writes `V1/F = theta_V1 * (BW/64)` with no
-exponent parameter anywhere in the table, so `e_wt_vc` and `e_wt_vp` are
+exponent parameter anywhere in the table, so `cov_wt_vc` and `cov_wt_vp` are
 `fixed(1)` -- making the structurally implicit exponent explicit rather than
 leaving it inside the equation. There is no body-size term on CL/F or Q/F: the
 paper's stepwise search retained weight on V1/F only.

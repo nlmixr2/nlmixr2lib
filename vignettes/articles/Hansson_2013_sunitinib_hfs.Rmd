@@ -55,7 +55,7 @@ column. The cumulative-logit parameterisation matches
 `Hansson_2013c_sunitinib`: per starting state, three baseline-logit
 population parameters carry the cumulative sums
 `clge1_px<i> = B1|i`, `clge2_px<i> = B1|i + B2|i`, and
-`clge3_px<i> = B1|i + B2|i + B>=3|i`. The placebo slope `e_bm_px<i>`
+`clge3_px<i> = B1|i + B2|i + B>=3|i`. The placebo slope `cov_bm_px<i>`
 is applied to a delayed sVEGFR-3 relative-change signal `bm`
 (first-order effect compartment with ke0 = 0.347/h per Results).
 
@@ -77,10 +77,10 @@ is applied to a delayed sVEGFR-3 relative-change signal `bm`
 | `clge1_px3 = 3.4` | Table 3 HFS B1\|>3 = 3.4 (RSE 21%) |
 | `clge2_px3 = 1.75 = 3.4 + -1.65` | Table 3 HFS B2\|>3 = -1.65 (RSE 23%) |
 | `clge3_px3 = 1.297` | Table 3 HFS B>=3\|>=3 = -0.453 (RSE 37%) |
-| `e_bm_px0 = -8.00` | Table 3 HFS Slope x\|0 (RSE 14%) |
-| `e_bm_px1 = -6.00` | Table 3 HFS Slope x\|1 (RSE 18%) |
-| `e_bm_px2 = -3.23` | Table 3 HFS Slope x\|2 (RSE 43%) |
-| `e_bm_px3 = -4.75` | Table 3 HFS Slope x\|>=3 (RSE 32%) |
+| `cov_bm_px0 = -8.00` | Table 3 HFS Slope x\|0 (RSE 14%) |
+| `cov_bm_px1 = -6.00` | Table 3 HFS Slope x\|1 (RSE 18%) |
+| `cov_bm_px2 = -3.23` | Table 3 HFS Slope x\|2 (RSE 43%) |
+| `cov_bm_px3 = -4.75` | Table 3 HFS Slope x\|>=3 (RSE 32%) |
 | `ke0 = 0.347` (fixed) | Results: ke0 = 0.347/h for HFS effect compartment |
 | `etaclge_px0 ~ 9.4249` | Table 3 HFS omega x\|0 = 3.07 (variance = 3.07^2) (RSE 67%) |
 | `etaclge_px1 ~ 0.8136` | Table 3 HFS omega x\|1 = 0.902 (RSE 54%) |

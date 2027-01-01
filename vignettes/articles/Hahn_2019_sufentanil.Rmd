@@ -59,8 +59,8 @@ column of Table 2; the structural-model column is not used.
 | `lvc` (V1) | 229 L | Table 2, `Theta V1` row, final model (RSE 10%) |
 | `lq` (Q) | 41 L/h | Table 2, `Theta Q` row, final model (RSE 12%) |
 | `lvp` (V2) | 1640 L | Table 2, `Theta V2` row, final model (RSE 9%) |
-| `e_bodytemp_cl` | 0.207 per degC | Table 2, `Theta Temp` row (RSE 5%); Results final-model equation |
-| `e_tpro_vp` | 2.46 | Table 2, `Theta T.Prot` row (RSE 7%); Results final-model equation |
+| `cov_bodytemp_cl` | 0.207 per degC | Table 2, `Theta Temp` row (RSE 5%); Results final-model equation |
+| `cov_tpro_vp` | 2.46 | Table 2, `Theta T.Prot` row (RSE 7%); Results final-model equation |
 | `etalcl` | 0.167 (variance) | Table 2, `omega CL 2` row, final model (RSE 57%, shrinkage 20%) |
 | `etalvp` | 1.13 (variance) | Table 2, `omega V2 2` row, final model (RSE 48%, shrinkage 22%) |
 | `propSd` | 0.29 = sqrt(0.0841) | Table 2, `sigma 2 proportional` row, final model = 0.0841 |

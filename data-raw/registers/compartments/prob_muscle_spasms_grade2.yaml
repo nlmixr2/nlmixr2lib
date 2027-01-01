@@ -1,0 +1,12 @@
+names:
+- prob_muscle_spasms_grade2
+role: Probability (0..1) that a patient's worst CTCAE grade of muscle spasms is grade
+  2 or worse.
+example_models: RuizGarcia_2021_glasdegib_muscle_spasms.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds
+  are nested cumulative logits sharing one linear predictor (proportional odds), so
+  the grade-k-or-worse probabilities are ordered at every covariate value and per-grade
+  probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_muscle_spasms`.
+gloss: canonical grade >= 2 muscle-spasms adverse-event probability output
+section: Paper-specific PD-endpoint output states

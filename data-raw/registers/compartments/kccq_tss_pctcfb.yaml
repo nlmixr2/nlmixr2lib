@@ -1,0 +1,23 @@
+names:
+- kccq_tss_pctcfb
+role: 'Percentage change from baseline in the Kansas City Cardiomyopathy Questionnaire
+  total symptom score (TSS), `100 * (S(t) - S(0)) / S(0)`, where S is the 0-100 score summarising symptom frequency and symptom burden
+  (higher = better health status). **Sign convention: POSITIVE for improvement.**
+  In the founding model it is additionally PLACEBO-corrected: the drug-arm percentage
+  change minus the placebo-arm percentage change of the same trial (Wang 2022 Equations
+  1-2). Algebraic output (no ODE state).'
+source_aliases:
+- alias: S
+  note: '`S` / `S_a,k,i,j` -- Wang 2022 Equations 1-3 and 12, the "change rate
+    of the KCCQ score" with k = TSS.'
+  from: bullet
+example_models: Wang_2022_sglt2Inhibitors_kccqtss_mbma.R
+notes: Named by the library-wide `<state>cfb` change-from-baseline convention with
+  the `pct` infix of `bw_pctcfb` marking a PERCENT change of the score, not a change
+  in score points. KCCQ trials usually report the change in points; a model of that
+  quantity should register `kccq_tsscfb` rather than overload this name. Sibling KCCQ
+  summary scores are `kccq_css_pctcfb` and `kccq_oss_pctcfb`; the three
+  are distinct instruments-within-the-instrument and are not interchangeable. Whether
+  the value is placebo-corrected is stated in each model's `units$concentration` entry.
+gloss: canonical percentage change from baseline in the KCCQ total symptom score output
+section: Paper-specific PD-endpoint output states

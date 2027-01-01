@@ -20,6 +20,7 @@ example_models:
 - Passey_2023_tisotumabVedotin_sae_mmae_cmax.R
 - Passey_2023_tisotumabVedotin_sae_mmae_cavg.R
 - Badawi_2024_venetoclax_sae.R
+- Gupta_2022b_mobocertinib_sae.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
   on first sighting as a well-formed member of the explicitly extensible adverse-event-term
   family, not as a new modelling concept. **Distinct from `prob_teae_grade3`**, and

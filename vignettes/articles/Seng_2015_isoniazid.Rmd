@@ -456,7 +456,7 @@ knitr::kable(per_analyte_nca,
 
 - **NAT2 phenotype encoding.** The three-level rapid / intermediate /
   slow phenotype is encoded with the paired canonical binary indicators
-  NAT2_RAPID and NAT2_SLOW (registered in `inst/references/covariate-columns.md`
+  NAT2_RAPID and NAT2_SLOW (registered in `data-raw/registers/covariates/`
   alongside this extraction; joint reference both = 0 is the
   intermediate group). Seng 2015's NONMEM source-paper parameterisation
   has the rapid (fast) acetylator group as the structural reference and

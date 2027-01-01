@@ -79,7 +79,7 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
       reference_category = NULL,
       notes = paste0(
         "Linear effect on the logit, CENTERED at the reference of ",
-        "42.0 g/L: e_alb_clinrem * (ALB - 42.0). Table S9 footnote a ",
+        "42.0 g/L: cov_alb_clinrem * (ALB - 42.0). Table S9 footnote a ",
         "defines the intercept patient as having 'Albumin (g/L): 42.0', ",
         "and the centering is what makes the printed intercept a ",
         "probability at the reference. Higher baseline albumin predicts ",
@@ -139,7 +139,7 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
       reference_category = NULL,
       notes = paste0(
         "Linear effect on the logit, CENTERED at the MAINTENANCE ",
-        "reference score of 320: e_cdai_clinrem * (SCORE_CDAI - 320). ",
+        "reference score of 320: cov_cdai_clinrem * (SCORE_CDAI - 320). ",
         "The reference differs by phase -- Table S9 (maintenance) uses ",
         "320 while Table S8 (induction) uses 322 -- so the induction ",
         "companion models center at 322. Higher baseline disease ",
@@ -205,13 +205,13 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
 
     # ----- Exposure slope (log-odds per ug/mL) -----
     # SIGNIFICANT for this endpoint, unlike the induction counterpart.
-    e_ctrough_clinrem <- 0.147; label("Log-odds of clinical remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.147 (RSE 36%, P < 0.01); main-text Table 2 gives the same value with P = 0.00544
+    cov_ctrough_clinrem <- 0.147; label("Log-odds of clinical remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.147 (RSE 36%, P < 0.01); main-text Table 2 gives the same value with P = 0.00544
 
     # ----- Covariate effects on the logit -----
-    e_alb_clinrem      <- 0.0822;   label("Log-odds shift per g/L of albumin above the reference of 42.0 g/L (unitless)")     # Table S9 'Albumin Effect' = 0.0822 (RSE 35.3%, P < 0.01)
-    e_sexf_clinrem     <- -0.563;   label("Log-odds shift for female vs male sex (unitless)")                                 # Table S9 'Female' = -0.563 (RSE 39.9%, P < 0.05)
-    e_tnfnaive_clinrem <- 0.564;    label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")               # Table S9 'TNF-naive' = 0.564 (RSE 40.0%, P < 0.05)
-    e_cdai_clinrem     <- -0.00379; label("Log-odds shift per CDAI point above the maintenance reference score of 320 (unitless)")  # Table S9 'CDAI effect' = -0.00379 (RSE 50.1%, P < 0.05); units 'LO per score'
+    cov_alb_clinrem      <- 0.0822;   label("Log-odds shift per g/L of albumin above the reference of 42.0 g/L (unitless)")     # Table S9 'Albumin Effect' = 0.0822 (RSE 35.3%, P < 0.01)
+    cov_sexf_clinrem     <- -0.563;   label("Log-odds shift for female vs male sex (unitless)")                                 # Table S9 'Female' = -0.563 (RSE 39.9%, P < 0.05)
+    cov_tnfnaive_clinrem <- 0.564;    label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")               # Table S9 'TNF-naive' = 0.564 (RSE 40.0%, P < 0.05)
+    cov_cdai_clinrem     <- -0.00379; label("Log-odds shift per CDAI point above the maintenance reference score of 320 (unitless)")  # Table S9 'CDAI effect' = -0.00379 (RSE 50.1%, P < 0.05); units 'LO per score'
 
     # ----- No between-subject variability, no residual error -----
     addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
@@ -224,11 +224,11 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
     # vanishes for a reference patient and logite0 alone remains.
     logit_clinrem <-
       logite0 +
-      e_ctrough_clinrem * CTROUGH +
-      e_alb_clinrem * (ALB - 42.0) +
-      e_sexf_clinrem * SEXF +
-      e_tnfnaive_clinrem * (1 - PRIOR_TNF) +
-      e_cdai_clinrem * (SCORE_CDAI - 320)
+      cov_ctrough_clinrem * CTROUGH +
+      cov_alb_clinrem * (ALB - 42.0) +
+      cov_sexf_clinrem * SEXF +
+      cov_tnfnaive_clinrem * (1 - PRIOR_TNF) +
+      cov_cdai_clinrem * (SCORE_CDAI - 320)
 
     prob_clinrem <- expit(logit_clinrem)
 

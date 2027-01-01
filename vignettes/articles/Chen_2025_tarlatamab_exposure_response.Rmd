@@ -107,12 +107,12 @@ analysis set.
 |---|---|---|
 | Emax model for ORR / DCR | Eq. B | `prob_<ep> <- emax * PK / (ec50 + PK)` |
 | Imax model for BTSR | Eq. D | `nadir_sld_pct_change <- e0 - imax * PK / (ic50 + PK)` |
-| Cox model for PFS / OS | Eq. E; Tables S1-S3 footnote (log of the metric) | `lhr <- e_<metric>_haz * log(PK)` |
-| Logistic model for safety | Eq. A; Table S5 footnote (log of the metric) | `logit_p <- logit_ref + e_<metric>_logit * log(PK)` |
+| Cox model for PFS / OS | Eq. E; Tables S1-S3 footnote (log of the metric) | `lhr <- cov_<metric>_haz * log(PK)` |
+| Logistic model for safety | Eq. A; Table S5 footnote (log of the metric) | `logit_p <- logit_ref + cov_<metric>_logit * log(PK)` |
 | ORR, DCR, BTSR, PFS, OS estimates on C~avg~ | Supplemental Table 1 | `*_cavg` files |
 | Same on C~trough~ | Supplemental Table 2 | `*_ctrough` files |
 | Same on C~max~ | Supplemental Table 3 | `*_cmax` files |
-| Safety slopes | Supplemental Table 5 | `e_cav_logit`, `e_cmax_logit` |
+| Safety slopes | Supplemental Table 5 | `cov_cav_logit`, `cov_cmax_logit` |
 | Safety intercepts | Not printed; back-solved from Figure 6 quartile counts | `logit_ref` |
 | Exposure quartile medians and ranges | Figure 6 | virtual cohort below |
 | OS multivariate covariate | Supplemental Table 4 | not encoded (`covariatesDataExcluded`) |
@@ -130,8 +130,8 @@ printed <- tibble::tribble(
   "Chen_2025_tarlatamab_btsr_cavg", "le0", 20.2,
   "Chen_2025_tarlatamab_btsr_cavg", "limax", 54.8,
   "Chen_2025_tarlatamab_btsr_cavg", "lic50", 80.6,
-  "Chen_2025_tarlatamab_pfs_cavg", "e_cav_haz", 0.919,
-  "Chen_2025_tarlatamab_os_cavg", "e_cav_haz", 0.849,
+  "Chen_2025_tarlatamab_pfs_cavg", "cov_cav_haz", 0.919,
+  "Chen_2025_tarlatamab_os_cavg", "cov_cav_haz", 0.849,
   "Chen_2025_tarlatamab_orr_ctrough", "lemax", 0.342,
   "Chen_2025_tarlatamab_orr_ctrough", "lec50", 27.2,
   "Chen_2025_tarlatamab_dcr_ctrough", "lemax", 0.651,
@@ -139,8 +139,8 @@ printed <- tibble::tribble(
   "Chen_2025_tarlatamab_btsr_ctrough", "le0", 17.2,
   "Chen_2025_tarlatamab_btsr_ctrough", "limax", 52.5,
   "Chen_2025_tarlatamab_btsr_ctrough", "lic50", 51.7,
-  "Chen_2025_tarlatamab_pfs_ctrough", "e_ctrough_haz", 0.908,
-  "Chen_2025_tarlatamab_os_ctrough", "e_ctrough_haz", 0.839,
+  "Chen_2025_tarlatamab_pfs_ctrough", "cov_ctrough_haz", 0.908,
+  "Chen_2025_tarlatamab_os_ctrough", "cov_ctrough_haz", 0.839,
   "Chen_2025_tarlatamab_orr_cmax", "lemax", 0.335,
   "Chen_2025_tarlatamab_orr_cmax", "lec50", 258,
   "Chen_2025_tarlatamab_dcr_cmax", "lemax", 0.643,
@@ -148,14 +148,14 @@ printed <- tibble::tribble(
   "Chen_2025_tarlatamab_btsr_cmax", "le0", 21.2,
   "Chen_2025_tarlatamab_btsr_cmax", "limax", 55.1,
   "Chen_2025_tarlatamab_btsr_cmax", "lic50", 316,
-  "Chen_2025_tarlatamab_pfs_cmax", "e_cmax_haz", 0.928,
-  "Chen_2025_tarlatamab_os_cmax", "e_cmax_haz", 0.863,
-  "Chen_2025_tarlatamab_teae_grade3_cavg", "e_cav_logit", -0.0224,
-  "Chen_2025_tarlatamab_trae_grade3_cavg", "e_cav_logit", 0.0297,
-  "Chen_2025_tarlatamab_neutropenia_grade3_cavg", "e_cav_logit", 0.385,
-  "Chen_2025_tarlatamab_neurotox_grade3_cavg", "e_cav_logit", -0.0449,
-  "Chen_2025_tarlatamab_crs_grade3_cavg", "e_cav_logit", -0.268,
-  "Chen_2025_tarlatamab_crs_grade3_cmax", "e_cmax_logit", -0.238
+  "Chen_2025_tarlatamab_pfs_cmax", "cov_cmax_haz", 0.928,
+  "Chen_2025_tarlatamab_os_cmax", "cov_cmax_haz", 0.863,
+  "Chen_2025_tarlatamab_teae_grade3_cavg", "cov_cav_logit", -0.0224,
+  "Chen_2025_tarlatamab_trae_grade3_cavg", "cov_cav_logit", 0.0297,
+  "Chen_2025_tarlatamab_neutropenia_grade3_cavg", "cov_cav_logit", 0.385,
+  "Chen_2025_tarlatamab_neurotox_grade3_cavg", "cov_cav_logit", -0.0449,
+  "Chen_2025_tarlatamab_crs_grade3_cavg", "cov_cav_logit", -0.268,
+  "Chen_2025_tarlatamab_crs_grade3_cmax", "cov_cmax_logit", -0.238
 )
 # Log-scale ini() names are compared after exp(); the Cox coefficients are
 # compared as hazard ratios, the scale the paper prints.

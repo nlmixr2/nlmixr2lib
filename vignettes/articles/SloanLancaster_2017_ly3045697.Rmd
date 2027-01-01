@@ -1,0 +1,512 @@
+---
+title: "LY3045697 aldosterone synthase inhibition (Sloan-Lancaster 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LY3045697 aldosterone synthase inhibition (Sloan-Lancaster 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+LY3045697 is a potent, selective inhibitor of aldosterone synthase (CYP11B2),
+developed as a cortisol-sparing alternative to mineralocorticoid-receptor
+antagonists. Sloan-Lancaster and colleagues ran two randomised,
+placebo-controlled crossover studies in healthy volunteers: a first-in-human
+single-ascending-dose study (ASEA, 0.1-300 mg, N = 27) and an
+8-day multiple-ascending-dose study (ASEB, 0.1-100 mg once daily, N = 24) that
+also carried a 25 mg/day spironolactone active-comparator arm. They reported a
+population PK model and a set of direct-effect concentration-response models
+relating LY3045697 plasma concentration to plasma aldosterone concentration
+(PAC) and serum potassium.
+
+This paper contributes **four model files** and this single vignette:
+
+```{r models}
+mods <- c(
+  pk              = "SloanLancaster_2017_ly3045697",
+  basal_single    = "SloanLancaster_2017_ly3045697_basal_single",
+  basal_multiple  = "SloanLancaster_2017_ly3045697_basal_multiple",
+  stimulated      = "SloanLancaster_2017_ly3045697_stimulated"
+)
+uis <- lapply(mods, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+| File | Role | Source |
+|---|---|---|
+| `SloanLancaster_2017_ly3045697` | Two-compartment population PK (macro-constant), fit to study ASEB | Supplement Table S3 |
+| `SloanLancaster_2017_ly3045697_basal_single` | Basal PAC + serum K+ concentration-response, single dose (ASEA) | Table 2, Basal/Single dose |
+| `SloanLancaster_2017_ly3045697_basal_multiple` | Basal PAC + serum K+ concentration-response, multiple dose (ASEB) | Table 2, Basal/Multiple dose |
+| `SloanLancaster_2017_ly3045697_stimulated` | Post-ACTH PAC + post-K+-challenge serum K+ concentration-response (ASEB) | Table 2, Stimulated |
+
+* Citation: `r uis$pk$reference`
+* Article: <https://doi.org/10.1177/1470320317717883>
+
+The three concentration-response models are **algebraic** (no ODE states): each
+is a hyperbolic function of the time-matched LY3045697 plasma concentration,
+supplied as the covariate `CP_LY3045697_NGML`. PAC falls as a fractional
+reduction, serum K+ rises by an additive amount:
+
+$$\text{PAC} = (\text{base}_{\text{PAC}}) \cdot \left(1 - I_{\max}\frac{C}{C + IC_{50}}\right),
+\qquad
+\text{K}^{+} = (\text{base}_{\text{K}}) + E_{\max}\frac{C}{C + EC_{50}}$$
+
+where, for the two multiple-dose models, the baseline carries an additive
+spironolactone-comparator shift switched on by `TRT_SPIRONOLACTONE`. Because
+there are no `d/dt()` states in the PD models, simulation event tables tag
+observation rows with `dvid` (1 = PAC, 2 = serum K+) and leave `cmt` missing.
+
+# Population
+
+A total of 51 subjects participated (38 men, 13 women of non-child-bearing
+potential; 18-65 years). Study ASEA enrolled 27 subjects for single doses of
+0.1-300 mg; study ASEB enrolled 24 subjects for 8 days of once-daily dosing at
+0.1-100 mg, under a controlled metabolic diet (Na+ 125 mEq/day, K+
+125 mEq/day) and a double-dummy design with placebo and 25 mg/day
+spironolactone. All dosing was in the fed state. The population PK model (528
+observations, 24 subjects) was fit to study ASEB.
+
+```{r population}
+str(uis$pk$population, max.level = 1, give.attr = FALSE)
+```
+
+# Source trace
+
+Every `ini()` entry in each file carries an in-file comment naming its source.
+The population PK estimates (Supplement Table S3):
+
+```{r source-trace-pk}
+pk_trace <- tibble::tribble(
+  ~Parameter, ~Value, ~`Source (Table S3)`,
+  "Ka (1/h)",            "1.82",  "Ka, %CV 14.1",
+  "alpha (1/h)",         "0.47",  "Alpha, %CV 5.9",
+  "beta (1/h)",          "0.06",  "Beta, %CV 3.1",
+  "K21 (1/h)",           "0.09",  "K21, %CV 4.9",
+  "V/F (L)",             "181",   "V/F, %CV 5.5",
+  "IIV Ka (SD eta)",     "0.58",  "IIV Ka (variance = 0.58^2)",
+  "IIV alpha (SD eta)",  "0.17",  "IIV alpha (variance = 0.17^2)",
+  "IIV V/F (SD eta)",    "0.2",   "IIV V/F (variance = 0.2^2)",
+  "Residual sigma",      "0.28",  "Error; SD = Cpred^delta * sigma",
+  "Residual delta",      "0.82",  "Delta (power exponent)"
+)
+knitr::kable(pk_trace, caption = "Population PK parameter source trace (Supplement Table S3).")
+```
+
+The concentration-response estimates (main-paper Table 2), one column per
+sub-model:
+
+```{r source-trace-pd}
+pd_trace <- tibble::tribble(
+  ~Quantity,                              ~`Basal single`, ~`Basal multiple`, ~`Post-ACTH PAC`, ~`Post-K+ K+`,
+  "PAC placebo baseline (pg/mL)",         "52",   "98",   "73",   "-",
+  "PAC Imax (fraction)",                  "0.90", "0.94", "1.1",  "-",
+  "PAC IC50 (ng/mL)",                     "0.60", "28",   "0.38", "-",
+  "PAC spironolactone shift (pg/mL)",     "NA",   "49",   "18",   "-",
+  "K+ placebo baseline (mmol/L)",         "4.5",  "4.3",  "-",    "4.4",
+  "K+ Emax (mmol/L)",                     "0.12", "0.70", "-",    "0.58",
+  "K+ EC50 (ng/mL)",                      "1.3",  "4.3",  "-",    "10",
+  "K+ spironolactone shift (mmol/L)",     "NA",   "0.02", "-",    "0.09"
+)
+knitr::kable(pd_trace, caption = "Concentration-response parameter source trace (Table 2). The 'Stimulated' model takes PAC from the Post-ACTH column and serum K+ from the Post-K+-challenge column.")
+```
+
+# Population PK model
+
+The disposition is parameterised on the macro (bi-exponential) scale (alpha,
+beta, K21) with a derived set of micro-constants. The clearance-parameterisation
+equivalents read back from `model()` confirm the transcription.
+
+```{r pk-derived}
+p0 <- rxode2::rxSolve(
+  uis$pk,
+  rxode2::et(amt = 1, cmt = "depot") |> rxode2::et(0, cmt = "central"),
+  omega = NA
+) |> as.data.frame()
+
+derived <- tibble::tibble(
+  Parameter = c("kel (1/h)", "k12 (1/h)", "k21 (1/h)", "CL/F (L/h)",
+                "Q/F (L/h)", "Vc/F (L)", "Vp/F (L)", "terminal t1/2 (h)"),
+  Value = c(p0$kel[1], p0$k12[1], p0$k21[1], p0$cl[1], p0$q[1],
+            p0$vc[1], p0$vp[1], log(2) / p0$beta[1])
+)
+knitr::kable(derived, digits = 3,
+             caption = "Clearance-parameterisation equivalents derived inside model().")
+
+# Macro-to-micro identities must hold exactly.
+stopifnot(
+  abs(p0$kel[1] - 0.47 * 0.06 / 0.09) < 1e-8,
+  abs(p0$k12[1] - (0.47 + 0.06 - 0.09 - p0$kel[1])) < 1e-8,
+  # Terminal half-life about 10-12 h, consistent with the reported ~10 h.
+  log(2) / p0$beta[1] > 9, log(2) / p0$beta[1] < 13
+)
+```
+
+## Single-dose profiles and NCA (replicates Figure 2 and Table 1)
+
+Typical-value single-dose profiles at the ASEA dose levels that report a full
+NCA in Table 1.
+
+```{r pk-sim}
+dose_levels <- c(10, 30, 100, 300)          # mg (Table 1 doses with full AUCinf/t1/2)
+dense_grid  <- sort(unique(c(seq(0, 72, by = 0.25))))
+
+pk_events <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  ev <- rxode2::et(amt = dose_levels[i], cmt = "depot") |>
+    rxode2::et(dense_grid, cmt = "central") |>
+    as.data.frame()
+  ev$id <- i
+  ev$dose_mg <- dose_levels[i]
+  ev
+}))
+
+pk_sim <- rxode2::rxSolve(uis$pk, events = pk_events, omega = NA,
+                          keep = "dose_mg") |> as.data.frame()
+stopifnot(identical(sort(unique(pk_sim$id)), seq_along(dose_levels)))
+```
+
+```{r pk-figure2}
+ggplot(dplyr::filter(pk_sim, Cc > 0),
+       aes(time, Cc, colour = factor(dose_mg))) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "LY3045697 plasma concentration (ng/mL)",
+       colour = "Dose (mg)",
+       title = "Typical-value single-dose LY3045697 PK",
+       caption = "Reproduces the semi-log concentration-time shape of Figure 2(a).") +
+  theme_minimal()
+```
+
+```{r pknca}
+nca_times <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72)
+pk_nca_in <- pk_sim |>
+  dplyr::filter(!is.na(Cc), time %in% nca_times) |>
+  dplyr::select(id, time, Cc, dose_mg) |>
+  dplyr::arrange(id, time)
+
+dose_df <- pk_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, dose_mg, amt = dose_mg, time = 0)
+
+conc_obj <- PKNCA::PKNCAconc(pk_nca_in, Cc ~ time | dose_mg + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dose_mg + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+                   options = list(auc.method = "lin up/log down"))
+)
+```
+
+Published single-dose NCA is from Table 1 (geometric means).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~dose_mg, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  10,  27.9, 0.75,  138, 9.99,
+  30,  83.7, 1.00,  482, 9.57,
+  100, 458,  0.50, 1726, 9.62,
+  300, 951,  0.50, 6226, 10.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "dose_mg",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 25
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value single-dose NCA vs published Table 1 (geometric means).",
+    "* differs from reference by >25%. The PK model was fit to the",
+    "multiple-dose ASEB study, so single-dose exposures are reproduced only",
+    "approximately; the fit matches the higher doses best."
+  )
+)
+```
+
+```{r nca-check}
+sim_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(dose_mg, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::arrange(dose_mg) |>
+  dplyr::left_join(
+    dplyr::select(published, dose_mg, cmax_pub = cmax, auc_pub = aucinf.obs),
+    by = "dose_mg"
+  ) |>
+  dplyr::mutate(cmax_ratio = cmax / cmax_pub, auc_ratio = aucinf.obs / auc_pub)
+
+# Dose-proportionality of the model (AUCinf / dose should be constant) and a
+# terminal half-life near the reported ~10 h at every dose; exposures within a
+# factor of two of the published single-dose NCA.
+auc_per_dose <- sim_wide$aucinf.obs / sim_wide$dose_mg
+stopifnot(
+  max(auc_per_dose) / min(auc_per_dose) < 1.02,      # linear PK -> flat AUC/dose
+  all(sim_wide$half.life > 9 & sim_wide$half.life < 13),
+  all(sim_wide$cmax_ratio > 0.5 & sim_wide$cmax_ratio < 2),
+  all(sim_wide$auc_ratio  > 0.5 & sim_wide$auc_ratio  < 2)
+)
+```
+
+The model is exactly dose-proportional (AUCinf/dose constant to within rounding)
+and the terminal half-life sits near the reported 10 h at every dose. Single-dose
+exposures are reproduced within a factor of two; the model, fit to the
+multiple-dose ASEB study, matches the 100 and 300 mg doses most closely and
+over-predicts the 10 mg single-dose AUC, consistent with the paper's finding of
+slightly more-than-dose-proportional low-dose single-dose exposure.
+
+## Between-subject variability
+
+A 200-subject single-dose (100 mg) stochastic simulation shows the modelled IIV
+on Ka, alpha and V/F.
+
+```{r pk-vpc}
+set.seed(20170811)
+vpc_ev <- rxode2::et(amt = 100, cmt = "depot") |>
+  rxode2::et(seq(0, 48, by = 0.5), cmt = "central") |>
+  rxode2::et(id = 1:200)
+pk_vpc <- rxode2::rxSolve(uis$pk, events = vpc_ev) |> as.data.frame()
+
+vpc_bands <- pk_vpc |>
+  dplyr::filter(Cc > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50),
+                   Q95 = quantile(Cc, 0.95), .groups = "drop")
+
+ggplot(vpc_bands, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "LY3045697 plasma concentration (ng/mL)",
+       title = "Simulated 100 mg single-dose PK (200 subjects)",
+       caption = "Median and 5th-95th percentile with IIV on Ka, alpha and V/F.") +
+  theme_minimal()
+
+stopifnot(nrow(pk_vpc) > 0, length(unique(pk_vpc$id)) == 200L)
+```
+
+# Concentration-response models
+
+The three PD models are algebraic functions of `CP_LY3045697_NGML`. A small
+helper solves each over a concentration grid, tagging observation rows with
+`dvid` and reading back the named `pac` and `potassium` observables.
+
+```{r pd-helper}
+# Log grid 0.01-1000 ng/mL for the figures, plus two far-saturating points
+# (1e5, 1e7 ng/mL) used only by the saturation checks below.
+conc_grid <- c(0, exp(seq(log(0.01), log(1000), length.out = 120)), 1e5, 1e7)
+
+pd_curve <- function(ui, spiron = 0) {
+  ev <- tidyr::crossing(
+    CP_LY3045697_NGML = conc_grid,
+    dvid = c(1L, 2L)
+  ) |>
+    dplyr::mutate(
+      id = 1L, time = 0, evid = 0L, amt = NA_real_, cmt = NA_integer_,
+      TRT_SPIRONOLACTONE = spiron
+    )
+  keep_cols <- intersect(c("CP_LY3045697_NGML", "TRT_SPIRONOLACTONE"), names(ev))
+  s <- rxode2::rxSolve(ui, events = ev, omega = NA, keep = keep_cols,
+                       returnType = "data.frame")
+  s |>
+    dplyr::select(CP_LY3045697_NGML, pac, potassium) |>
+    dplyr::distinct() |>
+    dplyr::arrange(CP_LY3045697_NGML)
+}
+```
+
+## Exact-algebra checks
+
+Because the models are deterministic direct-effect functions, the baseline (at
+zero concentration), the half-maximal point (at C50) and the saturating effect
+reproduce the Table 2 estimates exactly.
+
+```{r pd-exact}
+bs <- pd_curve(uis$basal_single)
+bm <- pd_curve(uis$basal_multiple)
+st <- pd_curve(uis$stimulated)
+
+at <- function(df, col, conc) df[[col]][which.min(abs(df$CP_LY3045697_NGML - conc))]
+
+exact <- tibble::tribble(
+  ~Check,                                            ~Simulated,                 ~Expected,
+  "Basal single PAC at C=0 (pg/mL)",                 at(bs, "pac", 0),           52,
+  "Basal single K+ at C=0 (mmol/L)",                 at(bs, "potassium", 0),     4.5,
+  "Basal multiple PAC at C=0 (pg/mL)",               at(bm, "pac", 0),           98,
+  "Basal multiple PAC at C=IC50=28 (pg/mL)",         at(bm, "pac", 28),          98 * (1 - 0.94 * 0.5),
+  "Basal multiple PAC saturating (pg/mL)",           at(bm, "pac", 1e7),         98 * (1 - 0.94),
+  "Basal multiple K+ at C=EC50=4.3 (mmol/L)",        at(bm, "potassium", 4.3),   4.3 + 0.70 * 0.5,
+  "Stimulated post-ACTH PAC at C=0 (pg/mL)",         at(st, "pac", 0),           73,
+  "Stimulated post-K+ K+ saturating (mmol/L)",       at(st, "potassium", 1e7),   4.4 + 0.58
+)
+exact$`Abs. diff` <- abs(exact$Simulated - exact$Expected)
+knitr::kable(exact, digits = 4, caption = "Direct-effect models reproduce the Table 2 estimates exactly at C=0, C=C50 and saturation.")
+
+# C=IC50=28 is on the grid only approximately; the others are exact.
+stopifnot(
+  abs(at(bs, "pac", 0) - 52) < 1e-9,
+  abs(at(bs, "potassium", 0) - 4.5) < 1e-9,
+  abs(at(bm, "pac", 0) - 98) < 1e-9,
+  abs(at(bm, "pac", 1e7) - 98 * (1 - 0.94)) < 0.05,
+  abs(at(st, "pac", 0) - 73) < 1e-9,
+  max(exact$`Abs. diff`) < 0.3
+)
+```
+
+## Spironolactone comparator shift
+
+The spironolactone arm (`TRT_SPIRONOLACTONE = 1`, with no LY3045697 so
+`CP_LY3045697_NGML = 0`) shifts each baseline additively by the Table 2
+spironolactone effect.
+
+```{r pd-spiron}
+bm_sp <- pd_curve(uis$basal_multiple, spiron = 1)
+st_sp <- pd_curve(uis$stimulated,     spiron = 1)
+
+spiron <- tibble::tribble(
+  ~Arm,                                   ~Simulated,                ~Expected,
+  "Basal multiple PAC, spironolactone",   at(bm_sp, "pac", 0),       98 + 49,
+  "Basal multiple K+, spironolactone",    at(bm_sp, "potassium", 0), 4.3 + 0.02,
+  "Stimulated PAC, spironolactone",       at(st_sp, "pac", 0),       73 + 18,
+  "Stimulated K+, spironolactone",        at(st_sp, "potassium", 0), 4.4 + 0.09
+)
+spiron$`Abs. diff` <- abs(spiron$Simulated - spiron$Expected)
+knitr::kable(spiron, digits = 4, caption = "Spironolactone comparator arm: additive baseline shift (Table 2).")
+
+stopifnot(max(spiron$`Abs. diff`) < 1e-9)
+```
+
+## Figure 7: basal single vs multiple dose
+
+Figure 7 plots the model-fitted relationships between LY3045697 concentration
+and basal aldosterone and potassium, single dose (7a) and multiple dose (7b).
+The potency loss on repeat dosing (PAC IC50 0.60 -> 28 ng/mL) and the growth of
+the potassium effect (Emax 0.12 -> 0.70 mmol/L) are the paper's headline
+findings.
+
+```{r figure-7}
+fig7 <- dplyr::bind_rows(
+  dplyr::mutate(bs, regimen = "Single dose"),
+  dplyr::mutate(bm, regimen = "Multiple dose")
+) |>
+  dplyr::filter(CP_LY3045697_NGML > 0, CP_LY3045697_NGML <= 1000) |>
+  tidyr::pivot_longer(c(pac, potassium), names_to = "endpoint", values_to = "value") |>
+  dplyr::mutate(endpoint = ifelse(endpoint == "pac",
+                                  "PAC (pg/mL)", "Serum K+ (mmol/L)"))
+
+ggplot(fig7, aes(CP_LY3045697_NGML, value, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "LY3045697 plasma concentration (ng/mL, log scale)", y = NULL,
+       colour = NULL,
+       title = "Basal concentration-response: single vs multiple dose",
+       caption = "Replicates Figure 7 of Sloan-Lancaster 2017 (basal PAC and serum K+).") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-7-potency}
+# Discussion: "The IC50 is 47 times higher (28 vs 0.60 ng/ml) after multiple
+# dosing than after single dosing."
+ic50_single   <- exp(uis$basal_single$iniDf$est[uis$basal_single$iniDf$name == "lec50_pac"])
+ic50_multiple <- exp(uis$basal_multiple$iniDf$est[uis$basal_multiple$iniDf$name == "lec50_pac"])
+ic50_ratio <- ic50_multiple / ic50_single
+cat(sprintf("PAC IC50 single = %.2f ng/mL; multiple = %.0f ng/mL; ratio = %.0f-fold\n",
+            ic50_single, ic50_multiple, ic50_ratio))
+stopifnot(round(ic50_ratio) == 47)
+```
+
+## Figure 8: stimulated (post-ACTH PAC, post-challenge K+)
+
+Figure 8(b) plots the stimulated relationships against LY3045697 concentration.
+The post-ACTH PAC potency remains very high (IC50 0.38 ng/mL), similar to the
+single-dose basal potency, while the post-challenge potassium potency is lower
+(EC50 10 ng/mL).
+
+```{r figure-8}
+fig8 <- st |>
+  dplyr::filter(CP_LY3045697_NGML > 0, CP_LY3045697_NGML <= 1000) |>
+  tidyr::pivot_longer(c(pac, potassium), names_to = "endpoint", values_to = "value") |>
+  dplyr::mutate(endpoint = ifelse(endpoint == "pac",
+                                  "Post-ACTH PAC (pg/mL)",
+                                  "Post-challenge serum K+ (mmol/L)"))
+
+ggplot(fig8, aes(CP_LY3045697_NGML, value)) +
+  geom_line(linewidth = 0.9, colour = "#2c7fb8") +
+  scale_x_log10() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "LY3045697 plasma concentration (ng/mL, log scale)", y = NULL,
+       title = "Stimulated concentration-response (multiple dose)",
+       caption = "Replicates Figure 8(b) of Sloan-Lancaster 2017.") +
+  theme_minimal()
+
+# Post-ACTH PAC potency (0.38 ng/mL) is higher than basal multiple (28 ng/mL)
+# and similar to basal single (0.60 ng/mL), as the Discussion states.
+ec50_stim_pac <- exp(uis$stimulated$iniDf$est[uis$stimulated$iniDf$name == "lec50_pac"])
+stopifnot(abs(ec50_stim_pac - 0.38) < 1e-6, ec50_stim_pac < ic50_single)
+```
+
+# Assumptions and deviations
+
+- **Four model files, one vignette.** The paper reports one population PK model
+  and three separate concentration-response fits (basal single dose, basal
+  multiple dose, and stimulated), each with its own parameter column in Table 2.
+  They are packaged as four files and walked through in this single vignette.
+- **Macro-constant PK parameterisation.** Table S3 reports the disposition as
+  the bi-exponential macro-constants alpha, beta and K21 plus Ka and V/F, with
+  IIV on Ka, alpha and V/F (none on beta or K21, to avoid over-parameterisation).
+  The model keeps this parameterisation and derives the micro-constants inside
+  `model()` (kel = alpha*beta/k21, k12 = alpha+beta-k21-kel), so the IIV on alpha
+  acts exactly as fitted. The clearance-parameterisation equivalents
+  (CL/F about 57 L/h, Vc/F = 181 L) are computed for reference only.
+- **IIV reported as SD of eta.** Table S3 lists the random-effect standard
+  deviations (0.58, 0.17, 0.2), which the paper states are approximately equal to
+  the CV. The model stores the internal variances (the squares).
+- **Power residual error.** The residual error is SD = Cpred^delta * sigma with
+  delta = 0.82 and sigma = 0.28 (Table S3), encoded as `Cc ~ pow(propSd, powExp)`
+  on the ng/mL scale. The supplement's worked example uses delta = 0.824 and
+  sigma = 0.285; the model follows the Table S3 estimates.
+- **Concentration-response models carry no IIV and no residual error.** The
+  fitted structure included subject random effects on the placebo responses
+  (eta_Ai, eta_Pi) and the paper tried linear and proportional residual error
+  models, but no PD variance or residual SD is reported. The models are therefore
+  deterministic (typical-value): the etas are omitted and the residual SDs are
+  fixed at 0. Table 2's CV% values are the uncertainty (RSE) of the point
+  estimates, not between-subject variability.
+- **Serum K+ Emax is additive, not fractional.** Table 2 footnote a: the maximum
+  LY3045697 effect for PAC (Imax) is a fractional reduction, while for K+ (Emax)
+  it is an additive rise in mmol/L above placebo. The models encode each
+  accordingly.
+- **Post-ACTH PAC Imax exceeds 1.** The fitted post-ACTH Imax is 1.1, so the
+  prediction can approach and cross zero at saturating concentration. This is the
+  fitted value (Table 2) and reflects the near-complete blunting of
+  ACTH-stimulated aldosterone; it is encoded as reported.
+- **Spironolactone dose labelling.** Table 2 heads the comparator
+  "Spironolactone (50 mg)" while the Methods, Supplement and most of the
+  Discussion give 25 mg/day; the Discussion itself uses both figures. The
+  `TRT_SPIRONOLACTONE` indicator is dose-agnostic and the shift estimates are
+  encoded as printed in Table 2.
+- **Concentration imputation.** The source imputed unmeasured concentrations
+  (e.g. Day 7 PAC used the Day 8 time-matched concentration at steady state), set
+  below-quantitation concentrations to 0.01 ng/mL, and imputed below-quantitation
+  PAC at half the 10 pg/mL limit. These are data-preparation choices; the
+  packaged models consume `CP_LY3045697_NGML` directly.
+- **All parameter values come from the paper or its Supplementary Material.**
+  Nothing was digitised from a figure or obtained by correspondence. A
+  literature search on 2026-12-26 found no erratum or correction for this
+  article.
+```

@@ -102,7 +102,7 @@ Xin_2021_teprotumumab <- function() {
     lq <- log(0.859); label("Intercompartmental clearance Q (L/day)") # Table 2: Q = 0.859 L/day (0.85-0.869)
     lvp <- log(4.21); label("Peripheral volume of distribution Vp (L)") # Table 2: Vp = 4.21 L (4.14-4.27)
 
-    e_sexf_vc <- -0.191; label("Log-scale effect of female sex on Vc (unitless)") # Table 2: Influence of sex on Vc = -0.191 (-0.246 to -0.136); Results: female Vc 3.25 L
+    cov_sexf_vc <- -0.191; label("Log-scale effect of female sex on Vc (unitless)") # Table 2: Influence of sex on Vc = -0.191 (-0.246 to -0.136); Results: female Vc 3.25 L
 
     # IIV printed as %. No CV definition is given, so the log-normal
     # CV = sqrt(exp(omega^2) - 1) convention is used; the CL-Vc covariance
@@ -121,7 +121,7 @@ Xin_2021_teprotumumab <- function() {
 
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + e_sexf_vc * SEXF + etalvc)
+    vc <- exp(lvc + cov_sexf_vc * SEXF + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

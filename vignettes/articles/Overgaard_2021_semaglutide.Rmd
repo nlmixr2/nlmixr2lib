@@ -64,17 +64,17 @@ of post-dose fasting and up to 120 mL of water.
 | Structure: depot -> central <-> peripheral1, first-order absorption and elimination | -- | Section 2.2, Fig. 1 |
 | `lka` (ka at 30 min fasting) | 2.09 1/h | ESM Table 1 |
 | `lka_postdosefast_inf` (ka at long fasting) | 1.35 1/h | ESM Table 1, 'Absorption rate at long-term fasting' |
-| `e_postdosefast_ka` | 0.112 1/min | ESM Table 1, 'Fasting time exponent for ka' |
+| `cov_postdosefast_ka` | 0.112 1/min | ESM Table 1, 'Fasting time exponent for ka' |
 | ka equation | `((ka_ref - ka_inf) * exp(-k * (T - 30)) + ka_inf) * exp(eta)` | Eq. 1 |
 | `lfdepot` | 0.795 % | ESM Table 1; Section 3.2.5 |
-| `e_postdosefast_fdepot` | 0.0266 1/min | ESM Table 1, 'Fasting time exponent on bioavailability' |
+| `cov_postdosefast_fdepot` | 0.0266 1/min | ESM Table 1, 'Fasting time exponent on bioavailability' |
 | fasting effect on F | `(1 - exp(-k * T)) / (1 - exp(-k * 30))` | Eq. 12 |
-| `e_water240_fdepot` | 0.637 | ESM Table 1; Eq. 11 |
-| `e_wt_fdepot` | 0.741 | ESM Table 1; Eq. 10 |
+| `cov_water240_fdepot` | 0.637 | ESM Table 1; Eq. 11 |
+| `cov_wt_fdepot` | 0.741 | ESM Table 1; Eq. 10 |
 | F equation | `F_ref * E_weight * E_water * E_fasting * exp(eta_i + eta_j - omega_IOV^2 / 2)` | Eq. 6, with F_ref the mean over dose occasions (Section 4; see Assumptions and deviations) |
 | `lcl`, `lvc`, `lq`, `lvp` | 0.0348 L/h, 3.59 L, 0.304 L/h, 4.1 L (fixed) | ESM Table 1 |
-| `e_wt_cl` (CL and Q), `e_wt_vc` (Vc and Vp) | 1.01, 0.923 (fixed), reference 85 kg | ESM Table 1; Eq. 2-5, 7, 8 |
-| `e_diab_cl` | 1.09 (fixed) | ESM Table 1; Eq. 9 |
+| `cov_wt_cl` (CL and Q), `cov_wt_vc` (Vc and Vp) | 1.01, 0.923 (fixed), reference 85 kg | ESM Table 1; Eq. 2-5, 7, 8 |
+| `cov_diab_cl` | 1.09 (fixed) | ESM Table 1; Eq. 9 |
 | `etalcl`, `etalvc` | CV 15.2 %, 15.4 % (fixed); covariance 0.0172 | ESM Table 1; Section 2.4 ('fixed to that of the s.c./i.v. disposition model'); Overgaard 2019 Table 4 footnote |
 | eta_CL on Q, eta_Vc on Vp | shared etas | Eq. 3, 5; Section 2.4 |
 | `etalka` | CV 57.4 % | ESM Table 1 |

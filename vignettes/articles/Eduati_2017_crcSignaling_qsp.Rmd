@@ -1,0 +1,531 @@
+---
+title: "Colorectal cancer signaling logic-based ODE networks, 14 cell lines (Eduati 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Colorectal cancer signaling logic-based ODE networks, 14 cell lines (Eduati 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Eduati F, Doldan-Martelli V, Klinger B, Cokelaer T, Sieber A, Kogera F,
+  Dorel M, Garnett MJ, Bluthgen N, Saez-Rodriguez J (2017). Drug Resistance
+  Mechanisms in Colorectal Cancer Dissected with Cell Type-Specific Dynamic Logic
+  Models. *Cancer Research* 77(12):3364-3375.
+* Article: <https://doi.org/10.1158/0008-5472.CAN-17-0078> (PMCID: PMC6433282)
+* Model code, prior knowledge network, fitted parameters and normalized training
+  data: <https://github.com/saezlab/CRC-pathway-biomarkers> (GPLv3), linked from
+  the README of the modelling package the paper cites,
+  <https://github.com/saezlab/CNORode2017>.
+* Description (HT29 file):
+  `r rxode2::rxode2(readModelDb("Eduati_2017_crcSignaling_ht29_qsp"))$description`
+
+Eduati 2017 measured 14 phosphoproteins in 14 colorectal cancer (CRC) cell lines
+under 43 perturbation conditions (combinations of 7 kinase inhibitors and 5
+ligands) and fitted one logic-based ODE model per cell line to those data. The
+model parameters were then correlated with drug sensitivity in the Genomics of
+Drug Sensitivity in Cancer panel; one prediction (that GSK3 co-inhibition
+re-sensitizes MEK-inhibitor-resistant lines with a functional GSK3 node) was
+confirmed experimentally.
+
+The 14 fitted signaling models are what this package distributes, one file per
+cell line, because the authors fitted each cell line separately on a shared
+network structure:
+
+```{r files}
+cell_lines <- c(
+  "CAR1", "CCK81", "COLO320HSR", "DIFI", "HCT116", "HT115", "HT29",
+  "SKCO1", "SNUC2B", "SNUC5", "SW1116", "SW1463", "SW620", "SW837"
+)
+model_names <- paste0("Eduati_2017_crcSignaling_", tolower(cell_lines), "_qsp")
+stopifnot(all(vapply(model_names, function(m) is.function(readModelDb(m)), logical(1))))
+knitr::kable(data.frame(`Cell line` = cell_lines, `Model` = model_names, check.names = FALSE))
+```
+
+The downstream drug-sensitivity analysis (elastic-net regression of GDSC IC50
+values on the model parameters) is a statistical association between parameter
+values and an external data set, not a dynamic model, and is not packaged.
+
+# Population
+
+The "subject" in each model is a **perturbation condition** applied to one
+cultured CRC cell line, not an organism. Cells were serum-starved overnight,
+treated with an inhibitor (or DMSO) 90 minutes before lysis and with a ligand
+(or water) 30 minutes before lysis, and assayed on a Bio-Plex bead panel for
+AKT, c-Jun, EGFR, ERK1/2, GSK3, IkBa, JNK, MEK1, mTOR, p38, PI3K, RPS6, p90RSK and
+SMAD2 phosphorylation (Methods, "Experimental setup of perturbation screen").
+
+* Inhibitors: MEK AZD6244 (4 uM), PI3K AZD6482 (10 uM), mTOR AZD8055 (2 uM),
+  TBK1 BX-795 (10 uM), IKK BMS-345541 (25 uM), BRAF PLX4720 (5 uM), TAK1
+  5Z-7-oxozeaenol (5 uM).
+* Ligands: EGF (25 ng/mL), HGF (50 ng/mL), IGF1 (10 ng/mL), TGF-beta (5 ng/mL),
+  TNF-alpha (10 ng/mL).
+* 43 conditions per cell line: the control, each inhibitor alone, and every
+  pairing of the five ligands with no inhibitor or one inhibitor.
+
+Each readout was expressed as the log2 fold change against the median of four
+control replicates and rescaled linearly onto `[0, 1]` with **0.5 at basal**
+(Methods, "Data preprocessing"). Every model state therefore starts at 0.5, and
+an absent ligand is represented by its input sitting at 0.5, not 0.
+
+PLX4720 inhibits mutant BRAF V600E but paradoxically activates wild-type BRAF
+(Results, "Compiling a signaling network"). The authors encode it as an
+inhibitor of the BRAF node in the two BRAF V600E lines (HT29, SNUC5) and as a
+stimulus feeding BRAF through an artificial edge of fixed strength 0.5 in the
+twelve wild-type lines. The packaged models keep both inputs
+(`BRAF_INHIBITED`, `STIM_PLX4720_NORM`); the training data set one or the other.
+
+```{r population}
+pop <- rxode2::rxode2(readModelDb("Eduati_2017_crcSignaling_ht29_qsp"))$population
+knitr::kable(data.frame(
+  field = c("species", "n_conditions", "n_measured_nodes", "braf_status"),
+  value = unlist(pop[c("species", "n_conditions", "n_measured_nodes", "braf_status")])
+))
+```
+
+# Model structure
+
+The prior knowledge network (49 nodes, 86 edges; `PKN.sif`) was compressed by
+CellNOptR to 25 dynamic nodes and 65 reactions, without AND-gate expansion, so
+every node with several inputs is an OR gate. Each node `x_i` obeys
+
+`dx_i/dt = tau_i * ( B_i - x_i ) * (1 - INH_i)`
+
+where `B_i` is the continuous OR of the node's inputs, each input passed through
+the normalized Hill transfer function of CNORode2017 (`transfer_function = 4`),
+
+`f(x, n, k) = 1 - (1 - x)^n / ((1 - x)^n + k^n) * (1 + k^n)`,  `n = 3`,
+
+with an inhibiting edge entering as `NOT x`, i.e. `1 - f`. For an OR gate the
+truth-table sum CNORode2017 evaluates is
+`B = 1 - prod(1 - f_activating) * prod(f_inhibiting)`. An inhibitor sets
+`INH_i = 1` and freezes its node at the basal 0.5. Ligand and PLX4720 inputs are
+covariates at 0.5 (absent) or 1 (applied).
+
+Two features of the published parameter set need care and are discussed under
+**Assumptions and deviations**: the treatment of an edge whose median strength is
+exactly `k = 0` when its input is an applied stimulus at exactly 1, and a
+contradictory pair of edges into `RASK` left by the network compression.
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+knitr::kable(tibble::tribble(
+  ~Element, ~Value, ~Source,
+  "ODE form dx/dt = tau (B - x)", "--", "Methods, 'Definition of logic ordinary differential equations'; CNORode2017 src/rhsODE.c",
+  "Transfer function f(x, n, k)", "FG form", "CNORode2017 src/FG_transfer_function.c; transfer_function = 4 in example_model_optimisation.R",
+  "OR gates only (no expansion)", "--", "example_model_optimisation.R: preprocessing(..., compression = TRUE, expansion = FALSE)",
+  "Inhibitor term (1 - INH)", "--", "CNORode2017 src/rhsODE.c",
+  "Compressed network (25 nodes, 65 reactions)", "--", "PKN.sif compressed with CellNOptR::preprocessing()",
+  "nhill", "3 (fixed)", "example_model_optimisation.R: default_n = 3, opt_n = FALSE",
+  "basal / initial conditions", "0.5 (fixed)", "Methods, 'Data preprocessing'; processMIDAS.R",
+  "k_PLX_BRAF", "0.5 (fixed)", "example_model_optimisation.R: PLX_k_BRAF set to 0.5 and not optimised",
+  "tau_<node> (25 per cell line)", "per file", "allModelsParameters.txt (Supplementary Table S2), row = cell line",
+  "k_<source>_<target> (63 per cell line)", "per file", "allModelsParameters.txt (Supplementary Table S2), row = cell line",
+  "Stimulus recoding 0 -> 0.5", "--", "example_model_optimisation.R: cnolist$valueStimuli[cnolist$valueStimuli == 0] = 0.5",
+  "PLX4720 as stimulus (WT) or BRAF inhibitor (V600E)", "--", "processMIDAS.R; Results, 'Compiling a signaling network'"
+))
+```
+
+Every `ini()` line in each model file names the column of
+`allModelsParameters.txt` it was read from.
+
+# Experimental design and simulation
+
+The normalized 30-minute training data for all 14 cell lines are shipped with the
+package. The design is recovered from the `TR_` columns, recoding an absent
+stimulus to 0.5 as the authors' fitting script does.
+
+```{r design}
+data_path <- system.file("extdata", "Eduati_2017_crcSignaling_MIDAS_t30.csv", package = "nlmixr2lib")
+stopifnot(nzchar(data_path))
+midas <- read.csv(data_path, check.names = FALSE)
+readouts <- c(
+  "AKT", "EGFR", "ERK", "GSK3", "IkBa", "JNK", "MEK", "PI3K", "RPS6", "RSKp90",
+  "SMAD2", "cJun", "mTOR", "p38"
+)
+stopifnot(nrow(midas) == 14L * 43L)
+
+design_all <-
+  midas |>
+  dplyr::transmute(
+    cell_line, id = condition,
+    STIM_PLX4720_NORM = ifelse(TR_PLX == 1, 1, 0.5),
+    STIM_EGF_NORM = ifelse(TR_EGF == 1, 1, 0.5),
+    STIM_HGF_NORM = ifelse(TR_HGF == 1, 1, 0.5),
+    STIM_IGF1_NORM = ifelse(TR_IGF1 == 1, 1, 0.5),
+    STIM_TGFB_NORM = ifelse(TR_TGFb == 1, 1, 0.5),
+    STIM_TNFA_NORM = ifelse(TR_TNFa == 1, 1, 0.5),
+    IKK_INHIBITED = TR_IKKi, MEK_INHIBITED = TR_MEKi, PI3K_INHIBITED = TR_PI3Ki,
+    BRAF_INHIBITED = TR_BRAFi, TAK1_INHIBITED = TR_TAK1i,
+    TBK1_INHIBITED = TR_TBK1i, MTOR_INHIBITED = TR_mTORi
+  )
+
+# PLX4720 is a stimulus in the wild-type lines and an inhibitor in the two
+# BRAF V600E lines; no condition sets both.
+stopifnot(
+  all(design_all$STIM_PLX4720_NORM == 0.5 | design_all$BRAF_INHIBITED == 0),
+  all(design_all$BRAF_INHIBITED[!design_all$cell_line %in% c("HT29", "SNUC5")] == 0),
+  # condition 1 is the unperturbed control in every cell line
+  all(rowSums(midas[midas$condition == 1, grep("^TR_", names(midas))]) == 0)
+)
+knitr::kable(
+  head(dplyr::filter(design_all, cell_line == "CAR1"), 8),
+  caption = "First eight of the 43 CAR1 conditions (0.5 = stimulus absent)."
+)
+```
+
+The models are deterministic, so one solve per condition is the whole cohort
+(43 conditions per cell line). Each cell line is solved with its own model file.
+
+```{r simulate}
+solve_line <- function(cl, times = c(0, 30)) {
+  mod <- rxode2::rxode2(readModelDb(paste0("Eduati_2017_crcSignaling_", tolower(cl), "_qsp")))
+  des <- dplyr::select(dplyr::filter(design_all, cell_line == cl), -cell_line)
+  ev <- merge(des["id"], data.frame(time = times), by = NULL)
+  ev <- ev[order(ev$id, ev$time), ]
+  sim <- rxode2::rxSolve(mod, events = ev, params = des, returnType = "data.frame",
+                         atol = 1e-10, rtol = 1e-10)
+  sim$cell_line <- cl
+  sim
+}
+sims <- lapply(cell_lines, solve_line)
+names(sims) <- cell_lines
+
+obs_long <-
+  midas |>
+  dplyr::select(cell_line, id = condition, dplyr::all_of(readouts)) |>
+  tidyr::pivot_longer(dplyr::all_of(readouts), names_to = "node", values_to = "observed")
+pred_long <-
+  dplyr::bind_rows(sims) |>
+  dplyr::filter(time == 30) |>
+  dplyr::select(cell_line, id, dplyr::all_of(readouts)) |>
+  tidyr::pivot_longer(dplyr::all_of(readouts), names_to = "node", values_to = "predicted")
+fit <- dplyr::inner_join(obs_long, pred_long, by = c("cell_line", "id", "node")) |>
+  dplyr::filter(!is.na(observed))
+stopifnot(!anyNA(fit$predicted), nrow(fit) == 14L * (43L * 14L - 18L))
+```
+
+# Replicating Figure 4B: fit error per cell line
+
+Figure 4B reports the mean squared error of each cell line's model against its
+training data. The bar heights below were read from the vector paths of the
+authors' figure file (`figs/MSE.pdf` in the repository, the same panel as
+Figure 4B), with the axis calibrated from its 0 and 0.03 gridlines. The bars are
+the mean over the 150 bootstrap fits; the packaged models carry the
+per-parameter bootstrap **medians**, which is a single parameter vector that was
+never itself one of the bootstrap fits, so a small difference is expected.
+
+```{r fig4b}
+published_mse <- c(
+  CAR1 = 0.03099, CCK81 = 0.02082, COLO320HSR = 0.01622, DIFI = 0.03442,
+  HCT116 = 0.03663, HT115 = 0.02373, HT29 = 0.02076, SKCO1 = 0.02090,
+  SNUC2B = 0.02802, SNUC5 = 0.02215, SW1116 = 0.01338, SW1463 = 0.02288,
+  SW620 = 0.02112, SW837 = 0.02261
+)
+mse_tab <-
+  fit |>
+  dplyr::group_by(cell_line) |>
+  dplyr::summarise(reproduced = mean((observed - predicted)^2), .groups = "drop") |>
+  dplyr::mutate(published = published_mse[cell_line], difference = reproduced - published)
+
+knitr::kable(
+  mse_tab |>
+    dplyr::rename(
+      "Cell line" = cell_line, "MSE, packaged model" = reproduced,
+      "MSE, Figure 4B" = published, "Difference" = difference
+    ),
+  digits = 5,
+  caption = "Mean squared error of each packaged model against its 30-minute training data."
+)
+
+# Deterministic solves compared with printed bar heights: no random cohort is
+# involved. The tolerance covers the median-parameters-versus-mean-of-bootstrap
+# gap (all 14 differences are below 0.0006) and the bar-reading precision.
+stopifnot(
+  all(abs(mse_tab$difference) < 0.0015),
+  abs(median(mse_tab$difference)) < 0.001
+)
+```
+
+```{r fig4b-plot, fig.cap = "Replicates Figure 4B of Eduati 2017: mean squared error per cell line (bars: packaged models; points: published bar heights)."}
+ggplot2::ggplot(mse_tab, ggplot2::aes(cell_line, reproduced)) +
+  ggplot2::geom_col(fill = "grey60") +
+  ggplot2::geom_point(ggplot2::aes(y = published), colour = "black", size = 2) +
+  ggplot2::labs(x = "cell line", y = "MSE (mean squared error)") +
+  ggplot2::theme_bw() +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+```
+
+```{r gof-plot, fig.height = 6, fig.cap = "Model simulation against normalized measurement at 30 min, all conditions and readouts, by cell line."}
+ggplot2::ggplot(fit, ggplot2::aes(observed, predicted)) +
+  ggplot2::geom_abline(colour = "grey50", linetype = "dashed") +
+  ggplot2::geom_point(size = 0.5, alpha = 0.5) +
+  ggplot2::facet_wrap(~cell_line, ncol = 5) +
+  ggplot2::coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  ggplot2::labs(x = "normalized measured value", y = "model simulation") +
+  ggplot2::theme_bw()
+```
+
+# Replicating the parameter summaries of the Results
+
+The Results describe the fitted parameter set in several countable ways, which
+the packaged files reproduce from their own `ini()` blocks.
+
+```{r param-summary}
+params <- do.call(rbind, lapply(seq_along(model_names), function(i) {
+  ini_df <- rxode2::rxode2(readModelDb(model_names[i]))$iniDf
+  est <- ini_df[!ini_df$fix & is.na(ini_df$neta1), c("name", "est")]
+  data.frame(cell_line = cell_lines[i], name = est$name, est = est$est)
+}))
+params$type <- ifelse(startsWith(params$name, "tau_"), "tau", "k")
+stopifnot(sum(params$type == "tau") == 14L * 25L, sum(params$type == "k") == 14L * 63L)
+
+zero_frac <- params |>
+  dplyr::group_by(cell_line, type) |>
+  dplyr::summarise(pct_zero = 100 * mean(est == 0), .groups = "drop")
+k_nonzero_lines <- params |>
+  dplyr::filter(type == "k") |>
+  dplyr::group_by(name) |>
+  dplyr::summarise(n = sum(est != 0), .groups = "drop")
+tau_nonzero_lines <- params |>
+  dplyr::filter(type == "tau") |>
+  dplyr::group_by(name) |>
+  dplyr::summarise(n = sum(est != 0), .groups = "drop")
+
+checks <- tibble::tribble(
+  ~Statement, ~Published, ~Packaged,
+  "Edge parameters k set to zero, range over cell lines", "51-73%",
+  paste0(paste(round(range(zero_frac$pct_zero[zero_frac$type == "k"])), collapse = "-"), "%"),
+  "Node parameters tau set to zero, range over cell lines", "12-28%",
+  paste0(paste(round(range(zero_frac$pct_zero[zero_frac$type == "tau"])), collapse = "-"), "%"),
+  "Edge parameters zero in every cell line", "17", as.character(sum(k_nonzero_lines$n == 0)),
+  "Edge parameters non-zero in at least three cell lines", "34", as.character(sum(k_nonzero_lines$n >= 3)),
+  "Node parameters zero in every cell line", "1", as.character(sum(tau_nonzero_lines$n == 0)),
+  "Node parameters non-zero in at least three cell lines", "21", as.character(sum(tau_nonzero_lines$n >= 3))
+)
+knitr::kable(checks, caption = "Parameter-set counts stated in the Results, against the packaged files.")
+stopifnot(
+  sum(k_nonzero_lines$n == 0) == 17L,
+  sum(k_nonzero_lines$n >= 3) == 34L,
+  sum(tau_nonzero_lines$n >= 3) == 21L
+)
+```
+
+Two counts differ from the text: one cell line (SW837) has 8 of 25 node
+parameters at zero (32%, against the stated upper end of 28%), and two node
+parameters, `tau_M3K1` and `tau_RASK`, are zero in every line (the text says one).
+See **Assumptions and deviations**.
+
+Figure 6 orders the cell lines by `tau_GSK3` and singles out HT29 and SNUC2B as
+lines with non-functional GSK3 (low `tau_GSK3`):
+
+```{r fig6-gsk3}
+gsk3 <- params |>
+  dplyr::filter(name == "tau_GSK3") |>
+  dplyr::arrange(est)
+knitr::kable(gsk3[, c("cell_line", "est")], digits = 4, caption = "tau_GSK3 by cell line (1/min), ascending.")
+stopifnot(identical(sort(gsk3$cell_line[1:2]), c("HT29", "SNUC2B")))
+```
+
+# Mechanistic checks
+
+## 1. An inhibitor pins its node at basal
+
+```{r gate-inhibitor}
+inh_nodes <- c(
+  IKK_INHIBITED = "IKK", MEK_INHIBITED = "MEK", PI3K_INHIBITED = "PI3K",
+  BRAF_INHIBITED = "BRAF", TAK1_INHIBITED = "TAK1", TBK1_INHIBITED = "TBK1",
+  MTOR_INHIBITED = "mTOR"
+)
+dev_inh <- vapply(names(inh_nodes), function(cv) {
+  sim <- dplyr::bind_rows(sims) |>
+    dplyr::left_join(design_all[, c("cell_line", "id", cv)], by = c("cell_line", "id"))
+  x <- sim[sim[[cv]] == 1, inh_nodes[[cv]]]
+  if (length(x) == 0) return(0)
+  max(abs(x - 0.5))
+}, numeric(1))
+knitr::kable(data.frame(covariate = names(dev_inh), node = inh_nodes, max_abs_deviation = dev_inh), row.names = FALSE)
+stopifnot(all(dev_inh == 0))
+```
+
+## 2. Nodes with `tau = 0` stay at basal in every condition
+
+```{r gate-tau0}
+dev_frozen <- vapply(seq_along(cell_lines), function(i) {
+  frozen <- sub("^tau_", "", params$name[params$cell_line == cell_lines[i] & params$type == "tau" & params$est == 0])
+  if (length(frozen) == 0) return(0)
+  max(abs(as.matrix(sims[[i]][, frozen, drop = FALSE]) - 0.5))
+}, numeric(1))
+stopifnot(all(dev_frozen == 0))
+```
+
+## 3. Behaviour beyond the 30-minute measurement
+
+The objective function included penalties meant to place the simulated 30-minute
+values at steady state and to hold the unperturbed control at basal (Methods;
+`SSpenalty_fac = 10`, `SScontrolPenalty_fac = 1000` in the authors' fitting
+script). The packaged models carry the per-parameter **medians** of 150
+separately fitted bootstrap runs, and a vector of medians need not satisfy those
+joint constraints. The table shows how far the readouts still move after 30
+minutes and how far the control condition has left basal by 30 minutes; both are
+properties of the published median parameters, reproduced identically by
+CNORode2017. The models are best used over the 0-30 minute window they were
+trained on.
+
+```{r gate-ss}
+beyond <- do.call(rbind, lapply(cell_lines, function(cl) {
+  s <- solve_line(cl, times = c(0, 30, 60, 300))
+  states <- c(readouts, setdiff(names(s), c(readouts, "id", "time", "cell_line", names(design_all))))
+  states <- intersect(states, rxode2::rxode2(readModelDb(paste0("Eduati_2017_crcSignaling_", tolower(cl), "_qsp")))$state)
+  g <- function(t) as.matrix(s[s$time == t, readouts])
+  data.frame(
+    cell_line = cl,
+    p90_change_30_to_60 = unname(stats::quantile(abs(g(60) - g(30)), 0.9)),
+    control_max_dev_at_30 = max(abs(g(30)[1, ] - 0.5)),
+    min_state = min(as.matrix(s[, states])),
+    max_state = max(as.matrix(s[, states]))
+  )
+}))
+knitr::kable(
+  beyond[, 1:3] |>
+    dplyr::rename(
+      "Cell line" = cell_line,
+      "90th pct |change| of readouts, 30 to 60 min" = p90_change_30_to_60,
+      "Control: max |readout - 0.5| at 30 min" = control_max_dev_at_30
+    ),
+  digits = 3, row.names = FALSE
+)
+# Structural property of the logic-ODE form: every target B lies in [0, 1] and
+# every state starts at 0.5, so no state can leave [0, 1], up to 300 min
+# (a 1e-8 allowance covers solver round-off on states that approach 1).
+stopifnot(all(beyond$min_state >= -1e-8), all(beyond$max_state <= 1 + 1e-8))
+```
+
+## 4. PLX4720: paradoxical activation in wild-type lines, inhibition in BRAF V600E lines
+
+In a wild-type line, PLX4720 alone (condition with `STIM_PLX4720_NORM = 1` and no
+ligand) should raise BRAF above basal whenever `tau_BRAF > 0`; in HT29 and SNUC5
+it pins BRAF at 0.5.
+
+```{r gate-plx}
+plx_alone <- design_all |>
+  dplyr::filter(
+    (STIM_PLX4720_NORM == 1 | BRAF_INHIBITED == 1),
+    STIM_EGF_NORM == 0.5, STIM_HGF_NORM == 0.5, STIM_IGF1_NORM == 0.5,
+    STIM_TGFB_NORM == 0.5, STIM_TNFA_NORM == 0.5
+  ) |>
+  dplyr::select(cell_line, id)
+stopifnot(nrow(plx_alone) == 14L)
+braf_plx <- dplyr::bind_rows(sims) |>
+  dplyr::filter(time == 30) |>
+  dplyr::inner_join(plx_alone, by = c("cell_line", "id")) |>
+  dplyr::left_join(
+    dplyr::filter(params, name == "tau_BRAF") |> dplyr::select(cell_line, tau_BRAF = est),
+    by = "cell_line"
+  ) |>
+  dplyr::mutate(braf_status = ifelse(cell_line %in% c("HT29", "SNUC5"), "V600E", "wild-type"))
+knitr::kable(braf_plx[, c("cell_line", "braf_status", "tau_BRAF", "BRAF")], digits = 4)
+wt <- braf_plx$braf_status == "wild-type" & braf_plx$tau_BRAF > 0
+stopifnot(
+  all(braf_plx$BRAF[wt] > 0.5),
+  all(braf_plx$BRAF[braf_plx$braf_status == "V600E"] == 0.5)
+)
+```
+
+## 5. Time course of a representative response
+
+```{r timecourse, fig.cap = "HT29 and CAR1: ERK and AKT after EGF stimulation alone and with MEK or PI3K inhibition."}
+pick <- design_all |>
+  dplyr::filter(
+    cell_line %in% c("HT29", "CAR1"), STIM_EGF_NORM == 1,
+    IKK_INHIBITED + TAK1_INHIBITED + TBK1_INHIBITED + MTOR_INHIBITED + BRAF_INHIBITED == 0
+  ) |>
+  dplyr::mutate(condition = dplyr::case_when(
+    MEK_INHIBITED == 1 ~ "EGF + MEKi", PI3K_INHIBITED == 1 ~ "EGF + PI3Ki", TRUE ~ "EGF"
+  ))
+tc <- dplyr::bind_rows(lapply(c("HT29", "CAR1"), solve_line, times = seq(0, 60, by = 1))) |>
+  dplyr::inner_join(pick[, c("cell_line", "id", "condition")], by = c("cell_line", "id")) |>
+  tidyr::pivot_longer(c(ERK, AKT), names_to = "node", values_to = "activity")
+ggplot2::ggplot(tc, ggplot2::aes(time, activity, colour = condition)) +
+  ggplot2::geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey60") +
+  ggplot2::geom_line() +
+  ggplot2::facet_grid(node ~ cell_line) +
+  ggplot2::labs(x = "time after ligand (min)", y = "normalized activity") +
+  ggplot2::theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Parameter source.** The paper reports the median bootstrap parameters in
+  Supplementary Table S2. That supplement could not be retrieved (the PMC and
+  Europe PMC supplement endpoints sit behind bot checks), so the values were
+  read from the authors' own deposit of the same table,
+  `output/allModelsParameters.txt` in the CRC-pathway-biomarkers repository,
+  which the README of the paper-cited CNORode2017 package links as the code and
+  data used in the publication. That the packaged models reproduce every bar of
+  Figure 4B to within 0.0006 supports that the deposit is the published fit.
+* **Edges with `k = 0` driven by an applied stimulus.** Many medians are exactly
+  0, including edges whose input is a ligand. CNORode2017's transfer function
+  evaluates `0 / 0` for `k = 0` at an input of exactly 1, and run literally the
+  published table returns no solution for most stimulated conditions. The
+  packaged files use the limit `k -> 0+`, which gives `f = 1` for an input of
+  exactly 1 and `f = 0` for any input below 1. With this limit the 14 models
+  reproduce Figure 4B within 0.0006 each; the alternative reading (`f = 0` at
+  `k = 0` for every input, as "k = 0 means no regulation" in the Methods might
+  suggest) misses the published values by up to 0.006, so the limit is the
+  reading consistent with the published fit. The terms `(k == 0) * (x >= 1)` in
+  each transfer function implement it.
+* **Contradictory edges into RASK.** Compression leaves both an activating
+  (EGFR -> SHC1 -> GRB2 -> SOS1 -> RASK) and an inhibiting (EGFR -> RASA1 -| RASK)
+  path from EGFR to RASK. CNORode2017 stores both on a single adjacency entry, so
+  the RASK gate is `EGFR OR NOT EGFR OR IGF1 OR HGF`, a tautology whose
+  truth-table sum is identically 1. The packaged files reproduce this exactly.
+  It has no effect on the fitted models because `tau_RASK` is 0 in every cell
+  line, so RASK stays at basal; the three RASK edge strengths are also 0
+  everywhere, consistent with their being unidentifiable.
+* **Parameter-count discrepancies with the text.** The deposit has 8 of 25 node
+  parameters at zero for SW837 (text: at most 28%, i.e. 7) and two node
+  parameters zero in all lines (`tau_M3K1`, `tau_RASK`; text: one). The edge
+  counts (51-73% zero, 17 zero everywhere, 34 non-zero in at least three lines)
+  match. The deposit is used as published.
+* **Bootstrap mean versus median parameters.** Figure 4B plots the mean MSE over
+  the 150 bootstrap fits; the models carry the per-parameter medians. The
+  packaged MSEs are on average about 0.0004 below the bars.
+* **Behaviour after 30 minutes and in the control.** The median parameter
+  vector does not hold the readouts at steady state at 30 minutes, nor the
+  unperturbed control at basal (deviations up to about 0.28 at 30 minutes),
+  although each bootstrap fit was penalized towards both. This follows from
+  taking medians of separately fitted parameters and is reproduced identically
+  by CNORode2017 with the same parameters; the models are trained on, and best
+  used over, the 0-30 minute window.
+* **Solver tolerance.** CNORode2017 integrates with `reltol = 1e-4`,
+  `atol = 1e-3` by default; this vignette uses `1e-10`. Run at matching tight
+  tolerances, CNORode2017 and the packaged models agree to better than 1e-7 on
+  every readout of every condition (checked by the maintainers for CAR1 and
+  SW1463).
+* **No variability or residual error.** The models were fitted by least squares
+  with steady-state and L1 penalties; no residual error model, between-condition
+  variability or parameter standard errors are reported, and none are added.
+* **EGFR inhibitor arm.** The raw data contain an EGFR-inhibitor arm that the
+  authors removed before fitting (`processMIDAS.R`); it is not part of the
+  model's covariates or the shipped data.
+* **Drug-sensitivity associations.** The elastic-net associations between
+  model parameters and GDSC IC50 values, and the trametinib plus GSK3-inhibitor
+  combination experiment, are statistical or descriptive and are not packaged.
+
+# Session info
+
+```{r sessioninfo}
+sessionInfo()
+```

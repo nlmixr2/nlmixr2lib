@@ -49,8 +49,8 @@ The same information is available programmatically via
 | `lvc` (Vc at 57 kg) | 16.0 L | Table 3, 'VC (L)' estimate |
 | `lq` (Q at 57 kg) | 1.83 L/h | Table 3, 'Q (L/h)' estimate |
 | `lvp` (Vp at 57 kg) | 3.13 L | Table 3, 'VP (L)' estimate |
-| `e_wt_cl` | 0.75, fixed | Results (allometric equation); Table 3 footnote |
-| `e_wt_vc` | 1, fixed | Results (allometric equation); Table 3 footnote |
+| `cov_wt_cl` | 0.75, fixed | Results (allometric equation); Table 3 footnote |
+| `cov_wt_vc` | 1, fixed | Results (allometric equation); Table 3 footnote |
 | Reference weight | 57 kg | Results, 'WTMED of 57 kg'; Table 1 median |
 | `etalcl` variance | log(1 + 0.316^2) = 0.09518 | Table 3, 'omega CL (%)' = 31.6 |
 | `etalvc` variance | log(1 + 0.353^2) = 0.11796 | Table 3, 'omega V (%)' = 35.3 |

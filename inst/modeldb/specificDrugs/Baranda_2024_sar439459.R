@@ -72,8 +72,8 @@ Baranda_2024_sar439459 <- function() {
     lvp <- log(2.44); label("Peripheral volume of distribution (L)") # Table S2 'Vp (L)' = 2.44 (RSE 13%)
 
     # Covariate effects (Monolix log-scale coefficients).
-    e_wt_cl <- 0.994; label("Power exponent of body weight on CL (unitless)") # Table S2 '+ betaWT' = 0.994 (RSE 30%)
-    e_sexf_vc <- -0.321; label("Log-scale effect of female sex on Vc (unitless)") # Table S2 '+ betaSEX_female' = -0.321 (RSE 21%)
+    cov_wt_cl <- 0.994; label("Power exponent of body weight on CL (unitless)") # Table S2 '+ betaWT' = 0.994 (RSE 30%)
+    cov_sexf_vc <- -0.321; label("Log-scale effect of female sex on Vc (unitless)") # Table S2 '+ betaSEX_female' = -0.321 (RSE 21%)
 
     # IIV: Table S2 'omega (%)' column is the Monolix omega, the SD of the
     # log-normal random effect; the variance is omega^2. No correlations reported.
@@ -85,8 +85,8 @@ Baranda_2024_sar439459 <- function() {
     propSd <- 0.195; label("Proportional residual error (fraction)") # Table S2 'sigma prop (%)' = 19.5 (RSE 3%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_sexf_vc * SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

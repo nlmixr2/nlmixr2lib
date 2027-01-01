@@ -86,9 +86,9 @@ Majid_2016_carbamazepine <- function() {
   ini({
     # Majid 2016 Supplemental Table S1 (carbamazepine final model).
     lcl <- log(0.375); label("Dose-independent part of carbamazepine CL/F (L/h)") # Table S1 'Carbamazepine basal clearance (L/h)' 0.375
-    e_dose_cbz_cl <- 0.00347; label("Additive increase in CL/F per mg/day of carbamazepine (L/h/(mg/day))") # Table S1 'Carbamazepine dose effect' 0.00347
-    e_conmed_vpa_cl <- 0.125; label("Relative change in CL/F with concomitant valproic acid (unitless)") # Table S1 'Valproic acid effect' 0.125
-    e_dose_perampanel_cl <- 0.00357; label("Relative change in CL/F per mg/day of perampanel (1/(mg/day))") # Table S1 'Perampanel dose effect' 0.00357
+    cov_dose_cbz_cl <- 0.00347; label("Additive increase in CL/F per mg/day of carbamazepine (L/h/(mg/day))") # Table S1 'Carbamazepine dose effect' 0.00347
+    cov_conmed_vpa_cl <- 0.125; label("Relative change in CL/F with concomitant valproic acid (unitless)") # Table S1 'Valproic acid effect' 0.125
+    cov_dose_perampanel_cl <- 0.00357; label("Relative change in CL/F per mg/day of perampanel (1/(mg/day))") # Table S1 'Perampanel dose effect' 0.00357
 
     etalcl ~ 0.0512 # Table S1 'IIV' 0.0512 (22.6 %CV)
     # IOV: one variance shared by five identical occasions (Methods).
@@ -114,8 +114,8 @@ Majid_2016_carbamazepine <- function() {
     # with exponential IIV and IOV. The additive-absolute dose term is the
     # only one of the candidate forms consistent with both Table 2 (3.50 L/h
     # at a typical ~900 mg/day) and the flat ~10 ug/mL median of Figure 1A.
-    tvcl <- (exp(lcl) + e_dose_cbz_cl * DOSE_CBZ_MGD) *
-      (1 + e_conmed_vpa_cl * CONMED_VPA + e_dose_perampanel_cl * DOSE_PERAMPANEL_MGD)
+    tvcl <- (exp(lcl) + cov_dose_cbz_cl * DOSE_CBZ_MGD) *
+      (1 + cov_conmed_vpa_cl * CONMED_VPA + cov_dose_perampanel_cl * DOSE_PERAMPANEL_MGD)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL with R0 the daily dose spread over 24 h; mg/L = ug/mL.

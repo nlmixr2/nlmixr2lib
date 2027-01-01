@@ -106,7 +106,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
 
     # ---- OS model: Table 3, 'OS model'; Equation 17 ----
     lhaz_base_os <- log(0.00181); label("lambda: constant baseline hazard of death (1/week)") # Table 3 OS model: lambda = 0.00181 (90% CI 0.0016-0.0026)
-    e_ldhrel_os <- 1.1; label("beta: log-hazard coefficient of the relative change in LDH from baseline (unitless)") # Table 3 OS model: beta dLDHrel = 1.1 (90% CI 0.59-1.9)
+    cov_ldhrel_os <- 1.1; label("beta: log-hazard coefficient of the relative change in LDH from baseline (unitless)") # Table 3 OS model: beta dLDHrel = 1.1 (90% CI 0.59-1.9)
 
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
     etalmtt ~ log(1 + 0.598^2) # Table 3 LDH: BSV MTT = 59.8% CV
@@ -154,7 +154,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
 
     # ---- 5. Overall-survival hazard (Equation 17) ----
     ldh_rel <- (ldh - rbase) / rbase
-    hazard <- haz_base_os * exp(e_ldhrel_os * ldh_rel)
+    hazard <- haz_base_os * exp(cov_ldhrel_os * ldh_rel)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)

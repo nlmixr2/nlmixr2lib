@@ -15,7 +15,7 @@ example_models: Stevens_2012_remoxipride.R
 notes: Derived from the source dataset's STUD column (paper-specific integer). The
   .mod (line 51) sets STDY = 1 when STUD == 3 and 0 otherwise; that mapping is reproduced
   in covariate notes here. STUDY_DD enters as a multiplicative shift on the typical
-  baseline plasma prolactin (TBSL = bsl * (1 + e_studydd_bsl * STUDY_DD)), making
+  baseline plasma prolactin (TBSL = bsl * (1 + cov_studydd_bsl * STUDY_DD)), making
   the double-dosing-study baseline ~29% lower than the single-dose-study baseline.
 gloss: 'canonical for double-dosing-study indicator: 1 = subject was enrolled in the
   double-dosing protocol'

@@ -144,9 +144,9 @@ Flint_2021_doxapram_parent <- function() {
     label("Oral (gastroenteral) bioavailability F1 (fraction)")       # Flint 2021 Table 2 parent model: F1 = 0.738 (9%) [0.616-0.874]
     lcl <- log(0.788)
     label("Total doxapram clearance at PNA 29 d, GA 25.6 wk (L/h)")    # Flint 2021 Table 2 parent model: CLp = 0.788 L/h (7%) [0.683-0.901]
-    e_pna_cl <- 0.631
+    cov_pna_cl <- 0.631
     label("Power exponent of PNA/29 d on clearance (unitless)")        # Flint 2021 Table 2 parent model: theta PNA = 0.631 (14%) [0.453-0.794]
-    e_ga_cl <- 6.09
+    cov_ga_cl <- 6.09
     label("Power exponent of GA/25.6 wk on clearance (unitless)")      # Flint 2021 Table 2 parent model: theta GA = 6.09 (21%) [3.60-8.39]
     lvc <- log(2.66)
     label("Doxapram central volume V2 (L)")                             # Flint 2021 Table 2 parent model: V2 = 2.66 L (17%) [1.84-3.61]
@@ -179,7 +179,7 @@ Flint_2021_doxapram_parent <- function() {
 
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (pna_days / 29)^e_pna_cl * (GA / 25.6)^e_ga_cl
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (pna_days / 29)^cov_pna_cl * (GA / 25.6)^cov_ga_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

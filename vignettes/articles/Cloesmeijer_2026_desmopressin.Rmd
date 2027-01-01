@@ -65,20 +65,20 @@ Each `ini()` value also carries an in-file comment in
 | `lcl`, CL/F = theta x (WT/70)^0.75 | log(0.299 L/h) | Table 3; Eq. 2 |
 | `lvc`, V/F = theta x (WT/70) | log(2.48 L) | Table 3; Eq. 3 |
 | `lfdepot` | log(1), fixed | Table 3 'Intravenous relative amount ... (F)' = 100 FIX; Eq. 4 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Eqs. 2-3; Supplementary Methods Eq. 1 |
-| `e_wt_fdepot` | 1.23 | Table 3 'Exponent body weight'; Eq. 4 |
-| `e_route_sc_fdepot` | -0.118 (88.2% of IV) | Eq. 4; Table 3 |
-| `e_route_intranasal_fdepot` | -0.266 (73.4% of IV) | Eq. 4; Table 3 |
-| `e_snp_f8_p149r_fdepot` | -0.440 (56.0%) | Eq. 4; Table 3 |
-| `e_snp_f8_g477v_fdepot` | -0.749 (25.1%) | Eq. 4; Table 3 |
-| `e_snp_f8_y450n_fdepot` | -0.758 (24.2%) | Eq. 4; Table 3 |
-| `e_snp_f8_n637s_fdepot` | 0.990 (199%) | Eq. 4; Table 3 |
-| `e_snp_f8_f2146s_fdepot` | 1.19 (219%) | Eq. 4; Table 3 |
-| `e_snp_f8_e132d_fdepot` | 1.31 (231%) | Eq. 4; Table 3 |
-| `e_snp_f8_r550h_fdepot` | 1.52 (252%) | Eq. 4; Table 3 |
-| `e_snp_f8_s2030n_fdepot` | 1.65 (265%) | Eq. 4; Table 3 |
-| `e_snp_f8_t74m_fdepot` | 1.96 (296%) | Eq. 4; Table 3 |
-| `e_snp_f8_r717l_fdepot` | 2.36 (336%) | Eq. 4; Table 3 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Eqs. 2-3; Supplementary Methods Eq. 1 |
+| `cov_wt_fdepot` | 1.23 | Table 3 'Exponent body weight'; Eq. 4 |
+| `cov_route_sc_fdepot` | -0.118 (88.2% of IV) | Eq. 4; Table 3 |
+| `cov_route_intranasal_fdepot` | -0.266 (73.4% of IV) | Eq. 4; Table 3 |
+| `cov_snp_f8_p149r_fdepot` | -0.440 (56.0%) | Eq. 4; Table 3 |
+| `cov_snp_f8_g477v_fdepot` | -0.749 (25.1%) | Eq. 4; Table 3 |
+| `cov_snp_f8_y450n_fdepot` | -0.758 (24.2%) | Eq. 4; Table 3 |
+| `cov_snp_f8_n637s_fdepot` | 0.990 (199%) | Eq. 4; Table 3 |
+| `cov_snp_f8_f2146s_fdepot` | 1.19 (219%) | Eq. 4; Table 3 |
+| `cov_snp_f8_e132d_fdepot` | 1.31 (231%) | Eq. 4; Table 3 |
+| `cov_snp_f8_r550h_fdepot` | 1.52 (252%) | Eq. 4; Table 3 |
+| `cov_snp_f8_s2030n_fdepot` | 1.65 (265%) | Eq. 4; Table 3 |
+| `cov_snp_f8_t74m_fdepot` | 1.96 (296%) | Eq. 4; Table 3 |
+| `cov_snp_f8_r717l_fdepot` | 2.36 (336%) | Eq. 4; Table 3 |
 | `etalfdepot` | 78.1% CV, variance log(1 + 0.781^2) = 0.4762 | Table 3 (CV defined in the footnote as sqrt(exp(omega^2) - 1)) |
 | `propSd` | 0.145 | Table 3 'Proportional error (%)' = 14.5 |
 

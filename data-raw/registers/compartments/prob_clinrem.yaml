@@ -1,5 +1,4 @@
-names:
-- prob_clinrem
+names: prob_clinrem
 role: Probability (0..1) that a patient with inflammatory bowel disease achieves CLINICAL
   REMISSION, a symptom-based composite endpoint, in a static landmark exposure-response
   logistic model.
@@ -17,6 +16,10 @@ example_models:
 - Mukherjee_2018_tofacitinib_clinrem_cav.R
 - Mukherjee_2018_tofacitinib_clinrem_ctrough.R
 - Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Kassir_2022_etrolizumab_hibiscus_induction_clinrem.R
+- Kassir_2022_etrolizumab_hickory_induction_clinrem.R
+- Kassir_2022_etrolizumab_hickory_maintenance_clinrem.R
+- Kassir_2022_etrolizumab_laurel_maintenance_clinrem.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The
   composite''s component criteria are NOT part of the name and must be recorded per
   model**, because remission definitions differ by indication and by protocol: in

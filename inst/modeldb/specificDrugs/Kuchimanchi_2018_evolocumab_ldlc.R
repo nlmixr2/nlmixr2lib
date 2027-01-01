@@ -130,13 +130,13 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     lkm     <- fixed(log(27.3));  label("Michaelis-Menten constant km (nM)")                          # Table 3: km = 27.3 nM (FIXED)
 
     # ---- PK covariate exponents (Table 3) ----
-    e_wt_cl              <- 0.276;  label("Power exponent of WT/84 on CL (unitless)")                          # Table 3: Body weight exponent on CL = 0.276 (RSE 30.4%)
-    e_wt_vc              <- 1.04;   label("Power exponent of WT/84 on Vc (unitless)")                          # Table 3: Body weight exponent on V = 1.04 (RSE 4.05%)
-    e_sexf_vc            <- 1.11;   label("Female-vs-male multiplicative exponent on Vc (unitless)")           # Table 3: Female exponent on V = 1.11 (RSE 1.42%)
-    e_wt_vmax            <- 0.145;  label("Power exponent of WT/84 on Vmax (unitless)")                        # Table 3: Body weight exponent on Vmax = 0.145 (RSE 33.0%)
-    e_smono_vmax         <- 1.13;   label("Statin-monotherapy multiplicative exponent on Vmax (unitless)")     # Table 3: Statin exponent on Vmax = 1.13 (RSE 1.02%)
-    e_conmed_eze_vmax    <- 1.20;   label("Ezetimibe (combination-therapy) multiplicative exponent on Vmax (unitless)") # Table 3: Statin + ezetimibe exponent on Vmax = 1.20 (RSE 1.59%)
-    e_pcsk9_vmax         <- 0.194;  label("Power exponent of PCSK9/425 (ng/mL) on Vmax (unitless)")            # Table 3: PCSK9 baseline exponent on Vmax = 0.194 (RSE 7.47%)
+    cov_wt_cl              <- 0.276;  label("Power exponent of WT/84 on CL (unitless)")                          # Table 3: Body weight exponent on CL = 0.276 (RSE 30.4%)
+    cov_wt_vc              <- 1.04;   label("Power exponent of WT/84 on Vc (unitless)")                          # Table 3: Body weight exponent on V = 1.04 (RSE 4.05%)
+    cov_sexf_vc            <- 1.11;   label("Female-vs-male multiplicative exponent on Vc (unitless)")           # Table 3: Female exponent on V = 1.11 (RSE 1.42%)
+    cov_wt_vmax            <- 0.145;  label("Power exponent of WT/84 on Vmax (unitless)")                        # Table 3: Body weight exponent on Vmax = 0.145 (RSE 33.0%)
+    cov_smono_vmax         <- 1.13;   label("Statin-monotherapy multiplicative exponent on Vmax (unitless)")     # Table 3: Statin exponent on Vmax = 1.13 (RSE 1.02%)
+    cov_conmed_eze_vmax    <- 1.20;   label("Ezetimibe (combination-therapy) multiplicative exponent on Vmax (unitless)") # Table 3: Statin + ezetimibe exponent on Vmax = 1.20 (RSE 1.59%)
+    cov_pcsk9_vmax         <- 0.194;  label("Power exponent of PCSK9/425 (ng/mL) on Vmax (unitless)")            # Table 3: PCSK9 baseline exponent on Vmax = 0.194 (RSE 7.47%)
 
     # ---- PK IIV (Table 3, omega^2 = log(CV^2 + 1)) ----
     #   CV 54.3% -> log(0.543^2 + 1) = 0.25839 (CL)
@@ -177,10 +177,10 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     # Encoded as linear-scale multipliers raised to the binary indicator: paper
     # form `theta^cov` with cov in {0,1} so that the indicator selects the
     # multiplier when it is 1 and leaves the reference value unchanged when 0.
-    e_conmed_statin_mono_rbase <- 0.797;  label("Statin-monotherapy multiplicative exponent on baseline LDL-C (unitless)") # Table 4: Statin exponent on baseline LDL-C = 0.797
-    e_conmed_eze_rbase         <- 0.768;  label("Ezetimibe (combination-therapy) multiplicative exponent on baseline LDL-C (unitless)") # Table 4: Ezetimibe exponent on baseline LDL-C = 0.768
-    e_dis_hefh_rbase           <- 1.28;   label("HeFH multiplicative exponent on baseline LDL-C (unitless)") # Table 4: HeFH exponent on baseline LDL-C = 1.28
-    e_conmed_statin_mono_emax  <- 0.937;  label("Statin-monotherapy multiplicative exponent on |Emax| (unitless)") # Table 4: Statin exponent on Emax = 0.937
+    cov_conmed_statin_mono_rbase <- 0.797;  label("Statin-monotherapy multiplicative exponent on baseline LDL-C (unitless)") # Table 4: Statin exponent on baseline LDL-C = 0.797
+    cov_conmed_eze_rbase         <- 0.768;  label("Ezetimibe (combination-therapy) multiplicative exponent on baseline LDL-C (unitless)") # Table 4: Ezetimibe exponent on baseline LDL-C = 0.768
+    cov_dis_hefh_rbase           <- 1.28;   label("HeFH multiplicative exponent on baseline LDL-C (unitless)") # Table 4: HeFH exponent on baseline LDL-C = 1.28
+    cov_conmed_statin_mono_emax  <- 0.937;  label("Statin-monotherapy multiplicative exponent on |Emax| (unitless)") # Table 4: Statin exponent on Emax = 0.937
 
     # ---- LDL-C IIV (Table 4) ----
     # 20.0% CV on baseline LDL-C -> log(0.20^2 + 1) = 0.03922. No IIV on
@@ -208,11 +208,11 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     # lipid-lowering medication, baseline PCSK9 = 425 ng/mL)
     # ===========================================================================
     ka    <- exp(lka + etalka)
-    cl    <- exp(lcl + etalcl)   * (WT / 84)^e_wt_cl
-    vc    <- exp(lvc + etalvc)   * (WT / 84)^e_wt_vc * e_sexf_vc^SEXF
-    vmax  <- exp(lvmax + etalvmax) * (WT / 84)^e_wt_vmax *
-             e_smono_vmax^CONMED_STATIN_MONO * e_conmed_eze_vmax^CONMED_EZE *
-             (PCSK9 / 425)^e_pcsk9_vmax   # Vmax in nM/day
+    cl    <- exp(lcl + etalcl)   * (WT / 84)^cov_wt_cl
+    vc    <- exp(lvc + etalvc)   * (WT / 84)^cov_wt_vc * cov_sexf_vc^SEXF
+    vmax  <- exp(lvmax + etalvmax) * (WT / 84)^cov_wt_vmax *
+             cov_smono_vmax^CONMED_STATIN_MONO * cov_conmed_eze_vmax^CONMED_EZE *
+             (PCSK9 / 425)^cov_pcsk9_vmax   # Vmax in nM/day
     km    <- exp(lkm)            # km in nM
     fdepot <- exp(lfdepot)
 
@@ -257,10 +257,10 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     # Covariate effects on baseline LDL-C and on Emax (Table 4). Each
     # multiplicative exponent acts only when its associated indicator is 1.
     rbase_cov <- rbase *
-                 e_conmed_statin_mono_rbase^CONMED_STATIN_MONO *
-                 e_conmed_eze_rbase^CONMED_EZE *
-                 e_dis_hefh_rbase^DIS_HEFH
-    emax_cov  <- -emax_mag * e_conmed_statin_mono_emax^CONMED_STATIN_MONO
+                 cov_conmed_statin_mono_rbase^CONMED_STATIN_MONO *
+                 cov_conmed_eze_rbase^CONMED_EZE *
+                 cov_dis_hefh_rbase^DIS_HEFH
+    emax_cov  <- -emax_mag * cov_conmed_statin_mono_emax^CONMED_STATIN_MONO
     ec50_cov  <- ec50 * reg_qm^REGI_QM
 
     # Emax-on-AUC exposure-response formula (Kuchimanchi 2018 equations p. 509):

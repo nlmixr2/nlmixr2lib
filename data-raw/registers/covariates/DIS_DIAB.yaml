@@ -47,6 +47,7 @@ example_models:
 - Li_2026_dabigatran.R
 - Li_2026_atorvastatin.R
 - Dias_2026_vildagliptin_rat.R
+- Hu_2021_glucoseMinimal.R
 notes: Captures pre-existing diabetes mellitus as a comorbidity in non-diabetes-primary
   indications (e.g., psoriatic arthritis, psoriasis, vascular disease) AND as a primary
   stratifier in diabetes-population studies (semaglutide, SGLT-QSP, naltrexone-bupropion

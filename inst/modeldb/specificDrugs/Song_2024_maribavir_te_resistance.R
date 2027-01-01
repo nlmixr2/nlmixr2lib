@@ -198,16 +198,16 @@ Song_2024_maribavir_te_resistance <- function() {
 
     logit_ref <- -0.242; label("Logit of the treatment-emergent maribavir-resistance probability at zero trough concentration and zero age with all risk factors at their reference level (unitless)")  # Table 6, Intercept -0.242 (SE 0.711), p = 0.733
 
-    e_ctrough_logit <- 0.210; label("Log-odds of treatment-emergent maribavir resistance per 2.5 ug/mL increase in steady-state trough concentration (unitless)")  # Table 6, Ctrough.ss of maribavir - increment of 2.5 ug/mL, 0.210 (SE 0.0762), OR 1.23 (1.06, 1.43), p = 0.006
+    cov_ctrough_logit <- 0.210; label("Log-odds of treatment-emergent maribavir resistance per 2.5 ug/mL increase in steady-state trough concentration (unitless)")  # Table 6, Ctrough.ss of maribavir - increment of 2.5 ug/mL, 0.210 (SE 0.0762), OR 1.23 (1.06, 1.43), p = 0.006
 
-    e_cmvdna_int_logit <- 0.694; label("Log-odds of treatment-emergent maribavir resistance for intermediate versus low baseline CMV DNA (unitless)")  # Table 6, Baseline CMV DNA levels Intermediate 0.694 (SE 0.364), OR 2.00, p = 0.056
-    e_cmvdna_vhigh_logit <- 1.52; label("Log-odds of treatment-emergent maribavir resistance for high (>= 91 000 IU/mL) versus low baseline CMV DNA (unitless)")  # Table 6, Baseline CMV DNA levels High 1.52 (SE 0.632), OR 4.57, p = 0.016
-    e_dis_cmv_res_bl_logit <- -1.08; label("Log-odds of treatment-emergent maribavir resistance for CMV resistant to prior anti-CMV therapy at baseline (unitless)")  # Table 6, Baseline CMV resistant -1.08 (SE 0.388), OR 0.341, p = 0.006
-    e_cd4_pp65_mid_logit <- -1.52; label("Log-odds of treatment-emergent maribavir resistance for the middle baseline CD4+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 6, Baseline CD4+CD69+ cell count >= 0.5% to < 2%, -1.52 (SE 0.594), OR 0.219, p = 0.010
-    e_cd4_pp65_hi_logit <- -0.0534; label("Log-odds of treatment-emergent maribavir resistance for the highest baseline CD4+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 6, Baseline CD4+CD69+ cell count >= 2%, -0.0534 (SE 0.768), OR 0.948, p = 0.945
-    e_cd4_pp65_nr_logit <- -0.185; label("Log-odds of treatment-emergent maribavir resistance for an unreported baseline CD4+CD69+ pp65 assay versus the lowest stratum (unitless)")  # Table 6, Baseline CD4+CD69+ cell count Not reported, -0.185 (SE 0.428), OR 0.831, p = 0.666
-    e_age_logit <- -0.0328; label("Log-odds of treatment-emergent maribavir resistance per year of age (1/year)")  # Table 6, Age -0.0328 (SE 0.0129), OR 0.968, p = 0.011
-    e_sot_logit <- 0.970; label("Log-odds of treatment-emergent maribavir resistance for a solid organ transplant versus haematopoietic cell transplant recipient (unitless)")  # Table 6, Solid organ transplant 0.970 (SE 0.413), OR 2.64, p = 0.019
+    cov_cmvdna_int_logit <- 0.694; label("Log-odds of treatment-emergent maribavir resistance for intermediate versus low baseline CMV DNA (unitless)")  # Table 6, Baseline CMV DNA levels Intermediate 0.694 (SE 0.364), OR 2.00, p = 0.056
+    cov_cmvdna_vhigh_logit <- 1.52; label("Log-odds of treatment-emergent maribavir resistance for high (>= 91 000 IU/mL) versus low baseline CMV DNA (unitless)")  # Table 6, Baseline CMV DNA levels High 1.52 (SE 0.632), OR 4.57, p = 0.016
+    cov_dis_cmv_res_bl_logit <- -1.08; label("Log-odds of treatment-emergent maribavir resistance for CMV resistant to prior anti-CMV therapy at baseline (unitless)")  # Table 6, Baseline CMV resistant -1.08 (SE 0.388), OR 0.341, p = 0.006
+    cov_cd4_pp65_mid_logit <- -1.52; label("Log-odds of treatment-emergent maribavir resistance for the middle baseline CD4+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 6, Baseline CD4+CD69+ cell count >= 0.5% to < 2%, -1.52 (SE 0.594), OR 0.219, p = 0.010
+    cov_cd4_pp65_hi_logit <- -0.0534; label("Log-odds of treatment-emergent maribavir resistance for the highest baseline CD4+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table 6, Baseline CD4+CD69+ cell count >= 2%, -0.0534 (SE 0.768), OR 0.948, p = 0.945
+    cov_cd4_pp65_nr_logit <- -0.185; label("Log-odds of treatment-emergent maribavir resistance for an unreported baseline CD4+CD69+ pp65 assay versus the lowest stratum (unitless)")  # Table 6, Baseline CD4+CD69+ cell count Not reported, -0.185 (SE 0.428), OR 0.831, p = 0.666
+    cov_age_logit <- -0.0328; label("Log-odds of treatment-emergent maribavir resistance per year of age (1/year)")  # Table 6, Age -0.0328 (SE 0.0129), OR 0.968, p = 0.011
+    cov_sot_logit <- 0.970; label("Log-odds of treatment-emergent maribavir resistance for a solid organ transplant versus haematopoietic cell transplant recipient (unitless)")  # Table 6, Solid organ transplant 0.970 (SE 0.413), OR 2.64, p = 0.019
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -227,15 +227,15 @@ Song_2024_maribavir_te_resistance <- function() {
     tx_sot <- 1 - TX_HCT
 
     logit_te_resist_mbv <- logit_ref +
-      e_ctrough_logit * ctrough25 +
-      e_cmvdna_int_logit * cmvdna_int +
-      e_cmvdna_vhigh_logit * CMVDNA_VHIGH +
-      e_dis_cmv_res_bl_logit * DIS_CMV_RES_BL +
-      e_cd4_pp65_mid_logit * CD4_PP65_MID +
-      e_cd4_pp65_hi_logit * CD4_PP65_HI +
-      e_cd4_pp65_nr_logit * CD4_PP65_NR +
-      e_age_logit * AGE +
-      e_sot_logit * tx_sot
+      cov_ctrough_logit * ctrough25 +
+      cov_cmvdna_int_logit * cmvdna_int +
+      cov_cmvdna_vhigh_logit * CMVDNA_VHIGH +
+      cov_dis_cmv_res_bl_logit * DIS_CMV_RES_BL +
+      cov_cd4_pp65_mid_logit * CD4_PP65_MID +
+      cov_cd4_pp65_hi_logit * CD4_PP65_HI +
+      cov_cd4_pp65_nr_logit * CD4_PP65_NR +
+      cov_age_logit * AGE +
+      cov_sot_logit * tx_sot
 
     prob_te_resist_mbv <- expit(logit_te_resist_mbv)
 

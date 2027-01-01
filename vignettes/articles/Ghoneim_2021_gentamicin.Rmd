@@ -62,8 +62,8 @@ table below collects them in one place.
 | `lvc` | log(15.87) L for 70 kg | Table 3 (15.87 +/- 3.99; bootstrap 15.86); Results 'The average volume of the central compartment was 15.87 L/70 kg' |
 | `lvp` | log(4.11) L | Table 3 (4.11 +/- 0.99; bootstrap 4.11) |
 | `lq` | log(0.62) L/h | Table 3 (0.62 +/- 0.11; bootstrap 0.63) |
-| `e_wt_cl` | 0.71 | Results CL equation, (weight in kg/70)^0.71 |
-| `e_wt_vc` | 0.93 | Results Vc equation, (weight in kg/70)^0.93 |
+| `cov_wt_cl` | 0.71 | Results CL equation, (weight in kg/70)^0.71 |
+| `cov_wt_vc` | 0.93 | Results Vc equation, (weight in kg/70)^0.93 |
 | `etalcl` | 0.074908 = log(0.2789^2 + 1) | Table 3, BSV on CL 27.89% |
 | `etalvc` | 0.133555 = log(0.378^2 + 1) | Table 3, BSV on Vc 37.80% |
 | `addSd` | 0.011 mg/L | Table 3, additive error 0.011 mg/L |

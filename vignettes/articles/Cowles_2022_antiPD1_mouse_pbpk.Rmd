@@ -1,0 +1,639 @@
+---
+title: "Anti-PD-1 monoclonal antibodies (Cowles 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-PD-1 monoclonal antibodies (Cowles 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Cowles_2022_antiPD1_mouse_pbpk")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [mAbs 2022;14(1):2088454](https://doi.org/10.1080/19420862.2022.2088454) (PMC9354768; PMID 35924382)
+* Correction: [mAbs 2024;16(1):2364972](https://doi.org/10.1080/19420862.2024.2364972) (PMC11164229; corrects the Figure 1a CDRH1 sequence only; no model equations or parameters changed)
+
+Cowles et al. (2022) engineered a single-lineage panel of five monovalent
+murine anti-PD-1 monoclonal antibodies derived from the parental clone
+`29F.1A12` (murine IgG2c, kappa, LALA-PG Fc-silenced, ~100 kDa) spanning
+three orders of magnitude in binding affinity (`KD` from 19 pM to 15.9 nM;
+Main Paper Table 1) while sharing the same epitope, similar PD-1-mediated
+internalization rates, and similar plasma clearance kinetics. A minimal
+two-compartment physiologically based pharmacokinetic (PBPK) and tumor
+target-engagement model (6 ordinary differential equations) links dose,
+binding kinetics, Krogh-cylinder transcapillary transport, and competing
+endogenous PD-1:PD-L1 binding to the duration of >99% PD-1 receptor
+occupancy in established MC38 mouse tumors.
+
+```{r clone-table, echo = FALSE}
+clones <- tibble::tribble(
+  ~clone,    ~elisa_kd_nm, ~octet_kd_nm, ~octet_kon, ~octet_koff, ~bead_koff,
+  "29FeL2",  15.88,        12.01,        1.41e5,     1.70e-3,     2.03e-3,
+  "29FeL1",  1.37,         9.658,        3.92e4,     3.78e-4,     8.17e-4,
+  "29F",     0.078,        0.296,        8.68e5,     2.57e-4,     2.55e-4,
+  "29Fe1.3", NA_real_,     0.143,        5.96e5,     8.51e-5,     8.23e-5,
+  "29Fe2.13", NA_real_,    0.019,        5.91e5,     1.13e-5,     2.69e-5
+)
+
+clones |>
+  dplyr::rename(
+    "Antibody clone" = clone,
+    "ELISA KD (nM)" = elisa_kd_nm,
+    "Octet KD (nM)" = octet_kd_nm,
+    "Octet kon (1/(M*s))" = octet_kon,
+    "Octet koff (1/s)" = octet_koff,
+    "Bead koff (1/s)" = bead_koff
+  ) |>
+  knitr::kable(
+    caption = "Measured binding kinetics of the engineered monovalent anti-PD-1 panel (Cowles 2022 Table 1)."
+  )
+```
+
+# Population and experimental system
+
+All in vivo experiments used female C57BL/6NTac mice (6-8 weeks old at tumor
+inoculation, Taconic) bearing established subcutaneous flank MC38 colon
+adenocarcinoma tumors (`1e6` cells inoculated on Day 0; treatment initiated
+on Day 6 at ~50 mm^3 / ~100 uL tumor volume). Plasma clearance kinetics were
+measured after single retro-orbital intravenous dosing of Alexa Fluor
+647-labeled antibodies in tumor-bearing mice (n = 3-7 per group; Figure 2c)
+and non-tumor-bearing C57BL/6 controls (Supplemental Figure 8). PD-1
+internalization rates were measured ex vivo on activated C57BL/6 CD8+ T
+cells (Figure 2a-b; Supplemental Figure 7). Tumor survival studies tested
+intraperitoneal doses of 10, 50, 100, 134.5 (135), and 600 ug administered
+every 3 or 7 days (n = 10-15 per group; Figures 4-5 and Supplemental
+Figure 10).
+
+The structured population metadata are stored on the model object via
+`rxode2::rxode(readModelDb("Cowles_2022_antiPD1_mouse_pbpk"))$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter carries an in-file source-location comment in
+`inst/modeldb/specificDrugs/Cowles_2022_antiPD1_mouse_pbpk.R`. The table
+below consolidates the provenance of all parameters and equations.
+
+| Parameter / equation | Value | Units | Source location |
+|---|---|---|---|
+| `v_blood` | `2` | mL | Supplementary Table 1 (`~2 mL`, refs 56, 57) |
+| `v_tumor` | `100` | uL | Supplementary Table 1 (`~100 uL`, refs 56, 57) |
+| `r_cap` | `8` | um | Supplementary Table 1 (`8 um`, range 5-15 um, ref 58) |
+| `r_krogh` | `75` | um | Supplementary Table 1 (`75 um`, range 20-150 um, ref 58) |
+| `void_frac` | `0.24` | unitless | Supplementary Table 1 (`0.24`, refs 33, 56) |
+| `p_perm` | `3e-9` | m/s | Supplementary Table 1 (`3 x 10^-9 m/s`, ref 58) |
+| `k_clear_fast` | `3.089e-5` | 1/s | Supplementary Table 1 (median fast clearance, Fig 2c) |
+| `k_clear_slow` | `1.964e-6` | 1/s | Supplementary Table 1 (median slow clearance, Fig 2c) |
+| `frac_fast` | `0.2` | fraction | Reconciled from Figure 3 Source Data (`0.2*k_clear_fast + 0.8*k_clear_slow = 7.7492e-6 1/s`) |
+| `kon` | `1e5` | 1/(M*s) | Supplementary Table 1 (`1e4-1e6`); Figures 3, 4b, 4e, 5b, 5e, S9 baseline |
+| `koff` | `2.96e-5` | 1/s | Parental `29F` Octet `KD = 0.296 nM` (Table 1) at `kon = 1e5 1/(M*s)` |
+| `kint` | `1.236e-5` | 1/s | Supplementary Table 1 (median internalization rate, Fig 2a) |
+| `pd1_ss` | `7.141e-11` | M | Supplementary Table 1 (ref 30) |
+| `k_growth_pd1` | `1` | 1/s | Supplementary Table 3 Eq 4 implicit logistic multiplier (verified by Fig 3 Source Data) |
+| `pdl1_ss` | `9.091e-11` | M | Supplementary Table 1 (refs 59, 60) |
+| `kd_pdl1` | `4e-6` | M | Supplementary Table 1 (ref 61) |
+| `koff_pdl1` | `0.5` | 1/s | Supplementary Table 1 (ref 62) |
+| `kint_pdl1` | `2.561e-5` | 1/s | Supplementary Table 1 (ref 63) |
+| `frac_pd1_init` | `0.1` | fraction | Supplementary Table 2 Notes (`10% of steady state value`) |
+| `frac_pd1_bound_init` | `0.95` | fraction | Supplementary Table 2 Notes (`Assume 95% is bound by PD-L1 at t = 0`) |
+| `d/dt(central)` .. `d/dt(pdl1)` | 6 ODEs | nmol/s, nM/s | Supplementary Table 3, reconciled with Figure 3 Source Data |
+
+## Dimensional analysis
+
+All working ODE quantities use time in seconds (`s`), plasma drug amount in
+`nmol`, blood/tumor volumes in `L`, and tumor concentrations in `nM`
+(`nmol/L`, converted from `M` via `1e9 nM/M` so that receptor states around
+`0.0004-0.3 nM` sit well above solver absolute tolerances):
+
+| ODE state | State unit | RHS terms and dimensional check | Result unit |
+|---|---|---|---|
+| `central` | `nmol` | `-k_clear [1/s] * central [nmol]` + `k_perm [1/s] * (Ctumor_free - Cc) [nmol/L] * v_tumor_l [L] * void_frac [1]` | `nmol/s` |
+| `is_tumor` | `nM` | `k_perm [1/s] * (Cc * void_frac - is_tumor) [nM]` - `kon_nm [1/(nM*s)] * Ctumor_free [nM] * target [nM]` + `koff [1/s] * complex [nM]` | `nM/s` |
+| `complex` | `nM` | `kon_nm [1/(nM*s)] * Ctumor_free [nM] * target [nM]` - `(koff + kint) [1/s] * complex [nM]` | `nM/s` |
+| `target` | `nM` | `-bind_mab [nM/s]` + `koff * complex [nM/s]` - `kint * target [nM/s]` - `kon_pdl1_nm [1/(nM*s)] * (target/void_frac) [nM] * pdl1 [nM]` + `koff_pdl1 * pd1_pdl1 [nM/s]` + `k_growth_pd1 [1/s] * pd1_tot [nM] * (1 - pd1_tot/pd1_ss_nm) [1]` | `nM/s` |
+| `pd1_pdl1` | `nM` | `kon_pdl1_nm [1/(nM*s)] * (target/void_frac) [nM] * pdl1 [nM]` - `koff_pdl1 [1/s] * pd1_pdl1 [nM]` | `nM/s` |
+| `pdl1` | `nM` | `-bind_pdl1 [nM/s]` + `koff_pdl1 * pd1_pdl1 [nM/s]` - `kint_pdl1 [1/s] * pdl1 [nM]` + `ksyn_pdl1_nm [nM/s]` | `nM/s` |
+
+The vascular permeability rate constant `k_perm = 2 * P * R_cap / R_krogh^2`
+has units `(m/s * m) / m^2 = 1/s` (`8.5333e-6 1/s`). For a 100 kDa
+monovalent antibody, a 100 ug bolus equals `1 nmol`, which in `V_blood = 2 mL
+= 0.002 L` gives `Cc(0) = 1 / 0.002 = 500 nM` (matching Figure 3b).
+
+# Mechanistic integrity checks
+
+With no drug administered (`amt = 0`), free tumor PD-1 (`target`) grows via
+the logistic term from its initial 10% level to `pd1_ss_nm = 0.07141 nM`
+(interstitial `Cpd1_free = 0.29754 nM`), while endogenous PD-1:PD-L1 complex
+(`pd1_pdl1`) rapidly equilibrates with `KD,PD-L1 = 4000 nM` (`~6.8e-6 nM`)
+and free PD-L1 (`pdl1`) settles at `pdl1_ss_nm = 0.09091 nM` where synthesis
+and internalization fluxes cancel (`kint_pdl1 * pdl1_ss_nm - ksyn_pdl1_nm = 0`).
+
+```{r ss-check}
+ev_nodrug <- et(amt = 0, cmt = "central", time = 0) |>
+  et(c(0, 60, 3600, 86400, 12 * 86400))
+
+sim_nodrug <- rxode2::rxSolve(
+  mod,
+  events = ev_nodrug,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+end_row <- sim_nodrug[nrow(sim_nodrug), ]
+pd1_ss_expected  <- 7.141e-11 * 1e9
+pdl1_ss_expected <- 9.091e-11 * 1e9
+
+# Because k_growth_pd1 = 1 1/s >> kint = 1.236e-5 1/s, the exact drug-free
+# equilibrium of target is pd1_ss_nm * (1 - kint / k_growth_pd1) (~0.0012% below pd1_ss_nm).
+stopifnot(
+  abs(end_row$Cc) < 1e-10,
+  abs(end_row$target / pd1_ss_expected - 1) < 1e-4,
+  abs(end_row$Cpd1_free / (pd1_ss_expected / 0.24) - 1) < 1e-4,
+  abs(end_row$pdl1 / pdl1_ss_expected - 1) < 1e-4
+)
+
+tibble::tibble(
+  state = c("target (total-tumor PD-1)", "Cpd1_free (interstitial PD-1)", "pdl1 (free PD-L1)", "pd1_pdl1 (endogenous complex)"),
+  initial_nM = c(sim_nodrug$target[1], sim_nodrug$Cpd1_free[1], sim_nodrug$pdl1[1], sim_nodrug$pd1_pdl1[1]),
+  day12_nM = c(end_row$target, end_row$Cpd1_free, end_row$pdl1, end_row$pd1_pdl1),
+  expected_ss_nM = c(pd1_ss_expected, pd1_ss_expected / 0.24, pdl1_ss_expected, (pd1_ss_expected / 0.24) * pdl1_ss_expected / 4000)
+) |>
+  dplyr::rename(
+    "State" = state,
+    "Initial t = 0 (nM)" = initial_nM,
+    "Day 12 drug-free (nM)" = day12_nM,
+    "Analytical steady state (nM)" = expected_ss_nM
+  ) |>
+  knitr::kable(digits = 5, caption = "Drug-free equilibrium check over 12 days.")
+```
+
+# Replicate published figures
+
+## Figure 3 -- Multi-dose plasma and tumor target engagement (100 ug q3d x 4)
+
+Figure 3 of Cowles et al. (2022) simulates four 100 ug (`1 nmol`) bolus
+doses administered every 3 days (Days 0, 3, 6, 9) over 12 days across four
+antibody affinities (`KD = 500, 50, 5, and 0.5 nM` at `kon = 1e5 1/(M*s)`).
+
+```{r figure-3}
+kd_fig3 <- c(500, 50, 5, 0.5)
+t_grid_s <- sort(unique(c(
+  seq(0, 12 * 86400, by = 1800),
+  c(3, 6, 9) * 86400 - 1,
+  c(0, 3, 6, 9, 12) * 86400
+)))
+
+ev_fig3 <- et(amt = 1, cmt = "central", time = 0, ii = 3 * 86400, addl = 3) |>
+  et(t_grid_s)
+
+sim_fig3 <- dplyr::bind_rows(lapply(kd_fig3, function(kd_nm) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev_fig3,
+    params = c(koff = kd_nm * 1e-9 * 1e5),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  out$kd_label <- factor(
+    paste0("KD = ", kd_nm, " nM"),
+    levels = paste0("KD = ", kd_fig3, " nM")
+  )
+  out$time_days <- out$time / 86400
+  out
+}))
+
+# Quantitative verification against Cowles_Source_Data_rev.xlsx (Figure 3, Day 12)
+ref_fig3_day12 <- tibble::tribble(
+  ~kd_label,        ~ref_Cc,  ~ref_Ctumor, ~ref_Cbound, ~ref_Cfree,
+  "KD = 500 nM",    78.1773,  174.0408,    0.0768,      0.2207,
+  "KD = 50 nM",     78.1744,  173.8166,    0.2309,      0.0666,
+  "KD = 5 nM",      78.1735,  173.7365,    0.2890,      0.0085,
+  "KD = 0.5 nM",    78.1734,  173.7264,    0.2965,      0.0011
+)
+
+sim_fig3_day12 <- sim_fig3 |>
+  dplyr::filter(time == 12 * 86400) |>
+  dplyr::transmute(
+    kd_label = as.character(kd_label),
+    sim_Cc = Cc,
+    sim_Ctumor = Ctumor_free,
+    sim_Cbound = Cpd1_bound,
+    sim_Cfree = Cpd1_free
+  ) |>
+  dplyr::left_join(ref_fig3_day12, by = "kd_label")
+
+stopifnot(
+  nrow(sim_fig3_day12) == 4L,
+  all(abs(sim_fig3_day12$sim_Cc - sim_fig3_day12$ref_Cc) < 0.05),
+  all(abs(sim_fig3_day12$sim_Ctumor - sim_fig3_day12$ref_Ctumor) < 0.05),
+  all(abs(sim_fig3_day12$sim_Cbound - sim_fig3_day12$ref_Cbound) < 0.001),
+  all(abs(sim_fig3_day12$sim_Cfree - sim_fig3_day12$ref_Cfree) < 0.001)
+)
+
+sim_fig3_long <- sim_fig3 |>
+  dplyr::select(time_days, kd_label, Cc, Cpd1_free, Ctumor_free, Cpd1_bound) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cpd1_free, Ctumor_free, Cpd1_bound),
+    names_to = "panel",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c("Cc", "Cpd1_free", "Ctumor_free", "Cpd1_bound"),
+      labels = c(
+        "(b) [mAb] in Plasma (nM)",
+        "(c) [PD-1] Tumor, Free (nM)",
+        "(d) [mAb] Tumor, Free (nM)",
+        "(e) [PD-1/mAb] Tumor, Bound (nM)"
+      )
+    )
+  )
+
+ggplot(sim_fig3_long, aes(x = time_days, y = conc_nM, colour = kd_label)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  scale_colour_manual(values = c("#c6dbef", "#6baed6", "#2171b5", "#08306b")) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (nM)",
+    colour = NULL,
+    title = "Figure 3 -- Plasma and tumor target-engagement profiles (100 ug q3d x 4)",
+    caption = "Replicates Figure 3b-e of Cowles et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3-table, echo = FALSE}
+sim_fig3_day12 |>
+  dplyr::rename(
+    "Affinity" = kd_label,
+    "Sim Plasma (nM)" = sim_Cc,
+    "Ref Plasma (nM)" = ref_Cc,
+    "Sim Tumor mAb (nM)" = sim_Ctumor,
+    "Ref Tumor mAb (nM)" = ref_Ctumor,
+    "Sim Bound PD-1 (nM)" = sim_Cbound,
+    "Ref Bound PD-1 (nM)" = ref_Cbound,
+    "Sim Free PD-1 (nM)" = sim_Cfree,
+    "Ref Free PD-1 (nM)" = ref_Cfree
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Day 12 trough concentrations: simulated vs. published Figure 3 Source Data (Cowles 2022)."
+  )
+```
+
+## Figures 4b, 4e, 5b, and 5e -- Duration of >99% PD-1 occupancy vs. affinity and dose
+
+Figures 4b, 4e, 5b, and 5e quantify the time over which tumor PD-1 receptor
+occupancy remains above 99% after a single bolus dose (50, 100, 135, or
+600 ug) as a function of antibody `KD` (`0.01-100 nM` at `kon = 1e5 1/(M*s)`).
+
+```{r figure-4-5}
+calc_t99_days <- function(dose_ug, kd_nm, kon_val = 1e5, k_mult = 1.0, kint_mult = 1.0) {
+  ev_sd <- et(amt = dose_ug / 100, cmt = "central", time = 0) |>
+    et(seq(0, 14 * 86400, by = 600))
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev_sd,
+    params = c(
+      kon = kon_val,
+      koff = kd_nm * 1e-9 * kon_val,
+      k_clear_fast = 3.089e-5 * k_mult,
+      k_clear_slow = 1.964e-6 * k_mult,
+      kint = 1.236e-5 * kint_mult
+    ),
+    rtol = 1e-10,
+    atol = 1e-12
+  )
+  above <- which(out$pd1_occupancy >= 0.99)
+  if (length(above) < 2L) return(0)
+  (out$time[max(above)] - out$time[min(above)]) / 86400
+}
+
+kd_grid <- 10^seq(-2, 2, length.out = 25)
+doses_ug <- c(50, 100, 135, 600)
+
+occ_grid <- tidyr::crossing(dose_ug = doses_ug, kd_nm = kd_grid) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(t99_days = calc_t99_days(dose_ug, kd_nm)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    dose_label = factor(
+      paste0(dose_ug, " ug"),
+      levels = paste0(doses_ug, " ug")
+    )
+  )
+
+# Overlay the five engineered clones at their Octet KD (Table 1) on the 135 ug curve
+clone_pts <- clones |>
+  dplyr::select(clone, kd_nm = octet_kd_nm) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(t99_days = calc_t99_days(135, kd_nm)) |>
+  dplyr::ungroup()
+
+# Quantitative verification against Cowles_Source_Data_rev.xlsx at KD = 0.01 nM
+ref_t99 <- tibble::tribble(
+  ~dose_ug, ~ref_t99_days,
+  50,       6.250,
+  100,      7.554,
+  135,      8.091,
+  600,      10.716
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_t99_days = calc_t99_days(dose_ug, 0.01),
+    pct_diff = 100 * (sim_t99_days - ref_t99_days) / ref_t99_days
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(all(abs(ref_t99$pct_diff) < 2.0))
+
+ggplot(occ_grid, aes(x = kd_nm, y = t99_days, colour = dose_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = clone_pts,
+    aes(x = kd_nm, y = t99_days),
+    inherit.aes = FALSE,
+    size = 2.5,
+    colour = "black"
+  ) +
+  geom_text(
+    data = clone_pts,
+    aes(x = kd_nm, y = t99_days, label = clone),
+    inherit.aes = FALSE,
+    vjust = -0.8,
+    hjust = 0.2,
+    size = 3
+  ) +
+  geom_hline(yintercept = c(3, 7), linetype = "dashed", colour = "grey45") +
+  scale_x_log10() +
+  labs(
+    x = "mAb KD (nM)",
+    y = "Time of PD-1 occupancy > 99% in tumor (days)",
+    colour = "Single dose",
+    title = "Figures 4b, 4e, 5b, 5e -- Affinity threshold for >99% tumor PD-1 saturation",
+    caption = "Replicates Figures 4b, 4e, 5b, and 5e of Cowles et al. (2022). Dashed lines: 3- and 7-day dosing intervals; points: Table 1 clones at 135 ug."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4-5-table, echo = FALSE}
+ref_t99 |>
+  dplyr::rename(
+    "Single dose (ug)" = dose_ug,
+    "Published >99% occupancy at KD = 0.01 nM (days)" = ref_t99_days,
+    "Simulated (days)" = sim_t99_days,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Duration of >99% tumor PD-1 occupancy at KD = 0.01 nM: simulated vs. published Source Data (Figures 4b, 4e, 5b, 5e)."
+  )
+```
+
+## Supplemental Figure 9 -- Local parameter sensitivity analysis
+
+Supplemental Figure 9 perturbs plasma clearance (`k_clear`), PD-1
+internalization (`kint`), and antibody association rate (`kon` at fixed
+`koff = 1e-6 1/s`) by +/-10% and +/-20% around the 100 ug baseline.
+
+```{r figure-s9}
+mults <- c(0.8, 0.9, 1.0, 1.1, 1.2)
+sens_tbl <- dplyr::bind_rows(
+  tibble::tibble(
+    parameter = "Clearance rate (k_clear)",
+    multiplier = mults,
+    t99_days = vapply(mults, function(m) calc_t99_days(100, 0.01, k_mult = m), numeric(1)),
+    ref_days = c(8.782, 8.099, 7.554, 7.123, 6.742)
+  ),
+  tibble::tibble(
+    parameter = "Internalization rate (kint)",
+    multiplier = mults,
+    t99_days = vapply(mults, function(m) calc_t99_days(100, 0.01, kint_mult = m), numeric(1)),
+    ref_days = c(7.930, 7.737, 7.554, 7.397, 7.232)
+  ),
+  tibble::tibble(
+    parameter = "Association rate (kon, fixed koff = 1e-6 1/s)",
+    multiplier = mults,
+    t99_days = vapply(mults, function(m) calc_t99_days(100, (1e-6 / (1e5 * m)) * 1e9, kon_val = 1e5 * m), numeric(1)),
+    ref_days = c(7.177, 7.364, 7.554, 7.731, 7.865)
+  )
+) |>
+  dplyr::mutate(pct_diff = 100 * (t99_days - ref_days) / ref_days)
+
+stopifnot(all(abs(sens_tbl$pct_diff) < 2.0))
+
+sens_tbl |>
+  dplyr::mutate(perturbation = paste0(sprintf("%+d", round((multiplier - 1) * 100)), "%")) |>
+  dplyr::select(parameter, perturbation, ref_days, t99_days, pct_diff) |>
+  dplyr::rename(
+    "Perturbed parameter" = parameter,
+    "Level" = perturbation,
+    "Published >99% occupancy (days)" = ref_days,
+    "Simulated (days)" = t99_days,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Sensitivity of >99% tumor PD-1 saturation duration at 100 ug (KD = 0.01 nM): simulated vs. Supplemental Figure 9 Source Data."
+  )
+```
+
+# PKNCA validation
+
+Because the model is deterministic (no between-subject variability), a
+single-subject simulation per dose arm (50, 100, 135, and 600 ug, entered
+as `0.5, 1.0, 1.35, 6.0 nmol` into `central`) verifies plasma PK linearity,
+initial concentration `C0 = Dose / V_blood`, exposure (`AUC0-inf`), and
+terminal half-life via PKNCA.
+
+```{r pknca}
+pk_doses <- tibble::tibble(
+  id = seq_along(doses_ug),
+  treatment = factor(paste0(doses_ug, " ug"), levels = paste0(doses_ug, " ug")),
+  amt = doses_ug / 100
+)
+
+pk_times_s <- seq(0, 12 * 86400, by = 3600)
+
+events_pk <- dplyr::bind_rows(
+  pk_doses |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "central"),
+  pk_doses |>
+    tidyr::crossing(time = pk_times_s) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = events_pk,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "nM",
+  timeu = "s"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    half_life_h = half.life / 3600,
+    aucinf_nM_day = aucinf.obs / 86400
+  )
+
+# Theoretical effective plasma clearance half-life ln(2) / k_clear = 24.85 h
+# (small tumor-back-diffusion exchange shifts terminal half-life by ~1%).
+expected_thalf_h <- log(2) / (0.2 * 3.089e-5 + 0.8 * 1.964e-6) / 3600
+stopifnot(
+  all(abs(nca_wide$cmax / (doses_ug / 100 / 0.002) - 1) < 1e-4),
+  all(abs(nca_wide$half_life_h / expected_thalf_h - 1) < 0.05)
+)
+
+nca_wide |>
+  dplyr::select(treatment, cmax, aucinf_nM_day, half_life_h) |>
+  dplyr::rename(
+    "Dose arm" = treatment,
+    "Cmax (nM)" = cmax,
+    "AUC0-inf (nM*day)" = aucinf_nM_day,
+    "Terminal t1/2 (h)" = half_life_h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA single-dose plasma PK summary across the four modeled bolus doses (29F default parameters)."
+  )
+```
+
+In vivo retro-orbital PK curves (Figure 2c, tumor-bearing mice) were fit
+empirically with biexponential decays (`T1/2,fast = 1.03-17.04 h`,
+`T1/2,slow = 56.45-149.0 h`) rather than tabulated as NCA parameters; the
+mechanistic PBPK model compresses those median rates into an effective
+single-exponential plasma elimination rate (`k_clear = 7.7492e-6 1/s`,
+`t1/2 = 24.85 h`), which yields `t1/2 = 25.17 h` in PKNCA (the ~1.3%
+increase reflects minor reversible exchange with the 100 uL tumor
+compartment).
+
+# Assumptions, deviations, and errata
+
+Comparing the printed Supplementary Tables 1-3 (`Supplemental Files.docx`)
+against the authors' published numerical simulation outputs
+(`Cowles_Source_Data_rev.xlsx`, sheets `Figure 3`, `Figure 4b & 4c`,
+`Figure 4e & 4f`, `Figure 5b & 5c`, `Figure 5e & 5f`, and `Sup Fig 9`)
+identified five typographical discrepancies in the printed supplement. In
+every case the model encodes the equations and constants that reproduce all
+published simulation figures to within 0.5%:
+
+1. **Plasma clearance weighting (`frac_fast = 0.2`)**: Supplementary Table 3
+   Eq 1 prints `-k_clear,slow * [mAb]_plasma - k_clear,fast * [mAb]_plasma`,
+   which sums to `3.285e-5 1/s` (predicting a Day 3 trough of `0.10 nM`,
+   670-fold lower than Figure 3b). The published Figure 3 numerical output
+   decays with a constant effective rate `7.7492e-6 1/s = 0.2 * k_clear,fast
+   + 0.8 * k_clear_slow`, reproducing all four Day 3/6/9/12 plasma troughs
+   (`67.15, 76.60, 77.97, 78.18 nM`) to within `0.002 nM` and reproducing
+   Figures 4b, 4e, 5b, 5e, and Supplemental Figure 9.
+2. **Missing `[PD-1]_tumor` factor in mAb-PD-1 binding**: Supplementary
+   Table 3 Eqs 2-4 print `-k_on * ([mAb]_tumor / epsilon)` without the free
+   receptor concentration (which is dimensionally `1/s` rather than `M/s`).
+   Restoring `* [PD-1]_tumor` makes every term dimensionally consistent and
+   reproduces Figure 3c and 3e to four significant digits across all four
+   `KD` curves.
+3. **Endogenous PD-1:PD-L1 binding term**: Supplementary Table 3 Eqs 4-6
+   print `k_on * ([PD-1]_tumor / epsilon) * [PD-1/PD-L1]_tumor` without the
+   `_PD-L1` subscripts and with the complex in place of free `[PD-L1]_tumor`.
+   The implemented term uses `kon_pdl1 * (target / void_frac) * pdl1 -
+   koff_pdl1 * pd1_pdl1` with `kon_pdl1 = koff_pdl1 / kd_pdl1`, matching the
+   early-time dissociation trajectories in Figure 3 Source Data.
+4. **PD-L1 synthesis rate (`ksyn,PD-L1`)**: Supplementary Table 1 Notes
+   states `ksyn,PD-L1 = kint,PD-L1 * PDL1_SS` (`2.561e-5 * 9.091e-11 =
+   2.328e-15 M/s`), whereas the Value column prints `3.550e-6 M/s`
+   (`PDL1_SS / kint,PD-L1`, division instead of multiplication). The model
+   computes `ksyn_pdl1 = kint_pdl1 * pdl1_ss`, holding `[PD-L1]_tumor` at
+   `0.0909 nM` as in Figure 3 Source Data.
+5. **Initial PD-1 concentrations at `t = 0`**: Supplementary Table 2 Notes
+   specifies that initial total PD-1 is 10% of `PD1_SS` (`7.141e-12 M`), 95%
+   bound to PD-L1 (`6.784e-12 M`) and 5% free (`3.571e-13 M`, interstitial
+   `0.00149 nM`), leaving free PD-L1 at `9.091e-11 - 6.784e-12 =
+   8.413e-11 M` (`0.0841 nM`). While the Table 2 Value column mistakenly
+   multiplied `0.10` by `PDL1_SS` (`9.091e-11 M`) in the two PD-1 rows, it
+   retained `8.413e-11 M` for free PD-L1, and Figure 3 Source Data confirms
+   `Cpd1_free(0) = 0.0015 nM`, `pd1_pdl1(0) = 0.0068 nM`, and
+   `pdl1(0) = 0.0841 nM`.
+6. **Implicit logistic growth rate (`k_growth_pd1 = 1 1/s`)**: Supplementary
+   Table 3 Eq 4 writes the PD-1 regrowth term without an explicit rate
+   constant, corresponding to an implicit coefficient of `1 1/s` (causing
+   total tumor PD-1 to reach `PD1_SS` within ~10 seconds). This behavior is
+   present in the Figure 3 Source Data and is preserved verbatim.
+7. **Default binding parameters and dosing conversion**: The paper sweeps
+   `KD` at a fixed nominal association rate `kon = 1e5 1/(M*s)` across all
+   model figures (Figures 3-5 and S9). The packaged model defaults to
+   `kon = 1e5 1/(M*s)` and `koff = 2.96e-5 1/s` (parental `29F` Octet
+   `KD = 0.296 nM`); any clone in Table 1 can be simulated by overriding
+   `kon` and `koff` in `rxSolve(..., params = ...)`. Bolus dosing in `nmol`
+   maps microgram doses via `dose_nmol = dose_ug / 100` (100 kDa monovalent
+   mAb).
+8. **Published correction**: A 2024 Correction (`mAbs 2024;16(1):2364972`,
+   `doi:10.1080/19420862.2024.2364972`, PMC11164229; checked 2026-12-27)
+   revises only the CDRH1 amino acid sequence in Figure 1a (`GYTFTSHFIH`)
+   and leaves all pharmacokinetic, binding, and ODE parameters unchanged.

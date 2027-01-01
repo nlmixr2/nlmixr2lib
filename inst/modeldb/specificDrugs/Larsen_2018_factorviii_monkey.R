@@ -86,8 +86,8 @@ Larsen_2018_factorviii_monkey <- function() {
     lrbase   <- log(1.75)        ; label("Endogenous baseline FVIII activity (IU/mL)")     # Table 3 Monkey Base FVIII = 1.75 IU/mL [RSE 7%]
     lbeta_cl <- log(0.0355)      ; label("Nonlinear CL slope on FVIII activity (mL/IU)")   # Table 3 Monkey beta = 0.0355 [RSE 8%]
 
-    e_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL_0 (unitless)")         # Larsen 2018 Eq. 2 + Sec 2.5 note
+    cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL_0 (unitless)")         # Larsen 2018 Eq. 2 + Sec 2.5 note
 
     # IIV: CL (55% CV) and Base FVIII (39.5% CV).
     # Variance on log scale = log(CV^2 + 1).
@@ -98,8 +98,8 @@ Larsen_2018_factorviii_monkey <- function() {
   })
 
   model({
-    vc      <- exp(lvc)                * (WT / 2.96)^e_wt_vc
-    cl_0    <- exp(lcl + etalcl)       * (WT / 2.96)^e_wt_cl
+    vc      <- exp(lvc)                * (WT / 2.96)^cov_wt_vc
+    cl_0    <- exp(lcl + etalcl)       * (WT / 2.96)^cov_wt_cl
     rbase   <- exp(lrbase + etalrbase)
     beta_cl <- exp(lbeta_cl)
 

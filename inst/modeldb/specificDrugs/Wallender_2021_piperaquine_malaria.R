@@ -178,15 +178,15 @@ Wallender_2021_piperaquine_malaria <- function() {
     lvp2 <- log(1060)  ; label("Apparent second peripheral volume of distribution at the reference weight (L)")                      # Table 2 Volume of peripheral compartment 2 = 1060 L
     lmtt <- log(0.045) ; label("Mean transit time of the absorption chain (day)")                                                      # Table 2 Absorption transit time 0.045 d; ktr = (n+1)/MTT with n = 2
 
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
     ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
-    e_waz_fdepot       <- 0.113 ; label("Fractional change in relative oral bioavailability per unit of weight-for-age z-score above the cohort median of -0.5 (unitless)")  # Table 2 theta Weight for age z-score = 0.113
-    e_selfadmin_fdepot <- 0.397 ; label("Multiplicative effect of a self-administered rather than directly observed dosing occasion on relative oral bioavailability (unitless)")  # Table 2 theta Self-administered DP = 0.397
+    cov_waz_fdepot       <- 0.113 ; label("Fractional change in relative oral bioavailability per unit of weight-for-age z-score above the cohort median of -0.5 (unitless)")  # Table 2 theta Weight for age z-score = 0.113
+    cov_selfadmin_fdepot <- 0.397 ; label("Multiplicative effect of a self-administered rather than directly observed dosing occasion on relative oral bioavailability (unitless)")  # Table 2 theta Self-administered DP = 0.397
 
     # Table 2 Clearance IIV 27.1%; log(0.271^2 + 1) = 0.0708694
     etalcl  ~ 0.0708694
@@ -253,9 +253,9 @@ Wallender_2021_piperaquine_malaria <- function() {
     # natural scale is 0.402/1000 = 4.02e-4 per day = 0.147 per year.
     lhaz_base <- log(0.402 / 1000) ; label("Baseline hazard of incident malaria during low-transmission periods (1/day)")  # Table 2 Baseline hazard/1000 (per day) = 0.402 (17.2% RSE, 95% CI 0.268-0.536)
 
-    e_transm_high_2015_haz_base <- 1.29 ; label("Multiplicative adjustment of the baseline malaria hazard during the 2015 high-transmission period (unitless)")  # Table 2 theta Transmission period 2015 = 1.29 (33.9% RSE, 95% CI 0.65-2.40)
-    e_transm_high_2016_haz_base <- 5.20 ; label("Multiplicative adjustment of the baseline malaria hazard during the 2016 high-transmission period (unitless)")  # Table 2 theta Transmission period 2016 = 5.20 (16.1% RSE, 95% CI 3.92-7.09)
-    e_transm_high_2017_haz_base <- 7.83 ; label("Multiplicative adjustment of the baseline malaria hazard during the 2017 high-transmission period (unitless)")  # Table 2 theta Transmission period 2017 = 7.83 (16.7% RSE, 95% CI 5.75-10.96)
+    cov_transm_high_2015_haz_base <- 1.29 ; label("Multiplicative adjustment of the baseline malaria hazard during the 2015 high-transmission period (unitless)")  # Table 2 theta Transmission period 2015 = 1.29 (33.9% RSE, 95% CI 0.65-2.40)
+    cov_transm_high_2016_haz_base <- 5.20 ; label("Multiplicative adjustment of the baseline malaria hazard during the 2016 high-transmission period (unitless)")  # Table 2 theta Transmission period 2016 = 5.20 (16.1% RSE, 95% CI 3.92-7.09)
+    cov_transm_high_2017_haz_base <- 7.83 ; label("Multiplicative adjustment of the baseline malaria hazard during the 2017 high-transmission period (unitless)")  # Table 2 theta Transmission period 2017 = 7.83 (16.7% RSE, 95% CI 5.75-10.96)
 
     lec50 <- log(6.00) ; label("Piperaquine concentration producing a half-maximal reduction of the incident-malaria hazard (ng/mL)")  # Table 2 theta PPQ EC50 = 6.00 ng/mL (14.4% RSE, 95% CI 4.25-7.58)
     lhill <- log(3.13) ; label("Hill coefficient of the piperaquine hazard-reduction sigmoid (unitless)")                                    # Table 2 theta PPQ gamma = 3.13 (24.3% RSE, 95% CI 1.96-4.89)
@@ -275,8 +275,8 @@ Wallender_2021_piperaquine_malaria <- function() {
 
   model({
     # ---- embedded PK ------------------------------------------------
-    allom_cl <- (WT / 8.6)^e_wt_cl
-    allom_v  <- (WT / 8.6)^e_wt_vc
+    allom_cl <- (WT / 8.6)^cov_wt_cl
+    allom_v  <- (WT / 8.6)^cov_wt_vc
     mat_cl  <- PAGE / (PAGE + exp(ltmat50))
 
     iov_fdepot <-
@@ -304,8 +304,8 @@ Wallender_2021_piperaquine_malaria <- function() {
     mtt <- exp(lmtt + etalmtt)
 
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_waz_fdepot * (WAZ - (-0.5))) *
-      e_selfadmin_fdepot^SELFADMIN
+      (1 + cov_waz_fdepot * (WAZ - (-0.5))) *
+      cov_selfadmin_fdepot^SELFADMIN
 
     ktr <- 3 / mtt
     kel <- cl / vc
@@ -333,9 +333,9 @@ Wallender_2021_piperaquine_malaria <- function() {
     # One-hot transmission-period adjustment. All three indicators at 0
     # selects the pooled low-transmission reference, whose multiplier is 1.
     transm <- 1 +
-      (e_transm_high_2015_haz_base - 1) * TRANSM_HIGH_2015 +
-      (e_transm_high_2016_haz_base - 1) * TRANSM_HIGH_2016 +
-      (e_transm_high_2017_haz_base - 1) * TRANSM_HIGH_2017
+      (cov_transm_high_2015_haz_base - 1) * TRANSM_HIGH_2015 +
+      (cov_transm_high_2016_haz_base - 1) * TRANSM_HIGH_2016 +
+      (cov_transm_high_2017_haz_base - 1) * TRANSM_HIGH_2017
 
     ec50 <- exp(lec50)
     hill <- exp(lhill)

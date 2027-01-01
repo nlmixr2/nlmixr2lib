@@ -60,8 +60,8 @@ other centres were held out. Race and ethnicity were not reported.
 | `lvc` | log(8.36 L) | Table 2; ESM `$THETA(2)` |
 | `lq` | log(7.71 L/h) | Table 2; ESM `$THETA(3)` |
 | `lvp` | log(6.88 L) | Table 2; ESM `$THETA(4)` |
-| `e_dis_healthy_cl` | 0.483 | Table 2 "Patient type on CL"; ESM `$THETA(7)`, `CLTX = (1 + THETA(7))` |
-| `e_dis_healthy_vc` | 0.342 | Table 2 "Patient type on Vc"; ESM `$THETA(8)` |
+| `cov_dis_healthy_cl` | 0.483 | Table 2 "Patient type on CL"; ESM `$THETA(7)`, `CLTX = (1 + THETA(7))` |
+| `cov_dis_healthy_vc` | 0.342 | Table 2 "Patient type on Vc"; ESM `$THETA(8)` |
 | `etalcl`, `etalvc`, `etalq` block | 0.0891; 0.038, 0.163; 0.0642, -0.0706, 0.381 | ESM `$OMEGA BLOCK(3)`; Table 2 CV% 29.8 / 40.4 / 61.7 |
 | `etalvp` | 0.0554 | ESM `$OMEGA`; Table 2 CV% 23.5 |
 | `propSd` | 0.0523 | Table 2 5.23%; ESM `$THETA(5)` (additive `$THETA(6)` fixed to 0) |

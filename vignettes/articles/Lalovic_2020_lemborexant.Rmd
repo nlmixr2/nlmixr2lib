@@ -78,21 +78,21 @@ str(rxode2::rxode(readModelDb("Lalovic_2020_lemborexant"))$population)
 | `lka` Ka, capsule | 0.532 1/h (fixed) | Table 2 |
 | `ltlag` ALAG1 | 0.403 h (fixed) | Table 2 |
 | `lfdepot` F1 | 1 (fasted reference) | Table 2 lists only the food effect |
-| `e_bmi_cl` | -0.428, (BMI/25)^theta | Table 2; reference back-solved (see Assumptions) |
-| `e_alp_cl` | -0.118, (ALP/71)^theta | Table 2; reference = Table 1 median and Table 3 footnote |
-| `e_age_gt65_cl` | 0.739^elderly | Table 2 |
-| `e_form_tablet_d1` | 0.254 (fixed) | Table 2; Results give 0.118 h for the tablet |
-| `e_dosetime_evening_d1` | 2.33 (fixed) | Table 2 'D1, nighttime dosing' |
-| `e_form_tablet_ka` | 1.12 (fixed) | Table 2 |
-| `e_fed_highfat_ka` | 0.695 (fixed) | Table 2 |
-| `e_fed_highfat_fdepot` | 1.21 (fixed) | Table 2 |
+| `cov_bmi_cl` | -0.428, (BMI/25)^theta | Table 2; reference back-solved (see Assumptions) |
+| `cov_alp_cl` | -0.118, (ALP/71)^theta | Table 2; reference = Table 1 median and Table 3 footnote |
+| `cov_age_gt65_cl` | 0.739^elderly | Table 2 |
+| `cov_form_tablet_d1` | 0.254 (fixed) | Table 2; Results give 0.118 h for the tablet |
+| `cov_dosetime_evening_d1` | 2.33 (fixed) | Table 2 'D1, nighttime dosing' |
+| `cov_form_tablet_ka` | 1.12 (fixed) | Table 2 |
+| `cov_fed_highfat_ka` | 0.695 (fixed) | Table 2 |
+| `cov_fed_highfat_fdepot` | 1.21 (fixed) | Table 2 |
 | IIV, CL/F V2/F Q3/F V3/F Q4/F V4/F | 48.1, 142, 56.8, 82.0, 46.5, 41.4 %CV | Table 2; variance = (CV/100)^2 per the Table 2 abbreviation 'CV, square root of variance x 100' |
 | IIV, D1 Ka F1 (fixed) | 167, 43.8, 68.1 %CV | Table 2 |
 | `propSd_Cc_early`, `addSd_Cc_early` (TAD <= 3 h) | 0.329, 2.62 ng/mL | Table 2 |
 | `propSd_Cc_late`, `addSd_Cc_late` (TAD > 3 h) | 0.143, 0.0189 ng/mL | Table 2 |
 | Covariate forms: power for continuous, theta^indicator for dichotomous | -- | Table 2 footnote |
 | TEAE models: `logit_placebo` | qlogis(placebo row) | Table 4, Placebo row |
-| TEAE models: `logit_active`, `e_cav_logit` | back-solved | Table 4, ten 5 mg and 10 mg rows (see below) |
+| TEAE models: `logit_active`, `cov_cav_logit` | back-solved | Table 4, ten 5 mg and 10 mg rows (see below) |
 
 # The population PK model
 
@@ -484,7 +484,7 @@ coef_chk <- dplyr::bind_rows(lapply(endpoints, function(ep) {
   data.frame(
     endpoint = ep,
     refit_intercept = unname(stats::coef(fit)[1]), model_intercept = th[["logit_active"]],
-    refit_slope = unname(stats::coef(fit)[2]), model_slope = th[["e_cav_logit"]],
+    refit_slope = unname(stats::coef(fit)[2]), model_slope = th[["cov_cav_logit"]],
     table_placebo = y[!active], model_placebo = th[["logit_placebo"]]
   )
 }))

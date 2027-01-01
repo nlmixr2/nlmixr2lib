@@ -86,8 +86,8 @@ Samineni_2022_venetoclax_sae <- function() {
     # Samineni 2022 Table 4, 'serious adverse events' block. Uncentred logit-linear
     # model: logit(p) = intercept + slope * AUC_VENETOCLAX_SS + covariate terms.
     logit_ref <- -3.07; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless)") # Table 4 Intercept -3.07 (SE 0.87, 95% CI -4.77 to -1.36), p = 0.00042
-    e_auc_logit <- -0.51; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal -0.51 (SE 0.63, 95% CI -1.75 to 0.73), p = 0.628
-    e_age_logit <- 0.05; label("Log-odds of the event per year of age (unitless)") # Table 4 Age 0.05 (SE 0.01, 95% CI 0.02 to 0.07), p = 0.00011
+    cov_auc_logit <- -0.51; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal -0.51 (SE 0.63, 95% CI -1.75 to 0.73), p = 0.628
+    cov_age_logit <- 0.05; label("Log-odds of the event per year of age (unitless)") # Table 4 Age 0.05 (SE 0.01, 95% CI 0.02 to 0.07), p = 0.00011
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -97,8 +97,8 @@ Samineni_2022_venetoclax_sae <- function() {
   })
 
   model({
-    logit_sae <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS +
-      e_age_logit * AGE
+    logit_sae <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS +
+      cov_age_logit * AGE
     prob_sae <- expit(logit_sae)
 
     prob_sae ~ add(addSd_prob_sae)

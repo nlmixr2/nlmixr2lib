@@ -124,13 +124,13 @@ PonceBobadilla_2023_upadacitinib_maintenance_endoimp <- function() {
     # p-values are as printed.
     logite0 <- -1.95
     label("Logit of the probability of endoscopic improvement at Week 52 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -1.95 (95% CI -2.51, -1.39)
-    e_cav_endoimp <- 0.632
+    cov_cav_endoimp <- 0.632
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.632 (95% CI 0.468, 0.796), p < 0.05
-    e_biologic_ir_endoimp <- -0.41
+    cov_biologic_ir_endoimp <- -0.41
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -0.41 (95% CI -0.845, 0.0264), p not significant
-    e_conmed_steroid_endoimp <- -0.0944
+    cov_conmed_steroid_endoimp <- -0.0944
     label("Log-odds shift for corticosteroid use at maintenance Week 0 (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = -0.0944 (95% CI -0.552, 0.363), p not significant
-    e_clinical_remission_bl_endoimp <- 0.913
+    cov_clinical_remission_bl_endoimp <- 0.913
     label("Log-odds shift for clinical remission at maintenance Week 0 (unitless)") # OSM Table 7 Clinical Remission at Week 0 of Study 3 (yes versus no) = 0.913 (95% CI 0.465, 1.36), p < 0.05
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -142,10 +142,10 @@ PonceBobadilla_2023_upadacitinib_maintenance_endoimp <- function() {
   model({
     # OSM Methods: logit P = alpha + f(Cavg) + sum(beta_j * x_j).
     logit_endoimp <- logite0 +
-      e_cav_endoimp * log(1 + CAV) +
-      e_biologic_ir_endoimp * BIOLOGIC_IR +
-      e_conmed_steroid_endoimp * CONMED_STEROID +
-      e_clinical_remission_bl_endoimp * CLINICAL_REMISSION_BL
+      cov_cav_endoimp * log(1 + CAV) +
+      cov_biologic_ir_endoimp * BIOLOGIC_IR +
+      cov_conmed_steroid_endoimp * CONMED_STEROID +
+      cov_clinical_remission_bl_endoimp * CLINICAL_REMISSION_BL
     prob_endoimp <- expit(logit_endoimp)
     prob_endoimp ~ add(addSd_prob_endoimp)
   })

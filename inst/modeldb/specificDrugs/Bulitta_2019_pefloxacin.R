@@ -168,11 +168,11 @@ Bulitta_2019_pefloxacin <- function() {
     label("CF / healthy ratio on both volumes of distribution (unitless)") # Table 4, 'FFM allometric' row, F_CYF,VSS = 0.916 (SE 14.7%); Table S1 bootstrap median 0.931 (95% CI 0.739-1.15)
 
     # ---- Allometric scaling by fat-free mass (Bulitta 2019 eqs. 9 and 10) --
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on every clearance term (unitless)") # Methods 'Body size and composition': 'We fixed the allometric exponent to 1.0 for all volumes and to 0.75 for all clearances'; Figure S3 line 75
-    e_ffm_vc <- fixed(1.00)
+    cov_ffm_vc <- fixed(1.00)
     label("Allometric exponent on the central volume (unitless)") # Methods 'Body size and composition'; Figure S3 line 76
-    e_ffm_vp <- fixed(1.00)
+    cov_ffm_vp <- fixed(1.00)
     label("Allometric exponent on the peripheral volume (unitless)") # Methods 'Body size and composition'; Figure S3 line 76
     ffm_std <- fixed(53)
     label("Reference fat-free mass FFM_STD (kg)") # Methods 'Body size and composition': 'a standard fat-free mass FFMSTD of 53 kg'; Figure S3 lines 75-76 divide by 53
@@ -227,9 +227,9 @@ Bulitta_2019_pefloxacin <- function() {
 
   model({
     # ---- Allometric size factors (Bulitta 2019 eqs. 9-10; Figure S3 75-76) --
-    size_cl <- (FFM / ffm_std)^e_ffm_cl
-    size_vc <- (FFM / ffm_std)^e_ffm_vc
-    size_vp <- (FFM / ffm_std)^e_ffm_vp
+    size_cl <- (FFM / ffm_std)^cov_ffm_cl
+    size_vc <- (FFM / ffm_std)^cov_ffm_vc
+    size_vp <- (FFM / ffm_std)^cov_ffm_vp
 
     # ---- Group-selected parameters -----------------------------------------
     # Figure S3 lines 35-61 branch on GRP: the CF branch uses its own THETA

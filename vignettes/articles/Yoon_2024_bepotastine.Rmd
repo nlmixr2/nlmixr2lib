@@ -59,8 +59,8 @@ collects them.
 | `lcl` | log(28.0) L/h | Table 2, CL; Results 3.1 |
 | `lvc` | log(103.0) L | Table 2, V; Results 3.1 |
 | `ltlag` | log(0.27) h | Table 2, ALAG; Results 3.1 |
-| `e_wt_cl` | 0.75 (fixed) | Table 2, 'Exponent of CL'; Methods 2.2 equation |
-| `e_wt_vc` | 1.0 (fixed) | Table 2, 'Exponent of V'; Methods 2.2 equation |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2, 'Exponent of CL'; Methods 2.2 equation |
+| `cov_wt_vc` | 1.0 (fixed) | Table 2, 'Exponent of V'; Methods 2.2 equation |
 | `etalka` | 0.8198 (CV 112.7%) | Table 2, IIV of KA |
 | `etalcl` | 0.04939 (CV 22.5%) | Table 2, IIV of CL |
 | `etalvc` | 0.04727 (CV 22.0%) | Table 2, IIV of V |

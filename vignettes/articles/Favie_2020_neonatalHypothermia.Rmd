@@ -86,15 +86,15 @@ random effects and the residual errors, followed by the final-model equations.
 | `lcl_amoxicillin`, `lcl_benzylpenicillin`, `lcl_gentamicin` | log(0.178), log(0.359), log(0.108) L/h | Table 3; Table S1 |
 | `lq_amoxicillin`, `lq_benzylpenicillin`, `lq_gentamicin` | log(0.686), log(0.178), log(0.158) L/h | Table S1 |
 | `lvc` ... `lvp_gentamicin` (15 volumes) | all FIX | Table S1 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods, 'Body size' |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods, 'Body size' |
 | `ga_tm50`, `ga_hill` | 54.2 weeks, 3.92 (fixed) | Methods, 'Maturation' equation |
-| `e_pna_cl_high`, `e_pna_cl_int` | 0.0123, 0.0054 per hour | Table 3; Table S1 'Covariates' |
-| `e_bodytemp_cl` | 0.0683 per degC | Table 3; Table S1 'Covariates' |
+| `cov_pna_cl_high`, `cov_pna_cl_int` | 0.0123, 0.0054 per hour | Table 3; Table S1 'Covariates' |
+| `cov_bodytemp_cl` | 0.0683 per degC | Table 3; Table S1 'Covariates' |
 | `sd_ratio_cl` ... `sd_ratio_cl_gentamicin` | 1 FIX, 1.46, 1.38, 0.532, 0.504, 0.870, 0.541, 0.847, 0.327 | Table S1 'Common THETA on IIV Cl' |
 | `etalcl_common` | 0.437^2 | Table S1 'Common OMEGA on Cl' 43.7% |
 | `etalcl` ... `etalcl_gentamicin` | rsd^2 | Table S1 'IIV Cl, rsd' |
 | `etalcl_m3g` / `etalcl_m6g` covariance | 0.242532 | Back-solved from Table 2 (see Assumptions) |
-| `etae_pna_cl_high`, `sd_ratio_e_pna_cl_int` | 0.716^2, 0.765 | Table S1 'IIV on PNA effect' |
+| `etacov_pna_cl_high`, `sd_ratio_e_pna_cl_int` | 0.716^2, 0.765 | Table S1 'IIV on PNA effect' |
 | `etalvc` ... `etalvp_gentamicin` | rsd^2 (fixed) | Table S1 'IIV V, rsd' ... FIX |
 | `propSd*`, `addSd*` | 0.0925-0.367; 0.01 or 0.1 mg/L (fixed) | Table S1 'SIGMA structure' |
 | CL equations | n/a | Table S1 'Final model' |

@@ -28,7 +28,7 @@ Mouton_2025_cefuroxime <- function() {
         "CL = (eGFR / eGFR_mean) * theta_CL, transcribed in the estimation",
         "control stream $PK block as TVCL = THETA(1) * MDRDABS / 93. The",
         "relationship is a strict proportionality with unit slope, so",
-        "e_crcl_cl is fixed at 1 rather than estimated, and the model has NO",
+        "cov_crcl_cl is fixed at 1 rather than estimated, and the model has NO",
         "non-renal clearance intercept: the supplement's alternative",
         "equation (5), CL = theta_CL_nonrenal + (eGFR / eGFR_mean) *",
         "theta_CL_renal, was tested during model development but is not the",
@@ -283,21 +283,21 @@ Mouton_2025_cefuroxime <- function() {
     # Covariate effects. Both are structurally fixed, not estimated: no
     # exponent for either appears in Table S2, and both are written as
     # literal constants in the control stream.
-    e_crcl_cl <- fixed(1); label("Exponent of (CRCL / 93) on CL; a value of 1 makes CL strictly proportional to renal function (unitless)")
+    cov_crcl_cl <- fixed(1); label("Exponent of (CRCL / 93) on CL; a value of 1 makes CL strictly proportional to renal function (unitless)")
     # Estimation and simulation control streams, $PK:
     #   TVCL = THETA(1) * MDRDABS / 93
     # i.e. a bare linear ratio. Written here as a power with the exponent
     # fixed at 1 so that the "fixed, not estimated" status is explicit and
     # the term is overridable; (CRCL/93)^1 is identically (CRCL/93).
-    e_ffm_vc <- fixed(1); label("Allometric exponent of (FFM / 58.2) on V1 (unitless)")
+    cov_ffm_vc <- fixed(1); label("Allometric exponent of (FFM / 58.2) on V1 (unitless)")
     # Estimation and simulation control streams, $PK: ALLOV = (FFM/58.2),
     # TVV1 = THETA(2) * ALLOV. Also Supporting Information, Model development
     # equation (1): TVV1 = (FFM/58.2) * theta_V1. Methods 2.6 states the
     # exponent 1.0 for volumes was imposed a priori, citing Anderson &
     # Holford; it was not estimated.
-    e_ffm_vp <- fixed(1); label("Allometric exponent of (FFM / 58.2) on V2 (unitless)")
+    cov_ffm_vp <- fixed(1); label("Allometric exponent of (FFM / 58.2) on V2 (unitless)")
     # Same ALLOV term: TVV2 = THETA(3) * ALLOV; Model development equation (2).
-    e_ffm_q <- fixed(0.75); label("Allometric exponent of (FFM / 58.2) on Q (unitless)")
+    cov_ffm_q <- fixed(0.75); label("Allometric exponent of (FFM / 58.2) on Q (unitless)")
     # Estimation and simulation control streams, $PK: ALLOCL = (FFM/58.2)**0.75,
     # TVQ = THETA(4) * ALLOCL. Also Model development equation (3):
     # TVQ = (FFM/58.2)^0.75 * theta_Q. Methods 2.6: exponent 0.75 for
@@ -307,7 +307,7 @@ Mouton_2025_cefuroxime <- function() {
     # "FFM was incorporated using an allometric exponent of 0.75 for
     # clearances", the final $PK block scales CL by renal function alone
     # (TVCL = THETA(1)*MDRDABS/93, with no ALLOCL factor). The control stream
-    # is the operative source here and is unambiguous; there is no e_ffm_cl
+    # is the operative source here and is unambiguous; there is no cov_ffm_cl
     # in this model. See the vignette Assumptions and deviations.
 
     # ------------------------------------------------------------------------
@@ -384,10 +384,10 @@ Mouton_2025_cefuroxime <- function() {
     #    its arithmetic -- 58.2 is the literal divisor the model was fitted
     #    with, so 58.2 is used here and the Table S2 estimates are the values
     #    at FFM = 58.2 kg. Recorded in the vignette Errata.
-    cl <- exp(lcl + etalcl) * (CRCL / 93)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ffm_i / 58.2)^e_ffm_vc
-    vp <- exp(lvp)          * (ffm_i / 58.2)^e_ffm_vp
-    q  <- exp(lq)           * (ffm_i / 58.2)^e_ffm_q
+    cl <- exp(lcl + etalcl) * (CRCL / 93)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ffm_i / 58.2)^cov_ffm_vc
+    vp <- exp(lvp)          * (ffm_i / 58.2)^cov_ffm_vp
+    q  <- exp(lq)           * (ffm_i / 58.2)^cov_ffm_q
 
     # 3. Micro-constants, exactly as the $PK block defines them
     #    (K10 = CL/V1, K12 = Q/V1, K21 = Q/V2).

@@ -70,10 +70,10 @@ collects them in one place.
 | TSR(t) clamp at week 12          | n/a                    | Executable_OS.mod $DES `IF(T.LE.84) WTS = TSR ELSE WTS = WTS` |
 | `lam_haz` (Weibull scale, 1/day) | exp-1 = 0.001183 (1/d) | Output_real_OS.lst FINAL TH1 = 1.18E-03; Zecchin 2016 Table 2 λ_OS = 0.036 (1/month) = 0.001183 (1/day) |
 | `alfa_haz` (Weibull shape)       | exp-1 = 2.004          | Output_real_OS.lst FINAL TH2 = 2.00E+00; Table 2 α_OS = 1.99 |
-| `e_sld0_haz` (γ on SLD₀/70)      | 0.2084                 | Output_real_OS.lst FINAL TH3 = 2.08E-01; Table 2 γ_SLD0 = 0.189 (small rounding) |
-| `e_tsr_haz` (γ on TSR(t))        | 0.9036                 | Output_real_OS.lst FINAL TH4 = 9.04E-01; Table 2 γ_TSR(t) = 0.893 |
-| `e_nwls_haz` (γ on NEW_LESION)         | 1.230                  | Output_real_OS.lst FINAL TH5 = 1.23E+00; Table 2 γ_NewLes(t) = 1.23 |
-| `e_ecog_haz` (γ on ECOG_GE1)     | 0.5162                 | Output_real_OS.lst FINAL TH6 = 5.16E-01; Table 2 γ_ECOG = 0.518 |
+| `cov_sld0_haz` (γ on SLD₀/70)      | 0.2084                 | Output_real_OS.lst FINAL TH3 = 2.08E-01; Table 2 γ_SLD0 = 0.189 (small rounding) |
+| `cov_tsr_haz` (γ on TSR(t))        | 0.9036                 | Output_real_OS.lst FINAL TH4 = 9.04E-01; Table 2 γ_TSR(t) = 0.893 |
+| `cov_nwls_haz` (γ on NEW_LESION)         | 1.230                  | Output_real_OS.lst FINAL TH5 = 1.23E+00; Table 2 γ_NewLes(t) = 1.23 |
+| `cov_ecog_haz` (γ on ECOG_GE1)     | 0.5162                 | Output_real_OS.lst FINAL TH6 = 5.16E-01; Table 2 γ_ECOG = 0.518 |
 | η on `LAM` (`OMEGA(1,1)`)        | 0 FIXED                | Output_real_OS.lst FINAL OMEGA(1,1) = 0.00E+00 (placeholder; no estimated IIV) |
 
 # Virtual cohort
@@ -209,7 +209,7 @@ sim |>
     y        = "Median survival probability",
     title    = "Median survival by treatment arm",
     colour   = "Arm",
-    caption  = "Combination chemotherapy reduces tumour size faster (TSR more negative early), which feeds through e_tsr_haz to a slightly higher survival probability under the hazard model."
+    caption  = "Combination chemotherapy reduces tumour size faster (TSR more negative early), which feeds through cov_tsr_haz to a slightly higher survival probability under the hazard model."
   ) +
   scale_y_continuous(limits = c(0, 1))
 ```

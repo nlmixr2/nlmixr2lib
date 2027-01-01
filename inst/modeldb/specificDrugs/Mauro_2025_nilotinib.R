@@ -269,39 +269,39 @@ Mauro_2025_nilotinib <- function() {
     lfdepot2 <- log(1 - 0.888); label("Fraction of F1 that is re-absorbed through the secondary depot (fraction)") # Suppl. Table 2: fraction re-absorbed from secondary depot (proportional) = -0.888 (RSE 0.656%, 95% CI -0.900 to -0.877), i.e. 1 - 0.888 = 0.112 of F1
 
     # ---- Covariate effects on relative bioavailability -- Suppl. Table 2 ----
-    e_form_tablet_fdepot <- 0.988; label("Proportional effect of the tablet formulation on F1 (unitless)") # Suppl. Table 2: formulation (nilotinib tablets) effect on F1 (proportional) = 0.988 (RSE 3.84%, 95% CI 0.913-1.06); matches the main text "98.8% increase at 190 mg as compared to 400 mg capsules"
-    e_dose_fdepot <- -0.701; label("Power exponent of dose on F1, shared by both formulations (unitless)") # Suppl. Table 2: dose effect on F1 (power) = -0.701 (RSE 6.79%, 95% CI -0.811 to -0.609); Suppl. Info: same exponent for tablets and capsules, reference doses 200 mg (tablets) and 400 mg (capsules)
-    e_sexf_fdepot <- 0.116; label("Proportional effect of female sex on F1 for tablets under fasted conditions (unitless)") # Suppl. Table 2: sex (female*) covariate effect on F1 (proportional) = 0.116 (RSE 36.8%, 95% CI 0.0287-0.202); footnote * = "Only female receiving nilotinib Tablets under fasted conditions"
+    cov_form_tablet_fdepot <- 0.988; label("Proportional effect of the tablet formulation on F1 (unitless)") # Suppl. Table 2: formulation (nilotinib tablets) effect on F1 (proportional) = 0.988 (RSE 3.84%, 95% CI 0.913-1.06); matches the main text "98.8% increase at 190 mg as compared to 400 mg capsules"
+    cov_dose_fdepot <- -0.701; label("Power exponent of dose on F1, shared by both formulations (unitless)") # Suppl. Table 2: dose effect on F1 (power) = -0.701 (RSE 6.79%, 95% CI -0.811 to -0.609); Suppl. Info: same exponent for tablets and capsules, reference doses 200 mg (tablets) and 400 mg (capsules)
+    cov_sexf_fdepot <- 0.116; label("Proportional effect of female sex on F1 for tablets under fasted conditions (unitless)") # Suppl. Table 2: sex (female*) covariate effect on F1 (proportional) = 0.116 (RSE 36.8%, 95% CI 0.0287-0.202); footnote * = "Only female receiving nilotinib Tablets under fasted conditions"
 
     # High-fat meal taken about 0.5 h before the dose (the paper's 'fed' state).
     # Tablet effects are dose-specific; the single capsule estimate is shared with
-    # the 2 h ('modified fasting') timing -- see e_hfmeal_cap_fdepot.
-    e_hfmeal05h_tab50_fdepot <- 0.166; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 50 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 50 mg for nilotinib tablets = 0.166 (RSE 33.9%, 95% CI 0.0363-0.268)
-    e_hfmeal05h_tab142_fdepot <- 0.484; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 142 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 142 mg for nilotinib tablets = 0.484 (RSE 11.4%, 95% CI 0.384-0.603); Suppl. Info text quotes 48.4% at 142 mg
-    e_hfmeal05h_tab190_fdepot <- 0.617; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 190 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 190 mg for nilotinib tablets = 0.617 (RSE 13.1%, 95% CI 0.471-0.774); Suppl. Info text quotes 61.7% at 190 mg
-    e_hfmeal05h_tab240_fdepot <- 0.748; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 240 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 240 mg for nilotinib tablets = 0.748 (RSE 10.0%, 95% CI 0.589-0.909)
-    e_hfmeal05h_tab300_fdepot <- 0.614; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 300 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 300 mg for nilotinib tablets = 0.614 (RSE 12.0%, 95% CI 0.485-0.783)
+    # the 2 h ('modified fasting') timing -- see cov_hfmeal_cap_fdepot.
+    cov_hfmeal05h_tab50_fdepot <- 0.166; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 50 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 50 mg for nilotinib tablets = 0.166 (RSE 33.9%, 95% CI 0.0363-0.268)
+    cov_hfmeal05h_tab142_fdepot <- 0.484; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 142 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 142 mg for nilotinib tablets = 0.484 (RSE 11.4%, 95% CI 0.384-0.603); Suppl. Info text quotes 48.4% at 142 mg
+    cov_hfmeal05h_tab190_fdepot <- 0.617; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 190 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 190 mg for nilotinib tablets = 0.617 (RSE 13.1%, 95% CI 0.471-0.774); Suppl. Info text quotes 61.7% at 190 mg
+    cov_hfmeal05h_tab240_fdepot <- 0.748; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 240 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 240 mg for nilotinib tablets = 0.748 (RSE 10.0%, 95% CI 0.589-0.909)
+    cov_hfmeal05h_tab300_fdepot <- 0.614; label("Proportional effect of a high-fat meal 0.5 h pre-dose on F1, 300 mg tablets (unitless)") # Suppl. Table 2: food (fed) effect on F1 at 300 mg for nilotinib tablets = 0.614 (RSE 12.0%, 95% CI 0.485-0.783)
 
     # High-fat meal taken about 2 h before the dose (the paper's 'modified fasting
     # with a high-fat meal' state), tablets only; capsules share one estimate.
-    e_hfmeal2h_tab142_fdepot <- 0.585; label("Proportional effect of a high-fat meal 2 h pre-dose on F1, 142 mg tablets (unitless)") # Suppl. Table 2: food (modified fasted) effect on F1 at 142 mg for nilotinib tablets = 0.585 (RSE 10.1%, 95% CI 0.481-0.700)
-    e_hfmeal2h_tab190_fdepot <- 0.603; label("Proportional effect of a high-fat meal 2 h pre-dose on F1, 190 mg tablets (unitless)") # Suppl. Table 2 labels this row "at 190 mg for nilotinib capsules" = 0.603 (RSE 12.0%, 95% CI 0.461-0.748); the label is a typo -- Suppl. Table 3 gives the identically-placed row as "for nilotinib tablets", and capsules carry the single non-dose-specific 1.81 effect instead
-    e_hfmeal_cap_fdepot <- 1.81; label("Proportional effect of a high-fat meal on F1, capsules, any dose-to-meal interval (unitless)") # Suppl. Table 2: food (modified fasted) effect on F1 for nilotinib capsules = 1.81 (RSE 7.19%, 95% CI 1.55-2.07); capsules were dosed under BOTH the 0.5 h and 2 h high-fat conditions (Suppl. Table 1) yet only one capsule F1 food effect was estimated, so it is shared across the two timings
+    cov_hfmeal2h_tab142_fdepot <- 0.585; label("Proportional effect of a high-fat meal 2 h pre-dose on F1, 142 mg tablets (unitless)") # Suppl. Table 2: food (modified fasted) effect on F1 at 142 mg for nilotinib tablets = 0.585 (RSE 10.1%, 95% CI 0.481-0.700)
+    cov_hfmeal2h_tab190_fdepot <- 0.603; label("Proportional effect of a high-fat meal 2 h pre-dose on F1, 190 mg tablets (unitless)") # Suppl. Table 2 labels this row "at 190 mg for nilotinib capsules" = 0.603 (RSE 12.0%, 95% CI 0.461-0.748); the label is a typo -- Suppl. Table 3 gives the identically-placed row as "for nilotinib tablets", and capsules carry the single non-dose-specific 1.81 effect instead
+    cov_hfmeal_cap_fdepot <- 1.81; label("Proportional effect of a high-fat meal on F1, capsules, any dose-to-meal interval (unitless)") # Suppl. Table 2: food (modified fasted) effect on F1 for nilotinib capsules = 1.81 (RSE 7.19%, 95% CI 1.55-2.07); capsules were dosed under BOTH the 0.5 h and 2 h high-fat conditions (Suppl. Table 1) yet only one capsule F1 food effect was estimated, so it is shared across the two timings
 
     # ---- Covariate effects on absorption and distribution -- Suppl. Table 2 ----
     # These rows are labelled "Food effect ..." with no prandial sub-state, so they
     # apply to every non-fasted record.
-    e_form_tablet_d1 <- -0.423; label("Proportional effect of the tablet formulation on D1 (unitless)") # Suppl. Table 2: formulation (nilotinib tablets) effect on D1 (proportional) = -0.423 (RSE 3.21%, 95% CI -0.450 to -0.371)
-    e_fed_tab_d1 <- 2.91; label("Proportional effect of food on D1, tablets (unitless)") # Suppl. Table 2: food effect on D1 for nilotinib tablets (proportional) = 2.91 (RSE 3.58%, 95% CI 2.68-3.54)
-    e_fed_cap_d1 <- 0.746; label("Proportional effect of food on D1, capsules (unitless)") # Suppl. Table 2: food effect on D1 for nilotinib capsules (proportional) = 0.746 (RSE 9.71%, 95% CI 0.634-0.978)
-    e_fed_tab_tlag <- 2.98; label("Proportional effect of food on ALAG1, tablets (unitless)") # Suppl. Table 2: food effect on ALAG1 for nilotinib tablets (proportional) = 2.98 (RSE 20.5%, 95% CI 2.01-4.57)
-    e_fed_cap_tlag <- 7.79; label("Proportional effect of food on ALAG1, capsules (unitless)") # Suppl. Table 2: food effect on ALAG1 for nilotinib capsules (proportional) = 7.79 (RSE 17.1%, 95% CI 5.43-11.4)
-    e_fed_vc <- -0.248; label("Proportional effect of food on V1 (unitless)") # Suppl. Table 2: food effect on V1 (proportional) = -0.248 (RSE 11.8%, 95% CI -0.381 to -0.195); Suppl. Info: same effect for both formulations
-    e_fed_q <- 2.07; label("Proportional effect of food on Q (unitless)") # Suppl. Table 2: food effect on Q (proportional) = 2.07 (RSE 22.8%, 95% CI 1.29-3.51); Suppl. Info: same effect for both formulations
+    cov_form_tablet_d1 <- -0.423; label("Proportional effect of the tablet formulation on D1 (unitless)") # Suppl. Table 2: formulation (nilotinib tablets) effect on D1 (proportional) = -0.423 (RSE 3.21%, 95% CI -0.450 to -0.371)
+    cov_fed_tab_d1 <- 2.91; label("Proportional effect of food on D1, tablets (unitless)") # Suppl. Table 2: food effect on D1 for nilotinib tablets (proportional) = 2.91 (RSE 3.58%, 95% CI 2.68-3.54)
+    cov_fed_cap_d1 <- 0.746; label("Proportional effect of food on D1, capsules (unitless)") # Suppl. Table 2: food effect on D1 for nilotinib capsules (proportional) = 0.746 (RSE 9.71%, 95% CI 0.634-0.978)
+    cov_fed_tab_tlag <- 2.98; label("Proportional effect of food on ALAG1, tablets (unitless)") # Suppl. Table 2: food effect on ALAG1 for nilotinib tablets (proportional) = 2.98 (RSE 20.5%, 95% CI 2.01-4.57)
+    cov_fed_cap_tlag <- 7.79; label("Proportional effect of food on ALAG1, capsules (unitless)") # Suppl. Table 2: food effect on ALAG1 for nilotinib capsules (proportional) = 7.79 (RSE 17.1%, 95% CI 5.43-11.4)
+    cov_fed_vc <- -0.248; label("Proportional effect of food on V1 (unitless)") # Suppl. Table 2: food effect on V1 (proportional) = -0.248 (RSE 11.8%, 95% CI -0.381 to -0.195); Suppl. Info: same effect for both formulations
+    cov_fed_q <- 2.07; label("Proportional effect of food on Q (unitless)") # Suppl. Table 2: food effect on Q (proportional) = 2.07 (RSE 22.8%, 95% CI 1.29-3.51); Suppl. Info: same effect for both formulations
 
     # ---- Covariate effects on clearance -- Suppl. Table 2 ----
-    e_wt_cl <- -0.727; label("Power exponent of body weight on CL (unitless)") # Suppl. Table 2: bodyweight covariate effect on CL (power) = -0.727 (RSE 13.4%, 95% CI -0.934 to -0.532; bootstrap -0.722)
-    e_sexf_cl <- -0.227; label("Proportional effect of female sex on CL (unitless)") # Suppl. Table 2: sex (female) covariate effect on CL (proportional) = -0.227 (RSE 16.2%, 95% CI -0.298 to -0.156)
+    cov_wt_cl <- -0.727; label("Power exponent of body weight on CL (unitless)") # Suppl. Table 2: bodyweight covariate effect on CL (power) = -0.727 (RSE 13.4%, 95% CI -0.934 to -0.532; bootstrap -0.722)
+    cov_sexf_cl <- -0.227; label("Proportional effect of female sex on CL (unitless)") # Suppl. Table 2: sex (female) covariate effect on CL (proportional) = -0.227 (RSE 16.2%, 95% CI -0.298 to -0.156)
 
     # ---- Between-subject variability -- Suppl. Table 2, 'Between Subject Variability' ----
     # Reported on the log-scale variance scale; correlation = 0.0628 / sqrt(0.108 *
@@ -349,7 +349,7 @@ Mauro_2025_nilotinib <- function() {
     # The tablet branch is the min(DOSE, 200) clamp below: above 200 mg the dose
     # ratio is pinned at 1 so tablet exposure stays dose-proportional.
     doseratio <- tab * min(DOSE, 200) / 200 + cap * DOSE / 400
-    f1_fasted <- exp(lfdepot) * (1 + e_form_tablet_fdepot * tab) * doseratio^e_dose_fdepot
+    f1_fasted <- exp(lfdepot) * (1 + cov_form_tablet_fdepot * tab) * doseratio^cov_dose_fdepot
 
     # Dose-specific tablet food effects. Mauro 2025 estimated them only at 50, 142,
     # 190, 240 and 300 mg (0.5 h pre-dose) and at 142 and 190 mg (2 h pre-dose), so
@@ -357,32 +357,32 @@ Mauro_2025_nilotinib <- function() {
     # this encoding's choice, not the paper's. The effects are non-monotonic in dose
     # (0.617 at 190 mg vs 0.614 at 300 mg), so interpolating between anchors would
     # not be justified.
-    fed05h_tab <- e_hfmeal05h_tab50_fdepot * (DOSE < 96) +
-      e_hfmeal05h_tab142_fdepot * (DOSE >= 96) * (DOSE < 166) +
-      e_hfmeal05h_tab190_fdepot * (DOSE >= 166) * (DOSE < 215) +
-      e_hfmeal05h_tab240_fdepot * (DOSE >= 215) * (DOSE < 270) +
-      e_hfmeal05h_tab300_fdepot * (DOSE >= 270)
-    fed2h_tab <- e_hfmeal2h_tab142_fdepot * (DOSE < 166) +
-      e_hfmeal2h_tab190_fdepot * (DOSE >= 166)
+    fed05h_tab <- cov_hfmeal05h_tab50_fdepot * (DOSE < 96) +
+      cov_hfmeal05h_tab142_fdepot * (DOSE >= 96) * (DOSE < 166) +
+      cov_hfmeal05h_tab190_fdepot * (DOSE >= 166) * (DOSE < 215) +
+      cov_hfmeal05h_tab240_fdepot * (DOSE >= 215) * (DOSE < 270) +
+      cov_hfmeal05h_tab300_fdepot * (DOSE >= 270)
+    fed2h_tab <- cov_hfmeal2h_tab142_fdepot * (DOSE < 166) +
+      cov_hfmeal2h_tab190_fdepot * (DOSE >= 166)
 
-    foodf1 <- hf05h * (tab * fed05h_tab + cap * e_hfmeal_cap_fdepot) +
-      hf2h * (tab * fed2h_tab + cap * e_hfmeal_cap_fdepot)
+    foodf1 <- hf05h * (tab * fed05h_tab + cap * cov_hfmeal_cap_fdepot) +
+      hf2h * (tab * fed2h_tab + cap * cov_hfmeal_cap_fdepot)
 
     # The female bioavailability effect applies only to tablets under fasted
     # conditions (Suppl. Table 2 footnote).
-    f1 <- f1_fasted * (1 + foodf1) * (1 + e_sexf_fdepot * SEXF * tab * (1 - FED))
+    f1 <- f1_fasted * (1 + foodf1) * (1 + cov_sexf_fdepot * SEXF * tab * (1 - FED))
 
     # ---- 3. Individual parameters ----
     iov_vc <- (OCC == 1) * etaiov_vc_1 + (OCC == 2) * etaiov_vc_2 +
       (OCC == 3) * etaiov_vc_3
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc + iov_vc) * (1 + e_fed_vc * FED)
-    q <- exp(lq) * (1 + e_fed_q * FED)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc + iov_vc) * (1 + cov_fed_vc * FED)
+    q <- exp(lq) * (1 + cov_fed_q * FED)
     vp <- exp(lvp)
-    d1 <- exp(ld1) * (1 + e_form_tablet_d1 * tab) *
-      (1 + FED * (tab * e_fed_tab_d1 + cap * e_fed_cap_d1))
-    tlag <- exp(ltlag) * (1 + FED * (tab * e_fed_tab_tlag + cap * e_fed_cap_tlag))
+    d1 <- exp(ld1) * (1 + cov_form_tablet_d1 * tab) *
+      (1 + FED * (tab * cov_fed_tab_d1 + cap * cov_fed_cap_d1))
+    tlag <- exp(ltlag) * (1 + FED * (tab * cov_fed_tab_tlag + cap * cov_fed_cap_tlag))
     ka2 <- exp(lka2)
     tlag2 <- exp(ltlag2)
     fdepot2 <- exp(lfdepot2)

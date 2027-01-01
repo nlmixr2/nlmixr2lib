@@ -209,13 +209,13 @@ Nath_2007_melphalan <- function() {
     lvc <- log(1.12);   label("Constant term in Vc (L)")                      # Table 4 theta2 = 1.12 (95% CI 0.11, 2.13)
 
     # Body-weight coefficient on Vc (Table 4 theta8).
-    e_wt_vc <- 0.178;   label("Body-weight coefficient on Vc (L/kg)")     # Table 4 theta8 = 0.178 (95% CI 0.120, 0.236)
+    cov_wt_vc <- 0.178;   label("Body-weight coefficient on Vc (L/kg)")     # Table 4 theta8 = 0.178 (95% CI 0.120, 0.236)
 
     # Prior-carboplatin additive effect on CL (Table 4 theta6).
-    e_prior_carboplatin_cl <- -3.17; label("Prior-carboplatin effect on CL (L/h)")  # Table 4 theta6 = -3.17 (95% CI -4.62, -1.72)
+    cov_prior_carboplatin_cl <- -3.17; label("Prior-carboplatin effect on CL (L/h)")  # Table 4 theta6 = -3.17 (95% CI -4.62, -1.72)
 
     # Tracer-measured GFR additive linear effect on CL (Table 4 theta7).
-    e_crcl_cl <- 0.0377;             label("GFR effect on CL; theta7 (L/h/((mL/min/1.73 m^2)))")  # Table 4 theta7 = 0.0377 (95% CI 0.021, 0.054)
+    cov_crcl_cl <- 0.0377;             label("GFR effect on CL; theta7 (L/h/((mL/min/1.73 m^2)))")  # Table 4 theta7 = 0.0377 (95% CI 0.021, 0.054)
 
     # Intercompartmental rate constants (Nath 2007 Table 4 theta3, theta4).
     # The paper estimates k12 and k21 directly as rate constants (1/h) rather
@@ -251,8 +251,8 @@ Nath_2007_melphalan <- function() {
     # exactly: CL has WT-linear, prior-carboplatin-additive, and GFR-additive
     # components; Vc has an intercept plus WT-linear term; k12 and k21 are
     # rate constants (1/h) with their own log-normal IIV.
-    cl  <- (exp(lcl) * WT + e_prior_carboplatin_cl * PRIOR_CARBOPLATIN + e_crcl_cl * CRCL) * exp(etalcl)
-    vc  <- (exp(lvc) + e_wt_vc * WT) * exp(etalvc)
+    cl  <- (exp(lcl) * WT + cov_prior_carboplatin_cl * PRIOR_CARBOPLATIN + cov_crcl_cl * CRCL) * exp(etalcl)
+    vc  <- (exp(lvc) + cov_wt_vc * WT) * exp(etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 

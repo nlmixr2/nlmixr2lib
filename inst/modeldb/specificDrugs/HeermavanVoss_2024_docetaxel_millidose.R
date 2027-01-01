@@ -91,8 +91,8 @@ HeermavanVoss_2024_docetaxel_millidose <- function() {
     lq <- log(39.2); label("Inter-compartmental clearance at 70 kg, Q (L/h)") # Table 2: Inter-compartmental clearance 39.2 L/H (RSE 74%)
     lvp <- log(109); label("Peripheral volume of distribution at 70 kg, Vp (L)") # Table 2: Peripheral volume 109 L (RSE 50%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL and Q (unitless)") # Methods: allometric coefficient 0.75 for flow parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on Vc and Vp (unitless)") # Methods: allometric coefficient 1 for volume parameters
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL and Q (unitless)") # Methods: allometric coefficient 0.75 for flow parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on Vc and Vp (unitless)") # Methods: allometric coefficient 1 for volume parameters
 
     # Log-normal IIV; Table 2 percentages read as CV, omega^2 = log(1 + CV^2).
     etalcl ~ log(1 + 0.757^2) # Table 2: IIV in clearance 75.7% (RSE 15%)
@@ -102,10 +102,10 @@ HeermavanVoss_2024_docetaxel_millidose <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

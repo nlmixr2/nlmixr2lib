@@ -17,7 +17,8 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 ## A. Parameter values
 
 - [ ] **Errata / corrigenda checked.** Confirmed search for published corrections to the source; any erratum value supersedes the main publication for conflicting values, with the most recent erratum winning when multiple exist. Erratum citation recorded in the model file's `reference` field, and each affected `ini()` comment points to the erratum.
-- [ ] Every parameter line in `ini()` has a clear provenance comment if it did not come from the paper's text/tables (author correspondence, figure-digitisation, upstream-task model file). The comment cites the followup-register entry (`tracking/operator_followups.md F<n>`) when applicable.
+- [ ] Every parameter line in `ini()` has a clear provenance comment if it did not come from the paper's text/tables (author correspondence, figure-digitisation, upstream-task model file). The comment cites the author-query register entry (`author_queries/<stem>.yaml` item `<id>`) when applicable.
+- [ ] **Author-query register.** Every value assumed because the source does not report it, and every suspected source error recorded in the vignette's Errata, has an item in `/home/bill/gitlab/nlmixr2lib_ingestion/author_queries/<stem>.yaml` with the right `kind`: `omission` for an unreported value, `error` (with `error_confidence`) for a misprint or an internal contradiction. Only `error` items may later reach a journal's editors, so the kind is not cosmetic. Appended to the paper's existing file where it has one, with a matching `index.csv` row. **Items are added, never sent** -- the operator batches them.
 - [ ] Every parameter in `ini()` has an in-file trailing comment pointing to the source location (table, equation, page, or figure). Re-check each comment matches what the source actually says.
 - [ ] Values are **final estimates**, not initial estimates. Supplement NONMEM control streams often list initial values in `$THETA` and `$OMEGA`; the final values come from the `$TABLE` output, an accompanying `.lst` `FINAL PARAMETER ESTIMATE` block, or the main paper. If the only source is a control stream, confirm the values match any published point estimates.
 - [ ] **Log-vs-linear reporting.** NONMEM often reports THETAs on the estimation scale (already log), but tables in the paper usually show the back-transformed value. A `log()` wrapper in `ini()` must match what the paper reports: `lcl <- log(0.0388)` is correct when the paper says "CL = 0.0388 L/day."
@@ -73,7 +74,7 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 
 ## D. Error model
 
-- [ ] Residual error form matches the paper: proportional, additive, combined, or log-additive. NONMEM "additive on log-scale" = proportional in linear space for nlmixr2.
+- [ ] Residual error form matches the paper: proportional, additive, combined, or log-additive. Residual error on log-transformed data (NONMEM "additive on log-scale") and an exponential error `F*EXP(EPS)` are `lnorm(expSd)`, not `prop()`; when the source defines a log-scale `W`, the form matches it (`nonmem-translation.md`, "Log-transformed data").
 - [ ] Error magnitude units match the concentration units (e.g., `addSd = 0.231 ug/mL` only if `units$concentration = "ug/mL"`).
 - [ ] Conditional error models (different error by study or assay, like `Cirincione_2017_exenatide`, `Kyhl_2016_nalmefene`) use the `| condition` syntax and the condition variable is in `covariateData`.
 

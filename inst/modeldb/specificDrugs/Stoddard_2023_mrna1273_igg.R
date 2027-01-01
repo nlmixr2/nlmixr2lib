@@ -67,17 +67,17 @@ Stoddard_2023_mrna1273_igg <- function() {
     label("Duration of the antibody production phase Tin, age 18-55 years at zero initial titer (day)") # Table S1 'Tin, pop' = 4.54 days
 
     # Covariate coefficients, additive on the log scale of the parameter.
-    e_age_56_70_kel <- 0.95
+    cov_age_56_70_kel <- 0.95
     label("Log-scale effect of age 56-70 years on kel (unitless)") # Table S1 'beta kel, age 56-70' = 0.95
-    e_age_gt70_kel <- 0.54
+    cov_age_gt70_kel <- 0.54
     label("Log-scale effect of age > 70 years on kel (unitless)") # Table S1 'beta kel, age >70' = 0.54 (first of the two rows so labelled)
-    e_sars_igg_titer_bl_kel <- -0.0000026
+    cov_sars_igg_titer_bl_kel <- -0.0000026
     label("Log-scale effect of the initial IgG titer on kel; per unit of IgG titer (unitless)") # Table S1 'beta kel, initial' = -0.0000026
-    e_age_56_70_tprod <- 0.52
+    cov_age_56_70_tprod <- 0.52
     label("Log-scale effect of age 56-70 years on Tin (unitless)") # Table S1 'beta Tin, age 56-70' = 0.52
-    e_age_gt70_tprod <- 0.29
+    cov_age_gt70_tprod <- 0.29
     label("Log-scale effect of age > 70 years on Tin (unitless)") # Table S1 second row labelled 'beta kel, age >70' = 0.29, read as 'beta Tin, age >70' (see vignette)
-    e_sars_igg_titer_bl_tprod <- -0.0000038
+    cov_sars_igg_titer_bl_tprod <- -0.0000038
     label("Log-scale effect of the initial IgG titer on Tin; per unit of IgG titer (unitless)") # Table S1 'beta Tin, initial' = -0.0000038
 
     # IIV: Table S1 reports the SD of the random effects (log scale).
@@ -93,10 +93,10 @@ Stoddard_2023_mrna1273_igg <- function() {
     age_gt70 <- (AGE >= 71)
 
     kpro <- exp(lkpro + etalkpro)
-    kel <- exp(lkel + e_age_56_70_kel * age_56_70 + e_age_gt70_kel * age_gt70 +
-      e_sars_igg_titer_bl_kel * SARS_IGG_TITER_BL + etalkel)
-    tprod <- exp(ltprod + e_age_56_70_tprod * age_56_70 + e_age_gt70_tprod * age_gt70 +
-      e_sars_igg_titer_bl_tprod * SARS_IGG_TITER_BL + etaltprod)
+    kel <- exp(lkel + cov_age_56_70_kel * age_56_70 + cov_age_gt70_kel * age_gt70 +
+      cov_sars_igg_titer_bl_kel * SARS_IGG_TITER_BL + etalkel)
+    tprod <- exp(ltprod + cov_age_56_70_tprod * age_56_70 + cov_age_gt70_tprod * age_gt70 +
+      cov_sars_igg_titer_bl_tprod * SARS_IGG_TITER_BL + etaltprod)
 
     # Section 2.1, first-order production model: dA/dt = kp*A - kel*A for
     # t < T, dA/dt = -kel*A for t >= T, with A(0) the titer on the day of the

@@ -69,8 +69,8 @@ collects them.
 | `lka` (Ka) | log(0.784 1/h) | Table 2 |
 | `ltlag` (ALAG) | log(0.235 h) | Table 2 |
 | `ld1` (D1, fasted) | log(0.181 h) | Table 2 |
-| `e_fed_fdepot` (Food on F1) | 1.49 | Table 2; Results "increased by 49%" |
-| `e_fed_d1` (Food on D1) | 4.27, D1 x (1 + 4.27) | Table 2 and its footnote (D1 fed = 0.954 h) |
+| `cov_fed_fdepot` (Food on F1) | 1.49 | Table 2; Results "increased by 49%" |
+| `cov_fed_d1` (Food on D1) | 4.27, D1 x (1 + 4.27) | Table 2 and its footnote (D1 fed = 0.954 h) |
 | `etalcl`, `etaltlag`, covariance | 0.0958, 0.156, 0.0558 | Table 2 |
 | `etalq`, `etalvp`, covariance | 1.17, 1.86, 0.988 | Table 2 |
 | `etalvc` | 0.627 | Table 2 |
@@ -458,7 +458,7 @@ stopifnot(abs(t_half_rec - 159) < 2)
   reports the same variance (1.39) for both, encoded as two etas with that
   variance, selected by `FED`.
 - **Food effects.** Bioavailability is 1 fasted and 1.49 fed
-  (`e_fed_fdepot^FED`); D1 is 0.181 h fasted and 0.181 x (1 + 4.27) = 0.954 h
+  (`cov_fed_fdepot^FED`); D1 is 0.181 h fasted and 0.181 x (1 + 4.27) = 0.954 h
   fed, as stated in the Table 2 footnote. All fed data came from a low-fat meal;
   the paper describes the covariate generically as food state, so the general
   `FED` indicator is used.

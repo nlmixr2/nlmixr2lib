@@ -1,0 +1,967 @@
+---
+title: "Enpatoran (Klopp-Schulze 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enpatoran (Klopp-Schulze 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  error = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+
+mod <- readModelDb("KloppSchulze_2022_enpatoran")
+ui <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Clin Pharmacol Ther. 2022;112(2):297-306](https://doi.org/10.1002/cpt.2606) ([PMC9540480](https://pmc.ncbi.nlm.nih.gov/articles/PMC9540480/))
+
+Enpatoran (M5049) is an oral dual toll-like receptor 7 and 8 (TLR7/8) inhibitor
+evaluated for systemic and cutaneous lupus erythematosus (SLE/CLE) and
+COVID-19 pneumonia. Klopp-Schulze et al. (2022) developed a two-compartment
+population pharmacokinetic (PopPK) model with first-order absorption, an
+absorption lag time, and first-order elimination from phase I healthy-volunteer
+data, and linked predicted individual plasma concentrations to direct-response
+inhibitory sigmoidal Emax pharmacodynamic (PopPD) models for *ex vivo*
+R848-stimulated interleukin-6 (IL-6) and interferon-alpha (IFN-alpha) release.
+
+# Population
+
+The PopPK and PopPK/PD models were built from phase I randomized, double-blind,
+placebo-controlled single and multiple ascending dose study NCT03676322 in
+healthy volunteers (clinical trial results reported separately in Port et al.
+2021, doi:10.1002/prp2.842). As summarized in the Methods section of
+Klopp-Schulze et al. (2022):
+
+* **Participants:** 72 healthy White adults, including 2 women (2.8%).
+* **Age:** geometric mean 32 years (range 20-45 years).
+* **Body mass index (BMI):** geometric mean 25 kg/m^2 (range 20-29 kg/m^2);
+  body weight was not reported.
+* **Dosing:** single oral doses of 1-200 mg or multiple daily oral doses of
+  9-200 mg (once daily [q.d.] or twice daily [b.i.d.]) for 14 days.
+* **Observations:** 1,223 plasma enpatoran PK concentrations (9% BLQ excluded,
+  mostly late post-dose samples around 120 h) and 814 *ex vivo*-stimulated PD
+  observations (IL-6 and IFN-alpha, baseline-normalized by subtracting
+  unstimulated controls).
+* **Covariates:** None were included in the final models; covariate screening
+  was deferred to later pooled patient studies because of the homogeneity of
+  the phase I healthy-volunteer cohort.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("KloppSchulze_2022_enpatoran")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment on every `ini()`
+line in `inst/modeldb/specificDrugs/KloppSchulze_2022_enpatoran.R`. The table
+below consolidates every parameter value and structural equation against its
+source location in Klopp-Schulze et al. (2022) and Supplementary Material S1.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`Ka`) | `log(0.383)` 1/h (RSE 10.8%) | Supplementary Table S1 |
+| `lcl` (`CL/F`) | `log(144)` L/h (RSE 3.30%) | Supplementary Table S1; Results text |
+| `lvc` (`V2/F`) | `log(11.1)` L (RSE 44.6%) | Supplementary Table S1 |
+| `lq` (`Q/F`) | `log(175)` L/h (RSE 16.6%) | Supplementary Table S1 |
+| `lvp` (`V3/F`) | `log(909)` L (RSE 7.20%) | Supplementary Table S1 |
+| `ltlag` (`tlag`) | `log(0.481)` h (RSE 1.70%) | Supplementary Table S1 |
+| `etalcl` (`IIV CL/F`) | `0.0729` (27.5% CV, RSE 16.5%) | Supplementary Table S1 |
+| `cov(etalcl, etalq)` | `0.0739` (40.4% corr, RSE 40.1%) | Supplementary Table S1 |
+| `etalq` (`IIV Q/F`) | `0.460` (76.4% CV, RSE 46.3%) | Supplementary Table S1 |
+| `cov(etalcl, etalvp)` | `0.0599` (66.9% corr, RSE 25.5%) | Supplementary Table S1 |
+| `cov(etalq, etalvp)` | `0.202` (89.8% corr, RSE 49.5%) | Supplementary Table S1 |
+| `etalvp` (`IIV V3/F`) | `0.110` (34.1% CV, RSE 42.6%) | Supplementary Table S1 |
+| `etalvc` (`IIV V2/F`) | `0.351` (64.8% CV, RSE 34.8%) | Supplementary Table S1 |
+| `etalka` (`IIV ka`) | `0.155` (40.9% CV, RSE 40.8%) | Supplementary Table S1 |
+| `propSd` (PK RUV) | `0.17` (17.0% SD, RSE 5.30%) | Supplementary Table S1 |
+| `limax_il6` (`IMAX`, IL-6) | `fixed(log(1))` (100% inhibition) | Supplementary Table S2 (footnote *); Methods |
+| `lec50_il6` (`IC50`, IL-6) | `log(4.42)` ng/mL (RSE 8.00%) | Supplementary Table S2; Figure 3a |
+| `hill_il6` (`Hill factor`, IL-6) | `1.75` (RSE 7.10%) | Supplementary Table S2; Results |
+| `lrbase_il6` (`Baseline`, IL-6) | `log(12800)` pg/mL (RSE 5.80%) | Supplementary Table S2 |
+| `etalec50_il6` (`IIV IC50`, IL-6) | `0.0673` (26.4% CV, RSE 31.8%) | Supplementary Table S2 |
+| `etalrbase_il6` (`IIV Baseline`, IL-6) | `0.24` (52.1% CV, RSE 25.40%) | Supplementary Table S2 |
+| `addSd_IL6` (IL-6 additive RUV) | `39.7` pg/mL (RSE 63.0%) | Supplementary Table S2 |
+| `propSd_IL6` (IL-6 proportional RUV) | `0.257` (RSE 7.40%) | Supplementary Table S2 |
+| `limax_ifna` (`IMAX`, IFN-alpha) | `fixed(log(1))` (100% inhibition) | Supplementary Table S2 (footnote *); Methods |
+| `lec50_ifna` (`IC50`, IFN-alpha) | `log(6.77)` ng/mL (RSE 14.3%) | Supplementary Table S2; Figure 3b |
+| `hill_ifna` (`Hill factor`, IFN-alpha) | `1.86` (RSE 13.8%) | Supplementary Table S2; Results |
+| `lrbase_ifna` (`Baseline`, IFN-alpha) | `log(2210)` pg/mL (RSE 6.10%) | Supplementary Table S2 |
+| `etalec50_ifna` (`IIV IC50`, IFN-alpha) | `0.208` (48.1% CV, RSE 20.6%) | Supplementary Table S2 |
+| `etalrbase_ifna` (`IIV Baseline`, IFN-alpha) | `0.252` (53.5% CV, RSE 21.6%) | Supplementary Table S2 |
+| `addSd_IFNa` (IFN-alpha additive RUV) | `26.3` pg/mL (RSE 59.7%) | Supplementary Table S2 |
+| `propSd_IFNa` (IFN-alpha proportional RUV) | `0.311` (RSE 8.00%) | Supplementary Table S2 |
+| 2-cmt PK ODEs + `alag(depot)` | First-order absorption + lag, linear elimination | Methods "Model development and evaluation"; Table S1 |
+| `Cc <- central / vc * 1000` | mg/L to ng/mL conversion | Units in Table S1 (mg, L) and Figure 2/3/4 (ng/mL) |
+| `IL6`, `IFNa` direct-response equations | `rbase * (1 - imax * Cc^hill / (ec50^hill + Cc^hill))` | Methods "Model development and evaluation"; Table S2 |
+
+# Virtual cohort
+
+Original individual study data are not publicly available. Because the final
+model contains no covariates, virtual cohorts differ only by dosing regimen and
+random-effect draws. We build two multi-regimen event tables with strictly
+disjoint subject IDs (`n <= 200` per arm):
+
+1. **Day 14 multiple-dose VPC cohort** (`n = 150` per arm across 5 regimens:
+   9 mg q.d., 25 mg q.d., 25 mg b.i.d., 50 mg b.i.d., and 200 mg q.d., matching
+   Figure 2). Following the Figure 2 caption, b.i.d. arms receive b.i.d. dosing
+   through Day 13 and only the morning dose on Day 14 (`t = 312 h`).
+2. **Steady-state dose-selection cohort** (`n = 200` per arm across 6 regimens:
+   50, 100, and 200 mg q.d. and 25, 50, and 100 mg b.i.d., matching Figures 4
+   and 5 and Table 1), simulated over 24 h at PK steady state (`ss = 1`, with
+   a second dose at `t = 12 h` for b.i.d. regimens).
+
+```{r cohort}
+set.seed(202208)
+
+# Helper for Day 14 multiple-dose VPC (replicates Figure 2)
+make_day14_cohort <- function(n, amt, ii, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  # Days 1-13 regular schedule + single morning dose on Day 14 (t = 312 h)
+  dose_times <- seq(0, 312, by = ii)
+  if (ii == 12) {
+    # Omit evening dose on Day 14 per Figure 2 caption
+    dose_times <- dose_times[dose_times <= 312]
+  }
+  doses <- tidyr::expand_grid(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = amt,
+      ii = 0,
+      ss = 0L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      regimen = label
+    )
+  obs_rel <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+  obs <- tidyr::expand_grid(id = ids, time = 312 + obs_rel) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      ii = 0,
+      ss = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      regimen = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_vpc <- 150L
+vpc_specs <- tibble::tribble(
+  ~amt, ~ii, ~label,
+  9,    24,  "9 mg q.d.",
+  25,   24,  "25 mg q.d.",
+  25,   12,  "25 mg b.i.d.",
+  50,   12,  "50 mg b.i.d.",
+  200,  24,  "200 mg q.d."
+)
+
+events_vpc <- purrr::pmap_dfr(
+  list(
+    amt = vpc_specs$amt,
+    ii = vpc_specs$ii,
+    label = vpc_specs$label,
+    id_offset = (seq_len(nrow(vpc_specs)) - 1L) * n_vpc
+  ),
+  function(amt, ii, label, id_offset) {
+    make_day14_cohort(n = n_vpc, amt = amt, ii = ii, label = label, id_offset = id_offset)
+  }
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+# Helper for steady-state 24 h dose-selection cohort (replicates Figures 4, 5 & Table 1)
+make_ss_cohort <- function(n, amt, ii, schedule, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = amt,
+    ii = ii,
+    ss = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    dose_mg = amt,
+    schedule = schedule,
+    treatment = treatment
+  )
+  if (ii == 12) {
+    doses <- dplyr::bind_rows(
+      doses,
+      tibble::tibble(
+        id = ids,
+        time = 12,
+        evid = 1L,
+        amt = amt,
+        ii = 0,
+        ss = 0L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        dose_mg = amt,
+        schedule = schedule,
+        treatment = treatment
+      )
+    )
+  }
+  obs_times <- sort(unique(c(
+    seq(0, 24, by = 0.25),
+    0.5, 0.75, 1.0, 1.25, 1.5, 12.5, 12.75, 13.0, 13.25, 13.5
+  )))
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      ii = 0,
+      ss = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      dose_mg = amt,
+      schedule = schedule,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_ss <- 200L
+ss_specs <- tibble::tribble(
+  ~amt, ~ii, ~schedule, ~treatment,
+  50,   24,  "q.d.",    "50 mg q.d.",
+  100,  24,  "q.d.",    "100 mg q.d.",
+  200,  24,  "q.d.",    "200 mg q.d.",
+  25,   12,  "b.i.d.",  "25 mg b.i.d.",
+  50,   12,  "b.i.d.",  "50 mg b.i.d.",
+  100,  12,  "b.i.d.",  "100 mg b.i.d."
+)
+
+events_ss <- purrr::pmap_dfr(
+  list(
+    amt = ss_specs$amt,
+    ii = ss_specs$ii,
+    schedule = ss_specs$schedule,
+    treatment = ss_specs$treatment,
+    id_offset = (seq_len(nrow(ss_specs)) - 1L) * n_ss
+  ),
+  function(amt, ii, schedule, treatment, id_offset) {
+    make_ss_cohort(
+      n = n_ss, amt = amt, ii = ii,
+      schedule = schedule, treatment = treatment, id_offset = id_offset
+    )
+  }
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both stochastic cohorts (including full PK and PD inter-individual
+variability, with `sigma = NA` so `Cc`, `IL6`, and `IFNa` represent individual
+model predictions) as well as deterministic typical-value single-dose and
+steady-state profiles using `rxode2::zeroRe()`.
+
+```{r simulate}
+sim_vpc <- rxode2::rxSolve(
+  ui,
+  events = events_vpc,
+  keep = c("regimen"),
+  sigma = NA,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad_day14 = time - 312,
+    regimen = factor(regimen, levels = vpc_specs$label)
+  )
+
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = events_ss,
+  keep = c("dose_mg", "schedule", "treatment"),
+  sigma = NA,
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    schedule = factor(schedule, levels = c("q.d.", "b.i.d.")),
+    treatment = factor(treatment, levels = ss_specs$treatment)
+  )
+
+# Sanity checks: finite, non-negative within solver tolerance
+stopifnot(
+  !anyNA(sim_vpc$Cc), !anyNA(sim_vpc$IL6), !anyNA(sim_vpc$IFNa),
+  !anyNA(sim_ss$Cc),  !anyNA(sim_ss$IL6),  !anyNA(sim_ss$IFNa),
+  min(sim_vpc$Cc) >= -1e-6 * max(sim_vpc$Cc),
+  min(sim_ss$Cc)  >= -1e-6 * max(sim_ss$Cc),
+  min(sim_ss$IL6) >= 0,
+  min(sim_ss$IFNa) >= 0
+)
+
+# Typical-value steady-state profiles on a fine 0.05 h grid (for deterministic Cmax,ss / Cmin,ss check)
+ui_typ <- ui |> rxode2::zeroRe()
+solve_typ_ss <- function(amt, ii, label) {
+  ev <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = 0, evid = 1L, amt = amt, ii = ii, ss = 1L, cmt = "depot", dvid = NA_integer_),
+    tibble::tibble(id = 1L, time = seq(0, ii, by = 0.05), evid = 0L, amt = 0, ii = 0, ss = 0L, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  rxode2::rxSolve(
+    ui_typ,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12,
+    ssRtol = 1e-10,
+    ssAtol = 1e-12,
+    maxsteps = 1e6
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(treatment = label)
+}
+sim_typ_ss <- dplyr::bind_rows(
+  solve_typ_ss(200, 24, "200 mg q.d."),
+  solve_typ_ss(100, 12, "100 mg b.i.d.")
+)
+```
+
+# Replicate published figures
+
+## Figure 2: Day 14 multiple-dose PK and PD visual predictive checks
+
+Figure 2 of Klopp-Schulze et al. (2022) displays simulated medians and
+2.5th-97.5th percentiles on Day 14 after multiple oral doses (with b.i.d.
+cohorts receiving only the morning dose on Day 14). Note that Figure 2 plots
+*ex vivo*-stimulated IL-6 and IFN-alpha in `ng/mL` (`pg/mL / 1000`) to share
+the y-axis unit with plasma enpatoran.
+
+```{r figure-2, fig.height = 6.5}
+# Replicates Figure 2 of Klopp-Schulze 2022
+vpc_long <- sim_vpc |>
+  dplyr::mutate(
+    `Enpatoran (ng/mL)` = Cc,
+    `ex vivo IFN-alpha (ng/mL)` = IFNa / 1000,
+    `ex vivo IL-6 (ng/mL)` = IL6 / 1000
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(`Enpatoran (ng/mL)`, `ex vivo IFN-alpha (ng/mL)`, `ex vivo IL-6 (ng/mL)`),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("Enpatoran (ng/mL)", "ex vivo IFN-alpha (ng/mL)", "ex vivo IL-6 (ng/mL)")
+    )
+  ) |>
+  dplyr::group_by(endpoint, regimen, tad_day14) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(value, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(value, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(value, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_long, aes(x = tad_day14, y = Q500, color = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(endpoint ~ regimen, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, by = 8)) +
+  labs(
+    x = "Time after morning dose on day 14 (h)",
+    y = "Simulated concentration (ng/mL)",
+    title = "Figure 2 -- Day 14 multiple-dose PK and PD VPC (median and 2.5th-97.5th percentiles)",
+    caption = "Replicates Figure 2 of Klopp-Schulze et al. (2022). Cytokines converted from pg/mL to ng/mL (divided by 1,000)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 3: Exposure-response relationships for IL-6 and IFN-alpha
+
+Figure 3 of Klopp-Schulze et al. (2022) shows the direct-response inhibitory
+sigmoidal Emax curves linking plasma enpatoran concentration to *ex vivo*
+IL-6 (panel a) and IFN-alpha (panel b) release in `pg/mL`, annotated with the
+typical `IC50` and `IC90` thresholds. Using the paper's rearranged Hill
+equation, `ICx = IC50 * (x / (100 - x))^(1 / hill)`:
+
+```{r figure-3, fig.height = 4.2}
+# Replicates Figure 3 of Klopp-Schulze 2022
+ic50_il6  <- exp(ui$theta[["lec50_il6"]])
+hill_il6  <- ui$theta[["hill_il6"]]
+base_il6  <- exp(ui$theta[["lrbase_il6"]])
+ic60_il6  <- ic50_il6 * (60 / 40)^(1 / hill_il6)
+ic90_il6  <- ic50_il6 * (90 / 10)^(1 / hill_il6)
+
+ic50_ifna <- exp(ui$theta[["lec50_ifna"]])
+hill_ifna <- ui$theta[["hill_ifna"]]
+base_ifna <- exp(ui$theta[["lrbase_ifna"]])
+ic60_ifna <- ic50_ifna * (60 / 40)^(1 / hill_ifna)
+ic90_ifna <- ic50_ifna * (90 / 10)^(1 / hill_ifna)
+
+# Verify derived IC60 and IC90 against Results text (5.59/15.5 and 8.43/22.1 ng/mL)
+stopifnot(
+  abs(ic60_il6  - 5.59) / 5.59 < 0.01,
+  abs(ic90_il6  - 15.5) / 15.5 < 0.01,
+  abs(ic60_ifna - 8.43) / 8.43 < 0.01,
+  abs(ic90_ifna - 22.1) / 22.1 < 0.01
+)
+
+conc_grid <- 10^seq(log10(0.03), log10(400), length.out = 250)
+er_df <- dplyr::bind_rows(
+  tibble::tibble(
+    conc = conc_grid,
+    cytokine = "Ex vivo-stimulated IL-6 (pg/mL)",
+    typical = base_il6 * (1 - conc^hill_il6 / (ic50_il6^hill_il6 + conc^hill_il6))
+  ),
+  tibble::tibble(
+    conc = conc_grid,
+    cytokine = "Ex vivo-stimulated IFN-alpha (pg/mL)",
+    typical = base_ifna * (1 - conc^hill_ifna / (ic50_ifna^hill_ifna + conc^hill_ifna))
+  )
+) |>
+  dplyr::mutate(
+    cytokine = factor(
+      cytokine,
+      levels = c("Ex vivo-stimulated IL-6 (pg/mL)", "Ex vivo-stimulated IFN-alpha (pg/mL)")
+    )
+  )
+
+ic_lines <- tibble::tibble(
+  cytokine = factor(
+    c(
+      "Ex vivo-stimulated IL-6 (pg/mL)", "Ex vivo-stimulated IL-6 (pg/mL)",
+      "Ex vivo-stimulated IFN-alpha (pg/mL)", "Ex vivo-stimulated IFN-alpha (pg/mL)"
+    ),
+    levels = c("Ex vivo-stimulated IL-6 (pg/mL)", "Ex vivo-stimulated IFN-alpha (pg/mL)")
+  ),
+  metric = c("IC50", "IC90", "IC50", "IC90"),
+  value = c(ic50_il6, ic90_il6, ic50_ifna, ic90_ifna)
+)
+
+# Overlay simulated Day 14 individual PK/PD points for context
+sim_pts <- sim_vpc |>
+  dplyr::filter(Cc >= 0.03) |>
+  dplyr::slice_sample(n = 600) |>
+  dplyr::select(Cc, IL6, IFNa) |>
+  tidyr::pivot_longer(cols = c(IL6, IFNa), names_to = "cytokine", values_to = "resp") |>
+  dplyr::mutate(
+    cytokine = factor(
+      dplyr::if_else(
+        cytokine == "IL6",
+        "Ex vivo-stimulated IL-6 (pg/mL)",
+        "Ex vivo-stimulated IFN-alpha (pg/mL)"
+      ),
+      levels = c("Ex vivo-stimulated IL-6 (pg/mL)", "Ex vivo-stimulated IFN-alpha (pg/mL)")
+    )
+  )
+
+ggplot() +
+  geom_point(data = sim_pts, aes(x = Cc, y = resp), alpha = 0.25, size = 0.9, color = "grey45") +
+  geom_line(data = er_df, aes(x = conc, y = typical), color = "#1f78b4", linewidth = 1) +
+  geom_vline(data = ic_lines, aes(xintercept = value, linetype = metric), color = "black") +
+  facet_wrap(~cytokine, scales = "free_y") +
+  scale_x_log10(breaks = c(0.1, 1, 10, 100), labels = c("0.1", "1", "10", "100")) +
+  scale_linetype_manual(values = c(IC50 = "dotted", IC90 = "dashed")) +
+  labs(
+    x = "Enpatoran plasma concentration (ng/mL)",
+    y = "Cytokine concentration (pg/mL)",
+    linetype = "Target",
+    title = "Figure 3 -- Exposure-response curves for IL-6 and IFN-alpha",
+    caption = "Replicates Figure 3 of Klopp-Schulze et al. (2022). Solid blue line = typical profile; points = simulated individual profiles."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Simulated steady-state Cmax,ss and Cmin,ss across regimens
+
+Figure 4 compares simulated steady-state peak (`Cmax,ss`, panel a) and trough
+(`Cmin,ss`, panel b) enpatoran concentrations across q.d. (50, 100, 200 mg) and
+b.i.d. (25, 50, 100 mg) dosing regimens relative to the typical IL-6 and
+IFN-alpha `IC50` and `IC90` targets.
+
+```{r figure-4, fig.height = 4.5}
+# Replicates Figure 4 of Klopp-Schulze 2022
+ss_extrema <- sim_ss |>
+  dplyr::group_by(id, treatment, schedule, dose_mg) |>
+  dplyr::summarise(
+    Cmax_ss = max(Cc),
+    Cmin_ss = min(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose_fac = factor(dose_mg))
+
+ss_extrema_long <- ss_extrema |>
+  tidyr::pivot_longer(cols = c(Cmax_ss, Cmin_ss), names_to = "metric", values_to = "conc") |>
+  dplyr::mutate(
+    metric = factor(
+      dplyr::if_else(metric == "Cmax_ss", "(a) Cmax,ss (ng/mL)", "(b) Cmin,ss (ng/mL)"),
+      levels = c("(a) Cmax,ss (ng/mL)", "(b) Cmin,ss (ng/mL)")
+    )
+  )
+
+target_hlines <- tibble::tibble(
+  metric = factor("(b) Cmin,ss (ng/mL)", levels = c("(a) Cmax,ss (ng/mL)", "(b) Cmin,ss (ng/mL)")),
+  threshold = c(4.42, 15.5, 6.77, 22.1),
+  target = c("IC50 IL-6 (4.42)", "IC90 IL-6 (15.5)", "IC50 IFN-alpha (6.77)", "IC90 IFN-alpha (22.1)")
+)
+
+ggplot(ss_extrema_long, aes(x = dose_fac, y = conc)) +
+  geom_boxplot(outlier.size = 0.8, width = 0.55) +
+  geom_hline(
+    data = target_hlines,
+    aes(yintercept = threshold, color = target, linetype = target),
+    linewidth = 0.7
+  ) +
+  facet_grid(metric ~ schedule, scales = "free") +
+  scale_y_log10() +
+  scale_color_manual(
+    values = c(
+      "IC50 IL-6 (4.42)" = "#1f78b4",
+      "IC90 IL-6 (15.5)" = "#1f78b4",
+      "IC50 IFN-alpha (6.77)" = "#33a02c",
+      "IC90 IFN-alpha (22.1)" = "#33a02c"
+    )
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "IC50 IL-6 (4.42)" = "dotted",
+      "IC90 IL-6 (15.5)" = "solid",
+      "IC50 IFN-alpha (6.77)" = "dotted",
+      "IC90 IFN-alpha (22.1)" = "solid"
+    )
+  ) +
+  labs(
+    x = "Multiple dose (mg)",
+    y = "Plasma enpatoran concentration (ng/mL)",
+    color = "PD target",
+    linetype = "PD target",
+    title = "Figure 4 -- Steady-state Cmax,ss and Cmin,ss across q.d. and b.i.d. regimens",
+    caption = "Replicates Figure 4 of Klopp-Schulze et al. (2022) with corrected cytokine target labels (see Assumptions and deviations)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 and Table 1: Target coverage over 24 h at steady state
+
+Figure 5 displays the fraction of simulated subjects achieving `< IC50`,
+`IC50-IC90`, and `>= IC90` over 24 h at steady state for IL-6 (a) and
+IFN-alpha (b), and Table 1 reports the percentage of subjects whose `Cmin,ss`
+stays above `IC50`, `IC60`, and `IC90` across the entire 24 h interval.
+
+```{r figure-5, fig.height = 6.5}
+# Replicates Figure 5 of Klopp-Schulze 2022
+cov_df <- dplyr::bind_rows(
+  sim_ss |>
+    dplyr::mutate(
+      cytokine = "(a) IL-6 targets",
+      band = dplyr::case_when(
+        Cc >= 15.5 ~ ">= IC90",
+        Cc >= 4.42 ~ "IC50-IC90",
+        TRUE       ~ "< IC50"
+      )
+    ),
+  sim_ss |>
+    dplyr::mutate(
+      cytokine = "(b) IFN-alpha targets",
+      band = dplyr::case_when(
+        Cc >= 22.1 ~ ">= IC90",
+        Cc >= 6.77 ~ "IC50-IC90",
+        TRUE       ~ "< IC50"
+      )
+    )
+) |>
+  dplyr::mutate(
+    band = factor(band, levels = c("< IC50", "IC50-IC90", ">= IC90")),
+    cytokine = factor(cytokine, levels = c("(a) IL-6 targets", "(b) IFN-alpha targets"))
+  ) |>
+  dplyr::count(cytokine, treatment, time, band, name = "n_band") |>
+  dplyr::group_by(cytokine, treatment, time) |>
+  dplyr::mutate(frac = n_band / sum(n_band)) |>
+  dplyr::ungroup()
+
+ggplot(cov_df, aes(x = time, y = frac, fill = band)) +
+  geom_area(position = "stack") +
+  facet_grid(cytokine ~ treatment) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  scale_fill_manual(values = c("< IC50" = "#f46d43", "IC50-IC90" = "#b8e186", ">= IC90" = "#238b45")) +
+  labs(
+    x = "Time since first dose at steady state (h)",
+    y = "Fraction of simulated subjects",
+    fill = "Coverage band",
+    title = "Figure 5 -- Fraction of subjects achieving IL-6 and IFN-alpha targets over 24 h",
+    caption = "Replicates Figure 5 of Klopp-Schulze et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r table-1-compare}
+# Compare simulated Cmin,ss target attainment against Table 1 of Klopp-Schulze 2022
+sim_tab1 <- ss_extrema |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    IL6_IC90  = 100 * mean(Cmin_ss >= 15.5),
+    IL6_IC60  = 100 * mean(Cmin_ss >= 5.59),
+    IL6_IC50  = 100 * mean(Cmin_ss >= 4.42),
+    IFNa_IC90 = 100 * mean(Cmin_ss >= 22.1),
+    IFNa_IC60 = 100 * mean(Cmin_ss >= 8.43),
+    IFNa_IC50 = 100 * mean(Cmin_ss >= 6.77),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(-treatment, names_to = "metric", values_to = "Simulated")
+
+pub_tab1 <- tibble::tribble(
+  ~treatment,     ~IL6_IC90, ~IL6_IC60, ~IL6_IC50, ~IFNa_IC90, ~IFNa_IC60, ~IFNa_IC50,
+  "50 mg q.d.",   0.0,       11.7,      25.7,      0.0,        2.4,        6.3,
+  "100 mg q.d.",  2.3,       62.5,      81.1,      0.4,        26.9,       44.3,
+  "200 mg q.d.",  34.8,      97.0,      98.8,      13.0,       83.9,       93.3,
+  "25 mg b.i.d.", 1.0,       63.1,      80.8,      0.0,        24.7,       44.3,
+  "50 mg b.i.d.", 29.2,      97.1,      98.9,      8.1,        83.5,       92.8,
+  "100 mg b.i.d.",86.0,      100.0,     100.0,     62.5,       98.9,       99.6
+) |>
+  tidyr::pivot_longer(-treatment, names_to = "metric", values_to = "Published")
+
+tab1_cmp <- pub_tab1 |>
+  dplyr::left_join(sim_tab1, by = c("treatment", "metric")) |>
+  dplyr::mutate(
+    Cytokine = dplyr::if_else(grepl("^IL6_", metric), "IL-6", "IFN-alpha"),
+    Threshold = sub("^(IL6|IFNa)_", "", metric),
+    Diff_pp = round(Simulated - Published, 1),
+    Simulated = round(Simulated, 1)
+  ) |>
+  dplyr::select(Cytokine, Threshold, treatment, Published, Simulated, Diff_pp)
+
+# Monte Carlo SE for a binomial proportion at n = 200 is <= 3.5 percentage points;
+# 15 percentage points provides > 4 SE headroom across RNG streams and thread counts.
+stopifnot(max(abs(tab1_cmp$Diff_pp)) < 15)
+
+# Also verify 50 mg b.i.d. median hours/day above IC90,IFN-alpha = 22.1 ng/mL
+# (paper Abstract & Results: 13 hours/day)
+t_above_50bid <- sim_ss |>
+  dplyr::filter(treatment == "50 mg b.i.d.") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    hrs_above_ic90_ifna = sum(diff(time) * ((Cc[-n()] >= 22.1) + (Cc[-1] >= 22.1)) / 2),
+    .groups = "drop"
+  )
+med_hrs_50bid <- stats::median(t_above_50bid$hrs_above_ic90_ifna)
+# Paper reports 13 h/day; allow 10-16 h/day across Monte Carlo cohorts (n = 200)
+stopifnot(med_hrs_50bid >= 10 && med_hrs_50bid <= 16)
+
+tab1_cmp |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Published (%)" = Published,
+    "Simulated (%)" = Simulated,
+    "Diff (pp)" = Diff_pp
+  ) |>
+  knitr::kable(
+    caption = paste0(
+      "Simulated (n = 200/arm) vs. published (Table 1, n = 1,000/arm) percentage ",
+      "of subjects with Cmin,ss above IC50, IC60, and IC90. For 50 mg b.i.d., ",
+      "median time above IC90,IFN-alpha (22.1 ng/mL) is ", round(med_hrs_50bid, 1),
+      " h/day (published: 13 h/day)."
+    ),
+    align = c("l", "l", "l", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+We perform noncompartmental analysis with `PKNCA` on two complementary setups:
+
+1. **Steady-state NCA across all 6 simulated regimens** (`0-24 h` for q.d.
+   regimens and `0-12 h` for b.i.d. regimens, with `Cc ~ time | treatment + id`),
+   comparing peak-to-trough fluctuation ratios (`Cmax,ss / Cmin,ss`) and
+   `AUC0-tau` (`Dose / (CL/F)`) against the published model properties.
+2. **Deterministic typical-value single-dose NCA** (`200 mg` single oral dose
+   sampled over `0-120 h`, `start = 0, end = Inf`), verifying `AUC0-inf`
+   against the exact analytic value `Dose / (CL/F) = 1388.9 ng*h/mL` and
+   terminal half-life `t1/2` against the exact two-compartment terminal
+   half-life `t1/2,beta = 8.01 h`.
+
+```{r pknca}
+# 1. Steady-state PKNCA over one dosing interval (0-24 h for q.d., 0-12 h for b.i.d.)
+sim_ss_nca <- sim_ss |>
+  dplyr::mutate(
+    tau = dplyr::if_else(schedule == "q.d.", 24, 12),
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::filter(!is.na(Cc), time <= tau) |>
+  dplyr::select(id, time, Cc, treatment, tau)
+
+# Defensive time = 0 guarantee
+sim_ss_nca <- dplyr::bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |>
+    dplyr::distinct(id, treatment, tau) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss_nca <- events_ss |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::mutate(treatment = factor(treatment, levels = ss_specs$treatment)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- tibble::tibble(
+  treatment = factor(ss_specs$treatment, levels = ss_specs$treatment),
+  start = 0,
+  end = ss_specs$ii,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss_data <- PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+nca_ss_res <- PKNCA::pk.nca(nca_ss_data)
+
+nca_ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(
+    cmax_cmin_ratio = cmax / cmin,
+    dose_mg = ss_specs$amt[match(as.character(treatment), ss_specs$treatment)],
+    expected_auctau = dose_mg / 144 * 1000
+  ) |>
+  dplyr::select(treatment, cmax, cmin, cmax_cmin_ratio, tmax, auclast, expected_auctau, cav)
+
+# 2. Deterministic typical-value single-dose PKNCA (200 mg SD, 0-120 h)
+t_sd <- c(
+  0, 0.25, 0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5, 2, 3, 4, 6, 8,
+  12, 16, 24, 36, 48, 60, 72, 84, 96, 108, 120
+)
+ev_sd_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L, amt = 200, cmt = "depot",
+    dvid = NA_integer_, treatment = "200 mg SD (typical)"
+  ),
+  tibble::tibble(
+    id = 1L, time = t_sd, evid = 0L, amt = 0, cmt = NA_character_,
+    dvid = 1L, treatment = "200 mg SD (typical)"
+  )
+)
+
+sim_sd_typ <- rxode2::rxSolve(
+  ui_typ,
+  events = ev_sd_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+if (is.null(sim_sd_typ$id)) sim_sd_typ$id <- 1L
+
+stopifnot(min(sim_sd_typ$Cc) >= -1e-6 * max(sim_sd_typ$Cc))
+sim_sd_nca <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  ev_sd_typ |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+# Analytic two-compartment single-dose benchmarks
+cl_tv <- 144; vc_tv <- 11.1; q_tv <- 175; vp_tv <- 909
+kel_tv <- cl_tv / vc_tv; k12_tv <- q_tv / vc_tv; k21_tv <- q_tv / vp_tv
+ksum_tv <- kel_tv + k12_tv + k21_tv
+beta_tv <- (ksum_tv - sqrt(ksum_tv^2 - 4 * kel_tv * k21_tv)) / 2
+thalf_beta_analytic <- log(2) / beta_tv
+aucinf_analytic <- 200 / cl_tv * 1000
+
+sd_vals <- as.data.frame(nca_sd_res$result)
+aucinf_sim <- sd_vals$PPORRES[sd_vals$PPTESTCD == "aucinf.obs"]
+thalf_sim  <- sd_vals$PPORRES[sd_vals$PPTESTCD == "half.life"]
+stopifnot(
+  abs(aucinf_sim / aucinf_analytic - 1) < 0.02,
+  abs(thalf_sim / thalf_beta_analytic - 1) < 0.02
+)
+
+nca_ss_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Median Cmax,ss (ng/mL)" = cmax,
+    "Median Cmin,ss (ng/mL)" = cmin,
+    "Cmax,ss / Cmin,ss" = cmax_cmin_ratio,
+    "Median Tmax,ss (h)" = tmax,
+    "Median AUC0-tau (ng*h/mL)" = auclast,
+    "Dose / (CL/F) (ng*h/mL)" = expected_auctau,
+    "Median Cavg,ss (ng/mL)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA summary across dosing regimens (n = 200/arm)."
+  )
+```
+
+## Comparison against published PK/PD benchmarks
+
+Klopp-Schulze et al. (2022) do not tabulate observed NCA values directly (those
+were reported in Port et al. 2021), but report exact model-derived quantitative
+benchmarks in the text and Table 1, including steady-state peak-to-trough
+ratios (`Cmax,ss / Cmin,ss` of 5.7 for b.i.d. and 18 for q.d. in the
+Discussion) and the single-dose typical-value analytic `AUC0-inf` and terminal
+half-life implied by Table S1.
+
+```{r nca_compare}
+# Typical-value steady-state Cmax/Cmin ratios (200 mg q.d. and 100 mg b.i.d.)
+typ_ratios <- sim_typ_ss |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    ratio_typ = max(Cc) / min(Cc),
+    .groups = "drop"
+  )
+
+# Single-dose PKNCA vs analytic two-compartment reference using ncaComparisonTable()
+published_sd_ref <- tibble::tribble(
+  ~treatment,            ~aucinf.obs,      ~half.life,
+  "200 mg SD (typical)", aucinf_analytic,  thalf_beta_analytic
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published_sd_ref,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Typical-value single-dose PKNCA vs. exact analytic values implied by Table S1. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Steady-state peak-to-trough ratios vs. Discussion (5.7 for b.i.d., 18 for q.d.)
+ratio_cmp <- tibble::tibble(
+  Schedule = c("b.i.d. (100 mg)", "q.d. (200 mg)"),
+  Published_ratio = c(5.7, 18.0),
+  Simulated_typical = c(
+    typ_ratios$ratio_typ[typ_ratios$treatment == "100 mg b.i.d."],
+    typ_ratios$ratio_typ[typ_ratios$treatment == "200 mg q.d."]
+  ),
+  Simulated_cohort_median = c(
+    nca_ss_summary$cmax_cmin_ratio[nca_ss_summary$treatment == "100 mg b.i.d."],
+    nca_ss_summary$cmax_cmin_ratio[nca_ss_summary$treatment == "200 mg q.d."]
+  )
+) |>
+  dplyr::mutate(
+    Pct_diff_median = round(100 * (Simulated_cohort_median - Published_ratio) / Published_ratio, 1),
+    Simulated_typical = round(Simulated_typical, 2),
+    Simulated_cohort_median = round(Simulated_cohort_median, 2)
+  )
+
+# Cohort median Cmax,ss/Cmin,ss ratio agrees with published 5.7 (b.i.d.) and 18 (q.d.) within 20%
+stopifnot(max(abs(ratio_cmp$Pct_diff_median)) < 20)
+
+ratio_cmp |>
+  dplyr::rename(
+    "Published Cmax,ss/Cmin,ss" = Published_ratio,
+    "Typical-value ratio" = Simulated_typical,
+    "Cohort median ratio" = Simulated_cohort_median,
+    "% diff (median)" = Pct_diff_median
+  ) |>
+  knitr::kable(
+    caption = "Steady-state peak-to-trough fluctuation ratios vs. Klopp-Schulze et al. (2022) Discussion.",
+    align = c("l", "r", "r", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+* **Single multi-output PK/PD model file:** In Klopp-Schulze et al. (2022), the
+  two-compartment PopPK model (Supplementary Table S1) was developed first and
+  its individual predicted plasma concentrations were linked to separate
+  direct-response inhibitory sigmoidal Emax PopPD models for *ex vivo* IL-6 and
+  IFN-alpha (Supplementary Table S2) from the same 72 healthy volunteers.
+  Because the PK-to-PD link is strictly unidirectional (no PD feedback on PK)
+  and the IL-6 and IFN-alpha random effects are independent, both PD outputs
+  are packaged alongside the PopPK model in `KloppSchulze_2022_enpatoran` so a
+  single simulation reproduces `Cc`, `IL6`, and `IFNa` simultaneously with
+  exact marginal equivalence to separate sequential runs.
+* **No covariates:** Consistent with the Methods section of Klopp-Schulze et
+  al. (2022), no demographic or clinical covariates are included because
+  covariate modeling was deferred due to the homogeneity of the phase I
+  healthy-volunteer population.
+* **Non-negativity guard for fractional Hill exponents:** Inside `model()`,
+  `Cc_pos <- max(Cc, 0)` is applied before raising plasma concentration to the
+  fractional Hill exponents (`hill_il6 = 1.75`, `hill_ifna = 1.86`) so tiny
+  numerical ODE solver undershoots below zero at troughs or before `tlag`
+  cannot produce `NaN`.
+* **Source typography and display notes:**
+  1. In published Figure 4b, the right-margin labels for `IL-6` and `IFN-alpha`
+     horizontal threshold lines are transposed relative to the text, Table S2,
+     Figure 3, and Table 1 (where IL-6 is more potent: `IC50 = 4.42 ng/mL`,
+     `IC90 = 15.5 ng/mL`; IFN-alpha: `IC50 = 6.77 ng/mL`, `IC90 = 22.1 ng/mL`).
+     Figure 4 above uses the correct Table S2 / Figure 3 thresholds.
+  2. The Methods text prints the IL-6 assay LLOQ as `14 ng/mL`, whereas Table
+     S2 and Figure 3 give baseline IL-6 as `12,800 pg/mL` (`12.8 ng/mL`) and
+     additive RUV as `39.7 pg/mL`; `14 pg/mL` is consistent with the assay
+     scale.
+  3. Figure 2 displays *ex vivo* IL-6 and IFN-alpha on a shared `ng/mL` y-axis
+     (`pg/mL / 1,000`), whereas Table S2, Figure 3, and the packaged model
+     outputs `IL6` and `IFNa` are natively in `pg/mL`.
+* **Virtual cohort size:** Validation simulations use 150-200 virtual subjects
+  per arm (compared with 1,000 in the original publication) to keep vignette
+  render times short; minor percentage-point differences from Table 1 reflect
+  Monte Carlo sampling variability.
+* **Erratum check:** No correction notice or erratum metadata was attached to
+  the EuropePMC open-access article record (`PMC9540480`) as of 2026-10-25.

@@ -146,12 +146,12 @@ Wang_2024_leritrelvir <- function() {
     # Covariate effects, all on the log scale: parameter * exp(theta * covariate).
     # Values are the exponents printed in the Results 3.2.1 equations; Table 2
     # lists exp(theta).
-    e_fed_fdepot <- 0.409; label("Food effect on F1, log-scale (unitless)") # Results 3.2.1 equation F1 = exp(0.409 * FED); Table 2 F1.FED = 1.51 (RSE 5.9%)
-    e_fed_ka <- 0.291; label("Food effect on ka, log-scale (unitless)") # Results 3.2.1 equation Ka = 0.293 * exp(0.291 * FED); control stream KA uses THETA(17); Table 2 row labelled D1.FED = 1.34 (RSE 12.6%)
-    e_fed_d1 <- 3.14; label("Food effect on the zero-order duration D1, log-scale (unitless)") # Results 3.2.1 equation D1 = 0.0722 * exp(3.14 * FED); control stream D1 uses THETA(16); Table 2 row labelled Ka.FED = 23.2 (RSE 113%)
-    e_sexf_cl <- -0.224; label("Female-sex effect on CL/F, log-scale (unitless)") # Results 3.2.1 equation exp(-0.224 * SEX); Table 2 CL.sex = 0.800 (RSE 7.62%)
-    e_occ1_cl <- -0.469; label("Auto-inhibition step on CL/F from 12 h after the first dose of a repeated-dose regimen, log-scale (unitless)") # Results 3.2.1 equation exp(-0.469 * OC1); Table 2 CL.OC1.INH = 0.626 (RSE 7.84%)
-    e_occ2_cl <- 0.412; label("Auto-induction step on CL/F from 96 h after the first dose of a repeated-dose regimen, log-scale (unitless)") # Results 3.2.1 equation exp(0.412 * OC2); Table 2 CL.OC2.IND = 1.51 (RSE 6.18%)
+    cov_fed_fdepot <- 0.409; label("Food effect on F1, log-scale (unitless)") # Results 3.2.1 equation F1 = exp(0.409 * FED); Table 2 F1.FED = 1.51 (RSE 5.9%)
+    cov_fed_ka <- 0.291; label("Food effect on ka, log-scale (unitless)") # Results 3.2.1 equation Ka = 0.293 * exp(0.291 * FED); control stream KA uses THETA(17); Table 2 row labelled D1.FED = 1.34 (RSE 12.6%)
+    cov_fed_d1 <- 3.14; label("Food effect on the zero-order duration D1, log-scale (unitless)") # Results 3.2.1 equation D1 = 0.0722 * exp(3.14 * FED); control stream D1 uses THETA(16); Table 2 row labelled Ka.FED = 23.2 (RSE 113%)
+    cov_sexf_cl <- -0.224; label("Female-sex effect on CL/F, log-scale (unitless)") # Results 3.2.1 equation exp(-0.224 * SEX); Table 2 CL.sex = 0.800 (RSE 7.62%)
+    cov_occ1_cl <- -0.469; label("Auto-inhibition step on CL/F from 12 h after the first dose of a repeated-dose regimen, log-scale (unitless)") # Results 3.2.1 equation exp(-0.469 * OC1); Table 2 CL.OC1.INH = 0.626 (RSE 7.84%)
+    cov_occ2_cl <- 0.412; label("Auto-induction step on CL/F from 96 h after the first dose of a repeated-dose regimen, log-scale (unitless)") # Results 3.2.1 equation exp(0.412 * OC2); Table 2 CL.OC2.IND = 1.51 (RSE 6.18%)
 
     # Inter-individual variability. Table 2 prints IIV (%) = 100 * sqrt(omega^2);
     # the Wald 95% CIs are symmetric on the omega^2 scale, e.g. CL 30.6 [23.6-36.2]:
@@ -196,14 +196,14 @@ Wang_2024_leritrelvir <- function() {
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
 
     cl <- exp(tvlcl + etalcl + iov_cl) *
-      exp(e_occ1_cl * oc1 + e_occ2_cl * oc2 + e_sexf_cl * SEXF)
+      exp(cov_occ1_cl * oc1 + cov_occ2_cl * oc2 + cov_sexf_cl * SEXF)
     vc <- exp(tvlvc + etalvc + iov_vc)
-    ka <- exp(tvlka + e_fed_ka * FED + etalka)
+    ka <- exp(tvlka + cov_fed_ka * FED + etalka)
     q <- exp(tvlq)
     vp <- exp(tvlvp + etalvp)
-    d1 <- exp(tvld1 + e_fed_d1 * FED + etald1)
+    d1 <- exp(tvld1 + cov_fed_d1 * FED + etald1)
     tlag <- exp(tvltlag)
-    fdepot <- exp(lfdepot + e_fed_fdepot * FED)
+    fdepot <- exp(lfdepot + cov_fed_fdepot * FED)
 
     kel <- cl / vc
     k12 <- q / vc

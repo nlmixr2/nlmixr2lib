@@ -22,7 +22,7 @@ Chen_2025_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Chen 2025 equation 15 enters it as the power term (CLCR/93)^0.997. The reference 93 mL/min is the Table 1 cohort mean creatinine clearance (overall 93.25, SD 66.15; training set 93.28, SD 66.42; testing set 91.19, SD 41.74). Chen 2025 does not name the estimating equation or state any BSA normalization -- Methods 'Data collection' lists only 'laboratory data, including creatinine, creatinine clearance, and red blood cell count' as extracted from MIMIC-IV 2.2, where the derived creatinine-clearance field is Cockcroft-Gault in raw mL/min. Stored under the canonical CRCL column in raw mL/min, following the Alqahtani_2018_vancomycin.R, Buelga_2005_vancomycin.R and Delattre_2010_amikacin.R precedents for raw Cockcroft-Gault (see inst/references/covariate-columns.md, CRCL entry). The exponent is 0.997 (bootstrap 95% CI 0.94-1.04), i.e. statistically indistinguishable from direct proportionality, so clearance is effectively linear in creatinine clearance over the observed range.",
+      notes = "Source column CLCR. Chen 2025 equation 15 enters it as the power term (CLCR/93)^0.997. The reference 93 mL/min is the Table 1 cohort mean creatinine clearance (overall 93.25, SD 66.15; training set 93.28, SD 66.42; testing set 91.19, SD 41.74). Chen 2025 does not name the estimating equation or state any BSA normalization -- Methods 'Data collection' lists only 'laboratory data, including creatinine, creatinine clearance, and red blood cell count' as extracted from MIMIC-IV 2.2, where the derived creatinine-clearance field is Cockcroft-Gault in raw mL/min. Stored under the canonical CRCL column in raw mL/min, following the Alqahtani_2018_vancomycin.R, Buelga_2005_vancomycin.R and Delattre_2010_amikacin.R precedents for raw Cockcroft-Gault (see data-raw/registers/covariates/, CRCL entry). The exponent is 0.997 (bootstrap 95% CI 0.94-1.04), i.e. statistically indistinguishable from direct proportionality, so clearance is effectively linear in creatinine clearance over the observed range.",
       source_name = "CLCR"
     ),
     SCORE_CCI = list(
@@ -213,9 +213,9 @@ Chen_2025_vancomycin <- function() {
     # Covariate effects. All three are estimated (Table S1 reports an RSE and
     # a bootstrap confidence interval for each), so none is wrapped in
     # fixed().
-    e_crcl_cl <- 0.997;  label("Power exponent on (CRCL/93 mL/min) for CL (unitless)")            # Chen 2025 Table S1 "CLCR on CL" = 0.997 (RSE 2%); bootstrap median 0.99, 95% CI 0.94-1.04, bias -0.6%
-    e_cci_cl  <- -0.151; label("Exponential coefficient on (SCORE_CCI/5.62) for CL (unitless)")   # Chen 2025 Table S1 "Charlson on CL" = -0.151 (RSE 17%); bootstrap median -0.15, 95% CI -0.21 to -0.09, bias -0.2%
-    e_wt_vc   <- 0.205;  label("Power exponent on (WT/84 kg) for V (unitless)")                   # Chen 2025 equation 16; Table S1 row (mislabelled "WT on CL") = 0.205 (RSE 23%); bootstrap median 0.20, 95% CI 0.11-0.30, bias -0.1%
+    cov_crcl_cl <- 0.997;  label("Power exponent on (CRCL/93 mL/min) for CL (unitless)")            # Chen 2025 Table S1 "CLCR on CL" = 0.997 (RSE 2%); bootstrap median 0.99, 95% CI 0.94-1.04, bias -0.6%
+    cov_cci_cl  <- -0.151; label("Exponential coefficient on (SCORE_CCI/5.62) for CL (unitless)")   # Chen 2025 Table S1 "Charlson on CL" = -0.151 (RSE 17%); bootstrap median -0.15, 95% CI -0.21 to -0.09, bias -0.2%
+    cov_wt_vc   <- 0.205;  label("Power exponent on (WT/84 kg) for V (unitless)")                   # Chen 2025 equation 16; Table S1 row (mislabelled "WT on CL") = 0.205 (RSE 23%); bootstrap median 0.20, 95% CI 0.11-0.30, bias -0.1%
 
     # Between-subject variability. Chen 2025 equation 1 declares an
     # exponential IIV model with variance omega^2, and equations 15-16 carry
@@ -247,8 +247,8 @@ Chen_2025_vancomycin <- function() {
     # The CCI term is an uncentred ratio inside the exponential, exactly as
     # the published equation prints it (verified against the publisher's
     # typeset equation image spectrum.00499-25.m015.jpg).
-    cl <- exp(lcl + etalcl) * (CRCL / 93)^e_crcl_cl * exp(e_cci_cl * (SCORE_CCI / 5.62))
-    vc <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 93)^cov_crcl_cl * exp(cov_cci_cl * (SCORE_CCI / 5.62))
+    vc <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc
 
     kel <- cl / vc
 

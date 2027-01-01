@@ -51,7 +51,7 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Structure: two compartments, zero-order input into central, linear elimination | n/a | Methods, 'Pharmacokinetic Analyses' (structure of the previous model, retained) |
-| `cl = (cl_nonrenal + cl_renal) * (WT/70)^e_wt_cl * exp(etalcl)` | n/a | Table 2 footnote a: CL = [0.153 + 3.43] * (WTKG/70)^0.75 * exp(IIV) |
+| `cl = (cl_nonrenal + cl_renal) * (WT/70)^cov_wt_cl * exp(etalcl)` | n/a | Table 2 footnote a: CL = [0.153 + 3.43] * (WTKG/70)^0.75 * exp(IIV) |
 | `vc`, `vp` scaled by `(WT/70)^1` | n/a | Table 2 footnote b |
 | `q` scaled by `(WT/70)^0.75` | n/a | Table 2 footnote c |
 | `lcl_renal` | log(3.43) L/h | Table 2, CLR (RSE 3.7%) |
@@ -59,8 +59,8 @@ The same information is available programmatically via
 | `lvc` | log(5.38) L | Table 2, VC (RSE 6.0%) |
 | `lq` | log(8.04) L/h | Table 2, CLD (RSE 9.6%) |
 | `lvp` | log(3.84) L | Table 2, VP (RSE 3.2%) |
-| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Table 2 footnotes a and c; Discussion ('fixed exponent of 0.75') |
-| `e_wt_vc`, `e_wt_vp` | 1, fixed | Table 2 footnote b; Discussion ('fixed exponent of 1.0') |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, fixed | Table 2 footnotes a and c; Discussion ('fixed exponent of 0.75') |
+| `cov_wt_vc`, `cov_wt_vp` | 1, fixed | Table 2 footnote b; Discussion ('fixed exponent of 1.0') |
 | `etalcl` | 0.0734 | Table 2, IIV-CL (RSE 27.9%) |
 | cov(`etalcl`, `etalvc`) | 0.0741 | Table 2, IIV-CL-VC (footnote d: covariance; RSE 30.0%) |
 | `etalvc` | 0.132 | Table 2, IIV-VC (RSE 21.0%) |
@@ -83,10 +83,10 @@ th <- ui$theta
 typ_par <- function(wt) {
   tibble::tibble(
     WT = wt,
-    cl = (exp(th[["lcl_nonrenal"]]) + exp(th[["lcl_renal"]])) * (wt / 70)^th[["e_wt_cl"]],
-    vc = exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]],
-    q = exp(th[["lq"]]) * (wt / 70)^th[["e_wt_q"]],
-    vp = exp(th[["lvp"]]) * (wt / 70)^th[["e_wt_vp"]]
+    cl = (exp(th[["lcl_nonrenal"]]) + exp(th[["lcl_renal"]])) * (wt / 70)^th[["cov_wt_cl"]],
+    vc = exp(th[["lvc"]]) * (wt / 70)^th[["cov_wt_vc"]],
+    q = exp(th[["lq"]]) * (wt / 70)^th[["cov_wt_q"]],
+    vp = exp(th[["lvp"]]) * (wt / 70)^th[["cov_wt_vp"]]
   ) |>
     dplyr::mutate(
       k10 = cl / vc, k12 = q / vc, k21 = q / vp,

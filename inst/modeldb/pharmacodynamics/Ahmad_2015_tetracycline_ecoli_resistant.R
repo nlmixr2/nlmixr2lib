@@ -43,7 +43,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
   )
   vignette <- "Ahmad_2015_tetracycline_ecoli"
 
-  paper_specific_parameters <- c("cfu0", "lkgrowth", "micref")
+  paper_specific_parameters <- c("cfu0", "micref")
   units <- list(
     time = "h",
     dosing = "not applicable (static in-vitro concentration supplied as the CONC_TETRACYCLINE_MGL covariate)",
@@ -142,7 +142,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     #   alpha(c) = alphamax - alphamax*(c/EC50)^gamma/(1+(c/EC50)^gamma)
     #            = alphamax / (1 + (c/EC50)^gamma)
     # =================================================================
-    lkgrowth <- log(1.85)
+    lkgrow <- log(1.85)
     label("Log maximum net growth rate without tetracycline alphamax (1/h)") # Figure 3b (digitised): alphamax about 1.85 /h, no susceptible-vs-resistant difference (P = 0.97)
 
     # EC50 increases linearly with MIC on a log-log scale (Figure 3d,
@@ -151,7 +151,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     # the intercept as EC50 at the reference MIC of 1 ug/mL.
     lec50 <- log(0.493)
     label("Log tetracycline EC50 at the reference MIC of 1 ug/mL (ug/mL)") # Figure 3d (digitised): log-log intercept, EC50 = 0.493 ug/mL at MIC = 1 ug/mL
-    e_mic_ec50 <- 1.001
+    cov_mic_ec50 <- 1.001
     label("Log-log slope of EC50 on MIC, power exponent (unitless)") # Figure 3d (digitised): slope 1.001 on log-log scale, R^2 = 0.99 (EC50 approximately proportional to MIC)
     micref <- fixed(1)
     label("Reference MIC for the EC50-MIC power relationship (ug/mL)") # design constant: EC50 intercept is referenced to MIC = 1 ug/mL
@@ -169,17 +169,17 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     hill <- exp(lhill)
 
     # EC50 as a power function of the strain MIC (Figure 3d log-log line).
-    ec50 <- exp(lec50) * (MIC / micref)^e_mic_ec50
+    ec50 <- exp(lec50) * (MIC / micref)^cov_mic_ec50
 
     # Ahmad 2015 Equation 2 (simplified): net E. coli growth rate under a
     # static tetracycline concentration. alpha = alphamax at zero drug and
     # declines toward zero (bacteriostatic: the net growth rate is bounded
     # below by zero, not negative) as concentration rises.
-    alpha <- kgrowth / (1 + (CONC_TETRACYCLINE_MGL / ec50)^hill)
+    alpha <- kgrow / (1 + (CONC_TETRACYCLINE_MGL / ec50)^hill)
 
     # Equation 1 growth: with a constant net rate the exponential-phase
     # count (OD taken proportional to CFU) grows as cfu0 * exp(alpha * t),

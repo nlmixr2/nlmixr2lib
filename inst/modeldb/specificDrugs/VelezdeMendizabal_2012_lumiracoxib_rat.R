@@ -136,7 +136,7 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # (6.5) and the Erlang factorial NC! is implemented as the gamma
     # function Gamma(NC+1) via lgammafn() in the model() block so that
     # non-integer NC is handled smoothly. K_TR is the canonical
-    # transit-rate name from parameter-names.md (ktr).
+    # transit-rate name from data-raw/registers/parameters/ (ktr).
     # ---------------------------------------------------------------------
     lnc             <- log(6.5)   ; label("Erlang transit-chain length NC (count)")                      # Table I: NC = 6.5 (CV 4.92%); IAV 11.09% (CV 21.13%)
     lktr            <- log(0.233) ; label("Transit-chain rate K_TR (1/min)")                             # Table I: K_TR = 0.233 (CV 4.20%)

@@ -80,10 +80,10 @@ Martinez_2019_alirocumab <- function() {
 
     # Covariate effects (additive on CLL, additive on Km, power on V3; Martinez 2019 Table 2 and equations).
     # Additive slopes on CL are in L/h in the paper and converted to L/day (x24).
-    e_wt_cl       <-  2.92e-4 * 24; label("Additive slope of (WT - 82.9 kg) on CLL (L/day/kg)")                 # Martinez 2019 Table 2 (2.92e-4 L/h/kg)
-    e_conmed_statin_cl   <-  6.44e-3 * 24; label("Additive effect of CONMED_STATIN on CLL; when CONMED_STATIN=1 (L/day)")                 # Martinez 2019 Table 2 (6.44e-3 L/h)
-    e_age_vp      <-  0.310;        label("Power exponent of AGE/60 on peripheral volume V3 (unitless)")            # Martinez 2019 Table 2
-    e_fpcsk9_km   <- -0.541;        label("Additive slope of (FPCSK9/72.9) on Km; per unit of FPCSK9/72.9 (mg/L)")   # Martinez 2019 Table 2
+    cov_wt_cl       <-  2.92e-4 * 24; label("Additive slope of (WT - 82.9 kg) on CLL (L/day/kg)")                 # Martinez 2019 Table 2 (2.92e-4 L/h/kg)
+    cov_conmed_statin_cl   <-  6.44e-3 * 24; label("Additive effect of CONMED_STATIN on CLL; when CONMED_STATIN=1 (L/day)")                 # Martinez 2019 Table 2 (6.44e-3 L/h)
+    cov_age_vp      <-  0.310;        label("Power exponent of AGE/60 on peripheral volume V3 (unitless)")            # Martinez 2019 Table 2
+    cov_fpcsk9_km   <- -0.541;        label("Additive slope of (FPCSK9/72.9) on Km; per unit of FPCSK9/72.9 (mg/L)")   # Martinez 2019 Table 2
 
     # Inter-individual variability. Martinez 2019 Table 2 reports omega^2 directly (NONMEM variance for
     # the exponential error model on CL, V2, V3, Km). The paper notes that LAG, Q, Ka, and Vm had no IIV.
@@ -105,14 +105,14 @@ Martinez_2019_alirocumab <- function() {
     # exponential inter-individual variability to the typical value.
 
     # Linear clearance: additive covariate model for WT (relative to 82.9 kg) and CONMED_STATIN.
-    cl_tv <- exp(lcl) + e_wt_cl * (WT - 82.9) + e_conmed_statin_cl * CONMED_STATIN
+    cl_tv <- exp(lcl) + cov_wt_cl * (WT - 82.9) + cov_conmed_statin_cl * CONMED_STATIN
     cl    <- cl_tv * exp(etalcl)
 
     # Central volume (V2): no covariates.
     vc <- exp(lvc + etalvc)
 
     # Peripheral volume (V3): power-form age effect relative to 60 y.
-    vp_tv <- exp(lvp) * (AGE / 60)^e_age_vp
+    vp_tv <- exp(lvp) * (AGE / 60)^cov_age_vp
     vp    <- vp_tv * exp(etalvp)
 
     # Intercompartmental clearance, absorption rate, and Vm: no IIV per the paper.
@@ -121,7 +121,7 @@ Martinez_2019_alirocumab <- function() {
     vmax <- exp(lvmax)
 
     # Michaelis-Menten Km: additive linear-deviation effect of free PCSK9 (reference 72.9 ng/mL).
-    km_tv <- exp(lkm) + e_fpcsk9_km * (FPCSK9 / 72.9)
+    km_tv <- exp(lkm) + cov_fpcsk9_km * (FPCSK9 / 72.9)
     km    <- km_tv * exp(etalkm)
 
     # Bioavailability on logit scale with IIV (logit-space).

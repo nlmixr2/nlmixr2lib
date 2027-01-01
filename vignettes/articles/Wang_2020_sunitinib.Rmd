@@ -72,7 +72,7 @@ model_names <- c(
   "Wang_2020_sunitinib", "Wang_2020_sunitinib_su12662",
   paste0("Wang_2020_sunitinib_", c("anc", "plt", "wbc", "lymphocytes", "hb", "alt", "ast", "dbp"))
 )
-pk_names <- c("lka", "ltlag", "lcl", "lvc", "lvp", "lq", "e_bsa_cl", "e_bsa_vc", "etalcl", "etalvc", "etalka")
+pk_names <- c("lka", "ltlag", "lcl", "lvc", "lvp", "lq", "cov_bsa_cl", "cov_bsa_vc", "etalcl", "etalvc", "etalka")
 trace_one <- function(nm) {
   ui <- rxode2::rxode(readModelDb(nm))
   ini <- ui$iniDf

@@ -59,8 +59,8 @@ Salinger_2013_magnesiumSulfate <- function() {
     lrbase     <- log(20.8);  label("Endogenous steady-state baseline magnesium (mg/L)")      # Salinger 2013 Table 2 (0.85 mmol/L = 2.08 mg/dL = 20.8 mg/L)
 
     # Covariate effects from Salinger 2013 Table 2.
-    e_wt_vc    <- 0.692; label("Power exponent of body weight on V (unitless)")              # Salinger 2013 Table 2
-    e_creat_cl <- 1.48;  label("Power exponent of (0.8 / serum creatinine) on CL (unitless)") # Salinger 2013 Table 2
+    cov_wt_vc    <- 0.692; label("Power exponent of body weight on V (unitless)")              # Salinger 2013 Table 2
+    cov_creat_cl <- 1.48;  label("Power exponent of (0.8 / serum creatinine) on CL (unitless)") # Salinger 2013 Table 2
 
     # No inter-individual variability is included. Salinger 2013 Methods state:
     # "because we had only a single data point per woman, we did not attempt to
@@ -78,8 +78,8 @@ Salinger_2013_magnesiumSulfate <- function() {
     # Power covariate forms per the Salinger 2013 Table 2 footnote:
     #   V_i  = V  * (WT_i  / 55)^theta_1
     #   CL_i = CL * (0.8 / CREAT_i)^theta_2  (inverse normalisation: higher SCR -> lower CL)
-    cl <- exp(lcl) * (0.8 / CREAT)^e_creat_cl
-    vc <- exp(lvc) * (WT  / 55)^e_wt_vc
+    cl <- exp(lcl) * (0.8 / CREAT)^cov_creat_cl
+    vc <- exp(lvc) * (WT  / 55)^cov_wt_vc
     ka <- exp(lka)
     rbase <- exp(lrbase)
 

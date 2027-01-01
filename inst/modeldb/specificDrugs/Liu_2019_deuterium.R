@@ -66,9 +66,9 @@ Liu_2019_deuterium <- function() {
     lcl_infant <- -0.16
     label("Infant water clearance to the outside CLbo at infant WT = 5 kg (L/day)") # Eq. 17 'ln CLbo,i = N(-0.16, 0.17) + N(0.17, 0.03) ln(BWTi/5kg)'; exp(-0.16 + 0.171^2/2) = 0.864 = Table S6.1 'CLbo (L/day) 0.864'
 
-    e_wt_vc <- 0.62
+    cov_wt_vc <- 0.62
     label("Power exponent of maternal weight on Vm (unitless)") # Eq. 16 'N(0.62, 0.04)'
-    e_wt_infant_cl_infant <- 0.17
+    cov_wt_infant_cl_infant <- 0.17
     label("Power exponent of infant weight on CLbo (unitless)") # Eq. 17 'N(0.17, 0.03)'
 
     # Between-subject variability: log-normal (Eq. 8). Variances are the
@@ -104,10 +104,10 @@ Liu_2019_deuterium <- function() {
     tbw_infant <- exp(-0.427 + 0.963 * log(WT_INFANT))
     vc_infant <- 1.041 * tbw_infant
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- exp(lkel + etalkel)
     cl_milk <- exp(lcl_milk + etalcl_milk)
-    cl_infant <- exp(lcl_infant + etalcl_infant) * (WT_INFANT / 5)^e_wt_infant_cl_infant
+    cl_infant <- exp(lcl_infant + etalcl_infant) * (WT_INFANT / 5)^cov_wt_infant_cl_infant
 
     # Eqs. 1-4: kmb = CLmb / Vm, kbo = CLbo / Vb; kmm is the TOTAL maternal
     # elimination rate constant, so the lactation flow kmb * Am is part of

@@ -1,0 +1,430 @@
+---
+title: "Coproporphyrin I and pitavastatin OATP1B models in chronic kidney disease (Takita 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Coproporphyrin I and pitavastatin OATP1B models in chronic kidney disease (Takita 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Takita 2022 asked why patients with chronic kidney disease (CKD) show both a
+higher baseline of the endogenous OATP1B biomarker coproporphyrin I (CPI) and a
+larger CPI-rifampicin interaction than healthy participants, while the
+pitavastatin-rifampicin interaction is barely changed by the disease. The paper
+extended the healthy-population CPI PBPK model of Takita 2021
+(`Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk`) to the CKD population and
+built a companion semi-mechanistic pitavastatin model from the same subjects.
+Two model files are packaged, both from the paper's final (main) model, Table 1:
+
+* `Takita_2022_pitavastatin_pbpk` -- pitavastatin, a selective OATP1B clinical
+  probe, as a semi-mechanistic multi-compartment PBPK model. CKD reduces the
+  hepatic active uptake clearance by 29% (mild) and 39% (moderate-to-severe).
+* `Takita_2022_coproporphyrin_I_rifampicin_pbpk` -- CPI as a five-state
+  semi-mechanistic liver PBPK model, jointly modelled with a one-compartment
+  rifampicin perpetrator that competitively inhibits CPI active uptake. CKD
+  raises fu,p (lower albumin), lowers active uptake (the same effect estimated
+  from pitavastatin), lowers renal clearance with eGFR, and lowers synthesis in
+  moderate-to-severe CKD.
+
+```{r models}
+mod_pita <- readModelDb("Takita_2022_pitavastatin_pbpk")
+mod_cpi <- readModelDb("Takita_2022_coproporphyrin_I_rifampicin_pbpk")
+ui_pita <- rxode2::rxode2(mod_pita)
+ui_cpi <- rxode2::rxode2(mod_cpi)
+```
+
+* Citation: `r ui_cpi$reference`
+* Article: <https://doi.org/10.1002/cpt.2672> (PMC9540787). The supplement holds
+  Appendix S1 (model equations S1-S28, fixed in-vitro parameters in Tables
+  S1-S2) and the deposited Monolix model code.
+* Source study: Tatosian et al. 2020 (Clin Pharmacol Ther 108(3):529-541), a
+  probe-drug cocktail with and without a single 600 mg oral rifampicin dose in
+  32 individuals (6-7 each: healthy, mild, moderate and severe CKD).
+
+# Population
+
+Reported clinical data from 32 individuals categorised by eGFR as healthy
+(>90), mild (60-89), moderate (30-59) and severe (15-29 mL/min/1.73 m2) CKD were
+used; end-stage (<15) patients were excluded. On both occasions a microdose
+probe cocktail (including pitavastatin) was given orally; on the interaction
+occasion a single 600 mg oral rifampicin dose was co-administered. Plasma (CPI
+and pitavastatin) and urine (CPI) data were used. The models were fit in Monolix
+2019R2 with log-normal between-participant variability and combined proportional
+and additive residual error.
+
+Representative covariate values per CKD group are taken from the paper (Table
+S1 for albumin, the eGFR bands for renal function):
+
+```{r cohort}
+groups <- tibble::tribble(
+  ~group,     ~stage, ~egfr, ~alb_gdL, ~wt,
+  "Healthy",  1L,     120,   4.39,     83,
+  "Mild",     2L,     75,    4.39,     83,
+  "Moderate", 3L,     45,    4.50,     83,
+  "Severe",   4L,     22,    3.87,     83
+) |>
+  mutate(
+    ALB = alb_gdL * 10, # SI g/L for the ALB covariate
+    group = factor(group, levels = c("Healthy", "Mild", "Moderate", "Severe"))
+  )
+knitr::kable(groups, digits = 2)
+```
+
+# Source trace
+
+| Element | Source location | Value / form |
+|---|---|---|
+| Pitavastatin blood / tissue / liver ODEs | Eqs. S1-S6; Monolix method file | semi-mechanistic liver with active + passive uptake, biliary clearance |
+| Pitavastatin CKD effect on active uptake | Eq. 3 (Eq. S10) | `CLactive,Gx = CLactive,HV (1 - COV_CLactive,Gx)` |
+| CPI blood / liver vascular / liver tissue ODEs | Eqs. 1-7; Monolix method file | synthesis into blood (FLsyn = 0), active + passive uptake, biliary + renal clearance |
+| CPI fu,p from albumin | Eq. 2 | `fu,p,i = 1 / (1 + (1 - fu,p,HV) P_i / (fu,p,HV P_HV))` |
+| CPI CKD effect on renal clearance | Eq. 4 | `CLR,i = CLR,HV (eGFR_i / 120)^COV_CLR` |
+| CPI CKD effect on synthesis (mod/severe) | Eq. 5 | `ksyn,i = ksyn,HV&mild (eGFR_i / 60)^COV_ksyn` |
+| Rifampicin one-compartment model | Eqs. S16-S20 | zero-order absorption (Tk0), lag, CL and V with body-weight and sex covariates |
+| Rifampicin inhibition of CPI active uptake | Eqs. 6-7 | `CLactive / (1 + CRif / Ki)` on total plasma rifampicin |
+| Pitavastatin / CPI / rifampicin parameter estimates | Table 1 | see table below |
+| Fixed in-vitro / physiological constants | Tables S1-S2, method file | fixed |
+
+```{r param-table}
+# Table 1 of Takita 2022 (final/main model), transcribed and checked against
+# the packaged files.
+tab <- tibble::tribble(
+  ~parameter,                        ~paper,    ~ui,      ~name,                   ~transform,
+  "PTV ka (/h)",                     0.727,     "pita",   "lka",                   "exp",
+  "PTV CLB (L/h)",                   240,       "pita",   "lcl_bile",              "exp",
+  "PTV Kp",                          3.46,      "pita",   "lkp_peripheral",        "exp",
+  "PTV COV_CLactive,G2",             0.29,      "pita",   "cov_clact_g2",          "none",
+  "PTV COV_CLactive,G34",            0.39,      "pita",   "cov_clact_g34",         "none",
+  "PTV sigma prop",                  0.271,     "pita",   "propSd",                "none",
+  "CPI ksyn (nmol/h)",               10.6,      "cpi",    "lksyn",                 "exp",
+  "CPI CLB (L/h)",                   7.23,      "cpi",    "lcl_bile",              "exp",
+  "CPI CLR,HV (L/h)",                4.58,      "cpi",    "lcl_renal",             "exp",
+  "CPI Vc (L)",                      11,        "cpi",    "lvc",                   "exp",
+  "CPI CLactive (L/h)",              1040,      "cpi",    "lps_act",               "exp",
+  "CPI Ki (umol/L)",                 0.345,     "cpi",    "lki",                   "exp",
+  "CPI COV_CLR",                     1.05,      "cpi",    "cov_clr",               "none",
+  "CPI COV_ksyn",                    0.225,     "cpi",    "cov_ksyn",              "none",
+  "RIF CLRIF (L/h)",                 6.35,      "cpi",    "lcl_rif",               "exp",
+  "RIF VRIF (L)",                    38.3,      "cpi",    "lv_rif",                "exp",
+  "RIF Tk0,male (h)",                0.716,     "cpi",    "ltk0_rif",              "exp",
+  "RIF Tlag (h)",                    0.401,     "cpi",    "ltlag_rif",             "exp"
+)
+getv <- function(which, nm, tr) {
+  u <- if (which == "pita") ui_pita else ui_cpi
+  v <- u$theta[[nm]]
+  if (tr == "exp") exp(v) else v
+}
+tab <- tab |>
+  rowwise() |>
+  mutate(file = getv(ui, name, transform)) |>
+  ungroup()
+stopifnot(all(abs(tab$file / tab$paper - 1) < 1e-6))
+tab |>
+  select(parameter, paper, file) |>
+  dplyr::rename("Parameter" = parameter, "Table 1" = paper, "File" = file) |>
+  knitr::kable(digits = 4)
+```
+
+# Pitavastatin exposure increases in CKD (Figures S1-S2)
+
+Pitavastatin hepatic uptake is flow-limited (the active-uptake clearance of
+several thousand L/h greatly exceeds hepatic blood flow of about 90 L/h), so a
+29-39% fall in active uptake raises pitavastatin AUC sub-proportionally. The
+paper reports roughly 31% higher pitavastatin exposure in CKD. Typical-value
+(deterministic) profiles are simulated for each CKD group with an oral
+microdose.
+
+```{r pita-sim}
+pita_dose_nmol <- 2372 # nominal 1 mg microdose; model is linear so shape is dose-invariant
+pita_times <- c(seq(0, 4, by = 0.25), seq(4.5, 48, by = 0.5))
+pita_ev <- function(g) {
+  as.data.frame(bind_rows(
+    tibble::tibble(id = g$stage, time = 0, evid = 1L, amt = pita_dose_nmol,
+                   cmt = "depot", WT = g$wt, CHRONIC_KIDNEY_DISEASE_STAGE = g$stage),
+    tibble::tibble(id = g$stage, time = pita_times, evid = 0L, amt = 0,
+                   cmt = "central", WT = g$wt, CHRONIC_KIDNEY_DISEASE_STAGE = g$stage)
+  )) |> arrange(time, desc(evid))
+}
+pita_sim <- bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  rxode2::rxSolve(rxode2::zeroRe(ui_pita), events = pita_ev(g)) |>
+    as.data.frame() |>
+    mutate(group = g$group)
+}))
+stopifnot(!anyNA(pita_sim$Cc), all(pita_sim$Cc >= -1e-6 * max(pita_sim$Cc)))
+
+ggplot(pita_sim, aes(time, Cc, colour = group)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma pitavastatin (nmol/L)", colour = "CKD group",
+       caption = "Typical-value pitavastatin profiles by CKD group (Takita 2022).") +
+  theme_bw()
+```
+
+```{r pita-nca}
+pita_nca_in <- pita_sim |>
+  group_by(group) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  mutate(id = as.integer(group))
+conc_pita <- PKNCA::PKNCAconc(pita_nca_in, Cc ~ time | group / id)
+int_pita <- data.frame(start = 0, end = 48, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+res_pita <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_pita, intervals = int_pita))
+pita_tab <- as.data.frame(res_pita$result) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+auc_h <- pita_tab$auclast[pita_tab$group == "Healthy"]
+pita_tab <- pita_tab |>
+  mutate(auc_ratio = auclast / auc_h) |>
+  arrange(group)
+pita_tab |>
+  dplyr::rename("CKD group" = group, "Cmax (nmol/L)" = cmax,
+                "Tmax (h)" = tmax, "AUClast (nmol*h/L)" = auclast,
+                "AUC ratio vs healthy" = auc_ratio) |>
+  knitr::kable(digits = 3)
+
+sev_ratio <- pita_tab$auc_ratio[pita_tab$group == "Severe"]
+stopifnot(
+  # Every CKD group has higher pitavastatin exposure than healthy (reduced
+  # active uptake). The moderate-to-severe ordering is not strictly monotone
+  # because severe CKD carries a higher measured plasma fu,p (Table S1:
+  # 0.0037 vs 0.0031), which slightly increases unbound hepatic uptake.
+  all(pita_tab$auc_ratio[pita_tab$group != "Healthy"] > 1),
+  # Sub-proportional to the 39% active-uptake drop; the paper observed
+  # roughly 31% higher pitavastatin exposure in CKD.
+  sev_ratio > 1.1, sev_ratio < 1.6
+)
+cat("Severe-CKD pitavastatin AUC is", round(100 * (sev_ratio - 1)), "% higher than healthy",
+    "(paper: ~31% higher exposure in CKD).\n")
+```
+
+# CPI baseline rises and urine falls in CKD (Figures 3-4)
+
+The CPI model starts at each subject's analytical inhibitor-free steady state.
+Without rifampicin, plasma CPI must hold flat and the total CPI amount in the
+body plus excreta must grow by exactly the (CKD-adjusted) synthesis rate per
+hour.
+
+```{r cpi-baseline}
+cpi_times <- c(0, 6, 12, 24, 48, 120, 240)
+cpi_obs <- function(g) {
+  tibble::tibble(id = g$stage, time = cpi_times, evid = 0L, amt = 0, dvid = 1L,
+                 WT = g$wt, SEXF = 0, CRCL = g$egfr, ALB = g$ALB,
+                 CHRONIC_KIDNEY_DISEASE_STAGE = g$stage)
+}
+cpi_base <- bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  rxode2::rxSolve(rxode2::zeroRe(ui_cpi), events = as.data.frame(cpi_obs(g)),
+                  keep = "CHRONIC_KIDNEY_DISEASE_STAGE") |>
+    as.data.frame() |>
+    mutate(group = g$group,
+           total = central + is_liver + int_liver + urine + a_bile)
+}))
+stopifnot(!anyNA(cpi_base$Cc))
+
+base_sum <- cpi_base |>
+  group_by(group) |>
+  summarise(
+    Cc0 = Cc[time == 0],
+    drift = Cc[time == 240] / Cc[time == 0] - 1,
+    flux_in = (total[time == 240] - total[time == 0]) / 240,
+    urine_48h = urine[time == 48],
+    .groups = "drop"
+  ) |>
+  mutate(baseline_ratio = Cc0 / Cc0[group == "Healthy"],
+         urine_ratio = urine_48h / urine_48h[group == "Healthy"])
+base_sum <- base_sum |> arrange(group)
+stopifnot(all(abs(base_sum$drift) < 1e-4)) # steady state holds (no rifampicin)
+base_sum |>
+  select(group, Cc0, baseline_ratio, urine_48h, urine_ratio, drift) |>
+  dplyr::rename("CKD group" = group, "Baseline CPI (nmol/L)" = Cc0,
+                "Baseline vs healthy" = baseline_ratio,
+                "Urine CPI 48 h (nmol)" = urine_48h,
+                "Urine vs healthy" = urine_ratio,
+                "Drift over 240 h" = drift) |>
+  knitr::kable(digits = c(0, 4, 3, 2, 3, 6))
+
+stopifnot(
+  # Every CKD group has a higher CPI baseline than healthy: the reduced active
+  # uptake and renal clearance dominate. The rise is nonlinear across severity
+  # (not strictly monotone) because the severe-CKD falls in synthesis and the
+  # increase in fu,p partly offset it, exactly as the paper describes.
+  all(base_sum$baseline_ratio[base_sum$group != "Healthy"] > 1),
+  # Renal elimination of CPI collapses in severe CKD (CLR falls with eGFR).
+  base_sum$urine_ratio[base_sum$group == "Severe"] < 0.5
+)
+```
+
+# Rifampicin-CPI interaction increases in CKD (Figure 3b)
+
+A single 600 mg oral rifampicin dose (729 umol, zero-order absorption) is
+co-administered. The CPI AUC ratio (with rifampicin / without) is computed per
+CKD group from the simulated plasma CPI. The paper reports a larger CPI-rifampicin
+interaction in severe CKD than in healthy participants (observed ~1.6-fold).
+
+```{r cpi-ddi}
+rif_umol <- 600 / 822.94 * 1000 # 600 mg rifampicin -> umol
+ddi_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(12.5, 48, by = 0.5))))
+cpi_ddi_ev <- function(g, rif) {
+  obs <- tibble::tibble(id = g$stage, time = ddi_times, evid = 0L, amt = 0, dvid = 1L,
+                        WT = g$wt, SEXF = 0, CRCL = g$egfr, ALB = g$ALB,
+                        CHRONIC_KIDNEY_DISEASE_STAGE = g$stage)
+  if (rif) {
+    dose <- tibble::tibble(id = g$stage, time = 0, evid = 1L, amt = rif_umol,
+                           cmt = "rif_central", rate = -2, dvid = NA_integer_,
+                           WT = g$wt, SEXF = 0, CRCL = g$egfr, ALB = g$ALB,
+                           CHRONIC_KIDNEY_DISEASE_STAGE = g$stage)
+    obs <- bind_rows(dose, obs)
+  }
+  as.data.frame(obs) |> arrange(time, desc(evid))
+}
+cpi_ddi <- bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  bind_rows(
+    rxode2::rxSolve(rxode2::zeroRe(ui_cpi), events = cpi_ddi_ev(g, FALSE)) |>
+      as.data.frame() |> mutate(group = g$group, treatment = "Control"),
+    rxode2::rxSolve(rxode2::zeroRe(ui_cpi), events = cpi_ddi_ev(g, TRUE),
+                    addlKeepsCov = FALSE) |>
+      as.data.frame() |> mutate(group = g$group, treatment = "Rifampicin")
+  )
+}))
+stopifnot(!anyNA(cpi_ddi$Cc))
+
+auc_trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+aucr_tab <- cpi_ddi |>
+  group_by(group, treatment) |>
+  summarise(auc = auc_trap(time, Cc), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = treatment, values_from = auc) |>
+  mutate(AUCR = Rifampicin / Control) |>
+  mutate(AUCR_vs_healthy = AUCR / AUCR[group == "Healthy"])
+aucr_tab |>
+  dplyr::rename("CKD group" = group, "AUC control" = Control,
+                "AUC + rifampicin" = Rifampicin,
+                "CPI AUCR" = AUCR, "AUCR vs healthy" = AUCR_vs_healthy) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Rifampicin inhibits OATP1B: CPI AUCR > 1 in every group.
+  all(aucr_tab$AUCR > 1),
+  # The interaction grows with CKD severity (shift in fraction eliminated
+  # by OATP1B as renal elimination collapses); paper observed ~1.6-fold.
+  aucr_tab$AUCR_vs_healthy[aucr_tab$group == "Severe"] > 1.1
+)
+
+cpi_ddi |>
+  dplyr::filter(group %in% c("Healthy", "Severe")) |>
+  ggplot(aes(time, Cc, colour = group, linetype = treatment)) +
+  geom_line() +
+  labs(x = "Time after rifampicin 600 mg (h)", y = "Plasma CPI (nmol/L)",
+       colour = "CKD group", linetype = NULL,
+       caption = "Typical-value CPI with and without rifampicin (Takita 2022, Figure 3).") +
+  theme_bw()
+```
+
+# Shift in the fraction eliminated by OATP1B (Figure 5)
+
+The paper's mechanistic interpretation (Eqs. 6-7) is that CKD raises the
+fraction of a combined hepatic-renal substrate that is transported by OATP1B
+(fOATP1B), because renal elimination falls faster than hepatic uptake. For a
+CPI-equivalent drug (fe,urine,HV = 0.15, fOATP1B,HV = 0.85) the paper reports
+fOATP1B rising to about 0.97 in severe CKD, giving ~1.8-fold higher AUCR than
+in healthy participants. This closed-form relationship is reproduced directly.
+
+```{r fraction-oatp1b}
+# Figure 5 legend: relative clearances by CKD stage (healthy = 100%).
+# CLactive = 1 - COV_CLactive; CLR falls with eGFR.
+fig5 <- tibble::tribble(
+  ~group,     ~clactive_frac, ~clr_frac,
+  "Healthy",  1.00,           1.00,
+  "Mild",     0.71,           0.75,
+  "Moderate", 0.61,           0.50,
+  "Severe",   0.61,           0.13
+)
+f_oatp1b_hv <- 0.85
+f_nonoatp_hv <- 0.0 # CPI active uptake is OATP1B only
+fe_urine_hv <- 0.15
+frac_tab <- fig5 |>
+  mutate(
+    group = factor(group, levels = group),
+    fOATP1B = (f_oatp1b_hv * clactive_frac) /
+      (f_oatp1b_hv * clactive_frac + f_nonoatp_hv * clactive_frac +
+         fe_urine_hv * clr_frac)
+  ) |>
+  select(group, fOATP1B)
+frac_tab |>
+  dplyr::rename("CKD group" = group, "fOATP1B (CPI-equivalent)" = fOATP1B) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  abs(frac_tab$fOATP1B[frac_tab$group == "Healthy"] - 0.85) < 0.01,
+  # Severe CKD shifts the CPI-equivalent fraction transported by OATP1B from
+  # 0.85 to about 0.96 (paper: ~0.97), the mechanism of the larger interaction.
+  frac_tab$fOATP1B[frac_tab$group == "Severe"] > 0.95,
+  frac_tab$fOATP1B[frac_tab$group == "Severe"] >
+    frac_tab$fOATP1B[frac_tab$group == "Healthy"]
+)
+```
+
+# Assumptions and deviations
+
+* **Final (main) model, Table 1.** The paper also reports an alternative
+  scenario (Table S3) assuming no CKD effect on the minor non-OATP1B uptake
+  route (37% / 50% active-uptake decline). The deposited Monolix code for the
+  CPI + rifampicin model carries that alternative scenario's estimates and a
+  non-OATP flag set accordingly; the packaged models use the main-model
+  estimates from Table 1 (29% / 39% decline, applied to the whole active
+  uptake) that the paper's abstract and results quote throughout.
+* **Hepatic active and passive uptake scaling.** The deposited code parameterises
+  the intrinsic uptake clearances in uL/min per million hepatocytes and scales
+  them to L/h with the hepatocellularity (120e6 cells/g) and the liver-tissue
+  volume. For CPI the liver is held at a fixed 1.6 L, so the in-vivo clearance
+  is constant and is parameterised directly in L/h (CLactive 1040 L/h, Table 1).
+  For pitavastatin the liver volume scales with body weight, so the intrinsic
+  uL/min/10^6 cells value (798, deposited code) is kept and scaled per subject;
+  Table 1's 8136 L/h is the reported conversion using the 1.6 L CPI liver volume.
+* **Fixed constants from the deposited code.** Pitavastatin blood volume is the
+  method file's 5.3 L (Table S2 lists 5.4 L). The CPI blood-to-plasma ratio is
+  0.628, liver-tissue fraction unbound 0.19, pitavastatin liver-tissue fraction
+  unbound 0.053, all from the method file and Tables S1-S2.
+* **CPI fu,p from albumin.** The paper supplies per-subject fu,p as a regressor
+  computed from plasma albumin (Eq. 2). The packaged model reconstructs it in
+  `model()` from the `ALB` covariate (converted SI g/L to g/dL), with
+  fu,p,HV = 0.069 and reference albumin 4.39 g/dL.
+* **Pitavastatin fu,p by CKD group.** The paper used measured in-vitro values
+  per group (Table S1: 0.0030 / 0.0034 / 0.0031 / 0.0037); these are selected by
+  KDIGO stage in `model()`.
+* **Rifampicin as a jointly-fitted compartment.** The deposited "CPI and
+  Rifampicin model" fits the one-compartment rifampicin PK jointly with CPI, so
+  the packaged CPI model carries rifampicin as an ODE state (`rif_central`) with
+  zero-order absorption, lag, and body-weight / sex covariates, rather than
+  supplying rifampicin concentration as an external covariate. Its total plasma
+  concentration drives the competitive inhibition term.
+* **States are amounts.** The deposited code writes the blood and liver states
+  as concentrations; the packaged models hold amounts and divide by the volumes,
+  which is equivalent because the volumes are constant within a subject.
+* **Initial conditions.** The CPI model starts at each subject's analytical
+  inhibitor-free steady state (rifampicin absent at time zero), so a solve
+  begins at the CKD-adjusted CPI baseline.
+* **eGFR covariate.** The deposited data carried a BSA-corrected eGFR column and
+  a nominally separate GFR regressor that are the same individual renal-function
+  measure; both are represented by the single `CRCL` covariate (mL/min), with
+  reference 120 for renal clearance and 60 for synthesis, as in the code.
+* **Typical-value simulations.** The paper's VPCs used 5000 simulated subjects
+  per group; here deterministic typical-value profiles reproduce the structural
+  findings (baseline elevation, pitavastatin exposure increase, interaction
+  shift). The pitavastatin PBPK solve is stiff, so cohorts are kept small.
+* **Pitavastatin dose.** A nominal 1 mg (2372 nmol) oral microdose is used; the
+  model is linear, so the profile shape and all ratios are dose-invariant.
+* **No erratum.** Europe PMC links no correction notice to this article
+  (PMID 35652251) as of 2026-12-27.

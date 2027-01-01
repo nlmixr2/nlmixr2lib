@@ -156,12 +156,12 @@ Babaev_2025b_losartan <- function() {
     lk_enterocyte_intestine <- log(151.485); label("ABCB1 enterocyte-to-intestine efflux rate constant for GG/CC reference (1/h)") # Section 3.3 k_ent_int GG/CC = 151.485 1/h
 
     # ABCB1 genotype effects on enterocyte-to-intestine efflux (log shifts vs GG/CC)
-    e_abcb1_gtct_k_enterocyte_intestine <- log(101.800 / 151.485);   label("Log ratio of ABCB1 efflux rate for 2677GT/3435CT vs GG/CC (unitless)") # Section 3.3 k_ent_int GT/CT = 101.800 1/h
-    e_abcb1_tttt_k_enterocyte_intestine <- log(1.431e-12 / 151.485); label("Log ratio of ABCB1 efflux rate for 2677TT/3435TT vs GG/CC (unitless)") # Section 3.3 k_ent_int TT/TT = 1.431e-12 1/h
+    cov_abcb1_gtct_k_enterocyte_intestine <- log(101.800 / 151.485);   label("Log ratio of ABCB1 efflux rate for 2677GT/3435CT vs GG/CC (unitless)") # Section 3.3 k_ent_int GT/CT = 101.800 1/h
+    cov_abcb1_tttt_k_enterocyte_intestine <- log(1.431e-12 / 151.485); label("Log ratio of ABCB1 efflux rate for 2677TT/3435TT vs GG/CC (unitless)") # Section 3.3 k_ent_int TT/TT = 1.431e-12 1/h
 
     # Delayed CYP2C9 conversion of losartan to E-3174 and CYP2C9*3/*3 genotype shift
     lkmet            <- log(2.817);        label("CYP2C9 conversion rate constant of losartan to E-3174 for *1/*1 reference (1/h)") # Section 3.3 k_m CYP2C9*1/CYP2C9*1 = 2.817 1/h
-    e_cyp2c9_pm_kmet <- log(0.039 / 2.817); label("Log ratio of CYP2C9 conversion rate for *3/*3 vs *1/*1 (unitless)")              # Section 3.3 k_m CYP2C9*3/CYP2C9*3 = 0.039 1/h
+    cov_cyp2c9_pm_kmet <- log(0.039 / 2.817); label("Log ratio of CYP2C9 conversion rate for *3/*3 vs *1/*1 (unitless)")              # Section 3.3 k_m CYP2C9*3/CYP2C9*3 = 0.039 1/h
     ltlag_e3174      <- log(0.500);        label("Delay time before onset of CYP2C9 conversion of losartan to E-3174 (h)")          # Supplementary Table S9 T = 0.500 h (SBML: 0.500000)
 
     # E-max link from cumulative E-3174 AUC to AT1-receptor blocking activity k_block (Eq. 1)
@@ -193,11 +193,11 @@ Babaev_2025b_losartan <- function() {
     k_enterocyte_central   <- exp(lk_enterocyte_central)
     k_enterocyte_intestine <- exp(
       lk_enterocyte_intestine +
-        e_abcb1_gtct_k_enterocyte_intestine * abcb1_gtct +
-        e_abcb1_tttt_k_enterocyte_intestine * abcb1_tttt
+        cov_abcb1_gtct_k_enterocyte_intestine * abcb1_gtct +
+        cov_abcb1_tttt_k_enterocyte_intestine * abcb1_tttt
     )
 
-    kmet       <- exp(lkmet + e_cyp2c9_pm_kmet * CYP2C9_PM)
+    kmet       <- exp(lkmet + cov_cyp2c9_pm_kmet * CYP2C9_PM)
     tlag_e3174 <- exp(ltlag_e3174)
 
     emax  <- exp(lemax)

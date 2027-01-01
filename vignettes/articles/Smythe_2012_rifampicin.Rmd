@@ -37,9 +37,9 @@ Per-parameter origins are recorded next to each `ini()` entry in `inst/modeldb/s
 |---|---|---|
 | `lcl` (TV(CL/F)STD) | log(10.0 L/h) | Smythe 2012 Table 3: TV(CL/F)STD = 10.0 L/h (RSE 3.7%) |
 | `lvc` (TV(V/F)STD)  | log(86.7 L)   | Smythe 2012 Table 3: TV(V/F)STD = 86.7 L (RSE 2.3%) |
-| `e_fat_cl` (Ffat_CL/F)   | 0.311  | Smythe 2012 Table 3: (Ffat)CL/F = 0.311 (RSE 40.2%) |
-| `e_fat_vc` (Ffat_V/F)    | 0.188  | Smythe 2012 Table 3: (Ffat)V/F  = 0.188 (RSE 49.1%) |
-| `e_hiv_pos_vc` (V/F-HIV) | 0.296  | Smythe 2012 Table 3: V/F-HIV = 29.6% (RSE 17.2%) |
+| `cov_fat_cl` (Ffat_CL/F)   | 0.311  | Smythe 2012 Table 3: (Ffat)CL/F = 0.311 (RSE 40.2%) |
+| `cov_fat_vc` (Ffat_V/F)    | 0.188  | Smythe 2012 Table 3: (Ffat)V/F  = 0.188 (RSE 49.1%) |
+| `cov_hiv_pos_vc` (V/F-HIV) | 0.296  | Smythe 2012 Table 3: V/F-HIV = 29.6% (RSE 17.2%) |
 | `lmtt` (MTT)        | log(0.713 h) | Smythe 2012 Table 3: MTT = 0.713 h (RSE 1.6%) |
 | `ntr` (N)        | fixed(1)     | Smythe 2012 Table 3: "No. of transit compartments = 1 FIX" |
 | `lemax` (Emax)      | log(1.04)      | Smythe 2012 Table 3: Emax = 1.04 (RSE 2.6%) |

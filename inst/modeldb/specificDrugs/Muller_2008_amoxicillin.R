@@ -199,14 +199,14 @@ Muller_2008_amoxicillin <- function() {
     # Covariate effects on V2 (peripheral1) for the three-level labour
     # state, encoded as an additive-fractional model with before-labour
     # as the reference category:
-    #   V2_indiv = TVV2 * (1 + e_labor_active_vp     * LABOR_ACTIVE
-    #                        + e_labor_postpartum_vp * LABOR_POSTPARTUM)
+    #   V2_indiv = TVV2 * (1 + cov_labor_active_vp     * LABOR_ACTIVE
+    #                        + cov_labor_postpartum_vp * LABOR_POSTPARTUM)
     # Source: Muller 2008 Results paragraph 4 and Discussion paragraph 1
     # ('Compared with women before the onset of labour, V2 was decreased
     # with 13.7% during labour and 29.5% in the immediate postpartum
     # period').
-    e_labor_active_vp     <- -0.137;  label("LABOR_ACTIVE fractional effect on V2 (unitless)")      # Results paragraph 4
-    e_labor_postpartum_vp <- -0.295;  label("LABOR_POSTPARTUM fractional effect on V2 (unitless)")  # Results paragraph 4
+    cov_labor_active_vp     <- -0.137;  label("LABOR_ACTIVE fractional effect on V2 (unitless)")      # Results paragraph 4
+    cov_labor_postpartum_vp <- -0.295;  label("LABOR_POSTPARTUM fractional effect on V2 (unitless)")  # Results paragraph 4
 
     # Inter-individual variability. The variances below are the
     # 'Mean (model) x 10^-2' entries of Muller 2008 Table 2's
@@ -237,8 +237,8 @@ Muller_2008_amoxicillin <- function() {
     # The reference state (LABOR_ACTIVE = 0 AND LABOR_POSTPARTUM = 0) is
     # before labour; the during-labour and postpartum strata are paired
     # binary indicators (both = 1 is invalid by construction).
-    labor_vp_factor <- 1 + e_labor_active_vp     * LABOR_ACTIVE +
-                            e_labor_postpartum_vp * LABOR_POSTPARTUM
+    labor_vp_factor <- 1 + cov_labor_active_vp     * LABOR_ACTIVE +
+                            cov_labor_postpartum_vp * LABOR_POSTPARTUM
 
     # Individual disposition parameters.
     cl  <- exp(lcl  + etalcl)

@@ -96,8 +96,8 @@ here for review.
 | `lq` | `log(10.2)` L/h | Supp Table S2 row `Q` (95% CI 6.9, 13.5); also main Table 1 row `Q (L/h)`, source `MEM` |
 | `lvp` | `log(105)` L | Supp Table S2 row `Vperipheral` (95% CI 85.6, 124.4) |
 | `lfdepot` | `log(0.837)` | Supp Table S2 row `Foral` (95% CI 0.736, 0.938) |
-| `e_conmed_efv_cl` | `0.7235` | Derived: `(10.1 - 5.86) / 5.86`, from Supp Table S2 rows `CL` and `CLwith efavirenz` (10.1 L/h, 95% CI 9.09, 11.1) |
-| `e_conmed_efv_fdepot` | `-0.3632` | Derived: `(0.533 - 0.837) / 0.837`, from Supp Table S2 rows `Foral` and `Foral, with efavirenz` (0.533, 95% CI 0.427, 0.639) |
+| `cov_conmed_efv_cl` | `0.7235` | Derived: `(10.1 - 5.86) / 5.86`, from Supp Table S2 rows `CL` and `CLwith efavirenz` (10.1 L/h, 95% CI 9.09, 11.1) |
+| `cov_conmed_efv_fdepot` | `-0.3632` | Derived: `(0.533 - 0.837) / 0.837`, from Supp Table S2 rows `Foral` and `Foral, with efavirenz` (0.533, 95% CI 0.427, 0.639) |
 | `eta_study_lfdepot` | `0.043963` | Supp Table S2 `Foral` inter-study variability 21.2% (95% CI 0, 30.1); `omega^2 = log(1 + 0.212^2)` |
 | `addSd` | `0.214` ng/mL | Supp Table S2 `Intra-study variability in mean concentrations`, additive component (95% CI 0.157, 0.258) |
 | `propSd` | `0.084` | Supp Table S2 same block, proportional component 8.4% (95% CI 0, 12.2) |
@@ -573,8 +573,8 @@ further below.
 * **The covariate effects are derived, not transcribed.** Supplementary Table
   S2 reports the efavirenz condition as a second absolute value for clearance
   and for bioavailability rather than as a coefficient. The registry's
-  linear-deviation form needs a fraction, so `e_conmed_efv_cl` and
-  `e_conmed_efv_fdepot` are computed from the two published point estimates
+  linear-deviation form needs a fraction, so `cov_conmed_efv_cl` and
+  `cov_conmed_efv_fdepot` are computed from the two published point estimates
   in each pair. Both reproduce the published efavirenz value exactly:
   5.86 x (1 + 0.7235) = 10.1 L/h and 0.837 x (1 - 0.3632) = 0.533.
 * **Vss in Table 1 and the supplement differ slightly.** Table 1 reports Vss

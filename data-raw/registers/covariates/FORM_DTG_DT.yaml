@@ -23,6 +23,7 @@ source_aliases:
 example_models:
 - Chandasana_2023_dolutegravir.R
 - Chandasana_2024b_dolutegravir.R
+- Bevers_2025_dolutegravir.R
 notes: 'A dispersible tablet is a solid dosage form dispersed in water immediately
   before administration, so it is pharmaceutically distinct from the bedside-improvised
   `FORM_SUSPENSION` (crushed tablets), from `FORM_SOLUTION` (a manufactured oral liquid),

@@ -112,12 +112,12 @@ COV2 to creatinine clearance (normalised to 99 mL/min).
 | Parameter | Adult, n = 47 (Table 3 / Eqs. 3-4) | Pooled, n = 57 (Table 5 / Eqs. 5-6) |
 |---|---|---|
 | `lrbase_absDoseKidney` -- A_pop (Gy/cycle) | 4.3 (RSE 8.37%) | 4.37 (RSE 7.22) |
-| `e_activity_absDoseKidney` -- B_pop | 0.66 (RSE 23%) | 0.65 (RSE 22.0) |
-| `e_crcl_absDoseKidney` -- C_pop | -0.552 (RSE 37.3%) | -0.55 (RSE 35.1) |
-| `e_study_netter_p_crcl_absDoseKidney` | not in the model | +1.58 (RSE 37.5) |
+| `cov_activity_absDoseKidney` -- B_pop | 0.66 (RSE 23%) | 0.65 (RSE 22.0) |
+| `cov_crcl_absDoseKidney` -- C_pop | -0.552 (RSE 37.3%) | -0.55 (RSE 35.1) |
+| `cov_study_netter_p_crcl_absDoseKidney` | not in the model | +1.58 (RSE 37.5) |
 | `lrbase_absDoseBoneMarrow` -- D_pop (Gy/cycle) | 0.246 (RSE 11%) | 0.24 (RSE 8.90) |
-| `e_activity_absDoseBoneMarrow` -- E_pop | 0.597 (RSE 35.6%) | 0.52 (RSE 37.8) |
-| `e_crcl_absDoseBoneMarrow` -- F_pop | -1.11 (RSE 24.4%) | -1.18 (RSE 19.7) |
+| `cov_activity_absDoseBoneMarrow` -- E_pop | 0.597 (RSE 35.6%) | 0.52 (RSE 37.8) |
+| `cov_crcl_absDoseBoneMarrow` -- F_pop | -1.11 (RSE 24.4%) | -1.18 (RSE 19.7) |
 | `propSd_absDoseKidney` -- b1 | 0.515 (RSE 12.8%) | 0.48 (RSE 11.3) |
 | `propSd_absDoseBoneMarrow` -- b2 | 0.675 (RSE 14.3%) | 0.63 (RSE 12.5) |
 

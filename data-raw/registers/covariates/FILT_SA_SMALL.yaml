@@ -1,0 +1,27 @@
+names:
+- FILT_SA_SMALL
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the in-use extracorporeal renal-replacement-therapy
+  dialyzer or haemofilter is the smaller membrane-surface-area size within a discrete
+  filter set. 1 = smaller-surface-area filter (F6HPS, 1.3 m^2, KUF 13 mL/h/mmHg in
+  the founding example); 0 = standard or larger reference dialyzer (F8HPS 1.8 m^2
+  / KUF 18 mL/h/mmHg, or FX800 1.8 m^2 / KUF 63 mL/h/mmHg in the founding example).
+  Extends the `FILT_SA_*` discrete filter-size family (`FILT_SA_MED`, `FILT_SA_LARGE`)
+  for two-size cohorts where the larger/standard filter is the model's reference level
+  so the source paper's small-filter effect enters directly without sign/reference
+  inversion.
+reference_category: 0 (standard or larger reference dialyzer; F8HPS 1.8 m^2 or FX800
+  1.8 m^2 in the founding example).
+example_models: Jaspers_2022_nadroparin.R
+notes: Ratified 2026-12-28 to complement `FILT_SA_MED` and `FILT_SA_LARGE` in two-size
+  dialysis cohorts where the larger standard filter is the reference (both `F6HPS`
+  and `F8HPS` are low-flux membranes, so `FILT_FLUX_LOW` cannot distinguish them).
+  As with `FILT_SA_MED` and `FILT_SA_LARGE`, absolute membrane surface areas and ultrafiltration
+  coefficients (KUF) are paper-specific and must be recorded in per-model `covariateData[[FILT_SA_SMALL]]$notes`.
+  When a cohort spans three filter sizes, continue to follow the two-indicator `FILT_SA_MED`
+  / `FILT_SA_LARGE` convention documented in those entries; when a cohort spans continuous
+  surface areas, use `FILT_SA`.
+gloss: canonical for small-dialyzer / haemofilter membrane-surface-area indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

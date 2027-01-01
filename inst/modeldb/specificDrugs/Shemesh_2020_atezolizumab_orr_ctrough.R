@@ -110,7 +110,7 @@ Shemesh_2020_atezolizumab_orr_ctrough <- function() {
     # the source.
     # ==================================================================
     logit_ref <- -0.866; label("Logit of the probability of objective response (CR + PR, investigator-assessed RECIST 1.1) at CTROUGH = 0 ug/mL (unitless)")  # digitised from Figure 3B (exact curve end points; see comment block above)
-    e_ctrough_logit <- 0.0; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 10 ug/mL increase in Cycle-1 Cmin (unitless)")  # drawn exactly horizontal; slope 0 to drawing resolution, printed exploratory P = .998
+    cov_ctrough_logit <- 0.0; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 10 ug/mL increase in Cycle-1 Cmin (unitless)")  # drawn exactly horizontal; slope 0 to drawing resolution, printed exploratory P = .998
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -123,7 +123,7 @@ Shemesh_2020_atezolizumab_orr_ctrough <- function() {
     # Linear predictor, linear and uncentred in the exposure metric. The
     # divisor 10 converts the ug/mL data column into the per-10
     # unit in which the slope is expressed.
-    logit_orr <- logit_ref + e_ctrough_logit * (CTROUGH / 10)
+    logit_orr <- logit_ref + cov_ctrough_logit * (CTROUGH / 10)
 
     prob_orr_investigator <- expit(logit_orr)
 

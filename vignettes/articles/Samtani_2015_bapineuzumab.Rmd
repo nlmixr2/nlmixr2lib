@@ -52,28 +52,28 @@ here:
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
 | `lrbase` (theta_Ro) | log(19.2) points | Table 3 |
-| `e_t_diag_ad_rbase` (theta_Ro_YSO) | 0.017 /year | Table 3 |
-| `e_male_rbase` (theta_Ro_SEX) | 0.938 | Table 3 |
-| `e_apoe4_non_rbase` (theta_Ro_ApoE4_0) | 0.952 | Table 3 |
-| `e_conmed_ad_ge2_rbase` (theta_Ro_Comed) | 1.19 | Table 3 |
+| `cov_t_diag_ad_rbase` (theta_Ro_YSO) | 0.017 /year | Table 3 |
+| `cov_male_rbase` (theta_Ro_SEX) | 0.938 | Table 3 |
+| `cov_apoe4_non_rbase` (theta_Ro_ApoE4_0) | 0.952 | Table 3 |
+| `cov_conmed_ad_ge2_rbase` (theta_Ro_Comed) | 1.19 | Table 3 |
 | `sl` (theta_alpha) | 0.219 /year | Table 3 |
-| `e_t_diag_ad_sl` (theta_alpha_YSO) | 0.0506 /year | Table 3 |
-| `e_age_sl` (theta_alpha_AGE) | 1.08 | Table 3 |
-| `e_male_sl` (theta_alpha_SEX) | 1.05 | Table 3 |
-| `e_apoe4_non_sl` (theta_alpha_ApoE4_0) | 0.96 | Table 3 |
-| `e_apoe4_hom_sl` (theta_alpha_ApoE4_2) | 1.00 | Table 3 |
-| `e_conmed_ad_ge2_sl` (theta_alpha_Comed) | 1.11 | Table 3 |
+| `cov_t_diag_ad_sl` (theta_alpha_YSO) | 0.0506 /year | Table 3 |
+| `cov_age_sl` (theta_alpha_AGE) | 1.08 | Table 3 |
+| `cov_male_sl` (theta_alpha_SEX) | 1.05 | Table 3 |
+| `cov_apoe4_non_sl` (theta_alpha_ApoE4_0) | 0.96 | Table 3 |
+| `cov_apoe4_hom_sl` (theta_alpha_ApoE4_2) | 1.00 | Table 3 |
+| `cov_conmed_ad_ge2_sl` (theta_alpha_Comed) | 1.11 | Table 3 |
 | `lshape` (beta) | log(6.03) | Table 3 |
 | `emax_placebo` (theta_plbmax) | 0.696 points | Table 3 |
-| `e_mmse_emax_placebo` (theta_MMSE) | 0.582 points per MMSE point | Table 3 |
+| `cov_mmse_emax_placebo` (theta_MMSE) | 0.582 points per MMSE point | Table 3 |
 | `lkplacebo` (theta_kplb) | log(3.59) /year | Table 3 |
 | `etalrbase` variance | 0.377^2 = 0.142129 | Table 3 (SD of eta1) |
 | `etasl` variance | 0.171^2 = 0.029241 | Table 3 (SD of eta2) |
 | `etalrbase`-`etasl` covariance | 0.00988 | Table 3 footnote |
 | `ltau` (tau) | log(76.0) | Table 3 |
 | `cloglog_drop_p1` ... `_p6` | -4.320, -4.031, -3.904, -4.042, -3.865, -4.319 | Table 4 |
-| `e_adas_cog_drop` | 0.039 per point | Table 4 |
-| `e_age_drop` | 0.038 per year | Table 4 |
+| `cov_adas_cog_drop` | 0.039 per point | Table 4 |
+| `cov_age_drop` | 0.038 per year | Table 4 |
 | Richards function | `R(t) = 70 R0 / [(70^b - R0^b) exp(-a b t) + R0^b]^(1/b)` | Table 1, last row and footnote |
 | Covariate model | `R0 = 19.2 exp(0.017 YSO) Sex ApoE4 Comed exp(eta1)`; `alpha = 0.219 exp(-0.0506 YSO) (AGE/74)^-1.08 Sex ApoE4 Comed + eta2` | Table 3 footnote |
 | Placebo course | `[(-0.696 - 0.582 (MMSE - 21)) / 70] (1 - exp(-3.59 t))` | Table 3 footnote |
@@ -162,9 +162,9 @@ cov_tab <- data.frame(
                 "Men: progression-rate parameter 5% faster",
                 "Two AD comedications: progression rate 11% higher"),
   Paper_pct = c(-6, 19, -5, 5, 11),
-  Model_pct = round(100 * (c(th[["e_male_rbase"]], th[["e_conmed_ad_ge2_rbase"]],
-                             th[["e_apoe4_non_rbase"]], th[["e_male_sl"]],
-                             th[["e_conmed_ad_ge2_sl"]]) - 1), 1)
+  Model_pct = round(100 * (c(th[["cov_male_rbase"]], th[["cov_conmed_ad_ge2_rbase"]],
+                             th[["cov_apoe4_non_rbase"]], th[["cov_male_sl"]],
+                             th[["cov_conmed_ad_ge2_sl"]]) - 1), 1)
 )
 knitr::kable(cov_tab |> rename("Paper (%)" = Paper_pct, "Model (%)" = Model_pct))
 stopifnot(all(abs(cov_tab$Paper_pct - cov_tab$Model_pct) < 1))
@@ -299,10 +299,10 @@ cohort <- bind_rows(
 
 # Typical baseline for each patient's covariates; the eta that reproduces the
 # drawn baseline replaces the model's own baseline eta.
-typ_r0 <- with(cohort, exp(th[["lrbase"]]) * exp(th[["e_t_diag_ad_rbase"]] * T_DIAG_AD) *
-  th[["e_male_rbase"]]^(1 - SEXF) *
-  th[["e_apoe4_non_rbase"]]^(1 - APOE4_HET - APOE4_HOM) *
-  th[["e_conmed_ad_ge2_rbase"]]^CONMED_AD_GE2)
+typ_r0 <- with(cohort, exp(th[["lrbase"]]) * exp(th[["cov_t_diag_ad_rbase"]] * T_DIAG_AD) *
+  th[["cov_male_rbase"]]^(1 - SEXF) *
+  th[["cov_apoe4_non_rbase"]]^(1 - APOE4_HET - APOE4_HOM) *
+  th[["cov_conmed_ad_ge2_rbase"]]^CONMED_AD_GE2)
 cohort$etalrbase <- log(cohort$R0 / typ_r0)
 cohort$etasl <- rnorm(nrow(cohort), 0, sqrt(ui$omega["etasl", "etasl"]))
 
@@ -426,8 +426,8 @@ knitr::kable(per |> transmute(score, period_start_week = week,
                pivot_wider(names_from = score, names_prefix = "ADAS-cog ",
                            values_from = prob_dropout))
 th_d <- rxode2::rxode2(mod_drop)$theta
-stopifnot(abs(exp(th_d[["e_adas_cog_drop"]]) - 1.04) < 0.005,
-          abs(exp(th_d[["e_age_drop"]]) - 1.04) < 0.005)
+stopifnot(abs(exp(th_d[["cov_adas_cog_drop"]]) - 1.04) < 0.005,
+          abs(exp(th_d[["cov_age_drop"]]) - 1.04) < 0.005)
 ```
 
 # Assumptions and deviations

@@ -35,7 +35,7 @@ Lestner_2017_amphotericinB_liposomal_mouse <- function() {
   # in the central (plasma), peripheral, and cerebrum compartments; N is the
   # fungal density in the cerebrum (CFU/g). `cerebrum` and `fungus` are
   # genuinely paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: `cerebrum` holds a drug AMOUNT (not a
+  # data-raw/registers/compartments/: `cerebrum` holds a drug AMOUNT (not a
   # concentration, so it is not a `brain_<region>` state) and `fungus` holds an
   # organism density, not a drug.
   paper_specific_compartments <- c("cerebrum", "fungus")

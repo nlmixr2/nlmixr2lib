@@ -63,7 +63,7 @@ Bae_2026_busulfan <- function() {
     # Volume: V = theta1 * (BSA / 1.73)^theta2 (Table 3 footnote a).
     lvc <- log(42)
     label("Volume of distribution at BSA 1.73 m^2 (L)") # Table 3 'theta1; typical V value with BSA 1.73 m2' = 42 (RSE 2%)
-    e_bsa_vc <- 1.21
+    cov_bsa_vc <- 1.21
     label("Power exponent of BSA/1.73 on V (unitless)") # Table 3 'theta2; BSA exponent for V' = 1.21 (RSE 3%)
 
     # Clearance: CL = theta3 * (BSA / 1.73) * (1 - exp(-0.693 / theta4 * Age)) (Table 3 footnote b).
@@ -92,7 +92,7 @@ Bae_2026_busulfan <- function() {
     mat_cl <- 1 - exp(-0.693 / thalf_age_cl * AGE)
 
     cl <- exp(lcl + etalcl) * (BSA / 1.73) * mat_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.73)^e_bsa_vc
+    vc <- exp(lvc + etalvc) * (BSA / 1.73)^cov_bsa_vc
     ic50 <- exp(lic50)
     kenz <- exp(lkenz)
 

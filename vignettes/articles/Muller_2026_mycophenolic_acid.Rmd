@@ -58,10 +58,10 @@ collected here.
 | `lvc` | `log(5.09)` L | Table 2 Vc/F |
 | `lq` | `log(40.6)` L/h | Table 2 Q/F |
 | `lvp` | `log(142)` L | Table 2 Vp/F |
-| `e_wt_cl`, `e_wt_q` | `fixed(0.75)` | Table S1 footnote b; control file THETA(8), THETA(10) FIX |
-| `e_wt_vc`, `e_wt_vp` | `fixed(1)` | Table S1 footnote b; control file THETA(9), THETA(11) FIX |
-| `e_alb_cl` | 1.63 | Table 2 'Effect of albumin on CL/F' |
-| `e_crcl_cl` | 0.317 | Table 2 'Effect of eGFR on CL/F' |
+| `cov_wt_cl`, `cov_wt_q` | `fixed(0.75)` | Table S1 footnote b; control file THETA(8), THETA(10) FIX |
+| `cov_wt_vc`, `cov_wt_vp` | `fixed(1)` | Table S1 footnote b; control file THETA(9), THETA(11) FIX |
+| `cov_alb_cl` | 1.63 | Table 2 'Effect of albumin on CL/F' |
+| `cov_crcl_cl` | 0.317 | Table 2 'Effect of eGFR on CL/F' |
 | `etalcl` | 0.09063 | Table 2 IIV CL/F 30.8% CV; `log(1 + 0.308^2)` |
 | `etalq` | 0.1561 | Table 2 IIV Q/F 41.1% CV; `log(1 + 0.411^2)` |
 | `etaiov_lcl` | 0.07496, nested in `OCC` | Table 2 IOV CL/F 27.9% CV; `log(1 + 0.279^2)`; control file ETA(6)-ETA(9) |
@@ -84,11 +84,11 @@ ui <- rxode2::rxode(mod)
 th <- ui$theta
 
 typ <- function(wt, alb = 44, crcl = 107) {
-  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]] *
-    (44 / alb)^th[["e_alb_cl"]] * (crcl / 107)^th[["e_crcl_cl"]]
-  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
-  q <- exp(th[["lq"]]) * (wt / 70)^th[["e_wt_q"]]
-  vp <- exp(th[["lvp"]]) * (wt / 70)^th[["e_wt_vp"]]
+  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["cov_wt_cl"]] *
+    (44 / alb)^th[["cov_alb_cl"]] * (crcl / 107)^th[["cov_crcl_cl"]]
+  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["cov_wt_vc"]]
+  q <- exp(th[["lq"]]) * (wt / 70)^th[["cov_wt_q"]]
+  vp <- exp(th[["lvp"]]) * (wt / 70)^th[["cov_wt_vp"]]
   c(cl = cl, vc = vc, q = q, vp = vp)
 }
 
@@ -144,7 +144,7 @@ table3 <- tibble::tribble(
     group = factor(group, levels = group),
     wt_med = 70 * vc_med / exp(th[["lvc"]]),
     vp_vc_paper = vp_med / vc_med,
-    q_typ = exp(th[["lq"]]) * (wt_med / 70)^th[["e_wt_q"]],
+    q_typ = exp(th[["lq"]]) * (wt_med / 70)^th[["cov_wt_q"]],
     q_pct_diff = 100 * (q_typ / q_med - 1)
   )
 

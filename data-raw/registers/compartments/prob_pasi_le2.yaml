@@ -1,0 +1,13 @@
+names:
+- prob_pasi_le2
+role: Probability (0..1) that a patient with plaque psoriasis achieves an absolute
+  Psoriasis Area and Severity Index score of 2 or lower (PASI <= 2), a treat-to-target
+  clinical remission threshold independent of baseline PASI.
+example_models: Soenen_2022_secukinumab_pasi_le2.R
+notes: A probability output in `[0, 1]`, not a PASI score; follows the regex-validated
+  `prob_<endpoint>` family. Distinct from relative-reduction endpoints (`prob_pasi50`,
+  `prob_pasi75`, `prob_pasi90`), which depend on baseline PASI, and from `prob_pasi_le2_or_pasi90`,
+  which adds the PASI90 disjunction. Carries a placeholder additive residual because
+  the source likelihood is Bernoulli.
+gloss: canonical absolute PASI <= 2 responder-probability output
+section: Survival / dropout cumulative-hazard compartments

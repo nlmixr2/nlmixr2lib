@@ -20,7 +20,7 @@ notes: 'Reference: used with power scaling `(FENO / ref)^exponent`. Reference va
   moderate-to-severe asthma cohort; range 3-387 ppb). 25 ppb is also the conventional
   clinical cut-point separating low from intermediate type-2 inflammation in adults.
   Canonical name drops the `B` prefix of the common `BFENO` source column to match
-  the `EOS` / `IGE` / `ALB` pattern; baseline-vs-time-varying status is documented
+  the `EOS` / `IMMUNOGLOBULIN_E` / `ALB` pattern; baseline-vs-time-varying status is documented
   in `covariateData[[FENO]]$notes` per model. Record the expiratory flow rate in the
   model notes if the source paper used a non-standard one (values are strongly flow-dependent,
   so a FeNO measured at 100 or 200 mL/s is not interchangeable with the 50 mL/s standard).

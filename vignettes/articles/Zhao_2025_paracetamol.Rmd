@@ -683,7 +683,7 @@ sim_stoch |>
   `V_pcm/F` of 63.5 L/70 kg. This follows `Cleary_2023_risdiplam`, which
   encodes the same SMA-vs-healthy contrast on the same canonical.
 - **`MYO` is a new canonical covariate column,** registered in
-  `inst/references/covariate-columns.md` alongside this extraction; it
+  `data-raw/registers/covariates/` alongside this extraction; it
   joins the plasma clinical-chemistry biomarkers (`ALT`, `AST`, `TBILI`,
   `ALP`, `LDH`, `CPK`).
 - **Screened-but-unretained covariates.** Sex, age, BMI, fat-free mass, ALT,

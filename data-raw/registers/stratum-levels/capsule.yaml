@@ -8,7 +8,7 @@ role: Subgroup of a parameter (typically absorption rate `lka` or bioavailabilit
   `FORM_ODT` = 1), conventional tablet (`tablet`, `FORM_TABLET` = 1, or the reference
   tablet comparator when `FORM_ODT` = 0) or capsule (`capsule`, `FORM_CAPSULE` = 1),
   typically on `ltlag`, `lka`, `lmtt` or `lfdepot`. Every other `FORM_<X>` covariate
-  in covariate-columns.md supplies the level `<x>` once `formulation = "FORM_"` is
+  in data-raw/registers/covariates/ supplies the level `<x>` once `formulation = "FORM_"` is
   wired into `R/conventions.R::stratumCovariateFamilies`.
 source_aliases:
 - alias: STROMECTOL

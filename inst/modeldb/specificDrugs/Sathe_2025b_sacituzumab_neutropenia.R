@@ -89,14 +89,14 @@ Sathe_2025b_sacituzumab_neutropenia <- function() {
     # logit is -5.63 (RMS residual 0.004 on the probability scale); a
     # free fit returns an odds ratio of 1.376 against the printed 1.37.
     neutropenia_intercept <- -5.63; label("Logit of the probability of grade >= 1 neutropenia at CAVG_SG = 0 (unitless)") # digitised from Sathe 2025b Figure 3b with the slope held at the Table 3 value; no printed value exists
-    e_cav_neutropenia <- log(1.37); label("Log-odds of grade >= 1 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade >= 1: odds ratio 1.37 (1.26-1.50), significant
+    cov_cav_neutropenia <- log(1.37); label("Log-odds of grade >= 1 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade >= 1: odds ratio 1.37 (1.26-1.50), significant
 
     # Grade >= 3: digitised from the fitted solid curve of Figure 3c
     # (235 points over CAVG_SG 7.0-51.3 ug/mL). With the slope held at
     # log(1.09) the intercept is -1.68 (RMS residual 0.006); a free fit
     # returns an odds ratio of 1.093 against the printed 1.09.
     neutropenia_grade3_intercept <- -1.68; label("Logit of the probability of grade >= 3 neutropenia at CAVG_SG = 0 (unitless)") # digitised from Sathe 2025b Figure 3c with the slope held at the Table 3 value; no printed value exists
-    e_cav_neutropenia_grade3 <- log(1.09); label("Log-odds of grade >= 3 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade >= 3: odds ratio 1.09 (1.05-1.14), significant
+    cov_cav_neutropenia_grade3 <- log(1.09); label("Log-odds of grade >= 3 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade >= 3: odds ratio 1.09 (1.05-1.14), significant
 
     # Grade 4: neither printed nor plotted. Approximated as
     # logit(0.186) - log(1.03) * 22.1 = -2.13, from the Table 3 predicted
@@ -104,7 +104,7 @@ Sathe_2025b_sacituzumab_neutropenia <- function() {
     # CAVG_SG for neutropenia at 10 mg/kg (22.1 ug/mL). The same shortcut
     # applied to grade >= 3 gives -1.73 against the digitised -1.68.
     neutropenia_grade4_intercept <- -2.13; label("Logit of the probability of grade 4 neutropenia at CAVG_SG = 0 (unitless)") # approximated from Sathe 2025b Table 3 (0.186 at 10 mg/kg) and the Figure 3 caption mean CAVG_SG 22.1 ug/mL; no printed value exists
-    e_cav_neutropenia_grade4 <- log(1.03); label("Log-odds of grade 4 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade 4: odds ratio 1.03 (0.988-1.07), not significant
+    cov_cav_neutropenia_grade4 <- log(1.03); label("Log-odds of grade 4 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade 4: odds ratio 1.03 (0.988-1.07), not significant
 
     addSd_prob_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
     addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia_grade3; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
@@ -119,9 +119,9 @@ Sathe_2025b_sacituzumab_neutropenia <- function() {
     # curve (Figure 3b), and below about 12 ug/mL the grade 4 curve does
     # too. Per-grade probabilities must not be obtained by differencing
     # in that range.
-    logit_neutropenia <- neutropenia_intercept + e_cav_neutropenia * CAV
-    logit_neutropenia_grade3 <- neutropenia_grade3_intercept + e_cav_neutropenia_grade3 * CAV
-    logit_neutropenia_grade4 <- neutropenia_grade4_intercept + e_cav_neutropenia_grade4 * CAV
+    logit_neutropenia <- neutropenia_intercept + cov_cav_neutropenia * CAV
+    logit_neutropenia_grade3 <- neutropenia_grade3_intercept + cov_cav_neutropenia_grade3 * CAV
+    logit_neutropenia_grade4 <- neutropenia_grade4_intercept + cov_cav_neutropenia_grade4 * CAV
 
     prob_neutropenia <- expit(logit_neutropenia)
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)

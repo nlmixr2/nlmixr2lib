@@ -70,9 +70,9 @@ below collects them in one place for review.
 | `lvc` (V1)  | 15.1 L/70 kg | Table 2, `theta_V1` (8% RSE); bootstrap median 14.4 (9.4-16.8) |
 | `lq` (Q)    | 11.1 L/h/70 kg | Table 2, `theta_Q` (50% RSE); bootstrap median 11.4 (7.0-39.4) |
 | `lvp` (V2)  | 9.8 L/70 kg | Table 2, `theta_V2` (29% RSE); bootstrap median 10.5 (7.4-21.3) |
-| `e_creat_cl` | -0.916 | Table 2, `theta_CREAT` (18% RSE); bootstrap median -0.97 (-1.26 to -0.67) |
-| `e_wt_cl_q` | fixed 0.75 | Section 4: "clearance parameters were scaled to an allometric exponent of 0.75" |
-| `e_wt_vc_vp` | fixed 1 | Section 4: "Compartment volumes were scaled with a fixed exponent of 1" |
+| `cov_creat_cl` | -0.916 | Table 2, `theta_CREAT` (18% RSE); bootstrap median -0.97 (-1.26 to -0.67) |
+| `cov_wt_cl_q` | fixed 0.75 | Section 4: "clearance parameters were scaled to an allometric exponent of 0.75" |
+| `cov_wt_vc_vp` | fixed 1 | Section 4: "Compartment volumes were scaled with a fixed exponent of 1" |
 | `etalcl` | 42.0 %CV -> 0.16246 | Table 2, `omega^2_1` CL (43% RSE); `omega^2 = log(CV^2 + 1)` |
 | `etalvc` | 22.6 %CV -> 0.04981 | Table 2, `omega^2_2` V1 (42% RSE) |
 | `etalvp` | 20.5 %CV -> 0.04117 | Table 2, `omega^2_3` V2 (60% RSE) |

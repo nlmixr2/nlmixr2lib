@@ -1,0 +1,16 @@
+names:
+- pupil_diameter
+role: Pupil diameter (mm) turnover state and observation variable in pupillary reflex
+  dilation (PRD) and opioid-miosis pharmacodynamic models (`pupil_diameter(0) <- rbase_pupil_diameter`).
+source_aliases:
+- alias: PDiam
+  note: '`PDiam`, `DP` -- Marco-Arino 2022 Equation 4, Figure 2a, and Supplementary
+    material 2.'
+  from: bullet
+example_models: MarcoArino_2022_remifentanil_pupil.R
+notes: Ratified 2026-12-07. Spelled-out form chosen over `pdiameter` per the library's
+  compartment-naming rule (superseding the unregistered legacy algebraic `pdiameter`
+  output in `MangasSanjuan_2016_axomadol.R` for new extractions). Holds a pupil diameter
+  in mm (`specimen = "not applicable"`), not a drug concentration.
+gloss: canonical pupil-diameter PD turnover state and output
+section: Paper-specific PD-endpoint output states

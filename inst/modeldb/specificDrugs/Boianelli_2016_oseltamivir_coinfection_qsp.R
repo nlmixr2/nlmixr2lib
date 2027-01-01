@@ -50,7 +50,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
   dosing <- c("depot", "virus", "bacteria")
 
   # Coinfection states with no canonical analogue in
-  # inst/references/compartment-names.md. `depot`, `central`,
+  # data-raw/registers/compartments/. `depot`, `central`,
   # `central_oselcarb`, `target`, `infected`, `virus` and `bacteria` are
   # canonical; the sensitive-strain eclipse (non-productively infected) pool
   # and all three resistant-strain states are paper-specific.

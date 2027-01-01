@@ -20,7 +20,7 @@ notes: 'Five experimental levels were studied: HUMAN_SERUM_PCT in {0, 10, 30, 50
   make factive = 0 inside the model (none of the indicator expressions fire) -- a
   deliberately conspicuous failure rather than silent interpolation; if a user wants
   intermediate HUMAN_SERUM_PCT levels they must add the corresponding factive value
-  or interpolate outside the model. In-vitro experimental indicator -- not in inst/references/covariate-columns.md
+  or interpolate outside the model. In-vitro experimental indicator -- not in data-raw/registers/covariates/
   (the canonical register is for human pop-PK covariates and does not apply to this
   in-vitro PD model).'
 gloss: canonical for human serum in the broth of a time-kill experiment, percent by

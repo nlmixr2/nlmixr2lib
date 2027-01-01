@@ -77,8 +77,8 @@ Wilkins_2008_rifampicin <- function() {
     # shifts on MTT (THETA(8)) and on CL (THETA(9)); both effects vanish for the FDC = 1
     # typical-value reference. The .mod's CLLOC variable name is vestigial -- the conditional
     # is `IF(FDC.EQ.0) CLLOC = THETA(9)`, so the effect is FDC-driven, not LOC-driven.
-    e_fdc0_mtt <- 1.04;  label("Multiplicative MTT increase for SDC (FDC = 0) vs FDC = 1 reference (unitless)")  # .mod $THETA(8) FINAL = 1.04E+00; Output_real_* summary 'SDC on MTT' = 1.04 (RSE 8.78%)
-    e_fdc0_cl  <- 0.236; label("Multiplicative CL increase for SDC (FDC = 0) vs FDC = 1 reference (unitless)")   # .mod $THETA(9) FINAL = 2.36E-01; Output_real_* summary 'SDC on CL'  = 0.236 (RSE 9.63%)
+    cov_fdc0_mtt <- 1.04;  label("Multiplicative MTT increase for SDC (FDC = 0) vs FDC = 1 reference (unitless)")  # .mod $THETA(8) FINAL = 1.04E+00; Output_real_* summary 'SDC on MTT' = 1.04 (RSE 8.78%)
+    cov_fdc0_cl  <- 0.236; label("Multiplicative CL increase for SDC (FDC = 0) vs FDC = 1 reference (unitless)")   # .mod $THETA(9) FINAL = 2.36E-01; Output_real_* summary 'SDC on CL'  = 0.236 (RSE 9.63%)
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA BLOCK(2)` correlates ETA(1)/ETA(2)
     # (CL/V); diagonal $OMEGA on ETA(3) (KA), ETA(4) (MTT), ETA(17) (NN). nlmixr2 BLOCK(2)
@@ -139,8 +139,8 @@ Wilkins_2008_rifampicin <- function() {
     # lines 18-34: `IF(FDC.EQ.1) MTTFDC = 0 ; Most common ... MTTCOV = (1 + MTTFDC)` and
     # the analogous `CLLOC` / `CLCOV` block).
     fdc0    <- 1 - FORM_FDC
-    cl_cov  <- 1 + e_fdc0_cl  * fdc0
-    mtt_cov <- 1 + e_fdc0_mtt * fdc0
+    cl_cov  <- 1 + cov_fdc0_cl  * fdc0
+    mtt_cov <- 1 + cov_fdc0_mtt * fdc0
 
     # Individual PK parameters. CL and MTT carry both IIV and the per-occasion IOV eta;
     # V, Ka, NN carry only IIV. NN is positive-constrained so the `lnn` log-transform

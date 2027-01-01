@@ -68,8 +68,8 @@ collects them in one place for review.
 | `d/dt(central) <- -kel * central` | n/a | Results 3.2 (structural model) |
 | `lcl` (CL at APACHE_II = 22.5) | `log(11.30)` L/h | Table 2 Theta1 = 11.30; Results eq. 1 |
 | `lvc` (Vc at AGE = 72) | `log(105.00)` L | Table 2 Theta2 = 105.00; Results eq. 2 |
-| `e_apache_cl` (slope of APACHE II on CL) | 0.14 L/h per point | Table 2 Theta3 = 0.14; coefficient in Results eq. 1 |
-| `e_age_vc` (fractional slope of age on Vc) | 0.0059 per year | Table 2 Theta4 = 0.0059; coefficient in Results eq. 2 |
+| `cov_apache_cl` (slope of APACHE II on CL) | 0.14 L/h per point | Table 2 Theta3 = 0.14; coefficient in Results eq. 1 |
+| `cov_age_vc` (fractional slope of age on Vc) | 0.0059 per year | Table 2 Theta4 = 0.0059; coefficient in Results eq. 2 |
 | `etalcl` (IIV on CL) | 0.065 (variance) | Table 2 Omega1 = 0.065; exponential IIV per Results 3.2 |
 | `etalvc` (IIV on Vc) | 0.160 (variance) | Table 2 Omega2 = 0.160; exponential IIV per Results 3.2 |
 | `expSd` (residual SD, log scale) | `sqrt(0.0316)` = 0.17776 | Table 2 Sigma1 = 0.0316; exponential residual per Results 3.2 |

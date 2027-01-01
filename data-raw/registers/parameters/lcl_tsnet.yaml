@@ -27,6 +27,6 @@ notes: 'Joins the established `lcl_*` clearance-arm family (`lcl_ss`, `lcl_time`
   papers report the same quantity. Distinct from `lcl_renal`, which is a *lumped*
   renal arm opposed to `lcl_nonrenal`; `lcl_tsnet` decomposes *within* the renal arm
   and is paired with a filtration term, not with a non-renal term. The token is also
-  registered in `R/conventions.R::clComponents` so covariate effects classify as `e_<cov>_cl_tsnet`.'
+  registered in `R/conventions.R::clComponents` so covariate effects classify as `cov_<cov>_cl_tsnet`.'
 gloss: canonical log-transformed net-tubular-secretion clearance arm
 section: Log-transformed structural PK parameters

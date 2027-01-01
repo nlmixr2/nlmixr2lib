@@ -400,9 +400,9 @@ stopifnot(abs(eliminated + remaining - 100) < 0.5)
   invented; the model is a deterministic typical-value simulation.
 * **`testes` is a new canonical compartment.** No previously registered
   `nlmixr2lib` model resolved the gonads. It is added to
-  `inst/references/compartment-names.md` as a bare-organ compartment, with
+  `data-raw/registers/compartments/` as a bare-organ compartment, with
   `kp_testes` added to the partition-coefficient family in
-  `inst/references/parameter-names.md`, following the precedent set by `heart`,
+  `data-raw/registers/parameters/`, following the precedent set by `heart`,
   `skin` and `pancreas`. Unlike the splanchnic organs, testes drains directly to
   venous blood, which is recorded in the register entry.
 * **Compound-specific parameters are on the linear scale, not log-transformed.**

@@ -25,6 +25,8 @@ notes: General scope because Mueller-Hinton broth is the standard susceptibility
   in each model's `covariateData` notes rather than in this entry. Register a separate
   indicator for a contrast that does not involve Mueller-Hinton broth, and do not
   reuse this column for a supplement added to Mueller-Hinton broth (mucin supplementation
-  is `MUCIN_PRESENT`; the pH of the medium is `PH_MEDIUM`).
+  is `MUCIN_PRESENT`; the pH of the medium is `PH_MEDIUM`). Sibling indicator `MEDIUM_MILK`
+  (1 = milk culture medium, 0 = reference broth such as CAMHB) sits beside `MEDIUM_MHB`
+  for mastitis PK/PD models whose reference arm is Mueller-Hinton broth.
 gloss: canonical for Mueller-Hinton broth as the in-vitro culture medium
 section: Receptor-binding ligand selection and pharmacological-chain inputs

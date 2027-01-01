@@ -73,7 +73,7 @@ Onichimowski_2020_meropenem <- function() {
     lvp <- log(33.7); label("Peripheral volume V2 (L)") # Table 2: theta_V2 = 33.7 L (RSE 28.1%)
 
     # Covariate effect: V1,i = 27.9 * (ALB_i / 24.6)^-2.87 * exp(eta_V1,i) (Results equation)
-    e_alb_vc <- -2.87; label("Power exponent of (ALB / 24.6) on V1 (unitless)") # Table 2: theta_beta,V1 (power function) = -2.87 (RSE 21.4%)
+    cov_alb_vc <- -2.87; label("Power exponent of (ALB / 24.6) on V1 (unitless)") # Table 2: theta_beta,V1 (power function) = -2.87 (RSE 21.4%)
 
     # IIV: Table 2 reports %CV with footnote %CV = sqrt(exp(omega^2) - 1) * 100,
     # so omega^2 = log(CV^2 + 1). IIV on Q was fixed to 0 and is omitted.
@@ -86,7 +86,7 @@ Onichimowski_2020_meropenem <- function() {
     propSd <- 0.241; label("Proportional residual error (fraction)") # Table 2: sigma2 prop = 24.1 %CV (RSE 10.5%)
   })
   model({
-    vc <- exp(lvc + etalvc) * (ALB / 24.6)^e_alb_vc
+    vc <- exp(lvc + etalvc) * (ALB / 24.6)^cov_alb_vc
     cl <- exp(lcl + etalcl)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

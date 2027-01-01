@@ -64,9 +64,9 @@ The table below collects the entries in one place.
 | `lka` (Ka, GG reference) | 0.61 1/h | Table 3 row Ka(GG) |
 | `lvc` (V/F, BSA = 0.57 m^2 reference) | 40.2 L | Table 3 row V/F |
 | `lcl` (CL/F, BSA = 0.57 m^2 reference) | 40.0 L/h | Table 3 row CL/F |
-| `e_abcg2_ka` (theta_1, exponential effect of rs4148157 AG/AA on Ka) | 1.06 | Table 3 row theta_1 |
-| `e_bsa_vc` (theta_2, power exponent of BSA on V/F) | 0.78 | Table 3 row theta_2 |
-| `e_bsa_cl` (theta_3, power exponent of BSA on CL/F) | 1.25 | Table 3 row theta_3 |
+| `cov_abcg2_ka` (theta_1, exponential effect of rs4148157 AG/AA on Ka) | 1.06 | Table 3 row theta_1 |
+| `cov_bsa_vc` (theta_2, power exponent of BSA on V/F) | 0.78 | Table 3 row theta_2 |
+| `cov_bsa_cl` (theta_3, power exponent of BSA on CL/F) | 1.25 | Table 3 row theta_3 |
 | `etalka` (omega_Ka SD on log scale) | 0.517 | Table 3 row omega-BSV Ka |
 | `etalvc` (omega_V SD on log scale)  | 0.338 | Table 3 row omega-BSV V/F |
 | `etalcl` (omega_CL SD on log scale) | 0.465 | Table 3 row omega-BSV CL/F |

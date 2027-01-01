@@ -37,7 +37,7 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
   vignette <- "Miroshnichenko_2025_covid19_immune"
 
   # Every state is a paper-specific immune/viral entity with no canonical
-  # analogue in inst/references/compartment-names.md.
+  # analogue in data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "EP_ua",
     "EPe_ua",

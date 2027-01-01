@@ -180,8 +180,8 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Baseline phosphorylated-Btk level; relative quantity; 1 = 100% active (unitless)")  # Table 1 'pBtkbaseline (%) = 100 FIX'; Data S1 run8634_eff base_btk = 1
     lkout_pbtk   <- log(0.524)
     label("Log turnover (elimination) rate constant of pBtk in treatment-naive patients (1/day)")  # Table 1 kout,pBtk,TN = 0.524 (95% CI 0.496-0.554)
-    e_rr_kout_pbtk <- log(1.76)
-    label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90); enters as exp(lkout_pbtk + e_rr_kout_pbtk) in R/R
+    cov_rr_kout_pbtk <- log(1.76)
+    label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90); enters as exp(lkout_pbtk + cov_rr_kout_pbtk) in R/R
     imax_pbtk    <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
     lauc50_pbtk <- log(28.4)
@@ -196,7 +196,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log baseline total proliferating CLL cell number in lymphoid tissues (10^9 cells)")  # Table 1 CLLtiss,baseline = 3279 (95% CI 2420-4430)
     lrbase_spd        <- log(24.3)
     label("Log baseline SPD in treatment-naive patients (cm^2)")  # Table 1 SPDbaseline,TN = 24.3 (95% CI 17.6-33.6)
-    e_rr_rbase_spd    <- log(1.58)
+    cov_rr_rbase_spd    <- log(1.58)
     label("Log fold-change in baseline SPD in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on SPDbaseline = 1.58' (95% CI 1.00-2.49)
     lrbase_spleen     <- log(314)
     label("Log baseline spleen volume (mL)")  # Table 1 SPLEENbaseline = 314 (95% CI 214-463)
@@ -220,7 +220,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log homing rate constant of CLL cells from peripheral blood back to lymphoid tissue (1/day)")  # Table 1 kh = 0.573 (95% CI 0.485-0.678)
     lkd_bld    <- log(0.0153)
     label("Log natural death rate constant of CLL cells in peripheral blood, treatment-naive patients (1/day)")  # Table 1 kd,bld,TN = 0.0153 (95% CI 0.0119-0.0196)
-    e_rr_kd_bld <- log(0.571)
+    cov_rr_kd_bld <- log(0.571)
     label("Log fold-change in the peripheral-blood CLL death rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kd,bld = 0.571' (95% CI 0.440-0.742); 43% lower in R/R
     lkd_tiss   <- log(0.162)
     label("Log ibrutinib-induced death rate constant of CLL cells in lymphoid tissue (1/day)")  # Table 1 kd,tiss = 0.162 (95% CI 0.119-0.22)
@@ -376,14 +376,14 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # population parameters in a single mu-referenced expression"), and the
     # parentheses resolve it without changing the arithmetic.
     kout_pbtk_tn   <- exp(lkout_pbtk + etalkout_pbtk)
-    kout_pbtk_rr   <- exp((lkout_pbtk + e_rr_kout_pbtk) + etalkout_pbtk)
+    kout_pbtk_rr   <- exp((lkout_pbtk + cov_rr_kout_pbtk) + etalkout_pbtk)
     iauc50_pbtk    <- exp(lauc50_pbtk + etalauc50_pbtk)
     lambda_dec     <- exp(llambda_dec + etallambda_dec)
 
     # kd,bld reuses the CLLtiss,baseline random effect, scaled, which is how
     # the authors encoded the 100% correlation of Table 1 footnote b.
     kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
-    kd_bld_rr <- exp((lkd_bld + e_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
+    kd_bld_rr <- exp((lkd_bld + cov_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
 
     odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)
@@ -401,7 +401,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     leuknrm  <- leuknrm_tn * LINE_1L + leuknrm_rr * (1 - LINE_1L)
     kout_pbtk <- kout_pbtk_tn * LINE_1L + kout_pbtk_rr * (1 - LINE_1L)
     kd_bld    <- kd_bld_tn * LINE_1L + kd_bld_rr * (1 - LINE_1L)
-    spdbase   <- exp((lrbase_spd + e_rr_rbase_spd * (1 - LINE_1L)) + etalrbase_spd)
+    spdbase   <- exp((lrbase_spd + cov_rr_rbase_spd * (1 - LINE_1L)) + etalrbase_spd)
 
     # ------------------------------------------------------------------
     # 3. Derived quantities.

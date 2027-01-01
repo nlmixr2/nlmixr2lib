@@ -1,0 +1,23 @@
+names:
+- lfb
+- fb
+type: paper-named-param
+role: Fraction of the peak (`cmax`) CAR-T transgene or cell level that persists into
+  the slow terminal (beta / memory-cell) decay phase in a piecewise biexponential
+  contraction model, with `1 - fb` decaying in the rapid initial (alpha / effector-cell)
+  phase (fraction). Log-transformed in `ini()`, bare inside `model()`.
+source_aliases:
+- alias: FB
+  note: '`FB` -- Stein 2019 Table 1 and Figure 2.'
+  from: bullet
+- alias: Fbeta
+  note: '`Fbeta` (printed `F_beta`) -- Ogasawara 2021 Equation 6 and Table 2.'
+  from: bullet
+example_models:
+- Stein_2019_Tisagenlecleucel.R
+- Ogasawara_2021_lisocabtageneMaraleucel.R
+notes: Ratified by the maintainers 2026-12-07 (formally registering the token already
+  used by `Stein_2019_Tisagenlecleucel.R`).
+gloss: canonical log-transformed fraction of peak cellular-kinetic level entering
+  the slow terminal phase
+section: Paper-named mechanistic parameters

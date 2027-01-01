@@ -84,11 +84,11 @@ Thakre_2026_pibrentasvir <- function() {
     lkaratio <- log(2.47); label("Log ratio of absorption rate ka to elimination rate CL/V2 (unitless)") # Thakre 2026 Table 3: Absorption factor = 2.47 (SEE 0.422), footnote b ka estimated via a factor on ke = CL/V2; derived typical ka 10.1 1/day
 
     # Allometric body-weight exponents (estimated), reference 70 kg
-    e_wt_cl <- 0.44; label("Allometric exponent of body weight on CL/F (unitless)") # Thakre 2026 Table 3: Body weight on CL/F = 0.440 (SEE 0.111)
-    e_wt_vc <- 0.757; label("Allometric exponent of body weight on V2/F (unitless)") # Thakre 2026 Table 3: Body weight on V2/F = 0.757 (SEE 0.116)
+    cov_wt_cl <- 0.44; label("Allometric exponent of body weight on CL/F (unitless)") # Thakre 2026 Table 3: Body weight on CL/F = 0.440 (SEE 0.111)
+    cov_wt_vc <- 0.757; label("Allometric exponent of body weight on V2/F (unitless)") # Thakre 2026 Table 3: Body weight on V2/F = 0.757 (SEE 0.116)
 
     # Relative bioavailability of the pediatric granules vs the adult tablet
-    e_form_granule_fdepot <- fixed(1.2); label("Relative bioavailability F1 of the pediatric granule formulation vs the adult tablet (unitless)") # Thakre 2026 Table 3: Formulation (Part 2) on F1 = 1.20 FIX; Methods: from an adult phase 1 bioavailability study
+    cov_form_granule_fdepot <- fixed(1.2); label("Relative bioavailability F1 of the pediatric granule formulation vs the adult tablet (unitless)") # Thakre 2026 Table 3: Formulation (Part 2) on F1 = 1.20 FIX; Methods: from an adult phase 1 bioavailability study
 
     # IIV (variances). The paper states CL/F and V2/F carry correlated random
     # effects but prints no covariance, so the block is encoded as diagonal.
@@ -101,8 +101,8 @@ Thakre_2026_pibrentasvir <- function() {
 
   model({
     # Individual parameters; body weight power-scaled at 70 kg on CL/F and V2/F
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 
@@ -121,7 +121,7 @@ Thakre_2026_pibrentasvir <- function() {
 
     alag(depot) <- exp(ltlag)
     # F1 = 1 for the adult tablet; the pediatric granules carry the fixed ratio
-    f(depot) <- 1 + (e_form_granule_fdepot - 1) * FORM_GRANULE
+    f(depot) <- 1 + (cov_form_granule_fdepot - 1) * FORM_GRANULE
 
     # mg / L = ug/mL; x 1000 for ng/mL
     Cc <- 1000 * central / vc

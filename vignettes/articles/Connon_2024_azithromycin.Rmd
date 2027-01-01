@@ -78,8 +78,8 @@ control stream in Supplementary Figure 9 agree for every parameter.
 | `lq` (Q/F at 70 kg) | 422 L/h | Supplementary Table 4; `$THETA(4)` |
 | `lvp` (Vp/F at 70 kg) | 6280 L | Supplementary Table 4; `$THETA(5)` |
 | `lfdepot` | log(1), fixed | Supplementary Figure 9, `F1 = 1.00*EXP(IOV)` |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods, 'Pharmacokinetic analysis methods'; `ALLOCL`, `ALLOV` |
-| `e_wt_ktr` | -0.25 (fixed) | Supplementary Figure 9, `ALLOK = (WT/70)**(-0.25)` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods, 'Pharmacokinetic analysis methods'; `ALLOCL`, `ALLOV` |
+| `cov_wt_ktr` | -0.25 (fixed) | Supplementary Figure 9, `ALLOK = (WT/70)**(-0.25)` |
 | `etalvc` | 0.67 (98 %CV) | `$OMEGA` 'IIV Vc'; Supplementary Table 4 |
 | `etalmtt` | 0.27 (56 %CV) | `$OMEGA` 'IIV Mat'; Supplementary Table 4 |
 | `etaiov_lfdepot` | 0.41 (71 %CV) per occasion | `$OMEGA BLOCK(1) 0.41` + 3 x `SAME`; Supplementary Table 4; Results |

@@ -97,15 +97,15 @@ happen to be close, which makes the swap easy to miss; the identical 69.4 /
 | `cl_time_max` | -0.412 | Table 3, "Tmax change CL"; Results 3.2 `CL_T,i` equation |
 | `cl_t50` | 48.0 days | Table 3, "TC50 change CL"; Results 3.2 `CL_T,i` equation |
 | `cl_time_hill` | 1.00 (fixed) | Table 3, "LAM change CL" (no RSE, no bootstrap, no CI) |
-| `e_alb_cl` | -0.526 | Table 3, "Albumin on CL"; Results 3.2 `CL_cont.cov` |
-| `e_crcl_cl` | 0.112 | Table 3, "Creatinine clearance on CL"; Results 3.2 `CL_cont.cov` |
-| `e_wt_cl` | 0.378 | Table 3, "Bodyweight on CL"; Results 3.2 `CL_cont.cov` |
-| `e_ecog_cl` | -0.0604 | Table 3, "ECOG status on CL"; Results 3.2 `CL_cat.cov` |
-| `e_sexf_cl` | -0.166 | Table 3, "Sex on CL"; Results 3.2 `CL_cat.cov` |
-| `e_chemo_cl` | -0.0701 | Table 3, "COMB1 on CL"; Results 3.2 `CL_cat.cov` |
-| `e_treme_cl` | -0.0578 | Table 3, "COMB 2 on CL"; Results 3.2 `CL_cat.cov` |
-| `e_wt_vc` | 0.503 | Table 3, "Bodyweight on V1"; Results 3.2 `Vc,i` equation |
-| `e_sexf_vc` | -0.144 | Table 3, "Sex on V1"; Results 3.2 `Vc,i` equation |
+| `cov_alb_cl` | -0.526 | Table 3, "Albumin on CL"; Results 3.2 `CL_cont.cov` |
+| `cov_crcl_cl` | 0.112 | Table 3, "Creatinine clearance on CL"; Results 3.2 `CL_cont.cov` |
+| `cov_wt_cl` | 0.378 | Table 3, "Bodyweight on CL"; Results 3.2 `CL_cont.cov` |
+| `cov_ecog_cl` | -0.0604 | Table 3, "ECOG status on CL"; Results 3.2 `CL_cat.cov` |
+| `cov_sexf_cl` | -0.166 | Table 3, "Sex on CL"; Results 3.2 `CL_cat.cov` |
+| `cov_chemo_cl` | -0.0701 | Table 3, "COMB1 on CL"; Results 3.2 `CL_cat.cov` |
+| `cov_treme_cl` | -0.0578 | Table 3, "COMB 2 on CL"; Results 3.2 `CL_cat.cov` |
+| `cov_wt_vc` | 0.503 | Table 3, "Bodyweight on V1"; Results 3.2 `Vc,i` equation |
+| `cov_sexf_vc` | -0.144 | Table 3, "Sex on V1"; Results 3.2 `Vc,i` equation |
 | `etalcl`, `etalvc`, covariance | 0.0845, 0.0563, 0.0408 | Table 3, "ETA CL", "ETA V1", "Cov CL-V1" |
 | `etacl_time_max` | 0.0534 | Table 3, "ETA Tmax" |
 | `propSd` | 0.253 | Table 3, "Proportional component" |
@@ -197,8 +197,8 @@ reports two separate consequences of the *same* 95th-percentile body weight:
 > +15.6% and +21.3% for the 95th percentile of WT, respectively.
 
 The paper never prints what that 95th percentile is. So: back-solve the weight
-from the **V1** statement (which uses only `e_wt_vc`), then use it to **predict**
-the CL change (which uses only `e_wt_cl`) and compare against the independently
+from the **V1** statement (which uses only `cov_wt_vc`), then use it to **predict**
+the CL change (which uses only `cov_wt_cl`) and compare against the independently
 published +15.6%. A transcription error in either exponent breaks the agreement.
 
 ```{r wt-tornado}
@@ -337,8 +337,8 @@ stopifnot(all(diff(implied$cmax) < 0))
 stopifnot(all(diff(implied$cmin) < 0))
 
 # 3. Averaged over the four equally sized quartiles it reproduces the AEGEAN
-#    female fraction of 35.1% (Table 2). A transcription error in e_wt_cl,
-#    e_wt_vc, e_sexf_cl or e_sexf_vc breaks this.
+#    female fraction of 35.1% (Table 2). A transcription error in cov_wt_cl,
+#    cov_wt_vc, cov_sexf_cl or cov_sexf_vc breaks this.
 mean_implied_female <- mean(envelope$implied_female_frac)
 mean_implied_female
 
@@ -697,7 +697,7 @@ stopifnot(all(diff(by_quartile$`Cmin (ug/mL)`) < 0))
   full perioperative regimen must switch the column to 0 at surgery.
 
 * **No AEGEAN patient received tremelimumab**, so `CONMED_TREMELIMUMAB` is 0
-  throughout. The `e_treme_cl` coefficient is exercised only by the POSEIDON
+  throughout. The `cov_treme_cl` coefficient is exercised only by the POSEIDON
   stratum of the pooled dataset.
 
 # Errata

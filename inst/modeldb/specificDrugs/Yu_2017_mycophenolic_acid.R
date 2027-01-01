@@ -116,13 +116,13 @@ Yu_2017_mycophenolic_acid <- function() {
     # log() wrapper keeps the intercept positive under any IIV; see
     # vignette Assumptions and deviations for the rationale.
     lcl        <- log(7.98)              ; label("CL/F additive intercept; typical CL/F is 18.3 L/h at cohort-mean BW and Scr (L/h)")  # Yu 2017 p1574 formula 'CL/F=0.0916*BW+0.0417*Scr+7.98'
-    e_wt_cl    <- 0.0916                  ; label("CL/F additive effect of BW (L/h/kg)")                                              # Yu 2017 Table 3 'a=0.0916 (12.7)'
-    e_creat_cl <- 0.0417                  ; label("CL/F additive effect of CREAT; L/h per umol/L of serum creatinine (L/h/(umol/L))")                   # Yu 2017 Table 3 'b=0.0417 (34.3)'
+    cov_wt_cl    <- 0.0916                  ; label("CL/F additive effect of BW (L/h/kg)")                                              # Yu 2017 Table 3 'a=0.0916 (12.7)'
+    cov_creat_cl <- 0.0417                  ; label("CL/F additive effect of CREAT; L/h per umol/L of serum creatinine (L/h/(umol/L))")                   # Yu 2017 Table 3 'b=0.0417 (34.3)'
 
     # V1/F = additive linear model in UGT2B7 ordinal code. lvc encodes the
     # LOG of the additive INTERCEPT (14.7 L), not the log of typical V1/F.
     lvc          <- log(14.7)            ; label("V1/F additive intercept; typical V1/F is 27.9 L at the cohort-weighted UGT2B7 mix (L)") # Yu 2017 p1574 formula 'V1/F=7.72*UGT2B7+14.7'
-    e_ugt2b7_vc  <- 7.72                  ; label("V1/F additive effect per UGT2B7 ordinal-code unit; ordinal code GT=1, GG=2, TT=3 (L)")  # Yu 2017 Table 3 'a=7.72 (6.85)'
+    cov_ugt2b7_vc  <- 7.72                  ; label("V1/F additive effect per UGT2B7 ordinal-code unit; ordinal code GT=1, GG=2, TT=3 (L)")  # Yu 2017 Table 3 'a=7.72 (6.85)'
 
     # Inter-compartmental clearance and peripheral volume. Derived from
     # the paper's k12 = 0.915 1/h and k21 = 0.059 1/h with the typical
@@ -163,8 +163,8 @@ Yu_2017_mycophenolic_acid <- function() {
     # covariates. The CL/F and V1/F formulae are LINEAR ADDITIVE per the
     # paper (not power-form). exp(lcl) = 7.98 is the CL/F additive
     # intercept; exp(lvc) = 14.7 is the V1/F additive intercept.
-    cl_typical <- exp(lcl) + e_wt_cl * WT + e_creat_cl * CREAT
-    vc_typical <- exp(lvc) + e_ugt2b7_vc * ugt2b7_211_code
+    cl_typical <- exp(lcl) + cov_wt_cl * WT + cov_creat_cl * CREAT
+    vc_typical <- exp(lvc) + cov_ugt2b7_vc * ugt2b7_211_code
 
     # Individual parameters. Inter-individual variability is multiplicative
     # log-normal on the typical-value covariate-conditional CL/F and V1/F,

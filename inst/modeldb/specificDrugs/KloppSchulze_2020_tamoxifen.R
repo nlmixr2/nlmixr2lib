@@ -105,25 +105,25 @@ KloppSchulze_2020_tamoxifen <- function() {
     # Covariate effects. Table 2 prints magnitudes; the signs come from the
     # Results text and the reversed confidence-interval bounds of the
     # decreasing effects (e.g. age CI '1.05, 0.72'; AS 0 CI '0.769, 0.674').
-    e_age_cl_nonmet <- -0.886
+    cov_age_cl_nonmet <- -0.886
     label("Power exponent of age (AGE/65) on CL20/F (unitless)") # Table 2, 'CL20/F_Age**' = 0.886; Results 'CL20/F decreased with age'
-    e_conmed_rifampicin_cl_nonmet <- 6.51
+    cov_conmed_rifampicin_cl_nonmet <- 6.51
     label("Fractional change in CL20/F with rifampicin (fraction)") # Table 2, 'CL20/F_Rifampicin*' = 6.51
-    e_conmed_rifampicin_vc <- 0.581
+    cov_conmed_rifampicin_vc <- 0.581
     label("Fractional change in V_TAM/F with rifampicin (fraction)") # Table 2, 'V TAM /F_Rifampicin*' = 0.581
-    e_conmed_rifampicin_cl_met <- 1.18
+    cov_conmed_rifampicin_cl_met <- 1.18
     label("Fractional change in CL23/F with rifampicin (fraction)") # Table 2, 'CL23_Rifampicin*' = 1.18
-    e_conmed_cyp2d6_inh_cl_met <- -0.654
+    cov_conmed_cyp2d6_inh_cl_met <- -0.654
     label("Fractional change in CL23/F with paroxetine or fluoxetine (fraction)") # Table 2, 'CL23_SSRI*' = 0.654; Results '65.4% decrease in CL23/F'
-    e_cyp2d6_as0_cl_met <- -0.722
+    cov_cyp2d6_as0_cl_met <- -0.722
     label("Fractional change in CL23/F for CYP2D6 activity score 0 vs 2 (fraction)") # Table 2, 'CL23/F_AS: 0*' = 0.722; Results '72.2% reduced'
-    e_cyp2d6_as05_cl_met <- -0.510
+    cov_cyp2d6_as05_cl_met <- -0.510
     label("Fractional change in CL23/F for CYP2D6 activity score 0.5 vs 2 (fraction)") # Table 2, 'CL23/F_AS: 0.5*' = 0.510; Results '51.0% reduced'
-    e_cyp2d6_as1_cl_met <- -0.323
+    cov_cyp2d6_as1_cl_met <- -0.323
     label("Fractional change in CL23/F for CYP2D6 activity score 1 vs 2 (fraction)") # Table 2, 'CL23/F_AS: 1*' = 0.323; Results 'fractional decrease 32.3%'
-    e_cyp2d6_as15_cl_met <- -0.211
+    cov_cyp2d6_as15_cl_met <- -0.211
     label("Fractional change in CL23/F for CYP2D6 activity score 1.5 vs 2 (fraction)") # Table 2, 'CL23/F_AS: 1.5*' = 0.211; Results 'fractional decrease 21.1%'
-    e_cyp2d6_as25_cl_met <- 0.533
+    cov_cyp2d6_as25_cl_met <- 0.533
     label("Fractional change in CL23/F for CYP2D6 activity score 2.5-3 vs 2 (fraction)") # Table 2, 'CL23/F_AS: 2.5-3*' = 0.533; Results '53.3% increased'
 
     # Interindividual variability (exponential; variances on the log scale).
@@ -164,20 +164,20 @@ KloppSchulze_2020_tamoxifen <- function() {
 
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    vc <- exp(lvc) * (1 + e_conmed_rifampicin_vc * CONMED_RIFAMPICIN)
+    vc <- exp(lvc) * (1 + cov_conmed_rifampicin_vc * CONMED_RIFAMPICIN)
 
     # Fractional-change covariate models (Supplementary Material Eqs. 1, 4, 8)
     # combined multiplicatively; the additive combination would make CL23/F
     # negative for a poor metaboliser on an SSRI (1 - 0.722 - 0.654 < 0).
     cl_nonmet <- exp(lcl_nonmet + etalcl_nonmet + etaiov_lcl_nonmet) *
-      (AGE / 65)^e_age_cl_nonmet *
-      (1 + e_conmed_rifampicin_cl_nonmet * CONMED_RIFAMPICIN)
+      (AGE / 65)^cov_age_cl_nonmet *
+      (1 + cov_conmed_rifampicin_cl_nonmet * CONMED_RIFAMPICIN)
     cl_met <- exp(lcl_met + etalcl_met + etaiov_lcl_met) *
-      (1 + e_cyp2d6_as0_cl_met * as0 + e_cyp2d6_as05_cl_met * as05 +
-        e_cyp2d6_as1_cl_met * as1 + e_cyp2d6_as15_cl_met * as15 +
-        e_cyp2d6_as25_cl_met * as25) *
-      (1 + e_conmed_rifampicin_cl_met * CONMED_RIFAMPICIN) *
-      (1 + e_conmed_cyp2d6_inh_cl_met * CONMED_CYP2D6_INH)
+      (1 + cov_cyp2d6_as0_cl_met * as0 + cov_cyp2d6_as05_cl_met * as05 +
+        cov_cyp2d6_as1_cl_met * as1 + cov_cyp2d6_as15_cl_met * as15 +
+        cov_cyp2d6_as25_cl_met * as25) *
+      (1 + cov_conmed_rifampicin_cl_met * CONMED_RIFAMPICIN) *
+      (1 + cov_conmed_cyp2d6_inh_cl_met * CONMED_CYP2D6_INH)
     cl_endox <- exp(lcl_endox)
     vc_endox <- exp(lvc_endox)
 

@@ -150,8 +150,8 @@ Elkomy_2015_morphine <- function() {
     lq  <- log(0.88);  label("Morphine inter-compartmental clearance CLD at WT = 6 kg (L/h)") # Table II: theta_CLD = 0.88 L/h (%SE 15; bootstrap median 0.91 [0.60, 1.4])
     lvp <- log(25.2);  label("Morphine peripheral volume at WT = 6 kg (L)")                   # Table II: theta_VP = 25.2 L (%SE 32; bootstrap median 25.2 [15.0, 61.1])
 
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric WT exponent on CL and CLD (unitless)") # Methods para 4 / Results para 2: exponent 0.75 FIXED
-    e_wt_vc_vp <- fixed(1.0);  label("Shared allometric WT exponent on VC and VP (unitless)")  # Methods para 4 / Results para 2: exponent 1.0 FIXED
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric WT exponent on CL and CLD (unitless)") # Methods para 4 / Results para 2: exponent 0.75 FIXED
+    cov_wt_vc_vp <- fixed(1.0);  label("Shared allometric WT exponent on VC and VP (unitless)")  # Methods para 4 / Results para 2: exponent 1.0 FIXED
 
     # ================================================================
     # Metabolite intermediate-effect-compartment + Emax structural
@@ -192,13 +192,12 @@ Elkomy_2015_morphine <- function() {
     # ================================================================
     # Residual error -- log-additive in NONMEM (paper Methods:
     # "Concentrations were logarithmically transformed, and an
-    # additive residual error model was used") is equivalent to a
-    # proportional error model on the linear concentration scale,
-    # with proportional-SD ~ sqrt(sigma^2 on log-scale).
+    # additive residual error model was used"), so each residual is lognormal
+    # with log-scale SD = sqrt(sigma^2).
     # ================================================================
-    propSd     <- sqrt(0.32); label("Proportional residual SD for morphine (fraction)") # Table II: sigma^2(morphine) = 0.32 (%SE 57; bootstrap 0.32 [0.21, 0.50]) -> propSd approx 0.566
-    propSd_m3g <- sqrt(0.32); label("Proportional residual SD for M3G (fraction)")      # Table II: sigma^2(M3G) = 0.32 (%SE 57; bootstrap 0.32 [0.19, 0.49]) -> propSd approx 0.566
-    propSd_m6g <- sqrt(0.39); label("Proportional residual SD for M6G (fraction)")      # Table II: sigma^2(M6G) = 0.39 (%SE 62; bootstrap 0.38 [0.18, 0.72]) -> propSd approx 0.624
+    expSd <- sqrt(0.32); label("Residual SD on the log scale, morphine (unitless)") # Table II: sigma^2(morphine) = 0.32 (%SE 57; bootstrap 0.32 [0.21, 0.50])
+    expSd_m3g <- sqrt(0.32); label("Residual SD on the log scale, M3G (unitless)") # Table II: sigma^2(M3G) = 0.32 (%SE 57; bootstrap 0.32 [0.19, 0.49])
+    expSd_m6g <- sqrt(0.39); label("Residual SD on the log scale, M6G (unitless)") # Table II: sigma^2(M6G) = 0.39 (%SE 62; bootstrap 0.38 [0.18, 0.72])
   })
 
   model({
@@ -215,10 +214,10 @@ Elkomy_2015_morphine <- function() {
     # ----------------------------------------------------------------
     # Individual morphine PK parameters (Table II structural model).
     # ----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * wt_ratio^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * wt_ratio^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc_vp
 
     # ----------------------------------------------------------------
     # Individual metabolite-channel parameters. Shared etas
@@ -260,8 +259,8 @@ Elkomy_2015_morphine <- function() {
     Cc_m3g <- emax_m3g * effect_m3g / (ec50_m3g + effect_m3g)
     Cc_m6g <- emax_m6g * effect_m6g / (ec50_m6g + effect_m6g)
 
-    Cc     ~ prop(propSd)
-    Cc_m3g ~ prop(propSd_m3g)
-    Cc_m6g ~ prop(propSd_m6g)
+    Cc     ~ lnorm(expSd)
+    Cc_m3g ~ lnorm(expSd_m3g)
+    Cc_m6g ~ lnorm(expSd_m6g)
   })
 }

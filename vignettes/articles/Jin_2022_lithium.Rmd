@@ -55,9 +55,9 @@ Every `ini()` value carries an in-file comment in
 | `lka` | fixed(log(0.293 1/h)) | Table 2, Ka '[fixed]'; Equation 10; Methods 2.2.1 |
 | `lcl` | log(0.909 L/h) | Table 2, CL; Equation 8 |
 | `lvc` | log(10.9 L) | Table 2, V; Equation 9 |
-| `e_dose_lithium_cl` | 0.354 | Table 2, 'TDD on CL'; Equation 8 `(TDD/600)^0.354` |
-| `e_wt_cl` | 0.33 | Table 2, 'WT on CL'; Equation 8 `(WT/62)^0.33` |
-| `e_crcl_cl` | 0.186 | Table 2, 'CRCL on CL'; Equation 8 `(CRCL/116)^0.186` |
+| `cov_dose_lithium_cl` | 0.354 | Table 2, 'TDD on CL'; Equation 8 `(TDD/600)^0.354` |
+| `cov_wt_cl` | 0.33 | Table 2, 'WT on CL'; Equation 8 `(WT/62)^0.33` |
+| `cov_crcl_cl` | 0.186 | Table 2, 'CRCL on CL'; Equation 8 `(CRCL/116)^0.186` |
 | `etalcl` | 0.027 (16.4%) | Equation 8 exponent; Table 2, BSV CL |
 | `etalvc` | 0.162 (40.2%) | Equation 9 exponent; Table 2, BSV V |
 | `addSd` | sqrt(0.0218) = 0.148 mmol/L | Table 2, additive error (read as a variance; see below) |

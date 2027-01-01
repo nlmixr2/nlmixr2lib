@@ -168,15 +168,15 @@ Murray_2025_cefazolin <- function() {
     label("Subcutaneous absorption rate constant for BMI < 30 kg/m^2 (1/h)")
     # Table 1 'KaSC (h-1)' = 0.759 (RSE 18%, bootstrap 0.782 [0.628-1.105]).
 
-    e_bmi_ka <- -0.598
+    cov_bmi_ka <- -0.598
     label("Fractional change in SC absorption rate constant for BMI >= 30 kg/m^2 (fraction)")
     # Table 1 'KaSC,BMI (%)' = 59.8 (RSE 16%, bootstrap 61.9 [50.4-79.2]); Results: BMI >= 30 increases 1/Ka by 2.5x (1 / (1 - 0.598) = 2.49).
 
-    e_crcl_cl <- fixed(1)
+    cov_crcl_cl <- fixed(1)
     label("Exponent on (CRCL / 100) for CL (unitless)")
     # Results 'CL (L/h) = 19.6 x (CLCR/100)': linear through-origin scaling, no exponent estimated.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT / 70) for Vc (unitless)")
     # Methods/Results: a priori allometric exponent 1 on V; Table 1 'Vc, (L) 70 kg-1'.
 
@@ -199,13 +199,13 @@ Murray_2025_cefazolin <- function() {
     bmi_cutoff <- 30 # kg/m^2
 
     # CL = 19.6 x (CRCL / 100); no separate WT term (CLCR incorporates WT).
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
     # Vc = 48.7 x (WT / 70)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     # F_SC = 0.744 with IIV
     fdepot <- exp(lfdepot + etalfdepot)
     # Ka_SC = 0.759 for BMI < 30; reduced by 59.8% (1/Ka increased 2.5x) for BMI >= 30.
-    ka <- exp(lka + etalka) * (1 + e_bmi_ka * (BMI >= bmi_cutoff))
+    ka <- exp(lka + etalka) * (1 + cov_bmi_ka * (BMI >= bmi_cutoff))
 
     kel <- cl / vc
 

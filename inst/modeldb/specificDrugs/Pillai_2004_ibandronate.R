@@ -109,10 +109,10 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     # Covariate effect: calcium + vitamin D supplementation on KDE
     # ---------------------------------------------------------------
-    # kel = exp(lkel + e_cavitd_kel * CONMED_CAVITD)
+    # kel = exp(lkel + cov_cavitd_kel * CONMED_CAVITD)
     # When CONMED_CAVITD = 0: kel = 0.112 /day (no-supplement)
     # When CONMED_CAVITD = 1: kel = 0.014 /day (with supplements)
-    e_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
+    cov_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Pillai 2004 Table 4 BSV CV %)
@@ -144,7 +144,7 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     ksyn  <- exp(lksyn  + etalksyn)
     kdeg  <- exp(lkdeg  + etalkdeg)
-    kel   <- exp(lkel   + etalkel + e_cavitd_kel * CONMED_CAVITD)
+    kel   <- exp(lkel   + etalkel + cov_cavitd_kel * CONMED_CAVITD)
     edk50 <- exp(ledk50 + etaledk50)
     hill  <- exp(lhill)
     vit   <- exp(lvit   + etalvit)

@@ -84,8 +84,8 @@ of `inst/modeldb/specificDrugs/Yang_2016_dilmapimod.R`):
 | `lvp`   (log V2)        | log(35.9)   | Yang 2016 Table 2: V2 = exp(theta_pop,4) = 35.9 L, theta_pop,4 = 3.58 |
 | `lq2`   (log Q2)        | log(5.7)    | Yang 2016 Table 2: Q2 = exp(theta_pop,5) = 5.7 L/h, theta_pop,5 = 1.74 |
 | `lvp2`  (log V3)        | log(115.6)  | Yang 2016 Table 2: V3 = exp(theta_pop,6) = 115.6 L, theta_pop,6 = 4.75 |
-| `e_bmi_cl` (power on CL) | 1.36       | Yang 2016 Table 2: BMI covariate on CL = 1.36 (95% CI 0.866 - 1.85) |
-| `e_bmi_q2` (power on Q2) | 2.42       | Yang 2016 Table 2: BMI covariate on Q2 = 2.42 (95% CI 1.40 - 3.36) |
+| `cov_bmi_cl` (power on CL) | 1.36       | Yang 2016 Table 2: BMI covariate on CL = 1.36 (95% CI 0.866 - 1.85) |
+| `cov_bmi_q2` (power on Q2) | 2.42       | Yang 2016 Table 2: BMI covariate on Q2 = 2.42 (95% CI 1.40 - 3.36) |
 | `etalcl`  (IIV CL)      | 0.0991      | Yang 2016 Table 2: variance 0.0991, CV 31.5%, shrinkage 5.56% |
 | `etalq2`  (IIV Q2)      | 0.226       | Yang 2016 Table 2: variance 0.226, CV 47.5%, shrinkage 26.5% |
 | `propSd`  (Cc residual) | sqrt(0.144) ~ 0.379 | Yang 2016 Table 2: Sigma variance 0.144 -> SD 0.3795 (CV 37.9%); proportional model |

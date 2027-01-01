@@ -103,7 +103,7 @@ Onita_2025_cefazolin <- function() {
     label("Intercompartmental clearance central-peripheral (L/h)") # Table 2: Q (L/h) = thetaQ 10.9 Fixed
     lvp <- fixed(log(4.56))
     label("Peripheral volume of distribution (L)") # Table 2: Vperipheral (L) = thetaVp 4.56 Fixed
-    e_crcl_cl <- fixed(0.79)
+    cov_crcl_cl <- fixed(0.79)
     label("Power exponent on (CRCL/80) for clearance (unitless)") # Table 2: theta CLcr on CL 0.79 Fixed; CL = thetaCL x (CLcr/80)^thetaCLcr
 
     # ---- CSF layer (Table 2) ----
@@ -141,7 +141,7 @@ Onita_2025_cefazolin <- function() {
 
   model({
     # Individual parameters (Table 2 parameter equations, exponential IIV).
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

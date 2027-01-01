@@ -112,9 +112,9 @@ Gilliot_2022_tranexamicAcid <- function() {
     label("Fraction of clearance excreted unchanged in urine, purine (fraction)") # Table 4, 'thetapurine' = 0.54 (RSE 7.0%)
 
     # Covariate effects -- Table 3 model C and Table 4.
-    e_crcl_cl <- 0.0039
-    label("Exponential coefficient of CRCL on CL, log(CL) += e_crcl_cl * CRCL (1/(mL/min))") # Table 4, 'betaCL' = 0.0039 (RSE 11.8%)
-    e_wt_vc <- 1.41
+    cov_crcl_cl <- 0.0039
+    label("Exponential coefficient of CRCL on CL, log(CL) += cov_crcl_cl * CRCL (1/(mL/min))") # Table 4, 'betaCL' = 0.0039 (RSE 11.8%)
+    cov_wt_vc <- 1.41
     label("Power exponent of pre-pregnancy body weight (WT/70) on V1 (unitless)") # Table 4, 'betaV1' = 1.41 (RSE 25.8%)
 
     # IIV -- Table 4 'omega (%)' rows. Monolix reports omega as the SD of the
@@ -139,8 +139,8 @@ Gilliot_2022_tranexamicAcid <- function() {
   model({
     # Individual PK parameters (Section 3.4 final equations):
     #   CL_i = 0.077 * exp(0.0039 * eClcr), V1_i = 9.25 * (BWbef / 70)^1.41
-    cl <- exp(lcl + e_crcl_cl * CRCL + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + cov_crcl_cl * CRCL + etalcl)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     # Log-normal on purine, as the Methods state for every parameter; this

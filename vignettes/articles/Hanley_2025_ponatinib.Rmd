@@ -1,0 +1,614 @@
+---
+title: "Ponatinib dose-adjustment exposure-response (Hanley 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ponatinib dose-adjustment exposure-response (Hanley 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hanley_2025_ponatinib_dose_adjustment_induction"))$reference`
+* Induction model: `r rxode2::rxode(readModelDb("Hanley_2025_ponatinib_dose_adjustment_induction"))$description`
+* Post-induction model: `r rxode2::rxode(readModelDb("Hanley_2025_ponatinib_dose_adjustment_postinduction"))$description`
+* Article: <https://doi.org/10.1111/cts.70175> (open access: <https://pmc.ncbi.nlm.nih.gov/articles/PMC11873365/>)
+
+Hanley 2025 evaluated ponatinib exposure-response relationships in the Phase 3
+PhALLCON study (NCT03589326), which supported the March 2024 accelerated FDA
+approval of ponatinib (30 mg once daily, reduced to 15 mg once daily upon
+achieving minimal residual disease [MRD]-negative complete remission [CR] at
+the end of induction) combined with reduced-intensity chemotherapy for adults
+with newly diagnosed Philadelphia chromosome-positive acute lymphoblastic
+leukemia (Ph+ ALL).
+
+Two semiparametric Cox proportional-hazards time-to-event (TTE) models were
+developed for the time to first adverse-event (AE)-related ponatinib dose
+reduction or interruption (Hanley 2025 Sections 2.5 and 3.4; Table 2), split
+at the protocol-specified end-of-induction dose reduction (Day 1 of Cycle 4):
+
+1. `Hanley_2025_ponatinib_dose_adjustment_induction` -- Day 1 of Cycle 1 to
+   the end of induction (Cycles 1-3, $n = 164$).
+2. `Hanley_2025_ponatinib_dose_adjustment_postinduction` -- after Day 1 of
+   Cycle 4 in patients who achieved MRD-negative CR at end of induction and
+   had no AE-related dose reduction or interruption during induction
+   ($n = 51$).
+
+```{r load-models}
+mod_ind <- rxode2::rxode(readModelDb("Hanley_2025_ponatinib_dose_adjustment_induction"))
+mod_post <- rxode2::rxode(readModelDb("Hanley_2025_ponatinib_dose_adjustment_postinduction"))
+```
+
+Both packaged models return the **relative hazard** `hr` and its natural
+logarithm `lhr` against a hypothetical zero-exposure reference (`CAV = 0`).
+Because a Cox proportional-hazards regression leaves the baseline hazard
+$h_0(t)$ nonparametric and Hanley 2025 does not print it, no absolute survival
+probability is encoded; only hazard ratios between exposure levels are
+meaningful.
+
+# Population
+
+PhALLCON randomized 245 adults with newly diagnosed Ph+ ALL 2:1 to ponatinib
+($n = 164$) or imatinib ($n = 81$) alongside 20 28-day cycles of
+reduced-intensity chemotherapy (3 induction cycles of vincristine and
+dexamethasone, 6 consolidation cycles of alternating cytarabine and
+methotrexate, and 11 maintenance cycles of vincristine and prednisone; data
+cutoff August 12, 2022). An additional 8 patients enrolled in Japan under a
+country-specific amendment were assigned to ponatinib and included in the
+population PK ($n = 166$) and exposure-safety/dose-adjustment datasets.
+
+Hanley 2025 does not print a baseline demographics table; Figure 2 reports the
+5th to 95th percentile covariate ranges across the PhALLCON PK population
+($n = 166$): age 25.3-75.0 years, baseline body weight 50.0-110 kg, baseline
+albumin 34.0-47.0 g/L, baseline ALT 9.25-108 U/L, baseline bilirubin
+0.190-1.21 mg/dL, and baseline creatinine clearance 63.2-227 mL/min. The
+induction exposure-dose adjustment dataset included 164 ponatinib-treated
+patients with both PK and dosing records; the post-induction dataset included
+51 efficacy responders without an induction AE-related dose modification, of
+whom 7.8% (4/51) experienced a post-induction AE-related dose reduction or
+interruption (vs 9.1% in the imatinib arm; Section 4).
+
+The same metadata are available programmatically:
+
+```{r population}
+str(mod_ind$population)
+str(mod_post$population)
+```
+
+# Source trace
+
+Every coefficient and equation is traced directly to Hanley 2025 (Sections
+2.2, 2.5, 3.4, and Table 2) and Supporting Information Table S1.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~`Model / element`, ~Value, ~`Source location`,
+  "Induction: cov_cav_haz", "log(0.992) = -0.008032 / (ng/mL)", "Table 2, row 'Dose reduction or interruption from Day 1 of Cycle 1 to the end of induction': HR 0.992 (95% CI 0.975-1.01), p = 0.321 per 1 ng/mL NCE",
+  "Post-induction: cov_cav_haz", "log(1.06) = 0.05827 / (ng/mL)", "Table 2, row 'Dose reduction or interruption after Day 1 of Cycle 4': HR 1.06 (95% CI 1.00-1.12), p = 0.0454 per 1 ng/mL NCE",
+  "Exposure driver CAV (source: NCE)", "integral_0^t C(tau) dtau / t (ng/mL)", "Section 2.2 (p. 3), normalized cumulative exposure; Table 2 footnote a (1 ng/mL unit)",
+  "Cox hazard structure", "h(t) = h0(t) * exp(cov_cav_haz * CAV)", "Section 2.5 (p. 4), S(t) = exp(-integral h(tau) dtau) and h(t) = h0(t) * f(NCE, beta_X) * exp(beta' X)",
+  "Post-induction covariate screen", "None retained (covariatesDataExcluded)", "Section 2.2 (forward p < 0.01, backward p < 0.001), Section 3.4, and Supporting Information Table S1 (sex, race, ECOG, prior prephase/chemo, age, body weight)",
+  "Baseline hazard h0(t)", "Not encoded", "Section 2.5: nonparametric baseline hazard; not printed in article or supplements"
+) |>
+  knitr::kable()
+```
+
+# Validation 1: Table 2 hazard ratios and confidence-interval consistency
+
+Because neither Cox model has an ODE or dosing events, covariate grids are
+passed to `rxode2::rxSolve()` as observation-only event tables (`evid = 0`)
+where `time` serves only as a row index.
+
+```{r table2-validation}
+hr_eval <- function(mod, cav_values) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(cav_values),
+    amt = 0,
+    evid = 0L,
+    CAV = cav_values
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(cav_values), !anyNA(out$hr))
+  out$hr
+}
+
+# At CAV = 0 both models must return hr = 1 exactly.
+stopifnot(
+  abs(hr_eval(mod_ind, 0) - 1) < 1e-12,
+  abs(hr_eval(mod_post, 0) - 1) < 1e-12
+)
+
+# Per 1 ng/mL increase in NCE (CAV = 1 vs 0), the packaged models must
+# reproduce the printed Table 2 hazard ratios exactly.
+tab2 <- tibble::tribble(
+  ~Endpoint, ~`n`, ~model_obj, ~printed_hr, ~printed_lo, ~printed_hi, ~`p-value`,
+  "Induction (Day 1 Cycle 1 to EOI)", 164L, list(mod_ind), 0.992, 0.975, 1.01, 0.321,
+  "Post-induction (after Day 1 Cycle 4)", 51L, list(mod_post), 1.06, 1.00, 1.12, 0.0454
+) |>
+  rowwise() |>
+  mutate(
+    hr_per_1 = hr_eval(model_obj[[1]], 1),
+    hr_per_10 = hr_eval(model_obj[[1]], 10),
+    # Proportionality identity: hr(35) / hr(25) must equal hr(10).
+    ratio_35_25 = hr_eval(model_obj[[1]], 35) / hr_eval(model_obj[[1]], 25),
+    # Midpoint of log(CI) confirms log-linear NCE coding within 3-sig-fig rounding.
+    ci_mid_hr = exp((log(printed_lo) + log(printed_hi)) / 2),
+    # Implied Wald SE from printed 95% CI.
+    se_log_hr = (log(printed_hi) - log(printed_lo)) / (2 * 1.96)
+  ) |>
+  ungroup()
+
+stopifnot(
+  all(abs(tab2$hr_per_1 - tab2$printed_hr) < 1e-12),
+  all(abs(tab2$ratio_35_25 - tab2$hr_per_10) < 1e-12),
+  all(abs(tab2$ci_mid_hr - tab2$printed_hr) < 0.005)
+)
+
+tab2 |>
+  transmute(
+    Endpoint,
+    `N` = n,
+    `HR (packaged, +1 ng/mL)` = sprintf("%.4f", hr_per_1),
+    `HR (Table 2)` = sprintf("%.3f", printed_hr),
+    `95% CI (Table 2)` = sprintf("%.3f-%.3f", printed_lo, printed_hi),
+    `Log-CI midpoint HR` = sprintf("%.4f", ci_mid_hr),
+    `HR (+10 ng/mL)` = sprintf("%.3f", hr_per_10),
+    `p (Table 2)` = `p-value`
+  ) |>
+  knitr::kable(
+    caption = "Reproduction of Hanley 2025 Table 2 hazard ratios from the packaged Cox models."
+  )
+```
+
+Both packaged models reproduce the printed Table 2 hazard ratios (`0.992` and
+`1.06` per 1 ng/mL increase in ponatinib NCE) to machine precision, and the
+proportional-hazards ratio identity `hr(35) / hr(25) == hr(10)` holds
+identically. The log-scale midpoints of the printed 95% confidence intervals
+(`0.9923` and `1.0583`) match the printed hazard ratios within 3-significant-figure
+rounding, confirming that NCE enters linearly on the log-hazard scale.
+
+# Relative hazard versus ponatinib exposure
+
+Individual PhALLCON ponatinib NCE values span roughly 10 to 82 ng/mL across
+Figures 3-5 of Hanley 2025. To compare the two endpoints on a clinically
+interpretable reference scale, the figure below evaluates each packaged model
+across `CAV = 10` to `80 ng/mL` and expresses the hazard relative to a
+reference exposure of `36.5 ng/mL` (the typical steady-state average
+concentration for ponatinib 30 mg QD at `CL/F = 34.28 L/h` from the upstream
+Hanley 2022 population PK model; `30 mg / (34.28 L/h * 24 h) = 36.46 ng/mL`).
+Shaded bands show the approximate 95% confidence envelopes implied by the
+Table 2 confidence intervals (`exp((beta +/- 1.96 * SE) * (CAV - 36.5))`).
+
+```{r hr-vs-exposure, fig.cap = "Relative hazard of first AE-related ponatinib dose reduction or interruption versus ponatinib normalized cumulative exposure (CAV, ng/mL), referenced to CAV = 36.5 ng/mL (typical 30 mg QD steady-state average concentration). Dashed vertical line marks 18.2 ng/mL (typical 15 mg QD steady-state average concentration). Shaded bands show the approximate 95% confidence envelopes derived from Table 2."}
+cav_grid <- seq(10, 80, by = 1)
+cav_ref <- 36.5
+cav_15 <- 18.23
+
+curve_df <- bind_rows(
+  tibble(
+    endpoint = "Induction: Cycle 1 Day 1 to EOI (HR 0.992, p = 0.321)",
+    CAV = cav_grid,
+    hr_abs = hr_eval(mod_ind, cav_grid),
+    hr_ref = hr_abs / hr_eval(mod_ind, cav_ref),
+    se = tab2$se_log_hr[1]
+  ),
+  tibble(
+    endpoint = "Post-induction: after Cycle 4 Day 1 (HR 1.06, p = 0.0454)",
+    CAV = cav_grid,
+    hr_abs = hr_eval(mod_post, cav_grid),
+    hr_ref = hr_abs / hr_eval(mod_post, cav_ref),
+    se = tab2$se_log_hr[2]
+  )
+) |>
+  mutate(
+    delta = CAV - cav_ref,
+    lhr_ref = log(hr_ref),
+    lo = exp(lhr_ref - 1.96 * se * abs(delta)),
+    hi = exp(lhr_ref + 1.96 * se * abs(delta))
+  )
+
+# Post-induction relative hazard is strictly increasing with exposure; induction
+# relative hazard is flat / slightly below 1 above the reference.
+post_curve <- filter(curve_df, grepl("^Post-induction", endpoint))
+ind_curve <- filter(curve_df, grepl("^Induction", endpoint))
+stopifnot(
+  all(diff(post_curve$hr_ref) > 0),
+  all(diff(ind_curve$hr_ref) < 0)
+)
+
+# Typical 30 -> 15 mg QD steady-state exposure step-down contrast in the
+# post-induction model (CAV = 18.23 vs 36.46 ng/mL).
+hr_stepdown_hanley2022 <- hr_eval(mod_post, cav_15) / hr_eval(mod_post, 2 * cav_15)
+stopifnot(abs(hr_stepdown_hanley2022 - 1.06^(-cav_15)) < 1e-12)
+
+ggplot(curve_df, aes(CAV, hr_ref)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.2) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey50") +
+  geom_vline(xintercept = cav_ref, linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = cav_15, linetype = "dashed", colour = "firebrick") +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Ponatinib normalized cumulative exposure, CAV (ng/mL)",
+    y = "Relative hazard (vs CAV = 36.5 ng/mL)"
+  ) +
+  theme_bw()
+```
+
+Under the post-induction model, halving steady-state average ponatinib
+concentration from `36.5` to `18.2 ng/mL` (corresponding to the
+protocol-specified step-down from 30 mg QD to 15 mg QD upon MRD-negative CR)
+reduces the relative hazard of a first post-induction AE-related dose
+reduction or interruption to `r sprintf("%.2f", hr_stepdown_hanley2022)`
+(a `r sprintf("%.0f%%", 100 * (1 - hr_stepdown_hanley2022))` hazard reduction).
+During induction, the point estimate is slightly below 1 and statistically
+indistinguishable from a flat exposure-response (`p = 0.321`).
+
+# Virtual cohort: regenerating ponatinib NCE from a packaged population PK model
+
+In Hanley 2025, individual ponatinib NCE profiles were derived by Bayesian
+re-estimation of the earlier Hanley 2022 population PK model (Hanley et al.,
+*J Clin Pharmacol* 2022;62(4):555-567, typical `CL/F = 34.28 L/h`), which is
+not yet packaged in `nlmixr2lib`. To demonstrate regenerating the `CAV` (= NCE)
+driver from a packaged ponatinib population PK model in a virtual cohort, we
+use `Galimberti_2024_ponatinib` (a two-compartment Savic transit-absorption
+model adapted directly from Hanley 2022 and re-estimated in chronic myeloid
+leukemia patients, typical `CL/F = 29.24 L/h`, IIV 51.4% CV on `CL/F`).
+
+We simulate two PhALLCON-like dosing trajectories over six 28-day cycles
+(168 days = 4032 h):
+
+1. **Step-down regimen (PhALLCON protocol for EOI responders)**: ponatinib
+   30 mg QD for Cycles 1-3 (Days 1-84), reduced to 15 mg QD for Cycles 4-6
+   (Days 85-168).
+2. **Continuous 30 mg QD comparator**: ponatinib 30 mg QD across all six
+   cycles (Days 1-168).
+
+Both a typical-value (`zeroRe()`) simulation and a 50-subject-per-arm virtual
+cohort (`n = 50` per regimen, disjoint subject IDs) are solved, and each
+subject's cumulative average concentration
+$\text{NCE}(t) = \frac{1}{t}\int_0^t C(\tau)\,d\tau$ is computed at end of
+induction (Day 84) and end of consolidation (Day 168) and passed into the
+packaged Hanley 2025 Cox models.
+
+```{r virtual-cohort-pk}
+set.seed(202503)
+pk_mod <- rxode2::rxode(readModelDb("Galimberti_2024_ponatinib"))
+
+make_phallcon_events <- function(n, post_dose_mg, regimen_label, id_offset = 0L) {
+  doses <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    day = 0:167
+  ) |>
+    mutate(
+      time = day * 24,
+      amt = ifelse(day < 84, 30, post_dose_mg),
+      evid = 1L,
+      cmt = "depot",
+      regimen = regimen_label
+    ) |>
+    select(id, time, amt, evid, cmt, regimen)
+
+  # 6-hourly sampling plus 4 h post-dose captures every daily peak and trough
+  # while keeping the 168-day ODE solve fast. Dense sampling on Days 28 and 168
+  # supports PKNCA cross-checking.
+  base_times <- sort(unique(c(
+    seq(0, 4032, by = 6),
+    seq(0, 4032 - 24, by = 24) + 4,
+    27 * 24 + c(0, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24),
+    167 * 24 + c(0, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+  )))
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = base_times
+  ) |>
+    mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      regimen = regimen_label
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# 1. Deterministic typical-value trajectories (1 subject per arm, disjoint IDs).
+ev_typ <- bind_rows(
+  make_phallcon_events(1L, 15, "30 mg QD -> 15 mg QD at Cycle 4", id_offset = 0L),
+  make_phallcon_events(1L, 30, "30 mg QD continuous", id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+sim_typ <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(pk_mod),
+  events = ev_typ,
+  keep = "regimen",
+  returnType = "data.frame",
+  maxsteps = 1e6
+))
+stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+
+# 2. Virtual cohort (n = 50 per arm, disjoint IDs).
+n_per_arm <- 50L
+ev_pop <- bind_rows(
+  make_phallcon_events(n_per_arm, 15, "30 mg QD -> 15 mg QD at Cycle 4", id_offset = 0L),
+  make_phallcon_events(n_per_arm, 30, "30 mg QD continuous", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_pop[, c("id", "time", "evid")])))
+
+sim_pop <- as.data.frame(rxode2::rxSolve(
+  pk_mod,
+  events = ev_pop,
+  keep = "regimen",
+  returnType = "data.frame",
+  maxsteps = 1e6
+))
+stopifnot(!anyNA(sim_pop$Cc), all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc)))
+
+# Compute running NCE(t) = (1 / t) * integral_0^t C(tau) dtau (trapezoidal).
+compute_nce_landmarks <- function(sim_df) {
+  sim_df |>
+    mutate(Cc = pmax(Cc, 0)) |>
+    distinct(id, regimen, time, .keep_all = TRUE) |>
+    arrange(id, time) |>
+    group_by(id, regimen) |>
+    summarise(
+      nce_d84 = {
+        k <- time <= 2016
+        tt <- time[k]
+        cc <- Cc[k]
+        sum(diff(tt) * (head(cc, -1) + tail(cc, -1)) / 2) / 2016
+      },
+      nce_d168 = {
+        sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 4032
+      },
+      .groups = "drop"
+    )
+}
+
+nce_typ <- compute_nce_landmarks(sim_typ)
+nce_pop <- compute_nce_landmarks(sim_pop)
+
+# Deterministic typical-value checks: identical NCE at end of induction
+# (Day 84), and lower cumulative NCE at Day 168 after stepping down to 15 mg.
+typ_step <- filter(nce_typ, regimen == "30 mg QD -> 15 mg QD at Cycle 4")
+typ_cont <- filter(nce_typ, regimen == "30 mg QD continuous")
+stopifnot(
+  abs(typ_step$nce_d84 - typ_cont$nce_d84) < 1e-6,
+  typ_step$nce_d168 < typ_cont$nce_d168,
+  # Theoretical steady-state average at 30 mg QD for Galimberti 2024 is
+  # 30000 / (29.24 * 24) = 42.75 ng/mL; Day 84 NCE sits within 3% of it.
+  abs(typ_cont$nce_d84 / (30000 / (29.24 * 24)) - 1) < 0.03
+)
+
+# Pass each virtual subject's regenerated NCE into the packaged Cox models.
+nce_pop <- nce_pop |>
+  mutate(
+    hr_induction = hr_eval(mod_ind, nce_d84),
+    hr_postinduction = hr_eval(mod_post, nce_d168)
+  )
+
+nce_typ <- nce_typ |>
+  mutate(
+    hr_induction = hr_eval(mod_ind, nce_d84),
+    hr_postinduction = hr_eval(mod_post, nce_d168)
+  )
+
+# Exact algebraic consistency of the rxSolve Cox evaluations on the cohort.
+stopifnot(
+  nrow(nce_pop) == 2L * n_per_arm,
+  all(is.finite(nce_pop$hr_induction)),
+  all(is.finite(nce_pop$hr_postinduction)),
+  max(abs(nce_pop$hr_induction / exp(log(0.992) * nce_pop$nce_d84) - 1)) < 1e-12,
+  max(abs(nce_pop$hr_postinduction / exp(log(1.06) * nce_pop$nce_d168) - 1)) < 1e-12
+)
+
+# Typical-value post-induction relative hazard ratio (step-down vs continuous).
+typ_post_hr_ratio <- typ_step$nce_d168 |> hr_eval(mod_post, cav_values = _) /
+  (typ_cont$nce_d168 |> hr_eval(mod_post, cav_values = _))
+stopifnot(typ_post_hr_ratio > 0.4 && typ_post_hr_ratio < 0.65)
+```
+
+```{r virtual-cohort-summary}
+nce_pop |>
+  group_by(regimen) |>
+  summarise(
+    `Day 84 NCE median (5th-95th), ng/mL` = sprintf(
+      "%.1f (%.1f-%.1f)",
+      median(nce_d84), quantile(nce_d84, 0.05), quantile(nce_d84, 0.95)
+    ),
+    `Day 168 NCE median (5th-95th), ng/mL` = sprintf(
+      "%.1f (%.1f-%.1f)",
+      median(nce_d168), quantile(nce_d168, 0.05), quantile(nce_d168, 0.95)
+    ),
+    `Induction HR vs CAV=0, median` = sprintf("%.3f", median(hr_induction)),
+    `Post-induction HR vs CAV=0, median` = sprintf("%.2f", median(hr_postinduction)),
+    .groups = "drop"
+  ) |>
+  rename(Regimen = regimen) |>
+  knitr::kable(
+    caption = "Regenerated ponatinib NCE (from Galimberti_2024_ponatinib, n = 50 per arm) and resulting relative hazards from the packaged Hanley 2025 Cox models."
+  )
+```
+
+```{r virtual-cohort-plot, fig.cap = "Virtual-cohort ponatinib NCE trajectories (left: Day 84 end of induction vs Day 168 end of consolidation) regenerated from Galimberti_2024_ponatinib, and corresponding post-induction relative hazard vs the typical continuous 30 mg QD patient (right) evaluated through Hanley_2025_ponatinib_dose_adjustment_postinduction."}
+typ_cont_hr_d168 <- hr_eval(mod_post, typ_cont$nce_d168)
+
+plot_df <- nce_pop |>
+  mutate(
+    hr_post_rel_typ30 = hr_postinduction / typ_cont_hr_d168
+  ) |>
+  select(id, regimen, nce_d84, nce_d168, hr_post_rel_typ30)
+
+p1 <- plot_df |>
+  pivot_longer(c(nce_d84, nce_d168), names_to = "landmark", values_to = "nce") |>
+  mutate(
+    landmark = ifelse(landmark == "nce_d84", "End of induction (Day 84)", "End of Cycle 6 (Day 168)")
+  ) |>
+  ggplot(aes(landmark, nce, fill = regimen)) +
+  geom_boxplot(alpha = 0.7, outlier.size = 1) +
+  labs(
+    x = NULL,
+    y = "Normalized cumulative exposure, CAV (ng/mL)",
+    fill = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+p1
+```
+
+```{r virtual-cohort-hr-plot, fig.cap = "Distribution of post-induction relative hazard (relative to the typical continuous 30 mg QD patient at Day 168) across the virtual cohort, illustrating the tolerability benefit of the protocol-specified step-down to 15 mg QD at Cycle 4."}
+ggplot(plot_df, aes(regimen, hr_post_rel_typ30, fill = regimen)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey50") +
+  geom_boxplot(alpha = 0.7, outlier.size = 1) +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Post-induction relative hazard (vs typical 30 mg QD)",
+    fill = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+For the typical virtual patient simulated with `Galimberti_2024_ponatinib`,
+stepping down from 30 mg QD to 15 mg QD at Day 1 of Cycle 4 lowers Day-168
+cumulative NCE from `r sprintf("%.1f", typ_cont$nce_d168)` to
+`r sprintf("%.1f", typ_step$nce_d168)` ng/mL, lowering the post-induction
+hazard of a first AE-related dose reduction or interruption by
+`r sprintf("%.0f%%", 100 * (1 - typ_post_hr_ratio))` (hazard ratio
+`r sprintf("%.2f", typ_post_hr_ratio)`).
+
+# PKNCA cross-check of the steady-state exposure driver
+
+As an independent check on the trapezoidal NCE calculation, we run `PKNCA` on
+the Day-168 dosing interval (`4008` to `4032 h`, shifted to `0-24 h`) of the
+virtual cohort to verify steady-state `Cmax`, `Tmax`, `AUC0-24`, and
+`Cav,ss = AUC0-24 / 24 h` by regimen.
+
+```{r pknca-driver}
+sim_d168 <- sim_pop |>
+  filter(time >= 4008 - 1e-6, time <= 4032 + 1e-6) |>
+  mutate(
+    time = time - 4008,
+    Cc = pmax(Cc, 0)
+  ) |>
+  distinct(id, regimen, time, .keep_all = TRUE) |>
+  arrange(id, regimen, time)
+
+stopifnot(!anyNA(sim_d168$Cc), all(sim_d168$time >= 0))
+
+conc_obj <- PKNCA::PKNCAconc(sim_d168, Cc ~ time | regimen + id)
+dose_d168 <- sim_d168 |>
+  distinct(id, regimen) |>
+  mutate(
+    time = 0,
+    amt = ifelse(regimen == "30 mg QD -> 15 mg QD at Cycle 4", 15, 30)
+  )
+dose_obj <- PKNCA::PKNCAdose(dose_d168, amt ~ time | regimen + id)
+
+intervals_d168 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_d168)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95),
+    parameter = recode(
+      PPTESTCD,
+      auclast = "AUC0-24 (ng*h/mL)",
+      cmax = "Cmax (ng/mL)",
+      tmax = "Tmax (h)"
+    )
+  ) |>
+  select(regimen, parameter, summary) |>
+  pivot_wider(names_from = parameter, values_from = summary) |>
+  rename(Regimen = regimen)
+
+knitr::kable(
+  nca_tbl,
+  caption = "PKNCA steady-state summary on Day 168 (median and 5th-95th percentiles, n = 50 per regimen) from Galimberti_2024_ponatinib."
+)
+```
+
+# Assumptions and deviations
+
+* **No baseline hazard.** Both packaged models are semiparametric Cox
+  proportional-hazards regressions whose baseline hazards $h_0(t)$ are
+  unspecified and not printed by Hanley 2025. Only relative hazards (`hr` and
+  `lhr`) are encoded; absolute event-free probabilities $S(t)$ cannot be
+  simulated without supplying an external baseline hazard.
+* **Other Hanley 2025 analyses not packaged.** Hanley 2025 also reports:
+  (1) a Bayesian re-estimation of the upstream Hanley 2022 population PK model
+  with all fixed-effect and random-effect parameters held fixed to the 2022
+  estimates (no PK parameter table is printed in Hanley 2025); (2) a binary
+  logistic regression for MRD-negative CR at EOI (`OR 1.01`, `p = 0.619`); and
+  (3) six proportional-odds logistic regressions for AOE, VTE, lipase
+  increase, hypertension, ALT increase, and thrombocytopenia (Table 1). None of
+  those seven logistic / proportional-odds models prints an intercept
+  ($\beta_0$ or $\beta_{0k}$), so predicted probabilities cannot be computed
+  without digitising Figures 3-5; only the two Cox models in Table 2 have
+  complete printed parameter sets.
+* **Virtual-cohort PK surrogate.** The upstream Hanley 2022 ponatinib
+  population PK model (`CL/F = 34.28 L/h`) used as the prior in Hanley 2025
+  is not yet packaged in `nlmixr2lib`. The virtual-cohort demonstration above
+  therefore regenerates `CAV` (NCE) from `Galimberti_2024_ponatinib`, a CML
+  re-estimation of the Hanley 2022 structural model with a slightly lower
+  typical clearance (`CL/F = 29.24 L/h`, ~17% higher steady-state exposure at
+  a given dose).
+* **Null induction slope packaged.** The induction Cox model
+  (`Hanley_2025_ponatinib_dose_adjustment_induction`) is not statistically
+  significant (`HR 0.992`, 95% CI `0.975-1.01`, `p = 0.321`) and is packaged
+  alongside the significant post-induction model (`HR 1.06`, `p = 0.0454`) so
+  that both Table 2 results are directly reproducible.
+* **Screened covariates.** Supporting Information Table S1 lists six baseline
+  covariates examined in exposure-safety / dose-adjustment analyses (sex,
+  race, ECOG performance status, prior optional prephase or chemotherapy
+  induction, age, and body weight; baseline platelet count was restricted to
+  thrombocytopenia). None was retained in the post-induction model after
+  forward addition ($p < 0.01$) and backward elimination ($p < 0.001$); they
+  are documented in `covariatesDataExcluded` of
+  `Hanley_2025_ponatinib_dose_adjustment_postinduction`.
+* **Printed precision.** Table 2 reports hazard ratios to three significant
+  figures (`0.992` and `1.06`) without printing the raw log-hazard estimates or
+  standard errors; the packaged coefficients use `log(0.992)` and `log(1.06)`
+  verbatim.
+* **Supplements and errata.** Both Supporting Information files announced by
+  the article (Figure S1 goodness-of-fit plots and Table S1 covariate list)
+  were inspected and contain no additional parameter values or equations. No
+  published errata or corrigenda were identified in the article record.

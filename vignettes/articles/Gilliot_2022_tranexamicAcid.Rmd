@@ -54,9 +54,9 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at CRCL = 0) | log(0.077 L/min) | Table 4, thetaCL |
-| `e_crcl_cl` | 0.0039 per mL/min | Table 4, betaCL; Table 3 model B form `log(CL) = log(thetaCL) + betaCL x eClcr` |
+| `cov_crcl_cl` | 0.0039 per mL/min | Table 4, betaCL; Table 3 model B form `log(CL) = log(thetaCL) + betaCL x eClcr` |
 | `lvc` (V1 at 70 kg) | log(9.25 L) | Table 4, thetaV1 |
-| `e_wt_vc` | 1.41 | Table 4, betaV1; Table 3 model C form `log(V1) = log(thetaV1) + betaV1 x log(BWbef/70)` |
+| `cov_wt_vc` | 1.41 | Table 4, betaV1; Table 3 model C form `log(V1) = log(thetaV1) + betaV1 x log(BWbef/70)` |
 | `lq` | log(0.32 L/min) | Table 4, thetaQ |
 | `lvp` | log(9.49 L) | Table 4, thetaV2 |
 | `lfe` (purine) | log(0.54) | Table 4, thetapurine |

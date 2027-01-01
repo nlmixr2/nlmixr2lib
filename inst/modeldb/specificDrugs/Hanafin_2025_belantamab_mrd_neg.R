@@ -75,7 +75,7 @@ Hanafin_2025_belantamab_mrd_neg <- function() {
     # 2.53. Holding the slope at the printed value, the intercept that
     # fits the digitised curve is -4.425 (residual SD 0.005 logit units).
     logit_ref <- -4.425; label("Logit of the MRD-negativity probability at zero cycle 1 Cavg28 (unitless)") # Figure 2 MRD(-) curve, digitised with the slope held at the Table S1 value; intercept not printed
-    e_cav_logit <- log(2.53) / 2; label("Log-odds of MRD negativity per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Table S1 'Belantamab mafodotin Cavg28' OR 2.53 (1.48-4.58) per 2.0 ug/mL (Supplementary Methods delta)
+    cov_cav_logit <- log(2.53) / 2; label("Log-odds of MRD negativity per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Table S1 'Belantamab mafodotin Cavg28' OR 2.53 (1.48-4.58) per 2.0 ug/mL (Supplementary Methods delta)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -83,7 +83,7 @@ Hanafin_2025_belantamab_mrd_neg <- function() {
   })
 
   model({
-    logit_mrd_neg <- logit_ref + e_cav_logit * CAV
+    logit_mrd_neg <- logit_ref + cov_cav_logit * CAV
     prob_mrd_neg <- expit(logit_mrd_neg)
     prob_mrd_neg ~ add(addSd_prob_mrd_neg)
   })

@@ -20,7 +20,7 @@ notes: 'Reference: enters as a hockey stick above a cut point. Cut point observe
   4 on the natural-log scale = exp(4) = 54.6 relative units on the linear scale (Ding
   2024). Antigen-specific antibody against a VIRAL antigen, not an anti-drug antibody:
   distinct from `ADA_*`, `CONC_ADA_*` and the pre-existing anti-PEG `ABPEG_<isotype>`
-  family above, and from total serum `IGG`. Isotype is carried in the name because
+  family above, and from total serum `IMMUNOGLOBULIN_G`. Isotype is carried in the name because
   the founding paper screened anti-NS1 IgA, IgM and IgG and retained only IgG; register
   `ABNS1_IGM` / `ABNS1_IGA` siblings if a later model retains another isotype. Not
   the NS1 antigen itself, which is a modelled output (the `ns1` state) in the founding

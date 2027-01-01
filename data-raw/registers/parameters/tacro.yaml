@@ -6,5 +6,8 @@ source_aliases:
 - alias: tz
   note: '`tz` -- legacy.'
   from: bullet
+example_models:
+- AnlikerOrt_2023_ACT10146470.R
+- Guan_2020_oxitriptan.R
 gloss: canonical bare acrophase
 section: Bare structural PK parameters

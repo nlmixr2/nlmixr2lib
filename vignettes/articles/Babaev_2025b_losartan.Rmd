@@ -78,10 +78,10 @@ collects all parameters and structural equations in one place.
 | `lk_intestine_enterocyte` (`k_int_ent`) | `log(12.663)` 1/h | Supplementary Table S9 (`k_int_ent = 12.663`, SBML `12.662786`) |
 | `lk_enterocyte_central` (`k_ent_cc`) | `log(6.418)` 1/h | Supplementary Table S9 (`k_ent_cc = 6.418`, SBML `6.418052`) |
 | `lk_enterocyte_intestine` (`k_ent_int`, GG/CC) | `log(151.485)` 1/h | Section 3.3 (`k_ent_int^GG/CC = 151.485`) |
-| `e_abcb1_gtct_k_enterocyte_intestine` | `log(101.800 / 151.485)` | Section 3.3 (`k_ent_int^GT/CT = 101.800`) |
-| `e_abcb1_tttt_k_enterocyte_intestine` | `log(1.431e-12 / 151.485)` | Section 3.3 (`k_ent_int^TT/TT = 1.431e-12`) |
+| `cov_abcb1_gtct_k_enterocyte_intestine` | `log(101.800 / 151.485)` | Section 3.3 (`k_ent_int^GT/CT = 101.800`) |
+| `cov_abcb1_tttt_k_enterocyte_intestine` | `log(1.431e-12 / 151.485)` | Section 3.3 (`k_ent_int^TT/TT = 1.431e-12`) |
 | `lkmet` (`k_m`, CYP2C9 `*1/*1`) | `log(2.817)` 1/h | Section 3.3 (`k_m^CYP2C9*1/CYP2C9*1 = 2.817`) |
-| `e_cyp2c9_pm_kmet` (`k_m`, CYP2C9 `*3/*3`) | `log(0.039 / 2.817)` | Section 3.3 (`k_m^CYP2C9*3/CYP2C9*3 = 0.039`) |
+| `cov_cyp2c9_pm_kmet` (`k_m`, CYP2C9 `*3/*3`) | `log(0.039 / 2.817)` | Section 3.3 (`k_m^CYP2C9*3/CYP2C9*3 = 0.039`) |
 | `ltlag_e3174` (`T`) | `log(0.500)` h | Supplementary Table S9 (`T = 0.500`, SBML `0.500000`) |
 | `lemax` (`Emax`) | `log(0.955)` | Table 4 (`Emax = 0.955`), Eq. 1 |
 | `lauc50` (`ED50`) | `log(5304.326)` nmol*h/L | Table 4 (`ED50 = 5304.326`), Eq. 1 |

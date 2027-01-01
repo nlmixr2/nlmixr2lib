@@ -68,7 +68,7 @@ Kakara_2014_pitavastatin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "K-PD-style usage (covariate-columns.md DOSE 'use case (b)'):",
+        "K-PD-style usage (data-raw/registers/covariates/ DOSE 'use case (b)'):",
         "the daily dose drives the inhibition function INH = Imax * DOSE",
         "/ (ID50 + DOSE) directly without a PK ODE. The Kakara 2014 study",
         "observed pitavastatin daily doses of 1, 2, 3, or 4 mg (Table 1);",
@@ -152,8 +152,8 @@ Kakara_2014_pitavastatin <- function() {
     # Covariate effects. Both shared across statins in the paper's
     # joint model.
     # ---------------------------------------------------------------
-    e_age_base       <- -0.240; label("Power exponent of (AGE/62) on Baseline (unitless)")           # Kakara 2014 Table 2 (PW age for Baseline = -0.240, RSE 29.8%)
-    e_conmed_eze_kin <-  0.109; label("Additive contribution of ezetimibe coadministration to INH (fraction)")  # Kakara 2014 Table 2 (INH_EZT = 0.109, RSE 18.9%)
+    cov_age_base       <- -0.240; label("Power exponent of (AGE/62) on Baseline (unitless)")           # Kakara 2014 Table 2 (PW age for Baseline = -0.240, RSE 29.8%)
+    cov_conmed_eze_kin <-  0.109; label("Additive contribution of ezetimibe coadministration to INH (fraction)")  # Kakara 2014 Table 2 (INH_EZT = 0.109, RSE 18.9%)
 
     # ---------------------------------------------------------------
     # IIV -- exponential (log-normal multiplicative). The paper
@@ -182,11 +182,11 @@ Kakara_2014_pitavastatin <- function() {
     # ---------------------------------------------------------------
     # 1. Derived covariate terms.
     #    Baseline LDL-C scales with age via a power function with
-    #    reference age 62 years and exponent e_age_base = -0.240
+    #    reference age 62 years and exponent cov_age_base = -0.240
     #    (Kakara 2014 Results: "Baseline (mg dl-1) = 152 * (age/62)^
     #    -0.240").
     # ---------------------------------------------------------------
-    age_factor <- (AGE / 62)^e_age_base
+    age_factor <- (AGE / 62)^cov_age_base
 
     # ---------------------------------------------------------------
     # 2. Individual structural parameters.
@@ -209,13 +209,13 @@ Kakara_2014_pitavastatin <- function() {
     #    dose; the ezetimibe contribution is additive and non-zero
     #    only when ezetimibe is coadministered.
     # ---------------------------------------------------------------
-    inh <- imax_i * DOSE / (id50_i + DOSE) + e_conmed_eze_kin * CONMED_EZE
+    inh <- imax_i * DOSE / (id50_i + DOSE) + cov_conmed_eze_kin * CONMED_EZE
 
     # ---------------------------------------------------------------
     # 4. ODE -- single LDL-C compartment, zero-order synthesis Kin
     #    inhibited by INH and first-order elimination at Kout
     #    (Kakara 2014 Methods, indirect response model). Canonical
-    #    compartment `ldl` per inst/references/compartment-names.md.
+    #    compartment `ldl` per data-raw/registers/compartments/.
     # ---------------------------------------------------------------
     d/dt(ldl) <- kin * (1 - inh) - kout * ldl
 

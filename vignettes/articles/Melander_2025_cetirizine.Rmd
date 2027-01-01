@@ -77,7 +77,7 @@ below collects them in one place for review.
 | `lka` (ka)           | 0.095 1/h | Table 1, "ka (h-1)", RSE 4.5%, 95% CI 0.088-0.110 |
 | `lcl` (CL/F_milk)    | 25.2 L/h | Table 1, "Apparent Clearance milk (L/h)", RSE 6.7%, 95% CI 22.8-29.7 |
 | `lvc` (Vm)           | 19.9 L | Table 1, "Apparent VM (L)", RSE 11.6%, 95% CI 15.6-24.8 |
-| `e_t_pump_vc`        | 3.47 1/h | Table 1, "Covariate effect of pumping duration on VM", RSE 24.1%, 95% CI 1.86-5.20 |
+| `cov_t_pump_vc`        | 3.47 1/h | Table 1, "Covariate effect of pumping duration on VM", RSE 24.1%, 95% CI 1.86-5.20 |
 | `etalcl` (IIV on CL) | 12.2 %CV -> omega^2 = 0.01477 | Table 1, "Inter-individual variability in Clearance (%CV)", RSE 21.1%, shrinkage 5.3% |
 | `propSd`             | 0.35 | Table 1, "Proportional error", RSE 9.1%, shrinkage 4.3%, 95% CI 0.30-0.44 |
 | `addSd`              | 4.28 ug/L | Table 1, "Additive error for BLQ samples (ug/L)", RSE 115.5%, shrinkage 4.3% |

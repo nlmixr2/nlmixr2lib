@@ -185,8 +185,8 @@ Khaowroongrueng_2024_sufentanil <- function() {
     # (the register documents this same shape for INTRAOP and
     # SURG_SEV_MAJOR).
     # ------------------------------------------------------------------
-    e_cpb_cl <- 2.80; label("Fold-change in CL during the CPB and rewarming phases (unitless)")  # Table 2: CL CPB&warming = 2.80 (RSE 14.4%)
-    e_cpb_vc <- 2.74; label("Fold-change in V1 during the CPB phase (unitless)")                 # Table 2: V1 CPB = 2.74 (RSE 18.5%)
+    cov_cpb_cl <- 2.80; label("Fold-change in CL during the CPB and rewarming phases (unitless)")  # Table 2: CL CPB&warming = 2.80 (RSE 14.4%)
+    cov_cpb_vc <- 2.74; label("Fold-change in V1 during the CPB phase (unitless)")                 # Table 2: V1 CPB = 2.74 (RSE 18.5%)
 
     # ------------------------------------------------------------------
     # IIV -- Khaowroongrueng 2024 Table 2 "Random effects".
@@ -219,11 +219,11 @@ Khaowroongrueng_2024_sufentanil <- function() {
     # CPB_ON + CPB_REWARM is 1 while the patient is on the bypass circuit
     # (either before or during rewarming) and 0 pre- and post-CPB. The
     # fold-change^indicator form therefore multiplies the typical value by
-    # e_cpb_cl during CPB and rewarming and by 1 otherwise, matching the
+    # cov_cpb_cl during CPB and rewarming and by 1 otherwise, matching the
     # paper's Equations 1-4. V1 carries the CPB-phase effect only.
     # Q and V2 are phase-independent (their CPB effects were not retained).
-    cl <- exp(lcl + etalcl) * e_cpb_cl^(CPB_ON + CPB_REWARM)
-    vc <- exp(lvc)          * e_cpb_vc^CPB_ON
+    cl <- exp(lcl + etalcl) * cov_cpb_cl^(CPB_ON + CPB_REWARM)
+    vc <- exp(lvc)          * cov_cpb_vc^CPB_ON
     q  <- exp(lq)
     vp <- exp(lvp)
 

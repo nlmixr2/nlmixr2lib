@@ -70,9 +70,9 @@ below collects them in one place.
 | `lvp` (Vp/kg, L/kg)          | log(2.17)           | Table 1 final-model row 'Vp' |
 | `lkm` (Km, ug/mL)            | log(3.03)           | Table 1 final-model row 'Km' (3030 ng/mL) |
 | `lfdepot` (F)                | log(0.446)          | Table 1 final-model row 'F' (44.6 percent) |
-| `e_cyp2c19_im_cl` (HEM)      | -0.355              | Table 1 final-model row 'Decrease in CL for HEMs/PMs' (35.5 percent) |
-| `e_cyp2c19_pm_cl` (PM)       | -0.355              | Same as HEM (pooled by author) |
-| `e_alt_cl` (log(ALT))        | -0.0931             | Table 1 final-model row 'Log(ALT) on CL' |
+| `cov_cyp2c19_im_cl` (HEM)      | -0.355              | Table 1 final-model row 'Decrease in CL for HEMs/PMs' (35.5 percent) |
+| `cov_cyp2c19_pm_cl` (PM)       | -0.355              | Same as HEM (pooled by author) |
+| `cov_alt_cl` (log(ALT))        | -0.0931             | Table 1 final-model row 'Log(ALT) on CL' |
 | ALT reference (IU/L)         | 26.5                | Table 2 footnote 'a' (page 941) |
 | `omega^2` CL (52.8 percent CV)        | 0.2459              | Table 1 'CV(CL) (intersubject)' |
 | `omega^2` Km (131 percent CV)         | 0.9992              | Table 1 'CV(Km)' |
@@ -80,8 +80,8 @@ below collects them in one place.
 | cor(CL, Km)                  | -0.685              | Table 1 'cor(CL, Km)' |
 | cor(CL, F)                   |  0.660              | Table 1 'cor(CL, F)' |
 | cor(Km, F)                   | -0.646              | Table 1 'cor(Km, F)' |
-| `propSd_em` (EMs)            | 0.573               | Table 1 'Residual error (EMs)' (57.3 percent) |
-| `propSd_pmim` (HEM/PM)       | 0.299               | Table 1 'Residual error (HEMs/PMs)' (29.9 percent) |
+| `expSd_em` (EMs)            | 0.573               | Table 1 'Residual error (EMs)' (57.3 percent) |
+| `expSd_pmim` (HEM/PM)       | 0.299               | Table 1 'Residual error (HEMs/PMs)' (29.9 percent) |
 | `d/dt(central)` MM term      | Vmax = CL * Km      | Methods page 937 ('Vmax was obtained as CL multiplied by Km') |
 
 # Distribution check (typical individual)
@@ -395,4 +395,4 @@ documented simplifications and one back-calculated reference value.
   group. The model file encodes the pooling by attaching the identical
   coefficient (-0.355) to the canonical `CYP2C19_IM` and `CYP2C19_PM`
   indicators. The same pooled grouping stratifies the residual error
-  (`propSd_em` vs `propSd_pmim`).
+  (`expSd_em` vs `expSd_pmim`).

@@ -184,7 +184,7 @@ stopifnot(all(nzchar(trace$source)))
 ```
 
 ```{r shared-disposition}
-shared <- c("lcl", "lvc", "lq", "lvp", "lq2", "lvp2", "e_wt_cl_q", "e_wt_vc_vp")
+shared <- c("lcl", "lvc", "lq", "lvp", "lq2", "lvp2", "cov_wt_cl_q", "cov_wt_vc_vp")
 ev_models <- setdiff(names(mods), "iv")
 iv_ini <- mods$iv$iniDf
 for (k in ev_models) {
@@ -531,9 +531,9 @@ or longer-lasting changes, as in Figure 7.
 fsw_tab <- tibble(
   Product = c("Mouth spray 2 mg", "Mouth spray 4 mg", "Chewing gum", "Lozenge (NiQuitin) 2 mg", "Lozenge (NiQuitin) 4 mg", "Inhaler"),
   Model = c(
-    100 * plogis(th(mods$mouthspray, "logitfsw")) * (c(2, 4) / 2)^th(mods$mouthspray, "e_dose_nicotine_mg_fsw"),
+    100 * plogis(th(mods$mouthspray, "logitfsw")) * (c(2, 4) / 2)^th(mods$mouthspray, "cov_dose_nicotine_mg_fsw"),
     100 * plogis(th(mods$gum, "logitfsw")),
-    100 * plogis(th(mods$lozenge, "logitfsw") + c(th(mods$lozenge, "e_dose2mg_fsw"), 0)),
+    100 * plogis(th(mods$lozenge, "logitfsw") + c(th(mods$lozenge, "cov_dose2mg_fsw"), 0)),
     100 * plogis(th(mods$inhaler, "logitfsw"))
   ),
   `Table 5` = c(60.6, 64.6, 54.7, 64.0, 68.8, 66.9)
@@ -545,7 +545,7 @@ stopifnot(all(abs(fsw_tab$Model - fsw_tab$`Table 5`) < 0.051))
 These are also the values quoted in the Discussion: lowest for chewing gum
 (55%), then mouth spray (61%), inhaler (67%) and lozenge (69%). A Nicorette
 lozenge adds 0.412 on the logit scale, giving
-`r round(100 * plogis(th(mods$lozenge, "logitfsw") + th(mods$lozenge, "e_form_nicotine_nicorette_lozenge_fsw")), 1)`%
+`r round(100 * plogis(th(mods$lozenge, "logitfsw") + th(mods$lozenge, "cov_form_nicotine_nicorette_lozenge_fsw")), 1)`%
 at 4 mg.
 
 ## Mass balance
@@ -575,7 +575,7 @@ s <- solve_typical(mods$gum, tibble(time = 0, cmt = c("depot", "depot_oral"), am
 mass_balance$gum <- mb_error(s, D * ((1 - fsw) * (1 - exp(-krel_gum * (0.5 - lag_gum))) + fsw * f_or * (1 - exp(-krel_gum * 0.5))))
 
 m <- rxode2::ini(mods$lozenge, cl_time_max = 0)
-fsw <- plogis(th(m, "logitfsw") + th(m, "e_form_nicotine_nicorette_lozenge_fsw") + th(m, "e_dose2mg_fsw"))
+fsw <- plogis(th(m, "logitfsw") + th(m, "cov_form_nicotine_nicorette_lozenge_fsw") + th(m, "cov_dose2mg_fsw"))
 s <- solve_typical(m, tibble(time = 0, cmt = c("depot", "depot_oral"), amt = D, rate = NA_real_),
   list(WT = 70, OCC = 1, DOSE_NICOTINE_MG = D, FORM_NICOTINE_NICORETTE_LOZENGE = 1))
 mass_balance$lozenge <- mb_error(s, D * ((1 - fsw) + fsw * f_or))
@@ -585,7 +585,7 @@ fsw <- plogis(th(m, "logitfsw"))
 for (st in 0:1) {
   s <- solve_typical(m, tibble(time = 0, cmt = c("depot_buccal", "depot_oral"), amt = D, rate = D * 3),
     list(WT = 70, OCC = 1, STUDY_97NNIN024 = st))
-  f_study <- 1 + th(m, "e_study_97nnin024_f") * st
+  f_study <- 1 + th(m, "cov_study_97nnin024_f") * st
   mass_balance[[paste0("inhaler_study97NNIN024_", st)]] <- mb_error(s, D * f_study * ((1 - fsw) + fsw * f_or))
 }
 ```

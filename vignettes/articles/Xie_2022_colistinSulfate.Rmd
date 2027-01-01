@@ -68,16 +68,16 @@ The same information is available programmatically via
 | `lvc` (V, L) | 16.1 | Table 2 `tvV` (CV 8.70%); Eq. 1 |
 | `lvp` (V2, L) | 50.5 | Table 2 `tvV2` (CV 22.0%); Eq. 2 |
 | `lq` (CL2, L/h) | 1.71 | Table 2 `tvCL2` (CV 22.0%); Results text "estimated as 1.71 L/h with no inter-individual variability" |
-| `e_crcl_cl` | 0.353 | Table 2 `dCLdCrCL` (CV 29.8%); Eq. 3 exponent |
-| `e_alt_vp` | 0.635 | Table 2 `dV2dALT` (CV 16.6%); Eq. 2 exponent |
+| `cov_crcl_cl` | 0.353 | Table 2 `dCLdCrCL` (CV 29.8%); Eq. 3 exponent |
+| `cov_alt_vp` | 0.635 | Table 2 `dV2dALT` (CV 16.6%); Eq. 2 exponent |
 | CrCL centring constant | 57.5 mL/min | Eq. 3 only; not tabulated |
 | ALT centring constant | 37 U/L | Eq. 2 only; not tabulated |
 | `etalcl` | 0.197 | Table 2 `omega2 CL` (variance) |
 | `etalvc` | 0.0267 | Table 2 `omega2 V` (variance) |
 | `propSd` | 0.228 | Table 2 `stdev0`; Results "a proportional error model" |
-| `cl <- exp(lcl + etalcl) * (CRCL / 57.5)^e_crcl_cl` | n/a | Eq. 3 |
+| `cl <- exp(lcl + etalcl) * (CRCL / 57.5)^cov_crcl_cl` | n/a | Eq. 3 |
 | `vc <- exp(lvc + etalvc)` | n/a | Eq. 1 |
-| `vp <- exp(lvp) * (ALT / 37)^e_alt_vp` | n/a | Eq. 2 |
+| `vp <- exp(lvp) * (ALT / 37)^cov_alt_vp` | n/a | Eq. 2 |
 | two-compartment ODEs, linear elimination | n/a | Results "a two-compartment model with first-order elimination" |
 | `Cc ~ prop(propSd)` | n/a | Results; Table 2 `stdev0` |
 

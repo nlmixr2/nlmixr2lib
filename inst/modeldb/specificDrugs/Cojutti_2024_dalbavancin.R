@@ -86,7 +86,7 @@ Cojutti_2024_dalbavancin <- function() {
         "efficacy target throughout the abstract and Tables 3-4 is C-RP < 1 mg/dL. Supplying this",
         "column in mg/L would rescale every C-RP prediction by 10. SEPARATELY, Methods 2.2 notes",
         "that 'C-RP was also tested as a continuous covariate on dalbavancin CL' - that screening",
-        "test was NOT retained (Results 3.2 keeps only eGFR on CL), so no e_crp_cl term exists.",
+        "test was NOT retained (Results 3.2 keeps only eGFR on CL), so no cov_crp_cl term exists.",
         "Assay: routine clinical laboratory C-RP measured at baseline and at each TDM instance",
         "(Methods 2.1); the paper does not name the assay platform. The final model was fit to 211",
         "C-RP observations, a median of 4 (range 1-8) subsequent assessments per patient (Table 1)."
@@ -208,13 +208,13 @@ Cojutti_2024_dalbavancin <- function() {
     lvp  <- log(9.55);  label("Peripheral volume of distribution V2 (L)")              # Cojutti 2024 Table 2: V2 = 9.55 L (RSE 14.2%; bootstrap median 9.08, 5th-95th 6.81-25.59)
 
     # ------------------------------------------------------------------
-    # Covariate effect. Applied as cl = exp(lcl) * exp(e_crcl_cl * CRCL),
+    # Covariate effect. Applied as cl = exp(lcl) * exp(cov_crcl_cl * CRCL),
     # UNCENTERED, per the verbatim relationship printed in Results 3.2 and
     # repeated in the Table 2 footnote: "CL = 0.030 x e^(0.0042 x eGFR)".
     # Adding eGFR on CL dropped the objective function value by 23.18
     # points and the AIC and BIC by 21.17 and 19.71 (Results 3.2).
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.0042; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))")  # Cojutti 2024 Table 2: beta_eGFR = 0.0042 (RSE 32.8%; bootstrap median 0.005, 5th-95th 0.003-0.007)
+    cov_crcl_cl <- 0.0042; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))")  # Cojutti 2024 Table 2: beta_eGFR = 0.0042 (RSE 32.8%; bootstrap median 0.005, 5th-95th 0.003-0.007)
 
     # ------------------------------------------------------------------
     # Structural PD parameters (indirect turnover model with full
@@ -264,7 +264,7 @@ Cojutti_2024_dalbavancin <- function() {
     # 1. Individual PK parameters. The eGFR effect on CL is exponential and
     #    UNCENTERED (Results 3.2: CL = 0.030 x e^(0.0042 x eGFR)); V1, Q and
     #    V2 carry no covariate.
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

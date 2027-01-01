@@ -173,7 +173,7 @@ Zhu_2023_omalizumab_pediatric <- function() {
     #   inhibition fraction = Imax * C_IgE(t)^gamma / (IC50^gamma + C_IgE(t)^gamma)
     # IGE_FREE is the time-varying free-IgE covariate column (ng/mL)
     # supplied per-observation by the dataset; canonical name registered
-    # in inst/references/covariate-columns.md (founding example: this
+    # in data-raw/registers/covariates/ (founding example: this
     # model). For sequential PK-PD use, IGE_FREE is populated from an
     # upstream omalizumab popPK / binding model (Hayashi_2007_omalizumab
     # emits freeIgE in ng/mL); for standalone use, the column carries

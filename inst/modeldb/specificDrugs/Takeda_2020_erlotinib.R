@@ -112,10 +112,10 @@ Takeda_2020_erlotinib <- function() {
     lq <- log(7.95); label("Apparent intercompartmental clearance Q/F at CREAT 0.69 mg/dL and WT 50.6 kg (L/h)") # Table 3 final model 'thetaQ' = 7.95 L/hour (Results text prints 7.56; see vignette Errata)
     lvp <- log(456); label("Apparent peripheral volume V2/F at WT 50.6 kg (L)") # Table 3 final model 'thetaV2' = 456 L
 
-    e_creat_cl <- 0.671; label("Power exponent of CREAT/0.69 on CL/F (unitless)") # Table 3 final model, CL/F row 'thetacre' = 0.671
-    e_creat_q <- 0.959; label("Power exponent of CREAT/0.69 on Q/F (unitless)") # Table 3 final model, Q/F row 'thetacre' = 0.959
-    e_wt_q <- 1.39; label("Power exponent of WT/50.6 on Q/F (unitless)") # Table 3 final model, Q/F row 'thetawt' = 1.39
-    e_wt_vp <- 1.47; label("Power exponent of WT/50.6 on V2/F (unitless)") # Table 3 final model, V2/F row 'thetawt' = 1.47
+    cov_creat_cl <- 0.671; label("Power exponent of CREAT/0.69 on CL/F (unitless)") # Table 3 final model, CL/F row 'thetacre' = 0.671
+    cov_creat_q <- 0.959; label("Power exponent of CREAT/0.69 on Q/F (unitless)") # Table 3 final model, Q/F row 'thetacre' = 0.959
+    cov_wt_q <- 1.39; label("Power exponent of WT/50.6 on Q/F (unitless)") # Table 3 final model, Q/F row 'thetawt' = 1.39
+    cov_wt_vp <- 1.47; label("Power exponent of WT/50.6 on V2/F (unitless)") # Table 3 final model, V2/F row 'thetawt' = 1.47
 
     # IIV: Table 3 reports a CV% per parameter; variance = log(CV^2 + 1).
     etalka ~ 1e-6 # Table 3 'Ka' CV 0.1% -> log(0.001^2 + 1)
@@ -130,10 +130,10 @@ Takeda_2020_erlotinib <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CREAT / 0.69)^e_creat_cl
+    cl <- exp(lcl + etalcl) * (CREAT / 0.69)^cov_creat_cl
     vc <- exp(lvc + etalvc)
-    q <- exp(lq + etalq) * (CREAT / 0.69)^e_creat_q * (WT / 50.6)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 50.6)^e_wt_vp
+    q <- exp(lq + etalq) * (CREAT / 0.69)^cov_creat_q * (WT / 50.6)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 50.6)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

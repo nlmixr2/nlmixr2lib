@@ -13,12 +13,14 @@ source_aliases:
   note: '`KIDH`, `TuberXpert` -- Petermann 2026 Table 2 (`Vm-HR1`, `beta Vm-KIDH`,
     `sigma prop-KIDH`, `sigma prop-HR1`).'
   from: bullet
-example_models: Petermann_2026_rifampicin.R
+example_models:
+- Petermann_2026_rifampicin.R
+- Petermann_2025_rifampicin.R
 notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. The
   source attributes the study effect to the two cohorts' different sampling days (KIDH
   days 1-3 and 12-16, HR1 days 7 and 14) and dose ranges, and to the KIDH cohort's
   comorbidity burden (HIV, diabetes mellitus, malnutrition); no individual covariate
-  was tested. The complement level `hr1` is registered in `parameter-names.md`.
+  was tested. The complement level `hr1` is registered in `data-raw/registers/parameters/`.
 gloss: canonical for the Kibong'oto Infectious Diseases Hospital (KIDH / TuberXpert)
   rifampicin cohort indicator
 section: Formulation / assay / study

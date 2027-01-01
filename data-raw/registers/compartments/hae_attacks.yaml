@@ -10,7 +10,7 @@ example_models:
 - Wang_2020_lanadelumab_attackrate.R
 notes: Companion covariates are `PKK` (time-varying prekallikrein exposure driver),
   `PKK_BL` (per-subject baseline PKK), and `HAERATE_BL` (per-subject baseline attack
-  rate) documented in `inst/references/covariate-columns.md`. Sibling count-outcome
+  rate) documented in `data-raw/registers/covariates/`. Sibling count-outcome
   PD-output canonicals include `ms_headache_days`, `migraine_days`, `cel_count`, `seizure_count`,
   and `score` (each paper-specific by disease domain).
 gloss: canonical per-4-week hereditary-angioedema attack-count PD output

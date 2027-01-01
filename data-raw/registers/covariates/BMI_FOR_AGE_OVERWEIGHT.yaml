@@ -7,7 +7,9 @@ description: 1 = the child or adolescent falls in the overweight (or obese) cate
   of the WHO BMI-for-age reference (BMI-for-age z-score above +1 SD); 0 = otherwise.
   Paired with `BMI_FOR_AGE_THIN`; both 0 is the normal-BMI-for-age reference.
 reference_category: 0 (normal BMI-for-age, when `BMI_FOR_AGE_THIN` is also 0).
-example_models: Ngara_2020_atazanavir.R
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2021_atazanavir_vf_bmi.R
 notes: See `BMI_FOR_AGE_THIN`. Ngara 2020 has no separate obese level; a paper that
   separates overweight from obesity should register a `BMI_FOR_AGE_OBESE` sibling
   and record that `BMI_FOR_AGE_OVERWEIGHT` then excludes obesity.

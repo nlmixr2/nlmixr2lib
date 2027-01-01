@@ -1,0 +1,788 @@
+---
+title: "Nivolumab 240 mg flat dose in Japanese patients: exposure-response (Bei 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab 240 mg flat dose in Japanese patients: exposure-response (Bei 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bei_2020_nivolumab_os_mel"))$reference`
+* Article: <https://doi.org/10.1111/cas.14252> (open access; the coefficient
+  tables are Supplementary Tables S3, S4 and S5)
+* Correction: <https://doi.org/10.1111/cas.14893>
+
+Bei 2020 supported the approval in Japan of nivolumab 240 mg every 2 weeks
+(q2w) as an alternative to 3 mg/kg q2w. Exposures were predicted with the
+nivolumab population PK model (`modellib("Bajaj_2017_nivolumab")`), and the
+global Bristol-Myers Squibb exposure-response models were refitted after adding
+Japanese patients. The paper reports eleven independently fitted regressions,
+packaged here as eleven model files:
+
+| Model file | Endpoint | Method | Tumours | Table |
+|---|---|---|---|---|
+| `Bei_2020_nivolumab_ae_dcd` | AE leading to discontinuation or death | logistic | pooled | S3 |
+| `Bei_2020_nivolumab_ae_grade3` | AE of grade 3 or higher | logistic | pooled | S3 |
+| `Bei_2020_nivolumab_imae_grade2` | immune-mediated AE of grade 2 or higher | logistic | pooled | S3 |
+| `Bei_2020_nivolumab_os_mel` | overall survival | Cox | melanoma | S4 |
+| `Bei_2020_nivolumab_os_rcc` | overall survival | Cox | RCC | S4 |
+| `Bei_2020_nivolumab_os_nsclc_squam` | overall survival | Cox | squamous NSCLC | S4 |
+| `Bei_2020_nivolumab_os_nsclc_nonsquam` | overall survival | Cox | non-squamous NSCLC | S4 |
+| `Bei_2020_nivolumab_orr_mel` | objective response | logistic | melanoma | S5 |
+| `Bei_2020_nivolumab_orr_rcc` | objective response | logistic | RCC | S5 |
+| `Bei_2020_nivolumab_orr_nsclc_squam` | objective response | logistic | squamous NSCLC | S5 |
+| `Bei_2020_nivolumab_orr_nsclc_nonsquam` | objective response | logistic | non-squamous NSCLC | S5 |
+
+Every model has the exposure `CAV` = Cavgd28, the average serum
+concentration over the first 28 days (two q2w doses), in ug/mL. It enters on
+the natural-log scale in ten models and linearly in the immune-mediated AE
+model (see "Validation 3").
+
+**What these models return.** The Cox models return the relative hazard
+`hr = exp(lhr)`; a Cox fit never estimates a baseline hazard. The logistic
+models return the relative log-odds `lor` and the odds ratio
+`odds_ratio = exp(lor)`: the Methods write the model as
+logit(p) = beta0 + beta'X, but the intercept beta0 is printed nowhere in the
+paper or its supplement. The figures cannot recover it either, because each
+published prediction is an average over the Japanese patients' joint covariate
+distribution, which is not printed. Both kinds of model are therefore relative:
+`lhr` and `lor` are measured from a reference patient with every covariate term
+at zero (Cavgd28 = 1 ug/mL, LDH at the upper limit of normal, clearance 0, and
+so on), and only differences between two covariate settings are meaningful. Such
+a difference is all the paper's own dose comparison needs: the same patient at
+240 mg and at 3 mg/kg differs only in Cavgd28.
+
+```{r load-models}
+mod_names <- c(
+  "ae_dcd", "ae_grade3", "imae_grade2",
+  "os_mel", "os_rcc", "os_nsclc_squam", "os_nsclc_nonsquam",
+  "orr_mel", "orr_rcc", "orr_nsclc_squam", "orr_nsclc_nonsquam"
+)
+mods <- setNames(
+  lapply(paste0("Bei_2020_nivolumab_", mod_names), readModelDb),
+  mod_names
+)
+mod_pk <- readModelDb("Bajaj_2017_nivolumab")
+is_cox <- startsWith(mod_names, "os_")
+names(is_cox) <- mod_names
+```
+
+# Population
+
+The safety models pooled 2560 patients from the global studies with 273
+Japanese patients from nine studies (Table S1), across melanoma, squamous and
+non-squamous NSCLC, RCC, SCCHN, urothelial carcinoma, classical Hodgkin
+lymphoma and other tumours. The overall-survival and ORR models were fitted per
+tumour type to 1749 patients, 134 of them Japanese from the regional studies
+ONO-4538-05 (squamous NSCLC), ONO-4538-06 (non-squamous NSCLC) and ONO-4538-08
+(melanoma). The 2021 correction states that the ORR models used the same 1749
+patients as the OS models; the original article gave 1710. There was no Japanese
+regional RCC study, so the RCC models were not refitted with additional Japanese
+data, although the global CheckMate 025 enrolled 37 Japanese patients.
+
+The Japanese patients in the safety analysis weighed 33-105 kg (median 57.3 kg;
+Figure S1). The paper prints no other demographic summary for any analysis set,
+so the `population` metadata of each model leaves age, sex and per-tumour counts
+as not reported.
+
+# Source trace
+
+Every coefficient is transcribed from the supplementary table named in its
+model file, with the in-file comment quoting the row, estimate, SE and printed
+odds or hazard ratio. The structural equations:
+
+| Element | Source | Encoding |
+|---|---|---|
+| Logistic model, logit(p) = beta0 + beta'X | Methods, safety and efficacy sections | `lor` = beta'X; beta0 not printed, so not encoded |
+| Cox model, h(t) = h0(t) exp(beta'X) | Methods, efficacy section | `lhr` = beta'X; `hr = exp(lhr)` |
+| Exposure Cavgd28 on the natural-log scale | Methods, PK section; table rows 'log(Cavgd28)' | `cov_cav_* * log(CAV)` |
+| AE-IM Grade 2+ exposure term | Table S3 row printed 'log(Cavgd28)' | linear `cov_cav_logit * CAV` (Validation 3) |
+| Clearance per mL/h | table rows 'Clearance (mL/h)' | `CLI * 1000` (CLI in L/h) |
+| Albumin per g/dL | Table S4/S5 rows 'Baseline albumin (g/dL)' | `ALB / 10` (ALB in g/L) |
+| Neutrophils per 10^3/uL | Table S4/S5 rows 'Baseline ANC' | `NEUT / 1000` (NEUT in cells/mm^3) |
+| Tumour size per cm (melanoma, RCC) | Table S4/S5 rows 'Baseline tumor size (cm)' | `TUMSZ / 10` (TUMSZ in mm) |
+| Reference levels male:female, >1:1 line, wild type:mutant | table row labels | `(1 - SEXF)`, `(1 - LINE_1L)`, `1 - TUM_*_MUT - TUM_*_MUT_MISSING` |
+| 'Number of prior cancer therapies (2:<2)' | Table S4/S5 RCC | indicator `N_PRIOR_LINES >= 2` |
+| RCC OS platelets, printed '<0.001' | Table S4 | SE / RSE = 0.001 / 1.400 = 0.000714 (see Assumptions) |
+
+# Validation 1: every printed odds and hazard ratio
+
+Each table row prints exp(estimate) as an odds or hazard ratio per unit of the
+covariate (per natural-log unit for the log terms), or for the test level
+against the reference level. The check below perturbs one covariate by that unit
+in each **model file** and compares the ratio of `odds_ratio` or `hr` with the
+printed column. This exercises the unit conversions and the reference-level
+coding in `model()`, not only the `ini()` numbers.
+
+```{r contrast-table}
+contrasts <- read.csv(text = '
+model|param|row|printed_est|printed_ratio|change
+ae_dcd|cov_cav_logit|log(Cavgd28) (ug/mL)|0.211|1.23|CAV:1>e
+ae_dcd|cov_wt_logit|Body weight (kg)|-0.024|0.98|WT:0>1
+ae_dcd|cov_age_logit|Age (year)|0.010|1.01|AGE:0>1
+ae_dcd|cov_ecog_ge1_logit|Performance score (>0|0.550|1.73|ECOG_GE1:0>1
+ae_dcd|cov_line_2l_plus_logit|Line of therapy (>1|0.495|1.64|LINE_1L:1>0
+ae_dcd|cov_tumtp_nsclc_squam_logit|Tumor type (SQ-NSCLC vs. MEL)|0.289|1.33|TUMTP_NSCLC_SQUAM:0>1
+ae_dcd|cov_tumtp_nsclc_nonsquam_logit|Tumor type (NSQ-NSCLC vs. MEL)|0.213|1.24|TUMTP_NSCLC_NONSQUAM:0>1
+ae_dcd|cov_tumtp_rcc_logit|Tumor type (RCC vs MEL)|-0.302|0.74|TUMTP_RCC:0>1
+ae_dcd|cov_tumtp_scchn_logit|Tumor type (SCCHN vs. MEL)|0.107|1.11|TUMTP_SCCHN:0>1
+ae_dcd|cov_tumtp_bladder_logit|Tumor type (UC vs. MEL)|0.636|1.89|TUMTP_BLADDER:0>1
+ae_dcd|cov_tumtp_hodgkin_classical_logit|Tumor type (cHL vs. MEL)|-1.369|0.25|TUMTP_HODGKIN_CLASSICAL:0>1
+ae_dcd|cov_tumtp_other_logit|Tumor type (other vs. MEL)|0.485|1.62|TUMTP_OTHER:0>1
+ae_dcd|cov_cli_logit|Clearance (mL/h)|0.157|1.17|CLI:0>0.001
+ae_grade3|cov_cav_logit|log(Cavgd28) (ug/mL)|-0.099|0.91|CAV:1>e
+ae_grade3|cov_age_logit|Age (year)|0.003|1.00|AGE:0>1
+ae_grade3|cov_ecog_ge1_logit|Performance score (>0|0.495|1.64|ECOG_GE1:0>1
+ae_grade3|cov_line_2l_plus_logit|Line of therapy (>1|1|1.75|LINE_1L:1>0
+ae_grade3|cov_tumtp_nsclc_squam_logit|Tumor type (SQ-NSCLC vs. MEL)|0.027|1.03|TUMTP_NSCLC_SQUAM:0>1
+ae_grade3|cov_tumtp_nsclc_nonsquam_logit|Tumor type (NSQ-NSCLC vs. MEL)|-0.19|0.83|TUMTP_NSCLC_NONSQUAM:0>1
+ae_grade3|cov_tumtp_rcc_logit|Tumor type (RCC vs MEL)|-0.044|0.96|TUMTP_RCC:0>1
+ae_grade3|cov_tumtp_scchn_logit|Tumor type (SCCHN vs. MEL)|-0.039|0.96|TUMTP_SCCHN:0>1
+ae_grade3|cov_tumtp_bladder_logit|Tumor type (UC vs. MEL)|0.401|1.49|TUMTP_BLADDER:0>1
+ae_grade3|cov_tumtp_hodgkin_classical_logit|Tumor type (cHL vs. MEL)|-1.054|0.35|TUMTP_HODGKIN_CLASSICAL:0>1
+ae_grade3|cov_tumtp_other_logit|Tumor type (other vs. MEL)|-0.012|0.99|TUMTP_OTHER:0>1
+ae_grade3|cov_cli_logit|Clearance (mL/h)|0.077|1.08|CLI:0>0.001
+imae_grade2|cov_cav_logit|log(Cavgd28) (ug/mL)|0.006|1.01|CAV:1>2
+imae_grade2|cov_tumtp_nsclc_squam_logit|Tumor type (SQ-NSCLC vs. MEL)|-0.188|0.83|TUMTP_NSCLC_SQUAM:0>1
+imae_grade2|cov_tumtp_nsclc_nonsquam_logit|Tumor type (NSQ-NSCLC vs. MEL)|-0.16|0.85|TUMTP_NSCLC_NONSQUAM:0>1
+imae_grade2|cov_tumtp_rcc_logit|Tumor type (RCC vs MEL)|0.533|1.7|TUMTP_RCC:0>1
+imae_grade2|cov_tumtp_scchn_logit|Tumor type (SCCHN vs. MEL)|-0.622|0.54|TUMTP_SCCHN:0>1
+imae_grade2|cov_tumtp_bladder_logit|Tumor type (UC vs. MEL)|0.205|1.23|TUMTP_BLADDER:0>1
+imae_grade2|cov_tumtp_hodgkin_classical_logit|Tumor type (cHL vs. MEL)|0.104|1.11|TUMTP_HODGKIN_CLASSICAL:0>1
+imae_grade2|cov_tumtp_other_logit|Tumor type (other vs. MEL)|-0.149|0.86|TUMTP_OTHER:0>1
+os_mel|cov_ecog_ge1_haz|ECOG PS (>0|0.326|1.39|ECOG_GE1:0>1
+os_mel|cov_sex_male_haz|Sex (male|-0.056|0.95|SEXF:1>0
+os_mel|cov_prior_ipi_haz|Prior anti-CTLA-4 treatment (yes|-0.093|0.91|PRIOR_IPI:0>1
+os_mel|cov_prior_systemic_haz|Prior treatment (yes|0.081|1.08|PRIOR_SYSTEMIC:0>1
+os_mel|cov_ldhr_haz|log(LDH/LDH_ULN)|0.755|2.13|LDHR:1>e
+os_mel|cov_age_haz|Age (year)|-0.006|0.99|AGE:0>1
+os_mel|cov_cav_haz|log(Cavgd28) (ug/mL)|0.492|1.64|CAV:1>e
+os_mel|cov_cli_haz|Baseline clearance (mL/h)|0.169|1.18|CLI:0>0.001
+os_mel|cov_wt_haz|Body weight (kg)|-0.034|0.97|WT:0>1
+os_mel|cov_tumsz_haz|Baseline tumor size (cm)|-0.003|1.00|TUMSZ:0>10
+os_mel|cov_tnm_m1c_haz|M-stage (M1C|0.121|1.13|TNM_M1C:0>1
+os_mel|cov_race_japanese_haz|Ethnicity (Japanese|0.097|1.10|RACE_JAPANESE:0>1
+os_rcc|cov_sex_male_haz|Sex (male|-0.491|0.61|SEXF:1>0
+os_rcc|cov_region_row_haz|Region (rest of world|0.036|1.04|REGION_ROW:0>1
+os_rcc|cov_region_westerneurope_haz|Region (Western Europe|0.510|1.67|REGION_WESTERNEUROPE:0>1
+os_rcc|cov_mskcc_intermediate_haz|MSKCC risk group (intermediate|0.635|1.89|MSKCC_INTERMEDIATE:0>1
+os_rcc|cov_mskcc_poor_haz|MSKCC risk group (poor|0.461|1.59|MSKCC_POOR:0>1
+os_rcc|cov_neut_haz|Baseline ANC (x 10^3/uL)|0.009|1.01|NEUT:0>1000
+os_rcc|cov_age_haz|Age (year)|0.001|1.00|AGE:0>1
+os_rcc|cov_cav_haz|log(Cavgd28) (ug/mL)|-0.005|0.99|CAV:1>e
+os_rcc|cov_cli_haz|Baseline clearance (mL/h)|0.146|1.16|CLI:0>0.001
+os_rcc|cov_wt_haz|Body weight (kg)|-0.022|0.98|WT:0>1
+os_rcc|cov_tumsz_haz|Baseline tumor size (cm)|0.001|1.00|TUMSZ:0>10
+os_rcc|cov_plt_haz|Baseline platelets (x 10^3/uL)|NA|1.00|PLT:0>1
+os_rcc|cov_n_prior_lines_haz|Number of prior cancer therapies (2|0.162|1.18|N_PRIOR_LINES:1>2
+os_nsclc_squam|cov_ecog_ge1_haz|ECOG PS (>0|0.627|1.87|ECOG_GE1:0>1
+os_nsclc_squam|cov_sex_male_haz|Sex (male|-0.176|0.84|SEXF:1>0
+os_nsclc_squam|cov_tum_stage_iv_haz|Disease stage (IV|-0.001|1.00|TUM_STAGE_IV:0>1
+os_nsclc_squam|cov_line_2l_haz|Line of therapy (2nd|-0.033|0.97|LINE_2L:0>1
+os_nsclc_squam|cov_pdl1_tum_pos_haz|PD-L1 expression level (positive|0.044|1.05|PDL1_TUM_POS:0>1
+os_nsclc_squam|cov_pdl1_tum_missing_haz|PD-L1 expression level (unknown|0.165|1.18|PDL1_TUM_MISSING:0>1
+os_nsclc_squam|cov_smoke_unknown_haz|Smoking (unknown|0.216|1.24|SMOKE_NEVER:1>0;SMOKE_UNKNOWN:0>1
+os_nsclc_squam|cov_smoke_ever_haz|Smoking (yes|0.144|1.16|SMOKE_NEVER:1>0
+os_nsclc_squam|cov_ldhr_haz|log(LDH/LDH_ULN)|0.910|2.48|LDHR:1>e
+os_nsclc_squam|cov_age_haz|Age (year)|0.004|1.00|AGE:0>1
+os_nsclc_squam|cov_cav_haz|log(Cavgd28) (ug/mL)|-0.243|0.79|CAV:1>e
+os_nsclc_squam|cov_cli_haz|Baseline clearance (mL/h)|0.048|1.05|CLI:0>0.001
+os_nsclc_squam|cov_wt_haz|Body weight (kg)|-0.013|0.99|WT:0>1
+os_nsclc_squam|cov_alb_haz|Baseline albumin (g/dL)|-0.558|0.57|ALB:0>10
+os_nsclc_squam|cov_tumsz_haz|Baseline tumor burden (mm)|0.001|1.00|TUMSZ:0>1
+os_nsclc_squam|cov_race_japanese_haz|Ethnicity (Japanese|-0.349|0.71|RACE_JAPANESE:0>1
+os_nsclc_nonsquam|cov_ecog_ge1_haz|ECOG PS (>0|0.203|1.23|ECOG_GE1:0>1
+os_nsclc_nonsquam|cov_sex_male_haz|sex (male|-0.044|0.96|SEXF:1>0
+os_nsclc_nonsquam|cov_tum_egfr_mut_missing_haz|EGFR mutation status (unknown|-0.173|0.84|TUM_EGFR_MUT:1>0;TUM_EGFR_MUT_MISSING:0>1
+os_nsclc_nonsquam|cov_tum_egfr_wildtype_haz|EGFR mutation status (wild type|-0.199|0.82|TUM_EGFR_MUT:1>0
+os_nsclc_nonsquam|cov_line_2l_haz|Line of therapy (2nd|-0.495|0.61|LINE_2L:0>1
+os_nsclc_nonsquam|cov_pdl1_tum_pos_haz|PD-L1 expression level (positive|-0.424|0.65|PDL1_TUM_POS:0>1
+os_nsclc_nonsquam|cov_pdl1_tum_missing_haz|PD-L1 expression level (unknown|0.165|1.18|PDL1_TUM_MISSING:0>1
+os_nsclc_nonsquam|cov_smoke_never_haz|Smoking (never|0.080|1.08|SMOKE_NEVER:0>1
+os_nsclc_nonsquam|cov_ldhr_haz|log(LDH/LDH_ULN)|0.931|2.54|LDHR:1>e
+os_nsclc_nonsquam|cov_age_haz|Age (year)|0.006|1.01|AGE:0>1
+os_nsclc_nonsquam|cov_cav_haz|log(Cavgd28) (ug/mL)|-0.006|0.99|CAV:1>e
+os_nsclc_nonsquam|cov_cli_haz|Baseline clearance (mL/h)|0.165|1.18|CLI:0>0.001
+os_nsclc_nonsquam|cov_wt_haz|Body weight (kg)|-0.024|0.98|WT:0>1
+os_nsclc_nonsquam|cov_alb_haz|Baseline albumin (g/dL)|-0.399|0.67|ALB:0>10
+os_nsclc_nonsquam|cov_tumsz_haz|Baseline tumor burden (mm)|-0.003|1.00|TUMSZ:0>1
+os_nsclc_nonsquam|cov_race_japanese_haz|Ethnicity (Japanese|-0.452|0.64|RACE_JAPANESE:0>1
+orr_mel|cov_cav_logit|log(Cavgd28) (ug/mL)|-0.304|0.74|CAV:1>e
+orr_mel|cov_sex_male_logit|Sex (male|-0.026|0.97|SEXF:1>0
+orr_mel|cov_ecog_ge1_logit|ECOG (>0 |0|1.02|ECOG_GE1:0>1
+orr_mel|cov_prior_ipi_logit|Prior anti-CTLA-4 Ttreatment (yes|-0.249|0.78|PRIOR_IPI:0>1
+orr_mel|cov_tum_braf_mut_missing_logit|BRAF mutant status (unknown|-0.761|0.47|TUM_BRAF_MUT:1>0;TUM_BRAF_MUT_MISSING:0>1
+orr_mel|cov_tum_braf_wildtype_logit|BRAF mutant status (wild-type|-0.348|0.71|TUM_BRAF_MUT:1>0
+orr_mel|cov_tumsz_logit|Baseline tumor size (cm)|-0.015|0.98|TUMSZ:0>10
+orr_mel|cov_age_logit|Age (years)|0.006|1.01|AGE:0>1
+orr_mel|cov_wt_logit|Body weight (kg)|0.029|1.03|WT:0>1
+orr_mel|cov_ldhr_logit|log(LDH/LDH_ULN)|-0.400|0.67|LDHR:1>e
+orr_mel|cov_cli_logit|Baseline clearance (mL/hr)|-0.176|0.84|CLI:0>0.001
+orr_mel|cov_tnm_m1c_logit|M-stage (M1C|-0.181|0.83|TNM_M1C:0>1
+orr_mel|cov_race_japanese_logit|Ethnicity (Japanese|-0.494|0.61|RACE_JAPANESE:0>1
+orr_rcc|cov_cav_logit|log(Cavgd28) (ug/mL)|-0.250|0.78|CAV:1>e
+orr_rcc|cov_sexf_logit|Sex (female|-0.852|0.43|SEXF:0>1
+orr_rcc|cov_mskcc_intermediate_logit|MSKCC risk group (intermediate|-0.040|0.96|MSKCC_INTERMEDIATE:0>1
+orr_rcc|cov_mskcc_poor_logit|MSKCC risk group (poor|0.349|1.42|MSKCC_POOR:0>1
+orr_rcc|cov_age_logit|Age (years)|0.016|1.02|AGE:0>1
+orr_rcc|cov_wt_logit|Body weight (kg)|0.006|1.01|WT:0>1
+orr_rcc|cov_plt_logit|Baseline platelets (x10^3/uL)|0.001|1.00|PLT:0>1
+orr_rcc|cov_neut_logit|Baseline ANC (x10^3/uL)|0.038|1.04|NEUT:0>1000
+orr_rcc|cov_n_prior_lines_logit|Number of prior cancer therapies (2|-0.007|0.99|N_PRIOR_LINES:1>2
+orr_rcc|cov_cli_logit|Baseline clearance (mL/hr)|-0.128|0.88|CLI:0>0.001
+orr_nsclc_squam|cov_cav_logit|log(Cavgd28) (ug/mL)|0.412|1.51|CAV:1>e
+orr_nsclc_squam|cov_sex_male_logit|Sex (male|0.676|1.96|SEXF:1>0
+orr_nsclc_squam|cov_line_2l_logit|Line of therapy (2nd|0.150|1.16|LINE_2L:0>1
+orr_nsclc_squam|cov_ecog_ge1_logit|ECOG (>0|-0.522|0.59|ECOG_GE1:0>1
+orr_nsclc_squam|cov_tum_stage_iv_logit|Disease stage (IV|0.395|1.48|TUM_STAGE_IV:0>1
+orr_nsclc_squam|cov_pdl1_tum_pos_logit|PD-L1 expression level (positive|0.499|1.65|PDL1_TUM_POS:0>1
+orr_nsclc_squam|cov_pdl1_tum_missing_logit|PD-L1 expression level (unknown|0.493|1.64|PDL1_TUM_MISSING:0>1
+orr_nsclc_squam|cov_smoke_unknown_logit|Smoking (unknown|0.415|1.51|SMOKE_NEVER:1>0;SMOKE_UNKNOWN:0>1
+orr_nsclc_squam|cov_smoke_ever_logit|Smoking (yes|0.563|1.76|SMOKE_NEVER:1>0
+orr_nsclc_squam|cov_age_logit|Age (yrs)|-0.005|0.99|AGE:0>1
+orr_nsclc_squam|cov_cli_logit|Baseline clearance (mL/hr)|-0.148|0.86|CLI:0>0.001
+orr_nsclc_squam|cov_wt_logit|Body weight (kg)|0.017|1.02|WT:0>1
+orr_nsclc_squam|cov_alb_logit|Baseline albumin (g/dL)|-0.219|0.80|ALB:0>10
+orr_nsclc_squam|cov_tumsz_logit|Baseline tumor burden (mm)|0.001|1.00|TUMSZ:0>1
+orr_nsclc_squam|cov_ldhr_logit|Log-transformed baseline LDH|-0.726|0.48|LDHR:1>e
+orr_nsclc_squam|cov_race_japanese_logit|Ethnicity (Japanese|0.251|1.29|RACE_JAPANESE:0>1
+orr_nsclc_nonsquam|cov_cav_logit|log(Cavgd28) (ug/mL)|0.190|1.21|CAV:1>e
+orr_nsclc_nonsquam|cov_sex_male_logit|Sex (male|0.140|1.15|SEXF:1>0
+orr_nsclc_nonsquam|cov_tum_egfr_mut_missing_logit|EGFR mutant status (unknown|0.518|1.68|TUM_EGFR_MUT:1>0;TUM_EGFR_MUT_MISSING:0>1
+orr_nsclc_nonsquam|cov_tum_egfr_wildtype_logit|EGFR mutant status (wild type|0.228|1.26|TUM_EGFR_MUT:1>0
+orr_nsclc_nonsquam|cov_line_2l_logit|Line of therapy (2nd|0.786|2.19|LINE_2L:0>1
+orr_nsclc_nonsquam|cov_ecog_ge1_logit|ECOG (>0|0.022|1.02|ECOG_GE1:0>1
+orr_nsclc_nonsquam|cov_pdl1_tum_pos_logit|PD-L1 expression level (positive|1.438|4.21|PDL1_TUM_POS:0>1
+orr_nsclc_nonsquam|cov_pdl1_tum_missing_logit|PD-L1 expression level (unknown|0.658|1.93|PDL1_TUM_MISSING:0>1
+orr_nsclc_nonsquam|cov_smoke_never_logit|Smoking (never|-1.122|0.33|SMOKE_NEVER:0>1
+orr_nsclc_nonsquam|cov_ldhr_logit|log(LDH/LDH_ULN)|-0.590|0.55|LDHR:1>e
+orr_nsclc_nonsquam|cov_age_logit|Age (years)|-0.001|1.00|AGE:0>1
+orr_nsclc_nonsquam|cov_cli_logit|Baseline clearance (mL/hr)|-0.140|0.87|CLI:0>0.001
+orr_nsclc_nonsquam|cov_wt_logit|Body weight (kg)|0.025|1.02|WT:0>1
+orr_nsclc_nonsquam|cov_alb_logit|Baseline albumin (g/dL)|-0.133|0.88|ALB:0>10
+orr_nsclc_nonsquam|cov_tumsz_logit|Baseline tumor burden (mm)|0.006|1.01|TUMSZ:0>1
+orr_nsclc_nonsquam|cov_race_japanese_logit|Ethnicity (Japanese|0.483|1.62|RACE_JAPANESE:0>1
+', sep = '|', stringsAsFactors = FALSE)
+```
+
+```{r validation-contrasts}
+# Reference patient: every covariate term at zero, with the categorical
+# reference levels of the tables (female for the male:female rows, first
+# line, never smoker, EGFR- and BRAF-mutant) and one prior therapy.
+base_covs <- data.frame(
+  CAV = 1, WT = 0, AGE = 0, SEXF = 1, ECOG_GE1 = 0, LINE_1L = 1, LINE_2L = 0,
+  CLI = 0, LDHR = 1, ALB = 0, NEUT = 0, PLT = 0, TUMSZ = 0,
+  RACE_JAPANESE = 0, REGION_ROW = 0, REGION_WESTERNEUROPE = 0,
+  MSKCC_INTERMEDIATE = 0, MSKCC_POOR = 0, N_PRIOR_LINES = 1, TNM_M1C = 0,
+  PRIOR_IPI = 0, PRIOR_SYSTEMIC = 0, PDL1_TUM_POS = 0, PDL1_TUM_MISSING = 0,
+  SMOKE_NEVER = 1, SMOKE_UNKNOWN = 0, TUM_EGFR_MUT = 1,
+  TUM_EGFR_MUT_MISSING = 0, TUM_BRAF_MUT = 1, TUM_BRAF_MUT_MISSING = 0,
+  TUM_STAGE_IV = 0, TUMTP_NSCLC_SQUAM = 0, TUMTP_NSCLC_NONSQUAM = 0,
+  TUMTP_RCC = 0, TUMTP_SCCHN = 0, TUMTP_BLADDER = 0,
+  TUMTP_HODGKIN_CLASSICAL = 0, TUMTP_OTHER = 0
+)
+
+# Linear predictor (lhr for the Cox models, lor for the logistic models)
+# for each row of a covariate data frame, solved through the model file.
+er_eval <- function(model_name, covs) {
+  ev <- cbind(
+    data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L),
+    covs
+  )
+  s <- as.data.frame(rxode2::rxSolve(
+    mods[[model_name]],
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == nrow(covs))
+  out <- if (is_cox[[model_name]]) s$lhr else s$lor
+  stopifnot(!anyNA(out))
+  out
+}
+
+# "COL:from>to;COL:from>to" -> the 'from' or 'to' covariate row.
+apply_change <- function(change, side) {
+  x <- base_covs
+  for (part in strsplit(change, ";", fixed = TRUE)[[1]]) {
+    kv <- strsplit(part, ":", fixed = TRUE)[[1]]
+    val <- strsplit(kv[2], ">", fixed = TRUE)[[1]][if (side == "from") 1 else 2]
+    x[[kv[1]]] <- if (val == "e") exp(1) else as.numeric(val)
+  }
+  x
+}
+
+contrast_check <- contrasts |>
+  group_by(model) |>
+  group_modify(function(d, key) {
+    from <- do.call(rbind, lapply(d$change, apply_change, side = "from"))
+    to <- do.call(rbind, lapply(d$change, apply_change, side = "to"))
+    nm <- key$model
+    d$model_ratio <- exp(er_eval(nm, to) - er_eval(nm, from))
+    d
+  }) |>
+  ungroup() |>
+  mutate(abs_diff = abs(model_ratio - printed_ratio))
+
+contrast_check |>
+  group_by(model) |>
+  summarise(
+    rows = n(),
+    `max |model - printed|` = signif(max(abs_diff), 2),
+    .groups = "drop"
+  ) |>
+  knitr::kable()
+
+# Ratios print to 2 decimals and estimates to 3, so exp(estimate) can sit
+# half a unit (0.005) from the printed ratio plus the estimate's own
+# rounding (up to 0.0005 times the ratio). That bound fails any sign, scale
+# or reference-level slip.
+# One printed ratio disagrees with its own estimate: Table S4 squamous NSCLC
+# log(Cavgd28) prints -0.243 with HR 0.79, but exp(-0.243) = 0.784. The
+# printed 95% CI (0.54, 1.13) equals exp(-0.243 +- 1.96 * 0.188), so the
+# estimate is right and the 0.79 a rounding slip; it is checked against 0.78.
+is_slip <- contrast_check$model == "os_nsclc_squam" &
+  contrast_check$param == "cov_cav_haz"
+stopifnot(
+  nrow(contrast_check) == 145,
+  sum(is_slip) == 1,
+  all((contrast_check$abs_diff <= 0.0051 + 0.0006 * contrast_check$printed_ratio)[!is_slip]),
+  abs(contrast_check$model_ratio[is_slip] - 0.78) < 0.006,
+  abs(exp(-0.243 - 1.96 * 0.188) - 0.54) < 0.005,
+  abs(exp(-0.243 + 1.96 * 0.188) - 1.13) < 0.005
+)
+```
+
+All 145 rows reproduce, one of them only after correcting the paper's own
+rounding (the squamous NSCLC overall-survival exposure row, whose printed hazard
+ratio 0.79 disagrees with its estimate and confidence interval, which give 0.78).
+The other gaps (at most about 0.006, at ratios near 2) are the rounding of a
+three-decimal estimate against a two-decimal ratio.
+
+# Validation 2: Japanese exposures (Table 1) with PKNCA
+
+Cavgd28 comes from the nivolumab population PK model, so the first check
+regenerates the exposures of Table 1 with `Bajaj_2017_nivolumab`. A virtual
+cohort of 200 Japanese patients receives two q2w doses (60-minute infusions)
+of 3 mg/kg and, in a second solve with the same seed and therefore the same
+random effects, of 240 mg. Body weight follows a log-normal distribution with
+the Figure S1 median of 57.3 kg, truncated to the observed 33-105 kg. The other
+PK covariates are not reported for this cohort and are assumptions (see
+Assumptions and deviations): all Asian, 25% female, 50% ECOG >= 1, creatinine
+clearance log-normal around 80 mL/min/1.73 m^2.
+
+```{r pk-cohort}
+set.seed(2020)
+n_sub <- 200
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(exp(rnorm(n_sub, log(57.3), 0.2)), 33), 105),
+  SEXF = rbinom(n_sub, 1, 0.25),
+  ECOG_GE1 = rbinom(n_sub, 1, 0.5),
+  CRCL = exp(rnorm(n_sub, log(80), 0.25)),
+  RACE_ASIAN = 1
+)
+
+obs_times <- sort(unique(c(seq(0, 28, by = 0.25), 1 / 24, 14 + 1 / 24)))
+make_events <- function(regimen) {
+  d <- cohort |>
+    mutate(amt = if (regimen == "240 mg") 240 else 3 * WT)
+  doses <- d |>
+    tidyr::crossing(time = c(0, 14)) |>
+    mutate(evid = 1L, cmt = "central", rate = amt * 24)
+  obs <- d |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", rate = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+regimens <- c("3 mg/kg", "240 mg")
+events <- setNames(lapply(regimens, make_events), regimens)
+sim_pk <- bind_rows(lapply(regimens, function(reg) {
+  rxode2::rxSetSeed(2020)
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_pk,
+    events = events[[reg]], returnType = "data.frame"
+  ))
+  s$regimen <- reg
+  s
+}))
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+# Bajaj 2017 is linear, so with shared random effects the 240 mg / 3 mg/kg
+# concentration ratio of each patient is exactly 240 / (3 WT) = 80 / WT.
+pair <- sim_pk |>
+  filter(time == 28) |>
+  select(id, regimen, Cc) |>
+  pivot_wider(names_from = regimen, values_from = Cc) |>
+  left_join(cohort, by = "id")
+stopifnot(max(abs(pair$`240 mg` / pair$`3 mg/kg` - 80 / pair$WT)) < 1e-6)
+```
+
+```{r pk-nca}
+conc_obj <- PKNCAconc(
+  sim_pk |> select(id, time, Cc, regimen),
+  Cc ~ time | regimen + id
+)
+dose_df <- bind_rows(lapply(regimens, function(reg) {
+  events[[reg]] |>
+    filter(evid == 1) |>
+    select(id, time, amt) |>
+    mutate(regimen = reg)
+}))
+dose_obj <- PKNCAdose(
+  dose_df, amt ~ time | regimen + id,
+  route = "intravascular", duration = 1 / 24
+)
+# Cavgd28 = AUC(0-28) / 28; Cmax1 = peak after the first dose; Cmind28 =
+# the trough at day 28, the last observation of the second dosing interval
+# (cmin over that interval would pick up the day-14 trough at its start).
+intervals <- data.frame(
+  start = c(0, 0, 14), end = c(28, 14, 28),
+  cav = c(TRUE, FALSE, FALSE),
+  cmax = c(FALSE, TRUE, FALSE),
+  clast.obs = c(FALSE, FALSE, TRUE)
+)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cav", "cmax", "clast.obs"))
+stopifnot(!anyNA(nca_df$PPORRES))
+
+# Table 1 medians (the comparison table summarises by the median).
+ref_tab1 <- data.frame(
+  regimen = c("240 mg", "3 mg/kg"),
+  cav = c(44.8, 32.8),
+  cmax = c(75.4, 55.0),
+  clast.obs = c(38.9, 29.3)
+)
+cmp <- ncaComparisonTable(
+  nca_df, ref_tab1,
+  by = "regimen",
+  units = c(cav = "ug/mL", cmax = "ug/mL", clast.obs = "ug/mL")
+)
+knitr::kable(cmp, caption = "Simulated versus Table 1 median exposures in Japanese patients (Cavg = Cavgd28, Cmax = Cmax1, Clast = Cmind28).")
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"))
+
+gm <- nca_df |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(gm = exp(mean(log(PPORRES))), .groups = "drop") |>
+  pivot_wider(names_from = regimen, values_from = gm) |>
+  mutate(pct_diff = 100 * (`240 mg` / `3 mg/kg` - 1))
+knitr::kable(gm, digits = 1, caption = "Geometric means and the 240 mg versus 3 mg/kg difference (Table 1: 37.2% for Cavgd28, 37.6% for Cmind28 and Cmax1).")
+
+cav_gm <- gm |> filter(PPTESTCD == "cav")
+stopifnot(
+  # The flat-dose increase depends only on body weight: Table 1 gives 37.2%.
+  abs(cav_gm$pct_diff - 37.2) < 5,
+  # Absolute level within 15% of Table 1's geometric means (44.6, 32.5),
+  # a margin for the PK covariates the paper does not report.
+  abs(cav_gm$`240 mg` / 44.6 - 1) < 0.15,
+  abs(cav_gm$`3 mg/kg` / 32.5 - 1) < 0.15
+)
+```
+
+The flat dose raises Cavgd28 by about as much as Table 1 reports. The absolute
+exposures run roughly 10% below the paper's, which is within what the unreported
+creatinine clearance, sex and performance-status mix can move.
+
+```{r pk-figure, fig.cap = "Simulated nivolumab concentrations over the first 28 days in the virtual Japanese cohort (median and 5th-95th percentiles)."}
+sim_pk |>
+  group_by(regimen, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(x = "Time (day)", y = "Nivolumab (ug/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+# Validation 3: safety predictions (Figure 1)
+
+Figure 1 prints the predicted proportion of each safety event in Japanese
+patients by tumour type at 3 mg/kg and at 240 mg. Moving one patient from 3 mg/kg
+to 240 mg changes only Cavgd28, so each patient's log-odds shifts by
+`lor(240 mg) - lor(3 mg/kg)`, which the model files give without an intercept.
+Applying the cohort's shifts to the published 3 mg/kg proportion predicts the
+240 mg proportion.
+
+```{r figure1}
+cav_pair <- nca_df |>
+  filter(PPTESTCD == "cav") |>
+  select(id, regimen, PPORRES) |>
+  pivot_wider(names_from = regimen, values_from = PPORRES) |>
+  left_join(cohort |> select(id, WT), by = "id")
+
+shift_lor <- function(model_name) {
+  lo <- base_covs[rep(1, nrow(cav_pair)), ]
+  hi <- lo
+  lo$CAV <- cav_pair$`3 mg/kg`
+  hi$CAV <- cav_pair$`240 mg`
+  er_eval(model_name, hi) - er_eval(model_name, lo)
+}
+shifts <- lapply(
+  c(ae_dcd = "ae_dcd", ae_grade3 = "ae_grade3", imae_grade2 = "imae_grade2"),
+  shift_lor
+)
+# The same coefficient on log(Cavgd28), the scale Table S3's row label names.
+shifts$imae_grade2_log <- 0.006 * log(cav_pair$`240 mg` / cav_pair$`3 mg/kg`)
+
+fig1 <- tribble(
+  ~endpoint, ~tumour, ~p3, ~p240,
+  "ae_dcd", "MEL", 0.29, 0.31, "ae_dcd", "SQ-NSCLC", 0.35, 0.37,
+  "ae_dcd", "NSQ-NSCLC", 0.34, 0.35, "ae_dcd", "RCC", 0.24, 0.25,
+  "ae_dcd", "SCCHN", 0.32, 0.33, "ae_dcd", "cHL", 0.10, 0.11,
+  "ae_grade3", "MEL", 0.56, 0.55, "ae_grade3", "SQ-NSCLC", 0.57, 0.56,
+  "ae_grade3", "NSQ-NSCLC", 0.52, 0.51, "ae_grade3", "RCC", 0.55, 0.54,
+  "ae_grade3", "SCCHN", 0.55, 0.55, "ae_grade3", "cHL", 0.32, 0.31,
+  "imae_grade2", "MEL", 0.27, 0.29, "imae_grade2", "SQ-NSCLC", 0.24, 0.25,
+  "imae_grade2", "NSQ-NSCLC", 0.24, 0.26, "imae_grade2", "RCC", 0.39, 0.41,
+  "imae_grade2", "SCCHN", 0.17, 0.18, "imae_grade2", "cHL", 0.29, 0.31
+)
+pred240 <- function(p3, s) mean(plogis(qlogis(p3) + s))
+fig1 <- fig1 |>
+  rowwise() |>
+  mutate(
+    predicted = pred240(p3, shifts[[endpoint]]),
+    predicted_if_log = if (endpoint == "imae_grade2") {
+      pred240(p3, shifts$imae_grade2_log)
+    } else {
+      NA_real_
+    }
+  ) |>
+  ungroup()
+
+fig1 |>
+  rename(
+    Endpoint = endpoint, Tumour = tumour, `3 mg/kg (Fig 1)` = p3,
+    `240 mg (Fig 1)` = p240, `240 mg predicted` = predicted,
+    `240 mg if log(Cavgd28)` = predicted_if_log
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Both printed proportions round to 2 decimals, so +-0.01 plus the
+  # prediction's own error; every one of the 18 panels must match.
+  max(abs(fig1$predicted - fig1$p240)) <= 0.012
+)
+imae <- fig1 |> filter(endpoint == "imae_grade2")
+stopifnot(
+  # On the log scale the AE-IM coefficient moves no panel by more than
+  # 0.001, so it cannot produce Figure 1C's +0.01 to +0.02.
+  max(abs(imae$predicted_if_log - imae$p3)) < 0.002,
+  min(round(imae$p240 - imae$p3, 2)) >= 0.01
+)
+```
+
+All eighteen 240 mg bars are reproduced to within rounding. The last column is
+the reason the AE-IM Grade 2+ model uses Cavgd28 linearly: Table S3 labels its
+exposure row "log(Cavgd28)", but on that scale the coefficient of 0.006 would
+leave every Figure 1C bar unchanged, while the figure shows +0.01 to +0.02 in all
+six tumour types, which the linear term reproduces. The odds ratio column of
+Table S3 (1.01 per unit, 95% CI 1.00-1.01) and the Results text ("a slightly
+higher risk ... in patients with a higher nivolumab exposure") agree with a per
+ug/mL slope.
+
+# Validation 4: overall survival (Table 2) and the RCC Discussion values
+
+Table 2 prints the predicted 1- and 2-year survival in the Japanese studies.
+Under proportional hazards, a patient's survival at 240 mg is the 3 mg/kg
+survival raised to the hazard ratio between the two exposures. The hazard
+ratio is taken from each Cox model at the Table S2 median Cavgd28 of the
+Japanese patients of that tumour.
+
+```{r table2}
+er_ratio <- function(model_name, c_lo, c_hi) {
+  lo <- base_covs
+  hi <- base_covs
+  lo$CAV <- c_lo
+  hi$CAV <- c_hi
+  exp(er_eval(model_name, hi) - er_eval(model_name, lo))
+}
+# Table S2 medians (ug/mL) at 3 mg/kg and 240 mg.
+cav_s2 <- tribble(
+  ~tumour, ~n, ~c3, ~c240,
+  "Melanoma", 23, 37.1, 53.0,
+  "SQ-NSCLC", 35, 32.1, 40.5,
+  "NSQ-NSCLC", 76, 32.7, 43.5
+)
+tab2 <- tribble(
+  ~tumour, ~model, ~s3_1y, ~s3_2y, ~s240_1y, ~s240_2y,
+  "Melanoma", "os_mel", 0.67, 0.47, 0.62, 0.42,
+  "SQ-NSCLC", "os_nsclc_squam", 0.56, 0.36, 0.57, 0.38,
+  "NSQ-NSCLC", "os_nsclc_nonsquam", 0.62, 0.36, 0.62, 0.36
+) |>
+  left_join(cav_s2, by = "tumour") |>
+  rowwise() |>
+  mutate(hr_240_vs_3 = er_ratio(model, c3, c240)) |>
+  ungroup() |>
+  mutate(
+    pred_1y = s3_1y^hr_240_vs_3,
+    pred_2y = s3_2y^hr_240_vs_3
+  )
+tab2 |>
+  select(tumour, hr_240_vs_3, s240_1y, pred_1y, s240_2y, pred_2y) |>
+  rename(
+    Tumour = tumour, `HR 240 mg vs 3 mg/kg` = hr_240_vs_3,
+    `1 y (Table 2)` = s240_1y, `1 y predicted` = pred_1y,
+    `2 y (Table 2)` = s240_2y, `2 y predicted` = pred_2y
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # The paper averages individual survival curves over its patients; a
+  # median-exposure hazard ratio is the typical-patient approximation and
+  # sits within 0.02 of every printed value.
+  max(abs(tab2$pred_1y - tab2$s240_1y)) < 0.02,
+  max(abs(tab2$pred_2y - tab2$s240_2y)) < 0.02
+)
+```
+
+The Discussion gives two RCC values directly. In CheckMate 025 the Japanese
+patients' median Cavgd28 at 240 mg was 43.8 ug/mL against 33.9 ug/mL for all
+patients, and the authors report a hazard ratio of 1.00 for overall survival
+and an odds ratio of 0.94 for objective response between the two.
+
+```{r rcc-discussion}
+rcc <- c(
+  hr_os = er_ratio("os_rcc", 33.9, 43.8),
+  or_orr = er_ratio("orr_rcc", 33.9, 43.8)
+)
+round(rcc, 3)
+stopifnot(round(rcc[["hr_os"]], 2) == 1.00, round(rcc[["or_orr"]], 2) == 0.94)
+```
+
+# Validation 5: objective response (Figure 3)
+
+Figure 3 prints the median predicted objective response rate in the Japanese
+studies. The printed medians are proportions of 23, 35 and 76 patients, so they
+move in steps of 1/N. The 240 mg value predicted from the 3 mg/kg value and the
+model odds ratio is compared within one such step.
+
+```{r figure3}
+fig3 <- tribble(
+  ~tumour, ~model, ~p3, ~p240,
+  "Melanoma", "orr_mel", 0.35, 0.35,
+  "SQ-NSCLC", "orr_nsclc_squam", 0.26, 0.29,
+  "NSQ-NSCLC", "orr_nsclc_nonsquam", 0.22, 0.22
+) |>
+  left_join(cav_s2, by = "tumour") |>
+  rowwise() |>
+  mutate(or_240_vs_3 = er_ratio(model, c3, c240)) |>
+  ungroup() |>
+  mutate(predicted = plogis(qlogis(p3) + log(or_240_vs_3)))
+fig3 |>
+  select(tumour, n, or_240_vs_3, p3, p240, predicted) |>
+  rename(
+    Tumour = tumour, `Japanese N` = n, `OR 240 mg vs 3 mg/kg` = or_240_vs_3,
+    `3 mg/kg (Fig 3)` = p3, `240 mg (Fig 3)` = p240, `240 mg predicted` = predicted
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(fig3$predicted - fig3$p240) < 1 / fig3$n))
+```
+
+# Exposure-response across the Japanese exposure range
+
+The relative odds or hazard of each endpoint against Cavgd28, normalised to the
+3 mg/kg Japanese geometric mean of 32.5 ug/mL (Table 1). The shaded band spans
+the Japanese 5th percentile at 3 mg/kg to the 95th percentile at 240 mg
+(21.9-61.7 ug/mL).
+
+```{r er-curves, fig.height = 5.5, fig.cap = "Odds ratio (logistic models) or hazard ratio (Cox models) against Cavgd28, relative to 32.5 ug/mL."}
+cav_grid <- seq(15, 75, by = 1)
+curves <- bind_rows(lapply(mod_names, function(nm) {
+  covs <- base_covs[rep(1, length(cav_grid)), ]
+  covs$CAV <- cav_grid
+  ref <- base_covs
+  ref$CAV <- 32.5
+  data.frame(
+    model = nm, cav = cav_grid,
+    ratio = exp(er_eval(nm, covs) - er_eval(nm, ref))
+  )
+})) |>
+  mutate(
+    group = case_when(
+      startsWith(model, "os_") ~ "Overall survival (hazard ratio)",
+      startsWith(model, "orr_") ~ "Objective response (odds ratio)",
+      TRUE ~ "Safety (odds ratio)"
+    )
+  )
+ggplot(curves, aes(cav, ratio, colour = model)) +
+  annotate("rect", xmin = 21.9, xmax = 61.7, ymin = -Inf, ymax = Inf, alpha = 0.1) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_line() +
+  facet_wrap(~group) +
+  labs(x = "Cavgd28 (ug/mL)", y = "Ratio vs 32.5 ug/mL", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **No intercepts or baseline hazard.** The logistic intercepts are printed
+  nowhere and cannot be recovered from the figures, whose predictions average
+  over an unprinted covariate distribution. The logistic models therefore return
+  relative log-odds, as the Cox models return relative hazards; absolute
+  probabilities need an intercept supplied by the user.
+* **AE-IM Grade 2+ exposure on the linear scale.** Table S3 labels the row
+  "log(Cavgd28)"; Validation 3 shows only the linear reading reproduces
+  Figure 1C, and the odds ratio and Results text agree with it.
+* **Squamous NSCLC ORR smoking rows.** Table S5 prints "Smoking
+  (unknown:current/former)" and "Smoking (yes:never/unknown)", two labels whose
+  reference levels contradict each other. Both are read as level-versus-never
+  contrasts, as in the squamous NSCLC overall-survival model of Table S4
+  ("unknown:never", "yes:never"). Any reading that keeps one indicator for
+  "unknown" and one for "yes" gives the same relative odds between patients.
+* **Squamous NSCLC ORR LDH row.** Table S5 prints "Log-transformed baseline
+  LDH" rather than the log(LDH/LDH_ULN) of every other model. It is encoded as
+  log(LDH/ULN) for consistency; with a common ULN the two differ only by a
+  constant, which moves the reference patient and no ratio.
+* **Squamous NSCLC overall-survival exposure row.** Table S4 prints the
+  log(Cavgd28) estimate as -0.243 (SE 0.188) with hazard ratio 0.79 (0.54,
+  1.13); exp(-0.243) is 0.784 and the interval matches -0.243, so the estimate
+  is used as printed and the 0.79 is treated as a rounding slip.
+* **RCC overall-survival platelets.** Table S4 prints the estimate as "<0.001"
+  with SE 0.001 and RSE 140.0%. The model uses SE / RSE = 0.000714; the SE is
+  itself rounded, so the value is uncertain by about a factor of 1.5. Its hazard
+  ratio prints as 1.00 (1.00, 1.00).
+* **Tumour-size units as printed.** Melanoma and RCC rows are per cm
+  ("Baseline tumor size (cm)"), NSCLC rows per mm ("Baseline tumor burden
+  (mm)"); TUMSZ is supplied in mm throughout and converted in `model()`.
+* **Anti-CTLA-4 is ipilimumab.** The melanoma rows "Prior anti-CTLA-4
+  treatment" are coded with `PRIOR_IPI`; the pooled melanoma studies
+  (CheckMate 037 enrolled patients after ipilimumab) used no other anti-CTLA-4.
+* **RCC prior therapies.** "Number of prior cancer therapies (2:<2)" becomes
+  the indicator `N_PRIOR_LINES >= 2`.
+* **No centring.** The paper reports no reference patient, so the linear
+  predictors are uncentred; centring would change no ratio.
+* **Virtual Japanese cohort for the PK check.** Only body weight is reported
+  (Figure S1). Sex (25% female), ECOG >= 1 (50%), creatinine clearance (median
+  80 mL/min/1.73 m^2) and all-Asian race are the maintainers' assumptions; they
+  set the absolute exposure level and leave the 240 mg versus 3 mg/kg ratio,
+  which depends on weight only, unaffected. Infusions are 60 minutes.
+* **Patient counts.** The 2021 correction states that the ORR models used 1749
+  patients (the original article said 1710); no coefficient changed. Per-tumour
+  counts are not printed.

@@ -132,7 +132,7 @@ Sheng_2020_mycophenolic_acid <- function() {
     lvc    <- log(718);    label("Apparent central volume of unbound MPA (L)")        # Table 2 VCuMPA/F = 718 L (RSE 18.5%)
     lq     <- log(857);    label("Apparent inter-compartmental clearance of unbound MPA at 70 kg (L/h)")  # Table 2 QuMPA/F = 857 L/h (RSE 11.0%)
     lvp    <- fixed(log(34300)); label("Apparent peripheral volume of unbound MPA (L)")  # Results: VPuMPA/F held at the de Winter 2009 value 34,300 L; Table 3 '34,300 FIXED'
-    e_wt_q <- 2.11;        label("Power exponent of body weight on Q/F of unbound MPA (unitless)")  # Table 2 exponent BW on QuMPA/F = 2.11 (RSE 24.2%); footnote c reference 70 kg
+    cov_wt_q <- 2.11;        label("Power exponent of body weight on Q/F of unbound MPA (unitless)")  # Table 2 exponent BW on QuMPA/F = 2.11 (RSE 24.2%); footnote c reference 70 kg
 
     # ---- Metabolic branch (Methods assumption 2; Figure 1) ----
     fm     <- fixed(0.87); label("Fraction of unbound MPA elimination forming MPAG (fraction)")  # Methods: conversion ratio MPA to MPAG held at 87% (FDA CellCept label); Figure 1 k24 87%, k20 13%
@@ -141,12 +141,12 @@ Sheng_2020_mycophenolic_acid <- function() {
     # tMPA = uMPA + kB * uMPA, so kB is the bound:unbound ratio
     # (dimensionless in Eq 1 although Table 2 prints the unit '/h').
     lkns       <- log(53.4); label("Linear protein-binding constant kB at albumin 40 g/L (unitless)")  # Table 2 kB = 53.4 (RSE 2.3%); footnote d reference ALB 40 g/L
-    e_alb_kns  <- fixed(1);  label("Power exponent of serum albumin on kB (unitless)")                 # Results: exponent 'fixed at 1'; footnote d
+    cov_alb_kns  <- fixed(1);  label("Power exponent of serum albumin on kB (unitless)")                 # Results: exponent 'fixed at 1'; footnote d
 
     # ---- Unbound MPAG disposition (Table 2) ----
     lcl_mpag   <- log(5.71); label("Apparent clearance of unbound MPAG at GFR 80 mL/min (L/h)")  # Table 2 CLuMPAG/F = 5.71 L/h (RSE 4.4%); footnote e reference GFR 80 mL/min
     lvc_mpag   <- log(29.9); label("Apparent central volume of unbound MPAG (L)")               # Table 2 VCuMPAG/F = 29.9 L (RSE 7.7%)
-    e_crcl_cl_mpag <- 0.865; label("Power exponent of GFR on CL/F of unbound MPAG (unitless)")   # Table 2 exponent GFR on CLuMPAG/F = 0.865 (RSE 11.6%)
+    cov_crcl_cl_mpag <- 0.865; label("Power exponent of GFR on CL/F of unbound MPAG (unitless)")   # Table 2 exponent GFR on CLuMPAG/F = 0.865 (RSE 11.6%)
     fu_mpag    <- fixed(0.18); label("Unbound fraction of MPAG (fraction)")                     # Methods: FUMPAG held at 18% (FDA CellCept label); Figure 1
 
     # ---- Intermittent enterohepatic circulation (Methods Eq 4; Table 2) ----
@@ -187,10 +187,10 @@ Sheng_2020_mycophenolic_acid <- function() {
     tlag    <- exp(ltlag + etaltlag)
     cl      <- exp(lcl + etalcl)
     vc      <- exp(lvc + etalvc)
-    q       <- exp(lq + etalq) * (WT / 70)^e_wt_q
+    q       <- exp(lq + etalq) * (WT / 70)^cov_wt_q
     vp      <- exp(lvp)
-    kns     <- exp(lkns + etalkns) * (ALB / 40)^e_alb_kns
-    cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 80)^e_crcl_cl_mpag
+    kns     <- exp(lkns + etalkns) * (ALB / 40)^cov_alb_kns
+    cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 80)^cov_crcl_cl_mpag
     vc_mpag <- exp(lvc_mpag + etalvc_mpag)
     ehcp    <- exp(lehcp + etalehcp)
     kehc    <- exp(lkehc)

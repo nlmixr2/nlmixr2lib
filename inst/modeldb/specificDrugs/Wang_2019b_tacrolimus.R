@@ -109,12 +109,12 @@ Wang_2019b_tacrolimus <- function() {
     lcl <- log(29.7); label("Apparent oral clearance CL/F at 70 kg without co-medication (L/h)")  # Table III CL/F = 29.700 L/h, SE 9.3%
     lvc <- log(1120); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table III V/F = 1120.000 L, SE 27.9%
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation iii, COE = 0.75 for CL/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation iii, COE = 1 for V/F
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation iii, COE = 0.75 for CL/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation iii, COE = 1 for V/F
 
-    e_conmed_omeprazole_cl <- -0.362; label("Fractional change in CL/F with omeprazole (unitless)")  # Table III theta omeprazole = -0.362, SE 16.8%
-    e_conmed_loratadine_cl <- -0.322; label("Fractional change in CL/F with loratadine (unitless)")  # Table III theta loratadine = -0.322, SE 23.8%
-    e_conmed_diltiazem_cl <- -0.307; label("Fractional change in CL/F with diltiazem (unitless)")  # Table III theta diltiazem = -0.307, SE 34.2%
+    cov_conmed_omeprazole_cl <- -0.362; label("Fractional change in CL/F with omeprazole (unitless)")  # Table III theta omeprazole = -0.362, SE 16.8%
+    cov_conmed_loratadine_cl <- -0.322; label("Fractional change in CL/F with loratadine (unitless)")  # Table III theta loratadine = -0.322, SE 23.8%
+    cov_conmed_diltiazem_cl <- -0.307; label("Fractional change in CL/F with diltiazem (unitless)")  # Table III theta diltiazem = -0.307, SE 34.2%
 
     # Table III reports omega CL/F = 0.265 as the SD of eta (variance =
     # 0.265^2 = 0.070225). The SD reading reproduces the Table IV simulated
@@ -127,11 +127,11 @@ Wang_2019b_tacrolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_conmed_omeprazole_cl * CONMED_OMEPRAZOLE) *
-      (1 + e_conmed_loratadine_cl * CONMED_LORATADINE) *
-      (1 + e_conmed_diltiazem_cl * CONMED_DILTIAZEM)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_conmed_omeprazole_cl * CONMED_OMEPRAZOLE) *
+      (1 + cov_conmed_loratadine_cl * CONMED_LORATADINE) *
+      (1 + cov_conmed_diltiazem_cl * CONMED_DILTIAZEM)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

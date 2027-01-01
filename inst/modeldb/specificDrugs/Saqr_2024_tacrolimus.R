@@ -149,21 +149,21 @@ Saqr_2024_tacrolimus <- function() {
     lcl <- log(27.2); label("Apparent oral clearance CL/F, reference patient (L/h)") # Table 3 'typical value of CL/F' 27.2 L/h (RSE 2%)
 
     # LOF x steroid group factors, relative to 2-LOF without steroids (Table 3)
-    e_lof0_cl <- 2.37; label("CL/F factor, 0 CYP3A LOF alleles without steroids (unitless)") # Table 3 '0-LOF without steroids' 2.37
-    e_lof0_steroid_cl <- 2.65; label("CL/F factor, 0 CYP3A LOF alleles with steroids (unitless)") # Table 3 '0-LOF with steroids' 2.65
-    e_lof1_cl <- 1.78; label("CL/F factor, 1 CYP3A LOF allele without steroids (unitless)") # Table 3 '1-LOF without steroids' 1.78
-    e_lof1_steroid_cl <- 1.87; label("CL/F factor, 1 CYP3A LOF allele with steroids (unitless)") # Table 3 '1-LOF with steroids' 1.87
-    e_lof2_steroid_cl <- 1.03; label("CL/F factor, 2 CYP3A LOF alleles with steroids (unitless)") # Table 3 '2-LOF with steroids' 1.03
-    e_lof34_cl <- 0.68; label("CL/F factor, 3 or 4 CYP3A LOF alleles without steroids (unitless)") # Table 3 '3/4-LOF without steroids' 0.68
-    e_lof34_steroid_cl <- 0.75; label("CL/F factor, 3 or 4 CYP3A LOF alleles with steroids (unitless)") # Table 3 '3/4-LOF with steroids' 0.75
+    cov_lof0_cl <- 2.37; label("CL/F factor, 0 CYP3A LOF alleles without steroids (unitless)") # Table 3 '0-LOF without steroids' 2.37
+    cov_lof0_steroid_cl <- 2.65; label("CL/F factor, 0 CYP3A LOF alleles with steroids (unitless)") # Table 3 '0-LOF with steroids' 2.65
+    cov_lof1_cl <- 1.78; label("CL/F factor, 1 CYP3A LOF allele without steroids (unitless)") # Table 3 '1-LOF without steroids' 1.78
+    cov_lof1_steroid_cl <- 1.87; label("CL/F factor, 1 CYP3A LOF allele with steroids (unitless)") # Table 3 '1-LOF with steroids' 1.87
+    cov_lof2_steroid_cl <- 1.03; label("CL/F factor, 2 CYP3A LOF alleles with steroids (unitless)") # Table 3 '2-LOF with steroids' 1.03
+    cov_lof34_cl <- 0.68; label("CL/F factor, 3 or 4 CYP3A LOF alleles without steroids (unitless)") # Table 3 '3/4-LOF without steroids' 0.68
+    cov_lof34_steroid_cl <- 0.75; label("CL/F factor, 3 or 4 CYP3A LOF alleles with steroids (unitless)") # Table 3 '3/4-LOF with steroids' 0.75
 
     # Clinical covariate factors (Table 3)
-    e_diab_cl <- 0.90; label("CL/F factor, diabetes at transplant (unitless)") # Table 3 'Diabetes at time of transplant' 0.90
-    e_pod_lt9_cl <- 1.21; label("CL/F factor, before day 9 post-transplant (unitless)") # Table 3 'Before Day 9 post-transplant' 1.21
-    e_ccb_cl <- 0.93; label("CL/F factor, calcium channel blocker co-medication (unitless)") # Table 3 'CCB use' 0.93
-    e_antiviral_cl <- 0.96; label("CL/F factor, prophylactic antiviral co-medication (unitless)") # Table 3 'Antiviral use' 0.96
-    e_acei_cl <- 1.04; label("CL/F factor, ACE inhibitor co-medication (unitless)") # Table 3 'ACE inhibitor use' 1.04
-    e_age_cl <- -0.35; label("Power exponent of (AGE / 51.41) on CL/F (unitless)") # Table 3 'Age' (Age/51.41)^-0.35
+    cov_diab_cl <- 0.90; label("CL/F factor, diabetes at transplant (unitless)") # Table 3 'Diabetes at time of transplant' 0.90
+    cov_pod_lt9_cl <- 1.21; label("CL/F factor, before day 9 post-transplant (unitless)") # Table 3 'Before Day 9 post-transplant' 1.21
+    cov_ccb_cl <- 0.93; label("CL/F factor, calcium channel blocker co-medication (unitless)") # Table 3 'CCB use' 0.93
+    cov_antiviral_cl <- 0.96; label("CL/F factor, prophylactic antiviral co-medication (unitless)") # Table 3 'Antiviral use' 0.96
+    cov_acei_cl <- 1.04; label("CL/F factor, ACE inhibitor co-medication (unitless)") # Table 3 'ACE inhibitor use' 1.04
+    cov_age_cl <- -0.35; label("Power exponent of (AGE / 51.41) on CL/F (unitless)") # Table 3 'Age' (Age/51.41)^-0.35
 
     # Two-level random effects on CL/F (Equation 3, CL/F = TVCL * exp(eta_IIV + eta_ISV)).
     # Table 3 reports CV%; converted with omega^2 = log(1 + CV^2).
@@ -190,22 +190,22 @@ Saqr_2024_tacrolimus <- function() {
     lof2 <- 1 - lof0 - lof1 - lof34
 
     # LOF x steroid group factor; 2-LOF without steroids is the reference.
-    f_lof_steroid <- lof0 * (e_lof0_cl * (1 - CONMED_STEROID) + e_lof0_steroid_cl * CONMED_STEROID) +
-      lof1 * (e_lof1_cl * (1 - CONMED_STEROID) + e_lof1_steroid_cl * CONMED_STEROID) +
-      lof2 * ((1 - CONMED_STEROID) + e_lof2_steroid_cl * CONMED_STEROID) +
-      lof34 * (e_lof34_cl * (1 - CONMED_STEROID) + e_lof34_steroid_cl * CONMED_STEROID)
+    f_lof_steroid <- lof0 * (cov_lof0_cl * (1 - CONMED_STEROID) + cov_lof0_steroid_cl * CONMED_STEROID) +
+      lof1 * (cov_lof1_cl * (1 - CONMED_STEROID) + cov_lof1_steroid_cl * CONMED_STEROID) +
+      lof2 * ((1 - CONMED_STEROID) + cov_lof2_steroid_cl * CONMED_STEROID) +
+      lof34 * (cov_lof34_cl * (1 - CONMED_STEROID) + cov_lof34_steroid_cl * CONMED_STEROID)
 
     pod_lt9 <- 0
     if (POD < 9) pod_lt9 <- 1
 
     cl <- exp(lcl + etalcl + etalcl_site) *
       f_lof_steroid *
-      e_diab_cl^DIS_DIAB *
-      e_pod_lt9_cl^pod_lt9 *
-      e_ccb_cl^CONMED_CCB *
-      e_antiviral_cl^CONMED_ANTIVIRAL *
-      e_acei_cl^CONMED_ACEI *
-      (AGE / 51.41)^e_age_cl
+      cov_diab_cl^DIS_DIAB *
+      cov_pod_lt9_cl^pod_lt9 *
+      cov_ccb_cl^CONMED_CCB *
+      cov_antiviral_cl^CONMED_ANTIVIRAL *
+      cov_acei_cl^CONMED_ACEI *
+      (AGE / 51.41)^cov_age_cl
 
     # Equations 1-2: trough ~ Css = daily dose / (24 * CL/F); x 1000 converts
     # mg/L to ng/mL.

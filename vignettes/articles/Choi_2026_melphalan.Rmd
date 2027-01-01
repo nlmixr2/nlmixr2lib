@@ -91,11 +91,11 @@ table below collects them in one place.
 | `lvc` | log(13.4) | Table 2, V1 (L/28 kg), RSE 8.7 % |
 | `lq` | log(14.5) | Table 2, Q (L/h), RSE 22.9 % |
 | `lvp` | log(7.37) | Table 2, V2 (L/28 kg), RSE 12.2 % |
-| `e_wt_cl` | 0.771 | Table 2, CL~WT, RSE 15.0 % |
-| `e_wt_vc` | 0.872 | Table 2, V1~WT, RSE 15.1 % |
-| `e_wt_vp` | 0.553 | Table 2, V2~WT, RSE 14.2 % |
-| `e_creat_cl` | -0.686 | Table 2, CL~creatinine, RSE 14.7 % |
-| `e_conmed_busulfan_cl` | 0.846 | Table 2, CL~RegimenB, RSE 5.8 % |
+| `cov_wt_cl` | 0.771 | Table 2, CL~WT, RSE 15.0 % |
+| `cov_wt_vc` | 0.872 | Table 2, V1~WT, RSE 15.1 % |
+| `cov_wt_vp` | 0.553 | Table 2, V2~WT, RSE 14.2 % |
+| `cov_creat_cl` | -0.686 | Table 2, CL~creatinine, RSE 14.7 % |
+| `cov_conmed_busulfan_cl` | 0.846 | Table 2, CL~RegimenB, RSE 5.8 % |
 | WT reference 28 kg | rounded-up cohort median (27.6 kg) | Table 2 footnote a |
 | CREAT reference 0.51 mg/dL | cohort median | Table 1; Section 3.3 equation |
 | IIV form | `theta_i = theta_TV * exp(eta_i)` | Methods 2.4 |

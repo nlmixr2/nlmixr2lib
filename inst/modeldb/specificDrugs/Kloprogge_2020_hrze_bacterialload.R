@@ -93,10 +93,10 @@ Kloprogge_2020_hrze_bacterialload <- function() {
 
     # Covariate effects (Supplementary section 4 forms: exponential for
     # continuous covariates centred on the median, (1 + theta) for binary).
-    e_auc_inh_lam <- 0.0005; label("Exponential effect of isoniazid AUC0-24 on LAM (1/(umol*h/L))")    # S2 Table 'LAM_AUCinh' = 0.0005
-    e_tbili_lam <- 0.0029; label("Exponential effect of baseline bilirubin on LAM (1/(umol/L))")         # S2 Table 'LAM_BLbilirubin' = 0.0029
-    e_alcohol_lam <- -0.0377; label("Proportional effect of alcohol consumption on LAM (fraction)")      # S2 Table 'LAM_alcohol' = -0.0377
-    e_auc_rif_t12 <- 0.0335; label("Exponential effect of rifampicin AUC0-24 on T1/2 (1/(umol*h/L))")  # S2 Table 'T12_AUCrif' = 0.0335
+    cov_auc_inh_lam <- 0.0005; label("Exponential effect of isoniazid AUC0-24 on LAM (1/(umol*h/L))")    # S2 Table 'LAM_AUCinh' = 0.0005
+    cov_tbili_lam <- 0.0029; label("Exponential effect of baseline bilirubin on LAM (1/(umol/L))")         # S2 Table 'LAM_BLbilirubin' = 0.0029
+    cov_alcohol_lam <- -0.0377; label("Proportional effect of alcohol consumption on LAM (fraction)")      # S2 Table 'LAM_alcohol' = -0.0377
+    cov_auc_rif_t12 <- 0.0335; label("Exponential effect of rifampicin AUC0-24 on T1/2 (1/(umol*h/L))")  # S2 Table 'T12_AUCrif' = 0.0335
 
     # IIV: full block in S2 Table order BL, LAM, T1/2, BETA ('Between patient
     # variability was estimated in a block with OMEGA's being the
@@ -123,10 +123,10 @@ Kloprogge_2020_hrze_bacterialload <- function() {
     # PKPD-cohort median bilirubin 7.5 umol/L (Table 1).
     e0 <- e0_cfu + etae0_cfu
     lam <- exp(llam + etallam) *
-      exp(e_auc_inh_lam * (AUC_INH - 137.3)) *
-      exp(e_tbili_lam * (TBILI - 7.5)) *
-      (1 + e_alcohol_lam * ALCOHOL_USE)
-    t12 <- exp(lt12 + etalt12) * exp(e_auc_rif_t12 * (AUC_RIF - 35.36))
+      exp(cov_auc_inh_lam * (AUC_INH - 137.3)) *
+      exp(cov_tbili_lam * (TBILI - 7.5)) *
+      (1 + cov_alcohol_lam * ALCOHOL_USE)
+    t12 <- exp(lt12 + etalt12) * exp(cov_auc_rif_t12 * (AUC_RIF - 35.36))
     # Supplementary section 4 states that all PKPD parameters other than
     # the baseline were log-normal, but S2 Table bounds BETA to [0, 1] and a
     # log-normal BETA with variance 1.31 exceeds 1 in 35% of patients,

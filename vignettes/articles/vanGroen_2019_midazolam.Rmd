@@ -70,7 +70,7 @@ or ECMO were excluded.
 | `lcl` | log(2.06 L/h) | Table 3, CL |
 | `lq` | log(0.79 L/h) | Table 3, Q |
 | `lvc` | log(3.81 L) at 4 kg | Table 3, V1_4kg |
-| `e_wt_vc` | 1.36 | Table 3, k1 in V1i = V1_4kg x (WT/4)^k1 |
+| `cov_wt_vc` | 1.36 | Table 3, k1 in V1i = V1_4kg x (WT/4)^k1 |
 | `lvp` | log(3.19 L) | Table 3, V2 |
 | `etalcl` | 0.73 (variance) | Table 3, omega2 CL |
 | `propSd` | sqrt(0.09) = 0.30 | Table 3, Proportional error (variance; see below) |

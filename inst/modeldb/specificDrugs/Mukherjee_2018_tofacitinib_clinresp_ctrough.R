@@ -129,9 +129,9 @@ Mukherjee_2018_tofacitinib_clinresp_ctrough <- function() {
     label("Logit of clinical response at zero exposure with SCORE_MAYO = 0 and CRP = 0; uncentered intercept (unitless)")  # Table 2, Clinical response, Ctrough,ss column, 'Placebo' = 1.08 (95% CI -0.69-2.85)
     lslope_clinresp <- log(0.12)
     label("Log of the linear drug-effect slope on the clinical response logit; per ng/mL (1/(ng/mL))")  # Table 2, Clinical response, Ctrough,ss column, 'Slope' = 0.12 (95% CI 0.07-0.22), estimated on the log scale
-    e_crp_clinresp <- -0.0981
+    cov_crp_clinresp <- -0.0981
     label("Log-odds shift per unit of CRP / 7 mg/L (unitless)")  # Table 2, Clinical response, Ctrough,ss column, 'Coefficient for baseline CRP' = -0.0981 (95% CI -0.2-0.01)
-    e_score_mayo_clinresp <- -1.84
+    cov_score_mayo_clinresp <- -1.84
     label("Log-odds shift per unit of SCORE_MAYO / 12 (unitless)")  # Table 2, Clinical response, Ctrough,ss column, 'Coefficient for baseline total Mayo score' = -1.84 (95% CI -4.41-0.73)
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -147,8 +147,8 @@ Mukherjee_2018_tofacitinib_clinresp_ctrough <- function() {
     drug <- exp(lslope_clinresp) * CTROUGH
     logit_clinresp <- logite0 +
       drug +
-      e_crp_clinresp * CRP / 7 +
-      e_score_mayo_clinresp * SCORE_MAYO / 12
+      cov_crp_clinresp * CRP / 7 +
+      cov_score_mayo_clinresp * SCORE_MAYO / 12
     prob_clinresp <- expit(logit_clinresp)
     prob_clinresp ~ add(addSd_prob_clinresp)
   })

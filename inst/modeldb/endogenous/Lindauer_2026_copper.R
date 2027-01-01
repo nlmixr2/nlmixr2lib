@@ -179,7 +179,7 @@ Lindauer_2026_copper <- function() {
       reference_category = 0,
       notes = paste(
         "1 = on penicillamine, trientine or dimercaprol (BAL), pooled as one",
-        "class effect: k_pl_urine * (1 + e_chelator_k_pl_urine). Time-varying",
+        "class effect: k_pl_urine * (1 + cov_chelator_k_pl_urine). Time-varying",
         "allowed."
       ),
       source_name = "onChelator"
@@ -190,8 +190,8 @@ Lindauer_2026_copper <- function() {
       type = "binary",
       reference_category = 0,
       notes = paste(
-        "1 = on zinc: k_abs_liv * (1 + e_zinc_k_abs_liv) and",
-        "k_pl_tis * (1 + e_zinc_k_pl_tis). Time-varying allowed."
+        "1 = on zinc: k_abs_liv * (1 + cov_zinc_k_abs_liv) and",
+        "k_pl_tis * (1 + cov_zinc_k_pl_tis). Time-varying allowed."
       ),
       source_name = "onZinc"
     ),
@@ -201,7 +201,7 @@ Lindauer_2026_copper <- function() {
       type = "binary",
       reference_category = 0,
       notes = paste(
-        "1 = COMET participant: k_gutD_feces * (1 + e_comet_k_gutd_feces), a",
+        "1 = COMET participant: k_gutD_feces * (1 + cov_comet_k_gutd_feces), a",
         "60.7% slower faecal transit than in the literature data, and the",
         "COMET plasma residual error propSd_comet on Cc. Set 0 for",
         "simulation of new patients, as the paper does."
@@ -294,26 +294,26 @@ Lindauer_2026_copper <- function() {
     label("Ceruloplasmin-loading activity factor in heterozygous carriers (unitless)") # Table 1 AFcp = 0.369
     af_het_bil <- 0.101
     label("Biliary-excretion activity factor in heterozygous carriers (unitless)") # Table 1 AFbil = 0.101
-    e_af_bil <- fixed(2.28)
+    cov_af_bil <- fixed(2.28)
     label("Exponent linking biliary to ceruloplasmin-loading activity under gene therapy (unitless)") # Data S2 model.campsis: AFbill = AF_WD_BILL + pow(AFcp, 2.28)
 
     # Covariate effects (fractional changes)
-    e_chelator_k_pl_urine <- 15.8
+    cov_chelator_k_pl_urine <- 15.8
     label("Fractional increase of k_pl_urine on chelators (unitless)") # Table 1 Chel_eff = 15.8 (16.8-fold)
-    e_wilson_k_liver_livpre <- -0.153
+    cov_wilson_k_liver_livpre <- -0.153
     label("Fractional change of k_liv_livPre in WD patients (unitless)") # Table 1 WD_liv_livPre = -0.153
-    e_wilson_k_tis_pl <- 1.43
+    cov_wilson_k_tis_pl <- 1.43
     label("Fractional change of k_tis_pl in WD patients (unitless)") # Table 1 WD_tp = 1.43 (2.43-fold)
-    e_wilson_k_tis2_pl <- 26.6
+    cov_wilson_k_tis2_pl <- 26.6
     label("Fractional change of k_tis2_pl in WD patients (unitless)") # Table 1 WD_t2p = 26.6 (27.6-fold)
-    e_comet_k_gutd_feces <- -0.607
+    cov_comet_k_gutd_feces <- -0.607
     label("Fractional change of k_gutD_feces in COMET subjects (unitless)") # Table 1 COMET_eff_gut = -0.607
     # Table 1 prints Zinc_eff_abs = -0.401 and Zinc_eff_dist = 1.2, but the
     # NONMEM control stream that produced Table 1 fixes them at -0.8 and 1, and
     # the campsis simulation model uses -0.8 and 1; the code values are used.
-    e_zinc_k_abs_liver <- fixed(-0.8)
+    cov_zinc_k_abs_liver <- fixed(-0.8)
     label("Fractional change of k_abs_liv on zinc (unitless)") # NONMEM THETA(26) -0.8 FIX; Data S2 theta.csv Zinc_eff_abs = -0.8
-    e_zinc_k_pl_tis <- fixed(1)
+    cov_zinc_k_pl_tis <- fixed(1)
     label("Fractional change of k_pl_tis on zinc (unitless)") # NONMEM THETA(27) 1 FIX; Data S2 theta.csv Zinc_eff_dist = 1
 
     # IIV was not estimated ($OMEGA 0 FIX). The paper's simulations set 15% CV
@@ -371,29 +371,29 @@ Lindauer_2026_copper <- function() {
     # just below 0, where the non-integer power is NaN.
     healthy <- 1 - DIS_WILSON - ATP7B_HET
     af_wd_cp <- max(trt_af, 0)
-    af_wd_bil <- af_wd_cp^e_af_bil
+    af_wd_bil <- af_wd_cp^cov_af_bil
     af_cp <- healthy + ATP7B_HET * af_het_cp + DIS_WILSON * af_wd_cp
     af_bil <- healthy + ATP7B_HET * af_het_bil + DIS_WILSON * af_wd_bil
 
     # Individual rate constants (1/day)
-    k_abs_liver <- exp(lk_abs_liver + etalk_abs_liver) * (1 + e_zinc_k_abs_liver * CONMED_ZINC)
+    k_abs_liver <- exp(lk_abs_liver + etalk_abs_liver) * (1 + cov_zinc_k_abs_liver * CONMED_ZINC)
     k_abs_gutd <- exp(lk_abs_gutd + etalk_abs_gutd)
     k_livpre_out <- exp(lk_livpre_out + etalk_livpre_out) * af_bil
-    k_liver_livpre <- exp(lk_liver_livpre + etalk_liver_livpre) * (1 + e_wilson_k_liver_livpre * DIS_WILSON)
+    k_liver_livpre <- exp(lk_liver_livpre + etalk_liver_livpre) * (1 + cov_wilson_k_liver_livpre * DIS_WILSON)
     k_livpre_liver <- exp(lk_livpre_liver + etalk_livpre_liver) * DIS_WILSON
     k_livpre_plcp <- exp(lk_livpre_plcp + etalk_livpre_plcp) * af_cp
     k_livpre_livstore <- exp(lk_livpre_livstore + etalk_livpre_livstore)
     k_livstore_livpre <- exp(lk_livstore_livpre + etalk_livstore_livpre)
-    k_gutd_feces <- exp(lk_gutd_feces + etalk_gutd_feces) * (1 + e_comet_k_gutd_feces * STUDY_COMET)
+    k_gutd_feces <- exp(lk_gutd_feces + etalk_gutd_feces) * (1 + cov_comet_k_gutd_feces * STUDY_COMET)
     k_plasma_liver <- exp(lk_plasma_liver + etalk_plasma_liver)
     k_liver_pl <- exp(lk_liver_pl + etalk_liver_pl)
-    k_pl_tis <- exp(lk_pl_tis + etalk_pl_tis) * (1 + e_zinc_k_pl_tis * CONMED_ZINC)
-    k_tis_pl <- exp(lk_tis_pl + etalk_tis_pl) * (1 + e_wilson_k_tis_pl * DIS_WILSON)
+    k_pl_tis <- exp(lk_pl_tis + etalk_pl_tis) * (1 + cov_zinc_k_pl_tis * CONMED_ZINC)
+    k_tis_pl <- exp(lk_tis_pl + etalk_tis_pl) * (1 + cov_wilson_k_tis_pl * DIS_WILSON)
     k_pl_tis2 <- exp(lk_pl_tis2 + etalk_pl_tis2)
-    k_tis2_pl <- exp(lk_tis2_pl + etalk_tis2_pl) * (1 + e_wilson_k_tis2_pl * DIS_WILSON)
+    k_tis2_pl <- exp(lk_tis2_pl + etalk_tis2_pl) * (1 + cov_wilson_k_tis2_pl * DIS_WILSON)
     k_plcp_liver <- exp(lk_plcp_liver)
     k_tis_sweat <- exp(lk_tis_sweat + etalk_tis_sweat)
-    k_pl_urine <- exp(lk_pl_urine + etalk_pl_urine) * (1 + e_chelator_k_pl_urine * CONMED_COPPER_CHELATOR)
+    k_pl_urine <- exp(lk_pl_urine + etalk_pl_urine) * (1 + cov_chelator_k_pl_urine * CONMED_COPPER_CHELATOR)
     k_tis_abs <- exp(lk_tis_abs + etalk_tis_abs)
     k_plcp_tiscp <- exp(lk_plcp_tiscp + etalk_plcp_tiscp)
     k_tiscp_plcp <- exp(lk_tiscp_plcp + etalk_tiscp_plcp)

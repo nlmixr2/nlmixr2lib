@@ -91,7 +91,7 @@ Chen_2025_tarlatamab_crs_grade3_cmax <- function() {
     # approximation to the individual exposures, which the paper does not
     # publish.
     logit_ref <- -1.2278; label("Logit of the event probability at CMAX = 1 ng/mL (unitless)") # back-solved from Chen 2025 Figure 6 quartile counts (16/412) with the printed slope fixed; not printed
-    e_cmax_logit <- -0.238; label("Log-odds of the event per natural-log unit of Cmax, first cycle (unitless)") # Chen 2025 Supplemental Table 5 'Grade >= 3 CRS' Cmax, first cycle: Estimate -0.238, SE 0.109, P = 0.0297
+    cov_cmax_logit <- -0.238; label("Log-odds of the event per natural-log unit of Cmax, first cycle (unitless)") # Chen 2025 Supplemental Table 5 'Grade >= 3 CRS' Cmax, first cycle: Estimate -0.238, SE 0.109, P = 0.0297
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -102,7 +102,7 @@ Chen_2025_tarlatamab_crs_grade3_cmax <- function() {
 
   model({
     # Chen 2025 Eq. A: logit(p) = beta0 + beta_pk * ln(PK).
-    logit_p <- logit_ref + e_cmax_logit * log(CMAX)
+    logit_p <- logit_ref + cov_cmax_logit * log(CMAX)
     prob_crs_grade3 <- expit(logit_p)
 
     prob_crs_grade3 ~ add(addSd_prob_crs_grade3)

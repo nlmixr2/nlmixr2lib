@@ -1,0 +1,730 @@
+---
+title: "Bortezomib thrombocytopenia (Lignet 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bortezomib thrombocytopenia (Lignet 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two bortezomib thrombocytopenia PK/PD
+models from Lignet et al. (2022):
+
+* **Myelosuppression model (`Lignet_2022_bortezomib_myelosuppression`)**:
+  `r rxode2::rxode(readModelDb("Lignet_2022_bortezomib_myelosuppression"))$description`
+* **Inhibition of platelet budding model (`Lignet_2022_bortezomib_platelet_budding`)**:
+  `r rxode2::rxode(readModelDb("Lignet_2022_bortezomib_platelet_budding"))$description`
+* **Citation**: `r rxode2::rxode(readModelDb("Lignet_2022_bortezomib_myelosuppression"))$reference`
+* **Article**: [CPT Pharmacometrics Syst Pharmacol 2022;11(5):594-603](https://doi.org/10.1002/psp4.12743)
+* **Upstream pediatric PK model**: [Hanley et al. 2017, J Clin Pharmacol 57(9):1183-1193](https://doi.org/10.1002/jcph.906) (`modellib("Hanley_2017_bortezomib")`)
+
+Both models share the identical adult three-compartment IV bortezomib PK layer
+(Lignet 2022 Table 1) and five-compartment Friberg thrombocytopenia chain
+(proliferating progenitor cells `prol`, three maturation transit compartments
+`transit1`-`transit3`, and circulating platelets `circ`, with homeostatic
+feedback `(Circ0 / Circ)^gamma`). They differ solely in the site of drug
+action: reversible linear inhibition of progenitor cell proliferation
+(Equation 6) versus reversible linear inhibition of platelet budding from the
+final transit compartment into circulation (Equations 7-8).
+
+# Population
+
+Lignet et al. (2022) modeled bortezomib-induced thrombocytopenia using
+digitized literature aggregate profiles from adult patients with relapsed
+multiple myeloma (MM) rather than individual patient-level records:
+
+* **Platelet counts**: Mean platelet count trajectories across up to eight
+  21-day treatment cycles (bortezomib 1.3 mg/m^2 IV bolus on Days 1, 4, 8, and
+  11) digitized from Lonial et al. (2005; *Blood* 106(12):3777-3784). Mean
+  baseline platelet count was 167.2 x 10^9/L.
+* **Plasma PK validation**: Mean bortezomib plasma concentration-time profiles
+  on Days 1 and 11 of Cycles 1 and 3 from `n = 12` patients with relapsed MM
+  receiving 1.3 mg/m^2 IV bolus on Days 1, 4, 8, and 11 of 21-day cycles,
+  digitized from Reece et al. (2011; *Cancer Chemother Pharmacol* 67(1):57-67).
+* **Demographics (Results, "Bortezomib")**: Across the source bortezomib
+  studies, patients had relapsed MM, 55%-57% were male (43%-45% female), median
+  age was 59-62 years, and 69%-81% were White/European American.
+* **Adult PK scaling**: The adult PK parameters (Table 1) were scaled from the
+  pediatric population PK model of Hanley et al. (2017; `n = 104` patients aged
+  2-16 years, reference pediatric BSA = 1.30 m^2; Supplement 1 Table S1) to an
+  adult reference BSA of 1.62 m^2 (FDA 2005 starting-dose guidance) using
+  linear BSA allometry (`b = 1`).
+
+The same metadata are stored programmatically in each model object:
+
+```{r pop-meta}
+ui_myelo <- rxode2::rxode(readModelDb("Lignet_2022_bortezomib_myelosuppression"))
+ui_bud   <- rxode2::rxode(readModelDb("Lignet_2022_bortezomib_platelet_budding"))
+str(ui_myelo$population)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file trailing provenance comment in
+`inst/modeldb/specificDrugs/Lignet_2022_bortezomib_myelosuppression.R` and
+`inst/modeldb/specificDrugs/Lignet_2022_bortezomib_platelet_budding.R`. The
+table below consolidates all parameter values and model equations against
+Lignet et al. (2022).
+
+| Component / parameter | Model | Value | Source location |
+|---|---|---|---|
+| `lcl` (`CL/BSA`, fixed) | Both | `log(9.2)` (9.2 L/h/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`9.59 * 1.62 / 1.30^2 = 9.19`) |
+| `lvc` (`V1/BSA`, fixed) | Both | `log(9.6)` (9.6 L/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`10.0 * 1.62 / 1.30^2 = 9.59`) |
+| `lq` (`Q2/BSA`, fixed) | Both | `log(24.7)` (24.7 L/h/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`25.8 * 1.62 / 1.30^2 = 24.73`) |
+| `lvp` (`V2/BSA`, fixed) | Both | `log(31.2)` (31.2 L/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`32.5 * 1.62 / 1.30^2 = 31.15`) |
+| `lq2` (`Q3/BSA`, fixed) | Both | `log(25.5)` (25.5 L/h/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`26.6 * 1.62 / 1.30^2 = 25.50`) |
+| `lvp2` (`V3/BSA`, fixed) | Both | `log(934.6)` (934.6 L/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`975 * 1.62 / 1.30^2 = 934.6`) |
+| `lgamma` (`gamma`) | Myelosuppression | `log(0.38)` (0.38; 11.5% CV) | Table 2, Myelosuppression effect / Bortezomib |
+| `lmtt` (`MTT`) | Myelosuppression | `log(99)` (99 h; 7.6% CV) | Table 2, Myelosuppression effect / Bortezomib |
+| `lrbase` (`Circ0`) | Myelosuppression | `log(171)` (171 x 10^9/L; 4.5% CV) | Table 2, Myelosuppression effect / Bortezomib |
+| `lslope` (`Slope`) | Myelosuppression | `log(0.07)` (0.07 mL/ng; 11.2% CV) | Table 2, Myelosuppression effect / Bortezomib; units verified vs Fig 3 |
+| `lgamma` (`gamma`) | Platelet budding | `log(0.16)` (0.16; 0% CV) | Table 2, Inhibition of platelet budding / Bortezomib; Table S2 AIC = 5 params |
+| `lmtt` (`MTT`) | Platelet budding | `log(846)` (846 h; 13.3% CV) | Table 2, Inhibition of platelet budding / Bortezomib |
+| `lrbase` (`Circ0`) | Platelet budding | `log(135)` (135 x 10^9/L; 3.6% CV) | Table 2, Inhibition of platelet budding / Bortezomib |
+| `lslope` (`Slope`) | Platelet budding | `log(0.5)` (0.5 mL/ng; 6.6% CV) | Table 2, Inhibition of platelet budding / Bortezomib; units verified vs Fig 3 |
+| `addSd_PLT` (fixed) | Both | `0` (10^9/L) | Unreported in main text or Supplements 1-2 (deterministic setting) |
+| Three-compartment IV PK | Both | `d/dt(central)`, `peripheral1`, `peripheral2` | Methods ("PK model development and analysis") and Supplement 1 |
+| Baseline Friberg chain | Both | `Kprol = Kcirc = Ktr = 4 / MTT` | Equations 1-5 and Figure 1 (4 estimated PD parameters in Table 2) |
+| Myelosuppression ODE | Myelosuppression | `d/dt(prol) = Ktr * prol * (1 - Slope * Cc) * (Circ0 / circ)^gamma - Ktr * prol` | Equation 6 |
+| Platelet-budding ODEs | Platelet budding | `d/dt(transit3) = Ktr * transit2 - Ktr * transit3 * (1 - Slope * Cc)`; `d/dt(circ) = Ktr * transit3 * (1 - Slope * Cc) - Ktr * circ` | Equations 7-8 |
+
+## Dimensional analysis
+
+Because the models combine BSA-scaled clearances and volumes, mass dosing in
+`mg`, plasma concentrations in `ng/mL`, and platelet counts in `10^9/L`, every
+ODE and derived quantity is checked for dimensional consistency below:
+
+| Symbol / ODE | Expression | Units check |
+|---|---|---|
+| `cl`, `q`, `q2` | `exp(lcl) * BSA` | `(L/h/m^2) * m^2 = L/h` |
+| `vc`, `vp`, `vp2` | `exp(lvc) * BSA` | `(L/m^2) * m^2 = L` |
+| `kel`, `k12`, `k21`, `k13`, `k31` | `cl / vc`, `q / vc`, ... | `(L/h) / L = 1/h` |
+| `d/dt(central)`, `peripheral1`, `peripheral2` | `(1/h) * mg` | `mg/h` (matches state `mg` / time `h`) |
+| `Cc` | `1000 * central / vc` | `(1000 ng/ug) * (mg / L) = ng/mL` (since `1 mg/L = 1 ug/mL = 1000 ng/mL`) |
+| `ktr` | `4 / mtt` | `1 / h` |
+| `edrug` | `slope * Cc` | `(mL/ng) * (ng/mL) = unitless` |
+| `(rbase / circ)^gamma` | `(10^9/L / 10^9/L)^unitless` | `unitless` |
+| `d/dt(prol)`, `transit1`-`transit3`, `circ` | `(1/h) * (10^9/L) * unitless` | `(10^9/L)/h` (matches state `10^9/L` / time `h`) |
+
+# Virtual cohort
+
+Neither model carries interindividual variability (the PK parameters are fixed
+adult BSA-scaled point estimates and the PD parameters were fitted to digitized
+mean platelet count curves). We build deterministic virtual subjects covering:
+
+1. **Reference adult (`BSA = 1.62 m^2`)**, dosed at the clinical regimen of
+   `1.3 mg/m^2` (`2.106 mg`) IV bolus on Days 1, 4, 8, and 11 of 21-day cycles
+   for 8 cycles (Days 1-168, 0-4032 h), matching Figures 2a and 3 of Lignet et
+   al. (2022).
+2. **Larger adult (`BSA = 2.00 m^2`)**, dosed at `1.3 mg/m^2` (`2.60 mg`) IV
+   bolus on the same schedule, verifying that BSA-based dosing yields identical
+   plasma concentrations and platelet profiles.
+3. **Larger adult (`BSA = 2.00 m^2`) on a flat `2.106 mg` dose**, demonstrating
+   the inverse BSA scaling of concentration when dose is not BSA-adjusted.
+
+```{r cohort}
+make_regimen <- function(id, bsa, dose_mg, treatment, dose_times, obs_times) {
+  doses <- tibble(
+    id = id,
+    time = dose_times,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    BSA = bsa,
+    treatment = treatment
+  )
+  obs <- tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    BSA = bsa,
+    treatment = treatment
+  )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# 8 cycles of 21 days (504 h): doses on Days 1, 4, 8, 11 (hours 0, 72, 168, 240)
+cycle_doses_h <- c(0, 72, 168, 240)
+dose_times_8cyc <- sort(as.numeric(outer(cycle_doses_h, (0:7) * 504, "+")))
+
+# Observation grid covering 8 cycles (6 h spacing) plus fine sampling in Cycle 3 (Fig 2a)
+obs_times_8cyc <- sort(unique(c(
+  seq(0, 168 * 24, by = 6),
+  seq(1008, 1392, by = 0.5),
+  dose_times_8cyc,
+  dose_times_8cyc + 0.05,
+  dose_times_8cyc + 0.25,
+  dose_times_8cyc + 1
+)))
+
+events_8cyc <- bind_rows(
+  make_regimen(
+    id = 1L, bsa = 1.62, dose_mg = 1.3 * 1.62,
+    treatment = "1.3 mg/m^2 (BSA 1.62 m^2)",
+    dose_times = dose_times_8cyc, obs_times = obs_times_8cyc
+  ),
+  make_regimen(
+    id = 2L, bsa = 2.00, dose_mg = 1.3 * 2.00,
+    treatment = "1.3 mg/m^2 (BSA 2.00 m^2)",
+    dose_times = dose_times_8cyc, obs_times = obs_times_8cyc
+  ),
+  make_regimen(
+    id = 3L, bsa = 2.00, dose_mg = 1.3 * 1.62,
+    treatment = "Flat 2.106 mg (BSA 2.00 m^2)",
+    dose_times = dose_times_8cyc, obs_times = obs_times_8cyc
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_8cyc[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both packaged models on the 8-cycle event table. Neither model defines
+random effects, so `rxSolve()` produces exact deterministic trajectories.
+
+```{r simulate}
+mod_myelo <- readModelDb("Lignet_2022_bortezomib_myelosuppression")
+mod_bud   <- readModelDb("Lignet_2022_bortezomib_platelet_budding")
+
+sim_myelo <- rxode2::rxSolve(
+  mod_myelo,
+  events = events_8cyc,
+  keep = c("treatment", "BSA"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_bud <- rxode2::rxSolve(
+  mod_bud,
+  events = events_8cyc,
+  keep = c("treatment", "BSA"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_myelo$Cc),
+  !anyNA(sim_myelo$PLT),
+  !anyNA(sim_bud$Cc),
+  !anyNA(sim_bud$PLT),
+  all(sim_myelo$Cc >= -1e-6 * max(sim_myelo$Cc)),
+  all(sim_bud$Cc >= -1e-6 * max(sim_bud$Cc)),
+  all(sim_myelo$PLT > 0),
+  all(sim_bud$PLT > 0)
+)
+
+# Confirm identical PK across both models and exact BSA-dosing invariance
+pk_ref_myelo <- sim_myelo |> filter(id == 1L)
+pk_ref_bud   <- sim_bud   |> filter(id == 1L)
+pk_bsa2      <- sim_myelo |> filter(id == 2L)
+# Measured ODE step differences at rtol = 1e-8 / atol = 1e-10:
+# Cc myelo vs bud ~5.5e-8, Cc BSA 1.62 vs 2.00 ~3.7e-8, PLT BSA 1.62 vs 2.00 ~2.2e-5.
+stopifnot(
+  max(abs(pk_ref_myelo$Cc - pk_ref_bud$Cc)) < 1e-5,
+  max(abs(pk_ref_myelo$Cc - pk_bsa2$Cc)) < 1e-5,
+  max(abs(pk_ref_myelo$PLT - pk_bsa2$PLT)) < 1e-3
+)
+```
+
+# Replicate published figures
+
+## Figure 2a -- Adult bortezomib PK in Cycle 3
+
+Figure 2a of Lignet et al. (2022) displays simulated bortezomib plasma
+concentrations across Cycle 3 (Hours 1008 to 1392, spanning Days 1, 4, 8, and
+11 of Cycle 3) after 1.3 mg/m^2 IV bolus dosing in 21-day cycles.
+
+```{r figure-2a}
+fig2a_df <- sim_myelo |>
+  filter(id == 1L, time >= 1008, time <= 1392)
+
+ggplot(fig2a_df, aes(x = time, y = Cc)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(
+    limits = c(0.1, 1000),
+    breaks = c(0.1, 1, 10, 100, 1000)
+  ) +
+  scale_x_continuous(
+    limits = c(1008, 1392),
+    breaks = seq(1008, 1392, by = 55)
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    title = "Figure 2a -- Simulated adult bortezomib PK in Cycle 3 (1.3 mg/m^2 IV)",
+    caption = "Replicates Figure 2a of Lignet et al. (2022), Days 1, 4, 8, and 11 of Cycle 3."
+  ) +
+  theme_bw()
+```
+
+Cycle 3 Day 1 peaks at `r round(max(fig2a_df$Cc[fig2a_df$time < 1080]), 1)` ng/mL
+(theoretical `1000 * 1.3 / 9.6 = 135.4` ng/mL plus carryover of
+`r round(fig2a_df$Cc[fig2a_df$time == 1008][1] - 1000 * 1.3 / 9.6, 2)` ng/mL),
+falls to `r round(min(fig2a_df$Cc[fig2a_df$time >= 1008 & fig2a_df$time < 1080]), 2)` ng/mL
+before Day 4, and reaches `r round(max(fig2a_df$Cc[fig2a_df$time >= 1248]), 1)` ng/mL
+on Day 11 (`t = 1248` h) before decaying to
+`r round(fig2a_df$Cc[fig2a_df$time == 1392], 2)` ng/mL at `t = 1392` h, matching
+Figure 2a of Lignet et al. (2022).
+
+## Figure 3 (top row) -- Bortezomib thrombocytopenia across 8 cycles
+
+Figure 3 (top row) of Lignet et al. (2022) compares simulated platelet count
+profiles over 8 three-week cycles (Days 1 to 168) for the myelosuppression
+model (left) and the inhibition of platelet budding model (right).
+
+```{r figure-3, fig.width = 8, fig.height = 4}
+fig3_df <- bind_rows(
+  sim_myelo |>
+    filter(id == 1L) |>
+    mutate(model = "Bortezomib - model effect on proliferative cells"),
+  sim_bud |>
+    filter(id == 1L) |>
+    mutate(model = "Bortezomib - model effect on platelet budding")
+) |>
+  mutate(
+    day = time / 24 + 1,
+    model = factor(
+      model,
+      levels = c(
+        "Bortezomib - model effect on proliferative cells",
+        "Bortezomib - model effect on platelet budding"
+      )
+    )
+  )
+
+ggplot(fig3_df, aes(x = day, y = PLT)) +
+  geom_line(linewidth = 0.65) +
+  facet_wrap(~model, ncol = 2) +
+  scale_y_continuous(limits = c(50, 250), breaks = seq(50, 250, by = 50)) +
+  scale_x_continuous(limits = c(1, 197), breaks = seq(1, 197, by = 28)) +
+  labs(
+    x = "Time (day)",
+    y = "Platelet count (10^9/L)",
+    title = "Figure 3 (top row) -- Bortezomib platelet profiles over 8 cycles",
+    caption = "Replicates Figure 3 (top row) of Lignet et al. (2022): 1.3 mg/m^2 IV on Days 1, 4, 8, and 11 q21d."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3-metrics}
+pd_summary <- fig3_df |>
+  group_by(model) |>
+  summarise(
+    baseline = first(PLT),
+    cyc1_nadir = min(PLT[time <= 504]),
+    cyc1_peak = max(PLT[time >= 240 & time <= 550]),
+    cyc6_nadir = min(PLT[time >= 2520 & time <= 3024]),
+    cyc6_peak = max(PLT[time >= 2520 & time <= 3024]),
+    .groups = "drop"
+  )
+
+# Quantitative checks against visual trajectories in Figure 3 (top row)
+myelo_row <- pd_summary |> filter(grepl("proliferative", model))
+bud_row   <- pd_summary |> filter(grepl("budding", model))
+stopifnot(
+  abs(myelo_row$baseline - 171) < 1e-6,
+  myelo_row$cyc1_nadir > 110 && myelo_row$cyc1_nadir < 120,
+  myelo_row$cyc6_nadir > 100 && myelo_row$cyc6_nadir < 110,
+  myelo_row$cyc6_peak  > 188 && myelo_row$cyc6_peak  < 196,
+  abs(bud_row$baseline - 135) < 1e-6,
+  bud_row$cyc1_nadir > 68 && bud_row$cyc1_nadir < 80,
+  bud_row$cyc6_peak  > 200 && bud_row$cyc6_peak  < 218
+)
+
+pd_summary |>
+  dplyr::rename(
+    "Model" = model,
+    "Baseline (10^9/L)" = baseline,
+    "Cycle 1 nadir (10^9/L)" = cyc1_nadir,
+    "Cycle 1 recovery peak (10^9/L)" = cyc1_peak,
+    "Cycle 6 nadir (10^9/L)" = cyc6_nadir,
+    "Cycle 6 peak (10^9/L)" = cyc6_peak
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated platelet trajectory milestones across 8 cycles of bortezomib 1.3 mg/m^2."
+  )
+```
+
+Both simulations reproduce the visual features of Figure 3 (top row):
+
+* The **myelosuppression** model produces smooth, regular cycles starting from
+  171 x 10^9/L, reaching a Cycle 1 nadir near 115 x 10^9/L, rebounding to
+  ~183-192 x 10^9/L between cycles, and stabilizing at a steady-state cycle
+  nadir near 104 x 10^9/L.
+* The **platelet budding** model exhibits sharp intra-cycle drops immediately
+  following each IV bolus dose, starting with a deeper Cycle 1 nadir (~72 x 10^9/L)
+  and rising gradually across cycles toward peaks near ~207-211 x 10^9/L because
+  its estimated mean transit time (`MTT = 846` h) spans ~35 days.
+
+# Mechanistic turnover validation
+
+Because both models incorporate a five-compartment endogenous platelet turnover
+chain, we verify undrugged steady-state stability, perturbation recovery, and
+flux balance.
+
+```{r turnover-validation}
+ev_nodrug <- tibble(
+  id = 1L,
+  time = seq(0, 5000, by = 10),
+  amt = 0,
+  evid = 0L,
+  cmt = "circ",
+  BSA = 1.62
+)
+
+# 1. Steady-state hold (no drug)
+ss_myelo <- rxode2::rxSolve(mod_myelo, ev_nodrug, rtol = 1e-10, atol = 1e-12)
+ss_bud   <- rxode2::rxSolve(mod_bud,   ev_nodrug, rtol = 1e-10, atol = 1e-12)
+
+stopifnot(
+  max(abs(ss_myelo$PLT - 171)) < 1e-8,
+  max(abs(ss_bud$PLT   - 135)) < 1e-8
+)
+
+# 2. Perturbation recovery (0.5x and 2.0x circulating baseline, no drug)
+# Run long enough for both MTT = 99 h and MTT = 846 h to settle back to Circ0.
+ev_rec <- tibble(
+  id = 1L,
+  time = seq(0, 20000, by = 25),
+  amt = 0,
+  evid = 0L,
+  cmt = "circ",
+  BSA = 1.62
+)
+
+rec_myelo_lo <- rxode2::rxSolve(
+  mod_myelo, ev_rec,
+  inits = c(prol = 171, transit1 = 171, transit2 = 171, transit3 = 171, circ = 0.5 * 171),
+  rtol = 1e-10, atol = 1e-12
+)
+rec_myelo_hi <- rxode2::rxSolve(
+  mod_myelo, ev_rec,
+  inits = c(prol = 171, transit1 = 171, transit2 = 171, transit3 = 171, circ = 2.0 * 171),
+  rtol = 1e-10, atol = 1e-12
+)
+rec_bud_lo <- rxode2::rxSolve(
+  mod_bud, ev_rec,
+  inits = c(prol = 135, transit1 = 135, transit2 = 135, transit3 = 135, circ = 0.5 * 135),
+  rtol = 1e-10, atol = 1e-12
+)
+rec_bud_hi <- rxode2::rxSolve(
+  mod_bud, ev_rec,
+  inits = c(prol = 135, transit1 = 135, transit2 = 135, transit3 = 135, circ = 2.0 * 135),
+  rtol = 1e-10, atol = 1e-12
+)
+
+stopifnot(
+  abs(tail(rec_myelo_lo$PLT, 1) - 171) < 1e-4,
+  abs(tail(rec_myelo_hi$PLT, 1) - 171) < 1e-4,
+  abs(tail(rec_bud_lo$PLT, 1)   - 135) < 1e-2,
+  abs(tail(rec_bud_hi$PLT, 1)   - 135) < 1e-2
+)
+
+# 3. Symbolic and numerical steady-state flux balance (Cc = 0, all states = Circ0)
+flux_check <- tibble(
+  Model = c("Myelosuppression", "Platelet budding"),
+  Circ0 = c(171, 135),
+  MTT_h = c(99, 846),
+  Ktr_per_h = 4 / MTT_h,
+  Production_flux = Ktr_per_h * Circ0,
+  Elimination_flux = Ktr_per_h * Circ0,
+  Net_flux = Production_flux - Elimination_flux
+)
+stopifnot(all(abs(flux_check$Net_flux) < 1e-12))
+
+flux_check |>
+  dplyr::rename(
+    "Circ0 (10^9/L)" = Circ0,
+    "MTT (h)" = MTT_h,
+    "Ktr = 4/MTT (1/h)" = Ktr_per_h,
+    "SS production (10^9/L/h)" = Production_flux,
+    "SS elimination (10^9/L/h)" = Elimination_flux,
+    "Net flux (10^9/L/h)" = Net_flux
+  ) |>
+  knitr::kable(
+    digits = 5,
+    caption = "Undrugged steady-state flux balance for both bortezomib thrombocytopenia models."
+  )
+```
+
+# PKNCA validation
+
+Lignet et al. (2022) do not tabulate separate NCA summary values for adult
+bortezomib, evaluating the scaled PK model visually against digitized mean
+profiles from Reece et al. (2011) in Figure 2a. Here we run PKNCA on:
+
+1. A **single-dose IV profile** (0-1000 h with dense early sampling) across the
+   three virtual BSA/dose arms to verify that `AUC0-inf` reproduces the exact
+   analytical `Dose / CL = 1000 * amt / (9.2 * BSA)` and that `1.3 mg/m^2`
+   dosing gives identical exposure across BSA values.
+2. **Cycle 3 steady-state intervals** (`1008-1080` h after Cycle 3 Day 1 and
+   `1248-1392` h after Cycle 3 Day 11) matching Figure 2a.
+
+```{r pknca}
+# Single-dose dense grid for accurate IV bolus AUC0-inf and half-life
+obs_sd <- sort(unique(c(
+  0, 0.01, 0.025, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8,
+  12, 18, 24, 36, 48, 72, seq(96, 1008, by = 24)
+)))
+
+events_sd <- bind_rows(
+  make_regimen(
+    id = 1L, bsa = 1.62, dose_mg = 1.3 * 1.62,
+    treatment = "1.3 mg/m^2 (BSA 1.62 m^2)",
+    dose_times = 0, obs_times = obs_sd
+  ),
+  make_regimen(
+    id = 2L, bsa = 2.00, dose_mg = 1.3 * 2.00,
+    treatment = "1.3 mg/m^2 (BSA 2.00 m^2)",
+    dose_times = 0, obs_times = obs_sd
+  ),
+  make_regimen(
+    id = 3L, bsa = 2.00, dose_mg = 1.3 * 1.62,
+    treatment = "Flat 2.106 mg (BSA 2.00 m^2)",
+    dose_times = 0, obs_times = obs_sd
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod_myelo,
+  events = events_sd,
+  keep = c("treatment", "BSA"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_sd_nca <- sim_sd |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = c(0, 0),
+  end        = c(72, Inf),
+  cmax       = c(TRUE, TRUE),
+  auclast    = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE)
+)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+sd_tbl <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(
+    (end == 72 & PPTESTCD == "auclast") |
+      (is.infinite(end) & PPTESTCD %in% c("cmax", "aucinf.obs", "half.life"))
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      PPTESTCD == "cmax" ~ "cmax",
+      PPTESTCD == "auclast" ~ "auc0_72",
+      PPTESTCD == "aucinf.obs" ~ "aucinf",
+      PPTESTCD == "half.life" ~ "half_life"
+    )
+  ) |>
+  dplyr::select(treatment, metric, PPORRES) |>
+  tidyr::pivot_wider(names_from = metric, values_from = PPORRES) |>
+  dplyr::left_join(
+    dose_sd_df |>
+      dplyr::left_join(
+        events_sd |> dplyr::distinct(id, BSA),
+        by = "id"
+      ) |>
+      dplyr::mutate(
+        theoretical_aucinf = 1000 * amt / (9.2 * BSA)
+      ) |>
+      dplyr::select(treatment, theoretical_aucinf),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    auc_rel_err_pct = 100 * (aucinf - theoretical_aucinf) / theoretical_aucinf
+  )
+
+# Single-dose AUC0-inf must match analytical Dose/CL within 1%
+stopifnot(all(abs(sd_tbl$auc_rel_err_pct) < 1.0))
+
+sd_tbl |>
+  dplyr::select(
+    treatment, cmax, auc0_72, aucinf, theoretical_aucinf, auc_rel_err_pct, half_life
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-72 (ng*h/mL)" = auc0_72,
+    "AUC0-inf obs (ng*h/mL)" = aucinf,
+    "Analytical Dose/CL (ng*h/mL)" = theoretical_aucinf,
+    "AUC diff (%)" = auc_rel_err_pct,
+    "Terminal t1/2 (h)" = half_life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Single-dose PKNCA summary for adult bortezomib PK (Table 1 parameters)."
+  )
+```
+
+We also compute Cycle 3 multiple-dose NCA metrics for the reference
+`1.3 mg/m^2` regimen over the Cycle 3 Day 1 (1008-1080 h) and Day 11
+(1248-1392 h) intervals plotted in Figure 2a:
+
+```{r pknca-cycle3}
+sim_c3_nca <- sim_myelo |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+dose_c3_df <- events_8cyc |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_c3_obj <- PKNCA::PKNCAconc(
+  sim_c3_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_c3_obj <- PKNCA::PKNCAdose(
+  dose_c3_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_c3 <- data.frame(
+  start   = c(1008, 1248),
+  end     = c(1080, 1392),
+  cmax    = c(TRUE, TRUE),
+  cmin    = c(TRUE, TRUE),
+  auclast = c(TRUE, TRUE)
+)
+
+nca_c3 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_c3_obj, dose_c3_obj, intervals = intervals_c3)
+)
+
+as.data.frame(nca_c3$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  dplyr::mutate(
+    interval = ifelse(start == 1008, "Cycle 3 Day 1 (1008-1080 h)", "Cycle 3 Day 11 (1248-1392 h)")
+  ) |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, interval, cmax, cmin, auclast) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cycle 3 interval" = interval,
+    "Cmax (ng/mL)" = cmax,
+    "Cmin (ng/mL)" = cmin,
+    "AUCinterval (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Cycle 3 multiple-dose PKNCA summary matching the Figure 2a window."
+  )
+```
+
+# Assumptions and deviations
+
+* **Other pan-proteasome inhibitors in Lignet et al. (2022) not packaged here**:
+  Lignet et al. (2022) also evaluated ixazomib and carfilzomib under the same
+  two thrombocytopenia mechanisms (Table 2, Figure 2b-c, Figure 3 middle and
+  bottom rows). Neither could be packaged faithfully from the published article
+  and supplements alone:
+  * **Ixazomib**: The authors fitted a two-compartment oral PK model to
+    digitized concentration-time profiles from Richardson et al. (2014) and
+    Kumar et al. (2014), but none of the fitted PK parameters (`ka`, `CL/F`,
+    `V1/F`, `Q/F`, `V2/F`) are printed in the article, tables, supplements, or
+    figures. Existing three-compartment ixazomib models (such as
+    `Gupta_2017_ixazomib`) come from different analyses and predict different
+    Cmax profiles than Figure 2b, so substituting them would mismatch the
+    estimated PD slopes (`0.02` and `0.1`). Author correspondence is required to
+    recover the fitted ixazomib PK parameters.
+  * **Carfilzomib**: The authors drove the carfilzomib PD fits with the
+    upstream population PK model of Ou et al. (2017; *J Clin Pharmacol*
+    57(5):663-677; doi:10.1002/jcph.850), whose parameters are not reproduced
+    in Lignet et al. (2022) and which is not yet packaged in `nlmixr2lib`. In
+    addition, Table 2 prints carfilzomib IIV values (`[53.3]`% and `[48.8]`%) on
+    the `gamma` row whereas the Results text states that IIV was placed on the
+    initial platelet count (`Circ0`), consistent with the spread of individual
+    baseline platelet counts in Figure 3 (bottom row).
+* **Unreported residual error**: Neither the main article nor Supplements 1-2
+  report the residual error model form or magnitude for any of the six fits,
+  even though Supplement 2 Table S2 counts five parameters for both bortezomib
+  fits (`AIC - (-2LL) = 10`, i.e. 4 structural parameters plus 1 residual error
+  term) and Figures S2.1-S2.2 display IWRES plots. Both packaged models encode
+  `addSd_PLT <- fixed(0)` so deterministic simulations run cleanly without
+  introducing an arbitrary noise magnitude.
+* **Estimated status of `gamma = 0.16 (0)` in the platelet-budding model**:
+  Table 2 reports `0.16 (0)` (0% CV) with no explicit fixed indicator, while
+  Supplement 2 Table S2 reports `-2LL = 2003` and `AIC = 2013` (5 estimated
+  parameters, identical to the myelosuppression fit). `lgamma` is therefore
+  encoded as estimated rather than `fixed()`, noting that 0% CV suggests a
+  boundary estimate in Phoenix WinNonLin 6.4.
+* **Steady-state rate constraint and unclamped linear drug effect**: Table 2
+  tabulates only `gamma`, `MTT`, `Circ0`, and `Slope`, implying the standard
+  Friberg steady-state identity `Kprol = Kcirc = Ktr = 4 / MTT`. Numerical
+  verification against Figure 3 (top row) confirms both that `Slope` is in
+  `mL/ng` (`1 / (ng/mL)`) and that the literal unclamped `(1 - Slope * Cc)` of
+  Equations 6-8 was integrated by the authors; clamping `(1 - Slope * Cc)` at
+  zero produces noticeably shallower nadirs and lower recovery peaks than
+  Figure 3.
+* **BSA scaling of Table 1 parameters**: Supplement 1 notes that Hanley et al.
+  (2017) pediatric parameters (`BSA_pediatric = 1.30 m^2`) were first expressed
+  per square meter and then scaled by linear BSA allometry (`b = 1`) to
+  `BSA_adult = 1.62 m^2`, yielding `P_adult_per_m2 = P_ped * 1.62 / 1.30^2 = P_ped * 0.9586`
+  for all six parameters in Table 1. Multiplying each per-`m^2` parameter by
+  individual `BSA` inside `model()` preserves the verbatim Table 1 numbers in
+  `ini()` while letting users supply doses in standard `mg`.
+* **Corrections / errata status**: Verified against the published PMC JATS XML
+  (`PMC9124357`) and Wiley Supplements 1-2; no correction notice was present in
+  the on-disk source bundle as of 2026-12-28 (live web lookup unavailable in the
+  offline build environment).

@@ -252,7 +252,7 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp <- function() {
     # preferred over the Systolic column of main-text Table 3 because
     # Table 3 groups the sex effect under 'Placebo effects' while Table S7
     # and the Supplemental Results narrative both place it on the
-    # amlodipine drug effect; see the note on e_sexf_aml below.
+    # amlodipine drug effect; see the note on cov_sexf_aml below.
     # ==================================================================
 
     # ---- Placebo effect, one value per contributing study --------------
@@ -261,30 +261,30 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp <- function() {
     pbo_866318  <- -5.26 ; label("Placebo effect on dSBP in study 866-318 (mmHg)")        # Table S7 (SE 19% CV)
 
     # ---- Covariate effects on the placebo term -------------------------
-    e_sbp_pbo            <-  4.08  ; label("Power exponent for baseline SBP on the placebo effect (unitless)")                                  # Table S7 'Effect of baseline on Placebo Effect' (SE 13% CV)
-    e_age_pbo            <- -0.746 ; label("Power exponent for age on the placebo effect (unitless)")                                           # Table S7 'Effect of age on Placebo Effect' (SE 28% CV)
-    e_hispanic_pbo_8635  <- -0.554 ; label("Fractional Hispanic-ethnicity effect on the placebo effect within CS8635-A-U301 (unitless)")        # Table S7 'Effect of Hispanic Ethnicity on Placebo Effect in study CS8635-A-U301' (SE 40% CV)
+    cov_sbp_pbo            <-  4.08  ; label("Power exponent for baseline SBP on the placebo effect (unitless)")                                  # Table S7 'Effect of baseline on Placebo Effect' (SE 13% CV)
+    cov_age_pbo            <- -0.746 ; label("Power exponent for age on the placebo effect (unitless)")                                           # Table S7 'Effect of age on Placebo Effect' (SE 28% CV)
+    cov_hispanic_pbo_8635  <- -0.554 ; label("Fractional Hispanic-ethnicity effect on the placebo effect within CS8635-A-U301 (unitless)")        # Table S7 'Effect of Hispanic Ethnicity on Placebo Effect in study CS8635-A-U301' (SE 40% CV)
 
     # ---- Olmesartan monotherapy effect (saturable, Eq. 5) --------------
     emax_om    <- -18.8 ; label("Maximum olmesartan effect on dSBP (mmHg)")                                     # Table S7 'Emax, OM' (SE 12% CV)
     eauc50_om  <-  1590 ; label("Olmesartan AUCss producing half the maximum dSBP effect (ng*h/mL)")            # Table S7 'EAUC50, OM' (SE 35% CV)
-    e_sbp_om   <-  1.96 ; label("Power exponent for baseline SBP on the olmesartan effect (unitless)")          # Table S7 'Effect of baseline on Drug Effect of OM' (SE 19% CV)
-    e_black_om <- -0.393 ; label("Fractional Black-race effect on the olmesartan effect (unitless)")            # Table S7 'Effect of Black Race on Drug Effect of OM' (SE 15% CV)
+    cov_sbp_om   <-  1.96 ; label("Power exponent for baseline SBP on the olmesartan effect (unitless)")          # Table S7 'Effect of baseline on Drug Effect of OM' (SE 19% CV)
+    cov_black_om <- -0.393 ; label("Fractional Black-race effect on the olmesartan effect (unitless)")            # Table S7 'Effect of Black Race on Drug Effect of OM' (SE 15% CV)
 
     # ---- Amlodipine monotherapy effect (saturable, Eq. 5) --------------
     emax_aml   <- -23.1 ; label("Maximum amlodipine effect on dSBP (mmHg)")                                     # Table S7 'Emax, AML' (SE 17% CV)
     eauc50_aml <-   309 ; label("Amlodipine AUCss producing half the maximum dSBP effect (ng*h/mL)")            # Table S7 'EAUC50, AML' (SE 37% CV)
-    e_sbp_aml  <-  3.65 ; label("Power exponent for baseline SBP on the amlodipine effect (unitless)")          # Table S7 'Effect of baseline on Drug Effect of AML' (SE 9% CV)
-    e_wt_aml   <- -0.586 ; label("Power exponent for body weight on the amlodipine effect (unitless)")          # Table S7 'Effect of weight on Drug Effect of AML' (SE 18% CV)
+    cov_sbp_aml  <-  3.65 ; label("Power exponent for baseline SBP on the amlodipine effect (unitless)")          # Table S7 'Effect of baseline on Drug Effect of AML' (SE 9% CV)
+    cov_wt_aml   <- -0.586 ; label("Power exponent for body weight on the amlodipine effect (unitless)")          # Table S7 'Effect of weight on Drug Effect of AML' (SE 18% CV)
     # Table S7 labels this row 'Effect of sex on Drug Effect of AML'; main-text Table 3 prints the same 0.301
     # in a row labelled only 'Sex' that sits inside the 'Placebo effects' block. Table S7 wins: the Supplemental
     # Results narrative reads 'the female subjects might show 30 % higher systolic blood pressure lowering
     # effects of AML', which is exactly (1 + 0.301) on the amlodipine term.
-    e_sexf_aml <-  0.301 ; label("Fractional female effect on the amlodipine effect (unitless)")                # Table S7 'Effect of sex on Drug Effect of AML' (SE 20% CV)
+    cov_sexf_aml <-  0.301 ; label("Fractional female effect on the amlodipine effect (unitless)")                # Table S7 'Effect of sex on Drug Effect of AML' (SE 20% CV)
 
     # ---- Hydrochlorothiazide monotherapy effect (linear, Eq. 4) --------
     slope_hctz <- -9.38 ; label("Hydrochlorothiazide slope on dSBP; mmHg per 1000 ng*h/mL (mmHg/(1000 ng*h/mL))")                    # Table S7 'Slope HCTZ' (SE 11% CV)
-    e_sbp_hctz <-  2.82 ; label("Power exponent for baseline SBP on the hydrochlorothiazide effect (unitless)") # Table S7 'Effect of baseline on Drug Effect of HCTZ' (SE 30% CV)
+    cov_sbp_hctz <-  2.82 ; label("Power exponent for baseline SBP on the hydrochlorothiazide effect (unitless)") # Table S7 'Effect of baseline on Drug Effect of HCTZ' (SE 30% CV)
 
     # ---- Interaction terms (Eq. 3), proportional to the PRODUCT of the
     #      monotherapy effects. Unlike the diastolic sibling, all three
@@ -328,9 +328,9 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp <- function() {
       pbo_866318 * STUDY_866_318
 
     placebo_effect <- pbo_study *
-      (SBP / ref_sbp)^e_sbp_pbo *
-      (AGE / ref_age)^e_age_pbo *
-      (1 + e_hispanic_pbo_8635 * RACE_HISPANIC * STUDY_CS8635_A_U301)
+      (SBP / ref_sbp)^cov_sbp_pbo *
+      (AGE / ref_age)^cov_age_pbo *
+      (1 + cov_hispanic_pbo_8635 * RACE_HISPANIC * STUDY_CS8635_A_U301)
 
     # ==================================================================
     # 2. Monotherapy drug effects. Olmesartan and amlodipine are saturable
@@ -339,16 +339,16 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp <- function() {
     #    that component from the regimen.
     # ==================================================================
     mono_om <- emax_om * AUC_OLM / (AUC_OLM + eauc50_om) *
-      (SBP / ref_sbp)^e_sbp_om *
-      (1 + e_black_om * RACE_BLACK)
+      (SBP / ref_sbp)^cov_sbp_om *
+      (1 + cov_black_om * RACE_BLACK)
 
     mono_aml <- emax_aml * AUC_AML / (AUC_AML + eauc50_aml) *
-      (SBP / ref_sbp)^e_sbp_aml *
-      (WT / ref_wt)^e_wt_aml *
-      (1 + e_sexf_aml * SEXF)
+      (SBP / ref_sbp)^cov_sbp_aml *
+      (WT / ref_wt)^cov_wt_aml *
+      (1 + cov_sexf_aml * SEXF)
 
     mono_hctz <- slope_hctz * AUC_HCTZ / 1000 *
-      (SBP / ref_sbp)^e_sbp_hctz
+      (SBP / ref_sbp)^cov_sbp_hctz
 
     # ==================================================================
     # 3. Interaction (Song 2013 Eq. 3).

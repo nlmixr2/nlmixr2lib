@@ -4,7 +4,7 @@ Tanigawara_2013_sitafloxacin_eradication_faucmic <- function() {
     "eradication with oral sitafloxacin 50 or 100 mg twice daily in Japanese",
     "patients with community-acquired respiratory tract infection (Tanigawara",
     "2013, 91 strains from 74 patients). The probability of eradication is",
-    "expit(logit_ref + e_faucmic_eradication x fAUC0-24/MIC / 10), where",
+    "expit(logit_ref + cov_faucmic_eradication x fAUC0-24/MIC / 10), where",
     "fAUC0-24/MIC = fu x AUC_SITAFLOXACIN / MIC with fu = 0.388. There is no",
     "PK layer: the total steady-state AUC0-24 is a covariate column that can",
     "be generated from Tanigawara_2013_sitafloxacin as daily dose / individual",
@@ -85,7 +85,7 @@ Tanigawara_2013_sitafloxacin_eradication_faucmic <- function() {
     # gives the odds ratio per 10 units, 1.48 (95% CI 1.19-1.83), Wald
     # chi-square 12.9, P = 0.0003, so beta1 = log(1.48).
     logit_ref <- -1.05; label("Logit of eradication at fAUC0-24/MIC = 0 (unitless)") # not printed in the paper; digitised by the maintainers from the Figure 3 fitted curve with beta1 fixed at log(1.48) (-1.04 to -1.06 by fitting scale); a free fit of the same points gives beta1 = 0.384 against the printed 0.392
-    e_faucmic_eradication <- log(1.48); label("Log-odds of eradication per 10-unit increase in fAUC0-24/MIC (unitless)") # Figure 3 table: odds ratio 1.48 (95% CI 1.19, 1.83)
+    cov_faucmic_eradication <- log(1.48); label("Log-odds of eradication per 10-unit increase in fAUC0-24/MIC (unitless)") # Figure 3 table: odds ratio 1.48 (95% CI 1.19, 1.83)
     # Methods: AUC0-24 'corrected ... with unbound fraction of serum protein
     # binding (0.388)'.
     fu <- fixed(0.388); label("Unbound fraction of sitafloxacin in serum (fraction)") # Methods 'PK exposure values': unbound fraction 0.388
@@ -96,7 +96,7 @@ Tanigawara_2013_sitafloxacin_eradication_faucmic <- function() {
   model({
     # PK/PD index: unbound AUC0-24 (mg*h/L) over MIC (mg/L), in hours.
     faucmic <- fu * AUC_SITAFLOXACIN / MIC
-    logit_eradication <- logit_ref + e_faucmic_eradication * faucmic / 10
+    logit_eradication <- logit_ref + cov_faucmic_eradication * faucmic / 10
     prob_eradication <- expit(logit_eradication)
     # Deterministic probability; sample outcomes downstream with
     # rbinom(n, 1, prob_eradication).

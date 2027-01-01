@@ -168,8 +168,8 @@ post hoc values rather than a typical value.
 ```{r typical-auc}
 p <- mod$theta
 auc_typ <- function(dose) {
-  dose * (dose / 400)^p[["e_dose_fdepot"]] /
-    (exp(p[["lcl"]]) * p[["e_conmed_dexamethasone_cl"]])
+  dose * (dose / 400)^p[["cov_dose_fdepot"]] /
+    (exp(p[["lcl"]]) * p[["cov_conmed_dexamethasone_cl"]])
 }
 auc_typ_400 <- auc_typ(400)
 auc_typ_800 <- auc_typ(800)

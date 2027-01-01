@@ -82,8 +82,8 @@ Goetz_2024_belvarafenib <- function() {
     limax_frel <- log(0.8); label("Maximum fractional reduction in relative bioavailability with dose (unitless)") # belva_model.cpp DMAX = -0.8 (a reduction of 0.8)
     lfdepot_dose50 <- log(127); label("Dose giving half the maximal reduction in relative bioavailability (mg)") # belva_model.cpp D50 = 127
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # belva_model.cpp CLBWT = 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # belva_model.cpp V2BWT = 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # belva_model.cpp CLBWT = 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # belva_model.cpp V2BWT = 1
 
     # [OMEGA] @block (covariance form, mrgsolve default without @correlation):
     # ETA_CL 0.423; ETA_V2 0.321 0.701. ETA_Q is 0 and is omitted.
@@ -97,8 +97,8 @@ Goetz_2024_belvarafenib <- function() {
   })
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     tlag <- exp(ltlag)

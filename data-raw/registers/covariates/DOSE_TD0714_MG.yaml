@@ -1,0 +1,17 @@
+names:
+- DOSE_TD0714_MG
+type: continuous
+scope: specific
+units: mg
+description: The once-daily oral dose of the neprilysin inhibitor TD-0714 received
+  by the subject's treatment cohort, in mg. Per-subject covariate, constant over the
+  treatment period. 0 for placebo subjects.
+example_models: Kanodia_2020_td0714.R
+notes: 'Reference: 0 = placebo; enters a hyperbolic dose-response `E0 + Emax * DOSE_TD0714_MG
+  / (ED50 + DOSE_TD0714_MG)` for the day-14 time-averaged change from baseline in
+  plasma cGMP (Kanodia 2020 Figure 3c, ED50 = 6.7 mg). Well-formed member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family. Carried as a covariate because the model is algebraic
+  in dose and consumes no dose events. TD-0714 has no INN; the development code is
+  spelled without its hyphen.'
+gloss: canonical for the once-daily TD-0714 dose of the treatment cohort, in mg
+section: Inflammation markers

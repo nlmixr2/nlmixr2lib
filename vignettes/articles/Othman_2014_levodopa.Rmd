@@ -77,7 +77,7 @@ Every `ini()` value carries an in-file comment in
 | `lq` (Q/F) | `log(6.8)` L/h | Table 2 |
 | `lvp` (Vp/F) | `log(72.9)` L | Table 2 |
 | `lfdepot` (Frel LCIG) | `log(0.97)` | Table 2 |
-| `e_wt_vc` | `fixed(1)` | Table 2; Results |
+| `cov_wt_vc` | `fixed(1)` | Table 2; Results |
 | `etalcl`, `etalktr` block | 0.1024, -0.132352, 0.7744 | Table 2 (ISV 32% and 88%, correlation -47%; ISV = omega x 100) |
 | `etalvc` | 0.3721 | Table 2 (ISV 61%) |
 | `propSd_Cc_intrajejunal`, `propSd_Cc_oral` | 0.15, 0.29 | Table 2 |

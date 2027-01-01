@@ -7,7 +7,7 @@ role: Linear stimulation slope of one turnover pool on another pool's turnover, 
   as `(1 + sstim_<driver>_<target> * (<driver> - <driver_baseline>))`. Units are the
   reciprocal of the DRIVER's concentration units, so two members of the same feedback
   loop routinely carry different scales. `<driver>` and `<target>` are the canonical
-  compartment / analyte stems from `compartment-names.md`, named in that order, so
+  compartment / analyte stems from `data-raw/registers/compartments/`, named in that order, so
   the direction of the effect is readable without consulting the source. Log-transformed
   in `ini()` as `lsstim_<driver>_<target>`, bare inside `model()`. Pairs naturally
   with the `lkin_<analyte>` / `lkout_<analyte>` turnover family.

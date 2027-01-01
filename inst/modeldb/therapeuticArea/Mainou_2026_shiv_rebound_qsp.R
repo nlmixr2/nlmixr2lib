@@ -153,7 +153,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
 
     log10pt0 <- 6.416
     label("log10 of the composite viral production rate x initial target-cell number pT0 (copies/mL/day)") # Table S7 model 111AC1: log10pT0_pop = 6.416
-    e_viral_rebound_log10pt0 <- -2.107
+    cov_viral_rebound_log10pt0 <- -2.107
     label("Additive rebound effect on log10 pT0 (unitless)") # Table S7 model 111AC1: rebound modifier on log10pT0 = -2.107
 
     lkel_virus <- fixed(log(3))
@@ -161,7 +161,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
 
     log10beta <- -4.946
     label("log10 of the mass-action infectivity beta (mL/day)") # Table S7 model 111AC1: log10beta_pop = -4.946
-    e_viral_rebound_log10beta <- 1.185
+    cov_viral_rebound_log10beta <- 1.185
     label("Additive rebound effect on log10 beta (unitless)") # Table S7 model 111AC1: rebound modifier on log10beta = 1.185
 
     ltstart <- log(3.114)
@@ -195,9 +195,9 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     # Back-transform. log10(pT0) and log10(beta) carry the additive rebound
     # covariate effect; delta, c and tstart are log-normal.
     delta <- exp(ldelta + etaldelta)
-    pt0 <- 10^(log10pt0 + e_viral_rebound_log10pt0 * VIRAL_REBOUND + etalog10pt0)
+    pt0 <- 10^(log10pt0 + cov_viral_rebound_log10pt0 * VIRAL_REBOUND + etalog10pt0)
     kel_virus <- exp(lkel_virus + etalkel_virus)
-    beta <- 10^(log10beta + e_viral_rebound_log10beta * VIRAL_REBOUND + etalog10beta)
+    beta <- 10^(log10beta + cov_viral_rebound_log10beta * VIRAL_REBOUND + etalog10beta)
     tstart <- exp(ltstart + etaltstart)
     kdeath_target <- exp(lkdeath_target)
 

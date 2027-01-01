@@ -1,5 +1,4 @@
-names:
-- DIS_HEALTHY
+names: DIS_HEALTHY
 type: binary
 scope: specific
 units: (binary)
@@ -141,6 +140,13 @@ example_models:
 - Zwart_2021_iohexol.R
 - Mohamed_2020_upadacitinib_pstat3.R
 - Mohamed_2020_upadacitinib_pstat5.R
+- FDA_2020_venetoclax.R
+- FDA_2023_zanubrutinib.R
+- Poels_2021_dacomitinib_osimertinib.R
+- Cascino_2022_diazepam.R
+- Watson_2022_tafenoquine.R
+- Yu_2022_polymyxinB.R
+- Chasseloup_2024_bedaquiline.R
 notes: 'Used when a population PK model pools healthy participants with patients across
   heterogeneous indications and the healthy-vs-patient contrast is retained as a covariate.
   Scope: specific because the complement reference category is paper-defined (Nikanjam

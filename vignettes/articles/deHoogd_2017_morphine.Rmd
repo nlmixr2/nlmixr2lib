@@ -50,22 +50,22 @@ collects them in one place.
 |----------------------|-------------|-----------------|
 | `lcl_form_m3g` (CLF M3G) | 0.748 L/min | Table 2, Final column |
 | `lcl_form_m6g` (CLF M6G at 98.5 kg) | 0.129 L/min | Table 2, Final column |
-| `e_wt_cl_form_m6g` (K) | -0.329 | Table 2, Final column |
+| `cov_wt_cl_form_m6g` (K) | -0.329 | Table 2, Final column |
 | `lvc` (V1M) | 4.62 L | Table 2, Final column |
 | `lvp` (V4M) | 9.52 L | Table 2, Final column |
 | `lvp2` (V5M at 98.5 kg) | 118 L | Table 2, Final column |
-| `e_wt_vp2` (L) | 0.483 | Table 2, Final column |
+| `cov_wt_vp2` (L) | 0.483 | Table 2, Final column |
 | `lq` (Q2, V1M <-> V4M) | 0.814 L/min | Table 2, Final column |
 | `lq2` (Q3, V1M <-> V5M) | 1.29 L/min | Table 2, Final column |
 | `lcl_nongluc` (CL_nonglucuronide) | 0.4805 L/min (FIXED) | Methods 2.4 (35% of CL_total at 70 kg, derived from Final-column formation CLs) |
 | `lktr_m3g` (Ktr at 98.5 kg) | 1.68 1/min | Table 2, Final column |
-| `e_wt_ktr_m3g` (M) | -0.701 | Table 2, Final column |
+| `cov_wt_ktr_m3g` (M) | -0.701 | Table 2, Final column |
 | `lktr_m6g` (Ktr2) | 0.159 1/min | Table 2, Final column |
 | `lvc_m3g` (VM3G = VM6G) | 5.29 L | Table 2, Final column |
 | `lcl_m3g` (CLE M3G at 98.5 kg) | 0.134 L/min | Table 2, Final column |
-| `e_wt_cl_m3g` (N) | -1.08 | Table 2, Final column |
+| `cov_wt_cl_m3g` (N) | -1.08 | Table 2, Final column |
 | `lcl_m6g` (CLE M6G at 98.5 kg) | 0.149 L/min | Table 2, Final column |
-| `e_wt_cl_m6g` (O) | -1.03 | Table 2, Final column |
+| `cov_wt_cl_m6g` (O) | -1.03 | Table 2, Final column |
 | `etalcl_form_m3g` | log(1 + 0.208^2) | Table 2 IIV, CLF M3G = 20.8% CV |
 | `etalcl_m3g` | log(1 + 0.659^2) | Table 2 IIV, CLE M3G = 65.9% CV |
 | `etalvc_m3g` (shared VM3G = VM6G) | log(1 + 0.297^2) | Table 2 IIV, VM3G = VM6G = 29.7% CV |
@@ -399,7 +399,7 @@ are "approximately 5x" and "approximately 3x" respectively (paper Section 3.3).
 - **Bootstrap parameter values for V5M exponent (`L`).** The Final-model
   column of Table 2 reports `L = 0.483` with RSE 48%; the bootstrap point
   estimate is `L = 0.453`. The model file uses the Final-model value
-  (`e_wt_vp2 <- 0.483`) per the package's "values are final estimates, not
+  (`cov_wt_vp2 <- 0.483`) per the package's "values are final estimates, not
   initial estimates" rule.
 - **M (Ktr exponent) bootstrap CI.** The Final-model column of Table 2 reports
   `M = -0.701` (RSE 30%); the bootstrap row in the source PDF prints

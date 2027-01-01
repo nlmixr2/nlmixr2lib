@@ -110,7 +110,7 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
         "on day 1, then 1,200 mg q12h from day 2). Static dose-ranging",
         "studies used continuous infusion at 31.25-500 uM. Set to 0 for",
         "the no-treatment growth control. Paper-specific covariate not in",
-        "inst/references/covariate-columns.md because the canonical",
+        "data-raw/registers/covariates/ because the canonical",
         "concentration concept in nlmixr2lib is a state-derived plasma",
         "concentration (log10_viral_load), not an exogenous-drug-concentration covariate",
         "used to drive an in vitro PD model."

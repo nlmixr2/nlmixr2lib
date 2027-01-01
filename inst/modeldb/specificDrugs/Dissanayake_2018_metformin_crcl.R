@@ -6,9 +6,9 @@ Dissanayake_2018_metformin_crcl <- function() {
 
   # The random effects are additive-normal on the natural parameter scale: the
   # paper fitted (Cl/F)' and ka as patient-specific random effects in R nlme
-  # and reports their SDs on the parameter scale (Table A3). etae_crcl_cl
-  # therefore acts on the linear ratio e_crcl_cl and etaka on the linear ka.
-  paper_specific_etas <- c("etae_crcl_cl", "etaka")
+  # and reports their SDs on the parameter scale (Table A3). etacov_crcl_cl
+  # therefore acts on the linear ratio cov_crcl_cl and etaka on the linear ka.
+  paper_specific_etas <- c("etacov_crcl_cl", "etaka")
 
   covariateData <- list(
     CRCL = list(
@@ -48,13 +48,13 @@ Dissanayake_2018_metformin_crcl <- function() {
     # with CrCl in L/h and (Cl/F)' = (Cl/F) / CrCl.
     lka_int <- log(0.564); label("Absorption rate constant ka (1/h)") # Table A3, ka fixed effect = 0.564 1/h (95% CI 0.401-0.729)
     lkel <- log(0.128); label("Elimination rate constant K (1/h)") # Table A3, K fixed effect = 0.128 1/h (95% CI 0.113-0.143)
-    e_crcl_cl <- 17.4; label("Ratio of CL/F to creatinine clearance, both in L/h (unitless)") # Table A3, Cl/F' fixed effect = 17.4 (95% CI 13.5-21.3); Results 'Pharmacokinetics and kidney function'
+    cov_crcl_cl <- 17.4; label("Ratio of CL/F to creatinine clearance, both in L/h (unitless)") # Table A3, Cl/F' fixed effect = 17.4 (95% CI 13.5-21.3); Results 'Pharmacokinetics and kidney function'
 
     # Additive-normal random effects on the natural scale (Table A3 'Random effects'):
     #   sd(Cl/F') = 7.81  -> variance 60.9961
     #   sd(ka)    = 0.31  -> variance 0.0961
     #   cor       = 0.79  -> covariance 0.79 * 7.81 * 0.31 = 1.912669
-    etae_crcl_cl + etaka ~ c(60.9961, 1.912669, 0.0961) # Table A3, sd(Cl/F') = 7.81, sd(ka) = 0.31 1/h, cor(Cl/F',ka) = 0.79
+    etacov_crcl_cl + etaka ~ c(60.9961, 1.912669, 0.0961) # Table A3, sd(Cl/F') = 7.81, sd(ka) = 0.31 1/h, cor(Cl/F',ka) = 0.79
 
     # Table A3 prints 'Resid. SE' = 0.99 mg/L with 95% CI (0.08, 0.12); the
     # point estimate lies outside its own interval and is ten-fold the
@@ -66,7 +66,7 @@ Dissanayake_2018_metformin_crcl <- function() {
     crcl_lh <- CRCL * 60 / 1000
 
     ka <- exp(lka_int) + etaka
-    cl <- crcl_lh * (e_crcl_cl + etae_crcl_cl)
+    cl <- crcl_lh * (cov_crcl_cl + etacov_crcl_cl)
     kel <- exp(lkel)
     # K carries no random effect, so V/F follows CL/F: vc = cl / kel.
     vc <- cl / kel

@@ -8,6 +8,7 @@ example_models:
 - Knebel_2012_istradefylline_nausea.R
 - Sun_2025_maribavir_nausea.R
 - Khosravan_2021_sunitinib_nausea.R
+- Gupta_2022b_mobocertinib_nausea.R
 notes: 'A probability output in `[0, 1]`. Sibling of `prob_dyskinesia` and `prob_dizziness`,
   registered alongside them from the same source paper, and following the `prob_<endpoint>`
   shape founded by `prob_roc`. Constant in `time` for a given exposure. Note that

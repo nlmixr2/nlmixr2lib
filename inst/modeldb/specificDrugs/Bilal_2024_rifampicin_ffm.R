@@ -170,9 +170,9 @@ Bilal_2024_rifampicin_ffm <- function() {
     label("Michaelis-Menten constant Km (mg/L)") # Table 3 FFM model Km = 20.1 mg/L (RSE 2.44%)
 
     # Covariate exponents, both fixed in the final model.
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Power exponent of FFM on V/F (unitless)") # Table 3 'beta FFM on V/F' = 1.00 (fixed)
-    e_ffm_vmax <- fixed(0.75)
+    cov_ffm_vmax <- fixed(0.75)
     label("Power exponent of FFM on Vmax/F (unitless)") # Table 3 'FFM on Vmax/F' = 0.750 (fixed)
 
     # Monolix reports random effects as omega, the SD of the log-normal eta;
@@ -216,8 +216,8 @@ Bilal_2024_rifampicin_ffm <- function() {
     # Eq. 1 power model, centred on the cohort mean FFM (see covariateData).
     tlag <- exp(ltlag + iov_tlag)
     d1 <- exp(ld1 + iov_d1)
-    vc <- exp(lvc + iov_vc) * (FFM / 50.1)^e_ffm_vc
-    vmax <- exp(lvmax + etalvmax + iov_vmax) * (FFM / 50.1)^e_ffm_vmax
+    vc <- exp(lvc + iov_vc) * (FFM / 50.1)^cov_ffm_vc
+    vmax <- exp(lvmax + etalvmax + iov_vmax) * (FFM / 50.1)^cov_ffm_vmax
     km <- exp(lkm)
 
     # Figure 1: one compartment with Michaelis-Menten elimination

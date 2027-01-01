@@ -127,8 +127,8 @@ Yoshizawa_2013_imipenem_children <- function() {
     # Linear (exponent 1) body-weight scaling on every disposition
     # parameter. Encoded as fixed exponents so the structural assumption is
     # visible in the metadata rather than buried in the per-kilogram units.
-    e_wt_cl <- fixed(1); label("Linear WT exponent on both clearance arms and Q (unitless)")  # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLr, CLnr and Q reported in L/h/kg
-    e_wt_vc <- fixed(1); label("Linear WT exponent on Vc and Vp (unitless)")                  # Zhang 2025 Table 2 (Yoshizawa 2013, children): V1 and V2 reported in L/kg
+    cov_wt_cl <- fixed(1); label("Linear WT exponent on both clearance arms and Q (unitless)")  # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLr, CLnr and Q reported in L/h/kg
+    cov_wt_vc <- fixed(1); label("Linear WT exponent on Vc and Vp (unitless)")                  # Zhang 2025 Table 2 (Yoshizawa 2013, children): V1 and V2 reported in L/kg
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -157,12 +157,12 @@ Yoshizawa_2013_imipenem_children <- function() {
     # Per-kilogram parameters multiplied by body weight. Total clearance is
     # the sum of the renal and non-renal arms; only the sum drives the
     # plasma model, since no urine compartment is carried.
-    cl_renal  <- exp(lcl_renal  + etalcl_renal)  * WT^e_wt_cl
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * WT^e_wt_cl
+    cl_renal  <- exp(lcl_renal  + etalcl_renal)  * WT^cov_wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * WT^cov_wt_cl
     cl        <- cl_renal + cl_nonrenal
-    vc        <- exp(lvc + etalvc) * WT^e_wt_vc
-    vp        <- exp(lvp)          * WT^e_wt_vc
-    q         <- exp(lq)           * WT^e_wt_cl
+    vc        <- exp(lvc + etalvc) * WT^cov_wt_vc
+    vp        <- exp(lvp)          * WT^cov_wt_vc
+    q         <- exp(lq)           * WT^cov_wt_cl
 
     # ----- Micro-constants -----
     kel <- cl / vc

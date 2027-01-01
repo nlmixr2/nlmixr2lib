@@ -142,21 +142,21 @@ Clegg_2024_cilgavimab <- function() {
     # Body-weight allometry, exponents held at the standard 0.75 / 1 values
     # (supplementary Table S2); reported without RSE or CI in Table 1 and
     # flagged (FIX) in supplementary Table S4. Reference weight 70 kg.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")   # Clegg 2024 Table 1, beta_CL(BWT)
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)")   # Clegg 2024 Table 1, beta_Vc(BWT)
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")    # Clegg 2024 Table 1, beta_Q(BWT)
-    e_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp (unitless)")   # Clegg 2024 Table 1, beta_Vp(BWT)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")   # Clegg 2024 Table 1, beta_CL(BWT)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)")   # Clegg 2024 Table 1, beta_Vc(BWT)
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")    # Clegg 2024 Table 1, beta_Q(BWT)
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp (unitless)")   # Clegg 2024 Table 1, beta_Vp(BWT)
 
     # Categorical covariate effects, all additive on the log-transformed
     # parameter (Clegg 2024 Materials and Methods, 'Population PK model
     # development').
-    e_sexf_ka          <-  0.570; label("Log-scale effect of male sex on ka, applied to (1 - SEXF) (unitless)") # Clegg 2024 Table 1, beta_ka(SEXM_1)
-    e_age_ka           <- -0.392; label("Log-scale effect of age > 65 years on ka (unitless)")                  # Clegg 2024 Table 1, beta_ka(AGECAT_1)
-    e_bmi_ka           <- -0.188; label("Log-scale effect of BMI >= 30 kg/m2 on ka (unitless)")                 # Clegg 2024 Table 1, beta_ka(BMICAT_1)
-    e_dis_diab_ka      <- -0.270; label("Log-scale effect of diabetes on ka (unitless)")                        # Clegg 2024 Table 1, beta_ka(DIAB_1)
-    e_dis_diab_cl      <-  0.149; label("Log-scale effect of diabetes on CL (unitless)")                        # Clegg 2024 Table 1, beta_CL(DIAB_1)
-    e_race_black_vc    <- -0.260; label("Log-scale effect of Black race on Vc (unitless)")                      # Clegg 2024 Table 1, beta_Vc(RACEB_1)
-    e_injsite_thigh_fdepot <- 0.414; label("Log-scale effect of thigh (versus gluteal) intramuscular injection on bioavailability (unitless)") # Clegg 2024 Table 1, beta_FIM(ACTIV2_1)
+    cov_sexf_ka          <-  0.570; label("Log-scale effect of male sex on ka, applied to (1 - SEXF) (unitless)") # Clegg 2024 Table 1, beta_ka(SEXM_1)
+    cov_age_ka           <- -0.392; label("Log-scale effect of age > 65 years on ka (unitless)")                  # Clegg 2024 Table 1, beta_ka(AGECAT_1)
+    cov_bmi_ka           <- -0.188; label("Log-scale effect of BMI >= 30 kg/m2 on ka (unitless)")                 # Clegg 2024 Table 1, beta_ka(BMICAT_1)
+    cov_dis_diab_ka      <- -0.270; label("Log-scale effect of diabetes on ka (unitless)")                        # Clegg 2024 Table 1, beta_ka(DIAB_1)
+    cov_dis_diab_cl      <-  0.149; label("Log-scale effect of diabetes on CL (unitless)")                        # Clegg 2024 Table 1, beta_CL(DIAB_1)
+    cov_race_black_vc    <- -0.260; label("Log-scale effect of Black race on Vc (unitless)")                      # Clegg 2024 Table 1, beta_Vc(RACEB_1)
+    cov_injsite_thigh_fdepot <- 0.414; label("Log-scale effect of thigh (versus gluteal) intramuscular injection on bioavailability (unitless)") # Clegg 2024 Table 1, beta_FIM(ACTIV2_1)
 
     # Inter-individual variability, log-normal, reported as %CV and converted
     # with omega^2 = log(1 + CV^2):
@@ -192,16 +192,16 @@ Clegg_2024_cilgavimab <- function() {
 
     # 2. Individual parameters.
     ka <- exp(lka + etalka +
-                e_sexf_ka * sexm +
-                e_age_ka * agecat +
-                e_bmi_ka * bmicat +
-                e_dis_diab_ka * DIS_DIAB)
-    cl <- exp(lcl + etalcl + e_dis_diab_cl * DIS_DIAB) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_race_black_vc * RACE_BLACK) * (WT / 70)^e_wt_vc
-    q  <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+                cov_sexf_ka * sexm +
+                cov_age_ka * agecat +
+                cov_bmi_ka * bmicat +
+                cov_dis_diab_ka * DIS_DIAB)
+    cl <- exp(lcl + etalcl + cov_dis_diab_cl * DIS_DIAB) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_race_black_vc * RACE_BLACK) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
-    fdepot <- exp(lfdepot + e_injsite_thigh_fdepot * INJSITE_THIGH)
+    fdepot <- exp(lfdepot + cov_injsite_thigh_fdepot * INJSITE_THIGH)
 
     # 3. Micro-constants
     kel <- cl / vc

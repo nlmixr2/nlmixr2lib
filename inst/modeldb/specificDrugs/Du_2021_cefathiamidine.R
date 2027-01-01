@@ -59,11 +59,11 @@ Du_2021_cefathiamidine <- function() {
 
     # Allometric exponents fixed a priori (Du 2021 Methods and Results, Covariate
     # Analysis: 'fixed allometric exponents of 0.75 and 1 for CL and V').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Du 2021 Results, Covariate Analysis
-    e_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Du 2021 Results, Covariate Analysis; Table 2 V formula
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Du 2021 Results, Covariate Analysis
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Du 2021 Results, Covariate Analysis; Table 2 V formula
 
     # Power-form age effect on CL: F_age = (AGE / 1.25)^theta_3.
-    e_age_cl <- 0.662; label("Power exponent of (AGE/1.25) on CL (unitless)") # Du 2021 Table 2: theta_3 = 0.662 (RSE 21.6%)
+    cov_age_cl <- 0.662; label("Power exponent of (AGE/1.25) on CL (unitless)") # Du 2021 Table 2: theta_3 = 0.662 (RSE 21.6%)
 
     # Inter-individual variability, exponential (Du 2021 Methods: theta_i = theta * exp(eta_i)).
     # Table 2 reports CV%; omega^2 = log(CV^2 + 1).
@@ -78,8 +78,8 @@ Du_2021_cefathiamidine <- function() {
   model({
     # Du 2021 Table 2: CL = theta_1 x (CW/10.25)^0.75 x F_age; F_age = (AGE/1.25)^theta_3;
     # V = theta_2 x (CW/10.25).
-    cl <- exp(lcl + etalcl) * (WT / 10.25)^e_wt_cl * (AGE / 1.25)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 10.25)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 10.25)^cov_wt_cl * (AGE / 1.25)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 10.25)^cov_wt_vc
 
     kel <- cl / vc
 

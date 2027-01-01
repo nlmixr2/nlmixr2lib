@@ -54,7 +54,7 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_cetuximab` (CL_C) | 3.9 L/week, fixed | Table 1 |
-| `e_bsa_cl_cetuximab` | 0.75, fixed | Equation 1, `(BSA/1.85)^0.75` |
+| `cov_bsa_cl_cetuximab` | 0.75, fixed | Equation 1, `(BSA/1.85)^0.75` |
 | `lcl_drugm` (CL_M) | 5.0 L/week, fixed | Table 1 |
 | `lrbase` (TS0) | 100 mm | Table 1 |
 | `lp` (KS) | 0.001 1/week, fixed | Table 1 |

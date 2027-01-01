@@ -113,10 +113,10 @@ Ideno_2026_eribulin <- function() {
     lq2  <- fixed(log(6.60)); label("Intercompartmental clearance Q3 at 68.7 kg (L/h)") # Kawamura 2018 section 2.3: Q3 = 6.60*(WGT/68.7)^0.75
     lvp2 <- fixed(log(121)); label("Peripheral volume V3 at 68.7 kg (L)")             # Kawamura 2018 section 2.3: V3 = 121*(WGT/68.7)
 
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL, Q2, Q3 (unitless)") # Kawamura 2018 section 2.3: (WGT/68.7)^0.75
-    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")            # Kawamura 2018 section 2.3: (ALB/4.0)^0.946
-    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")            # Kawamura 2018 section 2.3: (ALP/132)^(-0.209)
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")           # Kawamura 2018 section 2.3: (BILI/0.5)^(-0.180)
+    cov_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL, Q2, Q3 (unitless)") # Kawamura 2018 section 2.3: (WGT/68.7)^0.75
+    cov_alb_cl   <- fixed(0.946);  label("Power exponent of ALB on CL (unitless)")            # Kawamura 2018 section 2.3: (ALB/4.0)^0.946
+    cov_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")            # Kawamura 2018 section 2.3: (ALP/132)^(-0.209)
+    cov_tbili_cl <- fixed(-0.180); label("Power exponent of BILI on CL (unitless)")           # Kawamura 2018 section 2.3: (BILI/0.5)^(-0.180)
 
     # ---- PD: Ideno 2026 Data S3 final estimates ----
     lke0   <- log(0.0203); label("Effect-compartment equilibration rate constant Keo (1/h)")  # Data S3 table: Keo (/h) = 0.0203 (RSE 0.110)
@@ -143,11 +143,11 @@ Ideno_2026_eribulin <- function() {
     bneu <- NEUT               # cells/uL
 
     # ---- PK (Majid 2014; typical values, no IIV) ----
-    cl  <- exp(lcl) * (WT / 68.7)^e_wt_cl * (alb_gdl / 4.0)^e_alb_cl * (ALP / 132)^e_alp_cl * (tbili_mgdl / 0.5)^e_tbili_cl
+    cl  <- exp(lcl) * (WT / 68.7)^cov_wt_cl * (alb_gdl / 4.0)^cov_alb_cl * (ALP / 132)^cov_alp_cl * (tbili_mgdl / 0.5)^cov_tbili_cl
     vc  <- exp(lvc) * (WT / 68.7)
-    q   <- exp(lq) * (WT / 68.7)^e_wt_cl
+    q   <- exp(lq) * (WT / 68.7)^cov_wt_cl
     vp  <- exp(lvp) * (WT / 68.7)
-    q2  <- exp(lq2) * (WT / 68.7)^e_wt_cl
+    q2  <- exp(lq2) * (WT / 68.7)^cov_wt_cl
     vp2 <- exp(lvp2) * (WT / 68.7)
 
     kel <- cl / vc

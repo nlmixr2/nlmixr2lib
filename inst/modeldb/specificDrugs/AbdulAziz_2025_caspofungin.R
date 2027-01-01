@@ -257,7 +257,7 @@ AbdulAziz_2025_caspofungin <- function() {
     # (95% CI 7.07-10.8). This is the typical value at the reference
     # fat-free mass of 58.9 kg, i.e. Vpop in the covariate equation below.
 
-    e_ffm_vc <- 1.24
+    cov_ffm_vc <- 1.24
     label("Power exponent on (FFM / 58.9) for the volume of distribution (unitless)")
     # Table 2 row 'LBW effect on V' = 1.24 (%RSE 23.3); bootstrap median 1.24
     # (95% CI 0.08-1.91). Estimated, not fixed: it carries an RSE and a
@@ -333,7 +333,7 @@ AbdulAziz_2025_caspofungin <- function() {
     # fat-free-mass term multiplies the typical value, and the exponential
     # between-subject term multiplies it in turn, per the Methods' separate
     # statements of the covariate model and the BSV model.
-    vc <- exp(lvc + etalvc) * (FFM / ffm_ref)^e_ffm_vc
+    vc <- exp(lvc + etalvc) * (FFM / ffm_ref)^cov_ffm_vc
 
     kel <- cl / vc
 

@@ -81,8 +81,8 @@ below collects them in one place for review.
 | `lcl` -> TV.CL = 1.20 L/h | 1.20 | Table 2 (mean +/- SE 1.20 +/- 0.03; bootstrap median 1.17) |
 | `lvc` -> TV.V = 2.9 L | 2.9 | Table 2 (2.9 +/- 0.1; bootstrap median 2.9) |
 | `dur_iv` -> T0 = 0.25 h | 0.25 | Table 2 (0.25 +/- 0.01; bootstrap median 0.24) |
-| `e_wt_cl` -> BW exponent on CL | 0.9 | Table 2 (0.9 +/- 0.1) |
-| `e_wt_vc` -> BW exponent on V | 0.7 | Table 2 (0.7 +/- 0.1) |
+| `cov_wt_cl` -> BW exponent on CL | 0.9 | Table 2 (0.9 +/- 0.1) |
+| `cov_wt_vc` -> BW exponent on V | 0.7 | Table 2 (0.7 +/- 0.1) |
 | Reference body weight (BW for covariate equation) | 75 kg | Results, page above Table 2: `CL = TV_CL * (BW/75)^0.9`, `V = TV_V * (BW/75)^0.7` |
 | `bl_anti_xa` -> Basal anti-Xa (FIXED) | 0.0725 IU/mL | Table 2 ("Basal anti-Xa (IU/mL): 0.0725 (fixed)") |
 | `etalcl` -> ISV on CL | 33% CV | Table 2 (33 +/- 3 %CV); var on log scale = log(0.33^2 + 1) = 0.10336 |

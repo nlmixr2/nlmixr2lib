@@ -5,7 +5,7 @@ pattern:
 type: paper-named-param
 role: 'The `lkinf_pbmc` influx rate constant, disambiguated by the plasma SOURCE species
   that drives it, for models in which more than one circulating moiety feeds the same
-  PBMC pool. `<analyte>` is a registered metabolite suffix from `compartment-names.md`.
+  PBMC pool. `<analyte>` is a registered metabolite suffix from `data-raw/registers/compartments/`.
   The bare `lkinf_pbmc` is reserved for the parent-driven influx in the same file,
   so a file that carries both an `lkinf_pbmc` and an `lkinf_pbmc_<analyte>` reads
   unambiguously: bare means parent-driven, suffixed means driven by the named analyte.'

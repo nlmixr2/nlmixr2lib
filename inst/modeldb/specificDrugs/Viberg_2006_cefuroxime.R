@@ -73,9 +73,9 @@ Viberg_2006_cefuroxime <- function() {
     # objective function value among all renal-function covariate transforms
     # tested (Results Table 3: -154.0 OFV for 1/CYSC vs -131.4 for CLcr and
     # -75.4 for 1/SCr).
-    e_cysc_cl <-  1.43;   label("Centred-linear coefficient for 1/CYSC on CL (1/((mg/L)^-1))")     # Viberg 2006 Table 4 (1/cystatin C column, CL row)
-    e_wt_cl   <-  0.0108; label("Centred-linear coefficient for WT on CL (1/kg)")                # Viberg 2006 Table 4 (Body weight column, CL row)
-    e_wt_vc   <-  0.0097; label("Centred-linear coefficient for WT on V1 (1/kg)")                # Viberg 2006 Table 4 (Body weight column, V1 row)
+    cov_cysc_cl <-  1.43;   label("Centred-linear coefficient for 1/CYSC on CL (1/((mg/L)^-1))")     # Viberg 2006 Table 4 (1/cystatin C column, CL row)
+    cov_wt_cl   <-  0.0108; label("Centred-linear coefficient for WT on CL (1/kg)")                # Viberg 2006 Table 4 (Body weight column, CL row)
+    cov_wt_vc   <-  0.0097; label("Centred-linear coefficient for WT on V1 (1/kg)")                # Viberg 2006 Table 4 (Body weight column, V1 row)
 
     # Inter-individual variability (IIV) -- diagonal omega (Viberg 2006
     # Results paragraph 4: "Different variance/covariance structures of IIV
@@ -89,10 +89,10 @@ Viberg_2006_cefuroxime <- function() {
     etalvc ~ 0.03189                                                                                # Viberg 2006 Table 4 (IIV V1 18%)
     etalvp ~ log(1 + 0.48^2)  # Viberg 2006 Table 4 (IIV V2 48%)
 
-    # Residual error -- proportional only (Viberg 2006 Results paragraph 2:
-    # "The residual error was adequately described by only a proportional
-    # component."). 15.5% on the linear concentration scale.
-    propSd <- 0.155; label("Proportional residual error (fraction)")                                # Viberg 2006 Table 4 (Proportional error 15.5%)
+    # Residual error (Viberg 2006 Results paragraph 2: "The residual error was
+    # adequately described by only a proportional component."), fitted to
+    # log-transformed data, so 15.5% is the SD on the log scale.
+    expSd <- 0.155; label("Residual SD on the log scale (unitless)")                                # Viberg 2006 Table 4 (Proportional error 15.5%)
   })
 
   model({
@@ -100,8 +100,8 @@ Viberg_2006_cefuroxime <- function() {
     # The CL covariate model is multiplicative across 1/CYSC and WT,
     # per Viberg 2006 Table 4 footnote.
     cysc_inv  <- 1 / CYSC
-    cl_factor <- (1 + e_cysc_cl * (cysc_inv - 0.758)) * (1 + e_wt_cl * (WT - 74))
-    vc_factor <- (1 + e_wt_vc  * (WT - 74))
+    cl_factor <- (1 + cov_cysc_cl * (cysc_inv - 0.758)) * (1 + cov_wt_cl * (WT - 74))
+    vc_factor <- (1 + cov_wt_vc  * (WT - 74))
 
     cl <- exp(lcl + etalcl) * cl_factor
     vc <- exp(lvc + etalvc) * vc_factor
@@ -118,6 +118,6 @@ Viberg_2006_cefuroxime <- function() {
     # Concentration in central compartment: dose mg / volume L -> mg/L,
     # matching the source bioanalytical reporting scale.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

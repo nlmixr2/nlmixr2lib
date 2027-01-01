@@ -36,7 +36,7 @@ Majid_2016_valproic_acid <- function() {
       reference_category = NULL,
       notes = paste0(
         "Majid 2016 Table S10 'Weight effect' 0.490, entered as ",
-        "e_wt_cl * (WT / 70) inside the relative bracket (uncentred). Table 2 ",
+        "cov_wt_cl * (WT / 70) inside the relative bracket (uncentred). Table 2 ",
         "fixes this form: 0.401 x (1 + 0.490) = 0.597 -> 0.60 L/h, whereas a ",
         "power or centred weight term returns 0.401 L/h at the reference. ",
         "Reference weight not printed; 70 kg used."
@@ -85,8 +85,8 @@ Majid_2016_valproic_acid <- function() {
   ini({
     # Majid 2016 Supplemental Table S10 (valproic acid final model).
     lcl <- log(0.401); label("Basal valproic acid CL/F (L/h)") # Table S10 'Valproic acid basal clearance (L/h)' 0.401
-    e_wt_cl <- 0.490; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S10 'Weight effect' 0.490
-    e_dose_perampanel_cl <- 0.00761; label("Additive relative change in CL/F per mg/day of perampanel (1/(mg/day))") # Table S10 'Effect of perampanel dose' 0.00761
+    cov_wt_cl <- 0.490; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S10 'Weight effect' 0.490
+    cov_dose_perampanel_cl <- 0.00761; label("Additive relative change in CL/F per mg/day of perampanel (1/(mg/day))") # Table S10 'Effect of perampanel dose' 0.00761
 
     etalcl ~ 0.316 # Table S10 'IIV' 0.316 (56.2 %CV)
     etaiov_cl_1 ~ 0.0308 # Table S10 'IOV' 0.0308 (17.5 %CV)
@@ -107,8 +107,8 @@ Majid_2016_valproic_acid <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_wt_cl * (WT / 70) +
-      e_dose_perampanel_cl * DOSE_PERAMPANEL_MGD)
+    tvcl <- exp(lcl) * (1 + cov_wt_cl * (WT / 70) +
+      cov_dose_perampanel_cl * DOSE_PERAMPANEL_MGD)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

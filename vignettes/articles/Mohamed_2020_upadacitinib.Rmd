@@ -132,9 +132,9 @@ collects them.
 | `lcl`, `lvc`, `lvp`, `lq` | log(39.6) L/h, log(141) L, log(66.3) L, log(3.39) L/h | PK (fixed in `_hv_er`, `_clinresp`) | Table S3; Table S4 'fix' |
 | `lka` | log(3.60) 1/h; log(9.68) in `_hv_er`; log(3.60 x 1.63) in `_clinresp` | PK | Table S3 'KA'; Table S4 'KA IR' |
 | `ltlag` | log(0.469) h; log(0.247) in `_hv_er` | PK | Table S3 'ALAG1'; Table S4 'ALAG1 IR' |
-| `e_dis_ra_cl`, `e_sexf_cl`, `e_crcl_cl` | log(0.779), log(0.850), 0.313 | PK | Table S3 footnote b ratios and exponent |
-| `e_sexf_vc`, `e_wt_vc` | log(0.748), 0.490 | PK | Table S3 footnote c |
-| `e_pat_ka` | log(1.63) | `Mohamed_2020_upadacitinib` | Table S3 footnote d |
+| `cov_dis_ra_cl`, `cov_sexf_cl`, `cov_crcl_cl` | log(0.779), log(0.850), 0.313 | PK | Table S3 footnote b ratios and exponent |
+| `cov_sexf_vc`, `cov_wt_vc` | log(0.748), 0.490 | PK | Table S3 footnote c |
+| `cov_pat_ka` | log(1.63) | `Mohamed_2020_upadacitinib` | Table S3 footnote d |
 | `bc_tlag` | fixed(8) | `Mohamed_2020_upadacitinib` | Table S3 'Box-cox Skewness Parameter' |
 | `lka_er`, `ltlag_er`, `logitffo`, `ld2`, `lfrel_er` | log(0.100), log(0.225), logit(0.446), log(6.11), log(0.742) | PK, `_clinresp` | Table S4; control stream F1/F2/D2/ALAG2 lines (Table S7) |
 | `etalcl_hv` / `_ra` / `_cd` | 0.162^2, 0.272^2, 0.412^2 | `Mohamed_2020_upadacitinib` | Table S3 %ISV |
@@ -145,7 +145,7 @@ collects them.
 | `llambda01`, `llambda10` | fixed: 0.000123 / 0.000158; 0.0000603 / 0.000324; 0.0000813 / 0.000309 1/h | clinresp; clinrem; cdai150 | Table S5 |
 | `llambda0d`, `llambda1d` | 0.0000912 / 0.0000380; 0.0000813 / 0.0000158; 0.0000708 / 0.0000427 1/h | clinresp; clinrem; cdai150 | Table S5 |
 | `lemax`, `lec50` | 2.92, 15.6; 4.57, 6.11; 4.31, 10.2 ng/mL | clinresp; clinrem; cdai150 | Table S5 |
-| `e_early_lambda01` | 3.60 (x, 2 wk); 1.57 (+, 2 wk); 3.60 (+, 4 wk) | clinresp; clinrem; cdai150 | Table S5 footnotes c, d, e |
+| `cov_early_lambda01` | 3.60 (x, 2 wk); 1.57 (+, 2 wk); 3.60 (+, 4 wk) | clinresp; clinrem; cdai150 | Table S5 footnotes c, d, e |
 | `lscale_lambda` | log(1.98); log(1.80); log(1.25) | clinresp; clinrem; cdai150 | Table S5 footnote f |
 | `lhill`, `minc` | fixed(log(1)); 0.001 ng/mL | Markov models | Table S7 control stream |
 | `le0` / `e0`, `lemax`, `lec50` | 0.153, 0.873, 40.6; 0.0288, 0.519, 26.2; fixed(0), 0.295, 26.9 | endoimp25; endoimp; endorem | Table S6 |

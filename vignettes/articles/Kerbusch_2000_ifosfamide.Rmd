@@ -366,6 +366,6 @@ cat(sprintf(
   amount A2.** The relative enzyme amount A2 is the same canonical role as
   the Smythe / Clewe rifampicin enzyme pool (an indirect-response pool
   that drives time-varying clearance), registered as `enz_pool` in
-  `inst/references/compartment-names.md`. The mechanism is inhibition of
+  `data-raw/registers/compartments/`. The mechanism is inhibition of
   degradation (Kerbusch) rather than stimulation of production
   (Smythe / Clewe) but the compartment role is identical.

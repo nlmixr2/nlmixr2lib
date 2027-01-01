@@ -1,10 +1,2 @@
 # Auto detect text files and perform LF normalization
 * text=auto
-
-# The markdown registers are frozen: their content lives in data-raw/registers/
-# as one YAML file per entry. An in-flight branch that edited them has its
-# entries converted rather than merged, so a merge must never take its side.
-# Needs the driver once per clone: git config merge.ours.driver true
-inst/references/compartment-names.md merge=ours
-inst/references/covariate-columns.md merge=ours
-inst/references/parameter-names.md merge=ours

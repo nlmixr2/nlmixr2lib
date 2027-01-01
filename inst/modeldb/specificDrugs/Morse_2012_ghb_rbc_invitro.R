@@ -64,7 +64,7 @@ Morse_2012_ghb_rbc_invitro <- function() {
 
   # `ghb` holds the static extracellular (bath) GHB concentration and is not
   # a canonical compartment role; `rbc_ghb` is a regex-validated member of
-  # the rbc_<analyte> family (see inst/references/compartment-names.md).
+  # the rbc_<analyte> family (see data-raw/registers/compartments/).
   paper_specific_compartments <- c("ghb")
 
   # Issue #482: what each ODE state holds, in what amount units, in what

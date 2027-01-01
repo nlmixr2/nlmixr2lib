@@ -49,7 +49,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
   # Non-canonical states: the six-segment gut lumen and gut wall, the
   # liver blood/hepatocyte and kidney blood/tubule splits, and every state
   # of the perpetrator slot (bare organ + _perpetrator suffix, the
-  # parameterised interacting-drug role from compartment-names.md).
+  # parameterised interacting-drug role from data-raw/registers/compartments/).
   paper_specific_compartments <- c(
     "gw_stomach",
     "gw_duodenum",

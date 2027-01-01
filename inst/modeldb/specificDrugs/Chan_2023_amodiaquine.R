@@ -146,10 +146,10 @@ Chan_2023_amodiaquine <- function() {
     lvp2_deaq <- log(6530)
     label("Apparent desethylamodiaquine second peripheral volume Vp2/F at WT = 48 kg (L)") # Table I VP2(DEAQ) = 6530 L
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearances (unitless)") # Supporting Information 'Pharmacokinetic Modelling': power of 0.75
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric WT exponent on all apparent volumes (unitless)") # Supporting Information 'Pharmacokinetic Modelling': power of 1
 
     # IIV variances (omega^2) from Table I 'Inter-Individual Variability'.
@@ -188,17 +188,17 @@ Chan_2023_amodiaquine <- function() {
 
     ka <- exp(lka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 48)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 48)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 48)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 48)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 48)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 48)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 48)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 48)^cov_wt_vc
 
-    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 48)^e_wt_cl
-    vc_deaq <- exp(lvc_deaq + etalvc_deaq) * (WT / 48)^e_wt_vc
-    q_deaq <- exp(lq_deaq) * (WT / 48)^e_wt_cl
-    vp_deaq <- exp(lvp_deaq) * (WT / 48)^e_wt_vc
-    q2_deaq <- exp(lq2_deaq) * (WT / 48)^e_wt_cl
-    vp2_deaq <- exp(lvp2_deaq + etalvp2_deaq) * (WT / 48)^e_wt_vc
+    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 48)^cov_wt_cl
+    vc_deaq <- exp(lvc_deaq + etalvc_deaq) * (WT / 48)^cov_wt_vc
+    q_deaq <- exp(lq_deaq) * (WT / 48)^cov_wt_cl
+    vp_deaq <- exp(lvp_deaq) * (WT / 48)^cov_wt_vc
+    q2_deaq <- exp(lq2_deaq) * (WT / 48)^cov_wt_cl
+    vp2_deaq <- exp(lvp2_deaq + etalvp2_deaq) * (WT / 48)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

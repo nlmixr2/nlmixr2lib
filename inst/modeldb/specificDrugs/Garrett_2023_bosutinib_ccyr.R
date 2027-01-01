@@ -61,14 +61,14 @@ Garrett_2023_bosutinib_ccyr <- function() {
 
   ini({
     logit_ref <- -10.5; label("Logit of P(CCyR) at Cavg = 1 ng/mL (unitless)") # Table S2 CCyR Intercept -10.5 (95% CI -13.3, -7.9); equation 2
-    e_cav_logit <- 2.7; label("Log-odds of CCyR per unit increase in log(Cavg) (unitless)") # Table S2 CCyR log(Cavg) 2.7 (2.1, 3.4); odds ratio 15.6 (8.5, 30.0); equation 2
+    cov_cav_logit <- 2.7; label("Log-odds of CCyR per unit increase in log(Cavg) (unitless)") # Table S2 CCyR log(Cavg) 2.7 (2.1, 3.4); odds ratio 15.6 (8.5, 30.0); equation 2
 
     # Placeholder residual, not from the source: the likelihood is Bernoulli.
     addSd_prob_ccyr <- fixed(0.001); label("Placeholder additive residual SD on prob_ccyr; the source likelihood is Bernoulli (fraction)") # not from source; see the vignette Assumptions and deviations
   })
 
   model({
-    logit_ccyr <- logit_ref + e_cav_logit * log(CAV)
+    logit_ccyr <- logit_ref + cov_cav_logit * log(CAV)
     prob_ccyr <- expit(logit_ccyr)
     prob_ccyr ~ add(addSd_prob_ccyr)
   })

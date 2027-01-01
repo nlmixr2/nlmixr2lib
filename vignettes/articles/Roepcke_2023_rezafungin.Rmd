@@ -76,12 +76,12 @@ review.
 | `lvp` (V23) | 19.1 L | Table 2, "Peripheral volume 1 and 2 (L)" (2.41 %RSE) |
 | `lq` (Q2) | 0.236 L/h | Table 2, "Distribution clearance 1 (L/h)" (5.38 %RSE) |
 | `lq2` (Q3) | 12.4 L/h | Table 2, "Distribution clearance 2 (L/h)" (4.37 %RSE) |
-| `e_bsa_cl` | 0.882 | Table 2, "Exponent of (BSA/1.9) for CL" (16.4 %RSE) |
-| `e_bsa_vc` | 1.56 | Table 2, "Exponent of (BSA/1.9) for V1" (9.47 %RSE) |
-| `e_bsa_vp` | 1.17 | Table 2, "Exponent of (BSA/1.9) for V23" (14.9 %RSE) |
-| `e_alb_vp` | -0.708 | Table 2 "Exponent of (ALB/3.2) for V23" (11.4 %RSE); sign from the Table 2 footnote-a equation |
-| `e_dis_healthy_cl` | -0.276 | Table 2, "Proportional shift in CL for healthy" (9.25 %RSE); sign from footnote a |
-| `e_dis_healthy_vc` | -0.222 | Table 2, "Proportional shift in V1 for healthy" (18.1 %RSE); sign from footnote a |
+| `cov_bsa_cl` | 0.882 | Table 2, "Exponent of (BSA/1.9) for CL" (16.4 %RSE) |
+| `cov_bsa_vc` | 1.56 | Table 2, "Exponent of (BSA/1.9) for V1" (9.47 %RSE) |
+| `cov_bsa_vp` | 1.17 | Table 2, "Exponent of (BSA/1.9) for V23" (14.9 %RSE) |
+| `cov_alb_vp` | -0.708 | Table 2 "Exponent of (ALB/3.2) for V23" (11.4 %RSE); sign from the Table 2 footnote-a equation |
+| `cov_dis_healthy_cl` | -0.276 | Table 2, "Proportional shift in CL for healthy" (9.25 %RSE); sign from footnote a |
+| `cov_dis_healthy_vc` | -0.222 | Table 2, "Proportional shift in V1 for healthy" (18.1 %RSE); sign from footnote a |
 | `etalcl` variance | 0.088949 | Table 2, 30.5 %CV on CL (13.7 %RSE) via `omega^2 = log(CV^2 + 1)` |
 | `etalvc` variance | 0.132235 | Table 2, 37.6 %CV on V1 (14.7 %RSE) via `omega^2 = log(CV^2 + 1)` |
 | `etalvp` variance | 0.082362 | Table 2, 29.3 %CV on V23 (18.9 %RSE) via `omega^2 = log(CV^2 + 1)` |

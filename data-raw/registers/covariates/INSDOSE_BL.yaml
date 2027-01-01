@@ -20,7 +20,7 @@ source_aliases:
 example_models:
 - Johnston_2019_empagliflozin.R
 - Johnston_2021_empagliflozin_popPK.R
-notes: 'Reference: enters via power form `(INSDOSE_BL / ref)^e_insdose_bl_<param>`.
+notes: 'Reference: enters via power form `(INSDOSE_BL / ref)^cov_insdose_bl_<param>`.
   Reference values observed: 0.660 U/kg/day (Johnston 2019 reference-patient description).
   Specific scope because the column meaning is tied to baseline total-daily-dose accounting
   in insulin-treated diabetes populations; future T1DM / T2DM popPK/PD extractions

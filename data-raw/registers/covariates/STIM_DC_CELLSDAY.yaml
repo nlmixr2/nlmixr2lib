@@ -1,0 +1,31 @@
+names:
+- STIM_DC_CELLSDAY
+type: continuous
+scope: specific
+units: cells/day
+description: Exogenous immune stimulus expressed as an additional zero-order activation
+  rate of dendritic cells, in cells/day per unit area of skin (cells/mm^2/day in the
+  founding model), supplied as a time-varying covariate column. It is added to the
+  model's basal dendritic-cell activation rate while the stimulus lasts and is 0 otherwise.
+  It stands for an undefined environmental or immunological trigger (for example a
+  streptococcal throat infection) that initiates psoriasis onset, or for the transient
+  stimuli the founding model fits to explain flares. A member of the applied-stimulus
+  `STIM_<agent>_<units>` family.
+source_aliases:
+- alias: dcstim
+  note: '`dcstim`, `dcstim,i` -- Shmarov 2022 Sections 2.1.2 and 2.4 notation; `dc_stim`
+    in the authors'' SBML model; `DC_STIM_<k>` per-week columns in their data set.
+    Same units (labelled a.u. in Fig 3), no value transformation.'
+  from: bullet
+example_models:
+- Shmarov_2022_psoriasis_uvb_qsp.R
+notes: 'Reference: enters additively next to the basal activation rate, `dcact + STIM_DC_CELLSDAY`
+  with `dcact` = 1880 cells/day in Shmarov 2022. Reference values observed: onset
+  scenarios 2000 for 4 days (slow onset, about 14 weeks) and 6000 for 7 days (fast
+  onset, about 10 days) in Fig 3; flare stimuli searched in [0, 6000] in steps of
+  60, each held for 7 days. Specific scope because the stimulus is tied to a dendritic-cell
+  activation flux in a particular model''s units; a stimulus applied to another cell
+  type or as a cytokine concentration needs its own canonical.'
+gloss: canonical for an exogenous dendritic-cell activation stimulus driving psoriasis
+  onset and flares
+section: Drug exposure metrics

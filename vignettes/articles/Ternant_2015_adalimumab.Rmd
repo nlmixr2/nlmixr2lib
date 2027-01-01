@@ -65,7 +65,7 @@ All values are on page 1-2 of the letter (the HAL copy's two text pages).
 | `lka` (log ka) | log(0.15 1/day) | p.1, 'ka = 0.15 day-1' (no RSE printed) |
 | `lcl` (log CL/F, AAA-negative) | log(0.42 L/day) | p.1, 'CL/F = 0.42 L/day (9 %)' |
 | `lvc` (log V/F) | log(13.5 L) | p.1, 'V/F = 13.5 L (10 %)' |
-| `e_ada_cl` | log(5.5) | p.2, 'Apparent clearance was 5.5 times higher in presence of AAA (95 % CI = [2.3-13.5])' |
+| `cov_ada_cl` | log(5.5) | p.2, 'Apparent clearance was 5.5 times higher in presence of AAA (95 % CI = [2.3-13.5])' |
 | `etalcl` | 0.65^2 = 0.4225 | p.2, 'omega CL/V = 65 % (10 %)' (typo for CL/F, see Errata) |
 | `etalvc` | 0.48^2 = 0.2304 | p.2, 'omega V/F = 48 % (19 %)' |
 | IIV on ka | fixed to 0, not encoded | p.2, 'could not be accurately estimated (shrinkage = 94 %) and was therefore fixed to 0' |
@@ -73,7 +73,7 @@ All values are on page 1-2 of the letter (the HAL copy's two text pages).
 | `propSd` | 0.15 | p.2, 'sigma prop = 0.15 (16 %)' |
 | Structure | 1-compartment, first-order absorption and elimination | p.1, Methods paragraph 2 |
 | IIV model | exponential | p.1, 'Interindividual and residual models were exponential and mixed additive-proportional' |
-| `cl = exp(lcl + etalcl + e_ada_cl * ADA_POS)` | CL/F x 5.5 when AAA-positive | p.2 (ratio); MONOLIX categorical-covariate form |
+| `cl = exp(lcl + etalcl + cov_ada_cl * ADA_POS)` | CL/F x 5.5 when AAA-positive | p.2 (ratio); MONOLIX categorical-covariate form |
 | Check: t1/2 | 22 days (AAA-) / 4.1 days (AAA+) | p.2 |
 
 # Errata
@@ -94,7 +94,7 @@ The letter reports elimination half-lives of 22 days without AAA and
 p <- mod$theta
 vc <- exp(p[["lvc"]])
 cl_neg <- exp(p[["lcl"]])
-cl_pos <- exp(p[["lcl"]] + p[["e_ada_cl"]])
+cl_pos <- exp(p[["lcl"]] + p[["cov_ada_cl"]])
 thalf <- log(2) * vc / c(AAA_negative = cl_neg, AAA_positive = cl_pos)
 round(thalf, 2)
 stopifnot(
@@ -313,8 +313,8 @@ stopifnot(
   categorical covariate on a log-normally distributed parameter enters
   the log of the parameter, and the CI is symmetric on the log scale
   around 5.5 (geometric midpoint of 2.3 and 13.5 = 5.6), so the effect is
-  encoded as `exp(lcl + etalcl + e_ada_cl * ADA_POS)` with
-  `e_ada_cl = log(5.5)`. For a binary covariate this is identical to the
+  encoded as `exp(lcl + etalcl + cov_ada_cl * ADA_POS)` with
+  `cov_ada_cl = log(5.5)`. For a binary covariate this is identical to the
   `CL/F * (1 + 4.5 * AAA)` form used by later models that fixed the AAA
   effect from this paper.
 * **AAA status per patient or per sample.** The letter does not say

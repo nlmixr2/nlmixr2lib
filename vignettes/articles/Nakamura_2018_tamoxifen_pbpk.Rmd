@@ -152,16 +152,16 @@ packaged set ID 1 is therefore a direct, known-answer check on the whole
 metabolic network and the CYP2D6 covariate action.
 
 ```{r cyp2d6-ratio}
-e_wt <- ssEndox(1.00)   # *1/*1
+cov_wt <- ssEndox(1.00)   # *1/*1
 e_dd <- ssEndox(0.24)   # *10/*10 (decrease/decrease)
 e_null <- ssEndox(0.004) # null/null
-ratio_dd <- e_dd / e_wt
+ratio_dd <- e_dd / cov_wt
 
 tibble::tibble(
   genotype = c("*1/*1", "*10/*10", "null/null"),
   activity = c(1.00, 0.24, 0.004),
-  endoxifen_nM = round(c(e_wt, e_dd, e_null), 2),
-  ratio_to_wt = round(c(1, ratio_dd, e_null / e_wt), 3)
+  endoxifen_nM = round(c(cov_wt, e_dd, e_null), 2),
+  ratio_to_wt = round(c(1, ratio_dd, e_null / cov_wt), 3)
 ) |>
   dplyr::rename(
     "CYP2D6 genotype" = genotype, "Relative activity" = activity,
@@ -173,10 +173,10 @@ stopifnot(
   # The paper's selection criterion for the *10/*10 : *1/*1 endoxifen ratio.
   ratio_dd > 0.397, ratio_dd < 0.472,
   # Reduced CYP2D6 lowers endoxifen monotonically; null/null is lowest.
-  e_wt > e_dd, e_dd > e_null,
+  cov_wt > e_dd, e_dd > e_null,
   # A normal metaboliser at 20 mg/day sits in the therapeutic endoxifen band
   # (the paper's lower and upper cut-offs are 14.3 and 35.1 nM).
-  e_wt > 14.3
+  cov_wt > 14.3
 )
 ```
 

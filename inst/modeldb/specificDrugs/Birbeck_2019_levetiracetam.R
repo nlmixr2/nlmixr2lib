@@ -33,7 +33,7 @@ Birbeck_2019_levetiracetam <- function() {
       notes = paste(
         "Time-fixed admission serum creatinine in mg/dL (observed range",
         "0.33-1.84 mg/dL; exclusion criterion > 2.0 mg/dL). Applied as a",
-        "power function (CREAT / 0.58)^e_creat_cl on CL/F with reference",
+        "power function (CREAT / 0.58)^cov_creat_cl on CL/F with reference",
         "0.58 mg/dL (Results 'PK': typical 3.5-year-old weighing 12 kg with",
         "SCr = 0.58 mg/dL has CL/F = 0.091 L/h/kg; 0.169 * 12^0.75 / 12 =",
         "0.0908 L/h/kg, and (1.84 / 0.33)^1.37 = 10.5-fold change across",
@@ -140,11 +140,11 @@ Birbeck_2019_levetiracetam <- function() {
     ltlag <- log(1.96)  ; label("Absorption lag time for slow-absorption doses (h)")                          # Table 2: Lag time = 1.96 h (SE 0.038; BS median 1.54, 95% CI 0.258-3.97)
 
     # Allometric scaling exponents (Methods 'PK studies', standard allometry ref 16; Table 2 units)
-    e_wt_cl <- fixed(0.75) ; label("Allometric body weight exponent on apparent clearance (unitless)")        # Methods 'PK studies': standard allometric approach (ref 16); Table 2 CL units L/h/kg^0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric body weight exponent on apparent volume (unitless)")           # Methods 'PK studies': standard allometric approach (ref 16); Table 2 V units L/kg
+    cov_wt_cl <- fixed(0.75) ; label("Allometric body weight exponent on apparent clearance (unitless)")        # Methods 'PK studies': standard allometric approach (ref 16); Table 2 CL units L/h/kg^0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric body weight exponent on apparent volume (unitless)")           # Methods 'PK studies': standard allometric approach (ref 16); Table 2 V units L/kg
 
     # Renal-function covariate effect on apparent clearance (Table 2; Results 'PK')
-    e_creat_cl <- -1.37 ; label("Power exponent of admission serum creatinine on apparent clearance (unitless)") # Table 2: SCR factor = -1.37 (SE 0.343; BS median -1.34, 95% CI -2.06 to -0.631)
+    cov_creat_cl <- -1.37 ; label("Power exponent of admission serum creatinine on apparent clearance (unitless)") # Table 2: SCR factor = -1.37 (SE 0.343; BS median -1.34, 95% CI -2.06 to -0.631)
 
     # Inter-individual variability (Table 2; log-normal variance omega^2 = log(CV^2 + 1))
     etalcl ~ 0.169658 # Table 2: BSV-CL = 43% (SE 6%, BS median 42%, 95% CI 28-56%); log(0.43^2 + 1) = 0.169658
@@ -159,8 +159,8 @@ Birbeck_2019_levetiracetam <- function() {
   model({
     # 1. Individual PK parameters
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * WT^e_wt_cl * (CREAT / 0.58)^e_creat_cl
-    vc   <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl   <- exp(lcl + etalcl) * WT^cov_wt_cl * (CREAT / 0.58)^cov_creat_cl
+    vc   <- exp(lvc + etalvc) * WT^cov_wt_vc
     tlag <- exp(ltlag) * MIX_LAGGED_ABS
 
     # 2. Micro-constants

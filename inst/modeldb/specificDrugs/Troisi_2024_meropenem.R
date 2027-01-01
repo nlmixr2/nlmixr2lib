@@ -163,7 +163,7 @@ Troisi_2024_meropenem <- function() {
     # ------------------------------------------------------------------
     lcl <- log(2.72); label("Meropenem clearance intercept at CRCL = 0 (L/h)")                       # Table 3: CLMER = 2.72 (RSE 16.7%; bootstrap 2.32-3.13)
     lvc <- fixed(log(20)); label("Meropenem volume of distribution (L)")                            # Table 3: V = 20 L (fixed); Methods: fixed from ref 16
-    e_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Table 3: 'CLCR on CLMER' = 0.011 (RSE 20.0%); Results: CL = 2.72 x e^(0.011 x eGFR)
+    cov_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Table 3: 'CLCR on CLMER' = 0.011 (RSE 20.0%); Results: CL = 2.72 x e^(0.011 x eGFR)
 
     # ------------------------------------------------------------------
     # PD: indirect response, full inhibition of C-RP production
@@ -172,8 +172,8 @@ Troisi_2024_meropenem <- function() {
     lrbase <- log(22.58); label("Baseline plasma C-RP, C-RP0 (mg/dL)")                              # Table 3: C-RP0 = 22.58 mg/dL (RSE 9.55%)
     lic50 <- log(0.79); label("Meropenem concentration for half-maximal inhibition of C-RP production at MIC = 0, no anti-MRSA co-therapy (mg/L)") # Table 3: IC50 = 0.79 mg/L (RSE 53.4%)
     lkout <- log(0.012); label("First-order C-RP degradation rate constant (1/h)")                  # Table 3: kout = 0.012 1/h (RSE 27.2%)
-    e_mic_ic50 <- 0.44; label("Exponential coefficient of MIC on IC50; uncentered (1/(mg/L))")     # Table 3: 'MIC on IC50' = 0.44 (RSE 15.9%)
-    e_conmed_antimrsa_ic50 <- 2.46; label("Exponential coefficient of empirical anti-MRSA co-therapy on IC50 (unitless)") # Table 3: 'Group on IC50' = 2.46 (RSE 31.9%)
+    cov_mic_ic50 <- 0.44; label("Exponential coefficient of MIC on IC50; uncentered (1/(mg/L))")     # Table 3: 'MIC on IC50' = 0.44 (RSE 15.9%)
+    cov_conmed_antimrsa_ic50 <- 2.46; label("Exponential coefficient of empirical anti-MRSA co-therapy on IC50 (unitless)") # Table 3: 'Group on IC50' = 2.46 (RSE 31.9%)
 
     # ------------------------------------------------------------------
     # IIV. Table 3 footnote: 'omega standard deviation of inter-individual
@@ -196,7 +196,7 @@ Troisi_2024_meropenem <- function() {
   model({
     # 1. Individual PK parameters. eGFR effect is exponential and uncentered
     #    (Results: CL = 2.72 x e^(0.011 x eGFR)); V carries no IIV.
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)
     vc <- exp(lvc)
     kel <- cl / vc
 
@@ -204,8 +204,8 @@ Troisi_2024_meropenem <- function() {
     #    IC50 = IC50pop x e^(beta_MIC x MIC) x e^(beta_DRUG x DRUG).
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout + etalkout)
-    ic50 <- exp(lic50 + etalic50) * exp(e_mic_ic50 * MIC) *
-      exp(e_conmed_antimrsa_ic50 * CONMED_ANTIMRSA)
+    ic50 <- exp(lic50 + etalic50) * exp(cov_mic_ic50 * MIC) *
+      exp(cov_conmed_antimrsa_ic50 * CONMED_ANTIMRSA)
     kin <- rbase * kout
 
     # 3. Meropenem plasma concentration (mg/L; dose mg, volume L). This

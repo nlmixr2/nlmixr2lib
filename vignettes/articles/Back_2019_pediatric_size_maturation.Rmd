@@ -76,7 +76,7 @@ postmenstrual age, supplied in the canonical `PAGE` column in **weeks**.
 | Hill | -- | 5.99 (`lhill_mat`) | 3.68, held constant (`hill_mat`) | Table 3 and footnote |
 | `lka` (1/h) | -- | 50, held constant | -- | Table 3 |
 | `lfdepot` | -- | 0.724 | -- | Table 3 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 | 0.75, 1 | 0.75, 1 | Eq 7, Eq 8 (printed exponents) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 | 0.75, 1 | 0.75, 1 | Eq 7, Eq 8 (printed exponents) |
 | IIV CL (CV) -> `etalcl` variance | 16.8% -> 0.02783 | 40.8% -> 0.154 | 10.4% -> 0.01076 | Table 3; `log(CV^2 + 1)` |
 | IIV Vd (CV) -> `etalvc` variance | 12.3% -> 0.01502 | 78.7% -> 0.482 | 52.8% -> 0.2459 | Table 3; `log(CV^2 + 1)` |
 | `propSd` | 0.468 | 0.356 | 0.408 | Table 3; Eq 6 (CCV model) |

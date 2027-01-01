@@ -76,9 +76,9 @@ str(mod$population)
 | `lka` | log(2.38), FIXED | Table 2 'Ka 2.38 (FIXED)'; Methods, Base model |
 | `lcl` | log(0.64) | Table 2 'CL (L/hour) 0.64' (RSE 7.37%) |
 | `lvc` | log(22.15) | Table 2 'V (L) 22.15' (RSE 10.68%) |
-| `e_alb_cl` | -1.06 | Table 2 'f ALB-CL' (RSE 38.11%; 95% CI -1.87 to -0.26) |
-| `e_cyp2c19nonem_cl` | -0.45 | Table 2 'f CYP2C19-CL' (RSE 22.46%; 95% CI -0.66 to -0.25) |
-| `e_sexm_vc` | 0.78 | Table 2 'f GNDR-V' (RSE 20.98%; 95% CI 0.45 to 1.10) |
+| `cov_alb_cl` | -1.06 | Table 2 'f ALB-CL' (RSE 38.11%; 95% CI -1.87 to -0.26) |
+| `cov_cyp2c19nonem_cl` | -0.45 | Table 2 'f CYP2C19-CL' (RSE 22.46%; 95% CI -0.66 to -0.25) |
+| `cov_sexm_vc` | 0.78 | Table 2 'f GNDR-V' (RSE 20.98%; 95% CI 0.45 to 1.10) |
 | `etalcl` | 0.18186 | Table 2 IIV CL 44.66 CV%, variance = log(1 + 0.4466^2) |
 | `etalvc` | 0.091815 | Table 2 IIV V 31.01 CV%, variance = log(1 + 0.3101^2) |
 | `propSd` | 0.1175 | Table 2 'Proportional error 11.75' |

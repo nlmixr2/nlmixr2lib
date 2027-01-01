@@ -81,7 +81,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     lvc <- log(565)
     label("Apparent central volume of distribution at baseline V0 (L)")
     # Table 2: mean transit time MTT = 0.367 h (95% CI 0.34-0.39). This is the
-    # FASTED value; the fed value is 3.39 x larger (e_fed_mtt below).
+    # FASTED value; the fed value is 3.39 x larger (cov_fed_mtt below).
     lmtt <- log(0.367)
     label("Mean transit time in the fasted state (h)")
     # Table 2: number of transit compartments Ntr = 5.81 (95% CI 4.29-7.26).
@@ -113,15 +113,15 @@ SchaedeliStark_2024_balovaptan <- function() {
     label("Scaling factor for the depot-amount stimulation of the turnover loss rate (1/mg)")
     # Table 2: WT on V0 = 1.00 (Fixed) -- "Scaling of Vc/F was directly
     # proportional to total body weight and fixed as such".
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Body-weight exponent on the baseline central volume; 76 kg reference (unitless)")
     # Table 2: FOOD on MTT = 3.39 (Fixed). Multiplicative, matching the sibling
     # "WT V0 = 1.00 (Fixed)" exponent row; the Results text calls it "an
     # estimate of 3.39 h", which is a unit slip -- see the vignette Errata.
-    e_fed_mtt <- fixed(3.39)
+    cov_fed_mtt <- fixed(3.39)
     label("Multiplicative effect of the fed state on the mean transit time (unitless)")
     # Table 2: AGEslope = 0.267 (95% CI 0.106-0.447)
-    e_age_cl <- 0.267
+    cov_age_cl <- 0.267
     label("Slope of the CL/F age maturation function (1/year)")
     # Table 2: AGE50 = 5.34 years (95% CI 1.36-6.89), "age where 50% of adult
     # CL/F is reached".
@@ -176,14 +176,14 @@ SchaedeliStark_2024_balovaptan <- function() {
     # it to the logistic below, which reproduces four independent printed
     # anchors (0.29 at age 2 and the 0.5 crossing per Fig. 7; ~90% at 14 y and
     # the ~20 y plateau per the Results text). See the vignette Errata.
-    cl <- exp(lcl + etalcl) / (1 + exp(e_age_cl * (age50_cl - AGE)))
+    cl <- exp(lcl + etalcl) / (1 + exp(cov_age_cl * (age50_cl - AGE)))
 
     # Dynamic central volume (Fig. 3 and p. 234):
     #   Vc = V0 * (1 - VLmax * Ac / (Ac + VLA50)),  Vc,i = Vc * (WT/76)^1.00
     # `central` is in mg, so VLA50 is in mg (see the ini() note).
     vbmax <- exp(lvbmax)
     vba50 <- exp(lvba50)
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc *
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc *
       (1 - vbmax * central / (central + vba50))
 
     # Transit absorption. MTT = MTT_fasted * 3.39^FED; Ktr = (Ntr + 1) / MTT.
@@ -191,7 +191,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     # compartments (7 transfers: depot -> transit1..6 -> central). The printed
     # Ktr relation is kept intact, so the realised mean transit time is
     # 7/(Ntr+1) = 1.028 x MTT (+2.8%). See the vignette Errata.
-    mtt <- exp(lmtt + etalmtt) * e_fed_mtt^FED
+    mtt <- exp(lmtt + etalmtt) * cov_fed_mtt^FED
     ktr <- (ntr + 1) / mtt
 
     ke <- cl / vc

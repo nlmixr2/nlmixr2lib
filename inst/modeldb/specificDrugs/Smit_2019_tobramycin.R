@@ -105,7 +105,7 @@ Smit_2019_tobramycin <- function() {
     lq <- log(6.69); label("Intercompartmental clearance (L/h)") # Corrected Table 2 Q 6.69 L/h (RSE 12%)
     lvp <- log(4.34); label("Peripheral volume of distribution (L)") # Corrected Table 2 Vp 4.34 L (RSE 18%); original Table II printed 4.35
 
-    e_crcl_cl <- 0.0099; label("Linear slope of CL on (CRCL - 115) (1/(mL/min))") # Corrected Table 2 Z 0.00990 (RSE 10%); Fig. 5 nomogram 0.0099
+    cov_crcl_cl <- 0.0099; label("Linear slope of CL on (CRCL - 115) (1/(mL/min))") # Corrected Table 2 Z 0.00990 (RSE 10%); Fig. 5 nomogram 0.0099
 
     # IIV reported as CV% (Table 2), converted with omega^2 = log(1 + CV^2) for
     # the exponential model theta_i = theta * exp(eta_i) of Eq. 1.
@@ -119,7 +119,7 @@ Smit_2019_tobramycin <- function() {
   })
   model({
     # Individual PK parameters (corrected Table 2 final-model equations)
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 115))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 115))
     vc <- exp(lvc + etalvc) * (WT / 70)
     q <- exp(lq)
     vp <- exp(lvp)

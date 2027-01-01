@@ -109,8 +109,8 @@ Miura_2026_sildenafil <- function() {
     lcl <- log(60.6); label("Apparent clearance CL/F at the median weight without bosentan (L/h)") # Table 2: CL/F 60.6 L/h (95% CI 44.4-76.8)
     lvc <- log(322); label("Apparent volume of distribution Vd/F (L)") # Table 2: Vd/F 322 L (95% CI 258-387)
 
-    e_wt_cl <- 0.537; label("Power exponent of body weight (/32.3 kg) on CL/F (unitless)") # Table 2: Effect of BW 0.537 (95% CI 0.196-0.878)
-    e_conmed_bosentan_cl <- 0.633; label("Fractional increase in CL/F with concomitant bosentan (unitless)") # Table 2: Effect of BOS 0.633 (95% CI 0.455-0.811)
+    cov_wt_cl <- 0.537; label("Power exponent of body weight (/32.3 kg) on CL/F (unitless)") # Table 2: Effect of BW 0.537 (95% CI 0.196-0.878)
+    cov_conmed_bosentan_cl <- 0.633; label("Fractional increase in CL/F with concomitant bosentan (unitless)") # Table 2: Effect of BOS 0.633 (95% CI 0.455-0.811)
 
     # Tables 2-3 report IIV as 100 x sqrt(omega^2) (the footnote attributes
     # the undefined lower CI bound to the square root of a negative variance),
@@ -124,7 +124,7 @@ Miura_2026_sildenafil <- function() {
   model({
     ka <- exp(lka)
     # Table 2 footnote: CL/F = 60.6 x (BW/BWmedian)^0.537 x (1 + 0.633)^Bosentan
-    cl <- exp(lcl + etalcl) * (WT / 32.3)^e_wt_cl * (1 + e_conmed_bosentan_cl * CONMED_BOSENTAN)
+    cl <- exp(lcl + etalcl) * (WT / 32.3)^cov_wt_cl * (1 + cov_conmed_bosentan_cl * CONMED_BOSENTAN)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

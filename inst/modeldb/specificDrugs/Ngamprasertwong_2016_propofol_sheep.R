@@ -74,7 +74,7 @@ Ngamprasertwong_2016_propofol_sheep <- function() {
     # Reference HR = 158 beats/min is the population-level normaliser written
     # into the Table 2 equation; the per-subject median HR used as the typical
     # value in the Results narrative is 135 beats/min (see covariateData[[HR]]$notes).
-    e_hr_cl <- 0.764;        label("Power exponent of (HR/158) on maternal CL (unitless)") # Table 2: theta2 = 0.764 (RSE 28.3 percent)
+    cov_hr_cl <- 0.764;        label("Power exponent of (HR/158) on maternal CL (unitless)") # Table 2: theta2 = 0.764 (RSE 28.3 percent)
 
     # IIV (log-normal). NONMEM reports the %CV directly under
     # 'Inter-individual variability (% CV)' in Table 2; the internal
@@ -100,7 +100,7 @@ Ngamprasertwong_2016_propofol_sheep <- function() {
     # normalised power covariate model; the remaining structural
     # parameters carry no covariate effect (their %CV IIVs were fixed
     # to zero in the source).
-    cl      <- exp(lcl + etalcl) * (HR / 158)^e_hr_cl
+    cl      <- exp(lcl + etalcl) * (HR / 158)^cov_hr_cl
     vc      <- exp(lvc)
     q       <- exp(lq)
     vp      <- exp(lvp)

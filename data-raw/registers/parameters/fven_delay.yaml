@@ -45,6 +45,6 @@ notes: 'Distinct from `cfven` / `cfven_max` / `cfven_t50`, which scale an arteri
   is a plasma-site arterio-venous mixing rate and deliberately does NOT reuse the
   `ke0` stem even though the supplementary code labels THETA(10) `venous log(ke0)`.
   The `venous` (and metabolite-suffixed `venous_cns7054`) delay states hold a concentration,
-  not an amount; see `compartment-names.md`.'
+  not an amount; see `data-raw/registers/compartments/`.'
 gloss: canonical first-order arterio-venous delay-compartment parameters
 section: Paper-named mechanistic parameters

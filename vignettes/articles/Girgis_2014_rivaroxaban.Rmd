@@ -41,7 +41,7 @@ AF data. The packaged model couples one PK and three PD outputs:
   (PiCT, s)** -- each a direct linear-intercept model with a concentration-
   declining exponent,
   `Base * (1 - e_crcl * (CrCl - 76)) + Slope * Cc^(1 - n_eff * Cc)`, where
-  `n_eff = n * (1 + e_crcl_exp * (CrCl - 76))`; creatinine clearance acts on
+  `n_eff = n * (1 + cov_crcl_exp * (CrCl - 76))`; creatinine clearance acts on
   both the baseline and the exponent-decline rate (Table 3 AF columns and
   footnote equations).
 * **Factor Xa activity (FXa, % of control plasma)** -- an inhibitory Emax
@@ -397,7 +397,7 @@ stopifnot(all(abs(pct) < 0.15))
   effect on the factor Xa baseline (factor Xa activity "varied approximately
   30% for the age range"), but no numeric coefficient, functional form or
   reference age is given anywhere in the paper. The age-on-E0 coefficient
-  `e_age_rbase_FXa` is therefore held at `fixed(0)`, so the packaged factor Xa
+  `cov_age_rbase_FXa` is therefore held at `fixed(0)`, so the packaged factor Xa
   model carries no age effect; the remaining factor Xa parameters (E0 104% with
   16.61% IIV, Emax 1.07, EC50 760 ug/L with 5.97% IIV, 10.05% proportional
   residual) are the published values. The missing coefficient is recorded for

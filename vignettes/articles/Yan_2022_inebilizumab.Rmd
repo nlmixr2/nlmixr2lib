@@ -73,8 +73,8 @@ transcribed them from the typeset PDF.
 | `lvmax` | log(0.832 mg/day) | Table 6: Vmax 832 ug/day |
 | `lkdes` | log(0.00294 1/day) | Table 6: Kdec 0.00294 /day |
 | `lkm` | log(5.89 ug/mL) | Table 6: Km 5.89 ug/mL |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_q`, `e_wt_vp` | 0.57, 0.39, 0.84, 0.40 | Table 6: 'Weight on CL / Vc / Q / Vp' |
-| `e_study_micp200_vmax` | 2.10 | Table 6: 'Study CP200 on Vmax (%)' 210; Eq. 4 fractional-change form |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_q`, `cov_wt_vp` | 0.57, 0.39, 0.84, 0.40 | Table 6: 'Weight on CL / Vc / Q / Vp' |
+| `cov_study_micp200_vmax` | 2.10 | Table 6: 'Study CP200 on Vmax (%)' 210; Eq. 4 fractional-change form |
 | `etalcl`, `etalvc`, `etalvp`, `etalvmax` | 0.07037, 0.02849, 0.02528, 0.08618 | Table 6: IIV 27, 17, 16, 30 %CV; `log(CV^2 + 1)` |
 | `propSd` | 0.218 | Table 6: proportional error 21.8% CV |
 | `lka` | log(log(2)/4.1) = log(0.169 1/day) | Section 3.4: SC absorption half-life 4.1 days |
@@ -83,8 +83,8 @@ transcribed them from the typeset PDF.
 | `Cc <- central / vc` | n/a | Eq. 5 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Eqs. 6-7 |
 | `vmax_t <- vmax * exp(-kdes * t)` | n/a | Eq. 8 |
-| `vmax * (1 + e_study_micp200_vmax * STUDY_MICP200)` | n/a | Eq. 4 |
-| `cl <- exp(lcl + etalcl) * (WT / 66.2)^e_wt_cl` (and Vc, Q, Vp) | n/a | Eqs. 1 and 3 |
+| `vmax * (1 + cov_study_micp200_vmax * STUDY_MICP200)` | n/a | Eq. 4 |
+| `cl <- exp(lcl + etalcl) * (WT / 66.2)^cov_wt_cl` (and Vc, Q, Vp) | n/a | Eqs. 1 and 3 |
 
 # Checks against statements in the paper
 
@@ -105,7 +105,7 @@ derived <- tibble::tribble(
   "Maximum nonlinear clearance Vmax/Km (mL/day)", 141, vmax_ug / km,
   "Half-life of the Vmax decline (day)", 236, log(2) / kdes,
   "Vmax remaining at the end of the 28-week RCP, day 196 (%)", 56, 100 * exp(-kdes * 196),
-  "Vmax ratio, study MI-CP200 vs other studies", 3.1, 1 + p[["e_study_micp200_vmax"]]
+  "Vmax ratio, study MI-CP200 vs other studies", 3.1, 1 + p[["cov_study_micp200_vmax"]]
 ) |>
   mutate(pct_diff = 100 * (model - paper) / paper)
 
@@ -356,7 +356,7 @@ typ_auc <- sapply(ssc_doses, function(d) {
   s <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev))
   sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2) / (d * 73.2)
 })
-cl_lin <- exp(p[["lcl"]]) * (73.2 / 66.2)^p[["e_wt_cl"]]
+cl_lin <- exp(p[["lcl"]]) * (73.2 / 66.2)^p[["cov_wt_cl"]]
 data.frame(dose_mgkg = ssc_doses, auc_per_mg = typ_auc, linear_limit = 1 / cl_lin)
 
 stopifnot(

@@ -67,20 +67,20 @@ the "Estimate based on original dataset" column; the covariate model is Chen
 | Mixed residual error `Y = Ypred * (1 + eps1) + eps2` | n/a | Eq. 2 |
 | Full covariate model | n/a | Eq. 8 |
 | `lcl` (CL intercept at CLcr = 0, 70 kg) | 10.3 L/h | Table 2 row "CL"; Eq. 8 |
-| `e_crcl_cl` (additive CLcr slope on CL) | 0.026 L/h per mL/min | Table 2 row "CLcr (CL)"; Eq. 8 |
+| `cov_crcl_cl` (additive CLcr slope on CL) | 0.026 L/h per mL/min | Table 2 row "CLcr (CL)"; Eq. 8 |
 | `lvc` (Vc, 70 kg, male) | 103 L | Table 2 row "V2"; Eq. 8 |
 | `lq` (Q, 70 kg) | 2.0 L/h | Table 2 row "Q"; Eq. 8 |
 | `lvp` (Vp, 70 kg, CAP patient) | 28 x 1.23 = 34.4 L | Table 2 row "V3" (28 L, healthy) x Eq. 8 DisStat factor |
 | `lka` (ka, fasted) | 2.2 1/h | Table 2 row "KA"; Eq. 8 |
 | `ltlag` (T_lag, fasted) | 0.19 h | Table 2 row "TLAG"; Eq. 8 |
 | `lfdepot` (F1 anchor, fasted) | 1, fixed | Eq. 8 "F1 = 1 x 0.88^Food"; no typical-value row in Table 2 |
-| `e_wt_cl_q` (allometric exponent on CL, Q) | 0.75, fixed | Methods "Fixed effect model", priori-information paragraph |
-| `e_wt_vc_vp` (allometric exponent on Vc, Vp) | 1, fixed | Methods "Fixed effect model", priori-information paragraph |
-| `e_sexf_vc` (female factor on Vc) | 0.89 | Table 2 row "SEX (V2)"; Eq. 8 `0.89^Sex` |
-| `e_dis_healthy_vp` (healthy factor on Vp) | 1 / 1.23 = 0.813 | Eq. 8 `1.23^DisStat`, re-expressed onto `DIS_HEALTHY = 1 - DisStat` |
-| `e_fed_ka` (fed factor on ka) | 0.44 | Table 2 row "Food (Ka)"; Eq. 8 `0.44^Food` |
-| `e_fed_tlag` (fed factor on T_lag) | 1.6 | Table 2 row "Food (TLAG)"; Eq. 8 `1.6^Food` |
-| `e_fed_fdepot` (fed factor on F1) | 0.88 | Table 2 row "Food(F)"; Eq. 8 `0.88^Food` |
+| `cov_wt_cl_q` (allometric exponent on CL, Q) | 0.75, fixed | Methods "Fixed effect model", priori-information paragraph |
+| `cov_wt_vc_vp` (allometric exponent on Vc, Vp) | 1, fixed | Methods "Fixed effect model", priori-information paragraph |
+| `cov_sexf_vc` (female factor on Vc) | 0.89 | Table 2 row "SEX (V2)"; Eq. 8 `0.89^Sex` |
+| `cov_dis_healthy_vp` (healthy factor on Vp) | 1 / 1.23 = 0.813 | Eq. 8 `1.23^DisStat`, re-expressed onto `DIS_HEALTHY = 1 - DisStat` |
+| `cov_fed_ka` (fed factor on ka) | 0.44 | Table 2 row "Food (Ka)"; Eq. 8 `0.44^Food` |
+| `cov_fed_tlag` (fed factor on T_lag) | 1.6 | Table 2 row "Food (TLAG)"; Eq. 8 `1.6^Food` |
+| `cov_fed_fdepot` (fed factor on F1) | 0.88 | Table 2 row "Food(F)"; Eq. 8 `0.88^Food` |
 | `etalcl` (IIV CL) | 0.0013 | Table 2 row "omega^2 CL"; SD 3.6% per Results |
 | `etalvc` (IIV Vc) | 0.0034 | Table 2 row "omega^2 V2"; SD 5.7% per Results |
 | `etalvp` (IIV Vp) | 0.0080 | Table 2 row "omega^2 V3"; SD 8.8% per Results |
@@ -353,16 +353,16 @@ th <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 # Eq. 8, typical values (all etas at zero).
 cl_of  <- function(WT, CRCL) {
-  (exp(th[["lcl"]]) + th[["e_crcl_cl"]] * CRCL) * (WT / 70)^th[["e_wt_cl_q"]]
+  (exp(th[["lcl"]]) + th[["cov_crcl_cl"]] * CRCL) * (WT / 70)^th[["cov_wt_cl_q"]]
 }
 vc_of  <- function(WT, SEXF) {
-  exp(th[["lvc"]]) * (WT / 70)^th[["e_wt_vc_vp"]] * th[["e_sexf_vc"]]^SEXF
+  exp(th[["lvc"]]) * (WT / 70)^th[["cov_wt_vc_vp"]] * th[["cov_sexf_vc"]]^SEXF
 }
 vp_of  <- function(WT, DIS_HEALTHY) {
-  exp(th[["lvp"]]) * (WT / 70)^th[["e_wt_vc_vp"]] *
-    th[["e_dis_healthy_vp"]]^DIS_HEALTHY
+  exp(th[["lvp"]]) * (WT / 70)^th[["cov_wt_vc_vp"]] *
+    th[["cov_dis_healthy_vp"]]^DIS_HEALTHY
 }
-f_of   <- function(FED) exp(th[["lfdepot"]]) * th[["e_fed_fdepot"]]^FED
+f_of   <- function(FED) exp(th[["lfdepot"]]) * th[["cov_fed_fdepot"]]^FED
 
 # Apparent (oral) quantities, which is what the paper reports. At steady state
 # with a linear model, AUC0-tau = Dose * F / CL exactly.
@@ -378,12 +378,12 @@ metrics_of <- function(WT, CRCL, SEXF, DIS_HEALTHY, FED, dose = 500) {
 # Sanity check that the stored coefficients are the published ones.
 stopifnot(
   abs(exp(th[["lcl"]])          - 10.3)      < 1e-8,
-  abs(th[["e_crcl_cl"]]         - 0.026)     < 1e-12,
+  abs(th[["cov_crcl_cl"]]         - 0.026)     < 1e-12,
   abs(exp(th[["lvc"]])          - 103)       < 1e-8,
   abs(exp(th[["lvp"]])          - 28 * 1.23) < 1e-8,
-  abs(th[["e_sexf_vc"]]         - 0.89)      < 1e-12,
-  abs(th[["e_dis_healthy_vp"]]  - 1 / 1.23)  < 1e-12,
-  abs(th[["e_fed_fdepot"]]      - 0.88)      < 1e-12
+  abs(th[["cov_sexf_vc"]]         - 0.89)      < 1e-12,
+  abs(th[["cov_dis_healthy_vp"]]  - 1 / 1.23)  < 1e-12,
+  abs(th[["cov_fed_fdepot"]]      - 0.88)      < 1e-12
 )
 ```
 
@@ -750,7 +750,7 @@ the paper reports only MIC50 / MIC90 in Table 4 plus histograms in Figure 2.
 * **`DisStat` re-expressed.** The paper's disease-status indicator is coded 0 =
   healthy, 1 = CAP patient. The model file uses the canonical `DIS_HEALTHY`
   column (1 = healthy) and therefore shifts `lvp` to the CAP-patient state,
-  `log(28 * 1.23) = log(34.4)`, with `e_dis_healthy_vp = 1/1.23`. At
+  `log(28 * 1.23) = log(34.4)`, with `cov_dis_healthy_vp = 1/1.23`. At
   `DIS_HEALTHY = 1` this restores Eq. 8's printed healthy typical Vp of 28 L
   exactly.
 * **Table 2 vs Eq. 8 for the DisStat effect.** Table 2 reports the disease-status

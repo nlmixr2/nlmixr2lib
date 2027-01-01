@@ -148,29 +148,29 @@ Shahraz_2026_savolitinib <- function() {
     lcl <- log(31.7)
     label("Apparent clearance CL/F (L/h)") # Table 1, theta3 CL/F 31.7 L/h
 
-    e_wt_vc <- 0.364
+    cov_wt_vc <- 0.364
     label("Power exponent of body weight / 62.2 kg on V/F (unitless)") # Table 1, theta6 'Vd/F ~ weight' 0.364; Data S1 Vd/F cont,cov equation
-    e_alp_vc <- -0.0866
+    cov_alp_vc <- -0.0866
     label("Power exponent of baseline alkaline phosphatase / 89 U/L on V/F (unitless)") # Table 1, theta23 'Vd/F ~ BALP' -0.0866; Data S1
-    e_alp_cl <- -0.0932
+    cov_alp_cl <- -0.0932
     label("Power exponent of baseline alkaline phosphatase / 89 U/L on CL/F (unitless)") # Table 1, theta24 'CL/F ~ BALP' -0.0932; Data S1
-    e_tbili_cl <- -0.118
+    cov_tbili_cl <- -0.118
     label("Power exponent of baseline total bilirubin / 8.5 umol/L on CL/F (unitless)") # Table 1, theta8 'CL/F ~ BBILI' -0.118; Data S1
-    e_conmed_osimertinib_cl <- 0.119
+    cov_conmed_osimertinib_cl <- 0.119
     label("Fractional change in CL/F with osimertinib co-administration (unitless)") # Table 1, theta10 'CL/F ~ COMB' 0.119; Data S1 (1 + 0.119 for COMB = 1)
-    e_sexf_vc <- -0.160
+    cov_sexf_vc <- -0.160
     label("Fractional change in V/F for females (unitless)") # Table 1, theta11 'Vd/F ~ SEX' -0.160; Data S1 (1 - 0.160 for SEX = 1)
-    e_sexf_cl <- -0.197
+    cov_sexf_cl <- -0.197
     label("Fractional change in CL/F for females (unitless)") # Table 1, theta12 'CL/F ~ SEX' -0.197; Data S1 (1 - 0.197 for SEX = 1)
-    e_race_white_vc <- 0.198
+    cov_race_white_vc <- 0.198
     label("Fractional change in V/F for White patients (unitless)") # Table 1, theta13 'Vd/F ~ RACE (1)' 0.198; Data S1 (1 + 0.198 for RACE = 1)
-    e_race_white_cl <- 0.212
+    cov_race_white_cl <- 0.212
     label("Fractional change in CL/F for White patients (unitless)") # Table 1, theta16 'CL/F ~ RACE (1)' 0.212; Data S1 (1 + 0.212 for RACE = 1)
-    e_race_white_ka <- 0.326
+    cov_race_white_ka <- 0.326
     label("Fractional change in KA for White patients (unitless)") # Table 1, theta19 'KA ~ RACE (1)' 0.326; Data S1 (1 + 0.326 for RACE = 1)
-    e_conmed_ppi_vc <- 0.0981
+    cov_conmed_ppi_vc <- 0.0981
     label("Fractional change in V/F with a concomitant proton pump inhibitor (unitless)") # Table 1, theta9 'Vd/F ~ PPI' 0.0981; Data S1 (1 + 0.0981 for PPI = 1)
-    e_conmed_ppi_ka <- -0.164
+    cov_conmed_ppi_ka <- -0.164
     label("Fractional change in KA with a concomitant proton pump inhibitor (unitless)") # Table 1, theta22 'KA ~ PPI' -0.164; Data S1 (1 - 0.164 for PPI = 1)
 
     etalka ~ 0.435 # Table 1, Omega(1,1) IIV-KA 0.435 (CV 73.8%)
@@ -186,18 +186,18 @@ Shahraz_2026_savolitinib <- function() {
   model({
     # Covariate multipliers (Data S1): continuous power terms and
     # categorical fractional-change terms, multiplied together.
-    cov_ka <- (1 + e_conmed_ppi_ka * CONMED_PPI) *
-      (1 + e_race_white_ka * RACE_WHITE)
-    cov_vc <- (WT / 62.2)^e_wt_vc *
-      (ALP / 89)^e_alp_vc *
-      (1 + e_conmed_ppi_vc * CONMED_PPI) *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_race_white_vc * RACE_WHITE)
-    cov_cl <- (ALP / 89)^e_alp_cl *
-      (TBILI / 8.5)^e_tbili_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_race_white_cl * RACE_WHITE) *
-      (1 + e_conmed_osimertinib_cl * CONMED_OSIMERTINIB)
+    cov_ka <- (1 + cov_conmed_ppi_ka * CONMED_PPI) *
+      (1 + cov_race_white_ka * RACE_WHITE)
+    cov_vc <- (WT / 62.2)^cov_wt_vc *
+      (ALP / 89)^cov_alp_vc *
+      (1 + cov_conmed_ppi_vc * CONMED_PPI) *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_race_white_vc * RACE_WHITE)
+    cov_cl <- (ALP / 89)^cov_alp_cl *
+      (TBILI / 8.5)^cov_tbili_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_race_white_cl * RACE_WHITE) *
+      (1 + cov_conmed_osimertinib_cl * CONMED_OSIMERTINIB)
 
     ka <- exp(lka + etalka) * cov_ka
     vc <- exp(lvc + etalvc) * cov_vc

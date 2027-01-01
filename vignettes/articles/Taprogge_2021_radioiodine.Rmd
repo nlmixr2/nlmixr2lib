@@ -97,7 +97,7 @@ ICRP Publication 128 and ICRP Publication 100 rate constants in `1/day`.
 | `lk_k2_b2` (Kidney 2 -> Blood 2) | `fixed(log(21))` 1/day | Figure 1, p. 1037 (ICRP128) |
 | `lk_k3_bl` (Kidney 3 -> Bladder C) | `fixed(log(288))` 1/day | Figure 1, p. 1037 (ICRP128) |
 | `lk_bl_urine` (Bladder C -> Urine) | `fixed(log(12))` 1/day | Figure 1, p. 1037; Section 2.2, p. 1038 (constant voiding) |
-| `addSd_*`, `propSd_*` (`Awb`, `Athyroid`, `Ablood`, `Apbi`) | `fixed(0)` | Section 2.2, p. 1036 (combined error form stated; values not reported) |
+| `expSd_*`, `propSd_*` (`Awb`, `Athyroid`, `Ablood`, `Apbi`) | `fixed(0)` | Section 2.2, p. 1036 (combined error form stated; values not reported) |
 | 23-compartment linear ODE system | First-order mass-conserving transfers | Figure 1, p. 1037; Section 2.2, pp. 1036-1038 |
 | `Awb` (whole-body retention) | Sum of all 21 non-excreta compartments | Section 2.2, p. 1038 |
 | `Athyroid` (thyroid remnant retention) | `thyroid1 + thyroid2` | Section 2.2, p. 1038 |
@@ -440,7 +440,7 @@ ICRP128 medium-uptake base model peaks at `r round(thy_med_cmax, 1)` MBq
   random effects remain unexplained. Neither random-effect variances (`omega`)
   nor residual-error SDs (`a`, `b`) are reported anywhere in the publication.
   Accordingly, no `eta` parameters are invented and all residual-error SDs
-  (`addSd_*`, `propSd_*`) are encoded as `fixed(0)`, so simulations return
+  (`expSd_*`, `propSd_*` in `lnorm() + propT() + combined1()`) are encoded as `fixed(0)`, so simulations return
   deterministic population typical-value trajectories.
 - **Blood observation mapping (Section 2.2 prose vs. Figure 2c / Figure 3c).**
   Section 2.2 (p. 1038) writes that blood and PBI activity retention data were

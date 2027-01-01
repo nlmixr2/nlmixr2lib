@@ -148,14 +148,14 @@ Ekobena_2025_bictegravir <- function() {
     # equations Pi = Ppop * exp(beta_cov * log(cov_i / covRef) + eta_i) and
     # Pi = Ppop * exp(beta_cov * (cov_i - covRef) / covRef + eta_i).
     # =========================================================================
-    e_wt_cl <- 0.35
+    cov_wt_cl <- 0.35
     label("Body-weight power exponent on apparent clearance (unitless)")
     # Ekobena 2025 Table 2 row 'beta Bodyweight' = 0.35, RSE 19% (bootstrap
     # median 0.36, 95% CI 0.22-0.49). Estimated, NOT fixed at an allometric
     # 0.75. Because the term is written exp(beta * log(BW / 70)), it is
     # algebraically the power form (BW / 70)^0.35.
 
-    e_age_cl <- -0.20
+    cov_age_cl <- -0.20
     label("Age coefficient on apparent clearance, per unit fractional deviation from 51 years (unitless)")
     # Ekobena 2025 Table 2 row 'beta Age' = -0.20, RSE 28% (bootstrap median
     # -0.19, 95% CI -0.31 to -0.08). The coefficient multiplies the
@@ -206,7 +206,7 @@ Ekobena_2025_bictegravir <- function() {
     #    form rather than the algebraically identical power form, so that the
     #    source trace is a literal one. BWRef = 70 kg and AgeM = 51 years.
     cl <- exp(lcl + etalcl) *
-      exp(e_wt_cl * log(WT / 70) + e_age_cl * (AGE - 51) / 51)
+      exp(cov_wt_cl * log(WT / 70) + cov_age_cl * (AGE - 51) / 51)
 
     # No between-subject variability on V (dBICc = +8.4 when it was added) and
     # no covariate was retained on it, so vc is the typical value for every

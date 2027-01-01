@@ -10,6 +10,7 @@ example_models:
 - Siebinga_2023_lu177psma617.R
 - Nguyen_2026_linezolid.R
 - Kreuer_2014_propofol_lungcmt.R
+- Nixon_2022_ketoprofen_pge2_piglet.R
 - Goryanin_2026_semaglutide_aging_qsp.R
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

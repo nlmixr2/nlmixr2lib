@@ -312,17 +312,17 @@ Gidal_2018_eslicarbazepine <- function() {
 
     # ----- Covariate effects on CL/F (all ADDITIVE, in L/h, inside the
     # ----- bracket; the CrCL power term multiplies the whole bracket) -----
-    e_dose_cbz_mgd_cl <- 1.08 ; label("Additional apparent oral clearance at a concomitant carbamazepine dose of 800 mg/day (L/h)")  # Table S-2, 'Additional CL/F when carbamazepine dose = 800 mg' 1.08 L/h, 5.4% SEM; Eq. E-1
-    e_dose_cbz_mgd_cl_pow <- 0.411 ; label("Power exponent on (carbamazepine daily dose / 800 mg/day) in the clearance increment (unitless)")  # Table S-2, 'Power term for effect of carbamazepine dose on CL/F' 0.411, 35.8% SEM. Check: at 400 and 1,200 mg/day the bracket rises to 3.242 and 3.706 L/h, i.e. 33.4% and 52.5% above 2.43, matching Appendix S1 exactly
-    e_pblike_cl <- 1.24 ; label("Additional apparent oral clearance with concomitant phenobarbital, phenytoin or primidone (L/h)")  # Table S-2, 'Additive shift of concomitant phenobarbital or phenobarbital-like EIAED on CL/F' 1.24 L/h, 6.7% SEM. Check: (2.43+1.24)/2.43 = 1.510, the 51.0% increase stated in Appendix S1, and the reciprocal 33.8% AUCss reduction
-    e_wt_cl <- 0.0132 ; label("Slope of body weight on apparent oral clearance, centred at 70 kg (L/h/kg)")  # Table S-2, 'Slope term for effect of body weight on CL/F' 0.0132 L/h/kg, 24.0% SEM. Check: 62, 70, 81 kg give 2.32, 2.43, 2.58 L/h as printed
-    e_crcl_cl <- 0.195 ; label("Power exponent on (creatinine clearance / 115.7 mL/min) applied to the whole clearance bracket (unitless)")  # Table S-2, 'Power term for effect of CrCL on CL/F' 0.195, 33.9% SEM. Check: 120, 80, 50 mL/min give 2.45, 2.26, 2.06 L/h as printed
+    cov_dose_cbz_mgd_cl <- 1.08 ; label("Additional apparent oral clearance at a concomitant carbamazepine dose of 800 mg/day (L/h)")  # Table S-2, 'Additional CL/F when carbamazepine dose = 800 mg' 1.08 L/h, 5.4% SEM; Eq. E-1
+    cov_dose_cbz_mgd_cl_pow <- 0.411 ; label("Power exponent on (carbamazepine daily dose / 800 mg/day) in the clearance increment (unitless)")  # Table S-2, 'Power term for effect of carbamazepine dose on CL/F' 0.411, 35.8% SEM. Check: at 400 and 1,200 mg/day the bracket rises to 3.242 and 3.706 L/h, i.e. 33.4% and 52.5% above 2.43, matching Appendix S1 exactly
+    cov_pblike_cl <- 1.24 ; label("Additional apparent oral clearance with concomitant phenobarbital, phenytoin or primidone (L/h)")  # Table S-2, 'Additive shift of concomitant phenobarbital or phenobarbital-like EIAED on CL/F' 1.24 L/h, 6.7% SEM. Check: (2.43+1.24)/2.43 = 1.510, the 51.0% increase stated in Appendix S1, and the reciprocal 33.8% AUCss reduction
+    cov_wt_cl <- 0.0132 ; label("Slope of body weight on apparent oral clearance, centred at 70 kg (L/h/kg)")  # Table S-2, 'Slope term for effect of body weight on CL/F' 0.0132 L/h/kg, 24.0% SEM. Check: 62, 70, 81 kg give 2.32, 2.43, 2.58 L/h as printed
+    cov_crcl_cl <- 0.195 ; label("Power exponent on (creatinine clearance / 115.7 mL/min) applied to the whole clearance bracket (unitless)")  # Table S-2, 'Power term for effect of CrCL on CL/F' 0.195, 33.9% SEM. Check: 120, 80, 50 mL/min give 2.45, 2.26, 2.06 L/h as printed
 
     # ----- Covariate effects on V/F (additive shifts in L applied BEFORE
     # ----- the weight power term) -----
-    e_sexf_vc <- -9.9 ; label("Additive shift in apparent volume of distribution for females versus males of the same body weight (L)")  # Table S-2, 'Additive shift of female gender on V/F' -9.9 L, 18.2% SEM; Eq. E-2
-    e_pblike_vc <- 12.0 ; label("Additive shift in apparent volume of distribution with concomitant phenobarbital, phenytoin or primidone (L)")  # Table S-2, 'Additive shift of concomitant phenobarbital or phenobarbital-like EIAED on V/F' 12.0 L, 30.3% SEM. Check: 12.0/61.3 = 19.6%, the increase stated in Appendix S1
-    e_wt_vc <- 0.617 ; label("Power exponent on (body weight / 70 kg) applied to the whole volume bracket (unitless)")  # Table S-2, 'Power term for effect of body weight on V/F' 0.617, 15.0% SEM. Check: 62 and 81 kg give 56.9 and 67.1 L, the two printed values -- note Appendix S1 mislabels those weights as 61 and 79 kg; see vignette Errata item 1
+    cov_sexf_vc <- -9.9 ; label("Additive shift in apparent volume of distribution for females versus males of the same body weight (L)")  # Table S-2, 'Additive shift of female gender on V/F' -9.9 L, 18.2% SEM; Eq. E-2
+    cov_pblike_vc <- 12.0 ; label("Additive shift in apparent volume of distribution with concomitant phenobarbital, phenytoin or primidone (L)")  # Table S-2, 'Additive shift of concomitant phenobarbital or phenobarbital-like EIAED on V/F' 12.0 L, 30.3% SEM. Check: 12.0/61.3 = 19.6%, the increase stated in Appendix S1
+    cov_wt_vc <- 0.617 ; label("Power exponent on (body weight / 70 kg) applied to the whole volume bracket (unitless)")  # Table S-2, 'Power term for effect of body weight on V/F' 0.617, 15.0% SEM. Check: 62 and 81 kg give 56.9 and 67.1 L, the two printed values -- note Appendix S1 mislabels those weights as 61 and 79 kg; see vignette Errata item 1
 
     # ----- Interindividual variability -----
     # Table S-2 reports IIV as %CV; the variance on the log scale is
@@ -369,18 +369,18 @@ Gidal_2018_eslicarbazepine <- function() {
     # separate carbamazepine indicator is needed. The creatinine-clearance
     # power term scales the whole bracket, inducer increments included.
     cl <- (exp(lcl) +
-      e_dose_cbz_mgd_cl * (DOSE_CBZ_MGD / 800)^e_dose_cbz_mgd_cl_pow +
-      e_pblike_cl * flag_pblike +
-      e_wt_cl * (WT - 70)) *
-      (CRCL / 115.7)^e_crcl_cl *
+      cov_dose_cbz_mgd_cl * (DOSE_CBZ_MGD / 800)^cov_dose_cbz_mgd_cl_pow +
+      cov_pblike_cl * flag_pblike +
+      cov_wt_cl * (WT - 70)) *
+      (CRCL / 115.7)^cov_crcl_cl *
       exp(etalcl)
 
     # Eq. E-2. The sex and inducer shifts are absolute litres applied
     # before the allometric term, not multipliers.
     vc <- (exp(lvc) +
-      e_sexf_vc * SEXF +
-      e_pblike_vc * flag_pblike) *
-      (WT / 70)^e_wt_vc *
+      cov_sexf_vc * SEXF +
+      cov_pblike_vc * flag_pblike) *
+      (WT / 70)^cov_wt_vc *
       exp(etalvc)
 
     kel <- cl / vc

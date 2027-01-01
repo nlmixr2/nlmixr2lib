@@ -16,7 +16,7 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
   dosing <- c("depot", "depot_amantadine")
 
   # Viral life-cycle state with no canonical analogue in
-  # inst/references/compartment-names.md (`target`, `infected` and `virus` are
+  # data-raw/registers/compartments/ (`target`, `infected` and `virus` are
   # canonical); the amantadine PK states carry a sibling-drug suffix that is
   # not registered as a metabolite suffix.
   paper_specific_compartments <- c(

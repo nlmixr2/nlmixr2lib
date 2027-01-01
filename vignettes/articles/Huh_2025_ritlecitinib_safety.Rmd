@@ -69,9 +69,9 @@ below collect them.
 | Parameter | Value | Source |
 |---|---|---|
 | `e0` (intercept, placebo, 0.5 h) | -2.76 ms | Table 2 'Intercept' |
-| `e_ntime1_e0` ... `e_ntime24_e0` | 0.702, 1.91, 1.16, -2.73, 1.09, 1.96, 2.25 ms | Table 2 'Time effect' rows (1, 2, 4, 8, 12, 16, 24 h) |
-| `e_on_treatment_e0` | -0.354 ms | Table 2 'Treatment effect' |
-| `e_qtc_bl_e0` | -0.208 | Table 2 'Baseline effect' |
+| `cov_ntime1_e0` ... `cov_ntime24_e0` | 0.702, 1.91, 1.16, -2.73, 1.09, 1.96, 2.25 ms | Table 2 'Time effect' rows (1, 2, 4, 8, 12, 16, 24 h) |
+| `cov_on_treatment_e0` | -0.354 ms | Table 2 'Treatment effect' |
+| `cov_qtc_bl_e0` | -0.208 | Table 2 'Baseline effect' |
 | `slope` | 0.000213 ms per ng/mL | Table 2 'Slope'; Results '0.213 ms ... per 1000 ng/mL' |
 | `etae0`, `etaslope` | SD 4.37 ms and 3.75e-7 ms per ng/mL, correlation 5.84e-5 | Table 2 omega rows (read as nlme SDs and a correlation; see Assumptions) |
 | `addSd` | 5.05 ms | Table 2 'Residual Variability' |
@@ -82,12 +82,12 @@ below collect them.
 | Parameter | Value | Source |
 |---|---|---|
 | `lcirc0` | 1.65 x 10^9/L | Table 2 'Circ 0' |
-| `e_age_circ0` | -0.153 (power of AGE/45) | Table 2; Results equation circ0 = pop x (Age/45)^-0.153 |
-| `e_sexf_circ0` | 0.0609 | Table 2 'Effect of Female on Circ 0'; Results '6% higher' |
+| `cov_age_circ0` | -0.153 (power of AGE/45) | Table 2; Results equation circ0 = pop x (Age/45)^-0.153 |
+| `cov_sexf_circ0` | 0.0609 | Table 2 'Effect of Female on Circ 0'; Results '6% higher' |
 | `lmtt` | 3.12 days | Table 2 'MTT' |
 | `lgamma` | 0.0154 | Table 2 'gamma' |
 | `lemax` | 1 (fixed) | Table 2 'E max 1 fix' |
-| `e_circ0_emax` | -1.6 | Table 2; Results Emax = pop Emax x (circ0/pop circ0)^-1.6 |
+| `cov_circ0_emax` | -1.6 | Table 2; Results Emax = pop Emax x (circ0/pop circ0)^-1.6 |
 | `lec50` | 25,800 ng/mL | Table 2 'EC 50' |
 | `etalcirc0` | 0.0493 | Table 2 'omega^2 CIRC0' |
 | `propSd` | 0.187 | Table 2 'Residual Error'; Supplement 2 $ERROR (proportional, $SIGMA 1 FIX) |
@@ -100,18 +100,18 @@ below collect them.
 | Model | Parameter | Value | Source |
 |---|---|---|---|
 | Infections | `lbase` | -9.00 | Table 2 'Intercept (theta 0)' |
-| Infections | `e_region_asia_lbase` | -1.31 | Table 2 'Effect of Asia (geographical location)' |
-| Infections | `e_sexf_lbase` | 0.748 | Table 2 'Effect of female sex' |
+| Infections | `cov_region_asia_lbase` | -1.31 | Table 2 'Effect of Asia (geographical location)' |
+| Infections | `cov_sexf_lbase` | 0.748 | Table 2 'Effect of female sex' |
 | Infections | `slope` | 0.0989 per sqrt(ng/mL) | Table 2 'Slope (theta Cave)' |
 | Herpes zoster | `lbase` | -11.3 | Table 2 |
-| Herpes zoster | `e_age_lbase` | 0.0396 per year | Table 2 'Effect of age (referenced to 34 years)' |
+| Herpes zoster | `cov_age_lbase` | 0.0396 per year | Table 2 'Effect of age (referenced to 34 years)' |
 | Herpes zoster | `slope` | 0.0873 per sqrt(ng/mL) | Table 2 |
 | Rash | `lbase` | -6.02 | Table 2 |
-| Rash | `e_alopecia_areata_lbase` | -2.86 | Table 2 'Effect of AA patients' |
-| Rash | `e_vitiligo_lbase` | -2.73 | Table 2 'Effect of Vitiligo patients' |
-| Rash | `e_region_asia_lbase` | 0.632 | Table 2 |
-| Rash | `e_age_lbase` | -0.0185 per year | Table 2 |
-| Rash | `e_sexf_lbase` | 0.521 | Table 2 |
+| Rash | `cov_alopecia_areata_lbase` | -2.86 | Table 2 'Effect of AA patients' |
+| Rash | `cov_vitiligo_lbase` | -2.73 | Table 2 'Effect of Vitiligo patients' |
+| Rash | `cov_region_asia_lbase` | 0.632 | Table 2 |
+| Rash | `cov_age_lbase` | -0.0185 per year | Table 2 |
+| Rash | `cov_sexf_lbase` | 0.521 | Table 2 |
 | Rash | `slope` | 0.142 per sqrt(ng/mL) | Table 2 |
 | All | log(lambda) = theta0 + log(t) + slope x sqrt(Cave) + covariates | | Equation 3; square root selected by AIC (Supplement 2) |
 

@@ -1,0 +1,527 @@
+---
+title: "Clavulanic acid (Schouwenburg 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clavulanic acid (Schouwenburg 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Schouwenburg_2023_clavulanicAcid"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Source: PAGE 31 (2023) Abstr 10502
+  (<https://www.page-meeting.org/?abstract=10502>).
+  This conference abstract is the sole source for this model; no journal full
+  text corresponds to this two-dataset parameterization.
+
+This model is an earlier two-dataset conference-abstract analysis by the same
+research group that later published the expanded four-dataset journal model
+packaged as `modellib("Schouwenburg_2025_clavulanicAcid")`. Although both are
+one-compartment oral/IV models with interindividual variability on clearance
+only, `Schouwenburg_2023_clavulanicAcid` retains no covariates and reports
+per-kg CL (0.2 L/h/kg), V = 0.3 L (encoded as 0.3 L/kg), F = 14%, ka = 0.4 1/h,
+and an unreported additive residual error, whereas
+`Schouwenburg_2025_clavulanicAcid` includes fixed weight allometry (reference
+3.9 kg) plus an estimated postnatal-age power effect on CL (0.675 L/h, V = 1.88
+L, F = 24.4%, ka = 0.781 1/h) and a 77.8% proportional residual error.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(
+    pop,
+    function(x) paste(as.character(x), collapse = "; "),
+    character(1)
+  )
+) |>
+  knitr::kable(
+    caption = "Study population recorded in the model's `population` metadata."
+  )
+```
+
+The Schouwenburg 2023 PAGE abstract pooled two neonatal cohorts: Rotterdam, the
+Netherlands (amoxicillin/clavulanic acid 4:1; Keij et al. 2022, RAIN trial) and
+Durham, United States (ticarcillin/clavulanic acid 30:1; Watt et al. 2019). The
+combined cohort comprised 60 (pre-)term neonates (15 intravenous, 45 oral)
+contributing 158 clavulanic acid blood concentrations (76 intravenous and 82
+oral). Median (range) baseline demographics reported in the abstract Methods
+were gestational age 39.4 weeks (23-41.7), postnatal age 40 days (6-44), and
+body weight 3.4 kg (0.6-4.5). Sex distribution, race/ethnicity, and exact dose
+ranges were not reported in the abstract.
+
+The same information is available programmatically via
+`readModelDb("Schouwenburg_2023_clavulanicAcid")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Schouwenburg_2023_clavulanicAcid.R`. The
+table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (ka) | 0.4 1/h | PAGE 31 (2023) Abstr 10502 Results ("population absorption coefficient of 0.4 h^-1") |
+| `lcl` (CL) | 0.2 L/h/kg | PAGE 31 (2023) Abstr 10502 Results ("0.2 L/h/kg for clearance") |
+| `lvc` (V) | 0.3 L/kg (printed as 0.3 L) | PAGE 31 (2023) Abstr 10502 Results ("0.3 L for the volume of distribution"; printed without `/kg`, encoded as L/kg -- see Errata) |
+| `lfdepot` (F) | 0.14 (14%) | PAGE 31 (2023) Abstr 10502 Results ("14% for bioavailability") |
+| `etalcl` (IIV on CL) | omega^2 = 0.356076 (65.4% CV; shrinkage 15%) | PAGE 31 (2023) Abstr 10502 Results ("unexplained variability of 65.4% and shrinkage of 15%"); converted via `omega^2 = log(CV^2 + 1)` |
+| `addSd` (additive RUV) | fixed(0) (unreported) | PAGE 31 (2023) Abstr 10502 Results ("one-compartment model with an additive residual error"; magnitude not reported -- see Errata) |
+| Screened covariates (not retained) | PNA, GA, sex, weight | PAGE 31 (2023) Abstr 10502 Methods and Results ("allometric scaling as well as other morphometric relationships were tested, but were not able to improve model fit") |
+| `d/dt(depot) <- -ka * depot` | n/a | PAGE 31 (2023) Abstr 10502 Results (one-compartment model with first-order oral absorption) |
+| `d/dt(central) <- ka * depot - kel * central` | n/a | PAGE 31 (2023) Abstr 10502 Results (one-compartment linear elimination, IV and oral routes) |
+| `f(depot) <- exp(lfdepot)` | n/a | PAGE 31 (2023) Abstr 10502 Methods and Results (oral bioavailability 14%; IV administered directly into `central`) |
+
+# Structural verification (closed-form gates)
+
+Before running stochastic cohort simulations, the ODE implementation is checked
+against exact closed-form identities for a one-compartment model with
+first-order oral absorption and IV bolus dosing.
+
+```{r closed-form}
+cl_typ <- 0.2    # L/h/kg
+vc_typ <- 0.3    # L/kg
+ka_typ <- 0.4    # 1/h
+f_typ  <- 0.14   # fraction
+kel_typ <- cl_typ / vc_typ
+t_half_typ <- log(2) / kel_typ
+
+# Single IV bolus (5 mg/kg into central) and single oral dose (7.5 mg/kg into depot)
+ev_iv_cf <- rxode2::et(amt = 5, cmt = "central") |>
+  rxode2::et(seq(0, 36, by = 0.01), cmt = "central") |>
+  as.data.frame()
+s_iv_cf <- rxode2::rxSolve(
+  ui, ev_iv_cf, omega = NA,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(s_iv_cf$Cc), all(s_iv_cf$Cc >= -1e-6 * max(s_iv_cf$Cc)))
+
+ev_or_cf <- rxode2::et(amt = 7.5, cmt = "depot") |>
+  rxode2::et(seq(0, 36, by = 0.01), cmt = "central") |>
+  as.data.frame()
+s_or_cf <- rxode2::rxSolve(
+  ui, ev_or_cf, omega = NA,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(s_or_cf$Cc), all(s_or_cf$Cc >= -1e-6 * max(s_or_cf$Cc)))
+
+# Exact analytic concentration-time profiles at observation grid times
+t_iv_pos <- s_iv_cf$time[s_iv_cf$time > 0 & s_iv_cf$time <= 12]
+c_iv_sim <- s_iv_cf$Cc[s_iv_cf$time > 0 & s_iv_cf$time <= 12]
+c_iv_ana <- (5 / vc_typ) * exp(-kel_typ * t_iv_pos)
+iv_max_rel_err <- max(abs(c_iv_sim / c_iv_ana - 1))
+
+t_or_pos <- s_or_cf$time[s_or_cf$time > 0 & s_or_cf$time <= 12]
+c_or_sim <- s_or_cf$Cc[s_or_cf$time > 0 & s_or_cf$time <= 12]
+c_or_ana <- (f_typ * 7.5 * ka_typ / (vc_typ * (ka_typ - kel_typ))) *
+  (exp(-kel_typ * t_or_pos) - exp(-ka_typ * t_or_pos))
+or_max_rel_err <- max(abs(c_or_sim / c_or_ana - 1))
+
+gates <- tibble::tibble(
+  Gate = c(
+    "IV C(0) = Dose / V",
+    "IV profile max relative error (0-12 h)",
+    "Oral profile max relative error (0-12 h)",
+    "Typical CL = 0.2 L/h/kg",
+    "Typical V = 0.3 L/kg"
+  ),
+  Analytic = c(5 / vc_typ, 0, 0, cl_typ, vc_typ),
+  Simulated = c(
+    s_iv_cf$Cc[s_iv_cf$time == 0][1],
+    iv_max_rel_err,
+    or_max_rel_err,
+    s_iv_cf$cl[1],
+    s_iv_cf$vc[1]
+  )
+)
+
+gates |>
+  knitr::kable(
+    digits = 6,
+    caption = "Closed-form structural verification of the packaged ODE model."
+  )
+
+# Numeric LSODA with rtol = 1e-10, atol = 1e-12 achieves <1e-8 relative error
+stopifnot(
+  abs(s_iv_cf$Cc[s_iv_cf$time == 0][1] / (5 / vc_typ) - 1) < 1e-8,
+  iv_max_rel_err < 1e-6,
+  or_max_rel_err < 1e-6,
+  abs(s_iv_cf$cl[1] - cl_typ) < 1e-12,
+  abs(s_iv_cf$vc[1] - vc_typ) < 1e-12
+)
+```
+
+# Virtual cohort
+
+Original individual data are not publicly available, and the conference abstract
+does not report specific dosing regimens or figures. Because no covariates were
+retained in the final model and dosing is per kilogram (`mg/kg`), the virtual
+cohort below simulates two representative neonatal arms (`n = 200` per arm) to
+characterize single-dose and repeated q8h profiles across the two administration
+routes included in the pooled analysis:
+
+1. **IV 5 mg/kg q8h** (bolus into `central`; representative intravenous neonatal
+   clavulanic acid dose).
+2. **Oral 7.5 mg/kg q8h** (into `depot`; corresponding to 22.5 mg/kg/day
+   clavulanic acid from 90 mg/kg/day of a 4:1 amoxicillin/clavulanic acid
+   regimen).
+
+```{r cohort}
+set.seed(202310502L)
+n_arm <- 200L
+
+make_cohort <- function(n, amt_mgkg, route_cmt, treatment_label,
+                        id_offset = 0L, ii = NULL, until = NULL,
+                        obs_times = seq(0, 12, by = 0.1)) {
+  if (is.null(ii)) {
+    one <- rxode2::et(amt = amt_mgkg, cmt = route_cmt) |>
+      rxode2::et(obs_times, cmt = "central") |>
+      as.data.frame()
+  } else {
+    one <- rxode2::et(amt = amt_mgkg, cmt = route_cmt, ii = ii, until = until) |>
+      rxode2::et(obs_times, cmt = "central") |>
+      as.data.frame()
+  }
+  rows <- lapply(seq_len(n), function(i) {
+    one$id <- id_offset + i
+    one
+  })
+  out <- dplyr::bind_rows(rows)
+  out$treatment <- treatment_label
+  out
+}
+
+# Single-dose event table (0-12 h) for route VPC comparison
+events_sd <- dplyr::bind_rows(
+  make_cohort(
+    n = n_arm, amt_mgkg = 5, route_cmt = "central",
+    treatment_label = "IV 5 mg/kg single dose", id_offset = 0L,
+    obs_times = seq(0, 12, by = 0.1)
+  ),
+  make_cohort(
+    n = n_arm, amt_mgkg = 7.5, route_cmt = "depot",
+    treatment_label = "Oral 7.5 mg/kg single dose", id_offset = n_arm,
+    obs_times = seq(0, 12, by = 0.1)
+  )
+)
+stopifnot(!anyDuplicated(events_sd[, c("id", "time", "evid")]))
+
+# Repeated q8h event table (0-48 h) for day-2 (24-48 h) %T > CT exploration
+events_md <- dplyr::bind_rows(
+  make_cohort(
+    n = n_arm, amt_mgkg = 5, route_cmt = "central",
+    treatment_label = "IV 5 mg/kg q8h", id_offset = 0L,
+    ii = 8, until = 40, obs_times = seq(0, 48, by = 0.1)
+  ),
+  make_cohort(
+    n = n_arm, amt_mgkg = 7.5, route_cmt = "depot",
+    treatment_label = "Oral 7.5 mg/kg q8h", id_offset = n_arm,
+    ii = 8, until = 40, obs_times = seq(0, 48, by = 0.1)
+  )
+)
+stopifnot(!anyDuplicated(events_md[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  ui, events = events_sd, keep = c("treatment"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_sd$Cc), all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+
+sim_md <- rxode2::rxSolve(
+  ui, events = events_md, keep = c("treatment"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_md$Cc), all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)))
+```
+
+# Simulated concentration-time profiles and target attainment
+
+The PAGE conference abstract contains no figures to replicate numerically; the
+two plots below illustrate the structural behaviour and between-subject spread
+(65.4% CV on clearance) implied by the reported parameters.
+
+```{r figure-single-dose}
+vpc_sd <- sim_sd |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sd, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-4), ymax = pmax(Q95, 1e-4)), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Clavulanic acid concentration (mg/L)",
+    title = "Single-dose clavulanic acid concentration-time VPC (n = 200 per arm)",
+    caption = paste(
+      "Median and 5th-95th percentile intervals from Schouwenburg 2023",
+      "(65.4% CV IIV on CL; additive RUV fixed to 0 as unreported)."
+    )
+  ) +
+  theme_bw()
+```
+
+The abstract notes that *"The percentage of free time above the minimal
+inhibitor concentration was simulated as a theoretical target for clavulanic
+acid pharmacodynamics"*, without reporting a specific target threshold or
+protein-binding correction. The figure below summarizes day-2 (24-48 h)
+attainment of total-concentration `%T > CT` across four representative
+thresholds (0.25, 0.5, 1, and 2 mg/L) for the repeated q8h IV and oral regimens.
+
+```{r figure-pta}
+CTs <- c(0.25, 0.5, 1, 2)
+win_md <- sim_md |>
+  dplyr::filter(time >= 24, time <= 48)
+
+pct_long <- dplyr::bind_rows(lapply(CTs, function(ct) {
+  win_md |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(pct_T = 100 * mean(Cc > ct), .groups = "drop") |>
+    dplyr::mutate(CT = ct)
+}))
+
+xs <- seq(0, 100, by = 2)
+pta_curve <- dplyr::bind_rows(lapply(
+  split(pct_long, list(pct_long$treatment, pct_long$CT)),
+  function(d) {
+    if (!nrow(d)) return(NULL)
+    tibble::tibble(
+      treatment = d$treatment[1],
+      CT = d$CT[1],
+      threshold_pct = xs,
+      PTA = vapply(xs, function(x) 100 * mean(d$pct_T >= x), numeric(1))
+    )
+  }
+))
+
+ggplot(pta_curve, aes(threshold_pct, PTA, colour = factor(CT))) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "% T > CT during 24-48 h (total concentration)",
+    y = "Percentage of virtual neonates attaining target",
+    colour = "CT (mg/L)",
+    title = "Illustrative day-2 target attainment under q8h IV and oral dosing",
+    caption = paste(
+      "Simulated from Schouwenburg 2023 (n = 200 per arm).",
+      "No protein-binding correction was reported in the abstract."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Schouwenburg 2023 reports no NCA table, so there are no published Cmax, Tmax,
+AUC, or half-life values to compare against. PKNCA is therefore run on dense
+typical-value single-dose profiles for both routes (IV 5 mg/kg and oral
+7.5 mg/kg) and compared against the exact **analytic** closed-form solution of
+the one-compartment model.
+
+```{r pknca}
+nca_grid <- tibble::tribble(
+  ~treatment,                   ~amt, ~cmt,      ~route,
+  "IV 5 mg/kg single dose",      5.0, "central", "intravascular",
+  "Oral 7.5 mg/kg single dose",  7.5, "depot",   "extravascular"
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_nca <- dplyr::bind_rows(lapply(seq_len(nrow(nca_grid)), function(i) {
+  r <- nca_grid[i, ]
+  ev <- rxode2::et(amt = r$amt, cmt = r$cmt) |>
+    rxode2::et(seq(0, 24, by = 0.02), cmt = "central") |>
+    as.data.frame()
+  ev$id <- r$id
+  ev$treatment <- r$treatment
+  ev
+}))
+stopifnot(!anyDuplicated(ev_nca[, c("id", "time", "evid")]))
+
+sim_nca_raw <- rxode2::rxSolve(
+  ui, events = ev_nca, omega = NA,
+  rtol = 1e-10, atol = 1e-12,
+  keep = c("treatment"),
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_nca_raw$Cc),
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc))
+)
+
+# Trim only the post-peak tail where Cc has decayed into ODE integrator noise,
+# while preserving the time = 0 row needed by PKNCA.
+sim_nca <- sim_nca_raw |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (existing time = 0 rows win via .keep_all = TRUE:
+# Dose/V for IV bolus, 0 for oral).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::left_join(nca_grid |> dplyr::select(id, route), by = "id")
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "route", doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+## Comparison against analytic NCA
+
+```{r nca_compare}
+tmax_or <- log(ka_typ / kel_typ) / (ka_typ - kel_typ)
+cmax_or <- (f_typ * 7.5 * ka_typ / (vc_typ * (ka_typ - kel_typ))) *
+  (exp(-kel_typ * tmax_or) - exp(-ka_typ * tmax_or))
+# Flip-flop kinetics on the oral route: ka (0.4 1/h) < kel (0.667 1/h), so the
+# oral terminal slope is governed by ka rather than kel.
+t_half_or_terminal <- log(2) / min(ka_typ, kel_typ)
+
+analytic_nca <- tibble::tribble(
+  ~treatment,                   ~cmax,        ~tmax,   ~aucinf.obs,            ~half.life,
+  "IV 5 mg/kg single dose",      5 / vc_typ,   0,       5 / cl_typ,             t_half_typ,
+  "Oral 7.5 mg/kg single dose",  cmax_or,      tmax_or, f_typ * 7.5 / cl_typ,   t_half_or_terminal
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = analytic_nca,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated NCA vs. the analytic closed-form solution",
+    "(Schouwenburg 2023 publishes no NCA table).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_gate, echo = FALSE}
+pd <- suppressWarnings(as.numeric(gsub("[^0-9.eE+-]", "", cmp[["% diff"]])))
+stopifnot(all(abs(pd[!is.na(pd)]) < 5))
+```
+
+All simulated NCA parameters for both IV and oral administration agree with the
+closed-form analytic solution to well within 5% (with no starred rows and no
+time-zero AUC warnings). Because `ka = 0.4 1/h` is slower than `kel = 0.667 1/h`
+(`CL / V = 0.2 / 0.3`), the oral profile exhibits flip-flop kinetics: its
+apparent terminal half-life is `log(2) / ka = 1.73 h`, whereas the IV profile
+recovers the elimination half-life `log(2) / kel = 1.04 h`.
+
+# Assumptions and deviations
+
+- **Conference-abstract source.** All parameter values come from the PAGE 31
+  (2023) conference abstract (Abstr 10502), which is the sole source for this
+  model. No parameter standard errors, bootstrap confidence intervals,
+  dose-level tables, or published figures appear in the abstract.
+
+- **Errata -- central volume units (`0.3 L` printed without `/kg`).** The
+  abstract Results state *"0.2 L/h/kg for clearance, 0.3 L for the volume of
+  distribution and 14% for bioavailability"* and state that *"Allometric scaling
+  as well as other morphometric relationships were tested, but were not able to
+  improve model fit"*. Printing `V = 0.3 L` without `/kg` alongside `CL = 0.2
+  L/h/kg` is dimensionally inconsistent unless body weight enters the model, and
+  an absolute volume of 0.3 L in neonates with median weight 3.4 kg would
+  correspond to 0.088 L/kg and an unphysiologically short elimination half-life
+  of 0.31 h (compared with 1.93 h in the group's later four-dataset analysis
+  `Schouwenburg_2025_clavulanicAcid`, where `V = 1.88 L` at 3.9 kg, or 0.48
+  L/kg). The packaged model therefore treats `0.3` as `0.3 L/kg` (implying a
+  typical elimination half-life of 1.04 h) and uses weight-normalized dosing
+  (`units$dosing = "mg/kg"`), preserving the abstract's no-covariate structure
+  and exact dimensional consistency. Users who wish to evaluate the literal
+  unscaled-volume reading (`V = 0.3 L` with `CL = 0.2 * WT L/h`) should be aware
+  that it produces roughly 3.4-fold higher peak concentrations and a 3.4-fold
+  shorter half-life at the 3.4 kg cohort median.
+
+- **Errata -- additive residual error encoded as `fixed(0)`.** The abstract
+  states that *"A one-compartment model with an additive residual error best
+  described clavulanic acid pharmacokinetics"*, but does not report the numeric
+  magnitude of the additive error SD. Rather than substituting a class-typical
+  placeholder, the model encodes `addSd <- fixed(0)` so simulated observations
+  carry between-subject variability on clearance without invented residual
+  noise.
+
+- **IIV conversion (`omega^2 = log(CV^2 + 1)`).** The abstract reports
+  clearance IIV as 65.4% (shrinkage 15%). Using the exact log-normal variance
+  conversion `omega^2 = log(0.654^2 + 1) = 0.356076` reproduces `sqrt(exp(omega^2)
+  - 1) = 65.4% CV`. Under the direct-square approximation `CV^2 = 0.427716`
+  (used in `Schouwenburg_2025_clavulanicAcid` where CV was smaller at 37.7%),
+  the implied log-normal CV would be 73.1%.
+
+- **Assay matrix wording.** The abstract Methods refer to *"158 clavulanic acid
+  blood concentrations"* without distinguishing plasma from whole blood;
+  `compartmentData$central$specimen` is accordingly set to `"whole blood"` to
+  match the abstract's wording. The later journal publication
+  (`Schouwenburg_2025_clavulanicAcid`), which pools these two cohorts with two
+  additional ICU datasets, specifies plasma concentrations.
+
+- **Relationship to `Schouwenburg_2025_clavulanicAcid`.** Both models come from
+  the same Rotterdam-led group and share a one-compartment oral/IV structure
+  with IIV on clearance only, reusing the same canonical parameter names
+  (`lcl`, `lvc`, `lka`, `lfdepot`, `etalcl`). This 2023 abstract model is a
+  distinct, earlier two-dataset fit with no retained covariates and different
+  parameter estimates (`CL = 0.2 L/h/kg`, `V = 0.3 L/kg`, `F = 14%`, `ka = 0.4
+  1/h`, `IIV CL = 65.4%`), whereas `Schouwenburg_2025_clavulanicAcid` adds two
+  paediatric/cardiac ICU datasets (N = 89, 403 samples) and retains weight
+  allometry plus a postnatal-age power effect on clearance.

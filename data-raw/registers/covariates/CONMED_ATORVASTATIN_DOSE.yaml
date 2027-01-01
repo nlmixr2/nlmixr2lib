@@ -41,6 +41,10 @@ example_models:
 - Mercier_2014_tramadol_tapentadol_mbma.R
 - Mandema_2005_gemcabene_mbma.R
 - Maringwa_2025_venlafaxine_fluoxetine_mbma.R
+- Jadhav_2022_bempedoicAcid_atorvastatin.R
+- Jadhav_2022_bempedoicAcid_simvastatin.R
+- Jadhav_2022_bempedoicAcid_rosuvastatin.R
+- Jadhav_2022_bempedoicAcid_pravastatin.R
 notes: 'Reference: 0 (the drug is not given in this arm; equivalent to "this drug-arm
   contributes 0 to its dose-effect term"). The `CONMED_<drug>_DOSE` shape replaces
   the earlier `DOSE_<drug>` / `DOSE_<drug>_<unit>` names (which conflated a covariate

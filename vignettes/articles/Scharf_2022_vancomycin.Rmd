@@ -1,0 +1,409 @@
+---
+title: "Vancomycin with CytoSorb hemoadsorption (Scharf 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin with CytoSorb hemoadsorption (Scharf 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Scharf_2022_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Scharf_2022_vancomycin"))$description`
+* Article: <https://doi.org/10.1186/s13613-022-01017-5> (open access; PMC9124739)
+
+Scharf et al. analysed routine therapeutic drug monitoring data of continuously
+infused vancomycin in critically ill patients with sepsis or septic shock who
+were on continuous renal replacement therapy (CRRT) and received one or more
+treatments with the CytoSorb cytokine adsorber. The final NONMEM model is a
+one-compartment model with zero-order input, a linear effect of the CRRT
+effluent flow rate on clearance, and a saturable CytoSorb adsorption arm whose
+clearance falls linearly as the cartridge fills (Eq. 1 of the paper):
+
+$$CL_{Cytosorb}(t) = V \cdot k_{max} \cdot \left(1 - \frac{A_{Cytosorb}(t)}{A_{max}}\right)$$
+
+so that the individual clearance is (Table 2, footnote a)
+
+$$CL = CL_{TV} \cdot (1 + COV \cdot (\text{effluent flow} - 2000)) + V \cdot k_{max} \cdot \left(1 - \frac{A_{Cytosorb}(t)}{A_{max}}\right).$$
+
+In the packaged model the adsorbed amount $A_{Cytosorb}$ is the state
+`adsorbed`, which integrates the adsorption flux `cl_hemoadsorption * Cc`, and
+the arm is switched on by the time-varying covariate `HEMOADSORB_ACTIVE`.
+
+# Population
+
+Seven adult patients (six male; median age 52 years, range 20-57; median weight
+87 kg, range 56-130) with septic shock contributed 160 vancomycin serum samples,
+24 of them during 20 CytoSorb treatments (median treatment duration 6 h, range
+1.7-27.9 h; Table 1). All were on CVVHD, three switching to CVVHDF; the median
+dialysate flow was 2.0 L/h and the median blood flow 6.0 L/h. Patients were
+severely ill (median SOFA 17) with a median residual diuresis of 0 mL/day.
+Vancomycin was given as a continuous infusion after a 2-h loading infusion
+(median loading dose 1500 mg; median maintenance rate 58 mg/h). The study was
+run at the University Hospital of LMU Munich (NCT03985605).
+
+The same information is available programmatically via
+`readModelDb("Scharf_2022_vancomycin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(2.29) L/h | Table 2, CL (90% CI 1.97-2.64) |
+| `lvc` | fixed(log(98.1)) L | Table 2, V; footnote a (fixed to a previously estimated value) |
+| `cov_rrt_crrt_effluent_flow_cl` | fixed(0.0003) per mL/h | Table 2, COV effluent flow rate on CL; footnote a (fixed) |
+| `lkmax_hemoadsorption` | log(0.068) 1/h | Table 2, kmax (90% CI 0.0345-0.122) |
+| `lamax_hemoadsorption` | log(572) mg | Table 2, Amax (90% CI 305-1750) |
+| `etalcl` | 0.0205239 (= log(0.144^2 + 1)) | Table 2, IIV CL 14.4% CV, shrinkage 6% |
+| `addSd` | 3.55 mg/L | Table 2, additive error (90% CI 3.18-3.98) |
+| `cl` covariate equation | n/a | Table 2 footnote a: CL_TV * (1 + COV * (effluent flow rate - 2000)) |
+| `cl_hemoadsorption` | n/a | Eq. 1 (linear-decrease adsorption model); Table 2 footnote a |
+| `d/dt(central)`, `d/dt(adsorbed)` | n/a | One-compartment model with zero-order input (Results); adsorbed amount A_Cytosorb(t) of Eq. 1 |
+
+# Derived quantities reported in the paper
+
+The Results state a maximum total clearance with versus without CytoSorb of
+8.96 versus 2.29 L/h, i.e. a maximum increase of 291% immediately after the
+cartridge is installed. Both follow directly from Table 2.
+
+```{r derived}
+mod <- readModelDb("Scharf_2022_vancomycin")
+p <- rxode2::rxode(mod)$theta
+cl_tv <- exp(p[["lcl"]])
+cl_ads_max <- exp(p[["lvc"]]) * exp(p[["lkmax_hemoadsorption"]])
+derived <- data.frame(
+  quantity = c("Maximum total CL with CytoSorb (L/h)", "Maximum CL increase (%)"),
+  model = c(cl_tv + cl_ads_max, 100 * cl_ads_max / cl_tv),
+  paper = c(8.96, 291)
+)
+knitr::kable(derived, digits = 2)
+stopifnot(
+  abs(cl_tv + cl_ads_max - 8.96) < 0.01,
+  abs(100 * cl_ads_max / cl_tv - 291) < 0.5
+)
+```
+
+# Dosing simulations of Figure 3
+
+The paper simulated a representative patient at the median effluent flow
+(2000 mL/h) receiving 46 mg/h by continuous infusion, the lowest rate giving a
+median steady-state concentration above 20 mg/L. Starting from steady state,
+three scenarios were compared: no CytoSorb; a CytoSorb installed 10 h after the
+start of the plotted window; and the same CytoSorb with an additional 500 mg
+infused over 2 h at installation. The AUC was computed over the 24 h after
+installation (hours 10-34).
+
+Steady state is reached here by a 600-h run-in (about 20 elimination
+half-lives at CL = 2.29 L/h and V = 98.1 L) before the plotted window, whose
+hour 0 is model time 600.
+
+```{r events}
+runin <- 600
+t_cyto <- 10
+rate_ci <- 46
+
+make_scenario <- function(ids, scenario) {
+  cyto <- scenario != "No CytoSorb"
+  extra <- scenario == "CytoSorb + 500 mg over 2 h"
+  t_obs <- runin + seq(0, 34, by = 0.25)
+  doses <- data.frame(
+    time = 0, amt = rate_ci * (runin + 34), rate = rate_ci, evid = 1L
+  )
+  if (extra) {
+    doses <- rbind(
+      doses,
+      data.frame(time = runin + t_cyto, amt = 500, rate = 250, evid = 1L)
+    )
+  }
+  one <- rbind(
+    doses,
+    data.frame(time = t_obs, amt = 0, rate = 0, evid = 0L)
+  )
+  one$cmt <- "central"
+  ev <- tidyr::crossing(id = ids, one)
+  ev$scenario <- scenario
+  ev$RRT_CRRT_EFFLUENT_FLOW <- 2000
+  # The cartridge is in circuit from installation onward. Each record carries
+  # the value in force from it onward (rxode2's default locf interpolation).
+  ev$HEMOADSORB_ACTIVE <- as.integer(cyto & ev$time >= runin + t_cyto)
+  dplyr::arrange(ev, id, time, dplyr::desc(evid))
+}
+
+scenarios <- c("No CytoSorb", "CytoSorb", "CytoSorb + 500 mg over 2 h")
+```
+
+## Typical-value replication
+
+```{r typical}
+ev_typ <- dplyr::bind_rows(lapply(seq_along(scenarios), function(i) {
+  make_scenario(i, scenarios[i])
+}))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_typ, keep = "scenario"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_rel = time - runin,
+    scenario = factor(scenario, levels = scenarios)
+  )
+stopifnot(!anyNA(sim_typ$Cc))
+
+# No CytoSorb: the closed-form steady state of a continuous infusion,
+# Css = rate / CL, holds to solver precision after the run-in.
+css <- rate_ci / cl_tv
+nocyto <- sim_typ$Cc[sim_typ$scenario == "No CytoSorb"]
+stopifnot(max(abs(nocyto / css - 1)) < 1e-3)
+
+# The cartridge load never exceeds its capacity Amax.
+stopifnot(max(sim_typ$adsorbed) <= exp(p[["lamax_hemoadsorption"]]))
+```
+
+```{r figure-3-typical, fig.width = 8, fig.height = 3.5}
+ggplot(sim_typ, aes(time_rel, Cc)) +
+  geom_line() +
+  geom_vline(xintercept = t_cyto, linetype = "dashed", colour = "red") +
+  facet_wrap(~scenario) +
+  coord_cartesian(ylim = c(12, 25)) +
+  scale_x_continuous(breaks = seq(0, 32, by = 4)) +
+  labs(
+    x = "Time (h)", y = "Vancomycin concentration (mg/L)",
+    title = "Figure 3 - typical patient, 46 mg/h continuous infusion",
+    caption = "Replicates the median lines of Figure 3 of Scharf 2022."
+  )
+```
+
+The typical-value profile reproduces the shape of Figure 3: a fall from about
+20 mg/L to a minimum close to 16 mg/L about 12 h after installation, then a
+slow recovery as the cartridge saturates; with the extra 500 mg the
+concentration rises briefly above 22 mg/L and settles near 19 mg/L.
+
+```{r typical-shape}
+cyto_only <- sim_typ |>
+  dplyr::filter(scenario == "CytoSorb", time_rel >= t_cyto)
+c_min <- min(cyto_only$Cc)
+t_min <- cyto_only$time_rel[which.min(cyto_only$Cc)]
+c(c_min = c_min, t_min = t_min)
+# Results: "the plasma concentration dropped significantly to ~16 mg/L and
+# ... remaining persistently in the range of 16-20" during the next 24 h.
+stopifnot(c_min > 15, c_min < 17, t_min > t_cyto + 6, t_min < t_cyto + 18)
+```
+
+## Stochastic replication
+
+Figure 3 shows the median and 50% prediction interval of 3000 simulated
+patients, with between-subject variability on clearance and no residual error.
+The cohort below uses 200 patients per scenario.
+
+```{r stochastic}
+rxode2::rxSetSeed(20220523)
+n_per_arm <- 200L
+ev_sto <- dplyr::bind_rows(lapply(seq_along(scenarios), function(i) {
+  make_scenario((i - 1L) * n_per_arm + seq_len(n_per_arm), scenarios[i])
+}))
+stopifnot(!anyDuplicated(unique(ev_sto[, c("id", "time", "evid")])))
+
+# Between-subject variability only, as in Figure 3 (prediction intervals of
+# the individual concentration, not of observations).
+sim_sto <- rxode2::rxSolve(
+  mod, events = ev_sto, keep = "scenario", sigma = NA
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_rel = time - runin,
+    scenario = factor(scenario, levels = scenarios)
+  )
+stopifnot(!anyNA(sim_sto$Cc))
+```
+
+```{r figure-3-vpc, fig.width = 8, fig.height = 3.5}
+vpc <- sim_sto |>
+  dplyr::group_by(scenario, time_rel) |>
+  dplyr::summarise(
+    Q25 = quantile(Cc, 0.25),
+    Q50 = quantile(Cc, 0.50),
+    Q75 = quantile(Cc, 0.75),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time_rel, Q50)) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), fill = "palegreen", alpha = 0.6) +
+  geom_line() +
+  geom_vline(xintercept = t_cyto, linetype = "dashed", colour = "red") +
+  facet_wrap(~scenario) +
+  coord_cartesian(ylim = c(12, 25)) +
+  scale_x_continuous(breaks = seq(0, 32, by = 4)) +
+  labs(
+    x = "Time (h)", y = "Vancomycin concentration (mg/L)",
+    title = "Figure 3 - median and 50% prediction interval",
+    caption = "Replicates Figure 3 of Scharf 2022 (200 simulated patients per panel)."
+  )
+```
+
+Before installation the 50% interval follows from the 14.4% CV on clearance
+alone: Css = 46 / CL, so its quartiles are
+`46 / (2.29 * exp(-/+ 0.674 * omega))`, about 18.3 and 22.1 mg/L, the band
+edges of the Figure 3 panels.
+
+```{r steady-state-band}
+omega_cl <- sqrt(rxode2::rxode(mod)$omega["etalcl", "etalcl"])
+band_closed <- css * exp(c(-1, 1) * qnorm(0.75) * omega_cl)
+band_sim <- sim_sto |>
+  dplyr::filter(time_rel == 0) |>
+  dplyr::pull(Cc) |>
+  quantile(c(0.25, 0.75))
+rbind(closed_form = band_closed, simulated = unname(band_sim))
+# Sampling error of a quartile of 600 draws is about 1%; 5% leaves room for
+# any cohort the model can produce.
+stopifnot(all(abs(band_sim / band_closed - 1) < 0.05))
+```
+
+# PKNCA validation
+
+The paper's exposure metric is the AUC over the 24 h after CytoSorb
+installation. It is computed here with PKNCA over hours 10-34 of the plotted
+window, per patient and scenario. The linear trapezoidal rule is used because
+the profiles are near-flat plateaus, where the log-down rule is biased.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_sto$Cc),
+  all(sim_sto$Cc >= -1e-6 * max(sim_sto$Cc))
+)
+sim_nca <- sim_sto |>
+  dplyr::select(id, time = time_rel, Cc, scenario) |>
+  dplyr::mutate(scenario = as.character(scenario))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | scenario + id)
+intervals <- data.frame(start = t_cyto, end = t_cyto + 24, auclast = TRUE)
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj, intervals = intervals,
+  options = list(auc.method = "linear")
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published AUC
+
+The Results report the median AUC over the 24 h after installation: 481 mg*h/L
+without CytoSorb, 388 mg*h/L with CytoSorb, and 477 mg*h/L with CytoSorb plus
+the additional 500 mg dose.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~scenario,                    ~auclast,
+  "No CytoSorb",                481,
+  "CytoSorb",                   388,
+  "CytoSorb + 500 mg over 2 h", 477
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "scenario",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated median vs. published median AUC over the 24 h after CytoSorb installation. * differs from reference by >20%."
+)
+
+auc_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(published, by = "scenario")
+# Centre, not extremes. The cartridge removes about 20% of the 24-h AUC, so a
+# missing or mis-transcribed adsorption arm moves the CytoSorb median by far
+# more than 8%. The sampling error of a 200-patient median is about 1.5%, and
+# one 200-patient cohort landed 3% above the published CytoSorb median, so the
+# bound is set at 8% to hold for any cohort.
+stopifnot(
+  nrow(auc_med) == 3L,
+  all(abs(auc_med$auc / auc_med$auclast - 1) < 0.08)
+)
+# Reduction in AUC caused by the cartridge (paper: 93 mg*h/L without the extra
+# dose, 4 mg*h/L with it).
+with(auc_med, auc[scenario == "No CytoSorb"] - auc)
+```
+
+The typical patient is free of sampling error, so its AUCs carry the tight
+check. The paper's medians over 3000 patients are close to the typical-value
+AUCs because the only random effect is a 14% CV on clearance.
+
+```{r nca-typical}
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(
+    sim_typ |>
+      dplyr::select(id, time = time_rel, Cc, scenario) |>
+      dplyr::mutate(scenario = as.character(scenario)),
+    Cc ~ time | scenario + id
+  ),
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+auc_typ <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(scenario, auc_typical = PPORRES) |>
+  dplyr::left_join(published, by = "scenario")
+auc_typ |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Typical-value AUC (mg*h/L)" = auc_typical,
+    "Published median AUC (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  nrow(auc_typ) == 3L,
+  all(abs(auc_typ$auc_typical / auc_typ$auclast - 1) < 0.03)
+)
+```
+
+The typical-value AUCs (482, 393 and 481 mg*h/L) agree with the published
+medians of 481, 388 and 477 mg*h/L to within 1.5%, and the 200-patient
+medians agree to within a few percent. The model reproduces the loss of about
+90 mg*h/L to the cartridge, and the near-complete compensation by the extra
+500 mg that underlies the paper's dosing recommendation.
+
+# Assumptions and deviations
+
+- **Effluent flow units.** The covariate is carried in mL/h, centred on
+  2000 mL/h (Table 2 footnote a). The Results paragraph on dosing
+  recommendations writes the median as "2000 mL/min"; the maintainers read
+  this as mL/h, because the Results also state that doubling the effluent flow
+  from 2.0 to 4.0 L/h raises total clearance by 60% (0.0003 x 2000 = 0.6), and
+  the median dialysate flow in Table 1 is 2.0 L/h.
+- **No CRRT gate.** All patients were on CRRT for the whole analysis, so the
+  paper's model has no CRRT on/off indicator and the packaged model has none
+  either. It should not be used for a patient off CRRT.
+- **Adsorbed amount.** The paper defines $A_{Cytosorb}(t)$ as the drug amount
+  already adsorbed on the filter without printing its differential equation.
+  It is encoded as the integral of the adsorption flux,
+  `d/dt(adsorbed) = cl_hemoadsorption * Cc`, which makes the arm self-limiting
+  at Amax. The cartridge load is cumulative: a simulation of a second CytoSorb
+  session with a fresh cartridge must reset `adsorbed` to zero at the change.
+- **Rate-constant parameterization kept.** Table 2 reports the adsorption arm
+  as a rate constant kmax (1/h) multiplied by V, not as a maximum clearance.
+  The maintainers registered `lkmax_hemoadsorption` as the rate-constant
+  sibling of `lclmax_hemoadsorption` so the printed estimate is carried as
+  estimated.
+- **IIV scale.** The 14.4% CV on clearance is converted to a log-normal
+  variance, log(0.144^2 + 1) = 0.0205. The Figure 3 band edges (about 18.3
+  and 22.1 mg/L at steady state) agree with this conversion.
+- **Figure 3 start.** Figure 3 starts from steady state at hour 0 ("time
+  after first dose"); here steady state is reached by a 600-h run-in at
+  46 mg/h before the plotted window.
+- **Cohort size.** Figure 3 used 3000 simulated patients; 200 per scenario are
+  used here.
+- No erratum or correction notice for this article was found in the
+  Europe PMC record (PMID 35599248) or by a Europe PMC search as of
+  2026-12-29. The article has no supplementary material.

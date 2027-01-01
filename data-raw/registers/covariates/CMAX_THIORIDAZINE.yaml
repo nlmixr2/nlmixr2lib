@@ -1,0 +1,22 @@
+names:
+- CMAX_THIORIDAZINE
+type: continuous
+scope: specific
+units: mg/L
+description: 'Thioridazine peak concentration (Cmax) of one dosing interval, supplied
+  as a static exposure column to an exposure-response model that has no PK ODE of
+  its own. In the founding model it is the targeted peak of the hollow-fiber central
+  compartment, run to mimic thioridazine concentration-time profiles in patients;
+  the model divides it by its own `mic` parameter to form the Cmax/MIC index. Units:
+  Document per-model via `covariateData[[CMAX_THIORIDAZINE]]$units`.'
+example_models: Deshpande_2016_thioridazine.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid term
+  vanishes and the burden equals the drug-free value `e0`. Founding-model exposures:
+  targeted peaks 0, 3.5, 7, 10.5, 14, 17.5, 35 and 70 mg/L against an MIC of 25 mg/L
+  (Cmax/MIC 0 to about 2.8). Member of the `CMAX_<DRUG>` family (`CMAX_AMIKACIN`,
+  `CMAX_DOXYCYCLINE`); INN spelled out. Absolute form plus a model `mic` parameter
+  because the source reports the challenge-strain MIC (25 mg/L), per the `CMAX_AMIKACIN`
+  rule.'
+gloss: canonical for thioridazine peak concentration, as the numerator of the Cmax/MIC
+  index
+section: Drug exposure metrics

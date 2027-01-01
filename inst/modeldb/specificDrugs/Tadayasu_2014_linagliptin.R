@@ -70,9 +70,10 @@ Tadayasu_2014_linagliptin <- function() {
     etalbmax   ~ 0.01996  # omega^2 = log(1 + 0.142^2) = 0.01996 (CV 14.2 %)  Table 3 row IIV in BMAX
 
     # ---- Residual error (Tadayasu 2014 Table 3) ----
-    # PK: paper coded as additive on log-transformed concentrations, which the authors equate
-    # to a proportional error with CV 27.0 % on the untransformed scale (Methods, Pharmacokinetic model).
-    propSd <- 0.270;        label("Proportional residual error for linagliptin plasma concentration (fraction)")  # Table 3 row 'Proportional residual variability PK'
+    # PK: additive residual on log-transformed concentrations (lognormal); the
+    # authors describe it as approximately proportional, CV 27.0 %, on the
+    # untransformed scale (Methods, Pharmacokinetic model).
+    expSd <- 0.270;        label("Residual SD on the log scale, linagliptin plasma concentration (unitless)")  # Table 3 row 'Proportional residual variability PK'
 
     # PD: paper specifies the custom residual model Y = Yhat + (100 - Yhat) * epsilon with epsilon ~ N(0, sigma^2)
     # on DPP-4 inhibition (%). This is algebraically identical to a proportional residual on DPP-4 activity
@@ -135,7 +136,7 @@ Tadayasu_2014_linagliptin <- function() {
     # Conversion: c_nmolL * MW_linag (g/mol) / 1000 = ng/mL
     #   1 nmol/L * MW (g/mol) = MW * 1e-9 g/L = MW ng/L = MW / 1000 ng/mL.
     Cc <- ctot_c * mw_linag / 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
 
     # ---- Observation 2: DPP-4 activity and inhibition (Tadayasu 2014 Eq. for occupancy model) ----
     # Occupancy = fraction of central-compartment DPP-4 molecules bound by linagliptin

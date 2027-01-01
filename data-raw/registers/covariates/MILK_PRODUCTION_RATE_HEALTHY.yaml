@@ -1,0 +1,26 @@
+names:
+- MILK_PRODUCTION_RATE_HEALTHY
+type: continuous
+scope: general
+units: L/day
+description: Daily milk production rate of the healthy (uninfected) mammary gland
+  of a lactating animal in a unilateral mastitis or split-udder pharmacokinetic study.
+  Used as a continuous covariate modifying drug disposition (e.g. central volume of
+  distribution in lactating goats with unilateral subclinical mastitis). Distinct
+  from static milk compartment volume (`lv_milk` / `lv_milk_healthy`) and from the
+  sibling mastitic-gland production rate `MILK_PRODUCTION_RATE_INFECTED`.
+source_aliases:
+- alias: VOL_HEALTHY
+  note: '`VOL_HEALTHY` -- Lorenzutti 2021 Table 2 (`beta_V1_VOL_HEALTHY = 0.543`);
+    Table 1 reports Healthy Gland Milk production = 0.26 +/- 0.15 L/day.'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_goat_pk.R
+notes: 'General scope because healthy-gland milk yield is a drug-agnostic physiological
+  covariate in veterinary lactation and mastitis PK studies. Named with the spelled-out
+  `_RATE` suffix (like `INSULIN_SECRETION_RATE`) rather than `_VOL`, because L/day
+  is a volumetric production rate rather than a static volume. Sibling of
+  `MILK_PRODUCTION_RATE_INFECTED` for studies tracking paired healthy and infected
+  mammary glands.'
+gloss: canonical for daily milk production rate of the healthy mammary gland
+section: Lactation and veterinary physiology

@@ -42,8 +42,8 @@ Zecchin_2026_depemokimab_dose_time <- function() {
     # LNEOS = log(BEC in GI/L); LNBASE = log(baseline BEC in GI/L); LNDOSE = log(dose in mg).
     e0 <- -0.2601; label("Active-arm intercept of log BEC away from the drug effect, E0 (10^9 cells/L)") # Table 1 'E0' mean -0.2601 (SD 0.3054)
     e0_placebo <- -0.6583; label("Placebo-arm intercept of log BEC, E1 (10^9 cells/L)") # Table 1 'E1' mean -0.6583 (SD 0.4209)
-    e_eos_e0 <- 0.5128; label("Slope of log baseline BEC in the active arm, E2 (unitless)") # Table 1 'E2' mean 0.5128 (SD 0.1995)
-    e_eos_e0_placebo <- 0.5084; label("Slope of log baseline BEC in the placebo arm, E3 (unitless)") # Table 1 'E3' mean 0.5084 (SD 0.3865); median 0.3425
+    cov_eos_e0 <- 0.5128; label("Slope of log baseline BEC in the active arm, E2 (unitless)") # Table 1 'E2' mean 0.5128 (SD 0.1995)
+    cov_eos_e0_placebo <- 0.5084; label("Slope of log baseline BEC in the placebo arm, E3 (unitless)") # Table 1 'E3' mean 0.5084 (SD 0.3865); median 0.3425
     emax <- -2.6047; label("Intercept of log BEC at full drug effect, Emax (10^9 cells/L)") # Table 1 'E max' mean -2.6047 (SD 0.2451)
     led50 <- 2.9513; label("Log half-maximal dose at Day 182 after the dose, LNED50 (mg)") # Table 1 'LNED50 (Day 182)' mean 2.9513 (SD 0.2093); ED50 = exp(2.9513) = 19.13 mg
     ked50 <- 0.0207; label("Rate of increase of log ED50 with time after the dose, KE (1/day)") # Table 1 'KE (/day)' mean 0.0207 (SD 0.00263); T1/2 = log(2)/KE = 33.5 days
@@ -84,11 +84,11 @@ Zecchin_2026_depemokimab_dose_time <- function() {
     emaxi <- emax + etaemax
     led50i <- led50 + etaled50
     if (DOSE_DEPEMOKIMAB_MG > 0) {
-      lneos <- e0i + e_eos_e0 * lnbase +
+      lneos <- e0i + cov_eos_e0 * lnbase +
         (emaxi - e0) /
           (1 + exp(hill * (led50i + ked50 * (t - 182) - log(frel) - log(DOSE_DEPEMOKIMAB_MG))))
     } else {
-      lneos <- b1 + e0_placebo + e_eos_e0_placebo * lnbase
+      lneos <- b1 + e0_placebo + cov_eos_e0_placebo * lnbase
     }
 
     blood_eosinophils <- exp(lneos)

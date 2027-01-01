@@ -69,7 +69,7 @@ The same information is available programmatically via
 | `lkdeg` (kdeg) | 0.22 1/day | Table III |
 | `lkss` (Kss) | 18.8 ng/mL | Table III |
 | `lkint` (kint) | 0.0345 1/day | Table III |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table III footnote a; Results |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table III footnote a; Results |
 | `etalcl`, `etalka`, `etalkint` block | CV 25.1, 59.5, 42.3%; cov -0.0731, 0.0682 | Table III |
 | `etalvc` | CV 43.8% | Table III |
 | `expSd` | 0.179 | Table III; Supplementary Methods (ln-transformed fit) |

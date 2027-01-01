@@ -48,6 +48,7 @@ example_models:
 - Busse_2021_levofloxacin_integral.R
 - Busse_2021_levofloxacin_midpoint.R
 - LarrosaGarcia_2025_rituximab.R
+- Zheng_2021_palbociclib_pfs.R
 notes: 'Reference: used with power scaling `(ALB / ref)^exponent`. Canonical units
   standardized to **g/L (SI)** on 2026-06-19. The per-model `covariateData[[ALB]]$units`
   field is load-bearing for model-file source-trace; effect-coefficient magnitude

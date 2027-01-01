@@ -299,7 +299,7 @@ want to reproduce the paper's simulations rather than its parameter table can
 set the effect directly:
 
 ```{r met_alt}
-inh_as_simulated <- rxode2::ini(inh, e_conmed_metformin_fdepot = -0.143)
+inh_as_simulated <- rxode2::ini(inh, cov_conmed_metformin_fdepot = -0.143)
 ```
 
 ## Virtual cohort

@@ -53,7 +53,7 @@ notes: 'Reference: used with power scaling `(PLT / ref)^exponent` or linear-devi
   platelet volume, not registered) which is a per-platelet size measure rather than
   a count. Platelet count is time-varying and therapeutically targeted in thrombopoietic
   and myelosuppression models; the *observable* platelet-count state predicted by
-  such a model belongs in `compartment-names.md`, not here, so a model that both takes
+  such a model belongs in `data-raw/registers/compartments/`, not here, so a model that both takes
   admission platelet count as a covariate and predicts a platelet-count endpoint should
   read this column for the covariate and use a state name for the endpoint.'
 gloss: canonical for platelet count

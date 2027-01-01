@@ -68,8 +68,8 @@ ug/g, treated as mg/L by the model.
 | `lk_brain_cortex_central` (k21) | 0.17 1/h | Table 2 (RSE 18.5%) |
 | `lk_central_brain_hippocampus` (k13) | 0.000015 1/h | Table 2 (RSE 24.9%) |
 | `lk_brain_hippocampus_central` (k31) | 0.15 1/h | Table 2 (RSE 31.2%) |
-| `e_wt_kel` | 0.75, fixed | Table 2 'beta_kel_logtWT' (no RSE) |
-| `e_wt_vc` | 1, fixed | Table 2 'beta_Vcentral_logtWT' (no RSE) |
+| `cov_wt_kel` | 0.75, fixed | Table 2 'beta_kel_logtWT' (no RSE) |
+| `cov_wt_vc` | 1, fixed | Table 2 'beta_Vcentral_logtWT' (no RSE) |
 | Weight reference | 0.282 kg | Methods (cohort mean 282 g); see Assumptions |
 | IIV | not encoded | Table 2 prints only corr(kel, Vhippocampus) = 0.92 |
 | Residual error | `fixed(0)` | not reported |

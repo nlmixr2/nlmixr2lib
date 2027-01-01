@@ -1,5 +1,5 @@
 # Runs the tests that read the package source tree (_pkgdown.yml,
-# vignettes/articles/, .claude/, R/, inst/references/) from the checkout. R CMD
+# vignettes/articles/, .claude/, R/, data-raw/registers/) from the checkout. R CMD
 # check and covr run the tests against an installed copy, where those files are
 # absent and the tests skip; here they must run, and any skip fails the job.
 # See .github/scripts/run-source-tree-tests.R for which files and why.

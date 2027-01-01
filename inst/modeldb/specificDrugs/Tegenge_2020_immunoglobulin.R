@@ -50,7 +50,7 @@ Tegenge_2020_immunoglobulin <- function() {
     # Allometric exponent -- estimated, essentially zero. Retained explicitly
     # so the reported structure is preserved even though it contributes a
     # factor of ~1 at every weight in the observed range.
-    e_wt    <- 3.5e-07; label("Allometric exponent on CL, Q, Vc and Vp (unitless)")     # van der Zeeuw 2026 section 3.2.1.5: estimated allometric scaling component 3.5e-07
+    cov_wt    <- 3.5e-07; label("Allometric exponent on CL, Q, Vc and Vp (unitless)")     # van der Zeeuw 2026 section 3.2.1.5: estimated allometric scaling component 3.5e-07
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'Tegenge et al. set
     # the endogenous IgG concentration to 5 g/L based on observed pre-infusion
@@ -69,10 +69,10 @@ Tegenge_2020_immunoglobulin <- function() {
     propSd <- 0.09; label("Proportional residual error (fraction)")                     # van der Zeeuw 2026 Table 4: Prop = 9%
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 1.08)^e_wt
-    vc <- exp(lvc + etalvc) * (WT / 1.08)^e_wt
-    q  <- exp(lq)           * (WT / 1.08)^e_wt
-    vp <- exp(lvp + etalvp) * (WT / 1.08)^e_wt
+    cl <- exp(lcl + etalcl) * (WT / 1.08)^cov_wt
+    vc <- exp(lvc + etalvc) * (WT / 1.08)^cov_wt
+    q  <- exp(lq)           * (WT / 1.08)^cov_wt
+    vp <- exp(lvp + etalvp) * (WT / 1.08)^cov_wt
 
     kel <- cl / vc
     k12 <- q  / vc

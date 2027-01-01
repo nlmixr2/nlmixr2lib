@@ -20,7 +20,7 @@ notes: 'Extends the blessed `vmax_<suffix>` / `km_<suffix>` disambiguation patte
   is an influx into a concentration state and therefore carries concentration/time
   units -- except where the destination `rbc_<analyte>` state is itself normalised
   per mg of red-cell protein, as in an in vitro uptake assay, in which case it carries
-  amount / mass protein / time (see `rbc_ghb` in `compartment-names.md`). **Experimental-condition
+  amount / mass protein / time (see `rbc_ghb` in `data-raw/registers/compartments/`). **Experimental-condition
   suffixes.** When a source fits the same influx structure independently under two
   or more deliberately varied experimental conditions, and shares no parameter between
   them, append a condition token to the registered stem -- `lvmax_rbc_ph74` / `lvmax_rbc_ph65`,

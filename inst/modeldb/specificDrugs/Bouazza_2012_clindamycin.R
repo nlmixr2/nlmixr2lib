@@ -158,7 +158,7 @@ Bouazza_2012_clindamycin <- function() {
     # the BW covariate "decreased the AIC/BIC criteria, resulted in a 5.86
     # units decrease in the objective function value and improved the
     # goodness of fit".
-    e_wt_cl <- 0.497; label("Estimated body-weight exponent on CL (unitless)")          # Table 2: cov_WT = 0.497 (RSE 36%)
+    cov_wt_cl <- 0.497; label("Estimated body-weight exponent on CL (unitless)")          # Table 2: cov_WT = 0.497 (RSE 36%)
 
     # Bioavailability of the oral form (estimated using a logit-normal
     # transformation for boundedness; reported as F = 0.876 with RSE 11%).
@@ -186,13 +186,13 @@ Bouazza_2012_clindamycin <- function() {
   model({
     # 1. Derived covariate terms
     # Apparent clearance scales with body weight via the estimated power
-    # exponent e_wt_cl around the reference body weight of 70 kg. The
+    # exponent cov_wt_cl around the reference body weight of 70 kg. The
     # exponent is 0.497 (Table 2), which is closer to the 0.5 reported
     # for some adult cohorts than to the canonical theoretical 0.75.
 
     # 2. Individual PK parameters
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc)
 
     # 3. Micro-constants

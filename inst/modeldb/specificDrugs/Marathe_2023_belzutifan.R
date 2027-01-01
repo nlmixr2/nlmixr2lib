@@ -404,35 +404,35 @@ Marathe_2023_belzutifan <- function() {
     # exponent is shared by V2/F and V3/F (Marathe 2023 Results: "CL/F and
     # apparent inter-compartmental clearance (Q/F) were scaled by the same
     # estimated exponent, as were V2/F and V3/F"); the shared-exponent
-    # covariate-effect naming convention encodes this as e_wt_cl_q and
-    # e_wt_vc_vp. The estimates approximately recover the theoretical
+    # covariate-effect naming convention encodes this as cov_wt_cl_q and
+    # cov_wt_vc_vp. The estimates approximately recover the theoretical
     # small-molecule allometric values 0.75 and 1.0 (Discussion).
-    e_wt_cl_q  <-  0.65; label("Power exponent of (WT / 73.64 kg) on CL/F and Q/F (unitless)")          # Marathe 2023 Table 2 (CL-WT = 0.65)
-    e_wt_vc_vp <-  1.06; label("Power exponent of (WT / 73.64 kg) on V2/F and V3/F (unitless)")         # Marathe 2023 Table 2 (V-WT = 1.06)
+    cov_wt_cl_q  <-  0.65; label("Power exponent of (WT / 73.64 kg) on CL/F and Q/F (unitless)")          # Marathe 2023 Table 2 (CL-WT = 0.65)
+    cov_wt_vc_vp <-  1.06; label("Power exponent of (WT / 73.64 kg) on V2/F and V3/F (unitless)")         # Marathe 2023 Table 2 (V-WT = 1.06)
 
     # Age enters only on CL/F and V2/F; V3/F carries no age effect (Table 2
     # caption equation "V3/F = V3/Fpop * (WT/73.64)^V-WT * eta3").
-    e_age_cl   <- -0.36; label("Power exponent of (AGE / 55 years) on CL/F (unitless)")                 # Marathe 2023 Table 2 (CL-AGE = -0.36)
-    e_age_vc   <- -0.20; label("Power exponent of (AGE / 55 years) on V2/F (unitless)")                 # Marathe 2023 Table 2 (V-AGE = -0.20)
+    cov_age_cl   <- -0.36; label("Power exponent of (AGE / 55 years) on CL/F (unitless)")                 # Marathe 2023 Table 2 (CL-AGE = -0.36)
+    cov_age_vc   <- -0.20; label("Power exponent of (AGE / 55 years) on V2/F (unitless)")                 # Marathe 2023 Table 2 (V-AGE = -0.20)
 
     # Absorption-rate covariates: food and formulation both slow absorption.
-    e_fed_ka           <- -0.88; label("Linear-deviation effect of fed state on ka (fraction)")         # Marathe 2023 Table 2 (KA-FED = -0.88; Table 3 gives -87.6%, 2.40 -> 0.30 1/h)
-    e_form_belz_fmf_ka <- -0.47; label("Linear-deviation effect of the final market formulation on ka (fraction)") # Marathe 2023 Table 2 (KA-FORM = -0.47; Table 3 gives -47.4%, 2.40 -> 1.26 1/h)
+    cov_fed_ka           <- -0.88; label("Linear-deviation effect of fed state on ka (fraction)")         # Marathe 2023 Table 2 (KA-FED = -0.88; Table 3 gives -87.6%, 2.40 -> 0.30 1/h)
+    cov_form_belz_fmf_ka <- -0.47; label("Linear-deviation effect of the final market formulation on ka (fraction)") # Marathe 2023 Table 2 (KA-FORM = -0.47; Table 3 gives -47.4%, 2.40 -> 1.26 1/h)
 
     # Metabolizer-phenotype effects on CL/F. UGT2B17 is encoded with two
     # paired binary indicators so that the intermediate-metabolizer stratum
     # (both indicators zero) is the reference, matching the source control
     # stream's three-way branch on UGT2B17P. CYP2C19 pools every non-poor
     # phenotype into the reference.
-    e_ugt2b17_em_cl <-  0.39; label("Linear-deviation effect of UGT2B17 extensive-metabolizer phenotype on CL/F (fraction)") # Marathe 2023 Table 2 (CL-UGT2B17 extensive metabolizers = 0.39; Table 3 gives +39.1%, 5.63 -> 7.83 L/h)
-    e_ugt2b17_pm_cl <- -0.24; label("Linear-deviation effect of UGT2B17 poor-metabolizer phenotype on CL/F (fraction)")      # Marathe 2023 Table 2 (CL-UGT2B17 poor metabolizers = -0.24; Table 3 gives -24.2%, 5.63 -> 4.27 L/h)
-    e_cyp2c19_pm_cl <- -0.36; label("Linear-deviation effect of CYP2C19 poor-metabolizer phenotype on CL/F (fraction)")      # Marathe 2023 Table 2 (CL-CYP2C19 poor metabolizers = -0.36; Table 3 gives -36.0%, 5.63 -> 3.60 L/h)
+    cov_ugt2b17_em_cl <-  0.39; label("Linear-deviation effect of UGT2B17 extensive-metabolizer phenotype on CL/F (fraction)") # Marathe 2023 Table 2 (CL-UGT2B17 extensive metabolizers = 0.39; Table 3 gives +39.1%, 5.63 -> 7.83 L/h)
+    cov_ugt2b17_pm_cl <- -0.24; label("Linear-deviation effect of UGT2B17 poor-metabolizer phenotype on CL/F (fraction)")      # Marathe 2023 Table 2 (CL-UGT2B17 poor metabolizers = -0.24; Table 3 gives -24.2%, 5.63 -> 4.27 L/h)
+    cov_cyp2c19_pm_cl <- -0.36; label("Linear-deviation effect of CYP2C19 poor-metabolizer phenotype on CL/F (fraction)")      # Marathe 2023 Table 2 (CL-CYP2C19 poor metabolizers = -0.36; Table 3 gives -36.0%, 5.63 -> 3.60 L/h)
 
     # UGT2B17 poor metabolizers additionally show higher relative
     # bioavailability; the reference for THIS effect is the pooled
     # intermediate + extensive stratum because only two UGT2B17 levels could
     # be maintained on F (Results, "Final population PK model").
-    e_ugt2b17_pm_fdepot <- 0.11; label("Linear-deviation effect of UGT2B17 poor-metabolizer phenotype on F (fraction)")      # Marathe 2023 Table 2 (F-UGT2B17 poor metabolizers = 0.11; Table 3 gives +11.0%, F 1 -> 1.11)
+    cov_ugt2b17_pm_fdepot <- 0.11; label("Linear-deviation effect of UGT2B17 poor-metabolizer phenotype on F (fraction)")      # Marathe 2023 Table 2 (F-UGT2B17 poor metabolizers = 0.11; Table 3 gives +11.0%, F 1 -> 1.11)
 
     # IIV. Marathe 2023 Table 2 reports the omega^2 variances directly (the
     # source control stream uses exponential IIV, EXP(ETA(n)), on CL, V2, V3,
@@ -483,9 +483,9 @@ Marathe_2023_belzutifan <- function() {
     #   UGT2B17_EM = 1, UGT2B17_PM = 0 -> 1 + 0.39  (extensive)
     #   UGT2B17_EM = 0, UGT2B17_PM = 0 -> 1         (intermediate, reference)
     #   UGT2B17_EM = 0, UGT2B17_PM = 1 -> 1 - 0.24  (poor)
-    cl_ugt2b17 <- 1 + e_ugt2b17_em_cl * UGT2B17_EM + e_ugt2b17_pm_cl * UGT2B17_PM
-    cl_cyp2c19 <- 1 + e_cyp2c19_pm_cl * CYP2C19_PM
-    ka_cov     <- (1 + e_fed_ka * FED) * (1 + e_form_belz_fmf_ka * FORM_BELZ_FMF)
+    cl_ugt2b17 <- 1 + cov_ugt2b17_em_cl * UGT2B17_EM + cov_ugt2b17_pm_cl * UGT2B17_PM
+    cl_cyp2c19 <- 1 + cov_cyp2c19_pm_cl * CYP2C19_PM
+    ka_cov     <- (1 + cov_fed_ka * FED) * (1 + cov_form_belz_fmf_ka * FORM_BELZ_FMF)
 
     # Individual PK parameters. Marathe 2023 Table 2 caption equations:
     #   CL/F = CL/Fpop * (WT/73.64)^CL-WT * (1 + CL-UGT2B17P) *
@@ -495,11 +495,11 @@ Marathe_2023_belzutifan <- function() {
     #   V3/F = V3/Fpop * (WT/73.64)^V-WT * eta3
     #   KA   = KApop   * (1 + KA-FED) * (1 + KA-FORM) * eta4
     ka <- exp(lka + etalka) * ka_cov
-    cl <- exp(lcl + etalcl) * (WT / 73.64)^e_wt_cl_q * cl_ugt2b17 * cl_cyp2c19 *
-      (AGE / 55)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 73.64)^e_wt_vc_vp * (AGE / 55)^e_age_vc
-    q  <- exp(lq) * (WT / 73.64)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 73.64)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 73.64)^cov_wt_cl_q * cl_ugt2b17 * cl_cyp2c19 *
+      (AGE / 55)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 73.64)^cov_wt_vc_vp * (AGE / 55)^cov_age_vc
+    q  <- exp(lq) * (WT / 73.64)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 73.64)^cov_wt_vc_vp
 
     # Micro-constants for the 2-compartment central-disposition model
     # (NONMEM ADVAN4 TRANS4: depot -> central (V2) <-> peripheral (V3),
@@ -515,7 +515,7 @@ Marathe_2023_belzutifan <- function() {
 
     # Relative bioavailability and absorption lag on the depot. The source
     # control stream applies F1 and ALAG1 to compartment 1, the depot.
-    f(depot)    <- exp(lfdepot) * (1 + e_ugt2b17_pm_fdepot * UGT2B17_PM)
+    f(depot)    <- exp(lfdepot) * (1 + cov_ugt2b17_pm_fdepot * UGT2B17_PM)
     alag(depot) <- exp(ltlag)
 
     # Plasma belzutifan concentration. Dose in mg and vc in L give

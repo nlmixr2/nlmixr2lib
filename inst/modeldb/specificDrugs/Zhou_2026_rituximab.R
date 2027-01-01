@@ -137,7 +137,7 @@ Zhou_2026_rituximab <- function() {
     lq <- log(0.0213); label("Intercompartmental clearance Q (L/h)")       # Table 2 Q 0.0213 L/h (RSE 29%); Eq 7
     lvp <- log(29.2); label("Peripheral volume of distribution V2 (L)")    # Table 2 V2 29.2 L (RSE 47%); Eq 8
 
-    e_alb_glob_ratio_cl <- -1.49; label("Power exponent of the albumin-globulin ratio on CL (unitless)") # Table 2 'A/G Ratio' -1.49 (RSE 18%); Eq 5
+    cov_alb_glob_ratio_cl <- -1.49; label("Power exponent of the albumin-globulin ratio on CL (unitless)") # Table 2 'A/G Ratio' -1.49 (RSE 18%); Eq 5
 
     # IIV estimated on CL only (Results); Table 2 'IIV of CL (%)' 36.2, a
     # log-normal CV (Methods: lognormal IIV), converted with log(1 + CV^2).
@@ -150,7 +150,7 @@ Zhou_2026_rituximab <- function() {
     # Reference A/G ratio: modelling-cohort mean, the normaliser in Eq 5.
     agRef <- 1.55
 
-    cl <- exp(lcl + etalcl) * (ALB_GLOB_RATIO / agRef)^e_alb_glob_ratio_cl
+    cl <- exp(lcl + etalcl) * (ALB_GLOB_RATIO / agRef)^cov_alb_glob_ratio_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

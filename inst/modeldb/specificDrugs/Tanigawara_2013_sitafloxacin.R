@@ -135,9 +135,9 @@ Tanigawara_2013_sitafloxacin <- function() {
     lcl <- log(2.58); label("Ratio of CL/F to Cockcroft-Gault creatinine clearance, (CL/F)/CLcr (unitless)") # Table 2: (CLt/F)/CLcr = 2.58 (SE 0.0810)
     lvc <- log(1.72); label("Apparent volume of distribution per kg body weight, age < 65 years (L/kg)") # Table 2: Vd/F = 1.72 (SE 0.0513) L/kg
 
-    e_dis_healthy_cl <- 1.27; label("Multiplicative factor on CL/F for non-patient subjects (unitless)") # Table 2: theta status on CLt/F = 1.27 (SE 0.0881)
-    e_age_ge65_vc <- 1.28; label("Multiplicative factor on V/F for age >= 65 years (unitless)") # Table 2: theta Age on Vd/F = 1.28 (SE 0.103)
-    e_fasted_ka <- 2.31; label("Multiplicative factor on ka in the fasted state (unitless)") # Table 2: theta FOOD on ka = 2.31 (SE 0.410)
+    cov_dis_healthy_cl <- 1.27; label("Multiplicative factor on CL/F for non-patient subjects (unitless)") # Table 2: theta status on CLt/F = 1.27 (SE 0.0881)
+    cov_age_ge65_vc <- 1.28; label("Multiplicative factor on V/F for age >= 65 years (unitless)") # Table 2: theta Age on Vd/F = 1.28 (SE 0.103)
+    cov_fasted_ka <- 2.31; label("Multiplicative factor on ka in the fasted state (unitless)") # Table 2: theta FOOD on ka = 2.31 (SE 0.410)
 
     # Methods: P_i = theta x (1 + eta_i), eta ~ N(0, omega^2), with a
     # covariance between CL/F and V/F. Table 2 variances: CL/F 0.0757, V/F
@@ -153,9 +153,9 @@ Tanigawara_2013_sitafloxacin <- function() {
     # Table 2 equations. CLcr in mL/min x 60/1000 gives L/h, so CL/F is in
     # L/h; V/F in L; ka in 1/h. The proportional IIV form theta x (1 + eta)
     # is the as-fitted NONMEM FO parameterisation.
-    cl <- exp(lcl) * CRCL * 60 / 1000 * e_dis_healthy_cl^DIS_HEALTHY * (1 + etalcl)
-    vc <- exp(lvc) * WT * e_age_ge65_vc^AGE_GE65 * (1 + etalvc)
-    ka <- exp(lka) * e_fasted_ka^(1 - FED) * (1 + etalka)
+    cl <- exp(lcl) * CRCL * 60 / 1000 * cov_dis_healthy_cl^DIS_HEALTHY * (1 + etalcl)
+    vc <- exp(lvc) * WT * cov_age_ge65_vc^AGE_GE65 * (1 + etalvc)
+    ka <- exp(lka) * cov_fasted_ka^(1 - FED) * (1 + etalka)
 
     kel <- cl / vc
 

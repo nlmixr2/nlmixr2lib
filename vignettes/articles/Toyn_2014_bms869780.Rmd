@@ -1,0 +1,344 @@
+---
+title: "BMS-869780 gamma-secretase modulator PK/PD (Toyn 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BMS-869780 gamma-secretase modulator PK/PD (Toyn 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Toyn et al. (2014) characterised the preclinical pharmacology of BMS-869780, a
+potent bicyclic-triazole gamma-secretase *modulator* (GSM) that lowers the
+amyloidogenic amyloid-beta peptides Abeta1-42 and Abeta1-40 without inhibiting
+overall Abeta production or Notch processing. Time courses of plasma BMS-869780
+and brain Abeta1-42 were measured in triple-transgenic (3xTg) mice (single oral
+doses of 30 and 100 mg/kg) and in Sprague-Dawley rats (single oral dose of
+10 mg/kg), and were modelled sequentially in WinNonlin: a one-compartment oral
+PK model with first-order absorption and elimination feeds an indirect-response
+(inhibition-of-synthesis) model of brain Abeta1-42 lowering.
+
+Two model files are packaged, one per species:
+
+* Citation: `r readModelDb("Toyn_2014_bms869780_mouse")()$reference`
+* Mouse model: `r readModelDb("Toyn_2014_bms869780_mouse")()$description`
+* Rat model: `r readModelDb("Toyn_2014_bms869780_rat")()$description`
+* Article: <https://doi.org/10.1155/2014/431858> (open access, *Int J Alzheimers Dis* 2014;2014:431858)
+
+The structural model (Table 2 of the paper) is identical between species; only
+the parameter values and the dose-dependence of absorption differ. The PD state
+is brain Abeta1-42 expressed as a percentage of the drug-free baseline
+(`rbase` = 100%). Drug inhibits the zero-order production of Abeta1-42 with a
+maximal fractional inhibition `imax` = 1 (full inhibition) and plasma potency
+`ic50`; the production rate `kin` = `kout` * `rbase` keeps the drug-free system
+at steady state.
+
+# Population
+
+The PK/PD time-course data are naive-pooled mean profiles, not individual-level
+observations: groups of animals were euthanised at 3, 5, 8, 16 and 24 h after a
+single oral dose and brain and plasma were assayed per group (Methods 2.9-2.10).
+The mice were three-month-old female 3xTg transgenics (human APP Swedish,
+presenilin-1 M146V and tau P301L); the rats were 8-12-week-old female
+Sprague-Dawley. Because the fit is to pooled means, no between-animal
+variability and no residual error were reported, and the Table 2 "CV (%)" column
+is the coefficient of variation of each parameter *estimate* (%RSE), not a
+subject-level variance. The packaged models therefore carry no IIV and encode
+the residual-error SDs as `fixed(0)`.
+
+The same information is available programmatically via each model's `population`
+metadata, e.g. `readModelDb("Toyn_2014_bms869780_rat")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Table 2 cell. The
+table below collects the structural equations and parameters in one place.
+
+| Equation / parameter | Mouse | Rat | Source location |
+|----------------------|-------|-----|-----------------|
+| `d/dt(depot) = -ka*depot` | n/a | n/a | Methods 2.10 (1-compartment, first-order absorption) |
+| `d/dt(central) = ka*depot - kel*central` | n/a | n/a | Methods 2.10 |
+| `d/dt(abeta42) = kin*(1 - imax*Cc/(ic50+Cc)) - kout*abeta42` | n/a | n/a | Methods 2.10 (inhibition of synthesis [69]) |
+| `lkel` (Kel) | 0.28 1/h | 0.10 1/h | Table 2, row Kel |
+| `lvc` (V) | 1.94 L/kg | 1.94 L/kg | Table 2, row V/F (see Errata: encoded as V with F = 0.50) |
+| `lka` (Ka) | 0.11 1/h (30 mg/kg) | 0.19 1/h (10 mg/kg) | Table 2, rows Ka1/Ka2 |
+| `lka_highdose` (Ka) | 0.046 1/h (100 mg/kg) | n/a | Table 2, row Ka2 (100 mg/kg) |
+| `lfdepot` (F) | 0.50 | 0.50 | inferred; see Errata (not in Table 2) |
+| `mw` | 452.92 g/mol | 452.92 g/mol | C23H22ClFN6O; Section 2.13 ([M+H]+ = 453) |
+| `lkout` (Kout) | 0.72 1/h | 0.48 1/h | Table 2, row KOUT |
+| `lic50` (IC50) | 3979 nM | 1892 nM | Table 2, row IC50 |
+| `imax` (Imax) | 1 (fixed) | 1 (fixed) | Table 2, row Imax |
+| `rbase` (R0) | 100% (fixed) | 100% (fixed) | Table 2, row R0 |
+| `kin` = `kout`*`rbase` | 72 %/h | 48 %/h | Table 2, row Kin ("Calculated") |
+
+# Simulation
+
+Both models are deterministic typical-value models (no IIV, no residual error),
+so the figures below are reproduced with `rxode2::zeroRe()` and a dense time
+grid. The brain Abeta1-42 state (`abeta42`) is both an ODE state and a declared
+endpoint, so it is the observation compartment; rxode2 returns the plasma
+concentration `Cc` (in nM) as a column at those records.
+
+```{r simulate}
+mouse <- readModelDb("Toyn_2014_bms869780_mouse") |> rxode2::zeroRe()
+rat <- readModelDb("Toyn_2014_bms869780_rat") |> rxode2::zeroRe()
+
+grid <- seq(0, 24, by = 0.1)
+
+# One row per dose group; each carries a disjoint id so the groups can be
+# bound together and fed to PKNCA.
+spec <- tibble::tibble(
+  id = 1:3,
+  group = factor(
+    c("Mouse 30 mg/kg", "Mouse 100 mg/kg", "Rat 10 mg/kg"),
+    levels = c("Mouse 30 mg/kg", "Mouse 100 mg/kg", "Rat 10 mg/kg")
+  ),
+  ui_name = c("mouse", "mouse", "rat"),
+  dose = c(30, 100, 10),
+  dose_high = c(0L, 1L, 0L)
+)
+uis <- list(mouse = mouse, rat = rat)
+
+solve_oral <- function(row) {
+  ev <- rxode2::et(amt = row$dose, cmt = "depot")
+  ev <- rxode2::et(ev, grid, cmt = "abeta42")
+  ev$DOSE_HIGH <- row$dose_high
+  as.data.frame(rxode2::rxSolve(uis[[row$ui_name]], ev, useLinCmt = FALSE)) |>
+    dplyr::mutate(id = row$id, group = row$group)
+}
+
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(spec)), function(i) solve_oral(spec[i, ])))
+
+# No subject should fail to solve.
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$abeta42))
+# Plasma concentration is non-negative to within solver tolerance.
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 8(a): plasma BMS-869780
+
+```{r figure-8a}
+# Replicates Figure 8(a) of Toyn 2014: plasma BMS-869780 vs time.
+sim |>
+  ggplot(aes(time, Cc, colour = group)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Hours post dose", y = "Plasma BMS-869780 (nM)",
+    colour = NULL, title = "Figure 8(a) - plasma PK",
+    caption = "Replicates Figure 8(a) of Toyn 2014."
+  )
+```
+
+The slow absorption at the mouse 100 mg/kg dose (Ka2 = 0.046 1/h, versus
+Ka1 = 0.11 1/h at 30 mg/kg) delays and flattens the peak, matching the shallow
+red profile in the paper's Figure 8(a).
+
+## Figures 8(b)-(c): brain Abeta1-42
+
+```{r figure-8bc}
+# Replicates Figures 8(b) (mouse) and 8(c) (rat) of Toyn 2014: brain Abeta1-42
+# as a percentage of the drug-free baseline.
+sim |>
+  ggplot(aes(time, abeta42, colour = group)) +
+  geom_line() +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey50") +
+  ylim(0, 125) +
+  labs(
+    x = "Hours post dose", y = "Brain Abeta1-42 (% of baseline)",
+    colour = NULL, title = "Figures 8(b)-(c) - brain Abeta1-42 lowering",
+    caption = "Replicates Figures 8(b) (mouse) and 8(c) (rat) of Toyn 2014."
+  )
+```
+
+Brain Abeta1-42 falls to a nadir near 8-16 h and recovers by 24 h, as the paper
+reports. The modelled nadirs (mouse 100 mg/kg about 38%, mouse 30 mg/kg about
+53%, rat 10 mg/kg about 42%) match the lowest points of the paper's fitted
+curves.
+
+# PKNCA validation: plasma AUC(0-24 h)
+
+Table 3 reports the plasma AUC(0-24 h) per dose group. The plasma
+concentration-time profile is a standard NCA target, so the AUC is computed with
+**PKNCA** (`auclast` over 0-24 h), not an inline trapezoidal rule. The grouping
+variable is the dose group.
+
+```{r pknca}
+# PKNCA drops NA concentrations silently; assert on its input.
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, group) |>
+  # Trim each profile's post-peak tail where it has decayed into solver noise.
+  dplyr::group_by(id, group) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- spec |>
+  dplyr::transmute(id, time = 0, amt = dose, group)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id,
+  concu = "nM", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+```{r table-3}
+# Brain Abeta ABEC(0-24 h): the area between the drug-free baseline (100%) and
+# the Abeta1-42 effect-time curve, averaged over the 24 h window and expressed
+# as a percentage. This is a pharmacodynamic area metric, not an NCA parameter,
+# so it is integrated directly from the simulated PD state.
+abec <- function(df) {
+  df <- df[order(df$time), ]
+  dt <- diff(df$time)
+  gap <- 100 - df$abeta42
+  sum(dt * (head(gap, -1) + tail(gap, -1)) / 2) / (max(df$time) - min(df$time))
+}
+abec_tab <- sim |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(sim_abec = abec(dplyr::cur_data()), .groups = "drop")
+
+published <- tibble::tribble(
+  ~group,             ~pub_auc, ~pub_abec,
+  "Mouse 30 mg/kg",       45.9,      30.9,
+  "Mouse 100 mg/kg",     102.0,      55.1,
+  "Rat 10 mg/kg",         46.3,      47.0
+)
+
+tab3 <- nca_wide |>
+  dplyr::mutate(sim_auc = auclast / 1000) |> # nM*h -> uM*h
+  dplyr::select(group, sim_auc) |>
+  dplyr::left_join(abec_tab, by = "group") |>
+  dplyr::left_join(published, by = "group") |>
+  dplyr::mutate(
+    auc_pct_diff = 100 * (sim_auc - pub_auc) / pub_auc,
+    abec_diff_pp = sim_abec - pub_abec
+  )
+
+tab3 |>
+  dplyr::rename(
+    "Dose group" = group,
+    "PKNCA AUC0-24 (uM*h)" = sim_auc,
+    "Table 3 AUC0-24 (uM*h)" = pub_auc,
+    "AUC % diff" = auc_pct_diff,
+    "Sim ABEC (%)" = sim_abec,
+    "Table 3 ABEC (%)" = pub_abec,
+    "ABEC diff (pp)" = abec_diff_pp
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "PKNCA plasma AUC(0-24 h) and simulated ABEC vs. Table 3 of Toyn 2014."
+  )
+```
+
+```{r table-3-check}
+# The ABEC - the pharmacodynamically decisive quantity - reproduces Table 3 to
+# within a few percentage points for every dose group. The AUC runs higher than
+# the sparsely-sampled observed trapezoidal AUC at the mouse doses (slow
+# absorption, few samples); see Assumptions and deviations. These bounds are
+# structural (a mis-transcribed Kel, V, F, IC50 or dose would move them by tens
+# of percent).
+stopifnot(
+  all(abs(tab3$sim_abec - tab3$pub_abec) < 4),
+  all(abs(tab3$auc_pct_diff) < 25)
+)
+```
+
+# Rat 3 mg/kg steady-state prediction (Table 3)
+
+Toyn 2014 used the rat PK/PD model to predict that a 3 mg/kg once-daily oral
+dose reaches steady state after three daily doses, giving AUC(24 h) = 18.6 uM*h
+and brain Abeta1-42 ABEC = 26.9%. The chunk below reproduces that prediction
+from the packaged rat model.
+
+```{r rat-ss}
+rat_ss_ev <- rxode2::et(amt = 3, cmt = "depot", ii = 24, addl = 2)
+rat_ss_ev <- rxode2::et(rat_ss_ev, seq(0, 72, by = 0.1), cmt = "abeta42")
+rat_ss_ev$DOSE_HIGH <- 0L
+rat_ss <- as.data.frame(rxode2::rxSolve(rat, rat_ss_ev, useLinCmt = FALSE))
+stopifnot(!anyNA(rat_ss$Cc))
+
+# Day 3 (48-72 h) steady-state interval.
+day3 <- rat_ss[rat_ss$time >= 48 & rat_ss$time <= 72, ]
+day3$time <- day3$time - 48
+ss_auc <- {
+  dt <- diff(day3$time)
+  sum(dt * (head(day3$Cc, -1) + tail(day3$Cc, -1)) / 2) / 1000
+}
+ss_abec <- {
+  dt <- diff(day3$time)
+  gap <- 100 - day3$abeta42
+  sum(dt * (head(gap, -1) + tail(gap, -1)) / 2) / 24
+}
+cat(sprintf(
+  "Rat 3 mg/kg day-3 steady state: AUC24 = %.1f uM*h (Table 3: 18.6), ABEC = %.1f%% (Table 3: 26.9)\n",
+  ss_auc, ss_abec
+))
+# Structural reproduction of the paper's own prediction.
+stopifnot(abs(ss_abec - 26.9) < 3)
+```
+
+# Assumptions and deviations
+
+- **Volume / bioavailability (the key deviation).** Table 2 prints the apparent
+  volume as `V/F = 1.94 L/kg` with no bioavailability listed. Simulating that
+  value literally (F = 1) overpredicts the authors' own Figure 8(a) plasma
+  curve and Table 3 AUC by almost exactly a factor of two, and underpredicts
+  the Figure 8(b)-(c) brain Abeta1-42 lowering by about 15 percentage points.
+  The maintainers encode `V` = 1.94 L/kg with a fixed `F` = 0.50 (effective
+  V/F = 3.88 L/kg), which reproduces all three Figure 8 curves and the Table 3
+  ABEC. This F = 0.50 is consistent with the paper's own rat IV Vss = 1.8 L/kg
+  and PO bioavailability F = 54% in Table 4, and is most likely the value fixed
+  in WinNonlin when `V` was estimated and the Table 2 row was mislabelled
+  "V/F" without listing the fixed F. The printed 1.94 is kept in `lvc` and the
+  inferred F = 0.50 is a non-paper-derived value; both are recorded here. As of
+  the 2026 literature check, no correction notice was found for this article.
+- **No between-animal variability or residual error.** The time-course data are
+  naive-pooled mean profiles, so no IIV and no residual SD were estimated. The
+  Table 2 "CV (%)" column is the %RSE of each parameter estimate. Both models
+  encode `propSd` and `propSd_abeta42` as `fixed(0)`.
+- **AUC comparison.** The packaged model reproduces the Table 3 ABEC within a
+  few percentage points for every dose group. The simulated AUC(0-24 h) runs
+  about 15-20% above the published mouse values; the Table 3 AUCs are
+  trapezoidal integrals of the observed concentrations over only five sampling
+  times (3, 5, 8, 16, 24 h), and the slow mouse absorption means the smooth
+  model curve carries more area than the sparse-sample trapezoid. The rat AUC,
+  whose absorption is faster and better sampled, matches to about 1%.
+- **Abeta1-40 not modelled.** Figure 8(d) shows rat brain Abeta1-40 lowering,
+  but Table 2 reports a single Kout/IC50 set that the text attributes to the in
+  vivo Abeta1-42 potency (1.9 uM rat, 4.0 uM mouse). The packaged models
+  describe brain Abeta1-42 only.
+- **Human two-compartment projection held.** Section 2.12 and Tables 3-4
+  describe a human oral PK/PD projection (predicted CL = 5.6 mL/min/kg,
+  t1/2 = 13 h, Vss = 5.2 L/kg, F = 28%, 700 mg QD steady-state AUC = 17.8 uM*h,
+  brain Abeta1-42 ABEC = 25%) built from allometric scaling and a deconvolved
+  human absorption rate. Neither the human absorption rate constant nor the
+  two-compartment distribution parameters (V1, V2, Q, or alpha/beta) are
+  reported anywhere in the paper or its figures, so the human projection is not
+  packaged; the two reproducible rodent PK/PD models are.
+```
