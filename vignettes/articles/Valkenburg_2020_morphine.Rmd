@@ -273,8 +273,10 @@ ev_id <- rxode2::et(amt = 100 * wt, cmt = "central") |>
   as.data.frame() |>
   dplyr::mutate(WT = wt, MECH_VENT = 1, T_FIRSTDOSE = time / 60,
                 dvid = ifelse(evid == 0, 1L, NA_integer_))
-cc20 <- rxode2::rxSolve(mod_typ, ev_id, returnType = "data.frame")$Cc
-cc16 <- rxode2::rxSolve(mod16_typ, ev_id, returnType = "data.frame")$Cc
+# Solved tightly: the two models need not take the same solver steps, so at the
+# default tolerances they agree only to about 1e-6.
+cc20 <- rxode2::rxSolve(mod_typ, ev_id, returnType = "data.frame", atol = 1e-12, rtol = 1e-12)$Cc
+cc16 <- rxode2::rxSolve(mod16_typ, ev_id, returnType = "data.frame", atol = 1e-12, rtol = 1e-12)$Cc
 stopifnot(length(cc20) == length(cc16), max(abs(cc20 / cc16 - 1)) < 1e-8)
 ```
 
