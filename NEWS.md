@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ohune 1995 oral etoposide + carboplatin myelosuppression: three log-linear regressions of the leukocyte, neutrophil and platelet nadir ([doi:10.1111/j.1349-7006.1995.tb03083.x](https://doi.org/10.1111/j.1349-7006.1995.tb03083.x)) -- adults with inoperable or relapsed lung cancer.
+- Add Shin 2018 EGFR-PYK2-c-Met signalling network QSP ([doi:10.1371/journal.pcbi.1006192](https://doi.org/10.1371/journal.pcbi.1006192)) — in vitro MDA-MB-468 triple-negative breast cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
