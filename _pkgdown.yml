@@ -8110,6 +8110,8 @@ navbar:
         href: articles/Cojutti_2021_isavuconazole.html
       - text: "Isavuconazole (Desai 2016)"
         href: articles/Desai_2016_isavuconazole.html
+      - text: "Isavuconazole (Elhence 2022)"
+        href: articles/Elhence_2022_isavuconazole.html
       - text: "Isavuconazole (Guidi 2026)"
         href: articles/Guidi_2026_isavuconazole.html
       - text: "Isavuconazole (Hatzl 2026)"
@@ -18833,6 +18835,7 @@ articles:
   - articles/Elgrabli_2015_titaniumDioxideNanoparticle_rat
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
+  - articles/Elhence_2022_isavuconazole
   - articles/Elias_2025_glimepiride_pbpk
   - articles/Elishmereni_2011_il21
   - articles/Eljebari_2014_bupivacaine
