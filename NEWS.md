@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hu 2026 perfluoroalkyl acid (PFAA) gill toxicokinetic model ([doi:10.1039/d6em00160b](https://doi.org/10.1039/d6em00160b)) — nine PFAA in the freshwater fish rainbow trout.
+- Add Kurian 2026 fentanyl ([doi:10.3389/fphys.2026.1907767](https://doi.org/10.3389/fphys.2026.1907767)) -- the cardiac-output-modulated PK-PD module predicting fentanyl-induced minute-ventilation depression in healthy adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

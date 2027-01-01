@@ -6124,6 +6124,8 @@ navbar:
         href: articles/Bista_2015_fentanyl.html
       - text: "Fentanyl (FDA 2003)"
         href: articles/FDA_2003_fentanyl.html
+      - text: "Fentanyl (Kurian 2026)"
+        href: articles/Kurian_2026_fentanyl.html
       - text: "Fentanyl (Oosten 2016)"
         href: articles/Oosten_2016_fentanyl.html
       - text: "Fentanyl (Shenoy 2024)"
@@ -19923,6 +19925,7 @@ articles:
   - articles/Kunisawa_2014_olprinone
   - articles/Kunisawa_2015_landiolol
   - articles/Kunz_2025_NG004
+  - articles/Kurian_2026_fentanyl
   - articles/Kurita_2022_remimazolam_swine
   - articles/Kuroda_2021_cephalothin_cefazolin_horse
   - articles/Kuroda_2022_flunixin_horse
