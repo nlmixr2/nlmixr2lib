@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2009 lamotrigine extended-release (LAMICTAL XR, [NDA 022115 review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022115s000_Lamotrigine_Clinpharm_BPCA.pdf)) sponsor population PK (`FDA_2009_lamotrigine_pk`) and seizure-frequency exposure-response (`FDA_2009_lamotrigine_seizure`) models -- patients >= 13 years with partial onset seizures in studies LAM100034 and LEP103944.
+- Add FDA 2011 (NDA 202192 ORIG-1) ruxolitinib (Jakafi) population PK and exposure-response PK/PD models (`FDA_2011_ruxolitinib_sponsor`, `FDA_2011_ruxolitinib_reviewer`, `FDA_2011_ruxolitinib_spleen`, and `FDA_2011_ruxolitinib_platelets`; [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/202192Orig1s000.pdf)) -- adults with primary, post-polycythemia vera, or post-essential thrombocythemia myelofibrosis across Studies INCB 18424-251, 351, and 352; registers `CSS_RUXOLITINIB` and `TUM_JAK2_V617F_MUT`.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -13424,6 +13424,14 @@ navbar:
         href: articles/Tachet_2026_ruxolitinib.html
       - text: "Ruxolitinib ae ctrough (Tachet 2026)"
         href: articles/Tachet_2026_ruxolitinib.html
+      - text: "Ruxolitinib platelets (FDA 2011)"
+        href: articles/FDA_2011_ruxolitinib.html
+      - text: "Ruxolitinib reviewer (FDA 2011)"
+        href: articles/FDA_2011_ruxolitinib.html
+      - text: "Ruxolitinib spleen (FDA 2011)"
+        href: articles/FDA_2011_ruxolitinib.html
+      - text: "Ruxolitinib sponsor (FDA 2011)"
+        href: articles/FDA_2011_ruxolitinib.html
       - text: "Ruzotolimod fls auc (Jiang 2024)"
         href: articles/Jiang_2024_ruzotolimod_exposure_response.html
       - text: "Ruzotolimod fls cxcl10 (Jiang 2024)"
@@ -18352,7 +18360,7 @@ articles:
   - articles/FDA_2010_alfuzosin
   - articles/FDA_2010_olmesartan
   - articles/FDA_2011_eculizumab
-  - articles/FDA_2011_esomeprazole
+  - articles/FDA_2011_ruxolitinib
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_etravirine
   - articles/FDA_2012_fosamprenavir
