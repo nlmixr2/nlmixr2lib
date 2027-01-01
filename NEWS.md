@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Kitts-Morgan 2025 delta-9-tetrahydrocannabinol ([doi:10.3389/fvets.2025.1556975](https://doi.org/10.3389/fvets.2025.1556975)) -- healthy adult beagle dogs given a full-spectrum hemp extract intravenously.
+- Add Smeal 2025 IKK-NF-kB signalling QSP models (D2FC-squared with NF-kB-dependent chromatin remodelling, re-optimised D2FC, and the IkBb and IkBe alternative architectures; [doi:10.1038/s41467-025-62837-0](https://doi.org/10.1038/s41467-025-62837-0)) -- in vitro single U2OS cells stimulated with IL-1 pulses and pulse trains.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
