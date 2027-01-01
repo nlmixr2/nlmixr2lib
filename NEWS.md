@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2015 Z-GP-Dox ([doi:10.2147/IJN.S75954](https://doi.org/10.2147/IJN.S75954)) -- healthy male Sprague-Dawley rats.
+- Add Noecker 2015 early SIV/HIV eclipse-phase viral-dynamics QSP model (`Noecker_2015_siv_eclipse_qsp`) and three binomial MLE intrarectal SIVmac251 dose-infection-probability models (`Noecker_2015_siv_infection_powerlaw`, `Noecker_2015_siv_infection_competition`, `Noecker_2015_siv_infection_gamma`) ([doi:10.3390/v7031189](https://doi.org/10.3390/v7031189)) -- rhesus macaques challenged intrarectally with SIVmac251 (documents the `prob_siv_infection` output).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
