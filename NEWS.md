@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Godfrey 2014 HDL ([doi:10.1038/nutd.2014.31](https://doi.org/10.1038/nutd.2014.31)) -- healthy adults and patients with type 2 diabetes mellitus.
+- Add Kim 2014 baclofen ([doi:10.1155/2014/402126](https://doi.org/10.1155/2014/402126)) -- male Sprague-Dawley rats pretreated with distilled water, Oyaksungisan, or Achyranthes bidentata radix extract (registers `CONMED_OYAKSUNGISAN` and `CONMED_ACHYRANTHES`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
