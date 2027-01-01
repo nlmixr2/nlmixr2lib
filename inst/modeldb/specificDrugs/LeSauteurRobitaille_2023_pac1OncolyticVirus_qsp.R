@@ -63,7 +63,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "k_g1_active1",
-    "alphat",
+    "prod_trail",
     "chalf",
     "cprodmax",
     "cprodstar",
@@ -72,9 +72,6 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "emaxpac",
     "emaxtr",
     "etahalf",
-    "gammap",
-    "gammapac",
-    "gammatr",
     "kelim",
     "potency",
     "psihalf",
@@ -227,7 +224,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     psihalf <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
     kprod_immune_cell <- fixed(4.6754)   ; label("Maximal immune cell production rate (10^10 cells/day)")   # Supp Table 1 k_cp = 4.6754, 'Jenner et al.'
     chalf <- fixed(0.739)  ; label("Phagocyte production half-effect (ng/mL)")               # Supp Table 1 C_1/2 = 0.739, 'Jenner et al.'
-    gammap <- fixed(0.35)  ; label("Phagocyte death rate (1/day)")                           # Supp Table 1 gamma_P = 0.35, 'Jenner et al.'
+    kdeath_phagocyte <- fixed(0.35)  ; label("Phagocyte death rate (1/day)")                           # Supp Table 1 gamma_P = 0.35, 'Jenner et al.'
     cprodstar <- fixed(3.9863e-4) ; label("Homeostatic cytokine production rate (ng/mL/day)")# Supp Table 1 C_prod* = 3.9863e-4, 'Jenner et al.'
     cprodmax <- fixed(1.429) ; label("Maximal cytokine production rate (ng/mL/day)")         # Supp Table 1 C_prod_max = 1.429, 'Jenner et al.'
     kelim <- fixed(0.16139) ; label("Cytokine elimination rate (1/day)")                     # Supp Table 1 k_elim = 0.16139, 'Jenner et al.'
@@ -242,7 +239,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
 
     # --- TRAIL irreversible-binding TMDD (Supp Table 2; fitted in Monolix to
     #     Kelley et al. 2001). ---
-    alphat <- fixed(7.5837e-6) ; label("TRAIL production from virus (ng/mL/cell)") # Supp Table 2 alpha_T = 7.5837e-6
+    prod_trail <- fixed(7.5837e-6) ; label("TRAIL production from virus (ng/mL/cell)") # Supp Table 2 alpha_T = 7.5837e-6
     kel <- fixed(45)      ; label("TRAIL elimination rate (1/day)")                 # Supp Table 2 kel = 45
     kon <- fixed(0.026)   ; label("TRAIL receptor binding rate (1/day)")            # Supp Table 2 kon = 0.026
     trail_receptor_total <- fixed(457.49)   ; label("Total TRAIL receptor concentration (ng/mL)")     # Supp Table 2 R0 = 457.49
@@ -258,8 +255,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     emaxtr <- fixed(0.438)   ; label("Maximum efficacy of TRAIL (fraction)")        # Supp Table 3 Emax_TRAIL = 0.438
     ec50pac <- fixed(1176.7) ; label("PAC-1 half-effect concentration (ng/mL)")     # Supp Table 3 EC50_PAC = 1176.7
     ec50tr <- fixed(5)       ; label("TRAIL half-effect concentration (ng/mL)")     # Supp Table 3 EC50_TRAIL = 5
-    gammapac <- fixed(1.35)  ; label("PAC-1 Hill coefficient (unitless)")           # Supp Table 3 gamma_PAC = 1.35
-    gammatr <- fixed(0.874)  ; label("TRAIL Hill coefficient (unitless)")           # Supp Table 3 gamma_TRAIL = 0.874
+    hill_pac1 <- fixed(1.35)  ; label("PAC-1 Hill coefficient (unitless)")           # Supp Table 3 gamma_PAC = 1.35
+    hill_trail <- fixed(0.874)  ; label("TRAIL Hill coefficient (unitless)")           # Supp Table 3 gamma_TRAIL = 0.874
     potency <- fixed(0.8)    ; label("Combination potency term, synergy < 1 (unitless)")  # Supp Table 3 Psi = 0.8
   })
 
@@ -296,8 +293,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # is floored at zero so the non-integer Hill power is always real (TRAIL
     # only rises above T* during treatment).
     trail_excess <- trail - trail_homeostatic
-    xp <- (pac_central / (potency * ec50pac))^gammapac
-    xt <- (max(trail_excess, 0.0) / (potency * ec50tr))^gammatr
+    xp <- (pac_central / (potency * ec50pac))^hill_pac1
+    xt <- (max(trail_excess, 0.0) / (potency * ec50tr))^hill_trail
     e_combo <- (emaxpac * xp + emaxtr * xt +
       (emaxpac + emaxtr - emaxpac * emaxtr) * xp * xt) /
       (1 + xp + xt + xp * xt)
@@ -330,7 +327,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # Innate immune layer (Eqs 30-31).
     # ===================================================================
     d/dt(cytokine) <- cprod - kelim * cytokine
-    d/dt(phagocyte) <- phi_c - gammap * phagocyte
+    d/dt(phagocyte) <- phi_c - kdeath_phagocyte * phagocyte
 
     # ===================================================================
     # PAC-1 two-compartment oral PK (Eqs 32-34). pac_gi in ng, so the
@@ -347,7 +344,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # homeostatic baseline; trail_periph is an amount (ng), converted back to
     # concentration via vt.
     # ===================================================================
-    d/dt(trail) <- alphat * kdeath_infected * infected - kel * trail -
+    d/dt(trail) <- prod_trail * kdeath_infected * infected - kel * trail -
       kon * (trail_receptor_total - trail_complex) * trail - k12 * trail +
       k21 * trail_periph / vc_trail + tprod
     d/dt(trail_complex) <- kon * trail_receptor_total * trail - (kint + kon * trail) * trail_complex

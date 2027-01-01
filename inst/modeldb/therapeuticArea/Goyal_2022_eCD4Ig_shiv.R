@@ -48,16 +48,10 @@ Goyal_2022_eCD4Ig_shiv <- function() {
   paper_specific_compartments <- c("ada", "eclipse", "effector")
 
   paper_specific_parameters <- c(
-    "lambdad",
     "k_eclipse_productive",
-    "delIE",
-    "kclear_virion",
-    "lambdaE",
-    "Omega",
     "icells50_effector",
-    "epsart",
-    "betastar",
-    "diestar",
+    "scale_kinfect_ati",
+    "scale_kkill_infected_effector_ati",
     "artflag",
     "atiflag",
     "prod_virus"
@@ -144,7 +138,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S7: b50 = 0.14
     kprod_ada_max <- fixed(93.3)
     label("Maximum ADA production rate rd (not stated)") # Table S7: rd = 93.3
-    lambdad <- fixed(4.4)
+    kprod_ada_baseline <- fixed(4.4)
     label("Basal ADA production rate lambdad (not stated)") # Table S7: lambda_d = 4.4
     kel_ada <- fixed(0.0495)
     label("ADA clearance rate cd (1/day)") # Table S7: c_d = 0.0495 (fixed)
@@ -166,15 +160,15 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Latent reactivation rate aL (cells/uL/day)") # Table S9: a_L = 1e-2 (estimated)
     kdeath_infected <- fixed(0.4)
     label("Productively infected cell death rate dI (1/day)") # Table S9: d_I = 0.4 (fixed)
-    delIE <- fixed(11.0)
+    kkill_infected_effector <- fixed(11.0)
     label("Effector-mediated infected-cell killing rate delIE (uL/day/cell)") # Table S9 median: delta_IE = 11.0
     prod_virus <- fixed(50000)
     label("Virion production rate p (virions/day/cell)") # Table S9: p = 50000 (fixed)
-    kclear_virion <- fixed(23)
+    kel_virus <- fixed(23)
     label("Virion clearance rate c (1/day)") # Table S9: c = 23 (fixed)
-    lambdaE <- fixed(1.44e-4)
+    kprod_effector <- fixed(1.44e-4)
     label("Basal effector-cell production rate lambdaE (cells/uL/day)") # Table S9 median: lambda_E = 1.44e-4
-    Omega <- fixed(0.11)
+    kgrow_effector_max <- fixed(0.11)
     label("Effector-cell recruitment rate Omega (uL/day/cell)") # Table S9 median: Omega = 0.11
     icells50_effector <- fixed(39.4)
     label("Infected-cell level for half-maximal effector recruitment I50 (cells/uL)") # Table S9 median: I50 = 39.4
@@ -188,11 +182,11 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Initial plasma SHIV RNA V(0) (copies/mL)") # Methods step 3: V(0) = 0.05 * 10^1.16
 
     # --- ART / ATI scenario modifiers (fixed(0) = default primary infection) ---
-    epsart <- fixed(0.99)
+    efficacy_art <- fixed(0.99)
     label("ART efficacy on infectivity epsart (fraction)") # Methods: epsilon_ART = 0.99
-    betastar <- fixed(8.0)
+    scale_kinfect_ati <- fixed(8.0)
     label("Post-ATI infectivity multiplier betastar (unitless)") # Table S9 median: beta* = 8.0
-    diestar <- fixed(14.6)
+    scale_kkill_infected_effector_ati <- fixed(14.6)
     label("Post-ATI effector-killing multiplier diestar (unitless)") # Table S9 median: delta_IE* = 14.6
     artflag <- fixed(0)
     label("Scenario flag: 1 during ART (reduce beta to (1-epsart)*beta) (unitless)")
@@ -215,30 +209,30 @@ Goyal_2022_eCD4Ig_shiv <- function() {
       kel_ada_mediated * central * ada / (1 + central / (km_ada_elimination * fb)) -
       kel * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) - kel_ada * ada
-    ada(0) <- lambdad / kel_ada
+    d/dt(ada) <- kprod_ada_baseline + rt * central / (ec50_ada_feedback * fb + central) - kel_ada * ada
+    ada(0) <- kprod_ada_baseline / kel_ada
 
     # Infectivity by phase: primary (default), ART, or post-ATI.
     betaphase <- kinfect *
-      (artflag * (1 - epsart) + atiflag * betastar + (1 - artflag - atiflag))
+      (artflag * (1 - efficacy_art) + atiflag * scale_kinfect_ati + (1 - artflag - atiflag))
     # eCD4Ig neutralization (divides beta) and ADCC (multiplies dI).
     betaeff <- betaphase / (1 + Cc / ec50)
-    delIEphase <- delIE * (atiflag * diestar + (1 - atiflag))
+    delIEphase <- kkill_infected_effector * (atiflag * scale_kkill_infected_effector_ati + (1 - atiflag))
     dIeff <- kdeath_infected * (1 + slope_kill_infected * Cc)
 
     d/dt(target) <- kprod_target - kdeath_target * target - betaeff * virus * target
     d/dt(eclipse) <- betaeff * virus * target - k_eclipse_productive * eclipse - kdeath_target * eclipse
     d/dt(infected) <- kprod_infected_reactivation + k_eclipse_productive * eclipse - dIeff * infected -
       delIEphase * infected * effector
-    d/dt(virus) <- prod_virus * infected - kclear_virion * virus
-    d/dt(effector) <- lambdaE + Omega * infected * effector / (infected + icells50_effector) -
+    d/dt(virus) <- prod_virus * infected - kel_virus * virus
+    d/dt(effector) <- kprod_effector + kgrow_effector_max * infected * effector / (infected + icells50_effector) -
       kdeath_effector * effector
 
     target(0) <- kprod_target / kdeath_target # T(0) = lambda_T / d_T
     eclipse(0) <- 0
     infected(0) <- 0
     virus(0) <- rbase_virus
-    effector(0) <- lambdaE / kdeath_effector # E(0) = lambda_E / d_E
+    effector(0) <- kprod_effector / kdeath_effector # E(0) = lambda_E / d_E
 
     log10_virus <- log10(virus)
     log10_Cc <- log10(Cc)

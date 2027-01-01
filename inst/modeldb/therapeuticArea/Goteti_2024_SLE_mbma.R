@@ -58,9 +58,9 @@ Goteti_2024_SLE_mbma <- function() {
   # Lee_2011 precedent.
   paper_specific_etas <- c(
     "eta_wk4_SRI",
-    "eta_delta_SRI",
+    "eta_change_wk24_SRI",
     "eta_wk4_BICLA",
-    "eta_delta_BICLA"
+    "eta_change_wk24_BICLA"
   )
 
   units <- list(
@@ -563,9 +563,9 @@ Goteti_2024_SLE_mbma <- function() {
     # the random effects").
     # ============================================================
     eta_wk4_SRI     ~ 0.133225   # Table 3 sigma_4w,SRI = 0.365 (CI 0.252, 0.538); variance = 0.365^2.
-    eta_delta_SRI   ~ 0.0841     # Table 3 sigma_delta,SRI = 0.290 (CI 0.161, 0.487); variance = 0.290^2.
+    eta_change_wk24_SRI   ~ 0.0841     # Table 3 sigma_delta,SRI = 0.290 (CI 0.161, 0.487); variance = 0.290^2.
     eta_wk4_BICLA   ~ 0.010404   # Table 3 sigma_4w,BICLA = 0.102 (CI 0.0533, 0.185); variance = 0.102^2.
-    eta_delta_BICLA ~ 0.274576   # Table 3 sigma_delta,BICLA = 0.524 (CI 0.338, 0.803); variance = 0.524^2.
+    eta_change_wk24_BICLA ~ 0.274576   # Table 3 sigma_delta,BICLA = 0.524 (CI 0.338, 0.803); variance = 0.524^2.
 
     # ============================================================
     # Residual error placeholder. The paper's likelihood is a binomial
@@ -635,13 +635,13 @@ Goteti_2024_SLE_mbma <- function() {
     # -------- Study-arm latent parameters (Eq 6, 7 with study etas) ---
     # SRI endpoint
     theta_wk4_SRI_i    <- disease_latent_wk4_sri    + eta_wk4_SRI
-    delta_wk24_SRI_i   <- change_latent_wk24_sri   + eta_delta_SRI
+    delta_wk24_SRI_i   <- change_latent_wk24_sri   + eta_change_wk24_SRI
     delta_SRI          <- delta_wk24_SRI_i / (a4 - a24)
     mu_SRI             <- theta_wk4_SRI_i  - delta_SRI * (1 - a4)
 
     # BICLA endpoint
     theta_wk4_BICLA_i  <- disease_latent_wk4_bicla  + eta_wk4_BICLA
-    delta_wk24_BICLA_i <- change_latent_wk24_bicla + eta_delta_BICLA
+    delta_wk24_BICLA_i <- change_latent_wk24_bicla + eta_change_wk24_BICLA
     delta_BICLA        <- delta_wk24_BICLA_i / (a4 - a24)
     mu_BICLA           <- theta_wk4_BICLA_i  - delta_BICLA * (1 - a4)
 

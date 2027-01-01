@@ -65,7 +65,7 @@ Chan_2008_maraviroc <- function() {
     notes = "Meta-analysis of 17 Pfizer studies (Chan 2008 Table 1: A4001003 through A4001043). 690 concentration-time profiles; 46 (6.7%) profiles obtained under fed conditions. HIV-infected subjects contributed 929 of the 8951 plasma observations. Demographic summaries from Chan 2008 Tables 2-3."
   )
 
-  paper_specific_parameters <- c("thetaka1", "absemax", "tmax_res", "k_res", "base_res")
+  paper_specific_parameters <- c("absemax", "tmax_res", "k_res", "base_res")
 
   ini({
     # Structural parameters at the reference covariate set:
@@ -86,7 +86,7 @@ Chan_2008_maraviroc <- function() {
 
     # Dose / food effect coefficients on absorption
     cov_dose_ka          <- 0.173   ; label("Dose-power exponent on ka in Chan 2008 Eq 5 (unitless)")                           # Chan 2008 Table 4: theta_ka (dose exp) = 0.173 (RSE 22.9%)
-    thetaka1     <- 0.547   ; label("Multiplicative food-vs-fasted ratio applied to ka in Eq 6 (unitless)")             # Chan 2008 Table 4: theta_ka1 = 0.547 (RSE 18.6%); 45.3% reduction under high-fat meal
+    cov_fed_ka     <- 0.547   ; label("Multiplicative food-vs-fasted ratio applied to ka in Eq 6 (unitless)")             # Chan 2008 Table 4: theta_ka1 = 0.547 (RSE 18.6%); 45.3% reduction under high-fat meal
     cov_fed_absemax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
     cov_fed_ed50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
 
@@ -160,7 +160,7 @@ Chan_2008_maraviroc <- function() {
     # ---- Dose- and food-dependent ka (Chan 2008 Eqs 5-6) ----
     # ka(dose, fed) = ka_1mg * DOSE^qka * (theta_ka1 if FED else 1)
     ka_1mg <- exp(lka + etalka)
-    ka     <- ka_1mg * DOSE^cov_dose_ka * (FED * thetaka1 + (1 - FED))
+    ka     <- ka_1mg * DOSE^cov_dose_ka * (FED * cov_fed_ka + (1 - FED))
 
     # ---- Dose-dependent F_ABS with food effects on ABSEmax and ED50 (Eqs 4, 7, 8) ----
     ed50_typ    <- exp(led50 + etaled50)

@@ -292,5 +292,9 @@ former_names:
   now: lkgrow_healing_study3
   models: 1
   step: short-stems
+- name: llambdap
+  now: lkgrow_proliferative
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed growth-rate parameter
 section: Paper-named mechanistic parameters

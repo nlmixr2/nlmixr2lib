@@ -214,5 +214,17 @@ former_names:
   now: lhaz_rate_compev2
   models: 1
   step: greek-abbreviations
+- name: llambd
+  now: lhaz_rate_dropout
+  models: 1
+  step: greek-fused
+- name: llambh
+  now: lhaz_rate_os
+  models: 1
+  step: greek-fused
+- name: llamcens_haz
+  now: lhaz_rate_cens
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

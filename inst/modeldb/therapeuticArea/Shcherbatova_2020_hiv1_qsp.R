@@ -207,8 +207,6 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     "dDNAint",
     "TRcell",
     "TRTat",
-    "thetaTat",
-    "thetaRev",
     "ktpRNA",
     "keRNAg",
     "keRNAss",
@@ -269,8 +267,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     # Transcription and Tat/Rev regulation (Eqs 7-14)
     TRcell <- fixed(15); label("Cell-intrinsic basal transcription rate (1/h)") # Table 1
     TRTat <- fixed(1500); label("Maximal transcription induced by Tat transactivation (1/h)") # Table 1 (range 1000-1500)
-    thetaTat <- fixed(1000); label("Threshold for half-maximal transcription boost by Tat (molecules)") # Table 1 (calibrated); theta_Tat = 1/K_Tat
-    thetaRev <- fixed(77000); label("Threshold for half-maximal Rev boost on mRNAg/mRNAss export (molecules)") # Table 1 (range 12-6e5, calibrated); theta_Rev = 1/K_Rev
+    ec50_tat <- fixed(1000); label("Threshold for half-maximal transcription boost by Tat (molecules)") # Table 1 (calibrated); theta_Tat = 1/K_Tat
+    ec50_rev <- fixed(77000); label("Threshold for half-maximal Rev boost on mRNAg/mRNAss export (molecules)") # Table 1 (range 12-6e5, calibrated); theta_Rev = 1/K_Rev
     imax_rev_splicing <- fixed(0.9); label("Inhibitory effect of Rev on splicing; 1/(1-beta)-fold reduction at Rev saturation (fraction)") # Table 1 (range 0.82-0.95)
     ktpRNA <- fixed(2.8); label("Transport rate of genomic RNA to the cell membrane (1/h)") # Table 1 (range 1.44-43.2)
     keRNAg <- fixed(2.3); label("Export rate of full-length mRNA from nucleus; keRNAi i in {g,ss} (1/h)") # Table 1 (range 2.1-4.6)
@@ -318,8 +316,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
 
   model({
     # --- Tat/Rev regulation (Eqs 13-14): Michaelis-Menten feedback ---
-    fTat <- PTat / (thetaTat + PTat)
-    fRev <- PRev / (thetaRev + PRev)
+    fTat <- PTat / (ec50_tat + PTat)
+    fRev <- PRev / (ec50_rev + PRev)
     TR <- TRcell + fTat * TRTat
 
     # --- Membrane triple product (Delta = {Gag-Pol, Gag, gp160}) shared by Eqs 20-24 ---

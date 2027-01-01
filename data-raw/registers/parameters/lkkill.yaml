@@ -476,6 +476,14 @@ former_names:
   now: kkill_cancer_tcell_cytotoxic
   models: 3
   step: greek-abbreviations
+- name: delIE
+  now: kkill_infected_effector
+  models: 1
+  step: greek-fused
+- name: deltaN
+  now: kkill_transduced_nk
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed maximal drug-induced kill rate of a tumour or cell
   state
 section: Paper-named mechanistic parameters

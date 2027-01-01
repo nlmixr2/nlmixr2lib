@@ -91,9 +91,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     "k_transport_coronary_vein",
     "k_transport_carotid_artery",
     "k_transport_jugular_vein",
-    "epsIFN",
     "Eexcr",
-    "lamCD8",
     "APCbar",
     "APCLbar",
     "APCMbar",
@@ -287,7 +285,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     kprod_ifn_baseline <- fixed(1.37); label("Baseline IFN production rate (pg/mL/day)") # Table 1 human 'GIFN'
     kdeg_ifn <- fixed(24); label("Degradation rate of IFN (1/day)") # Table 1 human 'DIFN'
     kprod_ifn_infected <- 5.37; label("IFN production rate from infected cells (pg/cell/day)") # Table 3 'PIFN'
-    epsIFN <- 4.57; label("IFN effectiveness in suppressing viral production (mL/pg)") # Table 3 'epsilon'
+    slope_inhibition_ifn <- 4.57; label("IFN effectiveness in suppressing viral production (mL/pg)") # Table 3 'epsilon'
 
     # ---- Hepatobiliary excretion and antibody clearance (Table 1 human) ----
     Eexcr <- fixed(0.15); label("Hepatobiliary excretion rate from MPS (1/day)") # Table 1 human 'E'
@@ -297,7 +295,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     kdeath_cd4_activated <- fixed(0.0185); label("Death rate of activated CD4 cells (1/day)") # Table 1 human 'DCD4'
     kdeath_plasma_short_lived <- fixed(0.5); label("Death rate of short-lived plasma cells (1/day)") # Table 1 human 'DPS'
     kdeath_plasma_long_lived <- fixed(0.0083); label("Death rate of long-lived plasma cells (1/day)") # Table 1 human 'DPL'
-    lamCD8 <- fixed(0.0139); label("Death rate of activated CD8 cells (1/day)") # Table 1 human 'lambda_CD8'
+    kdeath_cd8_activated <- fixed(0.0139); label("Death rate of activated CD8 cells (1/day)") # Table 1 human 'lambda_CD8'
     kdeath_apc_activated <- fixed(0.2); label("Death rate for activated APCs (1/day)") # Table 1 human 'DAPC'
     vmax_reequilibration_apc <- fixed(0.1); label("Re-equilibration rate of APCs (cell/mL/day)") # Table 1 human 'GAPC'
     vmax_reequilibration_cd8_naive <- fixed(0.0045); label("Re-equilibration rate of naive CD8 cells (cell/mL/day)") # Table 1 human 'GCD8'
@@ -340,7 +338,7 @@ Dogra_2021_covid19_human_qsp <- function() {
   model({
     # Shared IFN suppression of viral production (eqs 3,6,10,13,16,19,22):
     # virus production is Pv * infected cells / (1 + epsIFN * IFN).
-    supp <- 1 + epsIFN * IFN
+    supp <- 1 + slope_inhibition_ifn * IFN
 
     # Total free virus across all organ compartments and plasma, used in
     # the antibody-consumption term (eq 40).
@@ -408,7 +406,7 @@ Dogra_2021_covid19_human_qsp <- function() {
 
     # ---- CD8+ T cells, eqs 32-33 ----
     d/dt(CD8) <- -vmax_reequilibration_cd8_naive * (CD8 - CD8bar) / (1 + abs(CD8 - CD8bar)) - kact_tcell * APCa * CD8
-    d/dt(CD8a) <- kact_tcell * APCa * CD8 - lamCD8 * CD8a
+    d/dt(CD8a) <- kact_tcell * APCa * CD8 - kdeath_cd8_activated * CD8a
 
     # ---- B cells, eqs 34-35 ----
     d/dt(BC) <- -vmax_reequilibration_bcell_naive * (BC - BCbar) / (1 + abs(BC - BCbar)) - kact_bcell * APCa * BC

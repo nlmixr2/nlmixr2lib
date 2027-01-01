@@ -353,5 +353,21 @@ former_names:
   now: kgrow_cancer_cytokine_il6_il17
   models: 3
   step: greek-abbreviations
+- name: Omega
+  now: kgrow_effector_max
+  models: 1
+  step: greek-fused
+- name: rhoABM
+  now: kgrow_abm
+  models: 1
+  step: greek-fused
+- name: rhoABN
+  now: kgrow_abn
+  models: 1
+  step: greek-fused
+- name: rhoAT
+  now: kgrow_at
+  models: 1
+  step: greek-fused
 gloss: canonical growth-rate parameter
 section: Paper-named mechanistic parameters

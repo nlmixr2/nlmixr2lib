@@ -67,5 +67,9 @@ former_names:
   now: ps_dif_ratio_liver_rifampicin
   models: 7
   step: gamma-x
+- name: gammaent
+  now: ps_dif_ratio_enterocyte
+  models: 2
+  step: greek-fused
 gloss: canonical passive-diffusion influx-to-efflux clearance ratio
 section: Paper-named mechanistic parameters

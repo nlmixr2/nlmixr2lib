@@ -96,16 +96,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
 
   # Mechanistic QSP states that are not canonical nlmixr2lib compartments.
   paper_specific_compartments <- c("tumor", "dead", "virus", "bite", "tcell")
-  paper_specific_parameters <- c(
-    "alphab",
-    "alphav",
-    "dbite",
-    "ddead",
-    "dtcell",
-    "ebase",
-    "k_recruitment_t_cell",
-    "tcell0"
-  )
+  paper_specific_parameters <- c("prod_bite", "dbite", "ddead", "dtcell", "ebase", "k_recruitment_t_cell", "tcell0")
 
   ini({
     # ---- tumour growth (Gompertzian) ----
@@ -121,7 +112,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     label("Infection half-effect (Michaelis-Menten half-saturation) (cells)") # Table 2 (eta = 9.04e5 cells, S1 Fig)
     kel_virus <- fixed(23.11)
     label("Virus decay rate (1/day)") # Table 2 (dV = 23.11 1/day, S1 Fig)
-    alphav <- fixed(100.56)
+    n_burst <- fixed(100.56)
     label("Virions produced per infected cell (virions/cell)") # Table 2 (alphaV = 100.56 virions/cell, S1 Fig)
 
     # ---- BiTE production and T-cell killing ----
@@ -131,7 +122,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     label("Basal T-cell killing constant (unitless)") # Table 2 (epsilon in vivo = 0.98, Fig 4C-4E; in vitro 0.1716, S2 Fig)
     km_bite <- fixed(4.25e-3)
     label("BiTE half-effect (Michaelis-Menten half-saturation) (ug/mL)") # Table 2 (gamma = 4.25e-3 ug/mL, S2 Fig)
-    alphab <- fixed(4.6e4)
+    prod_bite <- fixed(4.6e4)
     label("BiTE molecules released per lysed cell (1/cell)") # Table 2 (alphaB = 4.6e4 BiTEs/cell, Fig 4C-4E)
     dbite <- fixed(2.65)
     label("BiTE decay (clearance) rate (1/day)") # Table 2 (dB = 2.65 1/day, Fig 4C-4E)
@@ -174,7 +165,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     # Eq 3: oncolytic virus (produced by infection, decays).
     d/dt(virus) <- infFlux - kel_virus * virus
     # Eq 4: BiTE (alphaB released per lysing/infected cell, first-order decay).
-    d/dt(bite) <- alphab * infFlux - dbite * bite
+    d/dt(bite) <- prod_bite * infFlux - dbite * bite
     # Eq 5: CD3+ effector T cells (recruited by dead-cell debris, decay).
     d/dt(tcell) <- k_recruitment_t_cell * dead - dtcell * tcell
 
@@ -186,7 +177,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     tcell(0) <- tcell0
 
     # ---- outputs ----
-    virions <- alphav * virus # V* = alphaV*V, number of virions (Table 1)
+    virions <- n_burst * virus # V* = alphaV*V, number of virions (Table 1)
     tumorVolume <- tumor / 1e6 # tumour volume in mm^3 (1 mm^3 = 1e6 cells)
     biteConc <- bite # BiTE concentration (ug/mL)
   })

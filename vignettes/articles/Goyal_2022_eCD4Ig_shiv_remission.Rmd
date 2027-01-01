@@ -302,8 +302,8 @@ constant or initial condition was mis-transcribed.
 * **ART / ATI scenario flags.** The SHIV model defaults to untreated primary
   infection (group 2). The group-1 ART-then-ATI animals are reproduced by
   setting the `artflag` / `atiflag` parameters to 1, which apply the reported
-  ART efficacy (`epsart = 0.99`) and the post-interruption multipliers
-  (`betastar = 8.0`, `diestar = 14.6`). The ADA induction delay `tlag_ada` is
+  ART efficacy (`efficacy_art = 0.99`) and the post-interruption multipliers
+  (`scale_kinfect_ati = 8.0`, `scale_kkill_infected_effector_ati = 14.6`). The ADA induction delay `tlag_ada` is
   referenced to the simulation origin; for a single-exposure scenario set the
   origin at the first eCD4Ig infusion.
 * **Blood volume.** `fb = 60 * WT` mL with a typical WT of 8 kg (the weight the

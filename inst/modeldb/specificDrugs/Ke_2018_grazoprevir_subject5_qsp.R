@@ -35,7 +35,7 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
     "lkcure",
     "lksuper",
     "log10_i0_s2",
-    "log10_phi_s1",
+    "log10_ratio_conc_ec50_s1",
     "lfitness_s2",
     "fitness_s1",
     "t_stop_grazoprevir",
@@ -121,7 +121,7 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
 
     log10_i0_s2 <- -2.95; label("Pre-treatment log10 ratio of strain 2 D168E to strain 1 infected cells (unitless)") # Table S7 Full Model: Log10(I0,2/I0,1) = -2.95
     lfitness_s2 <- log(0.99); label("Relative replication fitness of strain 2 D168E (unitless)") # Table S7 Full Model: r2 (green) = 0.99
-    log10_phi_s1 <- 3.49; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S7 Full Model: Log10(1-e1) = 3.49
+    log10_ratio_conc_ec50_s1 <- 3.49; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S7 Full Model: Log10(1-e1) = 3.49
   })
 
   model({
@@ -132,7 +132,7 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
     ksuper <- exp(lksuper)
     fitness_s2 <- exp(lfitness_s2)
 
-    phi_s1 <- 10^log10_phi_s1
+    phi_s1 <- 10^log10_ratio_conc_ec50_s1
     phi_s2 <- phi_s1 / ec50_ratio_s2
 
     # 2. Pre-treatment chronic steady-state initial conditions

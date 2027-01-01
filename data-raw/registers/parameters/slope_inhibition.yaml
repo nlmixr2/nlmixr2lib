@@ -61,5 +61,13 @@ former_names:
   now: slope_inhibition_phagocytosis_cycling
   models: 1
   step: short-stems
+- name: epsIFN
+  now: slope_inhibition_ifn
+  models: 2
+  step: greek-fused
+- name: gammaT
+  now: slope_inhibition_kkill_ctl_fgfr3
+  models: 1
+  step: greek-fused
 gloss: canonical inhibition per unit of the inhibitor
 section: Paper-named mechanistic parameters

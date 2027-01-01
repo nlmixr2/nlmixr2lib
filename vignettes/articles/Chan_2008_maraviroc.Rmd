@@ -115,7 +115,7 @@ collects them in one place for review.
 | `led50` (ED50) | log(51.2) | Chan 2008 Table 4, "Structural / ED_50" row |
 | `lhill` (g) | log(1.39) | Chan 2008 Table 4, "Structural / g" row |
 | `cov_dose_ka` (theta_ka dose exp) | 0.173 | Chan 2008 Table 4, "Structural / q_ka" row |
-| `thetaka1` (food on ka) | 0.547 | Chan 2008 Table 4, "Structural / theta_ka,1" row |
+| `cov_fed_ka` (food on ka) | 0.547 | Chan 2008 Table 4, "Structural / theta_ka,1" row |
 | `cov_fed_absemax` (food on ABSEmax) | -0.258 | Chan 2008 Table 4, "Structural / theta_ABSE_max" row |
 | `cov_fed_ed50` (food on ED50) | 0.594 | Chan 2008 Table 4, "Structural / q_ED50" row |
 | `cov_race_asian_eh` | -0.0948 | Chan 2008 Table 4, "Structural / E_H Race" row |

@@ -20,5 +20,17 @@ former_names:
   now: lkact_raf
   models: 1
   step: short-names
+- name: lbetab
+  now: lkact_macrophage_antigen_binding
+  models: 1
+  step: greek-fused
+- name: lbetac
+  now: lkact_macrophage_cd40_contact
+  models: 1
+  step: greek-fused
+- name: lbetak
+  now: lkact_macrophage_damps
+  models: 1
+  step: greek-fused
 gloss: canonical log-transformed activation-rate parameter
 section: Paper-named mechanistic parameters

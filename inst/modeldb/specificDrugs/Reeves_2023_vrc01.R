@@ -67,12 +67,11 @@ Reeves_2023_vrc01 <- function() {
   )
 
   paper_specific_parameters <- c(
-    "b_pi_ic80",
     "lpow_infected_density",
-    "log10_beta",
+    "log10_kinfect",
     "log10_ic80_ref",
-    "log10_pi",
-    "log10_rho"
+    "log10_prod_virus",
+    "log10_sf_ic50_invivo"
   )
 
   compartmentData <- list(
@@ -124,19 +123,19 @@ Reeves_2023_vrc01 <- function() {
     # RV217' column of Supplementary Table 5) were held fixed in every AMP fit.
     lkprod_target <- fixed(log(38.26)); label("Production rate of susceptible target cells alpha_S (cells/uL/day)") # Suppl. Table 5: alpha_S = 38.26 (Previous RV217); no IIV
     lkdeath_target <- fixed(log(6.77e-4)); label("Death rate of susceptible target cells delta_S (1/day)") # Suppl. Table 5: delta_S x 10^4 = 6.77 (Previous RV217)
-    log10_beta <- fixed(-4.33); label("log10 viral infectivity beta (log10 uL/virion/day)") # Suppl. Table 5: log10 beta = -4.33 (Previous RV217)
-    log10_pi <- fixed(1.32); label("log10 viral production rate pi at the reference IC80 (log10 virions/cell/day)") # Suppl. Table 5: log10 pi = 1.32 (Previous RV217)
+    log10_kinfect <- fixed(-4.33); label("log10 viral infectivity beta (log10 uL/virion/day)") # Suppl. Table 5: log10 beta = -4.33 (Previous RV217)
+    log10_prod_virus <- fixed(1.32); label("log10 viral production rate pi at the reference IC80 (log10 virions/cell/day)") # Suppl. Table 5: log10 pi = 1.32 (Previous RV217)
     lkdeath_infected <- fixed(log(0.43)); label("Density-dependent infected-cell removal rate kappa; units (cells/uL)^-n per day, shown at the typical n ((cells/uL)^-0.14/day)") # Suppl. Table 5: kappa = 0.43 (Previous RV217)
     lpow_infected_density <- fixed(log(0.14)); label("Holte-Cardozo power-law exponent n of infected-cell density (unitless)") # Suppl. Table 5: n = 0.14 (Previous RV217)
     lkel_virus <- fixed(log(23)); label("Viral clearance rate gamma (1/day)") # Suppl. Table 5: gamma = 23 (Previous RV217); hard-coded g = 23 in PKPD_Holte.txt
 
     # Indirect (fitness-cost) effect of the acquired virus IC80 on log10 pi,
     # Methods Eq. 6, estimated on AMP placebo recipients.
-    b_pi_ic80 <- -0.07; label("Change in log10 pi per log10 unit of acquired-virus IC80 (unitless)") # Suppl. Table 5: b_pi = -0.07 (RSE 40.54%), 'Indirect effects' column
+    cov_ic80_hiv_envelope_prod_virus <- -0.07; label("Change in log10 pi per log10 unit of acquired-virus IC80 (unitless)") # Suppl. Table 5: b_pi = -0.07 (RSE 40.54%), 'Indirect effects' column
     log10_ic80_ref <- fixed(0.638); label("Centring value of log10 IC80 for the fitness-cost effect (log10 ug/mL)") # Methods Eq. 6 (median IC80, value not printed); 'log10(gmt80ls) - 0.638' in the authors' 03_placebo-pkpd-model.Rmd and 04_vrc01-pkpd-model.Rmd
 
     # Direct VRC01 effect, Methods Eq. 7.
-    log10_rho <- 2.79823; label("log10 in vivo potency reduction factor rho (log10 unitless)") # Suppl. Table 5: log10 rho = 2.80 (RSE 5.52%); Supplementary Data 3 lrho_mode = 2.79823; Results rho = 628 (95% CI 313-1262)
+    log10_sf_ic50_invivo <- 2.79823; label("log10 in vivo potency reduction factor rho (log10 unitless)") # Suppl. Table 5: log10 rho = 2.80 (RSE 5.52%); Supplementary Data 3 lrho_mode = 2.79823; Results rho = 628 (95% CI 313-1262)
     hill_imp <- fixed(1.2318108); label("Mean Hill exponent used when the IC80 is censored at 100 ug/mL (unitless)") # Methods (Dose-response curve analysis) 'population mean Hill slope'; Supplementary Data 3 hill_ls of the 21 censored VRC01 recipients = 1.2318108
 
     # ---- IIV. VRC01 PK: SDs of log-normal random effects, Suppl. Table 4.
@@ -152,7 +151,7 @@ Reeves_2023_vrc01 <- function() {
     # (Indirect effects); correlations from the 'Present RV217' column:
     # r(dS,lb) 0.91, r(dS,k) -0.77, r(dS,lp) -0.22, r(lb,k) -0.71,
     # r(lb,lp) -0.41, r(k,lp) 0.18. Covariance = r * SD_i * SD_j.
-    etalkdeath_target + etalog10_beta + etalkdeath_infected + etalog10_pi ~ c(
+    etalkdeath_target + etalog10_kinfect + etalkdeath_infected + etalog10_prod_virus ~ c(
       1.8769,
       0.760487, 0.3721,
       -0.411411, -0.168909, 0.1521,
@@ -178,12 +177,12 @@ Reeves_2023_vrc01 <- function() {
     # Viral-dynamics parameters
     kprod_target <- exp(lkprod_target)
     kdeath_target <- exp(lkdeath_target + etalkdeath_target)
-    beta_v <- 10^(log10_beta + etalog10_beta)
-    pi_v <- 10^(log10_pi + b_pi_ic80 * (log10(IC80_HIV_ENVELOPE) - log10_ic80_ref) + etalog10_pi)
+    beta_v <- 10^(log10_kinfect + etalog10_kinfect)
+    pi_v <- 10^(log10_prod_virus + cov_ic80_hiv_envelope_prod_virus * (log10(IC80_HIV_ENVELOPE) - log10_ic80_ref) + etalog10_prod_virus)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     pow_infected_density <- exp(lpow_infected_density + etalpow_infected_density)
     kel_virus <- exp(lkel_virus)
-    rho <- 10^log10_rho
+    rho <- 10^log10_sf_ic50_invivo
 
     # Hill exponent of the in vitro neutralization curve (Methods Eq. 3); an
     # IC80 censored at the 100 ug/mL assay limit takes the mean exponent.

@@ -11,8 +11,6 @@ Schindler_2016_sunitinib <- function() {
   )
   vignette <- "Schindler_2016_sunitinib"
   paper_specific_compartments <- c("suv1", "suv2", "suv3", "suv4", "suv5")
-  paper_specific_parameters <- c("llambh", "alphh", "llambd", "alphd")
-
   units <- list(time = "h", dosing = "mg", concentration = "n/a (non-PK outputs only: SUVmax unitless and SLD in mm)")
   ddmore_id <- "DDMODEL00000221"
   replicate_of <- NULL
@@ -107,10 +105,10 @@ Schindler_2016_sunitinib <- function() {
     # the only THETAs estimated during minimization; final estimates from
     # iteration 8 of the .lst (lines 788-790, NPARAMETR row): 1.9030E-02,
     # 1.9924E-02, 5.3558E+00.
-    llambh     <- log(0.019030 / 24 / 7)     ; label("LAMBH: overall-survival Weibull scale parameter (1/h)")  # THETA(12) final = 0.019030 (1/week per .mod line 123 LAMBH = THETA(12)/24/7); converted to 1/h
-    alphh      <- fixed(1)                   ; label("ALPHH: overall-survival Weibull shape; FIX = 1 yields constant baseline hazard (unitless)")  # THETA(13) = 1 FIX; .mod line 124
-    llambd     <- log(0.019924 / 24 / 7)     ; label("LAMBD: dropout Weibull scale parameter (1/h)")            # THETA(14) final = 0.019924 (1/week per .mod line 125 LAMBD = THETA(14)/24/7); converted to 1/h
-    alphd      <- fixed(1)                   ; label("ALPHD: dropout Weibull shape; FIX = 1 yields constant baseline hazard (unitless)")  # THETA(15) = 1 FIX; .mod line 126
+    lhaz_rate_os     <- log(0.019030 / 24 / 7)     ; label("LAMBH: overall-survival Weibull scale parameter (1/h)")  # THETA(12) final = 0.019030 (1/week per .mod line 123 LAMBH = THETA(12)/24/7); converted to 1/h
+    haz_shape_os      <- fixed(1)                   ; label("ALPHH: overall-survival Weibull shape; FIX = 1 yields constant baseline hazard (unitless)")  # THETA(13) = 1 FIX; .mod line 124
+    lhaz_rate_dropout     <- log(0.019924 / 24 / 7)     ; label("LAMBD: dropout Weibull scale parameter (1/h)")            # THETA(14) final = 0.019924 (1/week per .mod line 125 LAMBD = THETA(14)/24/7); converted to 1/h
+    haz_shape_dropout      <- fixed(1)                   ; label("ALPHD: dropout Weibull shape; FIX = 1 yields constant baseline hazard (unitless)")  # THETA(15) = 1 FIX; .mod line 126
     cov_rcfb1max_haz_os <- 5.3558                     ; label("Coefficient of RCFB1MAX in the OS hazard: hazard *= exp(theta_pred * RCFB1MAX) (unitless)")  # THETA(16) final = 5.3558; .mod line 175 DADT(7) ... * EXP(THETA(16)*RCFB1MAX)
 
     # ----- Inter-individual variability -----
@@ -234,8 +232,8 @@ Schindler_2016_sunitinib <- function() {
     rbase_sld  <- exp(lrbase_sld + etalrbase_sld)
 
     # Time-to-event sub-model parameters.
-    lambh <- exp(llambh)
-    lambd <- exp(llambd)
+    haz_rate_os <- exp(lhaz_rate_os)
+    haz_rate_dropout <- exp(lhaz_rate_dropout)
 
     # Effect-compartment equilibration rate (KEO = ln(2)/50, with the
     # 50-hour half-life from the source .mod line 118; in 1/h).
@@ -281,8 +279,8 @@ Schindler_2016_sunitinib <- function() {
     # With ALPHH = ALPHD = 1 the Weibull instantaneous hazard reduces to
     # a constant baseline (* exp(theta_pred * RCFB1MAX) for OS), so the
     # cumulative hazards are linear in time.
-    d/dt(cumhaz_os)   <- lambh * alphh * (t + 1e-16)^(alphh - 1) * exp(cov_rcfb1max_haz_os * RCFB1MAX)
-    d/dt(cumhaz_drop) <- lambd * alphd * (t + 1e-16)^(alphd - 1)
+    d/dt(cumhaz_os)   <- haz_rate_os * haz_shape_os * (t + 1e-16)^(haz_shape_os - 1) * exp(cov_rcfb1max_haz_os * RCFB1MAX)
+    d/dt(cumhaz_drop) <- haz_rate_dropout * haz_shape_dropout * (t + 1e-16)^(haz_shape_dropout - 1)
 
     # ============================================================
     # 5. Observation model

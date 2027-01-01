@@ -35,8 +35,6 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     "ERmax",
     "conv_wbc",
     "activity_tpmt",
-    "gammal",
-    "gammar",
     "kpl_max",
     "kpr_max",
     "stoich_central_rbc_memp",
@@ -174,7 +172,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # ---------------------------------------------------------------------
     kpl_max <- fixed(0.3287) ; label("Maximum leukocyte-progenitor proliferation rate (1/day)")  # Table 2 kpl_max = 0.3287
     ic50_circ_wbc <- fixed(8.2e9)      ; label("Leukocyte feedback parameter (cells/L)")  # Table 2 rho = 8.2e9 (cells per liter blood)
-    gammal <- fixed(0.4368)  ; label("Steepness parameter for leukocyte feedback (unitless)")  # Table 2 gamma_l = 0.4368
+    hill_feedback_leukocyte <- fixed(0.4368)  ; label("Steepness parameter for leukocyte feedback (unitless)")  # Table 2 gamma_l = 0.4368
     ELmax <- fixed(0.0782)   ; label("Maximum 6-TGN effect on leukocyte progenitors (1/day)")  # Table 2 ELmax = 0.0782
     ECL50 <- fixed(84)       ; label("6-TGN concentration for half-maximal leukocyte effect (pmol/8e8 cells)")  # Table 2 ECL50 = 84 (pmol/8e8 RBCs)
     ktr_leukocyte <- fixed(0.1207)     ; label("Leukocyte inter-compartmental transfer rate (1/day)")  # Table 2 ktl = 0.1207
@@ -186,7 +184,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # ---------------------------------------------------------------------
     kpr_max <- fixed(1.4)    ; label("Maximum erythroid-progenitor proliferation rate (1/day)")  # Table 3 kpr_max = 1.4
     ic50_feedback_erythrocytes <- fixed(4.02e11)    ; label("Erythrocyte feedback parameter (cells/kg)")  # Table 3 psi = 4.02e11
-    gammar <- fixed(0.1)     ; label("Steepness parameter for erythrocyte feedback (unitless)")  # Table 3 gamma_r = 0.1
+    hill_feedback_erythrocytes <- fixed(0.1)     ; label("Steepness parameter for erythrocyte feedback (unitless)")  # Table 3 gamma_r = 0.1
     ERmax <- fixed(0.0022)   ; label("Maximum 6-TGN effect on erythroid progenitors (1/day)")  # Table 3 ERmax = 0.0022
     ECR50 <- fixed(82.2)     ; label("6-TGN concentration for half-maximal erythroid effect (pmol/8e8 cells)")  # Table 3 ECR50 = 82.2 (pmol/8e8 RBCs)
     ktr <- fixed(0.702)      ; label("Erythroid inter-compartmental transfer rate (1/day)")  # Table 3 ktr = 0.702
@@ -213,8 +211,8 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # Saturating cytokine feedback on progenitor proliferation (Eqn. 5 for
     # leukocytes, Eqn. 8 for erythrocytes): proliferation is amplified when the
     # circulating count falls below the feedback set-point.
-    kpl <- kpl_max * ic50_circ_wbc^gammal / (ic50_circ_wbc^gammal + circ_wbc^gammal)
-    kpr <- kpr_max * ic50_feedback_erythrocytes^gammar / (ic50_feedback_erythrocytes^gammar + erythrocytes^gammar)
+    kpl <- kpl_max * ic50_circ_wbc^hill_feedback_leukocyte / (ic50_circ_wbc^hill_feedback_leukocyte + circ_wbc^hill_feedback_leukocyte)
+    kpr <- kpr_max * ic50_feedback_erythrocytes^hill_feedback_erythrocytes / (ic50_feedback_erythrocytes^hill_feedback_erythrocytes + erythrocytes^hill_feedback_erythrocytes)
 
     # Hill-type 6-TGN cytotoxicity on the proliferating pools (Eqn. 6 for
     # leukocytes, Eqn. 9 for erythrocytes); driven by intracellular 6-TGN.
@@ -255,16 +253,16 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # the feedback relations (proliferation balances transfer when kpl = ktl
     # and kpr = ktr). The three maturation compartments equal the proliferating
     # pool at steady state; the circulating pools follow from their clearance.
-    prol_wbc(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / gammal)) / (conv_wbc * ktr_leukocyte)
-    mat_wbc1(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / gammal)) / (conv_wbc * ktr_leukocyte)
-    mat_wbc2(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / gammal)) / (conv_wbc * ktr_leukocyte)
-    mat_wbc3(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / gammal)) / (conv_wbc * ktr_leukocyte)
-    circ_wbc(0) <- ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / gammal)
-    prol_rbc(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc1(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc2(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc3(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    erythrocytes(0) <- ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)
+    prol_wbc(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    mat_wbc1(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    mat_wbc2(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    mat_wbc3(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)) / (conv_wbc * ktr_leukocyte)
+    circ_wbc(0) <- ic50_circ_wbc * ((kpl_max / ktr_leukocyte) - 1)^(1 / hill_feedback_leukocyte)
+    prol_rbc(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    mat_rbc1(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    mat_rbc2(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    mat_rbc3(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)) / ktr
+    erythrocytes(0) <- ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / hill_feedback_erythrocytes)
     mcv(0) <- rbase_mcv
 
     # Reported model outputs (Jayachandran 2014). The deterministic average-

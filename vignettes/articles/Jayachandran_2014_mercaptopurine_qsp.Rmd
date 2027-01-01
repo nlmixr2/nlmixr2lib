@@ -86,13 +86,13 @@ The table below collects the structural equations and parameters in one place.
 | Leukopoiesis ODEs | Eqn. 4 | p. 7 |
 | Leukocyte feedback `kpl(L)` | Eqn. 5 | p. 7 |
 | Leukocyte drug effect `ELdrug` | Eqn. 6 | p. 7 |
-| `kpl_max`, `ic50_circ_wbc`, `gammal` | 0.3287, 8.2e9, 0.4368 | Table 2 |
+| `kpl_max`, `ic50_circ_wbc`, `hill_feedback_leukocyte` | 0.3287, 8.2e9, 0.4368 | Table 2 |
 | `ELmax`, `ECL50` | 0.0782, 84 | Table 2 |
 | `ktr_leukocyte`, `kdeath_leukocyte` | 0.1207, 0.5346 | Table 2 |
 | Erythropoiesis / MCV ODEs | Eqn. 7 | p. 8 |
 | Erythroid feedback `kpr(R)` | Eqn. 8 | p. 9 |
 | Erythroid drug effect `ERdrug` | Eqn. 9 | p. 9 |
-| `kpr_max`, `ic50_feedback_erythrocytes`, `gammar` | 1.4, 4.02e11, 0.1 | Table 3 |
+| `kpr_max`, `ic50_feedback_erythrocytes`, `hill_feedback_erythrocytes` | 1.4, 4.02e11, 0.1 | Table 3 |
 | `ERmax`, `ECR50` | 0.0022, 82.2 | Table 3 |
 | `ktr`, `kdeg_erythrocytes`, `slope_6tgn_mcv`, `rbase_mcv` | 0.702, 0.0085, 0.055, 85 | Table 3 |
 | leukocyte unit conversion `conv_wbc` (kg/L) | 15.5 | Results 3.1.2 |

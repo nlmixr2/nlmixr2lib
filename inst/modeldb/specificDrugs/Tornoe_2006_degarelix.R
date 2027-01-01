@@ -32,7 +32,7 @@ Tornoe_2006_degarelix <- function() {
   dosing <- c("depot", "depot2")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
-  paper_specific_parameters <- c("logitfburst", "ldeltapd", "lketet", "lhbase", "ltbase")
+  paper_specific_parameters <- c("logitfburst", "lketet", "lhbase", "ltbase")
 
   paper_specific_etas <- c(
     "etalkaslow",
@@ -40,7 +40,7 @@ Tornoe_2006_degarelix <- function() {
     "etalogitfdepot",
     "etalkrel",
     "etalic50",
-    "etaldeltapd",
+    "etalhill",
     "etalkel_feedback",
     "etalemax_lh",
     "etalec50_lh"
@@ -139,7 +139,7 @@ Tornoe_2006_degarelix <- function() {
     lkrel     <- log(0.00241)                    ; label("LH pool release rate krel,LH (1/h)")                          # Table 4: krel,LH = 0.00241 (RSE 6.36%)
     limax     <- log(0.942)                      ; label("Maximal degarelix inhibition of LH pool release Imax (unitless)") # Table 4: Imax = 0.942 (RSE 0.155%)
     lic50     <- log(1.49)                       ; label("Potency of degarelix inhibition IC50 (ng/mL)")                # Table 4: IC50 = 1.49 (RSE 5.04%)
-    ldeltapd  <- log(1.97)                       ; label("Sigmoidicity of degarelix inhibition delta (unitless)")       # Table 4: delta = 1.97 (RSE 3.45%)
+    lhill  <- log(1.97)                       ; label("Sigmoidicity of degarelix inhibition delta (unitless)")       # Table 4: delta = 1.97 (RSE 3.45%)
 
     lkel_feedback      <- log(0.00497)                    ; label("Feedback elimination ke,F; degarelix-specific (1/h)")          # Table 4: ke,F^# = 0.00497 (RSE 4.87%)
     lpow_feedback   <- log(0.56)                       ; label("Feedback-stimulation exponent lambda; degarelix-specific (unitless)") # Table 4: lambda^# = 0.56 (RSE 1.00%)
@@ -165,7 +165,7 @@ Tornoe_2006_degarelix <- function() {
 
     etalkrel     ~ log(1 + 0.834^2)              # Table 4 IIV krel,LH CV 83.4% (RSE 3.25)
     etalic50     ~ log(1 + 0.595^2)              # Table 4 IIV IC50    CV 59.5% (RSE 6.44)
-    etaldeltapd  ~ log(1 + 0.389^2)              # Table 4 IIV delta   CV 38.9% (RSE 6.73)
+    etalhill  ~ log(1 + 0.389^2)              # Table 4 IIV delta   CV 38.9% (RSE 6.73)
     etalkel_feedback      ~ log(1 + 0.591^2)              # Table 4 IIV ke,F    CV 59.1% (RSE 4.69)
     etalemax_lh     ~ log(1 + 0.517^2)              # Table 4 IIV Lmax    CV 51.7% (RSE 6.24)
     etalec50_lh      ~ log(1 + 0.460^2)              # Table 4 IIV L50     CV 46.0% (RSE 5.42)
@@ -206,7 +206,7 @@ Tornoe_2006_degarelix <- function() {
     krel    <- exp(lkrel + etalkrel)
     imax    <- exp(limax)
     ic50    <- exp(lic50 + etalic50)
-    deltapd <- exp(ldeltapd + etaldeltapd)
+    hill <- exp(lhill + etalhill)
     kel_feedback     <- exp(lkel_feedback  + etalkel_feedback)
     pow_feedback  <- exp(lpow_feedback)
     ketet   <- exp(lketet)
@@ -252,7 +252,7 @@ Tornoe_2006_degarelix <- function() {
     # convert to ng/mL (the paper's reporting unit for degarelix and
     # the unit of IC50, Te_base).
     cp_deg <- central / vc * 1000                 # degarelix Cp (ng/mL)
-    h2     <- -imax * cp_deg^deltapd / (ic50^deltapd + cp_deg^deltapd)
+    h2     <- -imax * cp_deg^hill / (ic50^hill + cp_deg^hill)
     h3     <- emax_lh * lh^hill_lh / (ec50_lh^hill_lh + lh^hill_lh)
     h4     <- (testosterone / tbasei)^pow_feedback
     h5_f   <- feedback

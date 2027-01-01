@@ -94,11 +94,11 @@ are the Part 1 Table S2 human values, confirmed identical in
 | Module | Equations | Parameters | Key states |
 |--------|-----------|------------|------------|
 | Adalimumab PK (3-cpt SC)  | `f.m` dydt(1-4)        | `fdepot` (F = 0.64), `ka_antigen` (0.28), `kel` (0.1137), `Vp` (2.75), `k12`/`k21`/`k13`/`k31` | `AgIS`, `Ag`, `Agec`, `Agp` |
-| 1. Maturation signal + DC | `f.m` dydt(5-7)        | `betaMS`, `betaID`, `deltaID`, `ec50_activation_idc`, `betaMD`, `rbase_dc_immature` | `MS`, `iDC`, `mDC` |
-| 2. Antigen presentation   | `f.m` dydt(8,9,22,...) | `alphaAgE`, `betaAgE`, `betaPep`, `betaMHC`, `betaPM`, `k_endosome_membrane`, `kIntCplx`, `Vendo`, `v_dendritic_cell`, `konMHC`, `ec50_activation_t_naive`, `ec50_activation_t_memory`, `cp0conc`, `koffC`, `koffT` (Kd = 57.44 nmol/L), `rbase_mhc_endosome` | `AgE`, `pE`, `cpE`, `cptE`, `mhcE`, `pmE`, `cpmE`, `pmM`, `cpmM`, `mhcM` |
-| 3. T helper cell          | `f.m` T equations     | `betaNT`, `deltaNT`, `rhoAT`, `betaAT`, `deltaMT`, `betaMT`, `betaFT`, `fracT1`, `rbase_tcell_naive` | `NT`, `aTn`, `aTm`, `MT`, `FT` |
-| 4. B cell                 | `f.m` B equations     | `deltaNB`, `deltaMB`, `betaMB`, `betaSP`, `betaLP`, `rhoABN`, `rhoABM`, `betaAB`, `fracB1`, `fracB2`, `popmax_bcell_naive_per_tcell`, `popmax_b_memory_per_t_helper`, `n_bcr_per_bcell`, `ec50_activation_bcr`, `kaff_bcr`, `rbase_bcell_naive` | `NB`, `aBn`, `aBm`, `MB`, `SP`, `LP` |
-| 5. ADA disposition        | `f.m` A equation      | `alphaAb`, `betaAb`, `betaCmp` (= 10 x `kel`) | `Ab` |
+| 1. Maturation signal + DC | `f.m` dydt(5-7)        | `kel_ms`, `kdeath_idc`, `kact_idc`, `ec50_activation_idc`, `kdeath_md`, `rbase_dc_immature` | `MS`, `iDC`, `mDC` |
+| 2. Antigen presentation   | `f.m` dydt(8,9,22,...) | `kint_ag_e`, `kdeg_ag_e`, `kdeg_pep`, `kdeg_mhc`, `kdeg_pm`, `k_endosome_membrane`, `kIntCplx`, `Vendo`, `v_dendritic_cell`, `konMHC`, `ec50_activation_t_naive`, `ec50_activation_t_memory`, `cp0conc`, `koffC`, `koffT` (Kd = 57.44 nmol/L), `rbase_mhc_endosome` | `AgE`, `pE`, `cpE`, `cptE`, `mhcE`, `pmE`, `cpmE`, `pmM`, `cpmM`, `mhcM` |
+| 3. T helper cell          | `f.m` T equations     | `kdeath_nt`, `kact_nt`, `kgrow_at`, `kdeath_at`, `kact_mt`, `kdeath_mt`, `kdeath_ft`, `fracT1`, `rbase_tcell_naive` | `NT`, `aTn`, `aTm`, `MT`, `FT` |
+| 4. B cell                 | `f.m` B equations     | `kact_nb`, `kact_mb`, `kdeath_mb`, `kdeath_sp`, `kdeath_lp`, `kgrow_abn`, `kgrow_abm`, `kdeath_bcell`, `fracB1`, `fracB2`, `popmax_bcell_naive_per_tcell`, `popmax_b_memory_per_t_helper`, `n_bcr_per_bcell`, `ec50_activation_bcr`, `kaff_bcr`, `rbase_bcell_naive` | `NB`, `aBn`, `aBm`, `MB`, `SP`, `LP` |
+| 5. ADA disposition        | `f.m` A equation      | `kprod_ab`, `kel_ab`, `kel_cmp` (= 10 x `kel`) | `Ab` |
 
 # Virtual cohort and simulation
 

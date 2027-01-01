@@ -288,11 +288,11 @@ Phan_2026_azd5582_qsp <- function() {
     # ---- Between-animal variability (SD on the logit-normal scale;
     #      Table E 'standard deviation of the random effects') ----
     etalog10_prod_virus ~ 1.775673  # omega_p = 1.333 -> 1.333^2
-    etaalpha ~ 0.187008    # omega_alpha = 0.432 -> 0.432^2 (pairs with alphapop)
-    etagamma ~ 0.380325    # omega_gamma = 0.617 -> 0.617^2 (pairs with gammapop)
-    etaomegar ~ 1.155690   # omega_omega = 1.075 -> 1.075^2 (pairs with omegarpop)
-    etaepsA ~ 0.057513     # omega_eps_A = 0.240 -> 0.240^2
-    etazeta ~ 0.040347     # omega_L_scale_exp = 0.201 -> 0.201^2
+    etaemax_reactivation ~ 0.187008    # omega_alpha = 0.432 -> 0.432^2 (pairs with alphapop)
+    etaktr_activation ~ 0.380325    # omega_gamma = 0.617 -> 0.617^2 (pairs with gammapop)
+    etaktr_refractory ~ 1.155690   # omega_omega = 1.075 -> 1.075^2 (pairs with omegarpop)
+    etaratio_reactivated_infected ~ 0.057513     # omega_eps_A = 0.240 -> 0.240^2
+    etalog10_scale_cadna ~ 0.040347     # omega_L_scale_exp = 0.201 -> 0.201^2
 
     # ---- Residual error (Monolix constant error model, additive on log10) ----
     addSd_vl <- 0.515713
@@ -305,12 +305,12 @@ Phan_2026_azd5582_qsp <- function() {
     #      bounds; covariate on log10 zeta enters on the logit scale ----
     pprod10i <- expit(logit(log10_prod_virus, 3, 5) + etalog10_prod_virus, 3, 5)
     pprod <- 10^pprod10i
-    alphar <- expit(logit(emax_reactivation_pop, 0.01, 100) + etaalpha, 0.01, 100)
-    kact <- expit(logit(ktr_activation_pop, 0.1, 10) + etagamma, 0.1, 10)
-    kref <- expit(logit(ktr_refractory_pop, 0.01, 10) + etaomegar, 0.01, 10)
-    epsA <- expit(logit(ratio_reactivated_infected_pop, 0.01, 1) + etaepsA, 0.01, 1)
+    alphar <- expit(logit(emax_reactivation_pop, 0.01, 100) + etaemax_reactivation, 0.01, 100)
+    kact <- expit(logit(ktr_activation_pop, 0.1, 10) + etaktr_activation, 0.1, 10)
+    kref <- expit(logit(ktr_refractory_pop, 0.01, 10) + etaktr_refractory, 0.01, 10)
+    epsA <- expit(logit(ratio_reactivated_infected_pop, 0.01, 1) + etaratio_reactivated_infected, 0.01, 1)
     zeta10i <- expit(
-      logit(log10_scale_cadna_pop, 1, 3) + cov_conmed_rhmab_scale_cadna * CONMED_RHMAB + cov_conmed_n803_scale_cadna * CONMED_N803 + etazeta,
+      logit(log10_scale_cadna_pop, 1, 3) + cov_conmed_rhmab_scale_cadna * CONMED_RHMAB + cov_conmed_n803_scale_cadna * CONMED_N803 + etalog10_scale_cadna,
       1, 3
     )
     zeta <- 10^zeta10i

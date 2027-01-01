@@ -93,5 +93,13 @@ former_names:
   now: lkinfect
   models: 1
   step: short-names
+- name: betaAAV
+  now: kinfect_aav
+  models: 1
+  step: greek-fused
+- name: lbetainf
+  now: lkinfect
+  models: 2
+  step: greek-fused
 gloss: canonical viral infection rate constant
 section: Paper-named mechanistic parameters

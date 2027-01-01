@@ -58,7 +58,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     "lkgetx",
     "lkketx",
     "lktretx",
-    "lthetamicf",
+    "lratio_conc_filament_mic",
     "lthreshold_resting_transfer",
     "offset"
   )
@@ -246,7 +246,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     lkketx <- log(0.00636); label("Endotoxin units (EU) released per drug-killed susceptible bacterium, kK,ETX (U/CFU)") # Table 1 'kK,ETX' 0.00636 (RSE 25%)
     lkfketx <- log(0.295); label("Endotoxin units (EU) released per drug-killed filament, kFK,ETX (U/CFU)") # Table 1 'kFK,ETX' 0.295 (RSE 43%)
     lktretx <- log(0.131); label("Transit rate for delayed endotoxin release, ktr,ETX (1/h)") # Table 1 'ktr,ETX' 0.131 (RSE 27%)
-    lthetamicf <- log(5.90); label("Multiple of MIC centring the filament-formation window, theta_MIC,F (unitless)") # Table 1 'theta_MIC,F' 5.90 (RSE 8.2%)
+    lratio_conc_filament_mic <- log(5.90); label("Multiple of MIC centring the filament-formation window, theta_MIC,F (unitless)") # Table 1 'theta_MIC,F' 5.90 (RSE 8.2%)
 
     # Residual error: additive on log10 of predictions (Methods 'Software and
     # model selection'). Table 1 gives variances; SD = sqrt(variance). The CFU
@@ -270,7 +270,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     kketx <- exp(lkketx)
     kfketx <- exp(lkfketx)
     ktretx <- exp(lktretx)
-    thetamicf <- exp(lthetamicf)
+    ratio_conc_filament_mic <- exp(lratio_conc_filament_mic)
 
     # EC50 is estimated per MIC group; scale proportionally for other MICs.
     # The MIC-2 estimate reproduces EC50 = 2.93 at MIC 2 and the MIC-4
@@ -298,7 +298,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     kill <- emax * cab^hill / (ec50^hill + cab^hill)
     # Filament formation: Gaussian in cefuroxime concentration centred on
     # theta_MIC,F x MIC, SD 1 (Eq 8).
-    kfilament <- exp(-(cab - thetamicf * MIC)^2 / (2 * 1^2))
+    kfilament <- exp(-(cab - ratio_conc_filament_mic * MIC)^2 / (2 * 1^2))
 
     # Eq 3, 4, 9: S loses to death, kill, S->R and S->F; R exchanges with S;
     # F grows, is killed and receives from S. kRS = 0 (Nielsen 2007), so no

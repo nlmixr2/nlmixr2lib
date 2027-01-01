@@ -22367,3 +22367,223 @@ shared-etas		Neant_2023_covid19_news2_soc	random effect	etaldelta	etalkdeath_inf
 shared-etas		Rhodes_2018_h56ic31_mouse_qsp	random effect	etalbeta_tem	etalk_tem_cm	random effect shared by the stratum values of the renamed parameter, renamed with them
 shared-etas		OlssonGisleskog_2021_nicotine_transdermal	random effect	etalogitffo	etalogitf_first_order	random effect shared by the stratum values of the renamed parameter, renamed with them
 shared-etas		vanEijk_2022_paclitaxel	random effect	etalra	etalrate_weibull	random effect shared by the stratum values of the renamed parameter, renamed with them
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	alphaAb	kprod_ab	ADA secretion rate per plasma cell (SP + LP)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	alphaAgE	kint_ag_e	Antigen (and competing protein) internalization into the DC endosome
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaAB	kdeath_bcell	Death of activated B cells (aBn, aBm)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaAT	kdeath_at	Death of activated helper T cells (aTn, aTm)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaAb	kel_ab	Elimination of free ADA
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaAgE	kdeg_ag_e	Degradation of antigen and competing protein in endosome
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaCmp	kel_cmp	Elimination of Ag-ADA immune complex
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaFT	kdeath_ft	Death of functional helper T cells (FT)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaID	kdeath_idc	Death and homeostatic production of immature DCs (iDC)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaLP	kdeath_lp	Death of long-lived plasma cells (LP)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaMB	kdeath_mb	Death of memory B cells (MB)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaMD	kdeath_md	Death of mature DCs (mDC)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaMHC	kdeg_mhc	MHC-II turnover in endosome (degradation and homeostatic synthesis)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaMS	kel_ms	Elimination of the maturation signal (MS)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaMT	kdeath_mt	Death of memory helper T cells (MT)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaNT	kdeath_nt	Death and homeostatic production of naive helper T cells (NT)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaPM	kdeg_pm	Degradation of peptide-MHC-II complex in endosome (pmE, cpmE)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaPep	kdeg_pep	Degradation of peptide in endosome (pE, cptE)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	betaSP	kdeath_sp	Death of short-lived plasma cells (SP)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	deltaID	kact_idc	Maximum activation rate of immature DCs by MS
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	deltaMB	kact_mb	Maximum activation rate of memory B cells
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	deltaMT	kact_mt	Maximum activation rate of memory helper T cells
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	deltaNB	kact_nb	Maximum activation rate of naive B cells
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	deltaNT	kact_nt	Maximum activation rate of naive helper T cells
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	rhoABM	kgrow_abm	Proliferation rate of activated B cells from memory (aBm)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	rhoABN	kgrow_abn	Proliferation rate of activated B cells from naive (aBn)
+greek-fused		Chen_2014_adalimumab_immunogenicity_qsp	parameter	rhoAT	kgrow_at	Maximum proliferation rate of activated helper T cells
+greek-fused		Ballesta_2011_irinotecan_invitro_qsp	parameter	phiCES	tacro_ces	Acrophase (h) of the circadian rhythm in CES translation
+greek-fused		Ballesta_2011_irinotecan_invitro_qsp	parameter	phiUGT	tacro_ugt	Acrophase (h) of the circadian rhythm in UGT translation
+greek-fused		Ballesta_2011_irinotecan_invitro_qsp	parameter	phiABCcpt	tacro_abc_cpt11	Acrophase (h) of the circadian rhythm in CPT11 ABC efflux translation
+greek-fused		Ballesta_2011_irinotecan_invitro_qsp	parameter	phiABCsn	tacro_abc_sn38	Acrophase (h) of the circadian rhythm in SN38 ABC efflux translation
+greek-fused		Okuneye_2021_bladder_fgfr3_qsp_mouse	parameter	gammaT	slope_inhibition_kkill_ctl_fgfr3	Strength with which FGFR3 dimer occupancy reduces CTL killing: 1/(1 + g*phiD)
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	lbetab	lkact_macrophage_antigen_binding	Macrophage activation rate constant, antigen-binding mechanism (per CE cell per day)
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	lbetak	lkact_macrophage_damps	Macrophage activation rate constant, DAMPs released by tumor killing
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	lbetac	lkact_macrophage_cd40_contact	Macrophage activation rate constant, CD40-CD40L contact
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	ldeltai	lkdeg_il6	IL-6 natural decay rate
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	ldeltam	lkdeath_macrophage	Death rate of naive and activated macrophages
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	lsigmai	lkprod_il6	Basal endogenous IL-6 production rate
+greek-fused		Santurio_2025_cart_crs_qsp	parameter	lsigmam	lkprod_macrophage_naive	Basal production rate of naive macrophages (cells/day)
+greek-fused		Shcherbatova_2020_hiv1_qsp	parameter	thetaRev	ec50_rev	Rev amount giving half-maximal Rev effect (mRNA export, splicing inhibition)
+greek-fused		Shcherbatova_2020_hiv1_qsp	parameter	thetaTat	ec50_tat	Tat amount giving half-maximal transcription boost
+greek-fused		Coletti_2020_prostateCancer_mouse_qsp	parameter	lamICB	kel_icb	Decay rate of the ICB (anti-CTLA-4 + anti-PD-1) antibody cocktail
+greek-fused		Boianelli_2016_oseltamivir_coinfection_qsp	parameter	lgammaM	lkphag_macrophage	Maximum per-macrophage phagocytosis rate constant of bacteria (1/cell/day)
+greek-fused		Brown_2017_sofosbuvir_ledipasvir	parameter	alphad1r	greco_int_resistant	Greco URSA LDV x SOF interaction term, LDV-resistant population
+greek-fused		Brown_2017_sofosbuvir_ledipasvir	parameter	alphas	greco_int_susceptible	Greco URSA LDV x SOF interaction term, susceptible population
+greek-fused		Derippe_2022_ucart19	parameter	deltak_cmem	kcmem_increment	Added TCM-to-TEM rate constant during expansion and contraction
+greek-fused		Dings_2022_azelastine_covid	parameter	deltaE	kdeath_effector	Effector-cell elimination rate
+greek-fused		Dogra_2021_covid19_hamster_qsp	parameter	epsIFN	slope_inhibition_ifn	IFN potency suppressing viral production: prod/(1 + x*IFN)
+greek-fused		Dogra_2021_covid19_human_qsp	parameter	epsIFN	slope_inhibition_ifn	IFN potency suppressing viral production: prod/(1 + x*IFN)
+greek-fused		Dogra_2021_covid19_human_qsp	parameter	lamCD8	kdeath_cd8_activated	Death rate of activated CD8 cells
+greek-fused		Goyal_2020_bnab	parameter	ldeltaE	lkdeath_effector	Effector-cell death rate (log)
+greek-fused		Goyal_2020_remdesivir	parameter	ldeltaE	lkdeath_effector	Effector-cell death rate (log)
+greek-fused		Goyal_2020_sarscov2	parameter	ldeltaE	lkdeath_effector	Effector-cell death rate (log)
+greek-fused		Goyal_2022_eCD4Ig_aav	parameter	betaAAV	kinfect_aav	Second-order AAV transduction rate of target muscle cells by vector
+greek-fused		Goyal_2022_eCD4Ig_aav	parameter	deltaAAV	kdeath_transduced	Natural death rate of transduced cells
+greek-fused		Goyal_2022_eCD4Ig_aav	parameter	deltaN	kkill_transduced_nk	Second-order NK killing rate of transduced cells
+greek-fused		Goyal_2022_eCD4Ig_aav	parameter	lambdaN	kprod_nk	Basal zero-order NK-cell production rate
+greek-fused		Goyal_2022_eCD4Ig_aav	parameter	lambdad	kprod_ada_baseline	Basal ADA production rate
+greek-fused		Goyal_2022_eCD4Ig_pkada	parameter	llambdad	lkprod_ada_baseline	Basal ADA production rate (log)
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	betastar	scale_kinfect_ati	Post-ATI multiplier on infectivity
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	delIE	kkill_infected_effector	Second-order effector killing rate of infected cells
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	epsart	efficacy_art	ART fractional efficacy on infectivity
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	lambdaE	kprod_effector	Basal zero-order effector-cell production rate
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	lambdad	kprod_ada_baseline	Basal ADA production rate
+greek-fused		Reeves_2021_hiv	parameter	lalphaS	lkprod_target	Zero-order production of susceptible target cells (log)
+greek-fused		Reeves_2021_hiv	parameter	ldeltaS	lkdeath_target	Death rate of susceptible target cells (log)
+greek-fused		Rong_2010_telaprevir	parameter	lbetainf	lkinfect	Infection rate constant of target cells by free virus (log)
+greek-fused		Rong_2010_telaprevir_peginterferon	parameter	lbetainf	lkinfect	Infection rate constant of target cells by free virus (log)
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n00	popmax_cells_a_knot00	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n01	popmax_cells_a_knot01	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n02	popmax_cells_a_knot02	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n03	popmax_cells_a_knot03	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n04	popmax_cells_a_knot04	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n05	popmax_cells_a_knot05	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n06	popmax_cells_a_knot06	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n07	popmax_cells_a_knot07	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n08	popmax_cells_a_knot08	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n09	popmax_cells_a_knot09	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetaa_n10	popmax_cells_a_knot10	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n00	popmax_cells_b_knot00	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n01	popmax_cells_b_knot01	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n02	popmax_cells_b_knot02	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n03	popmax_cells_b_knot03	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n04	popmax_cells_b_knot04	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n05	popmax_cells_b_knot05	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n06	popmax_cells_b_knot06	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n07	popmax_cells_b_knot07	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n08	popmax_cells_b_knot08	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n09	popmax_cells_b_knot09	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_mdamb231_pd	parameter	thetab_n10	popmax_cells_b_knot10	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n00	popmax_cells_a_knot00	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n01	popmax_cells_a_knot01	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n02	popmax_cells_a_knot02	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n03	popmax_cells_a_knot03	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n04	popmax_cells_a_knot04	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n05	popmax_cells_a_knot05	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n06	popmax_cells_a_knot06	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n07	popmax_cells_a_knot07	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n08	popmax_cells_a_knot08	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n09	popmax_cells_a_knot09	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetaa_n10	popmax_cells_a_knot10	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n00	popmax_cells_b_knot00	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n01	popmax_cells_b_knot01	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n02	popmax_cells_b_knot02	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n03	popmax_cells_b_knot03	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n04	popmax_cells_b_knot04	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n05	popmax_cells_b_knot05	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n06	popmax_cells_b_knot06	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n07	popmax_cells_b_knot07	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n08	popmax_cells_b_knot08	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n09	popmax_cells_b_knot09	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_mdamb453_pd	parameter	thetab_n10	popmax_cells_b_knot10	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n00	popmax_cells_a_knot00	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n01	popmax_cells_a_knot01	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n02	popmax_cells_a_knot02	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n03	popmax_cells_a_knot03	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n04	popmax_cells_a_knot04	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n05	popmax_cells_a_knot05	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n06	popmax_cells_a_knot06	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n07	popmax_cells_a_knot07	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n08	popmax_cells_a_knot08	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n09	popmax_cells_a_knot09	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetaa_n10	popmax_cells_a_knot10	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n00	popmax_cells_b_knot00	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n01	popmax_cells_b_knot01	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n02	popmax_cells_b_knot02	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n03	popmax_cells_b_knot03	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n04	popmax_cells_b_knot04	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n05	popmax_cells_b_knot05	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n06	popmax_cells_b_knot06	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n07	popmax_cells_b_knot07	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n08	popmax_cells_b_knot08	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n09	popmax_cells_b_knot09	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_mdamb468_pd	parameter	thetab_n10	popmax_cells_b_knot10	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n00	popmax_cells_a_knot00	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n01	popmax_cells_a_knot01	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n02	popmax_cells_a_knot02	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n03	popmax_cells_a_knot03	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n04	popmax_cells_a_knot04	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n05	popmax_cells_a_knot05	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n06	popmax_cells_a_knot06	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n07	popmax_cells_a_knot07	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n08	popmax_cells_a_knot08	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n09	popmax_cells_a_knot09	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetaa_n10	popmax_cells_a_knot10	carrying capacity theta_A of state cells_a (Eq 4 with Eq 5A) at lattice knot 10
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n00	popmax_cells_b_knot00	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 0
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n01	popmax_cells_b_knot01	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 1
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n02	popmax_cells_b_knot02	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 2
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n03	popmax_cells_b_knot03	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 3
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n04	popmax_cells_b_knot04	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 4
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n05	popmax_cells_b_knot05	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 5
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n06	popmax_cells_b_knot06	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 6
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n07	popmax_cells_b_knot07	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 7
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n08	popmax_cells_b_knot08	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 8
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n09	popmax_cells_b_knot09	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 9
+greek-fused		McKenna_2017_doxorubicin_sum149pt_pd	parameter	thetab_n10	popmax_cells_b_knot10	carrying capacity theta_B of state cells_b (Eq 4 with Eq 5B) at lattice knot 10
+greek-fused		Roychowdhury_2023_colistin	parameter	betadiff	kdiff_biofilm	normalised diffusion rate constant pi^2*D/H^2 (1/h) of drug into the biofilm layer
+greek-fused		Roychowdhury_2023_tobramycin	parameter	betadiff	kdiff_biofilm	normalised diffusion rate constant pi^2*D/H^2 (1/h) of drug into the biofilm layer
+greek-fused		Roychowdhury_2023_tobramycin_colistin	parameter	betadiff_col	kdiff_biofilm_col	normalised diffusion rate constant pi^2*D/H^2 (1/h) of col into the biofilm layer
+greek-fused		Roychowdhury_2023_tobramycin_colistin	parameter	betadiff_tob	kdiff_biofilm_tob	normalised diffusion rate constant pi^2*D/H^2 (1/h) of tob into the biofilm layer
+greek-fused		Campbell_2023_chloroprene_mouse_pbpk	parameter	alphal	fm_liver_ceo1	fraction of liver chloroprene oxidation forming 1-CEO (rest 2-CEO)
+greek-fused		Campbell_2023_chloroprene_mouse_pbpk	parameter	alphalu	fm_lung_ceo1	fraction of lung chloroprene oxidation forming 1-CEO (rest 2-CEO)
+greek-fused		Jayachandran_2014_mercaptopurine_qsp	parameter	gammal	hill_feedback_leukocyte	Hill exponent of the circulating-leukocyte feedback on progenitor proliferation (half-constant ic50_circ_wbc)
+greek-fused		Jayachandran_2014_mercaptopurine_qsp	parameter	gammar	hill_feedback_erythrocytes	Hill exponent of the erythrocyte feedback on erythroid proliferation (half-constant ic50_feedback_erythrocytes)
+greek-fused		Jenner_2026_MVBiTE_human_qsp	parameter	alphab	prod_bite	BiTE released per lysed/infected cell (multiplies the infection flux in d/dt(bite))
+greek-fused		Jenner_2026_MVBiTE_human_qsp	parameter	alphav	n_burst	virions produced per infected cell (converts cell-equivalent virus to virions)
+greek-fused		Jenner_2026_MVBiTE_mouse_qsp	parameter	alphab	prod_bite	BiTE released per lysed/infected cell (multiplies the infection flux in d/dt(bite))
+greek-fused		Jenner_2026_MVBiTE_mouse_qsp	parameter	alphav	n_burst	virions produced per infected cell (converts cell-equivalent virus to virions)
+greek-fused		LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp	parameter	alphat	prod_trail	TRAIL produced per lysed infected cell (ng/mL/cell)
+greek-fused		LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp	parameter	gammap	kdeath_phagocyte	phagocyte death rate (1/day)
+greek-fused		LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp	parameter	gammapac	hill_pac1	Hill coefficient of PAC-1 in the Greco surface
+greek-fused		LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp	parameter	gammatr	hill_trail	Hill coefficient of TRAIL in the Greco surface
+greek-fused		Nakamura_2024_linagliptin_human_pbpk	parameter	gammaent	ps_dif_ratio_enterocyte	enterocyte passive-diffusion influx:efflux clearance ratio (efflux = PSdif/gamma)
+greek-fused		Nakamura_2024_linagliptin_rat_pbpk	parameter	gammaent	ps_dif_ratio_enterocyte	enterocyte passive-diffusion influx:efflux clearance ratio (efflux = PSdif/gamma)
+greek-fused		Ngara_2025_btz043_mouse	parameter	gammab_imm	hill_imm_cfu	Hill coefficient of bacterial-burden-dependent immune inhibition
+greek-fused		Ngara_2025_btz043_mouse	parameter	gammat_imm	hill_imm_time	Hill coefficient of incubation-time-dependent immune inhibition
+greek-fused		Schindler_2016_sunitinib	parameter	llambd	lhaz_rate_dropout	Weibull scale (rate) of the study-dropout hazard
+greek-fused		Schindler_2016_sunitinib	parameter	llambh	lhaz_rate_os	Weibull scale (rate) of the overall-survival hazard
+greek-fused		Hansson_2013_sunitinib_os	parameter	lalfacens_haz	lhaz_shape_cens	Weibull shape of the censoring hazard
+greek-fused		Hansson_2013_sunitinib_os	parameter	llamcens_haz	lhaz_rate_cens	Weibull scale (rate) of the censoring hazard
+greek-fused		Thorsted_2020_cefuroxime_endotoxin	parameter	lthetamicf	lratio_conc_filament_mic	Ratio of the cefuroxime concentration at peak filament formation to the MIC
+greek-fused		Chan_2008_maraviroc	parameter	thetaka1	cov_fed_ka	Fed/fasted multiplicative ratio on ka
+greek-fused		Mazzocco_2015_temozolomide	parameter	llambdap	lkgrow_proliferative	Growth rate of the proliferative tumour tissue (1/month)
+greek-fused		Tornoe_2006_degarelix	parameter	ldeltapd	lhill	Hill coefficient of degarelix inhibition of LH pool release
+greek-fused		vanErp_2010_sunitinib	parameter	ldeltaf	lemax_fdepot	Maximum fractional increase in relative bioavailability at full intestinal CYP3A4 inhibition (F = 1 + x*(1 - cyp3a4))
+greek-fused		Chen_2019_cinacalcet	random effect	etalambda_ro	etapow_ro	random effect on the receptor-occupancy exponent that pow_ro_patient and pow_ro_hv share
+greek-fused		Phan_2025_nirmatrelvir_qsp	random effect	etarho	etak_refractory_target	random effect of the renamed parameter, named for it (k_refractory_target_pop)
+greek-fused		Phan_2026_azd5582_qsp	random effect	etaalpha	etaemax_reactivation	random effect of the renamed parameter, named for it (emax_reactivation_pop)
+greek-fused		Phan_2026_azd5582_qsp	random effect	etagamma	etaktr_activation	random effect of the renamed parameter, named for it (ktr_activation_pop)
+greek-fused		Phan_2026_azd5582_qsp	random effect	etaomegar	etaktr_refractory	random effect of the renamed parameter, named for it (ktr_refractory_pop)
+greek-fused		Phan_2026_azd5582_qsp	random effect	etaepsA	etaratio_reactivated_infected	random effect of the renamed parameter, named for it (ratio_reactivated_infected_pop)
+greek-fused		Phan_2026_azd5582_qsp	random effect	etazeta	etalog10_scale_cadna	random effect of the renamed parameter, named for it (log10_scale_cadna_pop)
+greek-fused		Bousema_2010_malaria_gametocyte_prevalence_kenya	random effect	etalogitgam	etalogitp_gametocytepos	patient random effect on the logit of the probability of gametocyte positivity p_gametocytepos
+greek-fused		Bousema_2010_malaria_gametocyte_prevalence_tanzania	random effect	etalogitgam	etalogitp_gametocytepos	patient random effect on the logit of the probability of gametocyte positivity p_gametocytepos
+greek-fused		Reeves_2023_vrc01	parameter	log10_beta	log10_kinfect	log10 viral infectivity: beta_v <- 10^(log10_beta + eta)
+greek-fused		Reeves_2023_vrc01	parameter	log10_pi	log10_prod_virus	log10 viral production rate per infected cell at the reference IC80
+greek-fused		Reeves_2023_vrc01	parameter	log10_rho	log10_sf_ic50_invivo	log10 of the factor by which the in vivo IC50 exceeds the in vitro one: Cc / (IC50 * rho)
+greek-fused		Reeves_2023_vrc01	parameter	b_pi_ic80	cov_ic80_hiv_envelope_prod_virus	change in log10 viral production per log10 unit of the acquired virus's IC80 (covariate IC80_HIV_ENVELOPE)
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	diestar	scale_kkill_infected_effector_ati	post-ATI multiplier on effector killing of infected cells; sibling of scale_kinfect_ati
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	Omega	kgrow_effector_max	maximum infected-cell-driven effector expansion rate (saturating in infected cells)
+greek-fused		Goyal_2022_eCD4Ig_shiv	parameter	kclear_virion	kel_virus	free-virus clearance rate
+greek-fused		Schindler_2016_sunitinib	parameter	alphd	haz_shape_dropout	Weibull shape of the study-dropout hazard; partner of lhaz_rate_dropout
+greek-fused		Schindler_2016_sunitinib	parameter	alphh	haz_shape_os	Weibull shape of the overall-survival hazard; partner of lhaz_rate_os
+greek-fused		Schirm_2014_erythropoiesis_granulopoiesis_qsp	parameter	Delta_SO2	diff_so2_arteriovenous	normal arteriovenous difference in oxygen saturation; the name the Schirm 2020 model of the same quantity took
+greek-fused		Ke_2018_grazoprevir_subject1_qsp	parameter	log10_phi_s1	log10_ratio_conc_ec50_s1	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject1_qsp	parameter	log10_phi_s3	log10_ratio_conc_ec50_s3	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject1_qsp	parameter	log10_phi_s4	log10_ratio_conc_ec50_s4	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject2_qsp	parameter	log10_phi_s1	log10_ratio_conc_ec50_s1	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject2_qsp	parameter	log10_phi_s2	log10_ratio_conc_ec50_s2	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject3_qsp	parameter	log10_phi_s1	log10_ratio_conc_ec50_s1	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject3_qsp	parameter	log10_phi_s2	log10_ratio_conc_ec50_s2	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject3_qsp	parameter	log10_phi_s3	log10_ratio_conc_ec50_s3	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject3_qsp	parameter	log10_phi_s4	log10_ratio_conc_ec50_s4	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject4_qsp	parameter	log10_phi_s1	log10_ratio_conc_ec50_s1	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject4_qsp	parameter	log10_phi_s3	log10_ratio_conc_ec50_s3	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject4_qsp	parameter	log10_phi_s4	log10_ratio_conc_ec50_s4	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Ke_2018_grazoprevir_subject5_qsp	parameter	log10_phi_s1	log10_ratio_conc_ec50_s1	on-treatment log10 ratio of drug concentration to EC50 for the strain
+greek-fused		Goteti_2024_SLE_mbma	random effect	eta_delta_SRI	eta_change_wk24_SRI	study-level random effect on the week 4 to 24 change change_latent_wk24_sri
+greek-fused		Goteti_2024_SLE_mbma	random effect	eta_delta_BICLA	eta_change_wk24_BICLA	study-level random effect on the week 4 to 24 change change_latent_wk24_bicla
+greek-fused		Zhang_2023_covid19_tcle_immune	random effect	etalbeta	etalkinfect	random effect on the viral infectivity the model derives from the basic reproduction number

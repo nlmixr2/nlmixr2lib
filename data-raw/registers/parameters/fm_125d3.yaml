@@ -75,6 +75,8 @@ names:
 - fm_gluc_frac
 - fm_liver_t4_t3
 - fm_other_t4_t3
+- fm_liver_ceo1
+- fm_lung_ceo1
 type: paper-named-param
 role: Fraction of a parent drug's clearance routed to one named elimination pathway,
   used when a paper splits the metabolic flux across two or more identified routes
@@ -180,5 +182,13 @@ former_names:
   now: logitfm_ina
   models: 1
   step: short-stems
+- name: alphal
+  now: fm_liver_ceo1
+  models: 1
+  step: greek-fused
+- name: alphalu
+  now: fm_lung_ceo1
+  models: 1
+  step: greek-fused
 gloss: canonical fraction metabolised by a named pathway
 section: Paper-named mechanistic parameters

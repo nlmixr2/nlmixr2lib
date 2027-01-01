@@ -63,7 +63,7 @@ below collect the provenance in one place.
 | Entry | 1-2 | `k_v_unbound_v_bound`, `kel_virus` (= `d`), `d_bound`, `kfuse` |
 | Reverse transcription | 3-4 | `k_RNAcor_DNAcor`, `dRNAcor`, `dDNAcor` |
 | Integration | 5-6 | `k_DNAcor_DNAnuc`, `dDNAnuc`, `k_DNAnuc_DNAint`, `dDNAint` |
-| Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `thetaTat`, `thetaRev`, `imax_rev_splicing`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
+| Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `ec50_tat`, `ec50_rev`, `imax_rev_splicing`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
 | Translation | 15-19 | `ktranslation`, `fgGagPol`, `fgGag`, `fssgp160`, `fdsTat`, `fdsRev`, `dpTat`, `dpRev`, `dpGagPol`, `dpGag`, `dpgp160` |
 | Transport, assembly, budding, maturation | 20-26 | `ktpGagPol`, `ktpGag`, `ktpgp160`, `dmemGagPol`, `dmemGag`, `dmemgp160`, `kcomb`, `n_rna_per_virion`, `n_gag_per_virion`, `NGagPol`, `Ngp160`, `dcomb`, `k_Vprevirion_Vbud`, `kdeg_virion_budded` (= `d`), `kmat_virion` |
 
@@ -75,7 +75,7 @@ perturbed separately in the sensitivity analysis.
 
 ## Units and dimensional consistency
 
-All rate constants are in `1/h`; thresholds (`thetaTat`, `thetaRev`) and
+All rate constants are in `1/h`; thresholds (`ec50_tat`, `ec50_rev`) and
 stoichiometries (`n_gag_per_virion`, `NGagPol`, `Ngp160`, `n_rna_per_virion`) are molecule counts;
 fractions (`fg,*`, `fss,*`, `fds,*`, `imax_rev_splicing`) are unitless; `ktranslation` is
 proteins per mRNA per hour, which reduces to `1/h` because the mRNA count it
@@ -191,7 +191,7 @@ tab2 <- tibble::tribble(
   "kssRNAg", 2.4, -262,
   "kdeg_virion_budded", 0.38, -242,
   "dRNAg", 0.12, -161,
-  "thetaRev", 77000, -118
+  "ec50_rev", 77000, -118
 )
 
 ev_s <- rxode2::et(seq(0, 36, by = 0.05))

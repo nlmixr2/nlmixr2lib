@@ -64,7 +64,6 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
   paper_specific_parameters <- c(
     "ec50r_ratio",
     "lec50s",
-    "lgammaM",
     "ma_star",
     "n_phago",
     "z_feedback",
@@ -233,7 +232,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Pneumococcus carrying capacity KB (CFU/mL)") # Table 1: KB = 2.3e8
     lic50_virus_phagocytosis <- fixed(log(1.8e3))
     label("Half-saturation constant for virus-driven phagocytosis decrease KPV (TCID50/mL)") # Table 1: KPV = 1.8e3
-    lgammaM <- fixed(log(1.35e-4))
+    lkphag_macrophage <- fixed(log(1.35e-4))
     label("Maximum macrophage phagocytosis rate gammaM (cell^-1*day^-1)") # Table 1: gammaM = 1.35e-4
     n_phago <- fixed(5.0)
     label("Maximum bacteria phagocytosed per macrophage n (CFU/mL/cell)") # Table 1: n = 5.0
@@ -274,7 +273,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     kgrow_bacteria <- exp(lkgrow_bacteria)
     popmax <- exp(lpopmax)
     ic50_virus_phagocytosis <- exp(lic50_virus_phagocytosis)
-    gammaM <- exp(lgammaM)
+    kphag_macrophage <- exp(lkphag_macrophage)
     n <- n_phago
     z <- z_feedback
 
@@ -311,7 +310,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
 
     # Phagocytosis (Equation 12): saturating in B, reduced by virus. The
     # n^2*MA* term appears in both numerator and denominator.
-    phago <- gammaM * (n^2 * ma_star) / (n^2 * ma_star + bacteria^2) * bacteria *
+    phago <- kphag_macrophage * (n^2 * ma_star) / (n^2 * ma_star + bacteria^2) * bacteria *
       (1 - imax_virus_phagocytosis * v_total / (v_total + ic50_virus_phagocytosis))
     d/dt(bacteria) <- kgrow_bacteria * bacteria * (1 - bacteria / (popmax * (1 + slope_virus_popmax * v_total))) - phago
 

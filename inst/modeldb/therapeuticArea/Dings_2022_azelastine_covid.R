@@ -79,7 +79,6 @@ Dings_2022_azelastine_covid <- function() {
     "prodv",
     "kprolif",
     "qdiff",
-    "deltaE",
     "mkill",
     "rhill",
     "t0_target",
@@ -231,7 +230,7 @@ Dings_2022_azelastine_covid <- function() {
     label("Effector-precursor proliferation rate omega (1/day/cell)") # Table 2: omega = 2.75e-5 1/day/cell [14], fixed (typical value before covariates)
     qdiff <- fixed(2.4e-5)
     label("Effector-precursor differentiation rate q (1/day)") # Table 2: q = 2.4e-5 1/day [14], fixed
-    deltaE <- fixed(1)
+    kdeath_effector <- fixed(1)
     label("Effector-cell elimination rate deltaE (1/day)") # Table 2: deltaE = 1 1/day [14], fixed
     mkill <- fixed(3)
     label("Maximum acquired (effector) per-cell killing rate m (1/day)") # Table 2: m = 3 1/day [14], fixed
@@ -307,7 +306,7 @@ Dings_2022_azelastine_covid <- function() {
     d/dt(virus) <- prodv * infected - clearv * drug_effect * virus
     d/dt(precursor1) <- kprolif_i * infected * precursor1 - qdiff * precursor1
     d/dt(precursor2) <- qdiff * (precursor1 - precursor2)
-    d/dt(effector) <- qdiff * precursor2 - deltaE * effector
+    d/dt(effector) <- qdiff * precursor2 - kdeath_effector * effector
 
     # Symptom sum-score turnover, driven by the number of infected cells
     # (Dings 2022 Figure 1, red). The state carries the score in excess of

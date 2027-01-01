@@ -289,7 +289,7 @@ patients). The split fluxes are recomputed here from the solved trajectory.
 ```{r mechanisms}
 sf_kkill_antigen_negative    <- exp(th[["lsf_kkill_antigen_negative"]])
 Asat  <- exp(th[["lec50_antigen_binding"]]); Bsat <- exp(th[["lec50_kill_effector"]]); Csat <- exp(th[["lec50_cd40_contact"]])
-betaB <- exp(th[["lbetab"]]); betaK <- exp(th[["lbetak"]]); betaC <- exp(th[["lbetac"]])
+betaB <- exp(th[["lkact_macrophage_antigen_binding"]]); betaK <- exp(th[["lkact_macrophage_damps"]]); betaC <- exp(th[["lkact_macrophage_cd40_contact"]])
 
 mech <- sim |>
   dplyr::mutate(

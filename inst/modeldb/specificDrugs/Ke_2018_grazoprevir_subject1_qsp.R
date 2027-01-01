@@ -53,9 +53,9 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     "log10_i0_s3",
     "log10_i0_s4",
     "log10_i0_s5",
-    "log10_phi_s1",
-    "log10_phi_s3",
-    "log10_phi_s4",
+    "log10_ratio_conc_ec50_s1",
+    "log10_ratio_conc_ec50_s3",
+    "log10_ratio_conc_ec50_s4",
     "lfitness_s2",
     "lfitness_s3",
     "lfitness_s4",
@@ -198,9 +198,9 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     lfitness_s5 <- log(0.62); label("Relative replication fitness of strain 5 R155G/R155W+A156G (unitless)") # Table S3 Full Model: r5 (orange) = 0.62 (0.51, 0.72)
 
     # On-treatment log10(D/EC50,i) ratios; tabulated under row label 'Log10 (1-eps_i)**' in Table S3
-    log10_phi_s1 <- 3.64; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S3 Full Model: Log10(1-e1) = 3.64 (3.15, 3.76)
-    log10_phi_s3 <- -0.29; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Y56H+D168N/V (unitless)") # Table S3 Full Model: Log10(1-e3) = -0.29 (-2.0, -0.20)
-    log10_phi_s4 <- 0.63; label("On-treatment log10 drug-to-EC50 ratio for strain 4 D168T/D168E+F169I/L (unitless)") # Table S3 Full Model: Log10(1-e4) = 0.63 (0.13, 0.70)
+    log10_ratio_conc_ec50_s1 <- 3.64; label("On-treatment log10 drug-to-EC50 ratio for strain 1 wild-type (unitless)") # Table S3 Full Model: Log10(1-e1) = 3.64 (3.15, 3.76)
+    log10_ratio_conc_ec50_s3 <- -0.29; label("On-treatment log10 drug-to-EC50 ratio for strain 3 Y56H+D168N/V (unitless)") # Table S3 Full Model: Log10(1-e3) = -0.29 (-2.0, -0.20)
+    log10_ratio_conc_ec50_s4 <- 0.63; label("On-treatment log10 drug-to-EC50 ratio for strain 4 D168T/D168E+F169I/L (unitless)") # Table S3 Full Model: Log10(1-e4) = 0.63 (0.13, 0.70)
   })
 
   model({
@@ -216,10 +216,10 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
     fitness_s5 <- exp(lfitness_s5)
 
     # On-treatment D / EC50,i ratios; strains 2 and 5 scaled from wild-type via Table S2 fold-resistance
-    phi_s1 <- 10^log10_phi_s1
+    phi_s1 <- 10^log10_ratio_conc_ec50_s1
     phi_s2 <- phi_s1 / ec50_ratio_s2
-    phi_s3 <- 10^log10_phi_s3
-    phi_s4 <- 10^log10_phi_s4
+    phi_s3 <- 10^log10_ratio_conc_ec50_s3
+    phi_s4 <- 10^log10_ratio_conc_ec50_s4
     phi_s5 <- phi_s1 / ec50_ratio_s5
 
     # 2. Pre-treatment chronic steady-state initial conditions (wild-type equilibrium)

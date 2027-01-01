@@ -99,7 +99,7 @@ Dimensional check across all 19 equations:
   `aDfDr`, `kdeath_dc_regulatory`, `kprod_ctl_dc`, `kgrow_ctl_il2`, `kmigrate_ctl`, `kdeath_ctl_treg`, `kdeath_ctl_mdsc`, `kdeath_ctl`, `kprod_nk`, `kdeath_nk`, `kdeath_nk_tumor`,
   `kgrow_nk_il2`, `kprod_treg_dc_mature`, `kprod_treg_dc_regulatory`, `kprod_treg_il2`, `kprod_treg_tumor`, `kmigrate_treg`, `kdeath_treg`, `kantiRR`, `kprod_mdsc`, `kdeath_mdsc`,
   `kprod_mdsc_tumor`, `kantiMM`, `kprod_il2_ctl`, `kdeg_il2`, `kantiII`, `kdeg_androgen`, `kel_vaccine`, `kel_anti_il2`, `kel_anti_treg`,
-  `kel_anti_mdsc`, `lamICB`) all carry units of `1/day`.
+  `kel_anti_mdsc`, `kel_icb`) all carry units of `1/day`.
 * Multiplicative dimensionless factors (`slope_kkill_ctl_icb`, `slope_inhibition_nk_kill_treg`, `slope_inhibition_nk_kill_mdsc`, `coef_dc_recruit_tumor_death`, `f_migrate_dc`, `f_migrate_ctl`,
   `f_migrate_treg`, `ec50_ctl_il2`, `ec50_nk_il2`, `ec50_mdsc_tumor`) carry unitless / fractional values: exponents
   `-kRN * R2` and `-kMN * M` are dimensionless; Michaelis-Menten fractions

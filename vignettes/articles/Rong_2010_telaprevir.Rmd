@@ -173,7 +173,7 @@ sim_patient <- function(row) {
   m <- mod_mono |>
     rxode2::ini(
       lkgrow_target = log(row$rhoT), lkdeath_infected = log(row$kdeath_infected), lf_virus_resistant = log(row$f_virus_resistant),
-      efficacy_sensitive = row$efficacy_sensitive, efficacy_resistant = row$efficacy_resistant, lbetainf = log(row$beta),
+      efficacy_sensitive = row$efficacy_sensitive, efficacy_resistant = row$efficacy_resistant, lkinfect = log(row$beta),
       lprod_virus = log(row$ps), r_fit = row$r
     )
   s <- rxode2::rxSolve(rxode2::zeroRe(m), rxode2::et(c(0, 14))) |> as.data.frame()

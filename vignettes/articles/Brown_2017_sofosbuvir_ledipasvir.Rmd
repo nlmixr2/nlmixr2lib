@@ -161,9 +161,9 @@ greco_M <- function(D1, D2, ec50_1, ec50_2, h1, h2, alpha) {
 closed_form <- function(ldv_pgml, sof_ngml) {
   d1 <- ldv_pgml; d2 <- sof_ngml * 1000
   Ms <- greco_M(d1, d2, exp(p[["lec50d1s"]]), exp(p[["lec50d2s"]]),
-                exp(p[["lhill_ldv_susceptible"]]), exp(p[["lhill_sof_susceptible"]]), p[["alphas"]])
+                exp(p[["lhill_ldv_susceptible"]]), exp(p[["lhill_sof_susceptible"]]), p[["greco_int_susceptible"]])
   Mr <- greco_M(d1, d2, exp(p[["lec50d1r"]]), exp(p[["lec50d2s"]]),
-                exp(p[["lhill_ldv_resistant"]]), exp(p[["lhill_sof_susceptible"]]), p[["alphad1r"]])
+                exp(p[["lhill_ldv_resistant"]]), exp(p[["lhill_sof_susceptible"]]), p[["greco_int_resistant"]])
   ns0 <- p[["rbase_replicon"]] * (1 - p[["fracres0"]])
   nr0 <- p[["rbase_replicon"]] * p[["fracres0"]]
   c(

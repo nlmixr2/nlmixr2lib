@@ -41,7 +41,7 @@ Goyal_2020_sarscov2 <- function() {
   # prefixes; 'target'/'infected'/'virus' are canonical viral-dynamics states.
   paper_specific_compartments <- c("effector")
 
-  paper_specific_parameters <- c("lpow_infected", "lprodv", "lmkill", "ldeltaE", "lrcoef", "lcells_susceptible0")
+  paper_specific_parameters <- c("lpow_infected", "lprodv", "lmkill", "lrcoef", "lcells_susceptible0")
 
   units <- list(
     time = "day",
@@ -145,7 +145,7 @@ Goyal_2020_sarscov2 <- function() {
     label("Precursor-to-effector differentiation rate q (1/day)") # Table S2: q = 2.4e-5
     lec50_kill_effector <- fixed(log(100))
     label("Effector level for half-maximal killing phi (cells)") # Methods: phi = 100 cells (fixed)
-    ldeltaE <- fixed(log(1))
+    lkdeath_effector <- fixed(log(1))
     label("Effector-cell death rate deltaE (1/day)") # Methods: deltaE = 1 1/day (fixed)
     lrcoef <- fixed(log(10))
     label("Hill coefficient r of the acquired killing term (unitless)") # Table S1/Methods: r = 10 (best model)
@@ -172,7 +172,7 @@ Goyal_2020_sarscov2 <- function() {
     kgrow_precursor <- exp(lkgrow_precursor)
     q <- exp(lq)
     ec50_kill_effector <- exp(lec50_kill_effector)
-    deltaE <- exp(ldeltaE)
+    kdeath_effector <- exp(lkdeath_effector)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
     rbase_infected <- exp(lrbase_infected)
@@ -198,7 +198,7 @@ Goyal_2020_sarscov2 <- function() {
     d/dt(virus) <- prodv * infected - kel_virus * virus
     d/dt(precursor1) <- kgrow_precursor * infected * precursor1 - q * precursor1
     d/dt(precursor2) <- q * (precursor1 - precursor2)
-    d/dt(effector) <- q * precursor2 - deltaE * effector
+    d/dt(effector) <- q * precursor2 - kdeath_effector * effector
 
     # Initial conditions: t = 0 is the time of infection (tinit in the paper).
     # V(tinit) = prodv * I(tinit) / gamma; M2(tinit) = E(tinit) = 0.

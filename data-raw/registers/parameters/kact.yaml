@@ -197,5 +197,25 @@ former_names:
   now: kact_treg_cytokine_suppressive
   models: 3
   step: greek-abbreviations
+- name: deltaID
+  now: kact_idc
+  models: 1
+  step: greek-fused
+- name: deltaMB
+  now: kact_mb
+  models: 1
+  step: greek-fused
+- name: deltaMT
+  now: kact_mt
+  models: 1
+  step: greek-fused
+- name: deltaNB
+  now: kact_nb
+  models: 1
+  step: greek-fused
+- name: deltaNT
+  now: kact_nt
+  models: 1
+  step: greek-fused
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters
