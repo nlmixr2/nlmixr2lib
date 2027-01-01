@@ -373,12 +373,20 @@ Chigutsa_2026_abemaciclib <- function() {
     thaz <- cov_cfb_haz * (1 + cov_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
     cfb <- (tumor_size - rbase) * measurable
     kdecay_haz <- log(2) / exp(lthalf_haz) * measurable
-    hazard <- hbase * exp(thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t))
-    # Numerical guard: stop integrating once survival < exp(-50). The
-    # 11400% CV on the growth rate gives a few subjects tumor growth of tens
-    # of mm/week, whose hazard then overflows and fails the solve.
-    hazard_ode <- hazard
-    if (cumhaz > 50) hazard_ode <- 0
+    # Published hazard: hbase * exp(log_hr), with no cap.
+    log_hr <- thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t)
+    # Numerical guard (not part of the published model): the 11400% CV on the
+    # growth rate gives a few subjects tumor growth of tens of mm/week, whose
+    # hazard would overflow and fail the solve. Two smooth saturations keep it
+    # finite: the hazard ratio saturates at exp(25), i.e.
+    # hazard = hbase * exp(log_hr) / (1 + exp(log_hr - 25)), and the hazard
+    # feeding cumhaz is damped by expit(70 - cumhaz), which bounds cumhaz below
+    # about 100. Both are smooth, replacing a discontinuous cut-off at
+    # cumhaz > 50 at which the solver could fail. The relative change is below
+    # 1.4e-11 while log_hr <= 0 and below 2.1e-9 from the cumhaz damping up to
+    # cumhaz = 50 (survival 1.9e-22).
+    hazard <- hbase * exp(25) * expit(log_hr - 25)
+    hazard_ode <- hazard * expit(70 - cumhaz)
     d/dt(cumhaz) <- hazard_ode
     surv <- exp(-cumhaz)
 
