@@ -1,5 +1,4 @@
-names:
-- APACHE_II
+names: APACHE_II
 type: continuous
 scope: specific
 units: (score)
@@ -20,6 +19,7 @@ example_models:
 - Swart_2004_midazolam.R
 - Luo_2023_tigecycline.R
 - Huang_2026_colistinSulfate_clinical_success.R
+- Jaruratanasirikul_2020_imipenem.R
 notes: 'Reference: typically used with centred linear or power scaling. Reference
   values observed: 26 points (Swart 2004 midazolam learning-group mean APACHE II,
   used as the centring value in `Q = 40.8 - (APACHE - 26) * 2.75`); 22.5 points (Luo

@@ -28,7 +28,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
   # V1/V2 in L/kg, Q and CL in L/h/kg, KIN_Iron in mg/h/kg), so amounts in
   # `central` / `peripheral1` are mg/kg and doses are entered as mg/kg.
 
-  # Compartment names not in inst/references/compartment-names.md. `prol`
+  # Compartment names not in data-raw/registers/compartments/. `prol`
   # (HSPC pool), `hb`, `RBC` and `PLT` are canonical; the erythroid-lineage
   # states and the two aging chains are declared here pending the
   # maintainers' ratification as a canonical hematopoiesis family.

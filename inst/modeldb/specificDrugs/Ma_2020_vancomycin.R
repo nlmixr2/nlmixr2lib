@@ -112,11 +112,11 @@ Ma_2020_vancomycin <- function() {
     # Covariate effects (Ma 2020 Results):
     #   CL = 2.08 * (WT/59.95)^1.07 * (GFR/36.67)^0.698
     #   V  = 63.2 * (WT/59.95)^0.934
-    e_crcl_cl <- 0.698
+    cov_crcl_cl <- 0.698
     label("Power exponent on (CRCL/36.67) for CL (unitless)") # Ma 2020 Table 2: theta_1 'Influential factor for GFR on CL' = 0.698 (CV 7.7%)
-    e_wt_cl <- 1.07
+    cov_wt_cl <- 1.07
     label("Power exponent on (WT/59.95) for CL (unitless)") # Ma 2020 Table 2: theta_2 'Influential factor for WT on CL' = 1.07 (CV 20.3%)
-    e_wt_vc <- 0.934
+    cov_wt_vc <- 0.934
     label("Power exponent on (WT/59.95) for V (unitless)") # Ma 2020 Table 2: theta_3 'Influential factor for WT on V' = 0.934 (CV 43.1%)
 
     # Inter-individual variability, exponential (Methods: P_ij = TV(P_j) *
@@ -135,8 +135,8 @@ Ma_2020_vancomycin <- function() {
     label("Proportional residual error (fraction)") # Ma 2020 Table 2 final model: sigma_1 = 24.2% (CV 20.2%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 59.95)^e_wt_cl * (CRCL / 36.67)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 59.95)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 59.95)^cov_wt_cl * (CRCL / 36.67)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 59.95)^cov_wt_vc
 
     kel <- cl / vc
 

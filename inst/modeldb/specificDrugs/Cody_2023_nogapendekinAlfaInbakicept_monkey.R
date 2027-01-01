@@ -315,7 +315,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     cd8_0_2 <- exp(lcd8_0_study2)
     fsiv_1 <- exp(lfsiv_study1)
     fsiv_2 <- exp(lfsiv_study2)
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     v50_s <- exp(lv50_s)
     v50_n <- exp(lv50_n)
     krev_s <- exp(lkrev_s)
@@ -385,7 +385,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     sact_1 <- siv_1 - sres_1
     sact_2 <- siv_2 - sres_2
     lambda_reg <- (sact_2 - sact_1) / (sact_1 * reg0_2 - sact_2) # Eq. S42
-    kkill <- kgrowth * (1 + lambda_reg) / sact_1 # Eq. S43
+    kkill <- kgrow * (1 + lambda_reg) / sact_1 # Eq. S43
 
     # Pre-treatment steady state of this subject's cohort
     coh2 <- STUDY_ELLISCONNELL2022
@@ -424,7 +424,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     act_n <- kact_n * sig_n / (1 + zeta_n * reg2)
     kill_rate <- kkill * siv_act / (1 + lambda_reg * reg2)
 
-    d/dt(virus) <- kgrowth * virus - kill_rate * virus
+    d/dt(virus) <- kgrow * virus - kill_rate * virus
     d/dt(cd8_siv_rest) <- prolif_s * cd8_siv_rest - kdeath * cd8_siv_rest -
       act_s * cd8_siv_rest + krev_s * cd8_siv_act8
     d/dt(cd8_siv_act1) <- 2 * act_s * cd8_siv_rest - kdeath_act * cd8_siv_act1 - kprolif_act * cd8_siv_act1

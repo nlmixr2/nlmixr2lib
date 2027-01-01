@@ -313,7 +313,7 @@ Cha_2025_phage_invitro_qsp <- function() {
   model({
     # ---- Individual parameters -------------------------------------------
     bacteria_0 <- exp(lbacteria_0 + etalbacteria_0)
-    kgrowth <- exp(lkgrow + etalkgrow)
+    kgrow <- exp(lkgrow + etalkgrow)
     kdeath <- exp(lkdeath + etalkdeath)
     kDP <- exp(lkdp + etalk_dp)
     C <- 10^(log10c + etalog10c)
@@ -376,21 +376,21 @@ Cha_2025_phage_invitro_qsp <- function() {
     BP111(0) <- fr111 * bacteria_0 * 2e8
 
     # ---- Bacterial dynamics (Eqs 1-4 generalised to 3 phages) ------------
-    d/dt(BP000) <- kgrowth * BP000 - kPD * BP000 + kDP * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000
+    d/dt(BP000) <- kgrow * BP000 - kPD * BP000 + kDP * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000
     d/dt(BF000) <- kPD * BP000 - kDP * BF000 - kdeath * BF000
-    d/dt(BP001) <- kgrowth * BP001 - kPD * BP001 + kDP * BF001 - kdeath * BP001 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP001
+    d/dt(BP001) <- kgrow * BP001 - kPD * BP001 + kDP * BF001 - kdeath * BP001 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP001
     d/dt(BF001) <- kPD * BP001 - kDP * BF001 - kdeath * BF001
-    d/dt(BP010) <- kgrowth * BP010 - kPD * BP010 + kDP * BF010 - kdeath * BP010 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP010
+    d/dt(BP010) <- kgrow * BP010 - kPD * BP010 + kDP * BF010 - kdeath * BP010 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP010
     d/dt(BF010) <- kPD * BP010 - kDP * BF010 - kdeath * BF010
-    d/dt(BP011) <- kgrowth * BP011 - kPD * BP011 + kDP * BF011 - kdeath * BP011 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP011
+    d/dt(BP011) <- kgrow * BP011 - kPD * BP011 + kDP * BF011 - kdeath * BP011 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP011
     d/dt(BF011) <- kPD * BP011 - kDP * BF011 - kdeath * BF011
-    d/dt(BP100) <- kgrowth * BP100 - kPD * BP100 + kDP * BF100 - kdeath * BP100 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP100
+    d/dt(BP100) <- kgrow * BP100 - kPD * BP100 + kDP * BF100 - kdeath * BP100 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP100
     d/dt(BF100) <- kPD * BP100 - kDP * BF100 - kdeath * BF100
-    d/dt(BP101) <- kgrowth * BP101 - kPD * BP101 + kDP * BF101 - kdeath * BP101 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP101
+    d/dt(BP101) <- kgrow * BP101 - kPD * BP101 + kDP * BF101 - kdeath * BP101 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP101
     d/dt(BF101) <- kPD * BP101 - kDP * BF101 - kdeath * BF101
-    d/dt(BP110) <- kgrowth * BP110 - kPD * BP110 + kDP * BF110 - kdeath * BP110 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP110
+    d/dt(BP110) <- kgrow * BP110 - kPD * BP110 + kDP * BF110 - kdeath * BP110 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP110
     d/dt(BF110) <- kPD * BP110 - kDP * BF110 - kdeath * BF110
-    d/dt(BP111) <- kgrowth * BP111 - kPD * BP111 + kDP * BF111 - kdeath * BP111 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP111
+    d/dt(BP111) <- kgrow * BP111 - kPD * BP111 + kDP * BF111 - kdeath * BP111 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP111
     d/dt(BF111) <- kPD * BP111 - kDP * BF111 - kdeath * BF111
 
     # ---- Phage dynamics (amplification on proliferating bacteria) --------

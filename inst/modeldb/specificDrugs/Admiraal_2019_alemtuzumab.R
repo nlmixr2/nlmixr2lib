@@ -10,7 +10,7 @@ Admiraal_2019_alemtuzumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline actual body weight. Reference (median) weight 17.25 kg as coded in the ESM control stream (MWT = WT/17.25); Table 2 footnote prints 17.3 kg and Table 1 17.2 kg. Enters V1 and Q as fixed power functions and linear CL as a body-weight-dependent exponent, (WT/17.25)^((e_wt_cl_bdecoef * WT)^e_wt_cl_bdeexp).",
+      notes = "Baseline actual body weight. Reference (median) weight 17.25 kg as coded in the ESM control stream (MWT = WT/17.25); Table 2 footnote prints 17.3 kg and Table 1 17.2 kg. Enters V1 and Q as fixed power functions and linear CL as a body-weight-dependent exponent, (WT/17.25)^((cov_wt_cl_bdecoef * WT)^cov_wt_cl_bdeexp).",
       source_name = "WT"
     )
   )
@@ -50,10 +50,10 @@ Admiraal_2019_alemtuzumab <- function() {
 
     # Body-weight effects. Linear CL uses a body-weight-dependent exponent in
     # power-function form (Methods Eq. 7): exponent = (a * WT)^b.
-    e_wt_cl_bdecoef <- 0.038; label("Coefficient a of the body-weight-dependent exponent on linear CL (1/kg)") # Table 2 'a' = 0.038; ESM THETA(7)
-    e_wt_cl_bdeexp <- -0.79; label("Power b of the body-weight-dependent exponent on linear CL (unitless)") # Table 2 'b' = -0.79; ESM THETA(8)
-    e_wt_vc <- 0.58; label("Power exponent of body weight on V1 (unitless)") # Table 2 'c' = 0.58; ESM THETA(9)
-    e_wt_q <- 0.74; label("Power exponent of body weight on Q (unitless)") # Table 2 'd' = 0.74; ESM THETA(10)
+    cov_wt_cl_bdecoef <- 0.038; label("Coefficient a of the body-weight-dependent exponent on linear CL (1/kg)") # Table 2 'a' = 0.038; ESM THETA(7)
+    cov_wt_cl_bdeexp <- -0.79; label("Power b of the body-weight-dependent exponent on linear CL (unitless)") # Table 2 'b' = -0.79; ESM THETA(8)
+    cov_wt_vc <- 0.58; label("Power exponent of body weight on V1 (unitless)") # Table 2 'c' = 0.58; ESM THETA(9)
+    cov_wt_q <- 0.74; label("Power exponent of body weight on Q (unitless)") # Table 2 'd' = 0.74; ESM THETA(10)
 
     # IIV reported as %CV; omega^2 = log(CV^2 + 1). No IIV on Q or Vmax (ESM $PK).
     etalcl ~ 0.73314 # Table 2 'Interindividual variability on CL (%)' = 104
@@ -67,12 +67,12 @@ Admiraal_2019_alemtuzumab <- function() {
   model({
     # Reference weight 17.25 kg from the ESM control stream (MWT = WT/17.25).
     wt_ratio <- WT / 17.25
-    e_wt_cl_bde <- (e_wt_cl_bdecoef * WT)^e_wt_cl_bdeexp
+    cov_wt_cl_bde <- (cov_wt_cl_bdecoef * WT)^cov_wt_cl_bdeexp
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl_bde
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl_bde
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
     vp <- vc * exp(lvp_ratio)
-    q <- exp(lq) * wt_ratio^e_wt_q
+    q <- exp(lq) * wt_ratio^cov_wt_q
     vmax <- exp(lvmax)
     km <- exp(lkm + etalkm)
 

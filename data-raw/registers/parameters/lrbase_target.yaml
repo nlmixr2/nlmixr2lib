@@ -7,7 +7,7 @@ role: 'Log-transformed drug-free baseline concentration (or amount) of the molec
   tracks the target as free or as total target, since the two are equal before the
   first dose. Inside `model()` the bare name is `rbase_target`; it typically sets
   `target(0)` / `total_target(0)` and the synthesis rate (`ksyn <- kdeg * rbase_target`).
-  Covariate effects and etas follow the name: `e_<cov>_rbase_target`, `etalrbase_target`.
+  Covariate effects and etas follow the name: `cov_<cov>_rbase_target`, `etalrbase_target`.
   A location-suffixed form names the compartment: `lrbase_target_peripheral1` (`Ternant_2021_infliximab.R`).
   When the drug binds two molecules, each baseline names its molecule before the compartment,
   `lrbase_target_<molecule>_<compartment>`, with the molecule token of the model''s

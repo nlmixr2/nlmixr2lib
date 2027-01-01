@@ -22,7 +22,8 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Jamois_2019_obinutuzumab"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Jamois_2019_obinutuzumab"))$description`
 * Article: <https://doi.org/10.1111/bcp.13920> (open access; the final
-  parameter estimates are in Supporting Information Tables S1 and S2)
+  PK parameter estimates are in Supporting Information Tables S1 and S2, and
+  the final progression-free survival Cox model is in Figure 5)
 
 Obinutuzumab is a glycoengineered type II anti-CD20 IgG1 monoclonal antibody.
 Jamois 2019 updated the obinutuzumab population PK model of Gibiansky 2014
@@ -30,7 +31,7 @@ Jamois 2019 updated the obinutuzumab population PK model of Gibiansky 2014
 the phase III GALLIUM trial in previously untreated follicular lymphoma (FL),
 and used it to derive each patient's average concentration over induction
 (`CmeanIND`) for an exposure-response analysis of progression-free survival.
-The model is two-compartment. Total clearance is a time-independent component
+The PK model is two-compartment. Total clearance is a time-independent component
 `CL_inf` plus a time-dependent component `CL_T` that decays exponentially with
 time since the first dose, as CD20+ target cells are eliminated:
 
@@ -39,10 +40,14 @@ time since the first dose, as CD20+ target cells are eliminated:
 The decay rate `k_des` depends on the chemotherapy given with obinutuzumab
 (CHOP or CVP, bendamustine, fludarabine + cyclophosphamide).
 
-The paper's exposure-response analysis of progression-free survival is a
-semi-parametric Cox proportional-hazards model. Its baseline hazard is not
-estimated and its hazard ratios are shown only graphically (Figure 5), so it
-cannot be simulated and the library model covers the PK only.
+The paper's multivariate exposure-response analysis of progression-free
+survival (PFS; Figure 5, `n = 401`) is packaged beside the PK model as a
+semiparametric Cox relative-hazard model (no baseline hazard is encoded):
+
+| Model | Endpoint | Covariates |
+|---|---|---|
+| `Jamois_2019_obinutuzumab` | Serum obinutuzumab PK | `WT`, `SEXF`, `TUMSZ`, `ALB`, `AGE`, histology (`TUMTP_*`), chemotherapy (`CONMED_*`), `ADA_POS` |
+| `Jamois_2019_obinutuzumab_pfs` | PFS relative hazard (`hr`, `lhr`) | `CONMED_BENDAMUSTINE`, `CAV` (`CmeanIND`, CHOP/CVP only), `TUMSZ`, `SNP_FCGR2B_RS1050501_HET` |
 
 # Population
 
@@ -56,22 +61,28 @@ of later cycles, with bendamustine (6 x 28-day cycles, 8000 mg in total) or
 with CHOP or CVP (8 x 21-day cycles, 10,000 mg in total), followed in
 responders by 1000 mg every 2 months for up to 2 years.
 
-The 401 GALLIUM patients of the exposure analysis (Table S3) had a median age
-of 59 (27-88) years, median weight 73.7 (35.3-155) kg, 47.4% were male, the
-median baseline tumour burden (sum of the products of the perpendicular
-diameters of the target lesions) was 5109 (235-80,720) mm^2, and 212 received
-bendamustine, 130 CHOP and 59 CVP.
+The 401 GALLIUM patients of the exposure-response analysis (Table S3) received
+more than half of the planned induction doses (>= 5 CHOP/CVP or >= 4
+bendamustine) and had a median age of 59 (27-88) years, median weight 73.7
+(35.3-155) kg, 47.4% were male, the median baseline tumour burden (sum of the
+products of the perpendicular diameters of the target lesions) was 5109
+(235-80,720) mm^2, and 212 received bendamustine, 130 CHOP and 59 CVP. For the
+`FCGR2B` rs1050501 polymorphism, 292 were I232I, 65 I232T, 7 T232T and 37 had
+missing genotype data (Figure 5 caption).
 
 The same information is available programmatically via
-`readModelDb("Jamois_2019_obinutuzumab")()$population`.
+`readModelDb("Jamois_2019_obinutuzumab")()$population` and
+`readModelDb("Jamois_2019_obinutuzumab_pfs")()$population`.
 
 # Source trace
 
-Every `ini()` value carries an in-file comment pointing to its source. Values
-come from Table S1. The reference covariate values (75 kg, female, 65 years,
-albumin 40 g/L, tumour size 3000 mm^2, FL, no chemotherapy, no anti-drug
-antibodies) and the assignment of each effect to `CL_T` or `CL_inf` come from
-Table S2.
+Every `ini()` value carries an in-file comment pointing to its source. PK
+values come from Table S1; the reference covariate values (75 kg, female, 65
+years, albumin 40 g/L, tumour size 3000 mm^2, FL, no chemotherapy, no
+anti-drug antibodies) and the assignment of each effect to `CL_T` or `CL_inf`
+come from Table S2. PFS Cox values come from Figure 5; the two continuous
+slopes (`cov_cav_haz`, `cov_tumsz_haz`) are back-solved from the printed P05/P95
+hazard ratios.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
@@ -81,27 +92,32 @@ Table S2.
 | `lvc` (V1) | log(2.59 L) | Table S1, theta4 |
 | `lvp` (V2) | log(1.47 L) | Table S1, theta5 |
 | `lq` (Q) | log(1.32 L/day) | Table S1, theta6 |
-| `e_wt_cl_exp_inf`, `e_wt_vc`, `e_wt_vp` | 0.721, 0.437, 0.776 | Table S1, theta7-theta9; `(WT/75)^theta` (Table S2) |
-| `e_conmed_chop_cl_exp_kdes` | log(0.285) | Table S1, theta10 (CHOP or CVP) |
-| `e_conmed_bendamustine_cl_exp_kdes` | log(0.466) | Table S1, theta11 |
-| `e_conmed_fc_cl_exp_kdes` | log(2.88) | Table S1, theta12 |
-| `e_mzl_cl_exp_component`, `e_cll_cl_exp_component`, `e_mcl_cl_exp_component` | log(1.4), log(2.28), log(2.98) | Table S1, theta13-theta15 |
-| `e_tumsz_cl_exp_component` | 0.345 | Table S1, theta16; `(BSIZ/3000)^theta` (Table S2) |
-| `e_sex_cl_exp_component` | log(1.48) | Table S1, theta17 (male vs female) |
-| `e_sll_cl_exp_inf`, `e_cll_cl_exp_inf`, `e_mcl_cl_exp_inf` | log(1.38), log(1.45), log(2.04) | Table S1, theta18-theta20; on CL_inf per Table S2 |
-| `e_tumsz_cl_exp_inf` | 0.0596 | Table S1, theta21; `(BSIZ/3000)^theta` |
-| `e_sex_cl_exp_inf` | log(1.18) | Table S1, theta22 |
-| `e_age_cl_exp_inf` | -0.211 | Table S1, theta23; `(AGE/65)^theta` |
-| `e_alb_cl_exp_inf` | -0.493 | Table S1, theta24; `(ALB/40)^theta` |
-| `e_sex_vc` | log(1.19) | Table S1, theta25 |
+| `cov_wt_cl_exp_inf`, `cov_wt_vc`, `cov_wt_vp` | 0.721, 0.437, 0.776 | Table S1, theta7-theta9; `(WT/75)^theta` (Table S2) |
+| `cov_conmed_chop_cl_exp_kdes` | log(0.285) | Table S1, theta10 (CHOP or CVP) |
+| `cov_conmed_bendamustine_cl_exp_kdes` | log(0.466) | Table S1, theta11 |
+| `cov_conmed_fc_cl_exp_kdes` | log(2.88) | Table S1, theta12 |
+| `cov_mzl_cl_exp_component`, `cov_cll_cl_exp_component`, `cov_mcl_cl_exp_component` | log(1.4), log(2.28), log(2.98) | Table S1, theta13-theta15 |
+| `cov_tumsz_cl_exp_component` | 0.345 | Table S1, theta16; `(BSIZ/3000)^theta` (Table S2) |
+| `cov_sex_cl_exp_component` | log(1.48) | Table S1, theta17 (male vs female) |
+| `cov_sll_cl_exp_inf`, `cov_cll_cl_exp_inf`, `cov_mcl_cl_exp_inf` | log(1.38), log(1.45), log(2.04) | Table S1, theta18-theta20; on CL_inf per Table S2 |
+| `cov_tumsz_cl_exp_inf` | 0.0596 | Table S1, theta21; `(BSIZ/3000)^theta` |
+| `cov_sex_cl_exp_inf` | log(1.18) | Table S1, theta22 |
+| `cov_age_cl_exp_inf` | -0.211 | Table S1, theta23; `(AGE/65)^theta` |
+| `cov_alb_cl_exp_inf` | -0.493 | Table S1, theta24; `(ALB/40)^theta` |
+| `cov_sex_vc` | log(1.19) | Table S1, theta25 |
 | `sdL`, `sdH`, `sd50` | 1.59, 0.121, 7.55 ug/mL | Table S1, theta26-theta28 |
-| `e_ada_cl_exp_component`, `e_ada_cl_exp_kdes` | log(3.09), log(1.74) | Table S1, theta29-theta30 |
+| `cov_ada_cl_exp_component`, `cov_ada_cl_exp_kdes` | log(3.09), log(1.74) | Table S1, theta29-theta30 |
 | `etalcl_exp_kdes`, `etalcl_exp_component`, `etalcl_exp_inf` | 0.821, 1.09, 0.163 | Table S1, Omega(1,1)-Omega(3,3) |
 | `etalvc`, `etalvp`, `etalq` | 0.0355, 0.143, 0.997 | Table S1, Omega(4,4)-Omega(6,6) |
 | `etaRUV` | 0.191 | Table S1, Omega(7,7) 'EPS', IIV on the residual SD |
 | `cl <- cl_exp_component * exp(-cl_exp_kdes * time) + cl_exp_inf` | n/a | Results and Discussion (time-dependent and time-independent clearance); Gibiansky 2014 structure |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Two-compartment model of Gibiansky 2014, which this model updates |
 | `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Not printed in Jamois 2019; see Assumptions and deviations |
+| `_pfs`: `cov_conmed_bendamustine_haz` | log(0.18) | Figure 5, Bendamustine Yes:No HR 0.18 (0.0644-0.504); read at `CmeanIND = 0` |
+| `_pfs`: `cov_cav_haz` | -0.00325 1/(ug/mL) | Back-solved from Figure 5, `CmeanIND` (only for CHOP/CVP) P05 HR 1.77 (250 ug/mL) and P95 HR 0.384 (720 ug/mL) vs 425 ug/mL |
+| `_pfs`: `cov_tumsz_haz` | 3.16e-5 1/mm^2 | Back-solved from Figure 5, baseline tumour burden P95 HR 1.8 (18600 mm^2) vs 0 mm^2; reproduces P05 HR 1.04 (1340 mm^2) |
+| `_pfs`: `cov_snp_fcgr2b_rs1050501_het_haz` | log(0.39) | Figure 5, FcgRIIB 232IT polymorphism Yes:No HR 0.39 (0.169-0.9) |
+| `_pfs`: `lhr`, `hr <- exp(lhr)` | n/a | Methods Equation 1, `lambda(t) = lambda0(t) exp(beta^T X)`; exposure acts only in G-CHOP/CVP |
 
 # Deterministic checks of the model file
 
@@ -487,6 +503,226 @@ values are also medians of individual post hoc predictions under the actual
 dosing history, including delays and dose modifications, whereas the
 simulation gives every planned dose on schedule.
 
+# Exposure-response: Cox model for progression-free survival (Figure 5)
+
+The final multivariate Cox proportional-hazards model for PFS (Figure 5,
+`n = 401`: 212 G-Benda and 189 G-CHOP/CVP) retains four predictors:
+bendamustine versus CHOP/CVP chemotherapy backbone, baseline tumour burden
+(`TUMSZ`), the `FCGR2B` rs1050501 I232T heterozygous polymorphism, and
+induction-period average obinutuzumab concentration (`CAV` = `CmeanIND`)
+acting only in the G-CHOP/CVP arm. Because a Cox fit leaves the baseline
+hazard nonparametric and the paper does not print it,
+`Jamois_2019_obinutuzumab_pfs` returns the relative hazard `hr` (and its log,
+`lhr`) rather than an absolute survival curve.
+
+## Hazard ratios of Figure 5
+
+```{r figure5-hr}
+pfs <- readModelDb("Jamois_2019_obinutuzumab_pfs")
+
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L, covs)
+  out <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), !anyNA(out$hr))
+  out$hr
+}
+
+# Pairs of (comparator, reference) covariate rows reproducing each Figure 5 HR.
+fig5_pairs <- list(
+  list(
+    label = "Bendamustine (Yes vs No, at CmeanIND = 0)",
+    published = 0.18,
+    comp = data.frame(CONMED_BENDAMUSTINE = 1, CAV = 0, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0),
+    ref = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 0, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0)
+  ),
+  list(
+    label = "Tumour burden at baseline, P05 (1340 vs 0 mm^2)",
+    published = 1.04,
+    comp = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 1340, SNP_FCGR2B_RS1050501_HET = 0),
+    ref = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0)
+  ),
+  list(
+    label = "Tumour burden at baseline, P95 (18600 vs 0 mm^2)",
+    published = 1.80,
+    comp = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 18600, SNP_FCGR2B_RS1050501_HET = 0),
+    ref = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0)
+  ),
+  list(
+    label = "FCGR2B rs1050501 I232T polymorphism (Yes vs No)",
+    published = 0.39,
+    comp = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 1),
+    ref = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0)
+  ),
+  list(
+    label = "CmeanIND in CHOP/CVP, P05 (250 vs 425 ug/mL)",
+    published = 1.77,
+    comp = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 250, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0),
+    ref = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0)
+  ),
+  list(
+    label = "CmeanIND in CHOP/CVP, P95 (720 vs 425 ug/mL)",
+    published = 0.384,
+    comp = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 720, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0),
+    ref = data.frame(CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0)
+  )
+)
+
+fig5_tbl <- dplyr::bind_rows(lapply(fig5_pairs, function(p) {
+  vals <- hr_eval(pfs, rbind(p$comp, p$ref))
+  packaged <- vals[1] / vals[2]
+  data.frame(
+    Contrast = p$label,
+    Published = p$published,
+    Packaged = packaged,
+    Diff_pct = 100 * (packaged / p$published - 1)
+  )
+}))
+
+fig5_tbl |>
+  dplyr::mutate(Packaged = signif(Packaged, 4), Diff_pct = round(Diff_pct, 2)) |>
+  dplyr::rename(
+    "Published HR (Figure 5)" = Published,
+    "Packaged HR" = Packaged,
+    "Difference (%)" = Diff_pct
+  ) |>
+  knitr::kable(caption = "Hazard ratios of Figure 5 versus Jamois_2019_obinutuzumab_pfs.")
+
+# Deterministic: all six printed Figure 5 HRs match to within 0.35% (rounding
+# of the 3-significant-figure printed HRs and back-solved slopes).
+stopifnot(max(abs(fig5_tbl$Diff_pct)) < 0.5)
+
+# Exposure invariance in G-Benda and implied G-Benda vs G-CHOP/CVP HR at the
+# 425 ug/mL CHOP/CVP reference.
+benda_grid <- hr_eval(pfs, data.frame(
+  CONMED_BENDAMUSTINE = 1, CAV = c(100, 350, 700), TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0
+))
+chop_ref425 <- hr_eval(pfs, data.frame(
+  CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 0, SNP_FCGR2B_RS1050501_HET = 0
+))
+hr_benda_at_425 <- benda_grid[1] / chop_ref425
+stopifnot(
+  all(abs(benda_grid / benda_grid[1] - 1) < 1e-12),
+  abs(hr_benda_at_425 - 0.18 / exp(-0.00325 * 425)) < 1e-10
+)
+```
+
+Every hazard ratio printed on Figure 5 is reproduced to within
+`r sprintf("%.2f", max(abs(fig5_tbl$Diff_pct)))`%. At the 425 ug/mL CHOP/CVP
+reference exposure (same tumour burden and `FCGR2B` genotype), the model gives
+a G-Benda versus G-CHOP/CVP hazard ratio of `r sprintf("%.2f", hr_benda_at_425)`,
+and the two arms reach equal hazard near `CmeanIND` =
+`r round(log(0.18) / (-0.00325))` ug/mL (in the upper G-CHOP/CVP tertile),
+matching the Figure 3B and 3C Kaplan-Meier curves.
+
+## Relative hazard across exposure and in the virtual GALLIUM cohort
+
+Feeding the induction-period `CmeanIND` regenerated from
+`Jamois_2019_obinutuzumab` (via PKNCA above) into
+`Jamois_2019_obinutuzumab_pfs` shows the exposure-response relationship over
+the virtual cohort's realised exposure range. To isolate the arm and exposure
+effects (compare Figure 3), the relative hazard is expressed against a
+reference G-CHOP/CVP patient at `CmeanIND` = 425 ug/mL, baseline tumour burden
+`TUMSZ` = 5109 mm^2 (the Table S3 median) and non-I232T `FCGR2B` genotype, both
+holding tumour burden fixed at the median and including each virtual patient's
+own baseline tumour burden.
+
+```{r er-cohort}
+ref_patient_hr <- hr_eval(pfs, data.frame(
+  CONMED_BENDAMUSTINE = 0, CAV = 425, TUMSZ = 5109, SNP_FCGR2B_RS1050501_HET = 0
+))
+
+er <- exposure |>
+  dplyr::mutate(
+    CONMED_BENDAMUSTINE = as.integer(treatment == "G-Benda"),
+    tertile = cut(
+      cmean_ind,
+      breaks = c(0, 313, 433, Inf),
+      labels = c("Low (<313 ug/mL)", "Middle (313-433 ug/mL)", "High (>=433 ug/mL)"),
+      right = FALSE
+    )
+  )
+
+# Relative hazard at each virtual patient's PK-derived CmeanIND (with TUMSZ
+# fixed at the 5109 mm^2 median to isolate exposure, and with the patient's own
+# TUMSZ for the full cohort prediction).
+er$hr_exposure_only <- hr_eval(pfs, data.frame(
+  CONMED_BENDAMUSTINE = er$CONMED_BENDAMUSTINE,
+  CAV = er$cmean_ind,
+  TUMSZ = 5109,
+  SNP_FCGR2B_RS1050501_HET = 0
+)) / ref_patient_hr
+
+er$hr_with_tumsz <- hr_eval(pfs, data.frame(
+  CONMED_BENDAMUSTINE = er$CONMED_BENDAMUSTINE,
+  CAV = er$cmean_ind,
+  TUMSZ = er$TUMSZ,
+  SNP_FCGR2B_RS1050501_HET = 0
+)) / ref_patient_hr
+
+er_summary <- er |>
+  dplyr::group_by(treatment, tertile) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_cmean = round(median(cmean_ind)),
+    median_hr_exp = round(median(hr_exposure_only), 3),
+    median_hr_full = round(median(hr_with_tumsz), 3),
+    .groups = "drop"
+  )
+
+er_summary |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "CmeanIND tertile (Figure 3)" = tertile,
+    "Virtual patients" = n,
+    "Median CmeanIND (ug/mL)" = median_cmean,
+    "Median HR (exposure + arm)" = median_hr_exp,
+    "Median HR (+ patient TUMSZ)" = median_hr_full
+  ) |>
+  knitr::kable(caption = "Relative PFS hazard (vs G-CHOP/CVP at CmeanIND = 425 ug/mL, TUMSZ = 5109 mm^2, non-I232T) across the virtual GALLIUM cohort.")
+
+# In G-CHOP/CVP, exposure-only HR falls strictly across the Figure 3 tertiles;
+# in G-Benda it is identically constant at hr_benda_at_425.
+chop_hr_by_tert <- er_summary$median_hr_exp[er_summary$treatment == "G-CHOP/CVP"]
+benda_hr_by_tert <- er_summary$median_hr_exp[er_summary$treatment == "G-Benda"]
+stopifnot(
+  length(chop_hr_by_tert) == 3L,
+  chop_hr_by_tert[1] > chop_hr_by_tert[2],
+  chop_hr_by_tert[2] > chop_hr_by_tert[3],
+  all(abs(benda_hr_by_tert - round(hr_benda_at_425, 3)) < 1e-3)
+)
+
+grid_er <- tidyr::expand_grid(
+  treatment = c("G-Benda", "G-CHOP/CVP"),
+  cmean_ind = seq(100, 850, by = 5)
+) |>
+  dplyr::mutate(CONMED_BENDAMUSTINE = as.integer(treatment == "G-Benda"))
+grid_er$hr <- hr_eval(pfs, data.frame(
+  CONMED_BENDAMUSTINE = grid_er$CONMED_BENDAMUSTINE,
+  CAV = grid_er$cmean_ind,
+  TUMSZ = 5109,
+  SNP_FCGR2B_RS1050501_HET = 0
+)) / ref_patient_hr
+
+ggplot(grid_er, aes(cmean_ind, hr, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_rug(data = er, aes(x = cmean_ind, colour = treatment), inherit.aes = FALSE, alpha = 0.35) +
+  geom_vline(xintercept = c(313, 433), linetype = "dashed", colour = "grey55") +
+  geom_vline(xintercept = 425, linetype = "dotted", colour = "grey30") +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey30") +
+  scale_y_log10() +
+  labs(
+    x = "Induction-period CmeanIND (ug/mL)",
+    y = "Relative PFS hazard (vs G-CHOP/CVP at 425 ug/mL)",
+    colour = "Arm",
+    caption = "Jamois_2019_obinutuzumab_pfs evaluated over CmeanIND regenerated from Jamois_2019_obinutuzumab (rug = virtual cohort; dashed = Figure 3 tertile boundaries 313 and 433 ug/mL; dotted = 425 ug/mL reference)."
+  ) +
+  theme_bw()
+```
+
+Replicates the exposure-response structure of Figures 3 and 5 of Jamois 2019:
+PFS hazard decreases strongly with increasing `CmeanIND` in G-CHOP/CVP while
+remaining flat across the entire exposure range in G-Benda.
+
 # Assumptions and deviations
 
 * **Residual-error equation.** Jamois 2019 lists `sigma_L`, `sigma_H` and
@@ -504,15 +740,16 @@ simulation gives every planned dose on schedule.
   Gibiansky 2014 with time-dependent and time-independent clearances and does
   not reprint the equations; the two-compartment structure and
   `CL(t) = CL_inf + CL_T * exp(-k_des * t)` are those of Gibiansky 2014.
-* **Covariate forms.** Continuous covariates use power models normalised to
-  the Table S2 reference values and categorical covariates multiply the
+* **Covariate forms (PK).** Continuous covariates use power models normalised
+  to the Table S2 reference values and categorical covariates multiply the
   parameter by `exp(theta)`. Both are confirmed by the reproduction of every
   row of Table S2 above.
-* **Assignment of effects.** Table S2 places the CLL, SLL, MCL, sex, tumour
-  size, age and albumin effects of theta18-theta24 on `CL_inf`; the Table S1
-  footnote calls the SLL effect an effect "on CL (total clearance)". The model
-  follows Table S2: its `CL_T` rows (for example CLL +128.3%) equal the
-  `CL_T` thetas alone, which would not hold if theta19 also multiplied `CL_T`.
+* **Assignment of effects (PK).** Table S2 places the CLL, SLL, MCL, sex,
+  tumour size, age and albumin effects of theta18-theta24 on `CL_inf`; the
+  Table S1 footnote calls the SLL effect an effect "on CL (total clearance)".
+  The model follows Table S2: its `CL_T` rows (for example CLL +128.3%) equal
+  the `CL_T` thetas alone, which would not hold if theta19 also multiplied
+  `CL_T`.
 * **No body-weight effect on CL_T or Q.** Table S1 lists weight exponents only
   for `CL_inf`, V1 and V2, and Table S2 lists no weight effect on `CL_T` or Q.
   Gibiansky 2014 had a fixed allometric exponent on Q; none is applied here.
@@ -535,7 +772,55 @@ simulation gives every planned dose on schedule.
   `r sprintf("%.2f", (par$cl_exp_component[1] + par$cl_exp_inf[1]) / par$cl_exp_inf[1])`,
   and the paper does not say for which subject or summary the 4.4 was
   computed, so it is not used as a check.
-* **Exposure-response model.** The Cox proportional-hazards model of
-  progression-free survival (Figure 5) has no estimated baseline hazard and
-  its coefficients are shown only as a forest plot, so it is not part of the
-  library model.
+* **Cox model: no baseline hazard.** `Jamois_2019_obinutuzumab_pfs` encodes a
+  semiparametric Cox proportional-hazards model (Methods Equation 1, fitted
+  with `survival::coxph`), whose baseline hazard is nonparametric and not
+  printed in the paper. The packaged model returns the relative hazard `hr`
+  and its log `lhr` only; absolute survival probabilities require a separate
+  baseline hazard.
+* **Cox model: continuous slopes back-solved from Figure 5.** The paper prints
+  the final Cox model only as the Figure 5 forest plot, not as a parameter
+  table. The two categorical log-hazard ratios are directly `log(0.18)` and
+  `log(0.39)`. The two continuous slopes are **back-solved from Figure 5** and
+  their linearity is verified by consistency across the P05 and P95 values:
+  for `CmeanIND` in G-CHOP/CVP (reference 425, P05 250, P95 720 ug/mL),
+  `log(0.384) / (720 - 425) = -0.003244` and `log(1.77) / (250 - 425) =
+  -0.003263` (least-squares slope `-0.003249`, encoded as `-0.00325` per
+  ug/mL; a log-exposure transform fails, predicting HR 2.62 instead of 1.77 at
+  250 ug/mL); for baseline tumour burden (reference 0, P05 1340, P95 18600
+  mm^2), `log(1.8) / 18600 = 3.160e-5` (encoded as `3.16e-5` per mm^2, which
+  predicts `exp(3.16e-5 * 1340) = 1.043`, rounding to the printed 1.04, and
+  reproduces the 1.01-1.07 CI).
+* **Cox model: bendamustine contrast read at `CmeanIND = 0`.** Because the
+  exposure slope enters only for CHOP/CVP through
+  `(1 - CONMED_BENDAMUSTINE) * CAV`, there are two ways to read the printed
+  `Bendamustine Yes:No` HR of `0.18 (0.0644-0.504)` on Figure 5: (1) as the
+  `coxph` main-effect coefficient at `CmeanIND = 0` (uncentred `CAV`), or (2)
+  as the contrast evaluated at the 425 ug/mL CHOP/CVP reference. The packaged
+  model adopts the **`CmeanIND = 0` reading** for two independent reasons.
+  First, the log-scale SE implied by the Figure 5 CI is
+  `(log(0.504) - log(0.0644)) / (2 * 1.96) = 0.525` -- more than twice the
+  ~0.21-0.25 expected for a balanced 212-vs-189 treatment contrast at the
+  CHOP/CVP median -- and matches the extrapolation uncertainty
+  `425 * SE(cov_cav_haz) = 425 * 0.001236 = 0.525` produced when `CAV` enters
+  uncentred at 0 (the same uncentred convention used in Figure 5 for tumour
+  burden and in `Gibiansky_2019_obinutuzumab_pfs`). Second, under the
+  `CmeanIND = 0` reading the implied G-Benda versus G-CHOP/CVP HR at
+  `CmeanIND = 425 ug/mL` is `0.18 / exp(-0.00325 * 425) = 0.72` (reaching 1.0
+  near 528 ug/mL), matching the Figure 3B and 3C Kaplan-Meier curves where
+  36-month PFS in G-Benda (~84%) sits slightly above overall G-CHOP/CVP (~74%)
+  and matches the upper G-CHOP/CVP tertile (~83%); reading 0.18 at 425 ug/mL
+  would imply an 82% hazard reduction (~95% 36-month PFS in G-Benda), which is
+  inconsistent with Figure 3B.
+* **Cox model: `FCGR2B` genotype coding.** Figure 5 compares `FcgRIIB 232IT`
+  Yes (`n = 65`) against No (`n = 336`); by the Figure 5 caption, the 336
+  reference patients pool 292 I232I homozygotes, 7 T232T homozygotes and 37
+  patients with missing genotype.
+* **Cox model: subgroup-only fits not packaged.** Results briefly report
+  separate single-arm Cox analyses as "data not shown" (male sex and `FCGR2B`
+  T232T impaired PFS in G-Benda; B symptoms and high tumour burden impaired
+  PFS in G-CHOP/CVP, with G-CHOP/CVP P05/P95 `CmeanIND` HRs of 1.74 and 0.394
+  versus 1.77 and 0.384 in the combined Figure 5 model). Because those
+  subgroup models do not print their full covariate coefficients, only the
+  combined Figure 5 model is packaged, and the unprinted subgroup covariates
+  are documented in `covariatesDataExcluded` and `population$notes`.

@@ -104,7 +104,7 @@ the reference values used in the parameterization.
 | --- | --- |
 | `WT` | `WT` |
 | `ALB` (g/dL) | `ALB` (g/L; the model converts to g/dL internally) |
-| `ALT` (U/L) | `ALT` (newly registered; see `inst/references/covariate-columns.md`) |
+| `ALT` (U/L) | `ALT` (newly registered; see `data-raw/registers/covariates/`) |
 | `SCR` (mg/dL) | `CREAT` (canonical for serum creatinine) |
 | `HV` (healthy-volunteer indicator) | `DIS_HEALTHY` (newly registered) |
 | `CD` (Castleman's disease indicator) | `DIS_CASTLEMAN` (newly registered) |

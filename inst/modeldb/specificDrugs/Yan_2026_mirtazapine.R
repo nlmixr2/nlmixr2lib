@@ -173,9 +173,9 @@ Yan_2026_mirtazapine <- function() {
     # categorical covariates (Methods, Covariate Model), combined
     # multiplicatively in the Results equation:
     #   CL/F = 28.9 * (1 - 0.294*BMI) * (1 - 0.269*PRX) * (1 - 0.511*FLV)
-    e_obese_cl <- -0.294; label("Proportional change in CL/F when BMI >= 28 kg/m^2 (fraction)") # Table 2: Theta CL-BMI = -0.294 (RSE 17%)
-    e_par_cl <- -0.269; label("Proportional change in CL/F with concomitant paroxetine (fraction)") # Table 2: Theta CL-Paroxetine = -0.269 (RSE 24%)
-    e_fluvox_cl <- -0.511; label("Proportional change in CL/F with concomitant fluvoxamine (fraction)") # Table 2: Theta CL-Fluvoxamine = -0.511 (RSE 13%)
+    cov_obese_cl <- -0.294; label("Proportional change in CL/F when BMI >= 28 kg/m^2 (fraction)") # Table 2: Theta CL-BMI = -0.294 (RSE 17%)
+    cov_par_cl <- -0.269; label("Proportional change in CL/F with concomitant paroxetine (fraction)") # Table 2: Theta CL-Paroxetine = -0.269 (RSE 24%)
+    cov_fluvox_cl <- -0.511; label("Proportional change in CL/F with concomitant fluvoxamine (fraction)") # Table 2: Theta CL-Fluvoxamine = -0.511 (RSE 13%)
 
     # IIV, exponential model (Methods Eq. P_i = P_pop * exp(eta_i), eta ~ N(0,
     # omega^2)). The Table 2 'IIV' column is read as omega^2 (variance); see
@@ -193,9 +193,9 @@ Yan_2026_mirtazapine <- function() {
     # 1. Individual parameters (Results, final-model equations)
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_obese_cl * DIS_OBESE) *
-      (1 + e_par_cl * CONMED_PAROXETINE) *
-      (1 + e_fluvox_cl * CONMED_FLUVOXAMINE)
+      (1 + cov_obese_cl * DIS_OBESE) *
+      (1 + cov_par_cl * CONMED_PAROXETINE) *
+      (1 + cov_fluvox_cl * CONMED_FLUVOXAMINE)
     vc <- exp(lvc + etalvc)
 
     # 2. Micro-constants

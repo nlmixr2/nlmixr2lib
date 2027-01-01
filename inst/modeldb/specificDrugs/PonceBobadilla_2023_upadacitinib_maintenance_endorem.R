@@ -120,13 +120,13 @@ PonceBobadilla_2023_upadacitinib_maintenance_endorem <- function() {
     # p-values are as printed.
     logite0 <- -3.1
     label("Logit of the probability of endoscopic remission at Week 52 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -3.1 (95% CI -3.94, -2.26)
-    e_on_treatment_endorem <- 1.75
+    cov_on_treatment_endorem <- 1.75
     label("Log-odds shift for upadacitinib 15 or 30 mg versus placebo (unitless)") # OSM Table 7 Active treatment = 1.75 (95% CI 0.977, 2.52), p < 0.05
-    e_biologic_ir_endorem <- -0.277
+    cov_biologic_ir_endorem <- -0.277
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -0.277 (95% CI -0.818, 0.263), p not significant
-    e_conmed_steroid_endorem <- -0.444
+    cov_conmed_steroid_endorem <- -0.444
     label("Log-odds shift for corticosteroid use at maintenance Week 0 (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = -0.444 (95% CI -1.04, 0.151), p not significant
-    e_clinical_remission_bl_endorem <- 1.04
+    cov_clinical_remission_bl_endorem <- 1.04
     label("Log-odds shift for clinical remission at maintenance Week 0 (unitless)") # OSM Table 7 Clinical Remission at Week 0 of Study 3 (yes versus no) = 1.04 (95% CI 0.515, 1.56), p < 0.05
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -138,10 +138,10 @@ PonceBobadilla_2023_upadacitinib_maintenance_endorem <- function() {
   model({
     # OSM Methods: logit P = alpha + f(Cavg) + sum(beta_j * x_j).
     logit_endorem <- logite0 +
-      e_on_treatment_endorem * ON_TREATMENT +
-      e_biologic_ir_endorem * BIOLOGIC_IR +
-      e_conmed_steroid_endorem * CONMED_STEROID +
-      e_clinical_remission_bl_endorem * CLINICAL_REMISSION_BL
+      cov_on_treatment_endorem * ON_TREATMENT +
+      cov_biologic_ir_endorem * BIOLOGIC_IR +
+      cov_conmed_steroid_endorem * CONMED_STEROID +
+      cov_clinical_remission_bl_endorem * CLINICAL_REMISSION_BL
     prob_endorem <- expit(logit_endorem)
     prob_endorem ~ add(addSd_prob_endorem)
   })

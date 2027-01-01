@@ -20,7 +20,7 @@ Shin_2014_sevoflurane <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (mentally intact)",
-      notes = "Source column MEN in Shin 2014 Appendix 1 ($INPUT MEN). Identical orientation: MEN = 1 mentally disabled, MEN = 0 mentally intact. Time-fixed per subject. New canonical entry registered in inst/references/covariate-columns.md alongside this model.",
+      notes = "Source column MEN in Shin 2014 Appendix 1 ($INPUT MEN). Identical orientation: MEN = 1 mentally disabled, MEN = 0 mentally intact. Time-fixed per subject. New canonical entry registered in data-raw/registers/covariates/ alongside this model.",
       source_name = "MEN"
     ),
     ETSEVO = list(
@@ -28,7 +28,7 @@ Shin_2014_sevoflurane <- function() {
       units = "vol %",
       type = "continuous",
       reference_category = NULL,
-      notes = "The DOSE column in Shin 2014 Appendix 1 ($PRED 'PROB = 1 - DOSE**GAM/(CE50**GAM + DOSE**GAM)') is the per-record Etsevo concentration -- not an administered dose. Decreases from approximately the 1 MAC maintenance value to 0 during emergence; sampled per observation record (per Shin 2014 Methods, ROC was observed every 15 seconds). New canonical entry registered in inst/references/covariate-columns.md alongside this model. Units: volume percent in the breathing circuit.",
+      notes = "The DOSE column in Shin 2014 Appendix 1 ($PRED 'PROB = 1 - DOSE**GAM/(CE50**GAM + DOSE**GAM)') is the per-record Etsevo concentration -- not an administered dose. Decreases from approximately the 1 MAC maintenance value to 0 during emergence; sampled per observation record (per Shin 2014 Methods, ROC was observed every 15 seconds). New canonical entry registered in data-raw/registers/covariates/ alongside this model. Units: volume percent in the breathing circuit.",
       source_name = "DOSE"
     )
   )
@@ -63,7 +63,7 @@ Shin_2014_sevoflurane <- function() {
     # Table 2 Final/Intact: C50 = 0.37 vol % (RSE 3.5%); bootstrap 0.34-0.39.
     # Maps to NONMEM Appendix 1 THETA(1).
 
-    e_ment_disabled_ec50 <- log(0.19 / 0.37)
+    cov_ment_disabled_ec50 <- log(0.19 / 0.37)
     label("Additive shift on log(C50) when MENT_DISABLED = 1; back-transforms to typical C50 = 0.19 vol % in disabled patients (unitless)")
     # Table 2 Final/Disabled: C50 = 0.19 vol % (RSE 12.5%); bootstrap 0.14-0.24.
     # log(0.19/0.37) = -0.666. Maps to NONMEM Appendix 1 THETA(2)/THETA(1).
@@ -73,7 +73,7 @@ Shin_2014_sevoflurane <- function() {
     # Table 2 Final/Intact: gamma = 16.4 (RSE 19.0%); bootstrap 13.7-23.7.
     # Maps to NONMEM Appendix 1 THETA(3).
 
-    e_ment_disabled_hill <- log(4.53 / 16.4)
+    cov_ment_disabled_hill <- log(4.53 / 16.4)
     label("Additive shift on log(Hill) when MENT_DISABLED = 1; back-transforms to typical gamma = 4.53 in disabled patients (unitless)")
     # Table 2 Final/Disabled: gamma = 4.53 (RSE 22.3%); bootstrap median 4.56, 3.0-8.1.
     # log(4.53/16.4) = -1.286. Maps to NONMEM Appendix 1 THETA(4)/THETA(3).
@@ -110,12 +110,12 @@ Shin_2014_sevoflurane <- function() {
 
     # 2. Individual structural parameters. Mentality enters as a
     # categorical effect on log(C50) and log(Hill); the formulation
-    #   exp(lec50 + e_ment_disabled_ec50 * MENT_DISABLED)
+    #   exp(lec50 + cov_ment_disabled_ec50 * MENT_DISABLED)
     # is mathematically equivalent to the NONMEM Appendix 1 piecewise
     #   CE50 = THETA(1) * (1 - MEN) + THETA(2) * MEN
     # for the two valid MEN values 0 and 1.
-    ec50 <- exp(lec50 + e_ment_disabled_ec50 * MENT_DISABLED + etalec50)
-    hill <- exp(lhill + e_ment_disabled_hill * MENT_DISABLED)
+    ec50 <- exp(lec50 + cov_ment_disabled_ec50 * MENT_DISABLED + etalec50)
+    hill <- exp(lhill + cov_ment_disabled_hill * MENT_DISABLED)
 
     # 3. Sigmoid Emax probability of ROC at the current Etsevo. The
     # source-paper form (Shin 2014 Methods, equation immediately above

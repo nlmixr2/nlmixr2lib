@@ -72,14 +72,14 @@ Westra_2025_osimertinib_brownbase <- function() {
     lvc_az5104 <- fixed(log(207));  label("Apparent AZ5104 central volume, V/F (L)")                               # Part SII $THETA 7 '(207) FIX'; Brown 2017 Table 2 Vmetabolite/F = 207 L
 
     # Continuous-covariate power exponents, also inherited fixed.
-    e_wt_cl        <- fixed(0.56); label("Power exponent for body weight on osimertinib CL/F (unitless)")  # Part SII $THETA 8 '(0.56) FIX'; Brown 2017 Table 2
-    e_wt_vc        <- fixed(0.65); label("Power exponent for body weight on osimertinib V/F (unitless)")   # Part SII $THETA 9 '(0.65) FIX'; Brown 2017 Table 2
-    e_wt_cl_az5104 <- fixed(0.99); label("Power exponent for body weight on AZ5104 CL/F (unitless)")       # Part SII $THETA 10 '(0.99) FIX'; Brown 2017 Table 2
-    e_alb_vc       <- fixed(1.33); label("Power exponent for serum albumin on osimertinib V/F (unitless)") # Part SII $THETA 11 '(1.33) FIX'; Brown 2017 Table 2
+    cov_wt_cl        <- fixed(0.56); label("Power exponent for body weight on osimertinib CL/F (unitless)")  # Part SII $THETA 8 '(0.56) FIX'; Brown 2017 Table 2
+    cov_wt_vc        <- fixed(0.65); label("Power exponent for body weight on osimertinib V/F (unitless)")   # Part SII $THETA 9 '(0.65) FIX'; Brown 2017 Table 2
+    cov_wt_cl_az5104 <- fixed(0.99); label("Power exponent for body weight on AZ5104 CL/F (unitless)")       # Part SII $THETA 10 '(0.99) FIX'; Brown 2017 Table 2
+    cov_alb_vc       <- fixed(1.33); label("Power exponent for serum albumin on osimertinib V/F (unitless)") # Part SII $THETA 11 '(1.33) FIX'; Brown 2017 Table 2
 
     # The single parameter estimated in this model. It is the only theta
     # in the Part SII control stream without a FIX flag.
-    e_cobi_cl <- 0.678; label("Multiplicative factor of concomitant cobicistat on osimertinib CL/F (unitless)")  # Part SII $THETA 12 '(0.678) ;12 cov cobi on CLp'; Westra 2025 Results 'Generalizability' reports the corresponding 32.2 percent CL/F reduction
+    cov_cobi_cl <- 0.678; label("Multiplicative factor of concomitant cobicistat on osimertinib CL/F (unitless)")  # Part SII $THETA 12 '(0.678) ;12 cov cobi on CLp'; Westra 2025 Results 'Generalizability' reports the corresponding 32.2 percent CL/F reduction
 
     # Between-subject variability. The Part SII $OMEGA lower-triangular
     # block supplies, in ETA order, 0.46 (parent CL/F), covariance 0.44,
@@ -165,15 +165,15 @@ Westra_2025_osimertinib_brownbase <- function() {
     ka <- exp(lka + etalka)
 
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          e_cobi_cl^CONMED_COBICISTAT
+          (WT / ref_wt)^cov_wt_cl *
+          cov_cobi_cl^CONMED_COBICISTAT
 
     vc <- exp(lvc + etalvc) *
-          (WT / ref_wt)^e_wt_vc *
-          (ALB / ref_alb)^e_alb_vc
+          (WT / ref_wt)^cov_wt_vc *
+          (ALB / ref_alb)^cov_alb_vc
 
     cl_az5104 <- exp(lcl_az5104 + etalcl_az5104) *
-                 (WT / ref_wt)^e_wt_cl_az5104
+                 (WT / ref_wt)^cov_wt_cl_az5104
 
     vc_az5104 <- exp(lvc_az5104 + etalvc_az5104)
 

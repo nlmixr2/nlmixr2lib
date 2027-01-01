@@ -88,8 +88,8 @@ table2 <- tibble::tribble(
   "CLactive,0 (L/h)", 1397, 930, "lps_act_inf", "exp",
   "Ki (umol/L)", 0.93, 1.44, "lki", "exp",
   "FRAX", 0.269, 0.486, "frax_slco1b1", "none",
-  "COVRACE", 0.417, 0.323, "e_race_indian_ps_act", "none",
-  "COVSEX", 0.232, 0.26, "e_sexf_ksyn", "none",
+  "COVRACE", 0.417, 0.323, "cov_race_indian_ps_act", "none",
+  "COVSEX", 0.232, 0.26, "cov_sexf_ksyn", "none",
   "sigma prop plasma", 0.132, 0.133, "propSd", "none",
   "sigma prop urine", 0.348, 0.349, "propSd_Ucpi", "none",
   "sigma add urine (nmol)", 2.3, 2.18, "addSd_Ucpi", "none"
@@ -196,7 +196,7 @@ ss_check <- function(ui, label) {
     keep = c("group", "SEXF")
   ) |> as.data.frame()
   ksyn_male <- exp(ui$theta[["lksyn"]])
-  e_sex <- ui$theta[["e_sexf_ksyn"]]
+  e_sex <- ui$theta[["cov_sexf_ksyn"]]
   sim |>
     mutate(total = central + is_liver + int_liver + urine + a_bile) |>
     group_by(group, SEXF) |>

@@ -64,7 +64,7 @@ McAleer_2019_terfenadine <- function() {
   )
 
   # Paper-mechanistic in-vitro organ-chip states. `liver` and `effect` are
-  # canonical (compartment-names.md); the recirculating medium, the PDMS
+  # canonical (data-raw/registers/compartments/); the recirculating medium, the PDMS
   # adsorption sink, the cardiomyocyte compartment and the fexofenadine
   # metabolite pool have no canonical PK role, so they are declared here.
   # Every state holds a concentration (umol/L); the published Phoenix deriv

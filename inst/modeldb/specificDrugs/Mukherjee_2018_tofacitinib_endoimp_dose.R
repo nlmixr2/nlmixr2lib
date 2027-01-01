@@ -119,9 +119,9 @@ Mukherjee_2018_tofacitinib_endoimp_dose <- function() {
     label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0; uncentered intercept (unitless)")  # Table 2, Mucosal healing, Dose column, 'Placebo' = 3.21 (95% CI 1.37-5.05)
     lslope_endoimp <- log(0.08)
     label("Log of the linear drug-effect slope on the mucosal healing logit (1/mg)")  # Table 2, Mucosal healing, Dose column, 'Slope' = 0.08 (95% CI 0.04-0.15), estimated on the log scale
-    e_score_mayo_endoimp <- -5.18
+    cov_score_mayo_endoimp <- -5.18
     label("Log-odds shift per unit of SCORE_MAYO / 12 (unitless)")  # Table 2, Mucosal healing, Dose column, 'Baseline total Mayo score' = -5.18 (95% CI -7.79 to -2.57)
-    e_biologic_ir_endoimp <- -0.798
+    cov_biologic_ir_endoimp <- -0.798
     label("Log-odds shift for prior TNF-inhibitor failure (unitless)")  # Table 2, Mucosal healing, Dose column, 'Prior TNFi failure' = -0.798 (95% CI -1.63-0.03)
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -137,8 +137,8 @@ Mukherjee_2018_tofacitinib_endoimp_dose <- function() {
     drug <- exp(lslope_endoimp) * DOSE
     logit_endoimp <- logite0 +
       drug +
-      e_score_mayo_endoimp * SCORE_MAYO / 12 +
-      e_biologic_ir_endoimp * BIOLOGIC_IR
+      cov_score_mayo_endoimp * SCORE_MAYO / 12 +
+      cov_biologic_ir_endoimp * BIOLOGIC_IR
     prob_endoimp <- expit(logit_endoimp)
     prob_endoimp ~ add(addSd_prob_endoimp)
   })

@@ -20,7 +20,7 @@ Kim_2024_teicoplanin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source symbol CE (Kim 2024 Table 2 footnote: 'estimated glomerular filtration rate calculated using the CKD-EPI equation based on creatinine levels, adjusted for body surface area'). Built in two steps per Kim 2024 Table 1 footnotes c and e: first the creatinine-only CKD-EPI equation gives eGFR in mL/min/1.73 m^2 (female: 142 * min(CR/0.7,1)^-0.241 * max(CR/0.7,1)^-1.200 * 0.9938^Age * 1.012; male: 142 * min(CR/0.9,1)^-0.302 * max(CR/0.9,1)^-1.200 * 0.9938^Age, with CR in mg/dL), then it is multiplied by BSA/1.73 m^2 to give an absolute filtration rate in mL/min. Stored under the canonical CRCL column, which pools creatinine-based and tracer-measured filtration estimates; this model uses the RAW, de-normalized mL/min variant following the precedent of Delattre_2010_amikacin.R, Georges_2009_ceftazidime.R and Chen_2023_nemonoxacin.R. Supplying a BSA-normalized value (mL/min/1.73 m^2) would misstate the covariate, because the 105.27 mL/min reference is on the de-normalized scale. Population values (Kim 2024 Table 1, 'Adjusted eGFR by CKD-EPICR for BSA'): mean 103 mL/min (CV 15.5%), median 105 (IQR 96.7-113). The paper explicitly tested and rejected Cockcroft-Gault CLCR, MDRD eGFR, and the combined creatinine-cystatin C CKD-EPI eGFR in favour of this covariate (Kim 2024 Section 4). Effect form: power scaling (CRCL / 105.27)^e_crcl_cl on CL.",
+      notes = "Source symbol CE (Kim 2024 Table 2 footnote: 'estimated glomerular filtration rate calculated using the CKD-EPI equation based on creatinine levels, adjusted for body surface area'). Built in two steps per Kim 2024 Table 1 footnotes c and e: first the creatinine-only CKD-EPI equation gives eGFR in mL/min/1.73 m^2 (female: 142 * min(CR/0.7,1)^-0.241 * max(CR/0.7,1)^-1.200 * 0.9938^Age * 1.012; male: 142 * min(CR/0.9,1)^-0.302 * max(CR/0.9,1)^-1.200 * 0.9938^Age, with CR in mg/dL), then it is multiplied by BSA/1.73 m^2 to give an absolute filtration rate in mL/min. Stored under the canonical CRCL column, which pools creatinine-based and tracer-measured filtration estimates; this model uses the RAW, de-normalized mL/min variant following the precedent of Delattre_2010_amikacin.R, Georges_2009_ceftazidime.R and Chen_2023_nemonoxacin.R. Supplying a BSA-normalized value (mL/min/1.73 m^2) would misstate the covariate, because the 105.27 mL/min reference is on the de-normalized scale. Population values (Kim 2024 Table 1, 'Adjusted eGFR by CKD-EPICR for BSA'): mean 103 mL/min (CV 15.5%), median 105 (IQR 96.7-113). The paper explicitly tested and rejected Cockcroft-Gault CLCR, MDRD eGFR, and the combined creatinine-cystatin C CKD-EPI eGFR in favour of this covariate (Kim 2024 Section 4). Effect form: power scaling (CRCL / 105.27)^cov_crcl_cl on CL.",
       source_name = "CE"
     ),
     WT = list(
@@ -28,7 +28,7 @@ Kim_2024_teicoplanin <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (time-fixed); single-dose study in healthy volunteers, so no within-subject weight change. Population values (Kim 2024 Table 1): mean 64.8 kg (CV 19.9%), median 67.9 (IQR 51.3-73.4). Effect form: power scaling (WT / 67.85)^e_wt_vp2 on the SECOND peripheral volume V3 only. Kim 2024 did NOT carry an allometric term on CL, Vc, Vp, Q or Q2 - the stepwise covariate search retained weight on V3 alone (dOFV 16.6 on removal; Section 3.2). The 67.85 kg reference is the cohort median weight (Table 1 reports 67.9 kg to three significant figures).",
+      notes = "Baseline (time-fixed); single-dose study in healthy volunteers, so no within-subject weight change. Population values (Kim 2024 Table 1): mean 64.8 kg (CV 19.9%), median 67.9 (IQR 51.3-73.4). Effect form: power scaling (WT / 67.85)^cov_wt_vp2 on the SECOND peripheral volume V3 only. Kim 2024 did NOT carry an allometric term on CL, Vc, Vp, Q or Q2 - the stepwise covariate search retained weight on V3 alone (dOFV 16.6 on removal; Section 3.2). The 67.85 kg reference is the cohort median weight (Table 1 reports 67.9 kg to three significant figures).",
       source_name = "WT"
     )
   )
@@ -67,8 +67,8 @@ Kim_2024_teicoplanin <- function() {
     # Covariate effects - both are estimated power exponents (not fixed
     # allometric constants); each carries an RSE and a bootstrap CI in Table 2,
     # so neither is wrapped in fixed().
-    e_crcl_cl <- 0.785; label("Power exponent on (CRCL / 105.27) for CL (unitless)")  # Kim 2024 Table 2 theta2 = 0.785 (RSE 16.2%; bootstrap 0.789, 95% CI 0.422-1.16)
-    e_wt_vp2  <- 1.73;  label("Power exponent on (WT / 67.85) for V3 (unitless)")     # Kim 2024 Table 2 theta8 = 1.73 (RSE 22.6%; bootstrap 1.73, 95% CI 0.67-2.44)
+    cov_crcl_cl <- 0.785; label("Power exponent on (CRCL / 105.27) for CL (unitless)")  # Kim 2024 Table 2 theta2 = 0.785 (RSE 16.2%; bootstrap 0.789, 95% CI 0.422-1.16)
+    cov_wt_vp2  <- 1.73;  label("Power exponent on (WT / 67.85) for V3 (unitless)")     # Kim 2024 Table 2 theta8 = 1.73 (RSE 22.6%; bootstrap 1.73, 95% CI 0.67-2.44)
 
     # Inter-individual variability. Kim 2024 Table 2 reports each IIV as a
     # percentage under the heading "Interindividual variability"; NONMEM
@@ -98,12 +98,12 @@ Kim_2024_teicoplanin <- function() {
     # centred on the cohort medians reported in Kim 2024 Table 1
     # (BSA-adjusted CKD-EPI creatinine eGFR 105 mL/min, weight 67.9 kg);
     # the paper's own centring constants 105.27 and 67.85 are used verbatim.
-    cl  <- exp(lcl + etalcl) * (CRCL / 105.27)^e_crcl_cl
+    cl  <- exp(lcl + etalcl) * (CRCL / 105.27)^cov_crcl_cl
     vc  <- exp(lvc + etalvc)
     q   <- exp(lq + etalq)
     vp  <- exp(lvp + etalvp)
     q2  <- exp(lq2 + etalq2)
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 67.85)^e_wt_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 67.85)^cov_wt_vp2
 
     # Micro-constants
     kel <- cl / vc

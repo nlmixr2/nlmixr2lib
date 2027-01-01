@@ -297,7 +297,7 @@ features of the source model. Each is flagged here for downstream review.
   as 10 `checkModelConventions()` compartment warnings.
 * **Dataset-tied covariates.** `BACT`, `TYPE`, `Ccol`, `Cmer`, `DILcol`,
   `DILmer`, and `ID2` are not in
-  `inst/references/covariate-columns.md`. They are intrinsic to the in
+  `data-raw/registers/covariates/`. They are intrinsic to the in
   vitro experimental design (strain index, condition index, initial
   drug-well concentrations, bath dilution rates, within-subject experiment
   index for dynamic-system flagging) rather than reusable

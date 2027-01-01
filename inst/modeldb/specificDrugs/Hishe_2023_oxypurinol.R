@@ -157,14 +157,14 @@ Hishe_2023_oxypurinol <- function() {
     lvc <- log(49); label("Apparent oral volume V/F at reference WT = 70 kg (L)") # Hishe 2023 Table 2 final: theta_V = 49 L (RSE 5.4%); bootstrap 49 [43, 54]
 
     # Covariate effects on CL/F.
-    e_crcl_cl <- 0.58; label("Power exponent of (CRCL/6) on CL/F (unitless)") # Hishe 2023 Table 2 final: theta_RFexp = 0.58 (RSE 7.7%); bootstrap 0.58 [0.49, 0.66]; power on (CRCL/6)
-    e_conmed_diuretic_cl <- 0.79; label("Multiplicative factor on CL/F when CONMED_DIURETIC = 1 (unitless)") # Hishe 2023 Table 2 final: theta_d = 0.79 (RSE 3.5%); bootstrap 0.79 [0.74, 0.85]; CL reduced 21% on a diuretic
-    e_race_pacific_cl <- 1.25; label("Multiplicative factor on CL/F when RACE_PACIFIC = 1 (unitless)") # Hishe 2023 Table 2 final: theta_e = 1.25 (RSE 4.9%); bootstrap 1.25 [1.12, 1.37]; CL raised 25% in Pacific peoples
-    e_wt_cl <- 0.34; label("Power exponent of (WT/70) on CL/F (unitless)") # Hishe 2023 Table 2 final: theta_WTexp = 0.34 (RSE 27.2%); bootstrap 0.35 [0.17, 0.53]; power on (WT/70)
+    cov_crcl_cl <- 0.58; label("Power exponent of (CRCL/6) on CL/F (unitless)") # Hishe 2023 Table 2 final: theta_RFexp = 0.58 (RSE 7.7%); bootstrap 0.58 [0.49, 0.66]; power on (CRCL/6)
+    cov_conmed_diuretic_cl <- 0.79; label("Multiplicative factor on CL/F when CONMED_DIURETIC = 1 (unitless)") # Hishe 2023 Table 2 final: theta_d = 0.79 (RSE 3.5%); bootstrap 0.79 [0.74, 0.85]; CL reduced 21% on a diuretic
+    cov_race_pacific_cl <- 1.25; label("Multiplicative factor on CL/F when RACE_PACIFIC = 1 (unitless)") # Hishe 2023 Table 2 final: theta_e = 1.25 (RSE 4.9%); bootstrap 1.25 [1.12, 1.37]; CL raised 25% in Pacific peoples
+    cov_wt_cl <- 0.34; label("Power exponent of (WT/70) on CL/F (unitless)") # Hishe 2023 Table 2 final: theta_WTexp = 0.34 (RSE 27.2%); bootstrap 0.35 [0.17, 0.53]; power on (WT/70)
 
     # V/F weight exponent held fixed at the theoretical value 1.0: the Results
     # equation is V/F = theta_V * (WT/70) with no exponent reported in Table 2.
-    e_wt_vc <- fixed(1.0); label("Power exponent of (WT/70) on V/F (unitless)") # Hishe 2023 Results equation: V/F = theta_V * (WT/70)^1 (linear; no Table 2 exponent row)
+    cov_wt_vc <- fixed(1.0); label("Power exponent of (WT/70) on V/F (unitless)") # Hishe 2023 Results equation: V/F = theta_V * (WT/70)^1 (linear; no Table 2 exponent row)
 
     # ----- IIV (Hishe 2023 Table 2 'Final model'). -----
     # The paper reports between-subject variability as 'omega CV%', which is
@@ -227,11 +227,11 @@ Hishe_2023_oxypurinol <- function() {
     #   Ka   = 0.993 (fixed)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (CRCL / ref_crcl)^e_crcl_cl *
-      e_conmed_diuretic_cl^CONMED_DIURETIC *
-      e_race_pacific_cl^RACE_PACIFIC *
-      (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+      (CRCL / ref_crcl)^cov_crcl_cl *
+      cov_conmed_diuretic_cl^CONMED_DIURETIC *
+      cov_race_pacific_cl^RACE_PACIFIC *
+      (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     kel <- cl / vc
 
     # ----- ODE system -----

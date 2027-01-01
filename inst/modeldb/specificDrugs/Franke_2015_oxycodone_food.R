@@ -104,10 +104,10 @@ Franke_2015_oxycodone_food <- function() {
     # rates they would imply only a 7%-10% food effect, whereas read as
     # multipliers the paired acetaminophen values 0.802 and 0.825 reproduce
     # that model's stated 20% and 18% reductions exactly.
-    e_fed_lowfat_vc  <- 0.608; label("Low-fat-meal multiplicative factor on V/F (unitless)")  # printed V/F equation, '(1 or 0.608 or 0.648)'
-    e_fed_highfat_vc <- 0.648; label("High-fat-meal multiplicative factor on V/F (unitless)")  # printed V/F equation, '(1 or 0.608 or 0.648)'
-    e_fed_lowfat_ka  <- 0.518; label("Low-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, OC row 'Ka low fat'; same value in the printed Ka equation
-    e_fed_highfat_ka <- 0.497; label("High-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, OC row 'Ka high fat'; same value in the printed Ka equation
+    cov_fed_lowfat_vc  <- 0.608; label("Low-fat-meal multiplicative factor on V/F (unitless)")  # printed V/F equation, '(1 or 0.608 or 0.648)'
+    cov_fed_highfat_vc <- 0.648; label("High-fat-meal multiplicative factor on V/F (unitless)")  # printed V/F equation, '(1 or 0.608 or 0.648)'
+    cov_fed_lowfat_ka  <- 0.518; label("Low-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, OC row 'Ka low fat'; same value in the printed Ka equation
+    cov_fed_highfat_ka <- 0.497; label("High-fat-meal multiplicative factor on Ka (unitless)")  # Table 5 final model, OC row 'Ka high fat'; same value in the printed Ka equation
 
     # IIV. Table 5 reports no variability rows, but the authors' filled-in
     # equations substitute the log-scale variance into the exp() that carries
@@ -131,8 +131,8 @@ Franke_2015_oxycodone_food <- function() {
     # 1. Derived covariate terms
     # Mutually exclusive meal indicators; both 0 selects the fasted reference,
     # reproducing the authors' VDIET and KADIET three-level factors.
-    vdiet  <- 1 + (e_fed_lowfat_vc - 1) * FED_LOWFAT + (e_fed_highfat_vc - 1) * FED_HIGHFAT
-    kadiet <- 1 + (e_fed_lowfat_ka - 1) * FED_LOWFAT + (e_fed_highfat_ka - 1) * FED_HIGHFAT
+    vdiet  <- 1 + (cov_fed_lowfat_vc - 1) * FED_LOWFAT + (cov_fed_highfat_vc - 1) * FED_HIGHFAT
+    kadiet <- 1 + (cov_fed_lowfat_ka - 1) * FED_LOWFAT + (cov_fed_highfat_ka - 1) * FED_HIGHFAT
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * (HT / 168.5)

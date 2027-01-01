@@ -105,8 +105,8 @@ Kloprogge_2015_artesunate <- function() {
         "post-partum volunteers, so a subject carries PREG = 1 on the pregnancy",
         "visit and PREG = 0 on the post-partum visit. Applied as a fractional",
         "multiplicative effect on the absolute oral bioavailability of artesunate",
-        "only: fdepot = fdepot_typ * (1 + e_preg_fdepot * PREG) with",
-        "e_preg_fdepot = -0.233, i.e. 23.3% lower bioavailability during",
+        "only: fdepot = fdepot_typ * (1 + cov_preg_fdepot * PREG) with",
+        "cov_preg_fdepot = -0.233, i.e. 23.3% lower bioavailability during",
         "pregnancy (Kloprogge 2015 Table 2 'Pregnancy effect on F (%)' = -23.3,",
         "%RSE 18.7). Pregnancy was also significant on dihydroartemisinin",
         "elimination clearance (+27%, dOFV = -45.1, a larger drop than the",
@@ -138,8 +138,8 @@ Kloprogge_2015_artesunate <- function() {
         "post-partum healthy volunteers' -- which is what allows the malaria and",
         "pregnancy effects to be dissected. Applied as a fractional multiplicative",
         "effect on the absolute oral bioavailability of artesunate only:",
-        "fdepot = fdepot_typ * (1 + e_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE)",
-        "with e_dis_malaria_acute_fdepot = 0.866, i.e. 86.6% higher bioavailability",
+        "fdepot = fdepot_typ * (1 + cov_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE)",
+        "with cov_dis_malaria_acute_fdepot = 0.866, i.e. 86.6% higher bioavailability",
         "during acute malaria (Kloprogge 2015 Table 2 'Disease effect on F (%)' =",
         "86.6, %RSE 3.50; dOFV = -66.4). The authors attribute the increase to a",
         "reduced first-pass effect during acute infection. Alternative disease",
@@ -264,9 +264,9 @@ Kloprogge_2015_artesunate <- function() {
     # Allometric exponents, both held fixed by the authors and applied to
     # every clearance and every volume parameter of both species.
     # ---------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on all clearance parameters (unitless)")  # Results: allometry on all clearance, 'power fixed to 3/4'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on all volume parameters (unitless)")  # Results: allometry on all volume parameters, 'power fixed to 1'
 
     # ---------------------------------------------------------------------
@@ -275,9 +275,9 @@ Kloprogge_2015_artesunate <- function() {
     # which reproduces the paper's own post hoc F values (see the vignette
     # source-trace table).
     # ---------------------------------------------------------------------
-    e_dis_malaria_acute_fdepot <- 0.866
+    cov_dis_malaria_acute_fdepot <- 0.866
     label("Fractional change in artesunate oral bioavailability during acute malaria (unitless)")  # Table 2 'Disease effect on F (%)' = 86.6 (%RSE 3.50)
-    e_preg_fdepot <- -0.233
+    cov_preg_fdepot <- -0.233
     label("Fractional change in artesunate oral bioavailability during pregnancy (unitless)")  # Table 2 'Pregnancy effect on F (%)' = -23.3 (%RSE 18.7); the minus sign is stated in Results and Conclusions ('pregnancy decreased oral bioavailability by 23%')
 
     # ---------------------------------------------------------------------
@@ -324,8 +324,8 @@ Kloprogge_2015_artesunate <- function() {
     # directions (Results, Discussion, Conclusions).
     # ---------------------------------------------------------------------
     f_oral <- exp(lfdepot + etalfdepot) *
-      (1 + e_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE) *
-      (1 + e_preg_fdepot * PREG)
+      (1 + cov_dis_malaria_acute_fdepot * DIS_MALARIA_ACUTE) *
+      (1 + cov_preg_fdepot * PREG)
 
     # First-pass fraction. fp is the share of the absorbed dose that reaches
     # the systemic circulation as artesunate; the complement (1 - fp) is
@@ -343,15 +343,15 @@ Kloprogge_2015_artesunate <- function() {
     ka <- exp(lka + etalka)
     dur_iv <- exp(ldur)
 
-    vc <- exp(lvc) * (WT / 46)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 46)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 46)^e_wt_vc
-    cl <- exp(lcl) * (WT / 46)^e_wt_cl
+    vc <- exp(lvc) * (WT / 46)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 46)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 46)^cov_wt_vc
+    cl <- exp(lcl) * (WT / 46)^cov_wt_cl
 
-    vc_dihydroart <- exp(lvc_dihydroart) * (WT / 46)^e_wt_vc
-    q_dihydroart <- exp(lq_dihydroart) * (WT / 46)^e_wt_cl
-    vp_dihydroart <- exp(lvp_dihydroart) * (WT / 46)^e_wt_vc
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 46)^e_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart) * (WT / 46)^cov_wt_vc
+    q_dihydroart <- exp(lq_dihydroart) * (WT / 46)^cov_wt_cl
+    vp_dihydroart <- exp(lvp_dihydroart) * (WT / 46)^cov_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 46)^cov_wt_cl
 
     # ---------------------------------------------------------------------
     # Transit-chain rate constant. Figure 1 caption: 'ktr was calculated as

@@ -69,7 +69,7 @@ Heathman_2024_efavirenz <- function() {
         "poster. IM reduces the EFV-to-8-OH formation arm (CL-EFV,2B6) by ",
         "9.72% (95% CI -2.85 to 20.8) and reduces Emax-2B6 by 53.5% (95% CI ",
         "37.1-65.6); both reductions are applied multiplicatively on the ",
-        "log scale via `e_cyp2b6_im_cl_2b6` and `e_cyp2b6_im_emax_2b6`."
+        "log scale via `cov_cyp2b6_im_cl_2b6` and `cov_cyp2b6_im_emax_2b6`."
       ),
       source_name = "CYP2B6 phenotype (intermediate metabolizer level)"
     ),
@@ -245,25 +245,25 @@ Heathman_2024_efavirenz <- function() {
     # ============================================================================
 
     # Effect of CYP2B6 phenotype on CL-EFV,2B6 (the EFV-to-8-OH formation arm).
-    e_cyp2b6_im_cl_2b6 <- log(1 - 0.0972)
+    cov_cyp2b6_im_cl_2b6 <- log(1 - 0.0972)
     label("Log-ratio of CL-EFV,2B6 for CYP2B6 IM vs NM (unitless)")
     # Heathman 2024 Table 1: IM 'CL-EFV,2B6' % reduction = 9.72 (95% CI -2.85
     # to 20.8). The CI crosses zero; the point estimate is retained. Factor
     # = 1 - 0.0972 = 0.9028; log(0.9028) = -0.1023.
 
-    e_cyp2b6_sm_cl_2b6 <- log(1 - 0.0906)
+    cov_cyp2b6_sm_cl_2b6 <- log(1 - 0.0906)
     label("Log-ratio of CL-EFV,2B6 for CYP2B6 PM (= canonical SM) vs NM (unitless)")
     # Heathman 2024 Table 1: PM 'CL-EFV,2B6' % reduction = 9.06 (95% CI -12.7
     # to 26.6). The CI crosses zero; the point estimate is retained. Factor
     # = 1 - 0.0906 = 0.9094; log(0.9094) = -0.0950.
 
     # Effect of CYP2B6 phenotype on EMAX-2B6 (the CYP2B6 autoinduction maximum).
-    e_cyp2b6_im_emax_2b6 <- log(1 - 0.535)
+    cov_cyp2b6_im_emax_2b6 <- log(1 - 0.535)
     label("Log-ratio of EMAX-2B6 for CYP2B6 IM vs NM (unitless)")
     # Heathman 2024 Table 1: IM 'EMAX-2B6' % reduction = 53.5 (95% CI 37.1-65.6).
     # Factor = 1 - 0.535 = 0.465; log(0.465) = -0.7657.
 
-    e_cyp2b6_sm_emax_2b6 <- log(1 - 0.932)
+    cov_cyp2b6_sm_emax_2b6 <- log(1 - 0.932)
     label("Log-ratio of EMAX-2B6 for CYP2B6 PM (= canonical SM) vs NM (unitless)")
     # Heathman 2024 Table 1: PM 'EMAX-2B6' % reduction = 93.2 (95% CI 87.6-96.3).
     # Factor = 1 - 0.932 = 0.068; log(0.068) = -2.6882. The PM-effective
@@ -373,8 +373,8 @@ Heathman_2024_efavirenz <- function() {
     q          <- exp(lq  + etalq)
 
     cl_2b6     <- exp(lcl_2b6 + etalcl_2b6
-                      + e_cyp2b6_im_cl_2b6 * CYP2B6_IM
-                      + e_cyp2b6_sm_cl_2b6 * CYP2B6_SM)
+                      + cov_cyp2b6_im_cl_2b6 * CYP2B6_IM
+                      + cov_cyp2b6_sm_cl_2b6 * CYP2B6_SM)
     cl_2a6     <- exp(lcl_2a6 + etalcl_2a6)
     cl_ugt     <- exp(lcl_ugt + etalcl_ugt)
 
@@ -394,8 +394,8 @@ Heathman_2024_efavirenz <- function() {
     # Autoinduction parameters. CYP2B6 phenotype enters EMAX-2B6
     # multiplicatively (log-additive on the log scale).
     emax_2b6   <- exp(lemax_2b6 + etalemax_2b6
-                      + e_cyp2b6_im_emax_2b6 * CYP2B6_IM
-                      + e_cyp2b6_sm_emax_2b6 * CYP2B6_SM)
+                      + cov_cyp2b6_im_emax_2b6 * CYP2B6_IM
+                      + cov_cyp2b6_sm_emax_2b6 * CYP2B6_SM)
     kout_2b6   <- exp(lkout_2b6 + etalkout_2b6)
     ec50_2b6   <- exp(lec50_2b6 + etalec50_2b6)
 

@@ -1,0 +1,521 @@
+---
+title: "Alectinib (Morcos 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alectinib (Morcos 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Morcos_2018_alectinib_os"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Morcos_2018_alectinib_os"))$description`
+* Article: [Cancer Chemother Pharmacol 2018;82(1):129-138](https://doi.org/10.1007/s00280-018-3597-5) (open access, [PMC6010493](https://pmc.ncbi.nlm.nih.gov/articles/PMC6010493/))
+* Supplement: Supplemental Table 1 (univariate Cox covariate screening), published alongside the article.
+
+Morcos 2018 evaluated exposure-response relationships for overall survival (OS)
+and safety (serious adverse events and Grade >= 3 adverse events) in adults
+with crizotinib-resistant ALK-positive non-small cell lung cancer (NSCLC)
+treated with alectinib 600 mg orally twice daily with food across two
+single-arm phase II studies (NP28673 and NP28761). Combined molar steady-state
+trough exposure of alectinib plus its active metabolite M4 (`Ctrough,ss`) was
+not statistically significant for OS and was removed during backward
+elimination, leaving a final semiparametric Cox proportional-hazards model with
+two baseline prognostic covariates: natural-log baseline tumor size (`TUMSZ`)
+and prior crizotinib treatment duration (`T_PRIOR_CRIZOTINIB`). Univariate
+logistic regressions of safety endpoints were statistically null (p = 0.465 for
+SAEs, p = 0.978 for Grade >= 3 AEs) and no regression coefficients were
+published, so only the final OS Cox model is packaged.
+
+# Population
+
+The pooled phase II trials enrolled 225 adults aged >= 18 years with locally
+advanced or metastatic ALK-rearranged NSCLC who progressed on or were
+intolerant to crizotinib (ECOG performance status <= 2). Of these, 207 (92%)
+had observed pre-dose steady-state trough concentrations (`Ctrough,ss`, median
+of pre-dose samples collected after Day 8) and formed the exposure-response
+population (Morcos 2018 Table 1): mean age 52.3 years (SD 11.4), mean weight
+73.5 kg (SD 17.7), mean height 168.1 cm (SD 10.3), mean BMI 25.9 kg/m^2
+(SD 5.4), mean BSA 1.8 m^2 (SD 0.2), 54.0% female, 72.9% White, 20.3% Asian,
+6.8% Other, 8.0% Hispanic, 69.1% non-smokers, 23.0% with baseline CNS
+metastases, 76.0% with prior chemotherapy, and 89.0% ECOG 0-1 (11.0% ECOG 2).
+Baseline tumor size averaged 56.2 mm (SD 45.0; median natural log 3.78, P05
+2.56, P95 4.98) and prior crizotinib treatment duration averaged 438 days
+(SD 293.2; median 366, P05 63.8, P95 999). Observed combined alectinib + M4
+`Ctrough,ss` had a geometric mean of 1680 nM (geometric CV 45.2%). Median
+follow-up was 92.29 weeks (NP28673: 105.5 weeks, cutoff 27 October 2017;
+NP28761: 75.71 weeks, cutoff 12 October 2017), with pooled median OS of
+29.1 months (95% CI 21.3-39.0).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Morcos_2018_alectinib_os"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Morcos_2018_alectinib_os.R`.
+Morcos 2018 did not print the raw regression coefficients of the final Cox
+model; both log hazard ratios were back-solved by the maintainers from the P05
+and P95 hazard ratios printed on Figure 4 and verified against both ends of the
+covariate range and against the Figure 2 Schoenfeld residual plots.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `cov_tumsz_haz` | `0.5354` (per log unit) | Back-solved from Figure 4: P95 (4.98 vs 3.78) HR 1.90 (95% CI 1.38-2.61) gives `0.5349`; P05 (2.56 vs 3.78) HR 0.520 (0.376-0.719) gives `0.5360`; span `log(1.90 / 0.520) / (4.98 - 2.56) = 0.5354` |
+| `cov_t_prior_crizotinib_haz` | `-0.001209` (1/day) | Back-solved from Figure 4: P95 (999 vs 366 days) HR 0.465 (95% CI 0.293-0.740) gives `-0.001210`; P05 (63.8 vs 366 days) HR 1.44 (1.15-1.80) gives `-0.001207`; span `log(0.465 / 1.44) / (999 - 63.8) = -0.001209` |
+| Reference `log(TUMSZ)` | `3.78` (`43.8 mm`) | Figure 4 (`Log(Tumor Size)`: `3.78 (2.56-4.98)`); Table 1 reports `Baseline tumor size (mm)` mean 56.2 (SD 45.0) |
+| Reference `T_PRIOR_CRIZOTINIB` | `366` days | Figure 4 (`Prior Crizotinib (Days)`: `366 (63.8-999)`) |
+| `lhr`, `hr` | `hr = exp(lhr)` | Methods, Exposure-efficacy analysis (`h_i(t) = h0(t) * exp(beta_1 * x_i1 + ... + beta_k * x_ik)`); no baseline hazard `h0(t)` is encoded |
+| Excluded covariates (`CTROUGH`, `WT`, `BMI`, `BSA`, `AGE`, `ECOG_GE2`, `RACE_*`, `SMOKE`, `DIS_CNS_METASTASES`, `PRIOR_CHEMO`, `HT`, `SEXF`) | Not retained | Results, Exposure-efficacy analysis; Table 1; Supplemental Table 1 |
+
+# Structural checks: Figure 4 hazard ratios
+
+The packaged model is algebraic and deterministic (no ODE, no dosing, no random
+effects). Evaluating `Morcos_2018_alectinib_os` at the reference patient and at
+each Figure 4 percentile reproduces all four published hazard ratios to within
+0.1%.
+
+```{r figure-4-check}
+mod_os <- rxode2::rxode(readModelDb("Morcos_2018_alectinib_os"))
+
+solve_os <- function(tumsz, t_prior_criz) {
+  n <- max(length(tumsz), length(t_prior_criz))
+  ev <- data.frame(
+    id = 1L,
+    time = seq_len(n),
+    amt = 0,
+    evid = 0L,
+    TUMSZ = rep_len(tumsz, n),
+    T_PRIOR_CRIZOTINIB = rep_len(t_prior_criz, n)
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod_os, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == n, !anyNA(out$hr))
+  out
+}
+
+fig4_points <- tibble::tribble(
+  ~Covariate,                     ~Level,      ~TUMSZ,       ~T_PRIOR_CRIZOTINIB, ~Published_HR, ~CI_low, ~CI_high,
+  "Reference patient",            "Median",    exp(3.78),    366,                 1.000,         NA,      NA,
+  "Log(Tumor Size) [mm]",         "P95 (4.98)", exp(4.98),   366,                 1.90,          1.38,    2.61,
+  "Log(Tumor Size) [mm]",         "P05 (2.56)", exp(2.56),   366,                 0.520,         0.376,   0.719,
+  "Prior Crizotinib (Days)",      "P95 (999)",  exp(3.78),   999,                 0.465,         0.293,   0.740,
+  "Prior Crizotinib (Days)",      "P05 (63.8)", exp(3.78),   63.8,                1.44,          1.15,    1.80
+)
+
+fig4_eval <- solve_os(fig4_points$TUMSZ, fig4_points$T_PRIOR_CRIZOTINIB)
+fig4_check <- fig4_points |>
+  dplyr::mutate(
+    Model_HR = fig4_eval$hr,
+    Pct_diff = 100 * (Model_HR - Published_HR) / Published_HR
+  )
+
+fig4_check |>
+  dplyr::select(Covariate, Level, Published_HR, Model_HR, Pct_diff) |>
+  dplyr::rename(
+    "Published HR" = Published_HR,
+    "Model HR" = Model_HR,
+    "Difference (%)" = Pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Hazard ratios reproduced from Morcos_2018_alectinib_os versus Figure 4 of Morcos 2018."
+  )
+
+# Deterministic check: exact unity at the median reference patient and <0.2%
+# difference across all four printed P05/P95 hazard ratios (observed <= 0.08%).
+stopifnot(
+  abs(fig4_check$Model_HR[1] - 1) < 1e-12,
+  all(abs(fig4_check$Pct_diff[-1]) < 0.2)
+)
+```
+
+```{r figure-4-plot, fig.height = 4}
+# Replicates Figure 4 of Morcos 2018: forest plot of P05 and P95 hazard ratios
+# relative to the median reference patient.
+fig4_plot_df <- fig4_check |>
+  dplyr::filter(Level != "Median") |>
+  dplyr::mutate(
+    Bound = ifelse(grepl("^P95", Level), "P95", "P05"),
+    Covariate_label = dplyr::case_when(
+      Covariate == "Log(Tumor Size) [mm]" ~ "Log(Tumor Size [mm])\n3.78 (2.56-4.98)",
+      TRUE ~ "Prior Crizotinib (Days)\n366 (63.8-999)"
+    )
+  )
+
+ggplot(fig4_plot_df, aes(x = Model_HR, y = Covariate_label, shape = Bound)) +
+  geom_vline(xintercept = 1, linewidth = 0.8) +
+  geom_errorbar(
+    aes(xmin = CI_low, xmax = CI_high),
+    width = 0.12,
+    orientation = "y",
+    position = position_dodge(width = 0.35),
+    colour = "grey30"
+  ) +
+  geom_point(
+    size = 3,
+    colour = "#c0392b",
+    position = position_dodge(width = 0.35)
+  ) +
+  scale_x_log10(breaks = c(0.2, 0.5, 1, 2, 5), limits = c(0.2, 5)) +
+  scale_shape_manual(values = c(P05 = 0, P95 = 15)) +
+  labs(
+    x = "Change in Hazard Ratio Relative to Reference Patient",
+    y = NULL,
+    shape = "Percentile",
+    title = "Figure 4 replication -- Final Cox PH model for OS",
+    caption = paste(
+      "Replicates Figure 4 of Morcos 2018. Points show packaged model HRs;",
+      "bars show the published 95% CIs."
+    )
+  ) +
+  theme_bw()
+```
+
+The continuous relative-hazard response across each covariate (holding the
+other at its cohort median) illustrates the log-linear tumor-size effect and
+the protective effect of longer prior crizotinib therapy:
+
+```{r covariate-curves, fig.height = 3.8}
+tum_grid <- exp(seq(2.3, 5.5, length.out = 60))
+criz_grid <- seq(20, 1400, length.out = 60)
+
+curves_df <- dplyr::bind_rows(
+  tibble::tibble(
+    Panel = "Baseline tumor size (mm, log scale)",
+    x = tum_grid,
+    hr = solve_os(tum_grid, 366)$hr
+  ),
+  tibble::tibble(
+    Panel = "Prior crizotinib duration (days)",
+    x = criz_grid,
+    hr = solve_os(exp(3.78), criz_grid)$hr
+  )
+)
+
+ref_lines <- tibble::tibble(
+  Panel = c("Baseline tumor size (mm, log scale)", "Prior crizotinib duration (days)"),
+  x_ref = c(exp(3.78), 366)
+)
+
+ggplot(curves_df, aes(x = x, y = hr)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey40") +
+  geom_vline(data = ref_lines, aes(xintercept = x_ref), linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9, colour = "#1f618d") +
+  facet_wrap(~Panel, scales = "free_x") +
+  labs(
+    x = "Covariate value (dashed line = median reference)",
+    y = "Relative hazard of death (hr)",
+    title = "Relative overall-survival hazard across final-model covariates"
+  ) +
+  theme_bw()
+```
+
+# Exposure driver regenerated from companion population PK
+
+Morcos 2018 did not fit a PK model: exposure was the patient-level median of
+observed steady-state pre-dose concentrations of alectinib plus M4 adjusted for
+molecular weight (`Ctrough,ss`, nM; Table 1 geometric mean 1680 nM, geometric
+CV 45.2%). The companion population PK models of Roche's NP28673 study (one of
+the two trials pooled in Morcos 2018) are packaged as `Hsu_2021_alectinib`
+(parent, MW 482.6 g/mol) and `Hsu_2021_alectinib_m4` (M4, MW 456.6 g/mol).
+Simulating a 200-patient virtual cohort matched to Morcos 2018 Table 1 at the
+recommended 600 mg BID regimen regenerates the steady-state molar trough
+distribution and demonstrates the flat exposure-hazard profile of the final OS
+model.
+
+## Virtual cohort
+
+Original patient data are not publicly available. A virtual cohort of 200
+patients (the single-arm 600 mg BID regimen) is generated with baseline body
+weight matching Table 1 (mean 73.5 kg, SD 17.7 kg, truncated to 41-130 kg),
+baseline tumor size drawn log-normally around Figure 4's median (`log(TUMSZ)`
+mean 3.78, SD 0.735 matching the P05-P95 spread 2.56-4.98, truncated to
+>= 10 mm), and prior crizotinib duration drawn log-normally to match Figure 4's
+median 366 days and P05-P95 range (63.8-999 days).
+
+```{r cohort}
+set.seed(20180510)
+rxode2::rxSetSeed(20180510)
+n_subj <- 200L
+
+cohort <- tibble::tibble(
+  id = seq_len(n_subj),
+  treatment = "Alectinib 600 mg BID",
+  WT = pmin(pmax(rnorm(n_subj, mean = 73.5, sd = 17.7), 41), 130),
+  TUMSZ = pmax(exp(rnorm(n_subj, mean = 3.78, sd = (4.98 - 2.56) / (2 * qnorm(0.95)))), 10),
+  T_PRIOR_CRIZOTINIB = pmin(
+    pmax(exp(rnorm(n_subj, mean = log(366), sd = (log(999) - log(63.8)) / (2 * qnorm(0.95)))), 14),
+    1600
+  )
+)
+
+cohort |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    wt_mean = mean(WT),
+    wt_sd = sd(WT),
+    log_tum_med = median(log(TUMSZ)),
+    criz_med = median(T_PRIOR_CRIZOTINIB)
+  ) |>
+  dplyr::rename(
+    "Mean WT (kg)" = wt_mean,
+    "SD WT (kg)" = wt_sd,
+    "Median log(TUMSZ)" = log_tum_med,
+    "Median prior crizotinib (days)" = criz_med
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Virtual cohort summary (compare Morcos 2018 Table 1 and Figure 4: WT 73.5 +/- 17.7 kg, median log(TUMSZ) 3.78, median prior crizotinib 366 days)."
+  )
+```
+
+## Simulation
+
+Both companion PK models use sequential zero-order (`rate = -2`, modelled
+`dur(depot)`) then first-order input into `depot` with 600 mg given every 12 h
+for 10 days (20 doses, reaching >99% of steady state for the ~32 h half-life).
+The 20th dosing interval (`228-240 h`) is sampled every 0.5 h so PKNCA can
+compute steady-state `Cmin` (`Ctrough,ss`) and `AUCtau` for alectinib and M4.
+
+```{r simulate}
+mod_alec <- rxode2::rxode(readModelDb("Hsu_2021_alectinib"))
+mod_m4 <- rxode2::rxode(readModelDb("Hsu_2021_alectinib_m4"))
+
+obs_times <- seq(228, 240, by = 0.5)
+
+make_pk_events <- function(obs_cmt) {
+  doses <- cohort |>
+    dplyr::transmute(
+      id, treatment, WT,
+      time = 0, evid = 1L, amt = 600, rate = -2, ii = 12, addl = 19L,
+      cmt = "depot"
+    )
+  obs <- cohort |>
+    dplyr::select(id, treatment, WT) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L, amt = 0, rate = 0, ii = 0, addl = 0L,
+      cmt = obs_cmt
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+ev_alec <- make_pk_events("central")
+ev_m4 <- make_pk_events("central_m4")
+stopifnot(!anyDuplicated(unique(ev_alec[, c("id", "time", "evid")])))
+
+sim_alec <- as.data.frame(
+  rxode2::rxSolve(
+    mod_alec, events = ev_alec,
+    keep = c("treatment", "WT"),
+    maxsteps = 1e6, returnType = "data.frame"
+  )
+)
+sim_m4 <- as.data.frame(
+  rxode2::rxSolve(
+    mod_m4, events = ev_m4,
+    keep = c("treatment", "WT"),
+    maxsteps = 1e6, returnType = "data.frame"
+  )
+)
+
+stopifnot(
+  !anyNA(sim_alec$Cc),
+  !anyNA(sim_m4$Cc_m4),
+  all(sim_alec$Cc >= -1e-6 * max(sim_alec$Cc)),
+  all(sim_m4$Cc_m4 >= -1e-6 * max(sim_m4$Cc_m4))
+)
+
+# Combine parent (MW 482.6 g/mol) and M4 (MW 456.6 g/mol) into total molar
+# concentration (nmol/L = nM) over the steady-state dosing interval [0, 12] h.
+sim_combined <- sim_alec |>
+  dplyr::select(id, treatment, time, Cc) |>
+  dplyr::inner_join(
+    sim_m4 |> dplyr::select(id, time, Cc_m4),
+    by = c("id", "time")
+  ) |>
+  dplyr::mutate(
+    time_ss = time - 228,
+    Cc_alec_nM = pmax(Cc, 0) / 0.4826,
+    Cc_m4_nM = pmax(Cc_m4, 0) / 0.4566,
+    Cc_total_nM = Cc_alec_nM + Cc_m4_nM
+  )
+stopifnot(nrow(sim_combined) == nrow(cohort) * length(obs_times))
+```
+
+## PKNCA validation
+
+PKNCA computes steady-state `Cmin` (`Ctrough,ss`) and `AUCtau` over the 12 h
+steady-state interval (`start = 0`, `end = 12`) for the combined alectinib + M4
+molar concentration, using `treatment` as the grouping variable.
+
+```{r pknca}
+conc_df <- sim_combined |>
+  dplyr::transmute(id, treatment, time = time_ss, Cc = Cc_total_nM)
+stopifnot(
+  !anyNA(conc_df$Cc),
+  all(tapply(conc_df$time, conc_df$id, min) == 0)
+)
+
+dose_df <- cohort |>
+  dplyr::transmute(id, treatment, time = 0, amt = 600)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = 12,
+  cmin = TRUE,
+  cmax = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_ind <- as.data.frame(nca_res$result)
+
+ctrough_ind <- nca_ind |>
+  dplyr::filter(PPTESTCD == "cmin") |>
+  dplyr::select(id, treatment, CTROUGH_nM = PPORRES)
+stopifnot(nrow(ctrough_ind) == nrow(cohort), !anyNA(ctrough_ind$CTROUGH_nM))
+```
+
+## Comparison against published exposure
+
+Morcos 2018 Table 1 reports a geometric mean combined alectinib + M4
+`Ctrough,ss` of 1680 nM (geometric CV 45.2%) across the 207 patients receiving
+600 mg BID. Because `ncaComparisonTable()` summarises simulated values by
+geometric mean when given `PKNCAresults`, it compares the regenerated
+steady-state `Cmin` directly against the published geometric mean.
+
+```{r nca-compare}
+published_pk <- tibble::tibble(
+  treatment = "Alectinib 600 mg BID",
+  cmin = 1680
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmin = "nmol/L"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  dplyr::rename("Regimen" = treatment) |>
+  knitr::kable(
+    caption = "Simulated steady-state alectinib + M4 Ctrough,ss (from Hsu 2021 companion popPK) versus Morcos 2018 Table 1. * differs from reference by >20%."
+  )
+
+gmean_sim <- exp(mean(log(ctrough_ind$CTROUGH_nM)))
+gcv_sim <- 100 * sqrt(exp(var(log(ctrough_ind$CTROUGH_nM))) - 1)
+
+# Companion popPK geometric mean Ctrough,ss sits within a few percent of 1680 nM
+# across solver thread counts (observed ~1600-1700 nM, -5% to +1%). A 20% bound
+# catches dosing, unit or molecular-weight conversion errors while leaving ample
+# Monte-Carlo headroom for n = 200.
+stopifnot(abs(100 * (gmean_sim - 1680) / 1680) < 20)
+```
+
+The simulated geometric mean (`r round(gmean_sim, 0)` nM) closely matches the
+published 1680 nM; the simulated geometric CV (`r round(gcv_sim, 1)`%) is
+moderately tighter than the published 45.2% because `Hsu_2021_alectinib` and
+`Hsu_2021_alectinib_m4` were fitted separately without cross-analyte random
+effect correlation (see Assumptions and deviations).
+
+## Relative hazard against exposure in the virtual cohort
+
+Evaluating `Morcos_2018_alectinib_os` across the virtual cohort and plotting
+each subject's relative OS hazard against their simulated combined alectinib +
+M4 `Ctrough,ss` reflects the central finding of Morcos 2018: at 600 mg BID,
+exposure lies on the efficacy plateau and does not enter the final OS hazard
+model, while baseline tumor burden and prior crizotinib duration span a
+multi-fold range in relative mortality hazard.
+
+```{r hr-vs-exposure, fig.height = 4.2}
+cohort_er <- cohort |>
+  dplyr::inner_join(ctrough_ind, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    hr = solve_os(TUMSZ, T_PRIOR_CRIZOTINIB)$hr,
+    tumor_band = ifelse(TUMSZ >= exp(3.78), "Tumor size >= median (43.8 mm)", "Tumor size < median (43.8 mm)")
+  )
+
+ggplot(cohort_er, aes(x = CTROUGH_nM, y = hr, colour = tumor_band)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_point(alpha = 0.65, size = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Simulated steady-state alectinib + M4 Ctrough,ss (nM)",
+    y = "Relative OS hazard (hr, log scale)",
+    colour = NULL,
+    title = "Relative OS hazard versus simulated alectinib + M4 exposure (600 mg BID)",
+    caption = "Exposure does not enter the final Cox model; vertical spread reflects baseline tumor size and prior crizotinib duration."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **No baseline hazard.** The final OS model is a semiparametric Cox
+  proportional-hazards regression (`R` version 3.2.4). The baseline hazard
+  `h0(t)` is nonparametric and not reported as a parameter set, so
+  `Morcos_2018_alectinib_os` returns the relative hazard `hr` (and its log
+  `lhr`) only and cannot simulate absolute survival curves (Figure 3 overlays
+  the Breslow CPH survival estimate on the observed Kaplan-Meier curve).
+* **No exposure term in the final model.** Combined molar `Ctrough,ss` entered
+  the base Cox model as `log(Ctrough,ss)` (base OF 1079.63, BIC 1084.96,
+  Supplemental Table 1) but was eliminated during backward elimination because
+  removing it lowered BIC. The packaged model is therefore a
+  baseline-prognostic survival model, matching the authors' final model (as in
+  `Tang_2026_datopotamab_pfs`) and recording `CTROUGH` and all other screened
+  covariates in `covariatesDataExcluded`.
+* **Coefficients back-solved from Figure 4.** Morcos 2018 did not publish a
+  parameter table for the final Cox model; both coefficients were back-solved
+  by the maintainers from the P05 and P95 hazard ratios printed on Figure 4
+  (`cov_tumsz_haz = 0.5354`, `cov_t_prior_crizotinib_haz = -0.001209`). The P05
+  and P95 estimates agree within 0.25% (`0.5360` vs `0.5349` for log tumor
+  size; `-0.001207` vs `-0.001210` for prior crizotinib duration), are
+  consistent with the smoothed `Beta(t)` trajectories in Figure 2's Schoenfeld
+  residual panels, and reproduce all four printed hazard ratios to within 0.1%.
+* **Baseline tumor size units (`mm` vs `[mm^2]`).** Table 1 reports
+  `Baseline tumor size (mm), mean (SD): 56.2 (45.0)`, whereas Figures 2 and 4
+  label the transformed variable `Log (BTUM [mm^2])` / `Log(Tumor Size [mm^2])`
+  with median `3.78` (P05 `2.56`, P95 `4.98`). A log-normal distribution with
+  mean 56.2 mm and SD 45.0 mm has log-mean
+  `log(56.2) - 0.5 * log(1 + (45.0/56.2)^2) = 3.781` (matching 3.78), and the
+  minimum value plotted in Figure 2 sits at `~2.30 = log(10 mm)`, the RECIST
+  measurable-lesion diameter threshold. Accordingly, `TUMSZ` is coded in `mm`
+  and the `[mm^2]` text on Figures 2 and 4 is treated as a figure-label typo.
+* **Exposure-safety models not packaged.** Univariate logistic regressions of
+  `Ctrough,ss` on SAEs (`p = 0.465`) and Grade >= 3 AEs (`p = 0.978`) showed
+  no statistically significant relationship (Figure 5) and no intercept, slope
+  or odds ratio was printed in the article or supplement.
+* **Companion PK simulation and variability.** The virtual cohort regenerates
+  combined alectinib + M4 `Ctrough,ss` from `Hsu_2021_alectinib` and
+  `Hsu_2021_alectinib_m4` (developed on study NP28673). Because parent and M4
+  were fitted as separate models without cross-analyte IIV correlation, the
+  simulated geometric CV of the molar sum (~35%) is narrower than the observed
+  45.2% in Table 1 even though the geometric mean agrees closely.
+* **Virtual cohort covariate distributions.** Baseline weight is simulated as
+  truncated normal matching Table 1's mean and SD; baseline tumor size and
+  prior crizotinib duration are simulated as truncated log-normal distributions
+  matched to the Figure 4 medians and P05-P95 ranges, independent of body
+  weight.
+* **Errata.** No erratum or corrigendum was identified in the PMC/JATS record
+  on disk (checked 2026-12-29; external web search was unavailable in the build
+  environment).

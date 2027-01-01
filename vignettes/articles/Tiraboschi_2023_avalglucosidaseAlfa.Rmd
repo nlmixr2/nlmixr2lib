@@ -43,7 +43,7 @@ circulation through the low one-way "back redistribution" clearance
 `Qpc = 0.0157 L/h`, which is what produces the model's long terminal phase.
 Because neither `Q3` nor `Qpc` is a bidirectional central-to-peripheral flow,
 they are encoded with the directional canonicals `lq_p1_p2` and `lq_p2_c` rather
-than by overloading `lq2` (see `inst/references/parameter-names.md`).
+than by overloading `lq2` (see `data-raw/registers/parameters/`).
 
 # Population
 
@@ -85,9 +85,9 @@ Every `ini()` entry carries an in-file comment naming its source location in
 | `lq_p1_p2` (Q3, one-way) | 1.87 L/h, fixed | Table 3, Q3 row (Fixed) |
 | `lvp2` (V3) | 1.31 L, fixed | Table 3, V3 row (Fixed) |
 | `lq_p2_c` (Qpc, one-way) | 0.0157 L/h | Table 3, Qpc row (RSE 11.6%) |
-| `e_wt_cl` | 0.896 | Table 3, "Effect of WT on CL" (theta10, footnote a) |
-| `e_wt_vc` | 0.661 | Table 3, "Effect of WT on V1" (theta11, footnote b) |
-| `e_wt_vmax` | 0.463 | Table 3, "Effect of WT on Vm" (theta12, footnote c) |
+| `cov_wt_cl` | 0.896 | Table 3, "Effect of WT on CL" (theta10, footnote a) |
+| `cov_wt_vc` | 0.661 | Table 3, "Effect of WT on V1" (theta11, footnote b) |
+| `cov_wt_vmax` | 0.463 | Table 3, "Effect of WT on Vm" (theta12, footnote c) |
 | Reference weight 70.5 kg | - | Table 3 footnotes a-c |
 | `etalcl` | 0.0907 (CV 30.8%) | Table 3, omega^2 CL |
 | `etalvc` | 0.0184 (CV 13.6%) | Table 3, omega^2 V1 |
@@ -116,9 +116,9 @@ ini_tab <- rxode2::rxode2(mod_fun)$iniDf
 
 th <- setNames(ini_tab$est, ini_tab$name)
 allo <- function(wt) c(
-  CL   = exp(th[["lcl"]])   * (wt / 70.5)^th[["e_wt_cl"]],
-  V1   = exp(th[["lvc"]])   * (wt / 70.5)^th[["e_wt_vc"]],
-  Vmax = exp(th[["lvmax"]]) * (wt / 70.5)^th[["e_wt_vmax"]]
+  CL   = exp(th[["lcl"]])   * (wt / 70.5)^th[["cov_wt_cl"]],
+  V1   = exp(th[["lvc"]])   * (wt / 70.5)^th[["cov_wt_vc"]],
+  Vmax = exp(th[["lvmax"]]) * (wt / 70.5)^th[["cov_wt_vmax"]]
 )
 
 ref <- allo(68.1)
@@ -569,10 +569,10 @@ adult range, reproducing the conclusion that supported the approved US labelling
   criterion (dOFV = 15) but the authors dropped it because its effect on CL was
   only +/-4% across the observed range and CLCRN is not comparable between adults
   and children under 12 years. `DIS_IOPD` and `PRIOR_ALGLUCOSIDASE` are not
-  entries in `inst/references/covariate-columns.md`; because the final model does
+  entries in `data-raw/registers/covariates/`; because the final model does
   not use them, this extraction documents them without proposing register entries.
 - **Directional inter-compartmental canonicals.** `lq_p1_p2` and `lq_p2_c` were
-  added to `inst/references/parameter-names.md` by this extraction for the
+  added to `data-raw/registers/parameters/` by this extraction for the
   paper's one-way `Q3` and `Qpc`. Reusing the bidirectional `lq2` would have
   misrepresented a unidirectional flow.
 

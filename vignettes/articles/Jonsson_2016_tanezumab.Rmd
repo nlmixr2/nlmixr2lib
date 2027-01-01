@@ -74,13 +74,13 @@ reference subject: a **female weighing 84.7 kg with a creatinine clearance of
 | `lvp` (V2) | 1.98 L | Table 2, row `V2 (l)`; 95% CI 1.72, 2.24 |
 | `lvmax` (VM) | 8.03 ug/day = 0.00803 mg/day | Table 2, row `VM (ug day-1)`; 95% CI 5.72, 10.3 |
 | `lkm` (KM) | 27.7 ng/mL = 0.0277 mg/L | Table 2, row `KM (ng ml-1)`; 95% CI 7.8, 47.7 |
-| `e_wt_cl` | 0.77 | Table 2, row `WT on CL`; Equation 3 (theta 8) |
-| `e_wt_vc` | 0.554 | Table 2, row `WT on V1`; Equation 4 (theta 9) |
-| `e_wt_vp` | 0.302 | Table 2, row `WT on V2`; Equation 5 (theta 10) |
-| `e_crcl_cl` | 0.108 | Table 2, row `CL cr on CL`; Equation 3 (theta 11) |
-| `e_dose_high_cl` | 0.0669 | Table 2, row `Dose on CL`; Equation 3 (theta 12) |
-| `e_sexf_cl` | 0.143 | Table 2, row `Gender on CL`; Equation 3 (theta 14) |
-| `e_sexf_vc` | 0.175 | Table 2, row `Gender on V1`; Equation 4 (theta 13) |
+| `cov_wt_cl` | 0.77 | Table 2, row `WT on CL`; Equation 3 (theta 8) |
+| `cov_wt_vc` | 0.554 | Table 2, row `WT on V1`; Equation 4 (theta 9) |
+| `cov_wt_vp` | 0.302 | Table 2, row `WT on V2`; Equation 5 (theta 10) |
+| `cov_crcl_cl` | 0.108 | Table 2, row `CL cr on CL`; Equation 3 (theta 11) |
+| `cov_dose_high_cl` | 0.0669 | Table 2, row `Dose on CL`; Equation 3 (theta 12) |
+| `cov_sexf_cl` | 0.143 | Table 2, row `Gender on CL`; Equation 3 (theta 14) |
+| `cov_sexf_vc` | 0.175 | Table 2, row `Gender on V1`; Equation 4 (theta 13) |
 | `etalcl` variance | 0.0676 = 0.26^2 | Table 2, row `IIV CL, %CV` = 26 |
 | `etalvc` variance | 0.04 = 0.20^2 | Table 2, row `IIV V1, %CV` = 20 |
 | `cov(etalcl, etalvc)` | 0.034 | Table 2, row `Cov CL-V1` (reported on the raw covariance scale) |
@@ -160,13 +160,13 @@ transcription check rather than a tautology.
 ```{r table3}
 table3 <- tibble::tribble(
   ~relation,       ~published_impact,                                             ~reported, ~computed,
-  "WT on CL",      "10% change in WT leads to 8% change in CL",                    8,   100 * (1.1^th[["e_wt_cl"]]   - 1),
-  "CLcr on CL",    "10% change in CLcr leads to 1% change in CL",                  1,   100 * (1.1^th[["e_crcl_cl"]] - 1),
-  "Gender on CL",  "Males have 14% higher CL than females",                       14,   100 * th[["e_sexf_cl"]],
-  "Dose on CL",    "CL is 7% higher with 2.5 and 5 mg compared with 10 mg dose",   7,   100 * th[["e_dose_high_cl"]],
-  "WT on V1",      "10% change in WT leads to 5% change in V1",                    5,   100 * (1.1^th[["e_wt_vc"]]   - 1),
-  "Gender on V1",  "Males have 18% higher V1 than females",                       18,   100 * th[["e_sexf_vc"]],
-  "WT on V2",      "10% change in body weight leads to 3% change in V2",           3,   100 * (1.1^th[["e_wt_vp"]]   - 1)
+  "WT on CL",      "10% change in WT leads to 8% change in CL",                    8,   100 * (1.1^th[["cov_wt_cl"]]   - 1),
+  "CLcr on CL",    "10% change in CLcr leads to 1% change in CL",                  1,   100 * (1.1^th[["cov_crcl_cl"]] - 1),
+  "Gender on CL",  "Males have 14% higher CL than females",                       14,   100 * th[["cov_sexf_cl"]],
+  "Dose on CL",    "CL is 7% higher with 2.5 and 5 mg compared with 10 mg dose",   7,   100 * th[["cov_dose_high_cl"]],
+  "WT on V1",      "10% change in WT leads to 5% change in V1",                    5,   100 * (1.1^th[["cov_wt_vc"]]   - 1),
+  "Gender on V1",  "Males have 18% higher V1 than females",                       18,   100 * th[["cov_sexf_vc"]],
+  "WT on V2",      "10% change in body weight leads to 3% change in V2",           3,   100 * (1.1^th[["cov_wt_vp"]]   - 1)
 )
 
 table3 |>
@@ -680,7 +680,7 @@ reduction rather than on the smallest arm.
 - **The dose effect on clearance is encoded against the 10 mg reference.**
   Equation 3 makes the 10 mg arm the reference category, which is the inverse of
   the `DOSE_HIGH` canonical's reference. The published `+0.0669` is preserved
-  verbatim by applying it as `(1 + e_dose_high_cl * (1 - DOSE_HIGH))`. The same
+  verbatim by applying it as `(1 + cov_dose_high_cl * (1 - DOSE_HIGH))`. The same
   inversion applies to sex: the paper's reference subject is female, so both
   sex effects are applied against `(1 - SEXF)`.
 - **The residual-error mixture is a per-subject covariate, not an estimated

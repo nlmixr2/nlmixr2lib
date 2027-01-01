@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_orr_mmae_auc <- function() {
 
   ini({
     logit_ref <- -0.032; label("Logit of the probability of IRC-confirmed objective response at AUC_TISOTUMAB_MMAE = 0 ng*day/mL (unitless)") # digitised from Figure 2d (fitted curve, slope fixed at the printed value; not printed)
-    e_auc_tisotumab_mmae_logit <- -0.027; label("Log-odds of IRC-confirmed objective response per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 2, 'IRC-confirmed objective response' base model: coefficient -0.027 (SE 0.013, p = 0.031); full covariate model -0.026 (SE 0.018, p = 0.139) not packaged
+    cov_auc_tisotumab_mmae_logit <- -0.027; label("Log-odds of IRC-confirmed objective response per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 2, 'IRC-confirmed objective response' base model: coefficient -0.027 (SE 0.013, p = 0.031); full covariate model -0.026 (SE 0.018, p = 0.139) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_orr_mmae_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_orr_central <- logit_ref + e_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
+    logit_orr_central <- logit_ref + cov_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
     prob_orr_central <- expit(logit_orr_central)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

@@ -67,13 +67,13 @@ Momper_2016_fluconazole <- function() {
     # scaled by body size prior to evaluation of potential covariates.
     # Clearance was scaled by allometric weight (WT^0.75), and volume of
     # distribution was scaled by weight (WT^1.0).").
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                  # Methods, paragraph on covariate scaling
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on V  (unitless)")                                  # Methods, paragraph on covariate scaling
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                  # Methods, paragraph on covariate scaling
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on V  (unitless)")                                  # Methods, paragraph on covariate scaling
 
     # Covariate-effect power exponents on CL (multiplicative power form).
     # Final CL equation: CL = theta_CL * WT^0.75 * (SCR/0.8)^-0.41 * (PMA/28)^2.05.
-    e_creat_cl <- -0.41; label("Serum creatinine power exponent on CL (unitless)")                         # Table 3 theta_SCR
-    e_page_cl  <-  2.05; label("Postmenstrual age power exponent on CL (unitless)")                        # Table 3 theta_PMA
+    cov_creat_cl <- -0.41; label("Serum creatinine power exponent on CL (unitless)")                         # Table 3 theta_SCR
+    cov_page_cl  <-  2.05; label("Postmenstrual age power exponent on CL (unitless)")                        # Table 3 theta_PMA
 
     # IIV (log-normal). NONMEM CV% from Table 3 mapped via omega^2 = log(CV^2 + 1):
     #   V  CV 13% -> omega^2 = log(0.13^2 + 1) = 0.01676
@@ -100,8 +100,8 @@ Momper_2016_fluconazole <- function() {
 
     # Individual parameters
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * creat_ratio^e_creat_cl * page_ratio^e_page_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * creat_ratio^cov_creat_cl * page_ratio^cov_page_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 

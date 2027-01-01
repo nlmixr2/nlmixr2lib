@@ -68,7 +68,7 @@ Puisset_2007_docetaxel <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Multiplicative power-form effect on the drug-effect slope: slope = TVSlope * (AAG / 1.29)^e_aag_slope (Puisset 2007 Table 3 final model). Reference value 1.29 g/L is the cohort mean (Table 1: All patients n=92, mean 1.29, range 0.46-2.98 g/L). Higher AAG decreases Slope (lower neutropenia sensitivity per unit total plasma docetaxel) because docetaxel is highly bound to AAG and only the unbound fraction drives the pharmacodynamic effect. Note that increased AAG simultaneously decreases docetaxel clearance, so the net effect on ANC nadir is modest (Discussion, Figure 6A). Time-fixed per subject.",
+      notes = "Multiplicative power-form effect on the drug-effect slope: slope = TVSlope * (AAG / 1.29)^cov_aag_slope (Puisset 2007 Table 3 final model). Reference value 1.29 g/L is the cohort mean (Table 1: All patients n=92, mean 1.29, range 0.46-2.98 g/L). Higher AAG decreases Slope (lower neutropenia sensitivity per unit total plasma docetaxel) because docetaxel is highly bound to AAG and only the unbound fraction drives the pharmacodynamic effect. Note that increased AAG simultaneously decreases docetaxel clearance, so the net effect on ANC nadir is modest (Discussion, Figure 6A). Time-fixed per subject.",
       source_name = "AAG"
     ),
     PRIOR_CHEMO_LINES_GE2 = list(
@@ -76,7 +76,7 @@ Puisset_2007_docetaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (0 or 1 prior chemotherapy lines)",
-      notes = "Multiplicative effect on the drug-effect slope: slope = ... * e_prior_chemo_lines_ge2_slope^PRIOR_CHEMO_LINES_GE2 with e_prior_chemo_lines_ge2_slope = 1.69 (Puisset 2007 Table 3 final model). Patients with >= 2 prior chemotherapy lines have a 69% higher Slope than less-pretreated patients, consistent with cumulative bone-marrow depletion. Source NM-TRAN column `PTT2` (Methods, page 291: 'PTT2 = 0 or = 1 if patients had less than two lines, or at least two lines of chemotherapy before docetaxel, respectively'). Cohort distribution (Table 1, All patients n=92, 0 / 1 / >=2 prior lines = 27 / 44 / 21).",
+      notes = "Multiplicative effect on the drug-effect slope: slope = ... * cov_prior_chemo_lines_ge2_slope^PRIOR_CHEMO_LINES_GE2 with cov_prior_chemo_lines_ge2_slope = 1.69 (Puisset 2007 Table 3 final model). Patients with >= 2 prior chemotherapy lines have a 69% higher Slope than less-pretreated patients, consistent with cumulative bone-marrow depletion. Source NM-TRAN column `PTT2` (Methods, page 291: 'PTT2 = 0 or = 1 if patients had less than two lines, or at least two lines of chemotherapy before docetaxel, respectively'). Cohort distribution (Table 1, All patients n=92, 0 / 1 / >=2 prior lines = 27 / 44 / 21).",
       source_name = "PTT2"
     ),
     STUDY_TOULOUSE = list(
@@ -84,7 +84,7 @@ Puisset_2007_docetaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (Paris cohort)",
-      notes = "Multiplicative effect on the drug-effect slope: slope = ... * e_study_toulouse_slope^STUDY_TOULOUSE with e_study_toulouse_slope = 1.82 (Puisset 2007 Table 3 final model). Patients enrolled in Toulouse have an 82% higher Slope than the Paris cohort, attributed by the authors (Discussion, page 293) to an HPLC-assay underestimation of plasma docetaxel in Toulouse and a coarser PK sampling schedule (4 sampling times vs 3) that biased the Bayesian individual CL estimates upward. A simultaneous +70% CEN effect appears on docetaxel CL in the same paper (Results: CL = 31.3 * (AAG/1.29)^(-0.412) * 1.7^CEN, page 293). Source NM-TRAN column `CEN` (Methods, page 291: 'CEN = 0 or = 1 if data corresponded to Paris or Toulouse, respectively'). For typical-value simulation, leave STUDY_TOULOUSE = 0 (Paris reference) since the effect is a study-level artefact, not a generalisable PD covariate.",
+      notes = "Multiplicative effect on the drug-effect slope: slope = ... * cov_study_toulouse_slope^STUDY_TOULOUSE with cov_study_toulouse_slope = 1.82 (Puisset 2007 Table 3 final model). Patients enrolled in Toulouse have an 82% higher Slope than the Paris cohort, attributed by the authors (Discussion, page 293) to an HPLC-assay underestimation of plasma docetaxel in Toulouse and a coarser PK sampling schedule (4 sampling times vs 3) that biased the Bayesian individual CL estimates upward. A simultaneous +70% CEN effect appears on docetaxel CL in the same paper (Results: CL = 31.3 * (AAG/1.29)^(-0.412) * 1.7^CEN, page 293). Source NM-TRAN column `CEN` (Methods, page 291: 'CEN = 0 or = 1 if data corresponded to Paris or Toulouse, respectively'). For typical-value simulation, leave STUDY_TOULOUSE = 0 (Paris reference) since the effect is a study-level artefact, not a generalisable PD covariate.",
       source_name = "CEN"
     ),
     CP_MGL = list(
@@ -143,9 +143,9 @@ Puisset_2007_docetaxel <- function() {
     # ------------------------------------------------------------------
     lslope <- log(7.40);  label("Typical-value drug-effect slope at AAG=1.29 g/L, PRIOR_CHEMO_LINES_GE2=0, STUDY_TOULOUSE=0 (1/(mg/L))")  # Table 3 final model: theta1 = 7.40 (+/- 1.22)
 
-    e_aag_slope                   <- -0.72; label("Power-form exponent of AAG/1.29 on Slope; negative (unitless)")  # Table 3 final model: theta2 = -0.72 (+/- 0.18)
-    e_prior_chemo_lines_ge2_slope <-  1.69; label("Multiplicative effect of PRIOR_CHEMO_LINES_GE2 on Slope (unitless)")  # Table 3 final model: theta3 = 1.69 (+/- 0.32)
-    e_study_toulouse_slope        <-  1.82; label("Multiplicative effect of STUDY_TOULOUSE on Slope; HPLC-assay between-centre bias (unitless)")  # Table 3 final model: theta4 = 1.82 (+/- 0.46)
+    cov_aag_slope                   <- -0.72; label("Power-form exponent of AAG/1.29 on Slope; negative (unitless)")  # Table 3 final model: theta2 = -0.72 (+/- 0.18)
+    cov_prior_chemo_lines_ge2_slope <-  1.69; label("Multiplicative effect of PRIOR_CHEMO_LINES_GE2 on Slope (unitless)")  # Table 3 final model: theta3 = 1.69 (+/- 0.32)
+    cov_study_toulouse_slope        <-  1.82; label("Multiplicative effect of STUDY_TOULOUSE on Slope; HPLC-assay between-centre bias (unitless)")  # Table 3 final model: theta4 = 1.82 (+/- 0.46)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Puisset 2007 Methods page 291: 'The interindividual variability
@@ -183,9 +183,9 @@ Puisset_2007_docetaxel <- function() {
     # Slope carries IIV plus three covariate effects (Table 3 final model).
     slope <-
       exp(lslope + etalslope) *
-      (AAG / 1.29)^e_aag_slope *
-      e_prior_chemo_lines_ge2_slope^PRIOR_CHEMO_LINES_GE2 *
-      e_study_toulouse_slope^STUDY_TOULOUSE
+      (AAG / 1.29)^cov_aag_slope *
+      cov_prior_chemo_lines_ge2_slope^PRIOR_CHEMO_LINES_GE2 *
+      cov_study_toulouse_slope^STUDY_TOULOUSE
 
     # Transit-rate constant: 3 transit compartments plus 1 proliferation pool, so
     # ktr = (n_transit + 1) / MTT = 4 / MTT (Friberg 2002 convention; same as

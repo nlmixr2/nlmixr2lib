@@ -1,0 +1,21 @@
+names:
+- 4oxoisotretinoin
+role: 4-oxo-isotretinoin (4-oxo-13-cis-retinoic acid), the major circulating active
+  metabolite of isotretinoin (13-cis-retinoic acid), formed by CYP-mediated 4-oxidation.
+source_aliases:
+- alias: M
+  note: '`4-oxo-13-CRA`, `4-OIT`, `M` (Veal 2021 subscript, e.g. `CLM`, `VM`).'
+  from: header
+- alias: CLM
+  note: '`4-oxo-13-CRA`, `4-OIT`, `M` (Veal 2021 subscript, e.g. `CLM`, `VM`).'
+  from: header
+- alias: VM
+  note: '`4-oxo-13-CRA`, `4-OIT`, `M` (Veal 2021 subscript, e.g. `CLM`, `VM`).'
+  from: header
+example_models: Veal_2021_isotretinoin.R
+notes: 'Drug-qualified rather than a bare `oxo` or `4oxo`, following `oxoclop`: 4-oxidation
+  is shared by every retinoid (4-oxo-tretinoin, 4-oxo-acitretin), so a bare token
+  would be claimed by whichever retinoid is extracted first. The spelled-out INN is
+  used rather than the source abbreviation `4-OIT`.'
+gloss: canonical 4-oxo-isotretinoin suffix
+section: Per-paper additions (2026-05-28 naming audit)

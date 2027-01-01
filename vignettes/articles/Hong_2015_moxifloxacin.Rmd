@@ -78,7 +78,7 @@ below collates them for review.
 |------------------------|-------|-----------------|
 | **PK structural (Table 3)**                  |                 |                                       |
 | `lka`             | log(16.7)             | Table 3 Ka1 = 16.7 1/h (%RSE 45.5) - reference 400 mg dose |
-| `e_dose_ka`       | log(1.90 / 16.7)      | Table 3 Ka2 = 1.90 1/h (%RSE 17.5) - log-scale shift for 800 mg vs 400 mg |
+| `cov_dose_ka`       | log(1.90 / 16.7)      | Table 3 Ka2 = 1.90 1/h (%RSE 17.5) - log-scale shift for 800 mg vs 400 mg |
 | `lcl`             | log(11.8)             | Table 3 CL/F = 11.8 L/h (%RSE 6.29) |
 | `lvc`             | log(173)              | Table 3 V2/F = 173 L (%RSE 3.17) |
 | `lq`              | log(5.62)             | Table 3 Q/F = 5.62 L/h (%RSE 19.2) |
@@ -356,7 +356,7 @@ at unit / formula bugs.
 - **Dose-dependent ka encoded as a log-scale shift on a single `lka`.**
   Hong 2015 reports two separate absorption rate constants (Ka1 at 400 mg,
   Ka2 at 800 mg) with no continuous-dose interpolation between them. The
-  packaged model encodes this as `ka = exp(lka + e_dose_ka * (DOSE >= 600))`,
+  packaged model encodes this as `ka = exp(lka + cov_dose_ka * (DOSE >= 600))`,
   so `ka` exactly matches Ka1 for DOSE < 600 mg and Ka2 for DOSE >= 600 mg.
   The threshold 600 mg is the midpoint of the two studied doses; only the
   exact studied doses (400 and 800 mg) yield parameter values reported in the

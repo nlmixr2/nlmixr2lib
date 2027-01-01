@@ -59,7 +59,7 @@ entry in `inst/modeldb/specificDrugs/Neve_2024_ziritaxestat.R`.
 |----------------------|-------|-----------------|
 | `mrss = (B0 + B1 * SCORE_MRSS) * (1 - Pmax * (1 - exp(-exp(Kp) * t)) * (1 + Dmax * TRT))` | -- | Supplementary Material, 'Equations for models', 'Time effect + treatment effect' |
 | `rbase` (B0) | -1.69 | Supplementary Table S2, B0 (theta1), final-model column |
-| `e_score_mrss_rbase` (B1) | 1.09 | Supplementary Table S2, B1 (theta2) |
+| `cov_score_mrss_rbase` (B1) | 1.09 | Supplementary Table S2, B1 (theta2) |
 | `pmax_placebo` (Pmax) | 0.422 | Supplementary Table S2, Pmax (theta3) |
 | `lkp` (Kp) | log(0.0334 1/week) | Supplementary Table S2, Kp (theta4); footnote: estimated on the log scale, reported on the natural scale |
 | `edrug_ziritaxestat` (Dmax) | 0.45 | Supplementary Table S2, Dmax (theta5) |
@@ -97,7 +97,7 @@ typEv <- expand.grid(time = seq(0, 80, by = 0.5), arm = c("Ziritaxestat 600 mg Q
   dplyr::arrange(id, time)
 typ <- as.data.frame(rxode2::rxSolve(modTyp, typEv, keep = c("arm", "SCORE_MRSS"))) |>
   dplyr::mutate(
-    base = th[["rbase"]] + th[["e_score_mrss_rbase"]] * SCORE_MRSS,
+    base = th[["rbase"]] + th[["cov_score_mrss_rbase"]] * SCORE_MRSS,
     pctChange = 100 * (mrss / base - 1)
   )
 
@@ -140,7 +140,7 @@ typical curve, measured from the estimated baseline:
 
 ```{r mcid}
 mcidTime <- function(blObs, trt) {
-  base <- th[["rbase"]] + th[["e_score_mrss_rbase"]] * blObs
+  base <- th[["rbase"]] + th[["cov_score_mrss_rbase"]] * blObs
   frac <- 4.7 / base / (th[["pmax_placebo"]] * (1 + th[["edrug_ziritaxestat"]] * trt))
   -log(1 - frac) / exp(th[["lkp"]])
 }
@@ -201,8 +201,8 @@ week26Moments <- function(trt, sigma2, blMean = 25.3, blSd = 8.2) {
   remain <- function(eta) 1 - dmax * (1 - exp(-exp(th[["lkp"]] + eta) * 26))
   m1 <- integrate(function(e) remain(e) * dnorm(e, 0, om), -Inf, Inf)$value
   m2 <- integrate(function(e) remain(e)^2 * dnorm(e, 0, om), -Inf, Inf)$value
-  bMean <- th[["rbase"]] + th[["e_score_mrss_rbase"]] * blMean
-  bSd <- th[["e_score_mrss_rbase"]] * blSd
+  bMean <- th[["rbase"]] + th[["cov_score_mrss_rbase"]] * blMean
+  bSd <- th[["cov_score_mrss_rbase"]] * blSd
   c(mean = bMean * m1,
     sd = sqrt((bMean^2 + bSd^2) * m2 - (bMean * m1)^2 + sigma2))
 }

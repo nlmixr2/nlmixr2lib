@@ -144,7 +144,7 @@ vanRongen_2015_midazolam <- function() {
     # Covariate effect: TBW on V_mdz,peripheral via a power function.
     # V_mdz,peripheral = V_{104.7 kg} * (TBW / 104.7)^X. Estimated with
     # RSE 12.1%, bootstrap 95% CI 0.9-2.63 (Table 2).
-    e_wt_vp <- 1.68        ; label("Power exponent of TBW on V_mdz,peripheral (unitless)")         # Table 2 final X = 1.68 (RSE 12.1%)
+    cov_wt_vp <- 1.68        ; label("Power exponent of TBW on V_mdz,peripheral (unitless)")         # Table 2 final X = 1.68 (RSE 12.1%)
 
     # Inter-individual variability. Table 2 reports IIV on the log-normal
     # CV% scale; the internal variance is omega^2 = log(1 + CV^2). The
@@ -177,7 +177,7 @@ vanRongen_2015_midazolam <- function() {
   model({
     # Individual structural parameters. Only the midazolam peripheral
     # volume of distribution carries a covariate (TBW power function,
-    # reference 104.7 kg, exponent e_wt_vp). The 1-OH-midazolam apparent
+    # reference 104.7 kg, exponent cov_wt_vp). The 1-OH-midazolam apparent
     # volume of distribution is structurally tied to the midazolam
     # central volume of distribution via the fixed 0.9 ratio (paper
     # Methods page 1187 citing Mandema 1992); the etalvc random effect
@@ -185,7 +185,7 @@ vanRongen_2015_midazolam <- function() {
     # Table 2 reports ("V_mdz,central = V_1-OH" under IIV).
     cl        <- exp(lcl       + etalcl)
     vc        <- exp(lvc       + etalvc)
-    vp        <- exp(lvp       + etalvp) * (WT / 104.7)^e_wt_vp
+    vp        <- exp(lvp       + etalvp) * (WT / 104.7)^cov_wt_vp
     q         <- exp(lq        + etalq)
     vc_1ohm   <- 0.9 * vc
     cl_1ohm   <- exp(lcl_1ohm  + etalcl_1ohm)

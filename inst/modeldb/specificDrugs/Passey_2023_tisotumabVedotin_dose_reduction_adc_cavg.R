@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_dose_reduction_adc_cavg <- function() {
 
   ini({
     logit_ref <- -3.066; label("Logit of the probability of dose reduction at CAV = 0 ug/mL (unitless)") # digitised from Figure S1Bc (fitted curve, slope fixed at the printed value; not printed)
-    e_cav_logit <- 0.552; label("Log-odds of dose reduction per ug/mL increase in ADC CavgLast (1/(ug/mL))") # Passey 2023 Table 1, 'dose reduction' base model: coefficient 0.552 (SE 0.298, p = 0.064); full covariate model 0.159 (SE 0.340, p = 0.640) not packaged
+    cov_cav_logit <- 0.552; label("Log-odds of dose reduction per ug/mL increase in ADC CavgLast (1/(ug/mL))") # Passey 2023 Table 1, 'dose reduction' base model: coefficient 0.552 (SE 0.298, p = 0.064); full covariate model 0.159 (SE 0.340, p = 0.640) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_dose_reduction_adc_cavg <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_dose_reduction <- logit_ref + e_cav_logit * CAV
+    logit_dose_reduction <- logit_ref + cov_cav_logit * CAV
     prob_dose_reduction <- expit(logit_dose_reduction)
     prob_dose_reduction ~ add(addSd_prob_dose_reduction)
   })

@@ -7,7 +7,7 @@ Taylor_2021_navtemadlin_QTcF <- function() {
     "study 20120234) receiving 15-480 mg once daily. The endpoint is the",
     "change from baseline in the Fridericia-corrected QT interval",
     "(DeltaQTcF, ms): DeltaQTcF = (e0 + etae0) + slope *",
-    "CP_NAVTEMADLIN_NGML + e_qtc_bl_e0 * (QTC_BL - 413.2) + eps, with",
+    "CP_NAVTEMADLIN_NGML + cov_qtc_bl_e0 * (QTC_BL - 413.2) + eps, with",
     "intercept -2.14 ms, slope 0.00214 ms/(ng/mL) and baseline-QTcF",
     "coefficient -0.140 ms/ms. Additive random effect on the intercept",
     "only (SD 7.76 ms). Additive residual SD 10.7 ms in study 20120106,",
@@ -52,7 +52,7 @@ Taylor_2021_navtemadlin_QTcF <- function() {
       source_name = "C_ij / Conc (KRT-232 plasma concentration)"
     ),
     QTC_BL = list(
-      description = "Patient's pre-dose baseline Fridericia-corrected QT interval (QTc_i,j=0). Time-fixed per patient. Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 413.2); set QTC_BL = 413.2 ms for the typical patient.",
+      description = "Patient's pre-dose baseline Fridericia-corrected QT interval (QTc_i,j=0). Time-fixed per patient. Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 413.2); set QTC_BL = 413.2 ms for the typical patient.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -68,7 +68,7 @@ Taylor_2021_navtemadlin_QTcF <- function() {
       type = "binary",
       reference_category = "0 (study 20120106)",
       notes = paste(
-        "Selects the residual SD only: addSd (10.7 ms) in study 20120106 and addSd * e_study_20120234_addSd (10.7 * 1.54 = 16.5 ms) in study 20120234 (Table 2; 'Residual error SD for Study B was estimated to be 54% higher than that for Study A', Results).",
+        "Selects the residual SD only: addSd (10.7 ms) in study 20120106 and addSd * cov_study_20120234_addSd (10.7 * 1.54 = 16.5 ms) in study 20120234 (Table 2; 'Residual error SD for Study B was estimated to be 54% higher than that for Study A', Results).",
         "Study, gender and tumor type were tested on the intercept and slope and none was retained.",
         "Does not change the typical prediction."
       ),
@@ -135,7 +135,7 @@ Taylor_2021_navtemadlin_QTcF <- function() {
     label("Concentration-DeltaQTcF slope (ms/(ng/mL))")
     # Table 2 'Concentration slope (ms/[ng/mL])' = 0.00214 (SE 0.000445), RSE 20.8%
 
-    e_qtc_bl_e0 <- -0.140
+    cov_qtc_bl_e0 <- -0.140
     label("Effect of centered baseline QTcF on the intercept (ms/ms)")
     # Table 2 'Baseline QTcF coefficient' = -0.140 (SE 0.0378), RSE 27.0%
 
@@ -146,7 +146,7 @@ Taylor_2021_navtemadlin_QTcF <- function() {
     label("Additive residual error SD on DeltaQTcF in study 20120106 (ms)")
     # Table 2 'Residual error SD, Study A (ms)' = 10.7 (SE 0.237)
 
-    e_study_20120234_addSd <- 1.54
+    cov_study_20120234_addSd <- 1.54
     label("Multiplier on the residual SD for study 20120234 (unitless)")
     # Table 2 'Ratio of residual error SD, Study A:B' = 1.54 (SE 0.0744); Results: Study B SD is 54% higher than Study A
   })
@@ -157,10 +157,10 @@ Taylor_2021_navtemadlin_QTcF <- function() {
     qtc_bl_ref <- 413.2
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
-    e0_i <- e0 + etae0 + e_qtc_bl_e0 * qtc_bl_centered
+    e0_i <- e0 + etae0 + cov_qtc_bl_e0 * qtc_bl_centered
 
     # Study-specific residual SD
-    addSd_i <- addSd * (1 + (e_study_20120234_addSd - 1) * STUDY_20120234)
+    addSd_i <- addSd * (1 + (cov_study_20120234_addSd - 1) * STUDY_20120234)
 
     # Change from baseline in QTcF (ms)
     QTcF <- e0_i + slope * CP_NAVTEMADLIN_NGML

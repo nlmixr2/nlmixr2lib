@@ -1,0 +1,482 @@
+---
+title: "Multiple moving plug GI dissolution and motility PK (Johnson 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Multiple moving plug GI dissolution and motility PK (Johnson 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fn <- readModelDb("Johnson_2020_mmp_absorption")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [ADMET & DMPK 8(3) (2020) 314-324](https://doi.org/10.5599/admet.829)
+* Open-access archive: [PMC8915602](https://pmc.ncbi.nlm.nih.gov/articles/PMC8915602/)
+* Author's reference code (Visual Basic): [mmp.txt](https://intellipharm.com/wp-content/uploads/2020/04/mmp.txt)
+
+# Population and physiological context
+
+Johnson (2020) is a deterministic mechanistic modeling study rather than a clinical population PK analysis; no patients or volunteers were enrolled (`n_subjects = 0`). The simulations represent a hypothetical poorly soluble oral drug with physicochemical and systemic disposition parameters similar to nifedipine (Johnson 2003, Ref. 12) in a reference 70 kg adult ingesting 240 mL of water in the fasted state.
+
+In the multiple moving plug (MMP) framework, the gastrointestinal fluid volume (240 mL) is partitioned into discrete fluid plugs (3 plugs of 80 mL each in the reference simulations of Figures 2-4) that empty sequentially from the stomach into the small intestine. Within each plug, monodisperse spherical drug particles dissolve according to the shrinking-radius Noyes-Whitney diffusion-layer equation (Hintz and Johnson 1989; Lu, Frisella, and Johnson 1993) while the plug's absorption rate constant transitions smoothly from 0 1/min in the stomach to 0.07 1/min in the small intestine over 1 min. Absorbed drug enters a linear two-compartment systemic model scaled by presystemic bioavailability (`F = 0.5`).
+
+The same metadata are available programmatically via `rxode2::rxode(readModelDb("Johnson_2020_mmp_absorption"))$population`.
+
+# Source trace and dimensional analysis
+
+Every parameter in `ini()` and every differential and algebraic equation in `inst/modeldb/pharmacokinetics/Johnson_2020_mmp_absorption.R` is traced to Johnson (2020) and the author's Visual Basic code (`mmp.txt`) below.
+
+```{r source-trace, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~item, ~value, ~source_location,
+  "lcl (CL/BW)", "fixed(log(4)) mL/min/kg", "Table 2 (p. 317): clearance = 4 mL/min/kg; mmp.txt cl = 4",
+  "lvc (Vd/BW)", "fixed(log(600)) mL/kg", "Table 2 (p. 317): volume of distribution = 600 mL/kg; mmp.txt vd = 600",
+  "lk12 (k12)", "fixed(log(0.03)) 1/min", "Table 2 (p. 317): k12 = 0.03 1/min; mmp.txt k12 = 0.03",
+  "lk21 (k21)", "fixed(log(0.01)) 1/min", "Table 2 (p. 317): k21 = 0.01 1/min; mmp.txt k21 = 0.01",
+  "lfdepot (F_j)", "fixed(log(0.5)) fraction", "Table 2 (p. 317): bioavailability factor = 0.5; mmp.txt ba = 0.5",
+  "bw (m_b)", "fixed(70) kg", "Table 2 (p. 317): body mass = 70 kg; mmp.txt w = 70",
+  "lka (k_ajsi)", "fixed(log(0.07)) 1/min", "Methods (p. 317): ka transitioned to 0.07 1/min in duodenum; mmp.txt kav = 0.07",
+  "ka_st (k_ajst)", "fixed(0) 1/min", "Methods (p. 316-317), Table 3: ka = 0 in stomach; mmp.txt kav(j,1) = 0",
+  "ttrans", "fixed(1) min", "Methods (p. 317): transition time = 1 min; mmp.txt kat(j,3) - kat(j,2) = 1",
+  "tonset_plug1..3", "fixed(0, 15, 30) min", "Table 4 (p. 317): gastric emptying onset times 0, 15, 30 min; mmp.txt kat",
+  "sol (C_sj)", "fixed(0.01) mg/mL", "Table 2 (p. 317): drug solubility = 0.01 mg/mL; mmp.txt Cs = 0.01",
+  "rho", "fixed(1.3) g/cm^3 (1300 mg/cm^3)", "Table 2 (p. 317): drug density = 1.3 g/cm^3; mmp.txt p = 1300",
+  "ldcoef (D)", "fixed(log(0.0003)) cm^2/min", "Table 2 (p. 317): diffusion coefficient = 0.0003 cm^2/min; mmp.txt d = 0.0003",
+  "lhdl (h_max)", "fixed(log(0.003)) cm (30 um)", "Author's code mmp.txt: dlt = 0.003 cm; Methods (p. 315) citing Refs. 3, 7, 8",
+  "dpart (2 * r0)", "fixed(1) um (10 um in Fig. 3)", "Table 4 (p. 317): drug particle size 1 or 10 um; mmp.txt dmean = 0.0001 cm, rmean = dmean/2",
+  "vplug (V_j)", "fixed(80) mL", "Table 2 (240 mL total) and p. 316: V_j = 240 mL / 3 = 80 mL; mmp.txt V(k) = 240/np",
+  "frac_plug1..3", "fixed(1/3, 1/3, 1/3)", "Table 4 (p. 317): 0.8/2.4 mg per plug in Figs. 2-3 (0, 0.5, 0.5 in Fig. 4)",
+  "Eq. (1): solid dissolution rdiss_j", "Noyes-Whitney spherical", "Table 1 Eq. (1) (p. 316); mmp.txt Sub eq (line 154)",
+  "Eq. (2): d/dt(lumen_plugj)", "rdiss_j - ka_j * lumen_plugj", "Table 1 Eq. (2) (p. 316); mmp.txt Sub eq (line 156)",
+  "Eqs. (3)-(4), (6): central, peripheral1", "2-cmt summed across plugs", "Table 1 Eqs. (3), (4), (6) (p. 316); mmp.txt Sub eq (lines 157-158)",
+  "Eq. (7): Cc", "central / (vc_kg * bw) * 1000", "Table 1 Eq. (7) (p. 316); mmp.txt pc = s(3) * 1000 / (vd * w); Figs. 2-6 (ug/mL)",
+  "Eq. (8): ka_j(t)", "Smooth cosine ramp over ttrans", "Table 3 Eq. (8) (p. 317) as coded in mmp.txt line 82"
+)
+
+trace_tbl |>
+  dplyr::rename(
+    "Equation / parameter" = item,
+    "Value" = value,
+    "Source location" = source_location
+  ) |>
+  knitr::kable(caption = "Source trace for Johnson_2020_mmp_absorption.")
+```
+
+## Dimensional analysis
+
+Every state variable is carried in mass units (`mg`) and time is in `min`, so every `d/dt()` right-hand side has units `mg/min`. Because `1 mL = 1 cm^3`, `sol - lumen_plugj / vplug` has units `mg/mL = mg/cm^3`.
+
+```{r dimensional-analysis, echo = FALSE}
+dim_tbl <- tibble::tribble(
+  ~term, ~expression, ~units_derivation,
+  "r0", "dpart * 1e-4 / 2", "um * (1e-4 cm/um) = cm",
+  "rho_mg", "rho * 1000", "(g/cm^3) * (1000 mg/g) = mg/cm^3",
+  "rdiss_j (rt <= hdl)", "3 * dcoef * x0^(2/3) * xs^(1/3) / (rho_mg * r0^2) * (sol - Xd/V)", "(cm^2/min) * mg / ((mg/cm^3) * cm^2) * (mg/cm^3) = mg/min",
+  "rdiss_j (rt > hdl)", "3 * dcoef * x0^(1/3) * xs^(2/3) / (rho_mg * hdl * r0) * (sol - Xd/V)", "(cm^2/min) * mg / ((mg/cm^3) * cm * cm) * (mg/cm^3) = mg/min",
+  "d/dt(depot)", "-(rdiss1 + rdiss2 + rdiss3)", "mg/min",
+  "d/dt(diss_plugj)", "rdiss_j", "mg/min",
+  "d/dt(lumen_plugj)", "rdiss_j - ka_j * lumen_plugj", "mg/min - (1/min) * mg = mg/min",
+  "kel", "cl_kg / vc_kg", "(mL/min/kg) / (mL/kg) = 1/min",
+  "d/dt(central)", "sum(ka_j * lumen_plugj) * fbio - (kel + k12) * central + k21 * peripheral1", "(1/min) * mg = mg/min",
+  "d/dt(peripheral1)", "k12 * central - k21 * peripheral1", "(1/min) * mg = mg/min",
+  "vc", "vc_kg * bw", "(mL/kg) * kg = mL",
+  "Cc", "central / vc * 1000", "(mg / mL) * (1000 ug/mg) = ug/mL"
+)
+
+dim_tbl |>
+  dplyr::rename(
+    "Quantity" = term,
+    "Formula" = expression,
+    "Dimensional check" = units_derivation
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of every ODE and derived quantity.")
+```
+
+# Simulation of published scenarios (Figures 2-5)
+
+Because the packaged model has no random effects, every simulation is deterministic. Doses enter `depot` (actual ODE state) and observations are aligned on `central` (actual ODE state); `rxode2` returns `Cc` as well as `ka1`, `ka2`, and `ka3` automatically.
+
+Because the three fluid plugs do not interact in the GI tract and systemic disposition is linear, each individual plug's contribution to plasma concentration (the red, blue, and green curves in Figures 2-4) is obtained exactly by dosing that plug's mass with its own fraction set to 1 and the other two fractions set to 0 while keeping `vplug = 80 mL`.
+
+```{r simulate-scenarios}
+make_events <- function(amt, times) {
+  doses <- tibble::tibble(
+    id = 1L,
+    time = 0,
+    amt = amt,
+    evid = 1L,
+    cmt = "depot"
+  )
+  obs <- tibble::tibble(
+    id = 1L,
+    time = times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+grid_240 <- sort(unique(c(seq(0, 40, by = 0.25), seq(40, 240, by = 1))))
+ev_240_full <- make_events(2.4, grid_240)
+
+solve_scenario <- function(amt, times, params = NULL) {
+  ev <- make_events(amt, times)
+  out <- if (is.null(params)) {
+    rxode2::rxSolve(ui, events = ev, rtol = 1e-8, atol = 1e-10)
+  } else {
+    rxode2::rxSolve(ui, events = ev, params = params, rtol = 1e-8, atol = 1e-10)
+  }
+  as.data.frame(out)
+}
+
+# Figure 2: 3 plugs, 0.8 mg each, 1 um diameter, emptying at 0, 15, 30 min
+sim_fig2_tot <- solve_scenario(2.4, grid_240)
+sim_fig2_p1  <- solve_scenario(0.8, grid_240, c(frac_plug1 = 1, frac_plug2 = 0, frac_plug3 = 0))
+sim_fig2_p2  <- solve_scenario(0.8, grid_240, c(frac_plug1 = 0, frac_plug2 = 1, frac_plug3 = 0))
+sim_fig2_p3  <- solve_scenario(0.8, grid_240, c(frac_plug1 = 0, frac_plug2 = 0, frac_plug3 = 1))
+
+# Figure 3: 3 plugs, 0.8 mg each, 10 um diameter, emptying at 0, 15, 30 min
+sim_fig3_tot <- solve_scenario(2.4, grid_240, c(dpart = 10))
+sim_fig3_p1  <- solve_scenario(0.8, grid_240, c(dpart = 10, frac_plug1 = 1, frac_plug2 = 0, frac_plug3 = 0))
+sim_fig3_p2  <- solve_scenario(0.8, grid_240, c(dpart = 10, frac_plug1 = 0, frac_plug2 = 1, frac_plug3 = 0))
+sim_fig3_p3  <- solve_scenario(0.8, grid_240, c(dpart = 10, frac_plug1 = 0, frac_plug2 = 0, frac_plug3 = 1))
+
+# Figure 4: 3 plugs, 0 / 1.2 / 1.2 mg, 1 um diameter, emptying at 0, 15, 30 min
+sim_fig4_tot <- solve_scenario(2.4, grid_240, c(frac_plug1 = 0, frac_plug2 = 0.5, frac_plug3 = 0.5))
+sim_fig4_p2  <- solve_scenario(1.2, grid_240, c(frac_plug1 = 0, frac_plug2 = 1, frac_plug3 = 0))
+sim_fig4_p3  <- solve_scenario(1.2, grid_240, c(frac_plug1 = 0, frac_plug2 = 0, frac_plug3 = 1))
+
+# Figure 5 reference: 1 plug (equivalent to all 3 plugs emptying at 0 min, p. 317)
+sim_fig5_1p  <- solve_scenario(2.4, grid_240, c(tonset_plug1 = 0, tonset_plug2 = 0, tonset_plug3 = 0))
+```
+
+# Replicate published figures
+
+```{r plot-helper, include = FALSE}
+plot_plug_figure <- function(tot_df, p1_df, p2_df, p3_df, ymax, title_txt, caption_txt) {
+  ka_scale <- ymax / 0.08
+  cc_df <- dplyr::bind_rows(
+    tibble::tibble(time = tot_df$time, Cc = tot_df$Cc, series = "Total (sum)"),
+    if (!is.null(p1_df)) tibble::tibble(time = p1_df$time, Cc = p1_df$Cc, series = "Plug 1 (0 min)"),
+    tibble::tibble(time = p2_df$time, Cc = p2_df$Cc, series = "Plug 2 (15 min)"),
+    tibble::tibble(time = p3_df$time, Cc = p3_df$Cc, series = "Plug 3 (30 min)")
+  ) |>
+    dplyr::mutate(series = factor(
+      series,
+      levels = c("Total (sum)", "Plug 1 (0 min)", "Plug 2 (15 min)", "Plug 3 (30 min)")
+    ))
+
+  ka_df <- tibble::tibble(
+    time = tot_df$time,
+    `Plug 1 (0 min)` = tot_df$ka1 * ka_scale,
+    `Plug 2 (15 min)` = tot_df$ka2 * ka_scale,
+    `Plug 3 (30 min)` = tot_df$ka3 * ka_scale
+  ) |>
+    tidyr::pivot_longer(-time, names_to = "series", values_to = "ka_scaled") |>
+    dplyr::mutate(series = factor(
+      series,
+      levels = c("Total (sum)", "Plug 1 (0 min)", "Plug 2 (15 min)", "Plug 3 (30 min)")
+    ))
+
+  pal <- c(
+    "Total (sum)" = "black",
+    "Plug 1 (0 min)" = "#D62728",
+    "Plug 2 (15 min)" = "#1F77B4",
+    "Plug 3 (30 min)" = "#2CA02C"
+  )
+
+  ggplot2::ggplot() +
+    ggplot2::geom_line(
+      data = ka_df,
+      ggplot2::aes(x = time, y = ka_scaled, color = series),
+      linetype = "dashed",
+      linewidth = 0.6
+    ) +
+    ggplot2::geom_line(
+      data = cc_df,
+      ggplot2::aes(x = time, y = Cc, color = series),
+      linewidth = 0.9
+    ) +
+    ggplot2::scale_color_manual(values = pal, name = NULL) +
+    ggplot2::scale_x_continuous(breaks = seq(0, 240, by = 60), limits = c(0, 240)) +
+    ggplot2::scale_y_continuous(
+      limits = c(0, ymax),
+      name = "Plasma concentration (ug/mL)",
+      sec.axis = ggplot2::sec_axis(
+        ~ . / ka_scale,
+        name = "Absorption rate constant (1/min)",
+        breaks = seq(0, 0.08, by = 0.01)
+      )
+    ) +
+    ggplot2::labs(
+      x = "Time (min)",
+      title = title_txt,
+      caption = caption_txt
+    ) +
+    ggplot2::theme_bw() +
+    ggplot2::theme(legend.position = "bottom")
+}
+```
+
+## Figure 2: 3 evenly-dosed plugs, 1 um drug particle diameter
+
+```{r figure-2}
+plot_plug_figure(
+  sim_fig2_tot, sim_fig2_p1, sim_fig2_p2, sim_fig2_p3,
+  ymax = 0.014,
+  title_txt = "Figure 2 - 3 plugs (0.8 mg each), 1 um diameter, emptying at 0, 15, 30 min",
+  caption_txt = "Replicates Figure 2 of Johnson (2020). Solid lines: plasma Cc (left axis); dashed lines: ka_j (right axis)."
+)
+```
+
+## Figure 3: 3 evenly-dosed plugs, 10 um drug particle diameter
+
+With 10 um particles, dissolution is slower than gastric emptying of plug 1, so plugs that stay in the stomach longer (blue, green) dissolve more completely before entering the small intestine and produce higher individual peaks than plug 1 (red).
+
+```{r figure-3}
+plot_plug_figure(
+  sim_fig3_tot, sim_fig3_p1, sim_fig3_p2, sim_fig3_p3,
+  ymax = 0.012,
+  title_txt = "Figure 3 - 3 plugs (0.8 mg each), 10 um diameter, emptying at 0, 15, 30 min",
+  caption_txt = "Replicates Figure 3 of Johnson (2020). Solid lines: plasma Cc (left axis); dashed lines: ka_j (right axis)."
+)
+```
+
+## Figure 4: Inhomogeneous stomach distribution (0 / 1.2 / 1.2 mg), 1 um diameter
+
+When the first fluid plug leaves the stomach without drug (modeling delayed dosage-form disintegration) and the 2.4 mg dose is split evenly between plugs 2 and 3, absorption onset is delayed to 15 min and total Cmax increases relative to Figure 2.
+
+```{r figure-4}
+plot_plug_figure(
+  sim_fig4_tot, NULL, sim_fig4_p2, sim_fig4_p3,
+  ymax = 0.014,
+  title_txt = "Figure 4 - 3 plugs (0 / 1.2 / 1.2 mg), 1 um diameter, emptying at 0, 15, 30 min",
+  caption_txt = "Replicates Figure 4 of Johnson (2020). Solid lines: plasma Cc (left axis); dashed lines: ka_j (right axis)."
+)
+```
+
+## Figure 5: Comparison of multi-plug scenarios against a single-plug reference
+
+```{r figure-5}
+fig5_df <- dplyr::bind_rows(
+  tibble::tibble(time = sim_fig5_1p$time,  Cc = sim_fig5_1p$Cc,  scenario = "1-plug reference (0 min, 1 um)"),
+  tibble::tibble(time = sim_fig2_tot$time, Cc = sim_fig2_tot$Cc, scenario = "Fig. 2: 3 plugs (0.8/0.8/0.8 mg, 1 um)"),
+  tibble::tibble(time = sim_fig3_tot$time, Cc = sim_fig3_tot$Cc, scenario = "Fig. 3: 3 plugs (0.8/0.8/0.8 mg, 10 um)"),
+  tibble::tibble(time = sim_fig4_tot$time, Cc = sim_fig4_tot$Cc, scenario = "Fig. 4: 3 plugs (0/1.2/1.2 mg, 1 um)")
+) |>
+  dplyr::mutate(scenario = factor(
+    scenario,
+    levels = c(
+      "1-plug reference (0 min, 1 um)",
+      "Fig. 2: 3 plugs (0.8/0.8/0.8 mg, 1 um)",
+      "Fig. 3: 3 plugs (0.8/0.8/0.8 mg, 10 um)",
+      "Fig. 4: 3 plugs (0/1.2/1.2 mg, 1 um)"
+    )
+  ))
+
+ggplot2::ggplot(fig5_df, ggplot2::aes(x = time, y = Cc, color = scenario, linetype = scenario)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_color_manual(
+    values = c("black", "grey50", "black", "#1F77B4"),
+    name = NULL
+  ) +
+  ggplot2::scale_linetype_manual(
+    values = c("solid", "solid", "dashed", "solid"),
+    name = NULL
+  ) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 240, by = 60), limits = c(0, 240)) +
+  ggplot2::scale_y_continuous(limits = c(0, 0.015)) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Plasma concentration (ug/mL)",
+    title = "Figure 5 - Multi-plug simulations vs. single-plug reference",
+    caption = "Replicates Figure 5 of Johnson (2020)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom") +
+  ggplot2::guides(color = ggplot2::guide_legend(nrow = 2))
+```
+
+# PKNCA validation and mechanistic checks
+
+Johnson (2020) does not print a numerical NCA table; instead, the paper demonstrates that sequential multi-plug gastric emptying lowers `Cmax` and delays `Tmax` relative to a single plug while preserving total bioavailable exposure (`AUC0-inf = Dose * F / CL`). Here we extend the simulation horizon to 2880 min (48 h, > 6 terminal half-lives) and evaluate every scenario with PKNCA.
+
+```{r pknca}
+grid_long <- sort(unique(c(
+  seq(0, 60, by = 0.5),
+  seq(62, 240, by = 2),
+  seq(255, 2880, by = 15)
+)))
+
+scenario_specs <- list(
+  "Fig. 5: 1-plug reference (1 um)"       = c(tonset_plug1 = 0, tonset_plug2 = 0, tonset_plug3 = 0),
+  "Fig. 2: 3 plugs (0.8/0.8/0.8 mg, 1 um)"  = NULL,
+  "Fig. 3: 3 plugs (0.8/0.8/0.8 mg, 10 um)" = c(dpart = 10),
+  "Fig. 4: 3 plugs (0/1.2/1.2 mg, 1 um)"    = c(frac_plug1 = 0, frac_plug2 = 0.5, frac_plug3 = 0.5)
+)
+
+sim_long <- dplyr::bind_rows(lapply(seq_along(scenario_specs), function(i) {
+  df <- solve_scenario(2.4, grid_long, scenario_specs[[i]])
+  df$id <- as.integer(i)
+  df$treatment <- names(scenario_specs)[i]
+  df
+}))
+
+sim_nca <- sim_long |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row per (id, treatment) for PKNCA AUC0-inf anchoring
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- tibble::tibble(
+  id = seq_along(scenario_specs),
+  treatment = names(scenario_specs),
+  time = 0,
+  amt = 2.4
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "min")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_wide |>
+  dplyr::mutate(
+    cmax = round(cmax, 5),
+    tmax = round(tmax, 1),
+    auclast = round(auclast, 3),
+    aucinf.obs = round(aucinf.obs, 4),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Scenario" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-2880 (min*ug/mL)" = auclast,
+    "AUC0-inf (min*ug/mL)" = aucinf.obs,
+    "Terminal t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary across the four Johnson (2020) simulation scenarios (2.4 mg oral dose; theoretical AUC0-inf = 4.2857 min*ug/mL, theoretical terminal t1/2 = 469.9 min)."
+  )
+```
+
+## Quantitative verification checks
+
+```{r verification-checks}
+# Theoretical systemic PK invariants from Table 2
+auc_theory <- 2.4 * 0.5 * 1000 / (4 * 70) # 4.285714 min*ug/mL
+kel_th <- 4 / 600
+ksum_th <- kel_th + 0.03 + 0.01
+beta_th <- (ksum_th - sqrt(ksum_th^2 - 4 * kel_th * 0.01)) / 2
+thalf_theory <- log(2) / beta_th          # 469.865 min
+
+# 1. Non-negativity across all simulated profiles
+stopifnot(all(sim_long$Cc >= -1e-6 * max(sim_long$Cc)))
+
+# 2. Mass balance of dosed solid + cumulative dissolved across all scenarios
+mass_err <- max(abs((sim_long$depot + sim_long$diss_plug1 + sim_long$diss_plug2 + sim_long$diss_plug3) - 2.4))
+stopifnot(mass_err < 1e-8)
+
+# 3. Exact linear superposition of individual plugs in Figure 3 (10 um)
+superpos_err <- max(abs((sim_fig3_p1$Cc + sim_fig3_p2$Cc + sim_fig3_p3$Cc) - sim_fig3_tot$Cc))
+stopifnot(superpos_err < 1e-6)
+
+# 4. AUC0-inf and terminal half-life match analytical 2-compartment theory within 1%
+stopifnot(all(abs(nca_wide$aucinf.obs / auc_theory - 1) < 0.01))
+stopifnot(all(abs(nca_wide$half.life / thalf_theory - 1) < 0.01))
+
+# 5. Published qualitative ordering across Figures 2-5
+get_val <- function(lbl, col) {
+  v <- nca_wide[[col]][nca_wide$treatment == lbl]
+  stopifnot(length(v) == 1L)
+  v
+}
+cmax_1p <- get_val("Fig. 5: 1-plug reference (1 um)", "cmax")
+cmax_f2 <- get_val("Fig. 2: 3 plugs (0.8/0.8/0.8 mg, 1 um)", "cmax")
+cmax_f3 <- get_val("Fig. 3: 3 plugs (0.8/0.8/0.8 mg, 10 um)", "cmax")
+cmax_f4 <- get_val("Fig. 4: 3 plugs (0/1.2/1.2 mg, 1 um)", "cmax")
+
+tmax_1p <- get_val("Fig. 5: 1-plug reference (1 um)", "tmax")
+tmax_f2 <- get_val("Fig. 2: 3 plugs (0.8/0.8/0.8 mg, 1 um)", "tmax")
+tmax_f3 <- get_val("Fig. 3: 3 plugs (0.8/0.8/0.8 mg, 10 um)", "tmax")
+tmax_f4 <- get_val("Fig. 4: 3 plugs (0/1.2/1.2 mg, 1 um)", "tmax")
+
+# Sequential 3-plug emptying reduces Cmax and increases Tmax vs single plug (Abstract, Fig. 5)
+stopifnot(cmax_f2 < cmax_1p, tmax_f2 > tmax_1p)
+# Larger 10 um particles reduce Cmax and delay Tmax vs 1 um particles (Fig. 3 vs Fig. 2)
+stopifnot(cmax_f3 < cmax_f2, tmax_f3 > tmax_f2)
+# In Fig. 3, plug 3 (longer gastric residence before emptying) peaks above plug 1 (p. 318)
+stopifnot(max(sim_fig3_p3$Cc) > max(sim_fig3_p2$Cc), max(sim_fig3_p2$Cc) > max(sim_fig3_p1$Cc))
+# Empty plug 1 delays onset and raises total Cmax relative to Fig. 2 (p. 318, Fig. 4)
+stopifnot(cmax_f4 > cmax_f2, tmax_f4 > tmax_f2)
+
+tibble::tibble(
+  Check = c(
+    "Solid mass conservation max error (mg)",
+    "Figure 3 plug superposition max error (ug/mL)",
+    "Max |AUC0-inf / theoretical - 1|",
+    "Max |t1/2 / theoretical - 1|"
+  ),
+  Value = c(
+    sprintf("%.2e", mass_err),
+    sprintf("%.2e", superpos_err),
+    sprintf("%.4f", max(abs(nca_wide$aucinf.obs / auc_theory - 1))),
+    sprintf("%.4f", max(abs(nca_wide$half.life / thalf_theory - 1)))
+  )
+) |>
+  knitr::kable(caption = "Quantitative mechanistic verification checks.")
+```
+
+# Assumptions and deviations
+
+- **Published code takes precedence over printed typos:**
+  - *Table 3 Equation (8) cosine phase:* The printed equation writes `t - (t_kajsi - t_kajst)` inside the cosine numerator, which shifts or reverses the ramp whenever `t_kajst > 0` (plugs 2 and 3). The author's Visual Basic code (`mmp.txt`, line 82) uses `X - (kat(i, j + 1) - kat(1, 1))` with `kat(1, 1) = 0`, i.e. `t - t_kajsi`, which is algebraically identical to `ka_st + (ka_si - ka_st) / 2 * (1 - cos(pi * (t - t_kajst) / ttrans))` over `[t_kajst, t_kajst + ttrans]`. The model implements the `mmp.txt` form, which reproduces the dashed `ka` transitions and solid `Cc` profiles of Figures 2-5.
+  - *Diffusion-layer thickness cap (`lhdl = log(0.003)` cm = 30 um):* The article cites Refs. [3, 7, 8] for how `h_ij` varies with shrinking particle radius without printing the numerical 30 um cap in Table 2. The author's code (`mmp.txt`) explicitly sets `dlt = 0.003` cm and `h_j = min(r_t, dlt)`; this exact rule is implemented in `model()`. For the 1 um and 10 um simulations (`r0 = 0.5` and `5 um`), `r_t < 30 um` throughout dissolution, so `h_j = r_t`.
+  - *Concentration and parameter units in Table 1:* Table 1 Eq. (7) prints `(mg/mL)` for `C_central` without a 1000-fold factor and lists `mL/min/mg` and `mL/mg` for `cl` and `Vd`. Table 2 prints `mL/min/kg` and `mL/kg`, and both `mmp.txt` (`pc = s(3) * 1000 / (vd * w)`) and Figures 2-6 report `ug/mL`. The model follows Table 2, `mmp.txt`, and Figures 2-6 (`ug/mL`).
+  - *Particle size definition:* Table 4 labels "drug particle size (um)" as 1 or 10 um; `mmp.txt` (`dmean = 0.0001 cm`, `rmean = dmean / 2`) confirms this is particle diameter, so `r0 = dpart * 1e-4 / 2`.
+- **Single-sum systemic compartment representation:** Table 1 Eqs. (3)-(4) track separate systemic `(Y_1j, Y_2j)` states per plug and sum them in Eq. (6). Because systemic disposition is linear, the packaged model sums the three plug absorption fluxes directly into canonical `central` and `peripheral1` compartments (`max |sum(plugs) - total| < 1e-6 ug/mL`), keeping the state vector compact (9 ODEs) while still allowing exact per-plug decomposition as demonstrated above.
+- **Number of plugs and particle size fractions:** The packaged file implements the 3-plug, monodisperse (`n = 1`) reference configuration of Tables 2-4 and `mmp.txt`, which reproduces Figures 2-4 and (with `tonset_plug1 = tonset_plug2 = tonset_plug3 = 0`) the 1-plug reference of Figure 5. The 7-plug grouping comparison in Figure 6 is a sensitivity analysis showing near-equivalence to the 3-plug reference and is not packaged as a separate model file.
+- **No errata:** A search of PubMed (PMID 35300303) and CrossRef (`10.5599/admet.829`) on 2026-12-26 found no published errata or corrigenda.

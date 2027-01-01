@@ -65,9 +65,9 @@ Chamzas_2024_tacrolimus <- function() {
     lq <- fixed(log(62.46)); label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)") # Table 2 Q/F = 62.46 (fixed); Results 3.1 '62.5 L/h'
 
     # Covariate effects (Equations 5-8)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Equations 5 and 8: (Wt/70)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Equations 6 and 7: (Wt/70)
-    e_hct_cl <- -0.83; label("Power exponent of HCT/30 on CL/F (unitless)") # Table 2 HCTcov = 0.83 (RSE 8.46%), entering Equation 5 with a negative sign
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Equations 5 and 8: (Wt/70)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Equations 6 and 7: (Wt/70)
+    cov_hct_cl <- -0.83; label("Power exponent of HCT/30 on CL/F (unitless)") # Table 2 HCTcov = 0.83 (RSE 8.46%), entering Equation 5 with a negative sign
 
     # Between-subject variability. Table 2 reports %BSV; the variances below
     # are log(1 + (%BSV/100)^2), which gives round values (0.47, 0.88, ...)
@@ -83,10 +83,10 @@ Chamzas_2024_tacrolimus <- function() {
 
   model({
     ktr <- exp(lktr + etalktr)
-    cl <- exp(lcl + etalcl) * (HCT / 30)^e_hct_cl * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (HCT / 30)^cov_hct_cl * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

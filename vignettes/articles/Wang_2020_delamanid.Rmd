@@ -78,16 +78,16 @@ Table 4 (final model) unless stated.
 | `lka_am` / `lka_pm` | log(0.397) / log(0.248) 1/h | Table 4, theta5 / theta9 |
 | `ltlag_am` / `ltlag_pm` | log(0.825) / log(1.38) h | Table 4, theta6 / theta10 |
 | `lfdepot` | fixed log(1) | Results: F1 reference is a 100-mg morning inpatient dose in a non-Asian patient; Figure 1B |
-| `e_dose200_f` | 0.760 | Table 4, theta7 |
-| `e_dosegt200_f` | 0.580 | Table 4, theta8 |
-| `e_dosetime_evening_f` | 1.26 | Table 4, theta11 |
-| `e_outpatient_f` | 1.09 | Table 4, theta12 |
-| `e_wt_vc_vp` | 0.316 | Table 4, theta13 (one exponent shared by V2/F and V3/F) |
-| `e_sexf_vp` | 1.65 | Table 4, theta14 |
-| `e_region_eastasia_f` | 1.53 | Table 4, theta15 |
-| `e_region_southeastasia_f` | 1.40 | Table 4, theta16 |
-| `e_alb_cl` | -0.892 | Table 4, theta17; functional form in footnote b |
-| `e_conmed_efv_cl` | 1.35 | Table 4, theta18 |
+| `cov_dose200_f` | 0.760 | Table 4, theta7 |
+| `cov_dosegt200_f` | 0.580 | Table 4, theta8 |
+| `cov_dosetime_evening_f` | 1.26 | Table 4, theta11 |
+| `cov_outpatient_f` | 1.09 | Table 4, theta12 |
+| `cov_wt_vc_vp` | 0.316 | Table 4, theta13 (one exponent shared by V2/F and V3/F) |
+| `cov_sexf_vp` | 1.65 | Table 4, theta14 |
+| `cov_region_eastasia_f` | 1.53 | Table 4, theta15 |
+| `cov_region_southeastasia_f` | 1.40 | Table 4, theta16 |
+| `cov_alb_cl` | -0.892 | Table 4, theta17; functional form in footnote b |
+| `cov_conmed_efv_cl` | 1.35 | Table 4, theta18 |
 | `etalcl`, `etalvp`, `etalka_am`, `etalfdepot`, `etalq`, `etalka_pm` | 0.056, 0.152, 0.517, 0.0344, 0.456, 0.343 | Table 4, OMEGA(1,1) to OMEGA(6,6); diagonal |
 | `propSd` / `propSd_t208` | sqrt(0.0715) / sqrt(0.174) | Table 4, SIGMA(1,1) / SIGMA(2,2) |
 | `addSd` / `addSd_t213` | sqrt(2.39) / sqrt(1950) ng/mL | Table 4, SIGMA(4,4) / SIGMA(3,3) |
@@ -218,8 +218,8 @@ th <- ui$theta
 om <- diag(ui$omega)
 region_f <- c(
   "Non-Asian" = 1,
-  "Northeast Asian" = th[["e_region_eastasia_f"]],
-  "Southeast Asian" = th[["e_region_southeastasia_f"]]
+  "Northeast Asian" = th[["cov_region_eastasia_f"]],
+  "Southeast Asian" = th[["cov_region_southeastasia_f"]]
 )
 iiv_mean <- exp(om[["etalfdepot"]] / 2 + om[["etalcl"]] / 2)
 
@@ -227,9 +227,9 @@ closed <- table5 |>
   mutate(
     daily_bioavail_mg = ifelse(
       regimen == "100 mg BID",
-      100 * (1 + th[["e_dosetime_evening_f"]]),
-      200 * th[["e_dose200_f"]]
-    ) * th[["e_outpatient_f"]] * region_f[region],
+      100 * (1 + th[["cov_dosetime_evening_f"]]),
+      200 * th[["cov_dose200_f"]]
+    ) * th[["cov_outpatient_f"]] * region_f[region],
     auc_model = 1000 * daily_bioavail_mg / exp(th[["lcl"]]) * iiv_mean,
     pct_diff = 100 * (auc_model / auclast - 1)
   )

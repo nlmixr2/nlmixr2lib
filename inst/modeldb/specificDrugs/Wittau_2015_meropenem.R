@@ -125,8 +125,8 @@ Wittau_2015_meropenem <- function() {
     # a 14% difference). Encoded as fixed() because the paper holds them
     # constant and reports no uncertainty.
     # =========================================================================
-    e_ffm_cl_q  <- fixed(0.75); label("Allometric exponent on CL and CLd (unitless)")        # Methods 'Parameter variability model and covariate effects'; Discussion paragraph 4
-    e_ffm_vc_vp <- fixed(1.00); label("Allometric exponent on V1 and V2 (unitless)")         # Methods 'Parameter variability model and covariate effects'; Discussion paragraph 4
+    cov_ffm_cl_q  <- fixed(0.75); label("Allometric exponent on CL and CLd (unitless)")        # Methods 'Parameter variability model and covariate effects'; Discussion paragraph 4
+    cov_ffm_vc_vp <- fixed(1.00); label("Allometric exponent on V1 and V2 (unitless)")         # Methods 'Parameter variability model and covariate effects'; Discussion paragraph 4
 
     # =========================================================================
     # Between-subject variability. The model is exponential (Methods
@@ -167,10 +167,10 @@ Wittau_2015_meropenem <- function() {
     # -----------------------------------------------------------------------
     ffm_ratio <- FFM / 53
 
-    cl <- exp(lcl  + etalcl)  * ffm_ratio^e_ffm_cl_q
-    q  <- exp(lq   + etalq)   * ffm_ratio^e_ffm_cl_q
-    vc <- exp(lvc  + etalvc)  * ffm_ratio^e_ffm_vc_vp
-    vp <- exp(lvp  + etalvp)  * ffm_ratio^e_ffm_vc_vp
+    cl <- exp(lcl  + etalcl)  * ffm_ratio^cov_ffm_cl_q
+    q  <- exp(lq   + etalq)   * ffm_ratio^cov_ffm_cl_q
+    vc <- exp(lvc  + etalvc)  * ffm_ratio^cov_ffm_vc_vp
+    vp <- exp(lvp  + etalvp)  * ffm_ratio^cov_ffm_vc_vp
 
     # -----------------------------------------------------------------------
     # 2. Site-to-plasma AUC ratios (no body-size dependence in the source).

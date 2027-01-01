@@ -114,8 +114,8 @@ metadata is available programmatically via `readModelDb(...)$population`.
 | `emax` | 11.0 | 7.75 | Tables 3 and 4, "Maximum Drug effect (Emax)" |
 | `ec50` | exp(10.6)/1000 = 40.1 ng/mL | exp(10.2)/1000 = 26.9 ng/mL | Tables 3 and 4, EC50 row and footnote |
 | `thalfrec_drug` | 34.1 weeks | 27.3 weeks | Tables 3 and 4, "Half-Life of Drug Onset" and footnote |
-| `e_race_asian_emax` | 0.487 | 0.647 | Tables 3 and 4, "Effect of Asian on Emax"; `COVASIAN = 1 + THETA(7)` |
-| `e_sexf_b1` | -- | -1.19 | Table 4, "Effect of Female on B1"; `IF(SEX.EQ.2) SEXB1 = THETA(8)` |
+| `cov_race_asian_emax` | 0.487 | 0.647 | Tables 3 and 4, "Effect of Asian on Emax"; `COVASIAN = 1 + THETA(7)` |
+| `cov_sexf_b1` | -- | -1.19 | Table 4, "Effect of Female on B1"; `IF(SEX.EQ.2) SEXB1 = THETA(8)` |
 | `var(etab1)` (additive) | 6.53 | 9.05 | Tables 3 and 4, omega^2 B1; Section 2.3.2 |
 | `var(etalemax)` (exponential) | 0.409 | 0.408 | Tables 3 and 4, omega^2 Emax; Section 2.3.2 |
 | `var(etapmax)` (additive) | 21.8 | 12.9 | Tables 3 and 4, omega^2 Pmax; Section 2.3.2 |

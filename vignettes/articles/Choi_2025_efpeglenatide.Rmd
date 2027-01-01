@@ -86,9 +86,9 @@ here for review.
 | `logitffo` | BIOF = -1.11 | Table 3, row `BIOF`, RSE 27.59%; derived row `BIO A1` = 0.248 with footnote a |
 | `lmtt` | MTT = 2.680 h | Table 3, row `MTT`, RSE 13.47% |
 | `lntr` | N = 5.520 | Table 3, row `N`, RSE 22.28% |
-| `e_wt_ka` | -0.927 | Table 3, row `Covariate effect of body weight on k a`, RSE 14.24% |
-| `e_wt_cl` | 0.964 | Table 3, row `Covariate effect of body weight on CL/F`, RSE 6.75%; placement on CL/F confirmed by Results 3.1 and Discussion |
-| `e_diab_cl` | 1.375 | Table 3: CL/F 0.044 L/h (T2DM) vs 0.032 L/h (obesity); the "38% higher clearance in T2DM" of the Discussion |
+| `cov_wt_ka` | -0.927 | Table 3, row `Covariate effect of body weight on k a`, RSE 14.24% |
+| `cov_wt_cl` | 0.964 | Table 3, row `Covariate effect of body weight on CL/F`, RSE 6.75%; placement on CL/F confirmed by Results 3.1 and Discussion |
+| `cov_diab_cl` | 1.375 | Table 3: CL/F 0.044 L/h (T2DM) vs 0.032 L/h (obesity); the "38% higher clearance in T2DM" of the Discussion |
 | `etalka` | 21.53% CV | Table 3 IIV column, row `k a`, RSE 28.48% |
 | `etalcl` | 23.01% CV | Table 3 IIV column, row `CL/F in obesity`, RSE 5.60% |
 | `etalvc` | 68.31% CV | Table 3 IIV column, row `V C /F`, RSE 18.28% |
@@ -139,7 +139,7 @@ thalf_d <- function(clv, vcv = vc, vpv = vp, qv = q) {
   log(2) / ((bsum - sqrt(bsum^2 - 4 * k10 * k21)) / 2) / 24
 }
 hl_obes <- thalf_d(cl)
-hl_t2dm <- thalf_d(cl * th[["e_diab_cl"]])
+hl_t2dm <- thalf_d(cl * th[["cov_diab_cl"]])
 
 structural <- tibble::tribble(
   ~Quantity,                            ~Model,     ~Paper, ~Source,
@@ -213,7 +213,7 @@ auc_identity <- function(diab) {
   # Trapezoidal AUC over a window many half-lives long (Cc has decayed to
   # ~1e-9 of Cmax by 20000 h, so the unsampled tail is negligible).
   auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
-  clv <- cl * th[["e_diab_cl"]]^diab
+  clv <- cl * th[["cov_diab_cl"]]^diab
   # Cc is ng/mL and dose is mg, so Dose/CL (mg / (L/h) = mg*h/L) x 1000.
   c(auc = auc, expected = 1000 * 6 / clv, ratio = auc / (1000 * 6 / clv))
 }
@@ -626,7 +626,7 @@ stopifnot(
 All twelve subgroup ratios reproduce, with a median absolute difference of
 `r sprintf("%.1f%%", median(abs(gmr$pct_diff)))`. Because every subgroup
 differs from the reference only through body weight, this table is
-effectively a twelve-point validation of the `e_wt_cl` exponent (0.964) and
+effectively a twelve-point validation of the `cov_wt_cl` exponent (0.964) and
 the 92 kg reference weight simultaneously.
 
 # PKNCA validation

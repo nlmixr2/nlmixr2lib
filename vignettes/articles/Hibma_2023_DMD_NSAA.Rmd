@@ -64,7 +64,7 @@ The same information is available programmatically via
 | Log-normal baseline hazard on age | `h0 = phi-pdf(z) / (t * sigma * (1 - Phi(z)))`, `z = (log t - mu) / sigma` | Equation 8 |
 | `mu` (location) | `ltmed_loa` = 3.216 | Table 1 |
 | `sigma` (scale) | `sdlogt_loa` = 0.3551 | Table 1 |
-| Hazard covariate `(kout / median kout)^theta` | `cov_kout_haz`, theta = `e_kout_haz` = 2.476 | Equations 9-10; Table 1 |
+| Hazard covariate `(kout / median kout)^theta` | `mult_kout_haz`, theta = `cov_kout_haz` = 2.476 | Equations 9-10; Table 1 |
 | Survival `S = exp(-cumhaz)` | `sur` | Equations 5-6 |
 
 # Typical-value trajectory
@@ -136,7 +136,7 @@ subject (same drawn `kout`, so the tolerance is solver error only).
 ```{r closed-form-sur}
 mu <- mod$theta[["ltmed_loa"]]
 sigma <- mod$theta[["sdlogt_loa"]]
-theta_haz <- mod$theta[["e_kout_haz"]]
+theta_haz <- mod$theta[["cov_kout_haz"]]
 chk_sur <- sim |>
   filter(time > 0) |>
   mutate(cov_kout = (kout / kout_typ)^theta_haz,

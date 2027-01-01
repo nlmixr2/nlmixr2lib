@@ -75,9 +75,9 @@ The same metadata is available programmatically via
 | `lka` | log(0.15 1/day), fixed | Table 4 'Ka (day-1)'; Results 3.5 (Ternant 2015 value) |
 | `lcl` | log(0.334 L/day) | Table 4 'CL/F (L/day)', Final model; Equation (6) |
 | `lvc` | log(13.5 L) | Table 4 'V/F (L)', Final model |
-| `e_ada_cl` | 6.90 | Table 4 'ADA on CL/F', Final model; Equation (6) |
-| `e_crp_cl` | 0.075 | Table 4 'ln(CRP) on CL/F', Final model; Equation (6) |
-| `e_regi_qw_cl` | 0.218 | Table 4 'Dosing regimen on CL/F', Final model; Equation (6); Results 3.5 |
+| `cov_ada_cl` | 6.90 | Table 4 'ADA on CL/F', Final model; Equation (6) |
+| `cov_crp_cl` | 0.075 | Table 4 'ln(CRP) on CL/F', Final model; Equation (6) |
+| `cov_regi_qw_cl` | 0.218 | Table 4 'Dosing regimen on CL/F', Final model; Equation (6); Results 3.5 |
 | `etalcl` | 0.333^2 = 0.1109 | Table 4 'IIVCL (%)' = 33.3, Final model |
 | `etalvc` | 0.538^2 = 0.2894 | Table 4 'IIVV (%)' = 53.8, Final model |
 | `addSd` | 2.71 mg/L | Table 4 'Additive residual error (mg/L)', Final model |

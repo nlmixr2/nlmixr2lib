@@ -25,6 +25,7 @@ example_models:
 - Li_2017_voriconazole.R
 - Yusuff_2026_voriconazole.R
 - GawronskaSzklarz_2012_pantoprazole.R
+- Chen_2022_omeprazole.R
 notes: Follows the `CYP2B6_IM` / `CYP2B6_SM` / `CYP2B6_USM` three-binary precedent
   for multi-level metabolizer phenotypes. The Zhao 2018 cohort pooled extensive (EM,
   `*1/*1`) and ultrarapid (UM, `*1/*17`, `*17/*17`) metabolizers into a single reference

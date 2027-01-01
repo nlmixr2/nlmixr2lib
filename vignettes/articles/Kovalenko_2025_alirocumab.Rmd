@@ -98,8 +98,8 @@ Variances in `ini()` are the squares of the reported SD of the log-parameter.
 | `lr0` (R0, nM) | 2.43 | 2.28 | Table 2 'R0' |
 | `lkon` (kon, 1/nM/day) | 57.9 (fixed) | 57.9 (fixed) | Table S11 'kon'; Methods (Biacore) |
 | `lkoff` (koff, 1/day) | 106 (fixed) | 106 (fixed) | Table S11 'koff'; Methods (Biacore) |
-| `e_wt_vc` | 0.724 | 0.787 | Table 2 'Vc ~ weight' |
-| `e_conmed_statin_hi_ksyn` | 0.576 | -- | Table 2 'ksyn ~ HDS' |
+| `cov_wt_vc` | 0.724 | 0.787 | Table 2 'Vc ~ weight' |
+| `cov_conmed_statin_hi_ksyn` | 0.576 | -- | Table 2 'ksyn ~ HDS' |
 | `etalvc` (SD) | 0.108 | 0.241 | Table 2 'SD(ln[Vc])' |
 | `etalkint` (SD) | 0.356 | 0.271 | Table 2 'SD(ln[keLR])' |
 | `etalksyn` (SD) | 0.616 | 0.354 | Table 2 'SD(ln[ksyn])' |
@@ -136,7 +136,7 @@ published_der <- rbind(
   Pediatric = c(cl = 0.131, q = 0.318, vp = 1.14, thalf_beta = 15.8),
   Adult = c(cl = 0.210, q = 0.584, vp = 2.09, thalf_beta = 17.9)
 )
-ksyn_hds <- exp(ui_ped$theta[["lksyn"]] + ui_ped$theta[["e_conmed_statin_hi_ksyn"]])
+ksyn_hds <- exp(ui_ped$theta[["lksyn"]] + ui_ped$theta[["cov_conmed_statin_hi_ksyn"]])
 
 data.frame(
   model = rep(rownames(der), each = 4),

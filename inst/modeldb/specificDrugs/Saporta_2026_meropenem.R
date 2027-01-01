@@ -171,7 +171,7 @@ Saporta_2026_meropenem <- function() {
     v_lung <- exp(lv_lung)
     q_elf <- exp(lq_elf)
     q_elf_lung <- exp(lq_elf_lung)
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)
@@ -211,9 +211,9 @@ Saporta_2026_meropenem <- function() {
     # this term: they "contribute to the total CFU counts but not to Bmax, as
     # phagocytic cells were lysed prior to the counting procedure".
     bactSD <- bact_susceptible + bact_resting
-    kSD <- (kgrowth - kdeath) * bactSD / bmax
+    kSD <- (kgrow - kdeath) * bactSD / bmax
 
-    d/dt(bact_susceptible) <- kgrowth * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow * bact_susceptible -
       (kdeath + kdrug) * bact_susceptible -
       kSD * bact_susceptible -
       kphag * bact_susceptible

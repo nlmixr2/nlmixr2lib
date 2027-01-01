@@ -169,25 +169,25 @@ Wilkins_2019_avelumab <- function() {
 
     # Covariate effects on CL (Table 2). Power exponents on (COV/median);
     # categorical effects are fractional changes, PAR * (1 + theta) (Eqs. 2-3).
-    e_wt_cl <- 0.324; label("Power exponent of body weight on CL (unitless)") # Table 2: Body weight on CL = 0.324
-    e_sexf_cl <- -0.15; label("Fractional change in CL for female sex (unitless)") # Table 2: Female sex on CL = -0.15
-    e_age_cl <- -0.12; label("Power exponent of age on CL (unitless)") # Table 2: Age on CL = -0.12
-    e_race_black_cl <- -0.12; label("Fractional change in CL for Black or African American race (unitless)") # Table 2: Black race on CL = -0.12
-    e_alb_cl <- -0.438; label("Power exponent of albumin on CL (unitless)") # Table 2: Albumin on CL = -0.438
-    e_crcl_cl <- 0.0579; label("Power exponent of eGFR on CL (unitless)") # Table 2: eGFR on CL = 0.0579
-    e_tumsz_cl <- 0.0592; label("Power exponent of baseline tumor size on CL (unitless)") # Table 2: Tumor burden on CL = 0.0592
-    e_ada_pos_cl <- 0.123; label("Fractional change in CL for ever ADA-positive (unitless)") # Table 2: Ever positive for ADA on CL = 0.123
-    e_crp_cl <- 0.0677; label("Power exponent of C-reactive protein on CL (unitless)") # Table 2: CRP on CL = 0.0677
-    e_plt_cl <- 0.0603; label("Power exponent of platelet count on CL (unitless)") # Table 2: Platelets on CL = 0.0603
-    e_ast_cl <- -0.0514; label("Power exponent of AST on CL (unitless)") # Table 2: AST on CL = -0.0514
-    e_no_opioid_cl <- -0.0445; label("Fractional change in CL when NOT taking concomitant opioids (unitless)") # Table 2: Not taking concomitant opioids on CL = -0.0445
-    e_prior_bio_cl <- -0.0508; label("Fractional change in CL for previous use of biologics (unitless)") # Table 2: Previous use of biologics on CL = -0.0508
+    cov_wt_cl <- 0.324; label("Power exponent of body weight on CL (unitless)") # Table 2: Body weight on CL = 0.324
+    cov_sexf_cl <- -0.15; label("Fractional change in CL for female sex (unitless)") # Table 2: Female sex on CL = -0.15
+    cov_age_cl <- -0.12; label("Power exponent of age on CL (unitless)") # Table 2: Age on CL = -0.12
+    cov_race_black_cl <- -0.12; label("Fractional change in CL for Black or African American race (unitless)") # Table 2: Black race on CL = -0.12
+    cov_alb_cl <- -0.438; label("Power exponent of albumin on CL (unitless)") # Table 2: Albumin on CL = -0.438
+    cov_crcl_cl <- 0.0579; label("Power exponent of eGFR on CL (unitless)") # Table 2: eGFR on CL = 0.0579
+    cov_tumsz_cl <- 0.0592; label("Power exponent of baseline tumor size on CL (unitless)") # Table 2: Tumor burden on CL = 0.0592
+    cov_ada_pos_cl <- 0.123; label("Fractional change in CL for ever ADA-positive (unitless)") # Table 2: Ever positive for ADA on CL = 0.123
+    cov_crp_cl <- 0.0677; label("Power exponent of C-reactive protein on CL (unitless)") # Table 2: CRP on CL = 0.0677
+    cov_plt_cl <- 0.0603; label("Power exponent of platelet count on CL (unitless)") # Table 2: Platelets on CL = 0.0603
+    cov_ast_cl <- -0.0514; label("Power exponent of AST on CL (unitless)") # Table 2: AST on CL = -0.0514
+    cov_no_opioid_cl <- -0.0445; label("Fractional change in CL when NOT taking concomitant opioids (unitless)") # Table 2: Not taking concomitant opioids on CL = -0.0445
+    cov_prior_bio_cl <- -0.0508; label("Fractional change in CL for previous use of biologics (unitless)") # Table 2: Previous use of biologics on CL = -0.0508
 
     # Covariate effects on V1 (Table 2).
-    e_wt_vc <- 0.362; label("Power exponent of body weight on V1 (unitless)") # Table 2: Body weight on V1 = 0.362
-    e_sexf_vc <- -0.160; label("Fractional change in V1 for female sex (unitless)") # Table 2: Female sex on V1 = -0.160
-    e_alb_vc <- -0.278; label("Power exponent of albumin on V1 (unitless)") # Table 2: Albumin on V1 = -0.278
-    e_prior_bio_vc <- -0.0526; label("Fractional change in V1 for previous use of biologics (unitless)") # Table 2: Previous use of biologics on V1 = -0.0526
+    cov_wt_vc <- 0.362; label("Power exponent of body weight on V1 (unitless)") # Table 2: Body weight on V1 = 0.362
+    cov_sexf_vc <- -0.160; label("Fractional change in V1 for female sex (unitless)") # Table 2: Female sex on V1 = -0.160
+    cov_alb_vc <- -0.278; label("Power exponent of albumin on V1 (unitless)") # Table 2: Albumin on V1 = -0.278
+    cov_prior_bio_vc <- -0.0526; label("Fractional change in V1 for previous use of biologics (unitless)") # Table 2: Previous use of biologics on V1 = -0.0526
 
     # IIV (Table 2). Log-normal BLOCK(3) on CL, V1, V2. The covariance values
     # are placed by the Data S1 $OMEGA BLOCK(3) positions: row 3 holds
@@ -228,23 +228,23 @@ Wilkins_2019_avelumab <- function() {
     if (AST <= 0) ast_c <- 22
     if (AST > 105) ast_c <- 105
 
-    clcov <- (wt_c / 71)^e_wt_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (AGE / 63)^e_age_cl *
-      (1 + e_race_black_cl * RACE_BLACK) *
-      (alb_c / 39)^e_alb_cl *
-      (crcl_c / 85.9)^e_crcl_cl *
-      (tumsz_c / 60)^e_tumsz_cl *
-      (1 + e_ada_pos_cl * ADA_POS) *
-      (crp_c / 10.7)^e_crp_cl *
-      (plt_c / 247)^e_plt_cl *
-      (ast_c / 22)^e_ast_cl *
-      (1 + e_no_opioid_cl * (1 - CONMED_OPIOID)) *
-      (1 + e_prior_bio_cl * PRIOR_BIO)
-    vccov <- (wt_c / 71)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (alb_c / 39)^e_alb_vc *
-      (1 + e_prior_bio_vc * PRIOR_BIO)
+    clcov <- (wt_c / 71)^cov_wt_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (AGE / 63)^cov_age_cl *
+      (1 + cov_race_black_cl * RACE_BLACK) *
+      (alb_c / 39)^cov_alb_cl *
+      (crcl_c / 85.9)^cov_crcl_cl *
+      (tumsz_c / 60)^cov_tumsz_cl *
+      (1 + cov_ada_pos_cl * ADA_POS) *
+      (crp_c / 10.7)^cov_crp_cl *
+      (plt_c / 247)^cov_plt_cl *
+      (ast_c / 22)^cov_ast_cl *
+      (1 + cov_no_opioid_cl * (1 - CONMED_OPIOID)) *
+      (1 + cov_prior_bio_cl * PRIOR_BIO)
+    vccov <- (wt_c / 71)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (alb_c / 39)^cov_alb_vc *
+      (1 + cov_prior_bio_vc * PRIOR_BIO)
 
     # Tumor-type-specific time-varying CL parameters (Data S1 TTYPE 6 = SCCHN,
     # TTYPE 14 = mMCC); T50 for SCCHN is the shared value.

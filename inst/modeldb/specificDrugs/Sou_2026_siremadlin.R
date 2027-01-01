@@ -101,7 +101,7 @@ Sou_2026_siremadlin <- function() {
     lka <- log(3.69); label("First-order absorption rate constant ka (1/h)") # Table 1 'Ka' = 3.69 1/h
     lvc <- log(115); label("Apparent volume of distribution V/F at 70 kg (L)") # Table 1 'V/F' = 115
     lcl <- log(5.9); label("Apparent clearance CL/F (L/h)") # Table 1 'Cl/F' = 5.9 L/h
-    e_wt_vc <- 0.883; label("Power exponent of body weight on V/F (unitless)") # Table 1 'beta_V_tBWKG' = 0.883
+    cov_wt_vc <- 0.883; label("Power exponent of body weight on V/F (unitless)") # Table 1 'beta_V_tBWKG' = 0.883
 
     # PD (Table 1, 'PD' block). The reference (unsuffixed) typical values
     # are the solid-tumour ones; the _heme values apply when
@@ -141,7 +141,7 @@ Sou_2026_siremadlin <- function() {
     ktr <- exp(lktr + etalktr)
     mtt <- exp(lmtt + etalmtt)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     cl <- exp(lcl + etalcl)
     kel <- cl / vc
 

@@ -15,6 +15,6 @@ source_aliases:
 example_models: Periclou_2020_cariprazine_ymrs.R
 notes: Follows the lowercase run-together convention of `panss` / `ipss` / `pasi`.
   The score is discrete but modelled as continuous. The observed baseline used as
-  a covariate is `YOUNG_MANIA_RATING_SCALE_BL` in `covariate-columns.md`.
+  a covariate is `YOUNG_MANIA_RATING_SCALE_BL` in `data-raw/registers/covariates/`.
 gloss: canonical Young Mania Rating Scale total-score output
 section: PANSS schizophrenia symptom score

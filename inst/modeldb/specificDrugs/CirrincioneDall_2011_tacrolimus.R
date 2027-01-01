@@ -110,8 +110,8 @@ CirrincioneDall_2011_tacrolimus <- function() {
     # Allometric exponents fixed by the authors at the theory-based values
     # (Results paragraph: "CL/F and V/F were allometrically scaled by weight
     # (CL/F: exponent fixed at 0.75, V/F: exponent fixed at 1)").
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")  # Cirrincione-Dall 2011 Results -- CL/F exponent fixed at 0.75
-    e_wt_vc <- fixed(1.0) ; label("Allometric exponent of (WT/70) on V/F; theory value (unitless)")  # Cirrincione-Dall 2011 Results -- V/F  exponent fixed at 1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")  # Cirrincione-Dall 2011 Results -- CL/F exponent fixed at 0.75
+    cov_wt_vc <- fixed(1.0) ; label("Allometric exponent of (WT/70) on V/F; theory value (unitless)")  # Cirrincione-Dall 2011 Results -- V/F  exponent fixed at 1.0
 
     # Covariate effects on CL/F -- Cirrincione-Dall 2011 Table 2 full-model
     # estimates (case: missing CYP3A5 imputed as non-expressers). The poster's
@@ -121,12 +121,12 @@ CirrincioneDall_2011_tacrolimus <- function() {
     #          (AGE/2)^theta_9
     # V/F has no covariate effects other than the fixed allometric weight
     # scaling.
-    e_pod_cl     <- 0.409  ; label("Power exponent of (POD/7) on CL/F (unitless)")                              # Cirrincione-Dall 2011 Table 2 theta_4 = 0.409
-    e_cyp3a5_cl  <- 1.24   ; label("CYP3A5 expresser multiplicative base on CL/F; theta_5^CYP3A5_EXPR (unitless)")        # Cirrincione-Dall 2011 Table 2 theta_5 = 1.24
-    e_ast_cl     <- -0.0364; label("Power exponent of (AST/510.5) on CL/F (unitless)")                          # Cirrincione-Dall 2011 Table 2 theta_6 = -0.0364
-    e_alb_cl     <- -0.357 ; label("Power exponent of (ALB/28) on CL/F (unitless)")                             # Cirrincione-Dall 2011 Table 2 theta_7 = -0.357
-    e_hct_cl     <- 0.993  ; label("Hematocrit multiplicative base on CL/F; theta_8^HCT; HCT as a fraction (unitless)")   # Cirrincione-Dall 2011 Table 2 theta_8 = 0.993
-    e_age_cl     <- -0.0310; label("Power exponent of (AGE/2) on CL/F (unitless)")                              # Cirrincione-Dall 2011 Table 2 theta_9 = -0.0310
+    cov_pod_cl     <- 0.409  ; label("Power exponent of (POD/7) on CL/F (unitless)")                              # Cirrincione-Dall 2011 Table 2 theta_4 = 0.409
+    cov_cyp3a5_cl  <- 1.24   ; label("CYP3A5 expresser multiplicative base on CL/F; theta_5^CYP3A5_EXPR (unitless)")        # Cirrincione-Dall 2011 Table 2 theta_5 = 1.24
+    cov_ast_cl     <- -0.0364; label("Power exponent of (AST/510.5) on CL/F (unitless)")                          # Cirrincione-Dall 2011 Table 2 theta_6 = -0.0364
+    cov_alb_cl     <- -0.357 ; label("Power exponent of (ALB/28) on CL/F (unitless)")                             # Cirrincione-Dall 2011 Table 2 theta_7 = -0.357
+    cov_hct_cl     <- 0.993  ; label("Hematocrit multiplicative base on CL/F; theta_8^HCT; HCT as a fraction (unitless)")   # Cirrincione-Dall 2011 Table 2 theta_8 = 0.993
+    cov_age_cl     <- -0.0310; label("Power exponent of (AGE/2) on CL/F (unitless)")                              # Cirrincione-Dall 2011 Table 2 theta_9 = -0.0310
 
     # Inter-individual variability on CL/F and V/F, modeled exponentially per
     # the poster text. Cirrincione-Dall 2011 Table 2 reports the log-scale
@@ -151,19 +151,19 @@ CirrincioneDall_2011_tacrolimus <- function() {
   model({
     # Body-weight scaling reference: 70 kg adult (Cirrincione-Dall 2011 Results).
     wt70 <- WT / 70
-    f_wt_cl <- wt70 ^ e_wt_cl
-    f_wt_vc <- wt70 ^ e_wt_vc
+    f_wt_cl <- wt70 ^ cov_wt_cl
+    f_wt_vc <- wt70 ^ cov_wt_vc
 
     # Covariate factors on CL/F per the poster equation
     # CL/F = theta_1 * (WT/70)^0.75 * (POD/7)^theta_4 * theta_5^CYP3A *
     #        (AST/510.5)^theta_6 * (ALB/28)^theta_7 * theta_8^HCT *
     #        (AGE/2)^theta_9
-    f_pod    <- (POD   / 7)     ^ e_pod_cl
-    f_cyp3a5 <- e_cyp3a5_cl     ^ CYP3A5_EXPR
-    f_ast    <- (AST   / 510.5) ^ e_ast_cl
-    f_alb    <- (ALB   / 28)    ^ e_alb_cl
-    f_hct    <- e_hct_cl        ^ HCT
-    f_age    <- (AGE   / 2)     ^ e_age_cl
+    f_pod    <- (POD   / 7)     ^ cov_pod_cl
+    f_cyp3a5 <- cov_cyp3a5_cl     ^ CYP3A5_EXPR
+    f_ast    <- (AST   / 510.5) ^ cov_ast_cl
+    f_alb    <- (ALB   / 28)    ^ cov_alb_cl
+    f_hct    <- cov_hct_cl        ^ HCT
+    f_age    <- (AGE   / 2)     ^ cov_age_cl
 
     # Individual PK parameters. ka has no IIV in the source (the poster fixes
     # ka from literature because sparse TDM sampling could not identify it).

@@ -66,13 +66,13 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Phase 1 `lcl` (tvCL at BSA = 1) | log(0.0590) L/h | Table 4, phase 1 |
-| Phase 1 `e_bsa_cl` | 3.227 | Table 4, phase 1 (theta1) |
+| Phase 1 `cov_bsa_cl` | 3.227 | Table 4, phase 1 (theta1) |
 | Phase 1 `lvc` (tvV at BSA = 1) | log(0.957) L | Table 4, phase 1 |
-| Phase 1 `e_bsa_vc` | 2.251 | Table 4, phase 1 (theta2) |
+| Phase 1 `cov_bsa_vc` | 2.251 | Table 4, phase 1 (theta2) |
 | Phase 1 `etalcl`, `etalvc` | CV 3.2 %, 6.4 % | Table 4, phase 1 |
 | Phase 1 `addSd` | 0.170 mg/L | Table 4, phase 1; Section 2.5 additive error |
-| Phase 2 `lcl_cpg2`, `e_bsa_cl_cpg2` | log(0.238) L/h, 1.440 | Table 4, phase 2 |
-| Phase 2 `lvc_cpg2`, `e_bsa_vc_cpg2` | log(1.200) L, 1.561 | Table 4, phase 2 |
+| Phase 2 `lcl_cpg2`, `cov_bsa_cl_cpg2` | log(0.238) L/h, 1.440 | Table 4, phase 2 |
+| Phase 2 `lvc_cpg2`, `cov_bsa_vc_cpg2` | log(1.200) L, 1.561 | Table 4, phase 2 |
 | Phase 2 `etalcl_cpg2`, `etalvc_cpg2` | CV 17.4 %, 22.1 % | Table 4, phase 2 |
 | Phase 2 `addSd_cpg2` | 0.100 mg/L | Table 4, phase 2 |
 | `lcl_renal`: CLr = tvCLr x WT / Scr / 60 | log(3.248) L/h | Table 4; Section 3.2.2 equation |

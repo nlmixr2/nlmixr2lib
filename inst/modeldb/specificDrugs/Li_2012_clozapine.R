@@ -61,7 +61,7 @@ Li_2012_clozapine <- function() {
         "theta_cov term is added to the population estimate'). To store under",
         "the canonical SEXF (1 = female, 0 = male) while preserving Li's",
         "female-reference CL/F and CLM typical values, the effect is applied",
-        "in model() as (1 + e_sex_cl * (1 - SEXF)) and (1 + e_sex_cl_norcloz *",
+        "in model() as (1 + cov_sex_cl * (1 - SEXF)) and (1 + cov_sex_cl_norcloz *",
         "(1 - SEXF)), so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male)",
         "yields the paper's +20.8% (parent) / +24.2% (metabolite) increment."
       ),
@@ -207,10 +207,10 @@ Li_2012_clozapine <- function() {
     # greater, respectively, in males than in females"), confirming the
     # multiplicative-fractional parameterization.
 
-    e_smoke_cl         <- 0.45;  label("Smoking effect on clozapine CL/F; applied as (1 + e_smoke_cl * SMOKE) (fraction)")          # Li 2012 Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%)
-    e_sex_cl           <- 0.208; label("Male-sex effect on clozapine CL/F; applied as (1 + e_sex_cl * (1 - SEXF)) (fraction)")      # Li 2012 Table 2: theta_Gender (cloz) = 0.208 (RSE 44.6%)
-    e_smoke_cl_norcloz <- 0.543; label("Smoking effect on norclozapine CLM; applied as (1 + e_smoke_cl_norcloz * SMOKE) (fraction)")          # Li 2012 Table 2: theta_Smoking (norcloz) = 0.543 (RSE 35.7%)
-    e_sex_cl_norcloz   <- 0.242; label("Male-sex effect on norclozapine CLM; applied as (1 + e_sex_cl_norcloz * (1 - SEXF)) (fraction)")      # Li 2012 Table 2: theta_Gender (norcloz) = 0.242 (RSE 49.2%)
+    cov_smoke_cl         <- 0.45;  label("Smoking effect on clozapine CL/F; applied as (1 + cov_smoke_cl * SMOKE) (fraction)")          # Li 2012 Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%)
+    cov_sex_cl           <- 0.208; label("Male-sex effect on clozapine CL/F; applied as (1 + cov_sex_cl * (1 - SEXF)) (fraction)")      # Li 2012 Table 2: theta_Gender (cloz) = 0.208 (RSE 44.6%)
+    cov_smoke_cl_norcloz <- 0.543; label("Smoking effect on norclozapine CLM; applied as (1 + cov_smoke_cl_norcloz * SMOKE) (fraction)")          # Li 2012 Table 2: theta_Smoking (norcloz) = 0.543 (RSE 35.7%)
+    cov_sex_cl_norcloz   <- 0.242; label("Male-sex effect on norclozapine CLM; applied as (1 + cov_sex_cl_norcloz * (1 - SEXF)) (fraction)")      # Li 2012 Table 2: theta_Gender (norcloz) = 0.242 (RSE 49.2%)
 
     # ---- Inter-individual variability (Li 2012 Table 2) ----
     # The paper reports IIV in the "Interindividual variability%" column
@@ -256,14 +256,14 @@ Li_2012_clozapine <- function() {
     # multiplicative effects on the female-nonsmoker reference TVCL,
     # plus log-normal IIV on the linear-scale typical value.
     cl <- exp(lcl + etalcl) *
-      (1 + e_smoke_cl * SMOKE + e_sex_cl * sex_male)
+      (1 + cov_smoke_cl * SMOKE + cov_sex_cl * sex_male)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)
 
     # Apparent clearance and apparent volume of distribution of
     # norclozapine with smoking and male-sex effects on CLM.
     cl_norcloz <- exp(lcl_norcloz + etalcl_norcloz) *
-      (1 + e_smoke_cl_norcloz * SMOKE + e_sex_cl_norcloz * sex_male)
+      (1 + cov_smoke_cl_norcloz * SMOKE + cov_sex_cl_norcloz * sex_male)
     vc_norcloz <- exp(lvc_norcloz + etalvc_norcloz)
 
     # Disposition. d/dt(depot): first-order oral absorption of

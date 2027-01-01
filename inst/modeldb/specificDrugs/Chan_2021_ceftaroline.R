@@ -165,14 +165,14 @@ Chan_2021_ceftaroline <- function() {
     # ---------------------------------------------------------------------
     # Covariate effects -- Supplementary Table S3 and the NONMEM code.
     # ---------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # NONMEM code: CLWT = LOG(WTKG/70)*0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # NONMEM code: VWT = LOG(WTKG/70)*1
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # NONMEM code: CLWT = LOG(WTKG/70)*0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # NONMEM code: VWT = LOG(WTKG/70)*1
 
-    e_crcl_cl_ceftaroline <- 0.468;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y, no dialysis (unitless)")  # Table S3 final: (nCrCL/80)^theta11 = 0.468 (RSE 10.9%)
-    e_age_cl_ceftaroline  <- -0.733; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                                       # Table S3 final: (AGE/50)^theta13 = -0.733 (RSE 9.53%)
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.305; label("ESRD multiplier on interdialytic ceftaroline CL (unitless)")                               # Table S3 final: theta12 ESRD = 0.305 (RSE 9.43%); code COV4 = THETA(12) on the log scale
-    e_dis_healthy_cl_ceftaroline <- 3.17 / exp(1); label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")      # Table S3 final: theta16 PAT = 3.17 (RSE 3.32%); ratio 3.17/exp(1), Results 'overall' 1.16
-    e_dis_healthy_vc_ceftaroline <- 4.69 / exp(1); label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")      # Table S3 final: theta15 PAT = 4.69 (RSE 3.11%); ratio 4.69/exp(1), Results 'overall' 1.73
+    cov_crcl_cl_ceftaroline <- 0.468;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y, no dialysis (unitless)")  # Table S3 final: (nCrCL/80)^theta11 = 0.468 (RSE 10.9%)
+    cov_age_cl_ceftaroline  <- -0.733; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                                       # Table S3 final: (AGE/50)^theta13 = -0.733 (RSE 9.53%)
+    cov_rrt_hemodial_status_cl_ceftaroline <- 0.305; label("ESRD multiplier on interdialytic ceftaroline CL (unitless)")                               # Table S3 final: theta12 ESRD = 0.305 (RSE 9.43%); code COV4 = THETA(12) on the log scale
+    cov_dis_healthy_cl_ceftaroline <- 3.17 / exp(1); label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")      # Table S3 final: theta16 PAT = 3.17 (RSE 3.32%); ratio 3.17/exp(1), Results 'overall' 1.16
+    cov_dis_healthy_vc_ceftaroline <- 4.69 / exp(1); label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")      # Table S3 final: theta15 PAT = 4.69 (RSE 3.11%); ratio 4.69/exp(1), Results 'overall' 1.73
 
     # Renal maturation on ceftaroline CL for AGE <= 2 y, fixed to the earlier
     # model's values (Results: 'parameters for the maturation effects ... were
@@ -184,7 +184,7 @@ Chan_2021_ceftaroline <- function() {
     # Volume maturation on ceftaroline Vc for AGE <= 2 y, also fixed. NONMEM
     # code: BVOL = EXP(THETA(18)); TVOL = EXP(THETA(19));
     # VMAT = 1 + BVOL*EXP(-((PMA - 33)*(LOG(2)/TVOL))).
-    e_page_vc_ceftaroline <- fixed(exp(0.534)); label("Fractional increase in ceftaroline Vc at 33 weeks PMA due to maturation, Bvol (unitless)")  # NONMEM code: THETA(18) = 0.534 FIX; Table S3: Bvol = 1.71 FIX
+    cov_page_vc_ceftaroline <- fixed(exp(0.534)); label("Fractional increase in ceftaroline Vc at 33 weeks PMA due to maturation, Bvol (unitless)")  # NONMEM code: THETA(18) = 0.534 FIX; Table S3: Bvol = 1.71 FIX
     thalf_vc_ceftaroline  <- fixed(exp(1.71));  label("Maturational half-life of the ceftaroline Vc excess, Tvol (week)")                        # NONMEM code: THETA(19) = 1.71 FIX; Table S3: Tvol = 5.53 FIX
 
     # ---------------------------------------------------------------------
@@ -226,18 +226,18 @@ Chan_2021_ceftaroline <- function() {
     ref_crcl <- 80 # mL/min/1.73 m^2, pivot of the COV3 renal term
     ref_page <- 33 # weeks PMA, pivot of the VMAT volume-maturation term
 
-    allom_cl <- (WT / ref_wt)^e_wt_cl_q
-    allom_v  <- (WT / ref_wt)^e_wt_vc_vp
+    allom_cl <- (WT / ref_wt)^cov_wt_cl_q
+    allom_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # Maturation gate: COV8 and COV9 apply IF(AGE.LE.2); COV3 IF(AGE.GT.2).
     is_mat <- (AGE <= 2)
 
     # COV3: renal term, only below the reference, above 2 years of age and
     # without hemodialysis. Zeroing the exponent reproduces both gates.
-    crcl_cl <- (min(CRCL, ref_crcl) / ref_crcl)^(e_crcl_cl_ceftaroline * (1 - is_mat) * (1 - RRT_HEMODIAL_STATUS))
+    crcl_cl <- (min(CRCL, ref_crcl) / ref_crcl)^(cov_crcl_cl_ceftaroline * (1 - is_mat) * (1 - RRT_HEMODIAL_STATUS))
 
     # COV5: age term, only above 50 years.
-    age_cl <- (max(AGE, ref_age) / ref_age)^e_age_cl_ceftaroline
+    age_cl <- (max(AGE, ref_age) / ref_age)^cov_age_cl_ceftaroline
 
     # COV8: renal maturation on CLc for AGE <= 2 y; exactly 1 above.
     hill_mat <- exp(lhill_mat)
@@ -245,7 +245,7 @@ Chan_2021_ceftaroline <- function() {
     mat_cl   <- 1 + is_mat * (fmat - 1)
 
     # COV9: volume maturation on Vcc for AGE <= 2 y; exactly 1 above.
-    mat_vc <- 1 + is_mat * e_page_vc_ceftaroline *
+    mat_vc <- 1 + is_mat * cov_page_vc_ceftaroline *
       exp(-(PAGE - ref_page) * log(2) / thalf_vc_ceftaroline)
 
     # ----- Ceftaroline fosamil
@@ -259,12 +259,12 @@ Chan_2021_ceftaroline <- function() {
     # session runs (DIAL = 2).
     cl_ceftaroline <-
       exp(lcl_ceftaroline + etalcl_ceftaroline) * allom_cl * crcl_cl * age_cl * mat_cl *
-        e_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
-        e_dis_healthy_cl_ceftaroline^(1 - DIS_HEALTHY) *
+        cov_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
+        cov_dis_healthy_cl_ceftaroline^(1 - DIS_HEALTHY) *
         (1 - RRT_HEMODIAL_ACTIVE) +
       exp(lcl_hemodialysis_ceftaroline) * RRT_HEMODIAL_ACTIVE
     vc_ceftaroline <- exp(lvc_ceftaroline + etalvc_ceftaroline) * allom_v * mat_vc *
-      e_dis_healthy_vc_ceftaroline^(1 - DIS_HEALTHY)
+      cov_dis_healthy_vc_ceftaroline^(1 - DIS_HEALTHY)
     q_ceftaroline  <- exp(lq_ceftaroline) * allom_cl
     vp_ceftaroline <- exp(lvp_ceftaroline + etalvp_ceftaroline) * allom_v
 

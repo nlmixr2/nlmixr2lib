@@ -30,7 +30,7 @@ Diack_2024_faricimab <- function() {
   dosing <- "vitreous"
 
   paper_specific_parameters <- c(
-    "e_form_faricimab_phase12_k_aqueous_humour_central",
+    "cov_form_faricimab_phase12_k_aqueous_humour_central",
     "lk_vitreous_aqueous_humour"
   )
 
@@ -159,17 +159,17 @@ Diack_2024_faricimab <- function() {
     lcl <- log(2.33); label("Apparent systemic plasma clearance CL at 80 kg male Phase 3 reference (L/day)") # Table 3 theta5: CL = 2.33 L/day (RSE 1.29%)
 
     # Covariate effects (Table 3 theta9-theta14; reference values from Figure 3).
-    e_wt_vc <- 1.00; label("Power exponent of WT/80 on VC (unitless)") # Table 3 theta9: VC,WT = 1.00 (RSE 10.6%); Fig 3 ref 80 kg
-    e_wt_cl <- 0.773; label("Power exponent of WT/80 on CL (unitless)") # Table 3 theta10: CLWT = 0.773 (RSE 4.88%); Fig 3 ref 80 kg
-    e_sexf_cl <- 0.863; label("Multiplicative female sex factor on CL (unitless)") # Table 3 theta11: CLfemale = 0.863 (RSE 1.56%)
-    e_form_faricimab_phase12_cl <- 0.816; label("Multiplicative Phase 1-2 formulation factor on CL (unitless)") # Table 3 theta12: CLformulation1 = 0.816 (RSE 1.71%); Fig 3 top-right
-    e_age_k_vitreous_aqueous_humour <- -0.533; label("Power exponent of AGE/65 on kVH (unitless)") # Table 3 theta13: kVH,age = -0.533 (RSE 6.46%); Fig 3 ref 65 yr
-    e_ada_pos_k_vitreous_aqueous_humour <- 1.30; label("Multiplicative treatment-emergent ADA factor on kVH (unitless)") # Table 3 theta14: kVH,ADA = 1.30 (RSE 1.5%; Results: 30.4% faster)
+    cov_wt_vc <- 1.00; label("Power exponent of WT/80 on VC (unitless)") # Table 3 theta9: VC,WT = 1.00 (RSE 10.6%); Fig 3 ref 80 kg
+    cov_wt_cl <- 0.773; label("Power exponent of WT/80 on CL (unitless)") # Table 3 theta10: CLWT = 0.773 (RSE 4.88%); Fig 3 ref 80 kg
+    cov_sexf_cl <- 0.863; label("Multiplicative female sex factor on CL (unitless)") # Table 3 theta11: CLfemale = 0.863 (RSE 1.56%)
+    cov_form_faricimab_phase12_cl <- 0.816; label("Multiplicative Phase 1-2 formulation factor on CL (unitless)") # Table 3 theta12: CLformulation1 = 0.816 (RSE 1.71%); Fig 3 top-right
+    cov_age_k_vitreous_aqueous_humour <- -0.533; label("Power exponent of AGE/65 on kVH (unitless)") # Table 3 theta13: kVH,age = -0.533 (RSE 6.46%); Fig 3 ref 65 yr
+    cov_ada_pos_k_vitreous_aqueous_humour <- 1.30; label("Multiplicative treatment-emergent ADA factor on kVH (unitless)") # Table 3 theta14: kVH,ADA = 1.30 (RSE 1.5%; Results: 30.4% faster)
 
     # Figure-derived formulation effect on kAH: plotted in Figure 3 top-left
     # ('Phase 1-2 formation on kAH', point estimate 0.717, 95% CI 0.623-0.812)
     # but omitted from Table 3 (which stops at theta14).
-    e_form_faricimab_phase12_k_aqueous_humour_central <- 0.717; label("Multiplicative Phase 1-2 formulation factor on kAH; figure-derived (unitless)") # digitised from Figure 3 top-left (0.717, 95% CI 0.623-0.812); omitted from Table 3
+    cov_form_faricimab_phase12_k_aqueous_humour_central <- 0.717; label("Multiplicative Phase 1-2 formulation factor on kAH; figure-derived (unitless)") # digitised from Figure 3 top-left (0.717, 95% CI 0.623-0.812); omitted from Table 3
 
     # Inter-individual variability (Table 3 Omega(1,1)-Omega(5,5), variances
     # and covariances on the log scale; Table 3 CV column is sqrt(omega^2)).
@@ -189,8 +189,8 @@ Diack_2024_faricimab <- function() {
     # individual exp(etaruv); see vignette Assumptions and deviations.
     propSd <- 0.414; label("Proportional residual error SD on plasma Cc, Phase 3 reference (fraction)") # Table 3 theta6: SDprop = 0.414 (RSE 1.44%)
     propSd_Caqueous_humour <- 0.414; label("Proportional residual error SD on aqueous humor Caqueous_humour, Phase 3 reference (fraction)") # Table 3 theta6: SDprop = 0.414, shared across AH and plasma
-    e_study_phase1_sd <- 0.614; label("Multiplicative Phase 1 study factor on proportional residual SD (unitless)") # Table 3 theta7: SDPhaseI = 0.614 (RSE 5.28%)
-    e_study_phase2_sd <- 0.788; label("Multiplicative Phase 2 study factor on proportional residual SD (unitless)") # Table 3 theta8: SDPhaseII = 0.788 (RSE 2.61%)
+    cov_study_phase1_sd <- 0.614; label("Multiplicative Phase 1 study factor on proportional residual SD (unitless)") # Table 3 theta7: SDPhaseI = 0.614 (RSE 5.28%)
+    cov_study_phase2_sd <- 0.788; label("Multiplicative Phase 2 study factor on proportional residual SD (unitless)") # Table 3 theta8: SDPhaseII = 0.788 (RSE 2.61%)
   })
 
   model({
@@ -201,16 +201,16 @@ Diack_2024_faricimab <- function() {
     #    male, ADA-negative, Phase 3 commercial formulation)
     v_vitreous <- exp(lv_vitreous)
     v_aqueous_humour <- exp(lv_aqueous_humour)
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
     k_vitreous_aqueous_humour <- exp(lk_vitreous_aqueous_humour + etalk_vitreous_aqueous_humour) *
-      (AGE / 65)^e_age_k_vitreous_aqueous_humour *
-      e_ada_pos_k_vitreous_aqueous_humour^ADA_POS
+      (AGE / 65)^cov_age_k_vitreous_aqueous_humour *
+      cov_ada_pos_k_vitreous_aqueous_humour^ADA_POS
     k_aqueous_humour_central <- exp(lk_aqueous_humour_central + etalk_aqueous_humour_central) *
-      e_form_faricimab_phase12_k_aqueous_humour_central^FORM_FARICIMAB_PHASE12
+      cov_form_faricimab_phase12_k_aqueous_humour_central^FORM_FARICIMAB_PHASE12
     cl <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      e_sexf_cl^SEXF *
-      e_form_faricimab_phase12_cl^FORM_FARICIMAB_PHASE12
+      (WT / 80)^cov_wt_cl *
+      cov_sexf_cl^SEXF *
+      cov_form_faricimab_phase12_cl^FORM_FARICIMAB_PHASE12
 
     # 3. Micro-constant
     kel <- cl / vc
@@ -228,7 +228,7 @@ Diack_2024_faricimab <- function() {
     Cc <- central / vc
 
     # 6. Residual error: proportional SD scaled by study phase and exp(etaruv)
-    ruv_scale <- e_study_phase1_sd^is_phase1 * e_study_phase2_sd^STUDY_PHASE2 * exp(etaruv)
+    ruv_scale <- cov_study_phase1_sd^is_phase1 * cov_study_phase2_sd^STUDY_PHASE2 * exp(etaruv)
     propSd_i <- propSd * ruv_scale
     propSd_Caqueous_humour_i <- propSd_Caqueous_humour * ruv_scale
 

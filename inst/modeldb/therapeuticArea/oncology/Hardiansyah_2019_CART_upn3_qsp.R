@@ -42,7 +42,7 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
 
   # The CLL B-cell pool and the four CAR T-cell phenotype/site states are
   # paper-mechanistic QSP compartments with no canonical analogue in
-  # inst/references/compartment-names.md; see that file's
+  # data-raw/registers/compartments/; see that file's
   # "Paper-specific compartments" section. The three cytokine states are
   # canonical members of the inflammatory-mediator family (`il6` was
   # already registered; `il10` and `ifng` were registered alongside this

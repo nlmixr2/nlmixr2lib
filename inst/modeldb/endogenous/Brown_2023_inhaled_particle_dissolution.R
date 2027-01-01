@@ -96,7 +96,7 @@ Brown_2023_inhaled_particle_dissolution <- function() {
 
   # Respiratory-tract regions and bookkeeping integrals are paper-mechanistic
   # states, not canonical PK compartments; declare them so the convention
-  # checker does not flag the names (see compartment-names.md,
+  # checker does not flag the names (see data-raw/registers/compartments/,
   # "Paper-specific compartments").
   paper_specific_compartments <- c(
     "extrathoracic",

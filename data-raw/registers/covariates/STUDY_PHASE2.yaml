@@ -23,6 +23,7 @@ example_models:
 - Takada_2022_roxadustat.R
 - Hughes_2025_ervogastat.R
 - Hughes_2025_ervogastat_clesacostat_liverfat.R
+- Melin_2022_dapagliflozin.R
 notes: Introduced because `STUDY_PHASE3` alone can only express a two-way phase III
   versus everything-else split, which is what its founding example `Rich_2026_momelotinib.R`
   needed. `STUDY_PHASE2A` / `STUDY_PHASE2B` are vupanorsen-specific single-study indicators

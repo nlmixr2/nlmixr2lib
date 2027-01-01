@@ -15,7 +15,9 @@ source_aliases:
   note: '`AUC_mAb` (for donanemab) -- printed name in van Maanen 2025 Eq 6 and Figure
     1.'
   from: bullet
-example_models: vanMaanen_2025_amyloid.R
+example_models:
+- vanMaanen_2025_amyloid.R
+- vanMaanen_2025_amyloid_page11724.R
 notes: 'Reference: set to 0 in periods where donanemab is not administered. Reference
   regimen (Table S3): TRAILBLAZER-ALZ 1/2/4 titration to 1400 mg IV Q4W after 3 loading
   doses of 10 mg/kg IV Q4W. Specific scope. Sibling anti-A-beta mAb AUC canonicals

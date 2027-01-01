@@ -17,7 +17,7 @@ Fu_2023_cardiovascular_qsp <- function() {
   # Paper-mechanistic ODE states of the CVS system (Fu 2023 Suppl. S1 $MODEL:
   # COMP(HR), COMP(SVT), COMP(TPR)). Declared here so checkModelConventions()
   # accepts them as legitimate paper-specific compartments without requiring
-  # generic canonicalisation -- see compartment-names.md section "Paper-specific
+  # generic canonicalisation -- see data-raw/registers/compartments/ section "Paper-specific
   # compartments" and the Bizzotto 2016 / Yuan 2019 / FehlingKaschek 2019
   # precedents. If additional cardiovascular-systems models are added later
   # (Snelder 2013, Snelder 2014, van Rijn 2011 dog CVS, etc.) these three

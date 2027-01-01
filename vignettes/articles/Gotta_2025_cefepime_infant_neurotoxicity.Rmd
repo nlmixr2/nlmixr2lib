@@ -95,9 +95,9 @@ project in Supplemental Data S1. The two sources agree on every number.
 |---|---|---|
 | `lcl` (typical CL at 9 kg, eGFR 153) | 1.21 L/h | Gotta 2025 Eq. 3; Suppl. Data S1 `Clpop` |
 | `lvc` (typical Vc at 9 kg) | 4.8 L | Gotta 2025 Eq. 4; Suppl. Data S1 `Vpop` |
-| `e_wt_cl` | 0.75 (fixed) | Gotta 2025 Eq. 3 `(weight/9)^0.75` |
-| `e_wt_vc` | 1.00 (fixed) | Gotta 2025 Eq. 4 (linear in weight) |
-| `e_crcl_cl` | 0.37 | Gotta 2025 Eq. 3; Suppl. Data S1 `theGFR` |
+| `cov_wt_cl` | 0.75 (fixed) | Gotta 2025 Eq. 3 `(weight/9)^0.75` |
+| `cov_wt_vc` | 1.00 (fixed) | Gotta 2025 Eq. 4 (linear in weight) |
+| `cov_crcl_cl` | 0.37 | Gotta 2025 Eq. 3; Suppl. Data S1 `theGFR` |
 | `wt_ref`, `crcl_ref` | 9 kg, 153 mL/min/1.73 m2 | Gotta 2025 Eq. 3 / Eq. 4 denominators |
 | `etalcl`, `etalvc` variances | 0.39^2, 0.35^2 | Gotta 2025 Sec. 2.2.2; Suppl. Data S1 `sdCl`, `sdV` |
 | `etalcl`/`etalvc` covariance | 0.5 x 0.39 x 0.35 | Suppl. Data S1 `corr_Cl_V` (see Errata) |
@@ -121,9 +121,9 @@ matters -- see the sign erratum below.
 |---|---|---|
 | `lvc` (typical Vc at 3.352 kg) | 2.07 L | Zhao 2020 Table 3, theta_1 (RSE 8.40%) |
 | `lcl` (typical CL at reference covariates) | 0.589 L/h | Zhao 2020 Table 3, theta_2 (RSE 6.20%) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1.00 (fixed a priori) | Zhao 2020 Results, "Covariate Analysis" |
-| `e_page_cl` | 1.16 | Zhao 2020 Table 3, theta_3 (RSE 49.5%) |
-| `e_creat_cl` | **-0.218** | Zhao 2020 Table 3, `RF = 1/(CREA/28.5)^theta_4`, theta_4 = 0.218 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1.00 (fixed a priori) | Zhao 2020 Results, "Covariate Analysis" |
+| `cov_page_cl` | 1.16 | Zhao 2020 Table 3, theta_3 (RSE 49.5%) |
+| `cov_creat_cl` | **-0.218** | Zhao 2020 Table 3, `RF = 1/(CREA/28.5)^theta_4`, theta_4 = 0.218 |
 | `wt_ref`, `page_ref`, `creat_ref` | 3.352 kg, 40 weeks, 28.5 umol/L | Zhao 2020 Table 3 denominators; Table 1 medians |
 | `etalcl`, `etalvc` variances | 0.153^2, 0.268^2 | Zhao 2020 Table 3 IIV 15.3% / 26.8% |
 | `propSd` | 0.366 | Zhao 2020 Table 3, residual variability 36.6% |
@@ -667,18 +667,18 @@ neonates, the sign controls whether the age groups separate:
 m3_gotta_sign <- rxode2::rxode(function() {
   ini({
     lvc <- log(2.07); lcl <- log(0.589)
-    e_wt_cl <- fixed(0.75); e_wt_vc <- fixed(1.00)
-    e_page_cl <- 1.16
-    e_creat_cl <- 0.218      # Gotta 2025 Suppl. Methods S1 as printed (sign error)
+    cov_wt_cl <- fixed(0.75); cov_wt_vc <- fixed(1.00)
+    cov_page_cl <- 1.16
+    cov_creat_cl <- 0.218      # Gotta 2025 Suppl. Methods S1 as printed (sign error)
     wt_ref <- fixed(3.352); page_ref <- fixed(40); creat_ref <- fixed(28.5)
     etalcl ~ 0.023409; etalvc ~ 0.071824
     propSd <- 0.366
   })
   model({
     pma_wk <- PAGE * 4.35
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl *
-      (pma_wk / page_ref)^e_page_cl * (CREAT / creat_ref)^e_creat_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl *
+      (pma_wk / page_ref)^cov_page_cl * (CREAT / creat_ref)^cov_creat_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     kel <- cl / vc
     d/dt(central) <- -kel * central
     Cc <- central / vc

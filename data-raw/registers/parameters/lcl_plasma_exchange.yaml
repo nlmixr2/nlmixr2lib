@@ -20,7 +20,7 @@ example_models:
 - FDA_2011_eculizumab.R
 - FDA_2011_eculizumab_prospective.R
 notes: Ratified by the maintainers 2026-12-25; `plasma_exchange` is registered in
-  `R/conventions.R::clComponents` so covariate effects on this arm classify as `e_<cov>_cl_plasma_exchange`.
+  `R/conventions.R::clComponents` so covariate effects on this arm classify as `cov_<cov>_cl_plasma_exchange`.
   Spelled out in full (matching `lcl_hemodialysis` and `lclmax_hemoadsorption`) rather
   than abbreviated to `lcl_pe`, and distinct from lipoprotein apheresis (`lkout_apheresis`
   / `APHERESIS_LIPO_ACTIVE`).

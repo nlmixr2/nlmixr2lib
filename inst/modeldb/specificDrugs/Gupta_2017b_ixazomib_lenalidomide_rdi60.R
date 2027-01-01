@@ -72,14 +72,14 @@ Gupta_2017b_ixazomib_lenalidomide_rdi60 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 6: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_INF.
+    # Gupta 2017 Figure 6: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_INF.
     # No coefficient is printed (Results: 'The relationship was significant
     # (p < 0.0001)'). Both values are a straight-line fit on the logit scale
     # to the fitted (black) curve over 400-2000 ng*h/mL, where the curve is
     # drawn through dense data; the vignette checks them against the
     # per-quartile counts printed in the panel.
     logit_ref <- 3.480; label("Logit of the probability of a lenalidomide RDI >= 60 percent at zero ixazomib exposure (unitless)") # figure-derived: Figure 6 fitted curve; observed 295/347, quartiles 81/87, 80/87, 71/87, 63/86
-    e_auc_logit <- -0.0012978; label("Log-odds of a lenalidomide RDI >= 60 percent per 1 ng*h/mL increase in AUC_IXAZ_INF (unitless)") # figure-derived: Figure 6 fitted curve (no coefficient printed; Results p < 0.0001)
+    cov_auc_logit <- -0.0012978; label("Log-odds of a lenalidomide RDI >= 60 percent per 1 ng*h/mL increase in AUC_IXAZ_INF (unitless)") # figure-derived: Figure 6 fitted curve (no coefficient printed; Results p < 0.0001)
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -90,7 +90,7 @@ Gupta_2017b_ixazomib_lenalidomide_rdi60 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_lenalidomide_rdi60 <- logit_ref + e_auc_logit * AUC_IXAZ_INF
+    logit_lenalidomide_rdi60 <- logit_ref + cov_auc_logit * AUC_IXAZ_INF
 
     prob_lenalidomide_rdi60 <- expit(logit_lenalidomide_rdi60)
 

@@ -2,7 +2,7 @@ names:
 - serum_phosphorus
 role: Absolute serum inorganic phosphate concentration, reported clinically as elemental
   phosphorus (mg/dL in US-convention papers), used as a PD output. The output-name
-  sibling of the `PHOS` covariate column in `covariate-columns.md`, and the serum-electrolyte
+  sibling of the `PHOS` covariate column in `data-raw/registers/covariates/`, and the serum-electrolyte
   sibling of `ca`. A change-from-baseline phosphorus endpoint is a different quantity
   and takes the `d_<name>` form (`d_serum_phosphorus`), not this name. Spelled out
   rather than the short `phos` per the 2026-10-08 maintainer ruling.

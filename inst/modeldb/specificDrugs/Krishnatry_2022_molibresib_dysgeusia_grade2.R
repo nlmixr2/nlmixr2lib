@@ -48,7 +48,7 @@ Krishnatry_2022_molibresib_dysgeusia_grade2 <- function() {
     # binomial GLM; the intercept is the logit at zero exposure.
     logit_ref <- -1.340
     label("Logit of the Grade 2+ dysgeusia probability at zero exposure (unitless)") # Table S3 'Dysgeusia' block, row 'GSK3529246 Cmax', Intercept -1.340 (Loglik -58.1, OFV 116.1)
-    e_conc_logit <- -0.00238
+    cov_conc_logit <- -0.00238
     label("Log-odds of Grade 2+ dysgeusia per ng/mL of GSK3529246 Cmax (mL/ng)") # Table S3 'Dysgeusia' block, row 'GSK3529246 Cmax', Slope -0.00238 (p = 0.073)
 
     # Bernoulli likelihood: the fixed additive residual below only gives
@@ -58,7 +58,7 @@ Krishnatry_2022_molibresib_dysgeusia_grade2 <- function() {
   })
 
   model({
-    logit_dysgeusia_grade2 <- logit_ref + e_conc_logit * CMAX_GSK3529246
+    logit_dysgeusia_grade2 <- logit_ref + cov_conc_logit * CMAX_GSK3529246
     prob_dysgeusia_grade2 <- expit(logit_dysgeusia_grade2)
     prob_dysgeusia_grade2 ~ add(addSd_prob_dysgeusia_grade2)
   })

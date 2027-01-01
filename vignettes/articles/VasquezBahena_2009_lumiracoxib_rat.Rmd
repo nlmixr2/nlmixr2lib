@@ -380,7 +380,7 @@ knitr::kable(
   same pattern as `Ide_2009_pravastatin.R` in this package.
 
 - **DOSE units.** The canonical `DOSE` covariate in
-  `inst/references/covariate-columns.md` is documented in mg; this model
+  `data-raw/registers/covariates/` is documented in mg; this model
   overrides per-`covariateData[[DOSE]]$units` to mg/kg because the source
   paper's `D50 = 4.3` estimate is on the mg/kg scale (Table 1). When
   constructing the event table, supply DOSE in mg/kg as a per-subject
@@ -388,7 +388,7 @@ knitr::kable(
   WT_kg` (Methods, Study design).
 
 - **CARRAGEENAN covariate.** Added as a new canonical entry in
-  `inst/references/covariate-columns.md` alongside this extraction. CARRAGEENAN
+  `data-raw/registers/covariates/` alongside this extraction. CARRAGEENAN
   = 1 selects the gamma-function synthesis rate
   `ks_cox2(t) = A * t^alpha * exp(-beta * t)` (Eq. 3); CARRAGEENAN = 0 selects
   the constant saline rate `ks_cox2_saline` (Table 3 footnote a). Both

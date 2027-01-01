@@ -154,15 +154,15 @@ Guan_2021_yimitasvir <- function() {
     ld1 <- log(2.17); label("Zero-order absorption duration Td in healthy volunteers (h)") # Table 3 'Td' = 2.17 h
     lfdepot <- fixed(log(1)); label("Relative bioavailability at doses <= 100 mg (unitless)") # Table 3 'F' = 1 (fixed); Eq. 3 theta_F
 
-    e_dose_fdepot <- fixed(0.129); label("Fractional decrease in F per 100 mg above 100 mg; Alpha (unitless)") # Table 3 'Alpha' = 0.129 (fixed); Eq. 3
+    cov_dose_fdepot <- fixed(0.129); label("Fractional decrease in F per 100 mg above 100 mg; Alpha (unitless)") # Table 3 'Alpha' = 0.129 (fixed); Eq. 3
 
-    e_meal_predose_4h_ka <- -1.71; label("Food status 1 (dosed >= 4 h after dinner) effect on ka, exponential (unitless)") # Table 3 'Ka ~ Food1' = -1.71
-    e_fed_highfat_ka <- -2.40; label("Food status 2 (high-fat meal) effect on ka, exponential (unitless)") # Table 3 'Ka ~ Food2' = -2.40
-    e_meal_predose_4h_fdepot <- -0.341; label("Food status 1 (dosed >= 4 h after dinner) effect on F, exponential (unitless)") # Table 3 'F ~ Food1' = -0.341
-    e_fed_highfat_fdepot <- -0.485; label("Food status 2 (high-fat meal) effect on F, exponential (unitless)") # Table 3 'F ~ Food2' = -0.485
-    e_sexf_cl <- -0.251; label("Female effect on CL/F, exponential (unitless)") # Table 3 'CL/F ~ Female' = -0.251
-    e_alt_cl <- -0.0950; label("Power exponent of ALT/31.6 on CL/F (unitless)") # Table 3 'CL/F ~ ALT' = -0.0950
-    e_hcv_pos_d1 <- -0.416; label("HCV patient effect on Td, exponential (unitless)") # Table 3 'Td ~ Patient' = -0.416
+    cov_meal_predose_4h_ka <- -1.71; label("Food status 1 (dosed >= 4 h after dinner) effect on ka, exponential (unitless)") # Table 3 'Ka ~ Food1' = -1.71
+    cov_fed_highfat_ka <- -2.40; label("Food status 2 (high-fat meal) effect on ka, exponential (unitless)") # Table 3 'Ka ~ Food2' = -2.40
+    cov_meal_predose_4h_fdepot <- -0.341; label("Food status 1 (dosed >= 4 h after dinner) effect on F, exponential (unitless)") # Table 3 'F ~ Food1' = -0.341
+    cov_fed_highfat_fdepot <- -0.485; label("Food status 2 (high-fat meal) effect on F, exponential (unitless)") # Table 3 'F ~ Food2' = -0.485
+    cov_sexf_cl <- -0.251; label("Female effect on CL/F, exponential (unitless)") # Table 3 'CL/F ~ Female' = -0.251
+    cov_alt_cl <- -0.0950; label("Power exponent of ALT/31.6 on CL/F (unitless)") # Table 3 'CL/F ~ ALT' = -0.0950
+    cov_hcv_pos_d1 <- -0.416; label("HCV patient effect on Td, exponential (unitless)") # Table 3 'Td ~ Patient' = -0.416
 
     # Table 3 Random effect rows 'CL/F' = 0.485, 'V1/F' = 0.736 read as SDs
     # (omega) and 'CL/F ~ V1/F' = 0.565 read as their correlation; the
@@ -175,17 +175,17 @@ Guan_2021_yimitasvir <- function() {
 
   model({
     # Eq. 5 exponential categorical effects; Eq. 4 median-normalised power
-    ka <- exp(lka + e_meal_predose_4h_ka * MEAL_PREDOSE_4H + e_fed_highfat_ka * FED_HIGHFAT)
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF) * (ALT / 31.6)^e_alt_cl
+    ka <- exp(lka + cov_meal_predose_4h_ka * MEAL_PREDOSE_4H + cov_fed_highfat_ka * FED_HIGHFAT)
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF) * (ALT / 31.6)^cov_alt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    d1 <- exp(ld1 + e_hcv_pos_d1 * HCV_POS)
+    d1 <- exp(ld1 + cov_hcv_pos_d1 * HCV_POS)
 
     # Eq. 3: F = theta_F for DOSE <= 100 mg, theta_F - Alpha * (DOSE - 100) / 100 above
-    fdose <- exp(lfdepot) - e_dose_fdepot * (DOSE - 100) / 100
+    fdose <- exp(lfdepot) - cov_dose_fdepot * (DOSE - 100) / 100
     if (DOSE <= 100) fdose <- exp(lfdepot)
-    fdepot <- fdose * exp(e_meal_predose_4h_fdepot * MEAL_PREDOSE_4H + e_fed_highfat_fdepot * FED_HIGHFAT)
+    fdepot <- fdose * exp(cov_meal_predose_4h_fdepot * MEAL_PREDOSE_4H + cov_fed_highfat_fdepot * FED_HIGHFAT)
 
     kel <- cl / vc
     k12 <- q / vc

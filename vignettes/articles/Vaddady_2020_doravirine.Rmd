@@ -64,11 +64,11 @@ str(readModelDb("Vaddady_2020_doravirine")()$population)
 | `lcl` (CL/F) | 6.21 L/h | Vaddady 2020 Table S1 |
 | `lvc` (V/F) | 159 L | Vaddady 2020 Table S1 |
 | `lfdepot` (F1, 30-120 mg) | 1 (fixed, reference) | Vaddady 2020 Table S1 |
-| `e_dose_lt30_fdepot` (F1, < 30 mg) | 1.20 | Vaddady 2020 Table S1 |
-| `e_dose_gt120_fdepot` (F1, > 120 mg) | 0.882 | Vaddady 2020 Table S1 |
-| `e_age_cl` | -0.00540 per year | Vaddady 2020 Table S1 |
-| `e_wt_vc` | 0.00788 per kg | Vaddady 2020 Table S1 |
-| `e_dis_healthy_vc` | -0.205 | Vaddady 2020 Table S1 ('Subject status on V') |
+| `cov_dose_lt30_fdepot` (F1, < 30 mg) | 1.20 | Vaddady 2020 Table S1 |
+| `cov_dose_gt120_fdepot` (F1, > 120 mg) | 0.882 | Vaddady 2020 Table S1 |
+| `cov_age_cl` | -0.00540 per year | Vaddady 2020 Table S1 |
+| `cov_wt_vc` | 0.00788 per kg | Vaddady 2020 Table S1 |
+| `cov_dis_healthy_vc` | -0.205 | Vaddady 2020 Table S1 ('Subject status on V') |
 | `CL = TVCL * (1 + theta * (AGE - 34))` | n/a | Vaddady 2020 Table S1 footnote |
 | `V = TVV * (1 + theta * (WT - 75)) * (1 + theta * DIS_HEALTHY)` | n/a | Vaddady 2020 Table S1 footnote (weight term); Yee 2019 Table 2 footnote (healthy-status term, flag = 1 for healthy volunteers) |
 | `etalcl` | 0.104 (33.1% CV) | Vaddady 2020 Table S1 |

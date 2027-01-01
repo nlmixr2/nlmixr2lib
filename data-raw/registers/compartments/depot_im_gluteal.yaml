@@ -12,7 +12,7 @@ notes: 'Composes the registered `depot_im` route with an injection-site token, k
   from a subcutaneous one, and `INJSITE_THIGH` is mostly a subcutaneous covariate.
   The generic `depot_im` stays route-only, for single-site IM models. The matching
   rate constants and bioavailabilities drop the `im_` infix (`lka_gluteal`, `lka_thigh`,
-  `lfdepot_thigh`; see `parameter-names.md`). Use this pair only when the model needs
+  `lfdepot_thigh`; see `data-raw/registers/parameters/`). Use this pair only when the model needs
   two simultaneous IM sites; a single-site model whose site is a covariate keeps `depot_im`
   with `INJSITE_<site>`. Ratified by the maintainers 2026-09-11.'
 gloss: canonical site-resolved intramuscular depots

@@ -46,7 +46,7 @@ Mi_2024_aditoprim_pbpk <- function() {
   # it exists so the published mass-balance identity (Supplementary
   # Material 3.1, `; Mass balance`) can be checked. There is no canonical
   # compartment for a metabolic elimination sink in
-  # inst/references/compartment-names.md, so it is declared here rather
+  # data-raw/registers/compartments/, so it is declared here rather
   # than silently extending the register. The sibling model
   # Mi_2023_cefquinome_pbpk.R declares its biliary sink `bile` the same
   # way.

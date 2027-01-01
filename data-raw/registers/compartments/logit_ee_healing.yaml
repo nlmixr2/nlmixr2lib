@@ -22,7 +22,7 @@ example_models: Howden_2025_antisecretory_mbma.R
 notes: 'Follows the transform-prefix output precedent of `logit_qol_ghs` (Zou 2026):
   the logit and the 0-100% rate are different quantities, so they carry different
   names. In an MBMA the random-effect and residual SDs on this scale are scaled per
-  arm by the arm''s standard error (`SE_ARM` in `inst/references/covariate-columns.md`).
+  arm by the arm''s standard error (`SE_ARM` in `data-raw/registers/covariates/`).
   Distinct from the `prob_<endpoint>` family, whose models observe a probability on
   the probability scale.'
 gloss: canonical logit-scale erosive esophagitis healing-rate output

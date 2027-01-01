@@ -79,14 +79,14 @@ covariate-aware tocilizumab popPK, use the standalone
 | `lgamma`                                                                                              | `log(0.64)`       | Frey 2013 Table 1, GAMMA |
 | `lBase`                                                                                               | `log(6.8)`        | Frey 2013 Table 1, Baseline DAS28 |
 | `ldmard`                                                                                              | `log(0.30)` ug/mL | Frey 2013 Table 1, DMARD effect |
-| `e_lil6_ec50` (log IL-6 on EC50)                                                                      | `-4.4`            | Frey 2013 Table 2, EC50 row |
-| `e_sexm_emax` (+11% Emax in males)                                                                    | `0.11`            | Frey 2013 Table 2, SEX row |
-| `e_race_amind_oth_kout` (-25% Kout in Asian/AmInd/Other)                                                        | `-0.25`           | Frey 2013 Table 2, RACE row |
-| `e_blhaq_base` (HAQ on BASE)                                                                          | `0.043`           | Frey 2013 Table 2, HAQ row (see Errata) |
-| `e_lil6_base` (log IL-6 on BASE)                                                                      | `0.13`            | Frey 2013 Table 2, log-IL-6-on-BASE row |
-| `e_pain_base` (PAIN on BASE)                                                                          | `0.062`           | Frey 2013 Table 2, PAIN row (see Errata) |
-| `e_blphyvas_base` (VASP on BASE)                                                                      | `0.13`            | Frey 2013 Table 2, VASP row |
-| `e_lil6_dmard` (log IL-6 on DMARD)                                                                    | `-6.4`            | Frey 2013 Table 2, log-IL-6-on-DMARD row |
+| `cov_lil6_ec50` (log IL-6 on EC50)                                                                      | `-4.4`            | Frey 2013 Table 2, EC50 row |
+| `cov_sexm_emax` (+11% Emax in males)                                                                    | `0.11`            | Frey 2013 Table 2, SEX row |
+| `cov_race_amind_oth_kout` (-25% Kout in Asian/AmInd/Other)                                                        | `-0.25`           | Frey 2013 Table 2, RACE row |
+| `cov_blhaq_base` (HAQ on BASE)                                                                          | `0.043`           | Frey 2013 Table 2, HAQ row (see Errata) |
+| `cov_lil6_base` (log IL-6 on BASE)                                                                      | `0.13`            | Frey 2013 Table 2, log-IL-6-on-BASE row |
+| `cov_pain_base` (PAIN on BASE)                                                                          | `0.062`           | Frey 2013 Table 2, PAIN row (see Errata) |
+| `cov_blphyvas_base` (VASP on BASE)                                                                      | `0.13`            | Frey 2013 Table 2, VASP row |
+| `cov_lil6_dmard` (log IL-6 on DMARD)                                                                    | `-6.4`            | Frey 2013 Table 2, log-IL-6-on-DMARD row |
 | `var(etalEC50)`                                                                                       | `log(1.70^2 + 1) = 1.358`     | Frey 2013 Table 1, EC50 IIV 170% CV |
 | `var(etalEmax)`                                                                                       | `log(0.11^2 + 1) = 0.01203`   | Frey 2013 Table 1, Emax IIV 11% CV |
 | `cov(etalEC50, etalEmax)`                                                                             | `0.44 * sqrt(1.358 * 0.01203) = 0.05626` | Frey 2013 Table 1, EC50-Emax correlation 0.44 |

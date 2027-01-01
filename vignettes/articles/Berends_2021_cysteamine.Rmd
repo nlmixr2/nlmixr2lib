@@ -65,8 +65,8 @@ The same information is available programmatically via
 | `lvc` (V1/F, 70 kg) | 135.88 L | Table S1 |
 | `lq` (Q/F, 70 kg) | 26.11 L/h | Table S1 |
 | `lvp` (V2/F, 70 kg) | 186.64 L | Table S1 |
-| `e_wt_cl_q` | 0.75 (fixed) | Table S1 footnote; Data S1 Methods |
-| `e_wt_vc_vp` | 1 (fixed) | Table S1 footnote; Data S1 Methods |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table S1 footnote; Data S1 Methods |
+| `cov_wt_vc_vp` | 1 (fixed) | Table S1 footnote; Data S1 Methods |
 | `lka_ir` (Cystagon ka) | 2.84 1/h | Table S1 |
 | `lka_sr` (PO-001 ka) | 0.33 1/h | Table S1 |
 | `ld1_sr` (PO-001 zero-order duration) | 1.50 h | Table S1 |

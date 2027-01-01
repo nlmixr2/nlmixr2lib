@@ -87,8 +87,8 @@ names(readModelDb("Baklouti_2021_iohexol_dog")()$covariatesDataExcluded)
 | `lvp` (theta_V2) | 0.058 L/kg | Table 2 (SE 0.00387, RSE 6.64%) |
 | `lq` (theta_Q) | 0.0034 L/min/kg | Table 2 (SE 0.00042, RSE 12.21%) |
 | Covariate model `ln(Cl) = ln(theta_Cl) + theta_1 1[CKD+] + theta_2 ccreatinine + eta_Cl` | n/a | Results, "Population Pharmacokinetics", display equation |
-| `e_dis_renal_cl` (theta_1) | -0.379 | Table 2, row "theta 1 (diseased dogs)" (SE 0.07002, RSE 18.49%) |
-| `e_creat_cl` (theta_2) | -0.421 dL/mg | Table 2, row "theta 2 (creatinine)" (SE 0.05356, RSE 12.72%) |
+| `cov_dis_renal_cl` (theta_1) | -0.379 | Table 2, row "theta 1 (diseased dogs)" (SE 0.07002, RSE 18.49%) |
+| `cov_creat_cl` (theta_2) | -0.421 dL/mg | Table 2, row "theta 2 (creatinine)" (SE 0.05356, RSE 12.72%) |
 | Creatinine centring value | 1.47 mg/dL | Not printed ("centered around an average value"); Table 1 cohort mean. Confirmed by the Table 3 reproduction below |
 | `etalcl` variance | 0.208^2 | Table 2, row "eta Cl" = 0.208, a Monolix standard deviation |
 | `etalvc` variance | 0.248^2 | Table 2, row "eta V1" = 0.248 (SD) |
@@ -148,8 +148,8 @@ examples <- tibble::tibble(
   dplyr::mutate(
     id = dplyr::row_number(),
     cl_typical = exp(
-      theta[["lcl"]] + theta[["e_dis_renal_cl"]] * DIS_RENAL +
-        theta[["e_creat_cl"]] * (CREAT - creat_ref)
+      theta[["lcl"]] + theta[["cov_dis_renal_cl"]] * DIS_RENAL +
+        theta[["cov_creat_cl"]] * (CREAT - creat_ref)
     )
   )
 
@@ -479,8 +479,8 @@ sampling_grid <- c(30, 60, 90, 120, 150, 180)
 
 ind_par <- function(eta, dis_renal, creat) {
   list(
-    cl = exp(theta[["lcl"]] + theta[["e_dis_renal_cl"]] * dis_renal +
-      theta[["e_creat_cl"]] * (creat - creat_ref) + eta[1]),
+    cl = exp(theta[["lcl"]] + theta[["cov_dis_renal_cl"]] * dis_renal +
+      theta[["cov_creat_cl"]] * (creat - creat_ref) + eta[1]),
     vc = exp(theta[["lvc"]] + eta[2]),
     vp = exp(theta[["lvp"]] + eta[3]),
     q = exp(theta[["lq"]])

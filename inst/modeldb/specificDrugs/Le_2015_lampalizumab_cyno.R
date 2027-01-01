@@ -91,7 +91,7 @@ Le_2015_lampalizumab_cyno <- function() {
     # Le 2015 Discussion (page 293): "the quasi-steady state equilibrium
     # constant K_ss was fixed to the in vitro measured value of the
     # dissociation equilibrium constant (K_D) of 11.7 pM (Loyet et al.
-    # 2014)". log() inside fixed() per parameter-names.md.
+    # 2014)". log() inside fixed() per data-raw/registers/parameters/.
     # ------------------------------------------------------------------
     lkss <- fixed(log(1.17e-5));  label("Quasi-steady-state binding constant K_ss; in-vitro K_D 11.7 pM = 1.17e-5 nmol/mL from Loyet 2014 (nmol/mL)")  # Le 2015 text page 290, Loyet 2014 K_D
 

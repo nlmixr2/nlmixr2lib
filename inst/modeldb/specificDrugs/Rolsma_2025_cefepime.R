@@ -45,7 +45,7 @@ Rolsma_2025_cefepime <- function() {
         "of age) or the Schwartz bedside equation (subjects up to 12 years)'.",
         "The value is a raw mL/min clearance and is NOT BSA-normalized,",
         "matching the raw-mL/min variant of the canonical CRCL column (see",
-        "the CRCL entry in inst/references/covariate-columns.md and the",
+        "the CRCL entry in data-raw/registers/covariates/ and the",
         "Georges_2009_ceftazidime.R / Delattre_2010_amikacin.R / ",
         "Chen_2023_nemonoxacin.R precedents). Note the two-formula",
         "construction: Cockcroft-Gault above 12 years of age, Schwartz",

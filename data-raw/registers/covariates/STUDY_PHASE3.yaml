@@ -24,6 +24,7 @@ example_models:
 - Javidi_2026_psoriaticDisease_bridging_mbma.R
 - Javidi_2026_psa_acr50_acr70_wk16_mbma.R
 - Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+- Roshammar_2021_dabigatran.R
 - Ide_2022_elotuzumab.R
 - Willmann_2019_moxifloxacin.R
 - Li_2021_tedizolid.R

@@ -241,16 +241,16 @@ Greppmair_2026_piperacillin <- function() {
     lq <- log(15.5533)
     label("Intercompartmental clearance (L/h)") # Supplement 2.3 THETA(6) = 15.5533; Table 2 'Intercompartmental clearance [L/h] 15.6 (20.4)'
 
-    e_ibw_cl <- fixed(0.75)
+    cov_ibw_cl <- fixed(0.75)
     label("Allometric exponent of IBW on CL (unitless)") # Supplement 2.3 THETA(8) = 0.75 FIX; supplement 1.2 'fixed exponent of 0.75'
-    e_ibw_vc <- fixed(1)
+    cov_ibw_vc <- fixed(1)
     label("Allometric exponent of IBW on V1 (unitless)") # Supplement 2.3 THETA(7) = 1 FIX; supplement 1.2 'exponent of 1'
 
-    e_crcl_cl <- 0.637238
+    cov_crcl_cl <- 0.637238
     label("Power exponent of Cockcroft-Gault creatinine clearance on CL (unitless)") # Supplement 2.3 THETA(9) = 0.637238; Table 2 'COV_CL_CG 0.64 (6.5)'
-    e_procalcitonin_cl <- -0.178393
+    cov_procalcitonin_cl <- -0.178393
     label("Power exponent of procalcitonin on CL (unitless)") # Supplement 2.3 THETA(10) = -0.178393; Table 2 'COV_CL_PCT -0.18 (9.4)'
-    e_alb_cl <- 0.617027
+    cov_alb_cl <- 0.617027
     label("Power exponent of serum albumin on CL (unitless)") # Supplement 2.3 THETA(11) = 0.617027; Table 2 'COV_CL_ALB 0.62 (37.6)'
 
     # IIV variances from the NONMEM $OMEGA. Table 2 prints the SD 0.36 and
@@ -308,11 +308,11 @@ Greppmair_2026_piperacillin <- function() {
     # CL = 6.25 * (IBW/56.45)^0.75 * (GFRCG/60.35)^0.64 * (PCT/2.05)^-0.18
     #      * (ALB/2.5)^0.62 * exp(ETA_CL + IOV_CL)
     # V1 = 9.74 * (IBW/56.45)^1 * exp(ETA_V1); V2 = 9.63; Q = 15.6
-    cl <- exp(lcl + etalcl + iov_cl) * (IBW / 56.45)^e_ibw_cl *
-      (CRCL / 60.35)^e_crcl_cl *
-      (PROCALCITONIN / 2.05)^e_procalcitonin_cl *
-      (alb_gdL / 2.5)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (IBW / 56.45)^e_ibw_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (IBW / 56.45)^cov_ibw_cl *
+      (CRCL / 60.35)^cov_crcl_cl *
+      (PROCALCITONIN / 2.05)^cov_procalcitonin_cl *
+      (alb_gdL / 2.5)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (IBW / 56.45)^cov_ibw_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

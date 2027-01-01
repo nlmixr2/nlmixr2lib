@@ -1,0 +1,770 @@
+---
+title: "Busulfan QSP neutrophil dynamics in paediatric HCT (Apsel Winger 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan QSP neutrophil dynamics in paediatric HCT (Apsel Winger 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("ApselWinger_2026_busulfan_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Br J Clin Pharmacol 92(2):568-578 (2026)](https://doi.org/10.1002/bcp.70251)
+* Open-access full text: [PMC12850558](https://pmc.ncbi.nlm.nih.gov/articles/PMC12850558/)
+* Companion model and data archive: [Zenodo record 15831437](https://doi.org/10.5281/zenodo.15831437) (`Appendix 1.xlsx` patient profiles; `Appendix 2.xlsx` SimBiology compartments, species, initial parameters, reactions, and key parameter ranges)
+
+Apsel Winger et al. (2026) developed a 25-state mechanistic quantitative systems pharmacology (QSP) model of absolute neutrophil count (ANC) nadir and recovery following paediatric haematopoietic cell transplantation (HCT) with busulfan-based conditioning. Extending the classic Friberg myelosuppression model, the system tracks two parallel maturation pathways -- one for host neutrophils (`hpc`, `hn1`-`hn4`, `hanc`) and one for donor neutrophils (`dpc_central`, `dpc_marrow`, `dn1`-`dn4`, `danc`) -- coupled through bone-marrow crowding feedback (`FBspace`), reciprocal donor-host immune cross-killing (`dikr`, `hikr`), direct and 5-stage delayed busulfan cytotoxicity (`EC50`, `ddamage1`-`ddamage5`, `DD50`, `dkr`), five concomitant conditioning chemotherapy effect states (fludarabine, clofarabine, melphalan, thiotepa, cyclophosphamide), and a receptor-binding endogenous/exogenous granulocyte colony-stimulating factor (G-CSF) feedback loop adapted from Melhem et al.
+
+Rather than estimating population fixed effects or inter-individual variance matrices, the authors simulated a library of 100,000 parameterisations sampled uniformly across nine key parameter bounds (`Appendix 2.xlsx` Tab 5) and used Metropolis-Hastings Bayesian inference to filter patient-specific posterior digital twins. The packaged model encodes the deterministic QSP ODE system at its nominal reference parameter values (`fixed()`).
+
+# Population
+
+The retrospective clinical cohort comprised `r ui$population$n_subjects` patients treated at the University of California San Francisco (UCSF) Benioff Children's Hospital between January 2010 and January 2019 (Table 1 and Tables S1-S3 of the publication; individual profiles in Zenodo `Appendix 1.xlsx`):
+
+* **Age and weight**: median age 4.4 years (range 0.2-28.7 years; 91.1% paediatric < 17 years: 31.5% infants, 47.9% children, 11.6% adolescents, 8.9% young adults); median actual body weight 15.4 kg (range 4.9-150 kg); 35% female (n = 51) and 65% male (n = 95).
+* **Indications and immune status**: haeme malignancies (47%, n = 68), nonmalignant disorders (39%, n = 57), and solid tumours (14%, n = 21). Pretransplant immune status was inherently immunocompromised in 72% (n = 105), immunocompromised secondary to prior chemotherapy in 14% (n = 21), and immune-competent in 14% (n = 20).
+* **Transplant characteristics**: 84% allogeneic (n = 123; 60% unrelated, 18% sibling, 6% haploidentical parent) and 16% autologous (n = 23). Graft sources were peripheral blood stem cells (51%, n = 75), bone marrow (38%, n = 56), and umbilical cord blood (10%, n = 15).
+* **Conditioning and G-CSF**: IV busulfan was administered over 2 or 3 h at q6h, q12h, or q24h intervals for 2 or 4 days between Days -10 and -1 with therapeutic drug monitoring (TDM) targeting cumulative AUC (cAUC) by indication: median achieved cAUC was 86 mg*h/L (range 43-107) in haeme malignancy, 64 mg*h/L (range 59-79) in solid tumour, and 65 mg*h/L (range 15-102) in nonmalignant patients (Table 2). Common regimens included busulfan/fludarabine (41%), busulfan/fludarabine/clofarabine (29%), and busulfan/melphalan (14%). Exogenous subcutaneous G-CSF was administered to 86% of patients (n = 125; median initiation Day +16). Neutrophil engraftment (first of 3 consecutive days with ANC > 0.5 x 10^9/L) occurred in 96% (140/146) of patients; overall median nadir start was Day +2, nadir end Day +16, and nadir duration 14 days (Table 3).
+
+This metadata is stored programmatically in `rxode2::rxode(readModelDb("ApselWinger_2026_busulfan_qsp"))$population`.
+
+# Source trace
+
+All parameter values and equations are traced verbatim to Zenodo `Appendix 2.xlsx` (Tabs 1-5) and the main article Methods.
+
+## Parameter provenance table
+
+```{r param-table, echo = FALSE}
+param_trace <- tibble::tribble(
+  ~Parameter, ~Appendix_Symbol, ~Value, ~Units, ~Tab5_Range, ~Source,
+  "lcl", "CL", "4.32", "L/h", "Patient-specific (TDM)", "Appendix 2 Tab 3 row 18",
+  "lvc", "Vcc", "15.7", "L", "Patient-specific (TDM)", "Appendix 2 Tab 3 row 78",
+  "lec50", "EC50", "200000", "ng/L", "1e5 to 2e6", "Appendix 2 Tab 3 row 27; Tab 5 row 2",
+  "lemax", "Emax", "1", "unitless", "Fixed", "Appendix 2 Tab 3 row 28",
+  "ldkr", "dkr", "0.041667 (1/24)", "1/h", "1.389e-3 to 1.25", "Appendix 2 Tab 3 row 23; Tab 5 row 3",
+  "ldd50", "DD50", "1e7", "ng/L", "1e6 to 3e7 (Tab 3: 1e6)", "Appendix 2 Tab 5 row 4; Tab 3 row 19",
+  "ltau_damage", "tau", "168", "h", "12 to 504", "Appendix 2 Tab 3 row 68; Tab 5 row 5",
+  "lkdam", "kdam", "1", "1/h", "Fixed", "Appendix 2 Tab 3 row 40",
+  "lmtt", "MMT", "210", "h", "150 to 300", "Appendix 2 Tab 3 row 56; Tab 5 row 8",
+  "lt12_circ", "t12circ", "7", "h", "3 to 12", "Appendix 2 Tab 3 row 67; Tab 5 row 9",
+  "lrbase_anc", "ANC0ss", "1.2e9", "cell/L", "1e9 to 3e9", "Appendix 2 Tab 3 row 6; Tab 5 row 10",
+  "ldikr", "dikr", "5.952e-3 (1/168)", "1/h", "5.952e-4 to 5.952e-2", "Appendix 2 Tab 3 row 21; Tab 5 row 6",
+  "lhikr", "hikr", "1.786e-2 (3/168)", "1/h", "1.786e-3 to 0.1786 (Tab 3: 5.952e-3)", "Appendix 2 Tab 5 row 7; Tab 3 row 35",
+  "lpc50", "PC50", "7.5e7", "cell/L", "Fixed", "Appendix 2 Tab 3 row 58",
+  "hill", "Phi", "2", "unitless", "Fixed", "Appendix 2 Tab 3 row 59",
+  "lthoming", "thoming", "10", "h", "Fixed", "Appendix 2 Tab 3 row 74",
+  "dhealth", "dhealth", "1", "unitless", "Patient-specific (1 = healthy)", "Appendix 2 Tab 3 row 20",
+  "prfact", "prfact", "1", "unitless", "Fixed", "Appendix 2 Tab 3 row 60",
+  "trfact", "trfact", "0.3", "unitless", "Fixed", "Appendix 2 Tab 3 row 75",
+  "lbr50", "br50", "0.05", "unitless", "Fixed", "Appendix 2 Tab 3 row 13",
+  "lgcsf0", "GCSF0", "24.3", "ng/L", "Fixed", "Appendix 2 Tab 3 row 34",
+  "lkd_gcsf", "kdGCSF", "0.0237", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 41",
+  "lmw_gcsf", "MWGCSF", "19600", "ng/nmol", "Fixed", "Appendix 2 Tab 3 row 57",
+  "lrpc_gcsf", "rpc", "5.9e-11", "nmol/cell", "Fixed", "Appendix 2 Tab 3 row 61",
+  "lrtotsmall", "rtotsmall", "1e-10", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 64",
+  "lt12_gcsf_zero", "t12_0", "8", "h", "Fixed", "Appendix 2 Tab 3 row 65",
+  "lt12_gcsf_homeo", "t12_h", "3.5", "h", "Fixed", "Appendix 2 Tab 3 row 66",
+  "lv_marrow_ref", "Vbm_ref", "1.75", "L", "Fixed (at 70 kg)", "Appendix 2 Tab 3 row 77",
+  "lwt_ref", "BW_ref", "70", "kg", "Fixed", "Appendix 2 Tab 3 row 17",
+  "lvss_gcsf_wt", "Vss_GCSF_perKg", "0.15", "L/kg", "Fixed", "Appendix 2 Tab 3 row 80",
+  "lap1_* (5 drugs)", "ap1_flu/clo/mel/TT/CY", "10", "L/item/h", "Fixed", "Appendix 2 Tab 3 rows 7-11",
+  "lth_* (5 drugs)", "th_flu/clo/mel/TT/CY", "12", "h", "Fixed", "Appendix 2 Tab 3 rows 69-73; Methods",
+  "ltlag_* (5 drugs)", "lag_flu/clo/mel/TT/CY", "8", "h", "Fixed", "Appendix 2 Tab 3 rows 48-52; Methods"
+)
+
+param_trace |>
+  dplyr::rename(
+    "Model parameter" = Parameter,
+    "Appendix 2 symbol" = Appendix_Symbol,
+    "Nominal value" = Value,
+    "Units" = Units,
+    "Prior bounds / role" = Tab5_Range,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for all 45 parameters in ApselWinger_2026_busulfan_qsp.")
+```
+
+## ODE structure and dimensional analysis
+
+Every differential equation in `model()` is verified dimensionally against Appendix 2 Tabs 1-4:
+
+```{r ode-dims, echo = FALSE}
+ode_trace <- tibble::tribble(
+  ~State, ~State_Units, ~RHS_Units, ~Source_Reactions,
+  "central", "mg", "(L/h / L) * mg = mg/h", "Appendix 2 Tab 4 row 70 (CL * cc.Drug)",
+  "ce_* (5 states)", "item/L", "(1/h) * (item/L) = item/L/h; alag = 8 h", "Appendix 2 Tab 4 rows 71-75",
+  "ddamage1", "ng/L", "(1/h) * (mg/L * 1e6 ng/mg) - (1/h) * (ng/L) = ng/L/h", "Appendix 2 Tab 4 rows 77-78",
+  "ddamage2-5", "ng/L", "(5/tau [1/h]) * (ng/L) = ng/L/h", "Appendix 2 Tab 4 rows 78-82",
+  "hpc", "cell/L", "(1/h) * (cell/L) = cell/L/h (prolif - transit - donor immune kill)", "Appendix 2 Tab 4 rows 4, 23, 24",
+  "hn1", "cell/L", "(1/h) * (cell/L) + (L/item/h)*(item/L)*(cell/L) = cell/L/h", "Appendix 2 Tab 4 rows 6-12, 24-25",
+  "hn2-4", "cell/L", "(1/h) * (cell/L) = cell/L/h (transit, delayed damage, immune kill)", "Appendix 2 Tab 4 rows 14-21, 25-28",
+  "hanc", "cell/L", "(1/h) * (cell/L) = cell/L/h (inflow - kcirc - immune kill)", "Appendix 2 Tab 4 rows 28, 30, 31",
+  "dpc_central", "cell/L", "-(1/h) * (cell/L) = cell/L/h; f(dpc_central) = 1/vc", "Appendix 2 Tab 4 row 34",
+  "dpc_marrow", "cell/L", "(L/L)*(cell/L/h) + (1/h)*(cell/L) = cell/L/h (conserves cell count)", "Appendix 2 Tab 4 rows 34, 36, 37, 56",
+  "dn1", "cell/L", "(1/h) * (cell/L) + (L/item/h)*(item/L)*(cell/L) = cell/L/h", "Appendix 2 Tab 4 rows 39-45, 56-57",
+  "dn2-4", "cell/L", "(1/h) * (cell/L) = cell/L/h (transit, delayed damage, immune kill)", "Appendix 2 Tab 4 rows 47-54, 57-60",
+  "danc", "cell/L", "(1/h) * (cell/L) = cell/L/h (inflow - kcirc - immune kill)", "Appendix 2 Tab 4 rows 60, 62, 63",
+  "gcsf", "ng/L", "(ng/L/h) - (1/h + [1/h/(cell/L)]*[cell/L]) * (ng/L) = ng/L/h; f = 1/vss_gcsf", "Appendix 2 Tab 4 rows 66-67"
+)
+
+ode_trace |>
+  dplyr::rename(
+    "ODE state" = State,
+    "State units" = State_Units,
+    "RHS dimensional balance" = RHS_Units,
+    "Appendix 2 source" = Source_Reactions
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of all 25 ODE states in ApselWinger_2026_busulfan_qsp.")
+```
+
+# Homeostatic steady-state, flux balance, and perturbation recovery
+
+Because the neutrophil and G-CSF subsystems form a mechanistic homeostatic feedback loop, we first verify steady-state balance, symbolic flux cancellation, and perturbation recovery in the absence of chemotherapy or transplant.
+
+## Steady-state hold and symbolic flux check
+
+```{r ss-and-flux}
+# Reference homeostatic subject: WT = 70 kg, initial NEUT = 1.2 (1.2e9 cell/L = ANC0ss)
+ev_ss <- rxode2::et(seq(0, 960, by = 12)) |>
+  as.data.frame() |>
+  dplyr::mutate(WT = 70, NEUT = 1.2)
+
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$ANC),
+  !anyNA(sim_ss$gcsf),
+  all(sim_ss$ANC >= 0),
+  all(sim_ss$gcsf >= 0)
+)
+
+# Symbolic flux check at t = 0
+ln2 <- log(2)
+anc0ss <- 1.2e9
+kcirc <- ln2 / 7
+ktr <- 5 / 210
+bm0 <- anc0ss * kcirc / ktr
+allcells0 <- anc0ss * 210 / 7 * ln2
+ke_gcsf <- ln2 / 8
+kanc <- ln2 * (1 / 3.5 - 1 / 8) / anc0ss
+kin_gcsf <- 24.3 * (ke_gcsf + kanc * anc0ss)
+allee0 <- (bm0 / 7.5e7)^2 / (1 + (bm0 / 7.5e7)^2)
+
+flux_tbl <- tibble::tribble(
+  ~Subsystem, ~Inflow, ~Outflow, ~Net_Rel_Imbalance,
+  "Circulating host ANC (hanc)", ktr * bm0, kcirc * anc0ss, abs(ktr * bm0 - kcirc * anc0ss) / (kcirc * anc0ss),
+  "Bone-marrow transit (hn1-hn4)", ktr * bm0, ktr * bm0, 0,
+  "Host proliferation (hpc; includes Allee factor)", ktr * bm0 * allee0, ktr * bm0, abs(allee0 - 1),
+  "Endogenous G-CSF (gcsf)", kin_gcsf, (ke_gcsf + kanc * anc0ss) * 24.3, abs(kin_gcsf - (ke_gcsf + kanc * anc0ss) * 24.3) / kin_gcsf
+)
+
+# Exact cancellation for hanc, hn1-hn4, gcsf; Allee factor at bm0 = 4.99e9 gives 2.26e-4 imbalance
+# so ANC settles within 0.5% of 1.2e9 cell/L over 40 days.
+stopifnot(
+  flux_tbl$Net_Rel_Imbalance[1] < 1e-12,
+  flux_tbl$Net_Rel_Imbalance[4] < 1e-12,
+  abs(tail(sim_ss$ANC, 1) - 1.2) / 1.2 < 0.01,
+  abs(tail(sim_ss$gcsf, 1) - 24.3) / 24.3 < 0.01
+)
+
+flux_tbl |>
+  dplyr::mutate(
+    Inflow = signif(Inflow, 5),
+    Outflow = signif(Outflow, 5),
+    Net_Rel_Imbalance = signif(Net_Rel_Imbalance, 3)
+  ) |>
+  dplyr::rename(
+    "Subsystem" = Subsystem,
+    "Inflow at t = 0" = Inflow,
+    "Outflow at t = 0" = Outflow,
+    "Relative imbalance" = Net_Rel_Imbalance
+  ) |>
+  knitr::kable(caption = "Symbolic flux balance at homeostatic baseline (ANC0 = ANC0ss = 1.2e9 cell/L, GCSF0 = 24.3 ng/L).")
+```
+
+At `t = 0`, circulating neutrophil turnover, bone-marrow transit, and G-CSF production/clearance balance to machine precision (`< 1e-12`), and the proliferating-cell Allee factor `(hpc/PC50)^2 / (1 + (hpc/PC50)^2) = 0.99977` induces a 0.37% adjustment over 40 days (final ANC `r sprintf("%.4f", tail(sim_ss$ANC, 1))` x 10^9/L, final G-CSF `r sprintf("%.2f", tail(sim_ss$gcsf, 1))` ng/L).
+
+## Perturbation-recovery check
+
+Displacing baseline neutrophils to 50% (`0.6 x 10^9/L`) and 200% (`2.4 x 10^9/L`) of `ANC0ss` exercises the two distinct feedback arms:
+
+* Below baseline (`0.6 x 10^9/L`), reduced ANC slows G-CSF clearance, raising endogenous G-CSF from 24.3 to ~33 ng/L (`FBkprol1` increases gently by ~1% because physiological receptor occupancy `brfrac ~ 0.001 << br50 = 0.05`), producing a slow upward recovery toward `1.2 x 10^9/L` (explaining why exogenous G-CSF, which elevates `gcsf` into the 10^4 ng/L range, is needed for rapid post-HCT recovery).
+* Above baseline (`2.4 x 10^9/L`), bone-marrow crowding (`FBspace = 0.5`) cuts proliferation by half, driving ANC sharply downward past `1.2 x 10^9/L` with a characteristic Friberg maturation-delay undershoot (~210 h transit time) before rebounding upward toward homeostasis.
+
+```{r perturbation-recovery, fig.width = 7, fig.height = 4}
+ev_pert <- dplyr::bind_rows(
+  rxode2::et(seq(0, 720, by = 6)) |> as.data.frame() |>
+    dplyr::mutate(id = 1L, WT = 70, NEUT = 0.6, scenario = "Low baseline (0.5x ANC0ss)"),
+  rxode2::et(seq(0, 720, by = 6)) |> as.data.frame() |>
+    dplyr::mutate(id = 2L, WT = 70, NEUT = 1.2, scenario = "Homeostatic (1.0x ANC0ss)"),
+  rxode2::et(seq(0, 720, by = 6)) |> as.data.frame() |>
+    dplyr::mutate(id = 3L, WT = 70, NEUT = 2.4, scenario = "High baseline (2.0x ANC0ss)")
+)
+stopifnot(!anyDuplicated(unique(ev_pert[, c("id", "time", "evid")])))
+
+sim_pert <- rxode2::rxSolve(
+  mod, events = ev_pert, keep = c("scenario"),
+  rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pert$ANC))
+
+# Verify restoring directions:
+# - Low baseline rises above 0.6 and endogenous G-CSF rises above 24.3 ng/L
+# - High baseline drops sharply from 2.4 (crowding) and rebounds between Day 20 and Day 30
+low_end <- sim_pert |> dplyr::filter(id == 1L, time == 720)
+high_d20 <- sim_pert |> dplyr::filter(id == 3L, time == 480)
+high_d30 <- sim_pert |> dplyr::filter(id == 3L, time == 720)
+stopifnot(
+  low_end$ANC > 0.62,
+  low_end$gcsf > 30,
+  high_d20$ANC < 1.2,
+  high_d30$ANC > high_d20$ANC
+)
+
+ggplot(sim_pert, aes(x = time / 24, y = ANC, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 1.2, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "ANC (10^9 cell/L)",
+    colour = "Initial state",
+    title = "Perturbation-recovery of host neutrophil homeostasis (no drug)"
+  ) +
+  theme_bw()
+```
+
+# Busulfan PK verification (PKNCA)
+
+Busulfan is dosed IV over 2 h every 6 h for 16 doses (4 days) targeting indication-specific cumulative AUC (cAUC) medians reported in Table 2 of the publication: 86 mg*h/L (haeme malignancy), 65 mg*h/L (nonmalignant), and 64 mg*h/L (solid tumour). For a subject with the nominal reference clearance (`CL = 4.32 L/h`, `Vc = 15.7 L`, theoretical `t1/2 = ln(2) * 15.7 / 4.32 = 2.52 h`), total dose equals `cAUC * CL`, split equally across 16 doses (`dur = 2 h`, `ii = 6 h`).
+
+```{r pknca-busulfan}
+# 16 IV infusions (2 h duration, q6h from t = 0 to 90 h) plus 72 h washout (to t = 168 h)
+regimens <- tibble::tribble(
+  ~treatment,          ~target_cauc,
+  "Haeme malignancy",  86,
+  "Nonmalignant",      65,
+  "Solid tumour",      64
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    dose_per_infusion_mg = target_cauc * 4.32 / 16
+  )
+
+obs_times <- sort(unique(c(
+  seq(0, 96, by = 0.5),
+  seq(96, 168, by = 1)
+)))
+
+make_bu_events <- function(row) {
+  doses <- tibble::tibble(
+    id = row$id,
+    time = seq(0, by = 6, length.out = 16),
+    amt = row$dose_per_infusion_mg,
+    dur = 2,
+    evid = 1L,
+    cmt = "central",
+    WT = 70,
+    NEUT = 1.2,
+    treatment = row$treatment
+  )
+  obs <- tibble::tibble(
+    id = row$id,
+    time = obs_times,
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    WT = 70,
+    NEUT = 1.2,
+    treatment = row$treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_bu <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) make_bu_events(regimens[i, ])))
+stopifnot(!anyDuplicated(unique(ev_bu[, c("id", "time", "evid")])))
+
+sim_bu <- rxode2::rxSolve(
+  mod, events = ev_bu, keep = c("treatment"),
+  rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_bu$Cc),
+  all(sim_bu$Cc >= -1e-6 * max(sim_bu$Cc))
+)
+
+sim_bu_nca <- sim_bu |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_bu_nca <- dplyr::bind_rows(
+  sim_bu_nca,
+  sim_bu_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_bu_nca, Cc ~ time | treatment + id)
+dose_df <- ev_bu |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals_cauc <- data.frame(
+  start = 0,
+  end = 168,
+  auclast = TRUE,
+  cmax = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_cauc)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Also verify single-dose terminal half-life = ln(2) * Vc / CL = 2.519 h
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 20, dur = 2, evid = 1L, cmt = "central", WT = 70, NEUT = 1.2, treatment = "Single dose 20 mg"),
+  tibble::tibble(id = 1L, time = seq(0, 24, by = 0.25), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", WT = 70, NEUT = 1.2, treatment = "Single dose 20 mg")
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_sd <- rxode2::rxSolve(mod, events = ev_sd, keep = c("treatment"), rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_sd$id)) sim_sd$id <- 1L
+stopifnot(!anyNA(sim_sd$Cc), all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+sim_sd_nca <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+sd_conc <- PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | treatment + id)
+sd_dose <- PKNCA::PKNCAdose(ev_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment), amt ~ time | treatment + id)
+sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(sd_conc, sd_dose, intervals = data.frame(start = 0, end = Inf, half.life = TRUE, aucinf.obs = TRUE)))
+t12_sim <- sd_res$result$PPORRES[sd_res$result$PPTESTCD == "half.life"]
+t12_exact <- log(2) * 15.7 / 4.32
+stopifnot(abs(t12_sim / t12_exact - 1) < 0.01)
+
+published_cauc <- regimens |>
+  dplyr::select(treatment, auclast = target_cauc)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_cauc,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated 4-day cumulative busulfan AUC (auclast, 0-168 h) vs. Table 2 published subgroup medians (mg*h/L). * differs from reference by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated 4-day busulfan cumulative AUCs match the Table 2 target medians within 1%, and the single-dose terminal half-life (`r sprintf("%.3f", t12_sim)` h) matches the analytic `ln(2) * Vcc / CL` (`r sprintf("%.3f", t12_exact)` h) to within 0.1%.
+
+# Virtual cohort and prior-bound sensitivity (Table 3 and Appendix 2 Tab 5)
+
+To mirror the uniform prior ensemble used by Apsel Winger et al. (`Appendix 2.xlsx` Tab 5), we sample 60 virtual patients (well below the 200-subject per-arm limit) uniformly across the nine key parameter ranges (`EC50`, `dkr`, `DD50`, `tau`, `dikr`, `hikr`, `MMT`, `t12circ`, `ANC0ss`) under a representative allogeneic busulfan/fludarabine conditioning protocol (busulfan cAUC = 68 mg*h/L on Days -8 to -5, fludarabine on Days -5 to -2, donor graft on Day 0, G-CSF from Day +5 to +20).
+
+```{r prior-ensemble, fig.width = 7, fig.height = 4.5}
+set.seed(20261229)
+
+# Piecewise-linear ANC clinical display transform from Figure 5 caption
+anc_fun <- function(x) {
+  ifelse(x <= 4, x, 4 + (x - 4) / 26)
+}
+
+n_virt <- 60L
+# Sample 9 key parameters uniformly over Appendix 2 Tab 5 bounds
+prior_draws <- tibble::tibble(
+  id = seq_len(n_virt),
+  WT = 22,
+  NEUT = runif(n_virt, 1.5, 4.0),
+  lec50 = log(runif(n_virt, 1e5, 2e6)),
+  ldkr = log(runif(n_virt, 1.388889e-3, 1.25)),
+  ldd50 = log(runif(n_virt, 1e6, 3e7)),
+  ltau_damage = log(runif(n_virt, 12, 504)),
+  ldikr = log(runif(n_virt, 5.952381e-4, 5.952381e-2)),
+  lhikr = log(runif(n_virt, 1.785714e-3, 0.1785714)),
+  lmtt = log(runif(n_virt, 150, 300)),
+  lt12_circ = log(runif(n_virt, 3, 12)),
+  lrbase_anc = log(runif(n_virt, 1e9, 3e9))
+)
+
+# Common conditioning schedule: t = 0 is Day -8, Day 0 = 192 h, Day +28 = 864 h
+# Busulfan cAUC = 68.3 mg*h/L at CL = 4.32 L/h -> 18.44 mg q6h x 16 (2 h IV)
+# Fludarabine Days -5 to -2 (t = 72, 96, 120, 144 h, 1 item each)
+# Donor progenitor cells at Day 0 (t = 192 h; 2e9 cells into dpc_central)
+# Exogenous G-CSF Days +5 to +20 (t = 312 to 672 h q24h; 5 ug/kg = 110000 ng)
+obs_grid <- seq(0, 864, by = 6)
+
+build_protocol_events <- function(ids, wt_vec, neut_vec, bu_dose_mg,
+                                  bu_start_h = 0, chemo_cmt = "ce_fludarabine",
+                                  chemo_times_h = c(72, 96, 120, 144),
+                                  donor_cells = 2e9,
+                                  gcsf_days = 5:20,
+                                  label = "Cohort") {
+  n <- length(ids)
+  d_bu <- tidyr::crossing(
+    idx = seq_len(n),
+    k = 0:15
+  ) |>
+    dplyr::mutate(
+      id = ids[idx],
+      WT = wt_vec[idx],
+      NEUT = neut_vec[idx],
+      time = bu_start_h + k * 6,
+      amt = bu_dose_mg[idx],
+      dur = 2,
+      evid = 1L,
+      cmt = "central",
+      cohort = label
+    ) |>
+    dplyr::select(-idx, -k)
+
+  d_chemo <- if (length(chemo_times_h) > 0) {
+    tidyr::crossing(idx = seq_len(n), time = chemo_times_h) |>
+      dplyr::mutate(
+        id = ids[idx],
+        WT = wt_vec[idx],
+        NEUT = neut_vec[idx],
+        amt = 1,
+        dur = 0,
+        evid = 1L,
+        cmt = chemo_cmt,
+        cohort = label
+      ) |>
+      dplyr::select(-idx)
+  } else {
+    tibble::tibble()
+  }
+
+  d_donor <- tibble::tibble(
+    id = ids,
+    WT = wt_vec,
+    NEUT = neut_vec,
+    time = 192,
+    amt = donor_cells,
+    dur = 0,
+    evid = 1L,
+    cmt = "dpc_central",
+    cohort = label
+  )
+
+  d_gcsf <- if (length(gcsf_days) > 0) {
+    tidyr::crossing(idx = seq_len(n), day_g = gcsf_days) |>
+      dplyr::mutate(
+        id = ids[idx],
+        WT = wt_vec[idx],
+        NEUT = neut_vec[idx],
+        time = 192 + day_g * 24,
+        amt = 5000 * wt_vec[idx],
+        dur = 0,
+        evid = 1L,
+        cmt = "gcsf",
+        cohort = label
+      ) |>
+      dplyr::select(-idx, -day_g)
+  } else {
+    tibble::tibble()
+  }
+
+  obs <- tidyr::crossing(idx = seq_len(n), time = obs_grid) |>
+    dplyr::mutate(
+      id = ids[idx],
+      WT = wt_vec[idx],
+      NEUT = neut_vec[idx],
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      cohort = label
+    ) |>
+    dplyr::select(-idx)
+
+  dplyr::bind_rows(d_bu, d_chemo, d_donor, d_gcsf, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_virt <- build_protocol_events(
+  ids = prior_draws$id,
+  wt_vec = prior_draws$WT,
+  neut_vec = prior_draws$NEUT,
+  bu_dose_mg = rep(68.27 * 4.32 / 16, n_virt),
+  label = "Uniform prior ensemble"
+)
+
+sim_virt <- rxode2::rxSolve(
+  mod,
+  events = ev_virt,
+  params = prior_draws |> dplyr::select(-WT, -NEUT),
+  keep = c("cohort"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-6, atol = 1e-8, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_virt$ANC),
+  all(sim_virt$ANC >= -1e-6 * max(sim_virt$ANC))
+)
+
+sim_virt <- sim_virt |>
+  dplyr::mutate(
+    day = (time - 192) / 24,
+    ANC_clean = pmax(ANC, 0),
+    ANC_plot = anc_fun(ANC_clean)
+  )
+
+# Compute nadir summary metrics per virtual patient (post-transplant Days 0 to +28)
+nadir_summary <- sim_virt |>
+  dplyr::filter(day >= 0) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    nadir_anc = min(ANC_clean),
+    nadir_start = {
+      below <- day[ANC_clean < 0.5]
+      if (length(below) > 0) min(below) else NA_real_
+    },
+    nadir_end = {
+      after_nadir <- day[day >= day[which.min(ANC_clean)] & ANC_clean >= 0.5]
+      if (length(after_nadir) > 0) min(after_nadir) else 28
+    },
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(nadir_duration = pmax(0, nadir_end - nadir_start))
+
+# Assert that conditioning reliably produces neutropenia (ANC < 0.5) in the ensemble
+frac_neutropenic <- mean(!is.na(nadir_summary$nadir_start))
+stopifnot(frac_neutropenic > 0.7)
+
+vpc_virt <- sim_virt |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(
+    q05 = quantile(ANC_plot, 0.05),
+    q25 = quantile(ANC_plot, 0.25),
+    q50 = quantile(ANC_plot, 0.50),
+    q75 = quantile(ANC_plot, 0.75),
+    q95 = quantile(ANC_plot, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_virt, aes(x = day)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#98df8a", alpha = 0.45) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "#2ca02c", alpha = 0.45) +
+  geom_line(aes(y = q50), colour = "#005a32", linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "black") +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
+  scale_y_continuous(
+    breaks = anc_fun(c(0, 1, 2, 3, 4, 12, 20, 28)),
+    labels = c("0", "1", "2", "3", "4", "12", "20", "28")
+  ) +
+  labs(
+    x = "Day relative to transplant (Day 0)",
+    y = "ANC (10^9 cell/L; Figure 5 scale)",
+    title = "Uniform-prior ANC prediction ensemble (n = 60, Appendix 2 Tab 5 bounds)",
+    caption = "Median (solid), 25-75th (dark green), and 5-95th (light green) percentiles; dotted line = 0.5 x 10^9/L."
+  ) +
+  theme_bw()
+```
+
+Across the uniform-prior ensemble (`n = 60`), `r sprintf("%.0f%%", 100 * frac_neutropenic)` of simulated profiles experience post-transplant neutropenia (`ANC < 0.5 x 10^9/L`), with median nadir start on Day `r sprintf("%.1f", median(nadir_summary$nadir_start, na.rm = TRUE))` and median nadir end on Day `r sprintf("%.1f", median(nadir_summary$nadir_end, na.rm = TRUE))` (compare Table 3 overall cohort medians: Day +2.0 start, Day +16.0 end, 14.0 days duration).
+
+# Clinical case-study trajectories (Replicates Figure 5 of Apsel Winger 2026)
+
+Figure 5 of Apsel Winger et al. (2026) illustrates four clinical cases from `Appendix 1.xlsx`:
+
+1. **Patient 7** (6-year-old male, 22 kg, thalassaemia, matched unrelated PBSC, BU/FLU Days -8 to -5 / -5 to -2, cAUC 68.3 mg*h/L, G-CSF Days +5 to +20): rapid engraftment by Day +15.
+2. **Patient 9** (10-year-old female, 32 kg, relapsed AML, 5/6 mismatched umbilical cord blood, BU/CY, G-CSF Days 0 to +28): graft failure (persistent neutropenia; illustrated via prolonged delayed busulfan cytotoxicity `tau = 400 h`, `dkr = 0.50 1/h` and heightened host-versus-graft immune killing within Tab 5 bounds).
+3. **Patient 12** (17-year-old male, 37 kg, relapsed AML, 8/9 mismatched unrelated PBSC, BU/FLU, cAUC 71.6 mg*h/L, G-CSF Days +14 to +17): delayed recovery around Day +16.
+4. **Patient 83** (3-year-old male, 15.2 kg, neuroblastoma, autologous PBSC, BU/MEL Days -6 to -3 / Day -1, cAUC 78.0 mg*h/L, G-CSF Days +7 to +15): rapid autologous engraftment (minimal host-donor immune antagonism).
+
+```{r figure-5, fig.width = 8, fig.height = 5.5}
+# Representative protocols matching Appendix 1 demographics and conditioning timing
+# (t = 0 is Day -8, Day 0 = 192 h, Day +28 = 864 h)
+ev_cases <- dplyr::bind_rows(
+  build_protocol_events(
+    ids = 1L, wt_vec = 22, neut_vec = 4.0, bu_dose_mg = 68.27 * 4.32 / 16,
+    bu_start_h = 0, chemo_cmt = "ce_fludarabine", chemo_times_h = c(72, 96, 120, 144),
+    donor_cells = 2e9, gcsf_days = 5:20, label = "A: Patient 7 (Allo BU/FLU)"
+  ),
+  build_protocol_events(
+    ids = 2L, wt_vec = 32, neut_vec = 2.2, bu_dose_mg = 86 * 4.32 / 16,
+    bu_start_h = 72, chemo_cmt = "ce_cyclophosphamide", chemo_times_h = c(0, 24, 48, 72),
+    donor_cells = 3e7, gcsf_days = 0:28, label = "B: Patient 9 (Allo BU/CY, graft failure)"
+  ),
+  build_protocol_events(
+    ids = 3L, wt_vec = 37, neut_vec = 11.5, bu_dose_mg = 71.62 * 4.32 / 16,
+    bu_start_h = 0, chemo_cmt = "ce_fludarabine", chemo_times_h = c(72, 96, 120, 144),
+    donor_cells = 2e9, gcsf_days = 14:17, label = "C: Patient 12 (Allo BU/FLU, late G-CSF)"
+  ),
+  build_protocol_events(
+    ids = 4L, wt_vec = 15.2, neut_vec = 0.93, bu_dose_mg = 77.97 * 4.32 / 16,
+    bu_start_h = 48, chemo_cmt = "ce_melphalan", chemo_times_h = c(168),
+    donor_cells = 2.5e9, gcsf_days = 7:15, label = "D: Patient 83 (Auto BU/MEL)"
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_cases[, c("id", "time", "evid")])))
+
+# Patient-specific illustrative key parameters within Appendix 2 Tab 5 bounds:
+# - Patient 9 (graft failure): strong prolonged delayed kill (dd50 = 1e6, dkr = 0.50,
+#   tau = 400 h) and strong host-vs-donor killing (hikr = 0.15)
+# - Patient 83 (autologous): minimal immune cross-killing (dikr = 6e-4, hikr = 1.8e-3)
+case_params <- tibble::tibble(
+  id = 1:4,
+  ldd50 = log(c(1e7, 1e6, 1e7, 1e7)),
+  ldkr = log(c(1 / 24, 0.50, 1 / 24, 1 / 24)),
+  ltau_damage = log(c(168, 400, 168, 168)),
+  ldikr = log(c(1 / 168, 1 / 168, 1 / 168, 6e-4)),
+  lhikr = log(c(3 / 168, 0.15, 3 / 168, 1.8e-3))
+)
+
+sim_cases <- rxode2::rxSolve(
+  mod,
+  events = ev_cases,
+  params = case_params,
+  keep = c("cohort"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-6, atol = 1e-8, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_cases$ANC),
+  all(sim_cases$ANC >= -1e-6 * max(sim_cases$ANC))
+)
+
+# Verify qualitative case-study phenotypes:
+# Patient 9 (graft failure) stays below 0.5 x 10^9/L at Day +28;
+# Patients 7, 12, and 83 recover above 0.5 x 10^9/L by Day +28.
+day28_cases <- sim_cases |>
+  dplyr::filter(time == 864) |>
+  dplyr::select(id, cohort, ANC, hANC, dANC)
+stopifnot(
+  day28_cases$ANC[day28_cases$id == 2L] < 0.5,
+  day28_cases$ANC[day28_cases$id == 1L] > 0.5,
+  day28_cases$ANC[day28_cases$id == 3L] > 0.5,
+  day28_cases$ANC[day28_cases$id == 4L] > 0.5
+)
+
+plot_cases <- sim_cases |>
+  dplyr::mutate(
+    day = (time - 192) / 24,
+    Total = anc_fun(pmax(ANC, 0)),
+    Host = anc_fun(pmax(hANC, 0)),
+    Donor = anc_fun(pmax(dANC, 0))
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(Total, Host, Donor),
+    names_to = "compartment",
+    values_to = "anc_y"
+  )
+
+ggplot(plot_cases, aes(x = day, y = anc_y, colour = compartment, linetype = compartment)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey30") +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~cohort, ncol = 2) +
+  scale_colour_manual(values = c(Total = "#005a32", Host = "#1f78b4", Donor = "#e31a1c")) +
+  scale_linetype_manual(values = c(Total = "solid", Host = "dashed", Donor = "dotdash")) +
+  scale_y_continuous(
+    breaks = anc_fun(c(0, 1, 2, 3, 4, 12, 20, 28)),
+    labels = c("0", "1", "2", "3", "4", "12", "20", "28")
+  ) +
+  labs(
+    x = "Day relative to transplant (Day 0)",
+    y = "ANC (10^9 cell/L; Figure 5 scale)",
+    colour = "Neutrophil lineage",
+    linetype = "Neutrophil lineage",
+    title = "Representative clinical case trajectories (host, donor, and total ANC)",
+    caption = "Replicates qualitative scenarios of Figure 5 of Apsel Winger et al. (2026)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Sensitivity to Tab 3 vs. Tab 5 nominal parameters (`DD50` and `hikr`)
+
+`Appendix 2.xlsx` reports two slightly different initial values for `DD50` (`1e6 ng/L` in Tab 3 vs. `1e7 ng/L` in Tab 5) and `hikr` (`5.952e-3 1/h` in Tab 3 vs. `1.786e-2 1/h` in Tab 5). The table below compares both parameterisations on the Patient 7 protocol (`WT = 22 kg`, `NEUT = 4.0`, donor graft `2e9` cells, G-CSF Days +5 to +20):
+
+```{r tab3-vs-tab5}
+ev_sens <- dplyr::bind_rows(
+  build_protocol_events(1L, 22, 4.0, 68.27 * 4.32 / 16, label = "Tab 5 nominal (DD50=1e7, hikr=1.79e-2)"),
+  build_protocol_events(2L, 22, 4.0, 68.27 * 4.32 / 16, label = "Tab 3 initial (DD50=1e6, hikr=5.95e-3)")
+)
+params_sens <- tibble::tibble(
+  id = 1:2,
+  ldd50 = log(c(1e7, 1e6)),
+  lhikr = log(c(3 / 168, 1 / 168))
+)
+sim_sens <- rxode2::rxSolve(
+  mod, events = ev_sens, params = params_sens,
+  keep = c("cohort"), addlKeepsCov = FALSE, covsInterpolation = "locf",
+  rtol = 1e-6, atol = 1e-8
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_sens$ANC))
+
+sim_sens |>
+  dplyr::mutate(day = (time - 192) / 24) |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    nadir_anc = min(ANC[day >= 0]),
+    nadir_day = day[day >= 0][which.min(ANC[day >= 0])],
+    day28_anc = ANC[time == 864],
+    day28_donor_frac = dANC[time == 864] / pmax(ANC[time == 864], 1e-9),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    nadir_anc = signif(nadir_anc, 3),
+    nadir_day = round(nadir_day, 1),
+    day28_anc = signif(day28_anc, 3),
+    day28_donor_frac = sprintf("%.1f%%", 100 * day28_donor_frac)
+  ) |>
+  dplyr::rename(
+    "Parameterisation" = cohort,
+    "Nadir ANC (10^9/L)" = nadir_anc,
+    "Day of nadir" = nadir_day,
+    "Day +28 ANC (10^9/L)" = day28_anc,
+    "Day +28 donor fraction" = day28_donor_frac
+  ) |>
+  knitr::kable(caption = "Sensitivity comparison between Appendix 2 Tab 5 nominal values (used in model) and Tab 3 initial values.")
+```
+
+# Assumptions and deviations
+
+* **Appendix 2 Tab 5 vs. Tab 3 values**: `Appendix 2.xlsx` Tab 3 (`Initial Parameters`) lists `DD50 = 1e6 ng/L` and `hikr = 5.952e-3 1/h` (1/168), whereas Tab 5 (`Key parameters ranges`) lists `DD50` initial value `1e7 ng/L` (range `1e6-3e7`, making `1e6` the lower bound) and `hikr` initial value `1.786e-2 1/h` (3/168, the geometric midpoint of its symmetric 10x range `1.786e-3-0.1786`). The packaged model adopts Tab 5's nominal initial values (`DD50 = 1e7`, `hikr = 3/168`) and documents the Tab 3 values in the `ini()` comments and the sensitivity comparison above. Tab 5 also prints `ANC0ss` as `1.2` (range `1-3`) while linking its units cell to Tab 3's `cell/L`; `1.2e9 cell/L` from Tab 3 is used so all neutrophil compartments share consistent `cell/L` units.
+* **Differences between main-text prose/Figure 2A and Appendix 2 Tab 4**: Where the manuscript prose and schematic diverge from the authors' SimBiology export (`Appendix 2.xlsx` Tab 4), the model follows Tab 4 (the implemented reactions):
+  1. `Dpr_effect` acts on proliferation (`null -> hpc`, `null -> dpc_marrow`) in Tab 4, whereas Figure 2A also depicts an orange direct-effect marker on transit arrows.
+  2. Concomitant conditioning chemotherapy apoptosis (`ap1_* * ce_*`) acts on the first transit compartments (`hn1`, `dn1`) in Tab 4 rather than directly on the proliferating compartments (`hpc`, `dpc_marrow`) as summarised in Methods prose.
+  3. Two species listed in Appendix 2 Tab 2 (`cc.damage` and `cc.dose`) appear in no assignment or reaction in Tabs 3-4 and are omitted from the ODE state list.
+* **Compartment volume scaling and dosing conversions**: Busulfan is dosed in `mg` into `central` (`Cc = central / vc` in `mg/L`), converted internally via `* 1e6` to `ng/L` so `EC50` and `DD50` remain verbatim in Appendix 2's `ng/L` units. Donor progenitor cells dosed in `cells` into `dpc_central` use `f(dpc_central) = 1 / vc` to produce blood concentration (`cell/L`), and homing into bone marrow (`dpc_central -> dpc_marrow`) multiplies the flux by `vc / v_marrow` so total cell number is strictly conserved across compartments of volume `vc` and `v_marrow = (1.75 / 70) * WT`. Exogenous G-CSF dosed in `ng` into `gcsf` uses `f(gcsf) = 1 / vss_gcsf` (`vss_gcsf = 0.15 * WT`).
+* **Unpublished dosing quantities for donor graft and exogenous G-CSF**: Neither the manuscript nor Appendix 1/2 specifies the numerical donor stem-cell count dosed into `cc.dpc` or the exogenous G-CSF dose per administration. The illustrative simulations above use a clinical standard paediatric filgrastim dose of `5 ug/kg/day` (`5000 ng/kg/day`) and representative donor progenitor doses (`2e9` cells for engraftment; `3e7` cells for graft failure).
+* **Bayesian digital twin calibration**: Because the publication does not report a single population-fitted parameter vector or IIV/RUV covariance matrix, the packaged model is deterministic (`fixed()` parameters) and reproduces individual scenarios by overriding the nine Tab 5 key parameters via `params =` in `rxSolve()`.
+* **Concomitant chemotherapy lag times and covariate interpolation**: The five concomitant chemotherapy states carry `alag = 8 h`. All vignette solves with lagged compartments pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly; `WT` and `NEUT` are time-invariant within each simulated subject so `locf` and `nocb` give identical results.
+* **Published Table 1 typographical note**: Table 1 of the manuscript reports `n = 23 (26%)` for autologous chimerism goal out of `n = 146` patients; `23 / 146 = 15.8%` (16%), matching the Transplant type row (`Autologous: 23 (16%)`).
+* **Erratum check**: A PubMed and publisher search for `doi:10.1002/bcp.70251` (PMID 41017130) identified no published erratum or corrigendum as of 2026-12-29.

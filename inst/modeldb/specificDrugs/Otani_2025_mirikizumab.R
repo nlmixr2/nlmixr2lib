@@ -58,9 +58,9 @@ Otani_2025_mirikizumab <- function() {
     lvp <- log(1.40); label("Peripheral volume of distribution at 70.7 kg (L)") # Appendix S1 THETA6 V3 1.4 L; Table 2: 1.40 L
     logitfdepot <- log(0.498 / (1 - 0.498)); label("Logit of SC bioavailability (unitless)") # Appendix S1 THETA1 F1 0.498 (TVPHI = LOG(TVBIO/(1-TVBIO))); Table 2: 49.8%
 
-    e_wt_cl_q <- fixed(0.8); label("Allometric exponent of weight on CL and Q (unitless)") # Appendix S1 THETA9 CLBWTV 0.8 FIX; Table 2
-    e_wt_vc_vp <- fixed(1.0); label("Allometric exponent of weight on Vc and Vp (unitless)") # Appendix S1 THETA10 VBWTV 1 FIX; Table 2
-    e_alb_cl <- -0.0218; label("Linear effect of albumin on CL (1/(g/L))") # Appendix S1 THETA11 CLALBU -0.0218; Table 2 footnote d
+    cov_wt_cl_q <- fixed(0.8); label("Allometric exponent of weight on CL and Q (unitless)") # Appendix S1 THETA9 CLBWTV 0.8 FIX; Table 2
+    cov_wt_vc_vp <- fixed(1.0); label("Allometric exponent of weight on Vc and Vp (unitless)") # Appendix S1 THETA10 VBWTV 1 FIX; Table 2
+    cov_alb_cl <- -0.0218; label("Linear effect of albumin on CL (1/(g/L))") # Appendix S1 THETA11 CLALBU -0.0218; Table 2 footnote d
 
     # IIV variances from Appendix S1 OMEGA; Table 2 footnote b reports
     # 100 * sqrt(exp(OMEGA) - 1) for both.
@@ -70,9 +70,9 @@ Otani_2025_mirikizumab <- function() {
     propSd <- 0.288; label("Proportional residual error (fraction)") # Appendix S1 THETA7 PROP 0.288 with SIGMA fixed to 1; additive THETA8 fixed to 0
   })
   model({
-    wt_cl_q <- (WT / 70.7)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70.7)^e_wt_vc_vp
-    alb_cl <- 1 + e_alb_cl * (ALB - 45)
+    wt_cl_q <- (WT / 70.7)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70.7)^cov_wt_vc_vp
+    alb_cl <- 1 + cov_alb_cl * (ALB - 45)
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * alb_cl * wt_cl_q

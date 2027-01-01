@@ -603,7 +603,7 @@ below.
 - **`MAL_NOURISH` gates absorption, not disposition.** This is unusual for the
   covariate (its other registered uses shift clearance or a secretion Vmax) and
   is the paper's central finding, so it is recorded explicitly in the
-  `inst/references/covariate-columns.md` entry.
+  `data-raw/registers/covariates/` entry.
 - **Screened-but-unused covariates.** Body weight, serum albumin and total
   cholesterol all differ significantly between groups (Table 1) but "assessment
   of these measures as covariates did not improve the population modeling", so

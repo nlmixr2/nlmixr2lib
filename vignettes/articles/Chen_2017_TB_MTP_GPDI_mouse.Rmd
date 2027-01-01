@@ -367,7 +367,7 @@ sim_obs %>%
   canonical PK tree.
 * **Paper-specific covariate.** `CONMED_INH_DOSE` is the canonical
   "daily dose of a co-administered named drug" entry for isoniazid
-  (`inst/references/covariate-columns.md`). In this four-drug
+  (`data-raw/registers/covariates/`). In this four-drug
   combination model only isoniazid needs a per-subject
   dose-level covariate (its clearance is dose-dependent per Chen 2017
   Table 1 footnote b). The other three drugs have linear or fixed-dose

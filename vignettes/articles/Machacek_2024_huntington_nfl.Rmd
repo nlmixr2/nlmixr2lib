@@ -65,11 +65,11 @@ The same information is available programmatically via
 | `lk1` | log(4.84) mL/yr | Table S1; Section 3.2 |
 | `lk2_hv` | log(0.0902) mL/yr^2 | Table S1 (k2_HC); Section 3.2 |
 | `lk2_patient` | log(0.125) mL/yr^2 | Table S1 (k2_HD); Section 3.2 |
-| `e_htt_cag_repeats_k2` | 2.74 | Table S1 (coeffCAG); Section 3.2 |
+| `cov_htt_cag_repeats_k2` | 2.74 | Table S1 (coeffCAG); Section 3.2 |
 | `lcnfl_brain` | log(15.5) ug/g | Table S1; Section 3.5 |
 | `lcl` | fixed(log(303)) uL/min | Table S1 (fixed); Section 3.3 |
-| `e_huntington_premanifest_cl` | fixed(-0.801) | Table S1 (fixed) |
-| `e_huntington_manifest_cl` | fixed(-1.03) | Table S1 (fixed) |
+| `cov_huntington_premanifest_cl` | fixed(-0.801) | Table S1 (fixed) |
+| `cov_huntington_manifest_cl` | fixed(-1.03) | Table S1 (fixed) |
 | `etalk0`, `etalk1`, `etalk2_hv`, `etalk2_patient`, `etalcl` | 0.0404^2, 0.0897^2, 0.0791^2, 0.0611^2, 0.297^2 | Table S1 omega (SD) |
 | `addSd_brain_vol` | 11 mL | Table S1 (a_V_Brain); Supplement Eq. S2 |
 | `propSd_nfl_csf` | 0.216 | Table S1 (b_cNfL_CSF); Supplement Eq. S2 |
@@ -91,8 +91,8 @@ ini_df <- mod$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 cl_groups <- c(
   healthy = exp(th[["lcl"]]),
-  premanifest = exp(th[["lcl"]] + th[["e_huntington_premanifest_cl"]]),
-  manifest = exp(th[["lcl"]] + th[["e_huntington_manifest_cl"]])
+  premanifest = exp(th[["lcl"]] + th[["cov_huntington_premanifest_cl"]]),
+  manifest = exp(th[["lcl"]] + th[["cov_huntington_manifest_cl"]])
 )
 round(cl_groups, 1)
 stopifnot(

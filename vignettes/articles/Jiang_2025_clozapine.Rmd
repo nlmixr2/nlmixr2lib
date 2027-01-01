@@ -69,9 +69,9 @@ table below collects them in one place for review.
 | `lcl` (CL/F at 70 kg, no fluvoxamine) | 21.6 L/h | Table 3 and Equation (ix); SE 11.0%, bootstrap median 21.5 [17.2, 35.9] |
 | `lvc` (V/F at 70 kg) | 140 L | Table 3 and Equation (x); SE 22.8%, bootstrap median 149 [90, 1060] |
 | `lka` (absorption rate constant) | 1.3 1/h, **fixed** | Table 3 prints "1.3 (fixed)"; Methods, Modeling, citing refs 32-33 (Shang 2014; Li 2012) |
-| `e_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Equation (v), citing Anderson & Holford 2008; assembled in Equation (ix) |
-| `e_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Equation (v); assembled in Equation (x) |
-| `e_flu_cl` (fluvoxamine effect on CL/F) | -0.565 | Table 3 (theta_FLU), SE 9.6%, bootstrap median -0.558 [-0.822, -0.397]; assembled in Equation (ix) |
+| `cov_wt_cl` (allometric exponent, CL/F) | 0.75, **fixed** | Methods, Equation (v), citing Anderson & Holford 2008; assembled in Equation (ix) |
+| `cov_wt_vc` (allometric exponent, V/F) | 1, **fixed** | Methods, Equation (v); assembled in Equation (x) |
+| `cov_flu_cl` (fluvoxamine effect on CL/F) | -0.565 | Table 3 (theta_FLU), SE 9.6%, bootstrap median -0.558 [-0.822, -0.397]; assembled in Equation (ix) |
 | `etalcl` (IIV on CL/F) | 0.168 as an **SD** (variance 0.168^2) | Table 3 (omega_CL/F), SE 36.6%; scale settled in Check 4 |
 | `etalvc` (IIV on V/F) | 0.529 as an **SD** (variance 0.529^2) | Table 3 (omega_V/F), SE 21.6%; scale settled in Check 4 |
 | `propSd` (proportional residual error) | 0.218 | Table 3 (sigma_1, "residual variability, proportional error"), SE 19.9% |
@@ -104,7 +104,7 @@ ss_trough <- function(dose_mg, tau, cl, v, ka) {
 }
 
 typical_cl <- function(wt, flu) {
-  exp(th[["lcl"]]) * (wt / 70)^0.75 * (1 + th[["e_flu_cl"]] * flu)
+  exp(th[["lcl"]]) * (wt / 70)^0.75 * (1 + th[["cov_flu_cl"]] * flu)
 }
 typical_v <- function(wt) exp(th[["lvc"]]) * wt / 70
 

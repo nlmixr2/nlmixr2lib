@@ -1,0 +1,13 @@
+names:
+- dk31
+type: bare-pk
+role: Bare counterpart of `ldk31`. Positive increment by which `k31` exceeds `k41` (1
+  / time); `k31 <- k41 + dk31`.
+source_aliases:
+- alias: DK31
+  note: '`DK31` -- FDA NDA 022071 terbinafine popPK review Table 4.'
+  from: bullet
+example_models:
+- FDA_2007_terbinafine.R
+gloss: canonical bare increment of k31 over k41
+section: Bare structural PK parameters

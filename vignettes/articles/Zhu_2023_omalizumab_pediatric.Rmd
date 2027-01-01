@@ -335,7 +335,7 @@ implementation is consistent with the source paper's equation.
   The packaged `covariatesDataExcluded` list preserves the screen for
   downstream reference.
 * **Sequential PK-PD compatibility.** `IGE_FREE` is a general-scope canonical
-  covariate column registered in `inst/references/covariate-columns.md`. For
+  covariate column registered in `data-raw/registers/covariates/`. For
   joint PK + PD simulations of omalizumab dose -> free IgE -> FEV1, populate
   `IGE_FREE` from the `freeIgE` observable of `Hayashi_2007_omalizumab` (both
   in ng/mL).

@@ -1,0 +1,16 @@
+names:
+- prob_sm_decr20
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this
+  entry is documentation, not a gate. As `prob_sm_decr10`, with a decline of at least
+  20% from the Sm at the reference concentration.
+source_aliases:
+- alias: Prob
+  note: '`Probability of 20% decrease of baseline Sm`, `Prob` (Bang 2019 Methods and
+    Figure 3B).'
+  from: header
+example_models: Bang_2019_propofol_sm20.R
+notes: Fitted separately from `prob_sm_decr10` on the same binary data; the two probabilities
+  are not constrained to be ordered at every concentration for an individual with
+  different Ce50 and gamma draws.
+gloss: probability of a >= 20% decline in peak systolic mitral annular velocity
+section: Paper-specific PD-endpoint output states

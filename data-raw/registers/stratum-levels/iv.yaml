@@ -10,11 +10,11 @@ names:
 type_qualifier: route
 role: Subgroup of a parameter or residual error estimated separately for intravenous,
   subcutaneous, intramuscular, oral, intranasal, rectal or transdermal (`td`) administration.
-  Every other `ROUTE_<X>` covariate in covariate-columns.md supplies the level `<x>`
+  Every other `ROUTE_<X>` covariate in data-raw/registers/covariates/ supplies the level `<x>`
   without an entry here. Subgroup of a parameter or residual error estimated separately
   for intravenous, subcutaneous, intramuscular, oral, intranasal, rectal or intrajejunal
   (jejunal infusion through a percutaneous gastrostomy with jejunal extension tube)
-  administration. Every other `ROUTE_<X>` covariate in covariate-columns.md supplies
+  administration. Every other `ROUTE_<X>` covariate in data-raw/registers/covariates/ supplies
   the level `<x>` without an entry here.
 source_aliases:
 - alias: IV

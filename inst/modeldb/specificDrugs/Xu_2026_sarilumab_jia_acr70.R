@@ -55,11 +55,11 @@ Xu_2026_sarilumab_jia_acr70 <- function() {
     # ACR70 response = b0 + b1*ln(Ctrough) + b2*Weight + b3*Age. Covariates are uncentred; ln is the natural log.
     logit_ref <- -0.4291
     label("Logit of the JIA-ACR70 response probability at CTROUGH = 1 mg/L and zero covariates (unitless)") # Supplemental Table S7, JIA-ACR 70 'b0' = -0.4291 (95% CI -2.4178, 1.5596), P = 0.6724
-    e_ctrough_logit <- 0.7402
+    cov_ctrough_logit <- 0.7402
     label("Log-odds of JIA-ACR70 response per unit increase in ln(CTROUGH) (unitless)") # Supplemental Table S7, JIA-ACR 70 'b1: ln(exposure)' = 0.7402 (95% CI 0.3044, 1.1760), P = 0.0009
-    e_wt_logit <- 0.1450
+    cov_wt_logit <- 0.1450
     label("Log-odds of JIA-ACR70 response per kg of baseline body weight (1/kg)") # Supplemental Table S7, JIA-ACR 70 'b2: Weight' = 0.1450 (95% CI 0.01480, 0.2752), P = 0.0290
-    e_age_logit <- -0.4708
+    cov_age_logit <- -0.4708
     label("Log-odds of JIA-ACR70 response per year of age (1/year)") # Supplemental Table S7, JIA-ACR 70 'b3: Age' = -0.4708 (95% CI -0.8732, -0.06852), P = 0.0218
 
     # Bernoulli likelihood in the source; this placeholder residual only lets
@@ -69,9 +69,9 @@ Xu_2026_sarilumab_jia_acr70 <- function() {
   })
   model({
     logit_jia_acr70 <- logit_ref +
-      e_ctrough_logit * log(CTROUGH) +
-      e_wt_logit * WT +
-      e_age_logit * AGE
+      cov_ctrough_logit * log(CTROUGH) +
+      cov_wt_logit * WT +
+      cov_age_logit * AGE
     prob_jia_acr70 <- expit(logit_jia_acr70)
     prob_jia_acr70 ~ add(addSd_prob_jia_acr70)
   })

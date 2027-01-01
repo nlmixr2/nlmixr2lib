@@ -77,7 +77,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # Fractional decrease in caffeine apparent CL during oral
     # contraceptive therapy. Csajka 2005 Table 3 (d_OC_CL =
     # 0.54). Multiplicative form: CL_C(OC) = CL_C * (1 - d_OC).
-    e_conmed_birthcontrol_cl_caf <- 0.54;  label("Fractional decrease in caffeine CL_C/F_C during oral contraceptive therapy (unitless)") # Table 3 (d_OC_CL = 0.54)
+    cov_conmed_birthcontrol_cl_caf <- 0.54;  label("Fractional decrease in caffeine CL_C/F_C during oral contraceptive therapy (unitless)") # Table 3 (d_OC_CL = 0.54)
 
     # =========================================================
     # Ephedrine 1-compartment PK with first-order absorption,
@@ -171,7 +171,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # typical value.
     # ------------------------------------------------------------
     ka_caf  <- exp(lka_caf  + etalka_caf)
-    cl_caf  <- exp(lcl_caf  + etalcl_caf) * (1 - e_conmed_birthcontrol_cl_caf * CONMED_BIRTHCONTROL)
+    cl_caf  <- exp(lcl_caf  + etalcl_caf) * (1 - cov_conmed_birthcontrol_cl_caf * CONMED_BIRTHCONTROL)
     vc_caf  <- exp(lvc_caf  + etalvc_caf)
 
     ka      <- exp(lka      + etalka)

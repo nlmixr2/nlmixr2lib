@@ -53,7 +53,7 @@ fitted in NONMEM 7.6.0 with FOCE-I.
 | `lvc` | log(242) L | Table 1 'Vc/F' |
 | `lq` | log(33.1) L/h | Table 1 'Q/F' |
 | `lvp` | log(376) L at 75 kg | Table 1 'Vp/F'; Equation 1 |
-| `e_wt_vp` | 0.993 | Table 1 'theta BW on Vp'; Equation 1 |
+| `cov_wt_vp` | 0.993 | Table 1 'theta BW on Vp'; Equation 1 |
 | Weight reference | 75 kg | Methods 'Body weight was normalized to 75 kg'; Equation 1 |
 | `etalcl` | variance 0.141 | Table 1 'omega CL' (variance scale: see Assumptions) |
 | `etalvc` | variance 0.218 | Table 1 'omega Vc' |

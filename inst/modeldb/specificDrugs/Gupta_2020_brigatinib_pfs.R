@@ -88,10 +88,10 @@ Gupta_2020_brigatinib_pfs <- function() {
     # effect of time-varying daily AUC (log2 (AUC/AUC under the reference
     # regimen of 90 mg q.d.)) was 0.812 (95% CI, 0.747-0.883)'; Table 2
     # prints it as 0.81 (0.75-0.88). The coefficient is its natural log.
-    e_auc_haz <- log(0.812); label("Log hazard ratio for progression or death per doubling of the daily AUC (unitless)") # Results, PFS paragraph: hazard ratio 0.812 (95% CI 0.747-0.883); Table 2: 0.81
+    cov_auc_haz <- log(0.812); label("Log hazard ratio for progression or death per doubling of the daily AUC (unitless)") # Results, PFS paragraph: hazard ratio 0.812 (95% CI 0.747-0.883); Table 2: 0.81
     # Gupta 2020 Results and Table 2: log sum of baseline target lesions,
     # hazard ratio 1.80 (95% CI 1.39-2.35), P < 0.001.
-    e_tumsld_haz <- log(1.80); label("Log hazard ratio for progression or death per unit natural log of the baseline sum of target lesions (unitless)") # Table 2, PFS: Log sum baseline target lesions 1.80 (1.39-2.35)
+    cov_tumsld_haz <- log(1.80); label("Log hazard ratio for progression or death per unit natural log of the baseline sum of target lesions (unitless)") # Table 2, PFS: Log sum baseline target lesions 1.80 (1.39-2.35)
   })
 
   model({
@@ -100,7 +100,7 @@ Gupta_2020_brigatinib_pfs <- function() {
     # baseline hazard.
     aucref <- 16.877562
 
-    lhr <- e_auc_haz * log(AUC_BRIG_DAY / aucref) / log(2) + e_tumsld_haz * (log(TUM_SLD) - 3.69)
+    lhr <- cov_auc_haz * log(AUC_BRIG_DAY / aucref) / log(2) + cov_tumsld_haz * (log(TUM_SLD) - 3.69)
 
     hr <- exp(lhr)
   })

@@ -70,9 +70,9 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (typical CL per kg body weight, L/kg/h, at PMA = 33 wk) | `log(0.080)` | Table 3: typical CL value 0.080 L/kg/h (RSE 7.9%) |
 | `lvc` (typical V per kg body weight, L/kg) | `log(0.42)` | Table 3: typical V value 0.42 L/kg (RSE 9.6%) |
-| `e_wt_cl` (linear WT exponent on CL, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1; free body-size and 3/4-power scaling explored and rejected |
-| `e_wt_vc` (linear WT exponent on V, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1 |
-| `e_page_cl` (power exponent on (PMA / 33 wk) for CL) | `1.76` | Table 3: PMA covariate 1.76 (RSE 33.6%) |
+| `cov_wt_cl` (linear WT exponent on CL, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1; free body-size and 3/4-power scaling explored and rejected |
+| `cov_wt_vc` (linear WT exponent on V, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1 |
+| `cov_page_cl` (power exponent on (PMA / 33 wk) for CL) | `1.76` | Table 3: PMA covariate 1.76 (RSE 33.6%) |
 | `etalcl` (omega_CL on internal scale) | `0.12831` (37% CV) | Table 3: CL interindividual variability 37% CV (RSE 27.5%); omega^2 = log(1 + CV^2) |
 | (no `etalvc`) | n/a | Population PK model building paragraph: between-subject variability on V fixed to 0 (boundary value) |
 | `propSd` (proportional residual error) | `0.33` | Table 3: proportional residual error 33% CV (RSE 9.9%) |
@@ -86,11 +86,11 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (typical CL per kg body weight, L/kg/h, at PMA = 33 wk, SCR = 0.5 mg/dL, no concurrent gentamicin) | `log(0.088)` | Table 4: typical CL value 0.088 L/kg/h (RSE 8.9%) |
 | `lvc` (typical V per kg body weight, L/kg) | `log(0.57)` | Table 4: typical V value 0.57 L/kg (RSE 5.4%) |
-| `e_wt_cl` (linear WT exponent on CL, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1 |
-| `e_wt_vc` (linear WT exponent on V, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1 |
-| `e_page_cl` (power exponent on (PMA / 33 wk) for CL) | `1.35` | Table 4: PMA covariate 1.35 (RSE 27.3%) |
-| `e_creat_cl` (power exponent on (CREAT / 0.5 mg/dL) for CL) | `-0.35` | Table 4: SCR covariate -0.35 (RSE 37.0%) |
-| `e_conmed_gen_cl` (multiplicative factor on CL for GENT = 1) | `1.52` | Table 4: GENT covariate 1.52 (RSE 10.1%) |
+| `cov_wt_cl` (linear WT exponent on CL, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1 |
+| `cov_wt_vc` (linear WT exponent on V, unitless) | `fixed(1.0)` | Population PK model building paragraph: WT exponent fixed at 1 |
+| `cov_page_cl` (power exponent on (PMA / 33 wk) for CL) | `1.35` | Table 4: PMA covariate 1.35 (RSE 27.3%) |
+| `cov_creat_cl` (power exponent on (CREAT / 0.5 mg/dL) for CL) | `-0.35` | Table 4: SCR covariate -0.35 (RSE 37.0%) |
+| `cov_conmed_gen_cl` (multiplicative factor on CL for GENT = 1) | `1.52` | Table 4: GENT covariate 1.52 (RSE 10.1%) |
 | `etalcl` (omega_CL on internal scale) | `0.05155` (23% CV) | Table 4: CL interindividual variability 23% CV (RSE 34.0%); omega^2 = log(1 + CV^2) |
 | (no `etalvc`) | n/a | Population PK model building paragraph: between-subject variability on V fixed to 0 (boundary value) |
 | `propSd` (proportional residual error) | `0.24` | Table 4: proportional residual error 24% CV (RSE 19.8%) |

@@ -10,7 +10,7 @@ notes: 'Registered as a change-from-baseline output rather than reusing an absol
   and is silent about the level, so a model that reported an absolute concentration
   would be asserting something the paper does not. The `d` prefix reads "delta". Distinct
   from the covariate column `SOD`, which is the measured BASELINE serum sodium a user
-  supplies (see `inst/references/covariate-columns.md`); the two coexist in the founding
+  supplies (see `data-raw/registers/covariates/`); the two coexist in the founding
   model, where `SOD` is used only to reconstitute the absolute value and carries no
   estimated coefficient. mmol/L and mEq/L are numerically identical for the monovalent
   sodium ion.'

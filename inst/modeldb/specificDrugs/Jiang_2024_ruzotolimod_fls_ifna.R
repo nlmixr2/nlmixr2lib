@@ -73,11 +73,11 @@ Jiang_2024_ruzotolimod_fls_ifna <- function() {
   ini({
     # Figure 4b fitted logistic curve, digitised by the maintainers
     # (coefficients not printed in Jiang 2024):
-    # logit(p) = logit_ref + e_ifna_logit * IFNA_MAX.
+    # logit(p) = logit_ref + cov_ifna_logit * IFNA_MAX.
     # Linear-x residual SD = 0.0038 on the probability scale (vs 0.0661 for
     # log-x); left asymptote expit(-2.075) = 0.112, midpoint near 50.9 pg/mL.
     logit_ref <- -2.075; label("Logit of the probability of any-intensity flu-like symptoms at zero maximum IFN-alpha (unitless)") # figure-derived: Jiang 2024 Figure 4b fitted curve, digitised; intercept not printed
-    e_ifna_logit <- 0.04074; label("Log-odds of any-intensity flu-like symptoms per 1 pg/mL increase in maximum IFN-alpha (1/(pg/mL))") # figure-derived: Jiang 2024 Figure 4b fitted curve, digitised; slope not printed
+    cov_ifna_logit <- 0.04074; label("Log-odds of any-intensity flu-like symptoms per 1 pg/mL increase in maximum IFN-alpha (1/(pg/mL))") # figure-derived: Jiang 2024 Figure 4b fitted curve, digitised; slope not printed
 
     # Bernoulli likelihood in the source (R GLM, binomial family); no
     # variance components. Placeholder additive residual SD exists only so
@@ -86,7 +86,7 @@ Jiang_2024_ruzotolimod_fls_ifna <- function() {
   })
 
   model({
-    logit_fls <- logit_ref + e_ifna_logit * IFNA_MAX
+    logit_fls <- logit_ref + cov_ifna_logit * IFNA_MAX
     prob_flu_like_symptoms <- expit(logit_fls)
 
     prob_flu_like_symptoms ~ add(addSd_prob_flu_like_symptoms)

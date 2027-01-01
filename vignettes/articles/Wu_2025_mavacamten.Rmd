@@ -63,26 +63,26 @@ The same information is available programmatically via
 | `VLVOTg = VLVOTg0 * PBO(t) * exp(-kMAVA * Cavg168)` | -- | Table 2, model equations |
 | `PBO(t) = PBOMAX + (1 - PBOMAX) * exp(-kPBO * t)` | -- | Table 2, model equations |
 | `lrbase` (VLVOTg0, ref.) | log(77.8) | Table 2, 'Log(VLVOTg0.REF), log(mmHg)' |
-| `e_lvot_gradient_valsalva_bl_rbase` | 0.365 | Table 2, 'Log(VLVOTg0) ~ log(VLVOTg0/74.1)' |
-| `e_ntprobnp_rbase` | 0.12 | Table 2, 'Log(VLVOTg0) ~ log(NT-proBNP/674)' |
-| `e_region_china_rbase` (VLVOTg) | 0.297 | Table 2, 'Log(VLVOTg0) ~ log(Chinese)' |
+| `cov_lvot_gradient_valsalva_bl_rbase` | 0.365 | Table 2, 'Log(VLVOTg0) ~ log(VLVOTg0/74.1)' |
+| `cov_ntprobnp_rbase` | 0.12 | Table 2, 'Log(VLVOTg0) ~ log(NT-proBNP/674)' |
+| `cov_region_china_rbase` (VLVOTg) | 0.297 | Table 2, 'Log(VLVOTg0) ~ log(Chinese)' |
 | `lslope` (kMAVA, ref.) | log(0.00291) | Table 2, 'Log(kMAVA.REF), log(1/(ng/mL))' |
-| `e_lvot_gradient_valsalva_bl_slope` | 0.31 | Table 2, 'Log(kMAVA) ~ log(VLVOTg0/74.1)' |
-| `e_region_china_slope` (VLVOTg) | -0.351 | Table 2, 'Chinese on kMAVA' |
+| `cov_lvot_gradient_valsalva_bl_slope` | 0.31 | Table 2, 'Log(kMAVA) ~ log(VLVOTg0/74.1)' |
+| `cov_region_china_slope` (VLVOTg) | -0.351 | Table 2, 'Chinese on kMAVA' |
 | `lkplacebo` | log(0.178 /week) | Table 2, 'kPBO, 1/wk' |
 | `pbomax` | 0.851 (fixed) | Table 2, 'VLVOTgPBOMAX', and footnote |
 | `etalrbase`, `etalslope` | 37%, 65.8% CV; r = 0.449 | Table 2, IIV rows |
 | `expSd_lvot_gradient_valsalva` | 0.434 | Table 2, 'Residual SD (exponential error)' |
 | `LVEF = LVEF0 * (1 - kMAVA * Cavg168^qq)` | -- | Table 2, model equations |
 | `lrbase` (LVEF0, ref.) | log(73.1) | Table 2, 'LVEF0.REF, %' |
-| `e_lvef_bl_rbase` | 0.315 | Table 2, 'LVEF0 ~ log(LVEF0/72.82), %' |
-| `e_dis_hcm_nonobstructive_rbase` | -5.67 / 100 | Table 2, 'LVEF0 ~ nonobstructive HCM, %' |
-| `e_sexf_rbase` | 2.12 / 100 | Table 2, 'LVEF0 ~ female, %' |
-| `e_dis_hcm_srt_rbase` | -6.17 / 100 | Table 2, 'LVEF0 ~ SRT, %' |
-| `e_region_china_rbase` (LVEF) | 7.54 / 100 | Table 2, 'LVEF0 ~ Chinese, %' |
+| `cov_lvef_bl_rbase` | 0.315 | Table 2, 'LVEF0 ~ log(LVEF0/72.82), %' |
+| `cov_dis_hcm_nonobstructive_rbase` | -5.67 / 100 | Table 2, 'LVEF0 ~ nonobstructive HCM, %' |
+| `cov_sexf_rbase` | 2.12 / 100 | Table 2, 'LVEF0 ~ female, %' |
+| `cov_dis_hcm_srt_rbase` | -6.17 / 100 | Table 2, 'LVEF0 ~ SRT, %' |
+| `cov_region_china_rbase` (LVEF) | 7.54 / 100 | Table 2, 'LVEF0 ~ Chinese, %' |
 | `lslope` (kMAVA, ref.) | log(0.0000615) | Table 2, 'Log(kMAVA.REF), 1/(ng/mL)' |
-| `e_dis_hcm_srt_slope` | -46.9 / 100 | Table 2, 'Log(kMAVA.REF) ~ SRT (%)' |
-| `e_region_china_slope` (LVEF) | -87.1 / 100 | Table 2, 'Log(kMAVA.REF) ~ Chinese (%)' |
+| `cov_dis_hcm_srt_slope` | -46.9 / 100 | Table 2, 'Log(kMAVA.REF) ~ SRT (%)' |
+| `cov_region_china_slope` (LVEF) | -87.1 / 100 | Table 2, 'Log(kMAVA.REF) ~ Chinese (%)' |
 | `pow` (qq) | 1.20 | Table 2, 'qqREF' |
 | `etalrbase`, `etalslope` | SD 3.86 / 100; 76.2% CV | Table 2, IIV rows |
 | `expSd_lvef` | 4.61 / 100 | Table 2, 'Residual SD' |
@@ -206,19 +206,19 @@ th_v <- rxode2::rxode(mod_vlvotg)$theta
 th_l <- rxode2::rxode(mod_lvef)$theta
 cov_tab <- tibble::tribble(
   ~Parameter, ~Contrast, ~Ratio,
-  "VLVOTg0", "baseline VLVOTg 40 vs 74.1 mmHg", (40 / 74.1)^th_v[["e_lvot_gradient_valsalva_bl_rbase"]],
-  "VLVOTg0", "baseline VLVOTg 120 vs 74.1 mmHg", (120 / 74.1)^th_v[["e_lvot_gradient_valsalva_bl_rbase"]],
-  "VLVOTg0", "NT-proBNP 3000 vs 674 pg/mL", (3 / 0.674)^th_v[["e_ntprobnp_rbase"]],
-  "VLVOTg0", "China vs global", exp(th_v[["e_region_china_rbase"]]),
-  "kMAVA (VLVOTg)", "baseline VLVOTg 120 vs 74.1 mmHg", (120 / 74.1)^th_v[["e_lvot_gradient_valsalva_bl_slope"]],
-  "kMAVA (VLVOTg)", "China vs global", exp(th_v[["e_region_china_slope"]]),
-  "LVEF0", "baseline LVEF 60 vs 72.82%", (60 / 72.82)^th_l[["e_lvef_bl_rbase"]],
-  "LVEF0", "nonobstructive HCM vs obstructive HCM", exp(th_l[["e_dis_hcm_nonobstructive_rbase"]]),
-  "LVEF0", "SRT patient type vs obstructive HCM", exp(th_l[["e_dis_hcm_srt_rbase"]]),
-  "LVEF0", "female vs male", exp(th_l[["e_sexf_rbase"]]),
-  "LVEF0", "China vs global", exp(th_l[["e_region_china_rbase"]]),
-  "kMAVA (LVEF)", "SRT patient type vs obstructive HCM", exp(th_l[["e_dis_hcm_srt_slope"]]),
-  "kMAVA (LVEF)", "China vs global", exp(th_l[["e_region_china_slope"]])
+  "VLVOTg0", "baseline VLVOTg 40 vs 74.1 mmHg", (40 / 74.1)^th_v[["cov_lvot_gradient_valsalva_bl_rbase"]],
+  "VLVOTg0", "baseline VLVOTg 120 vs 74.1 mmHg", (120 / 74.1)^th_v[["cov_lvot_gradient_valsalva_bl_rbase"]],
+  "VLVOTg0", "NT-proBNP 3000 vs 674 pg/mL", (3 / 0.674)^th_v[["cov_ntprobnp_rbase"]],
+  "VLVOTg0", "China vs global", exp(th_v[["cov_region_china_rbase"]]),
+  "kMAVA (VLVOTg)", "baseline VLVOTg 120 vs 74.1 mmHg", (120 / 74.1)^th_v[["cov_lvot_gradient_valsalva_bl_slope"]],
+  "kMAVA (VLVOTg)", "China vs global", exp(th_v[["cov_region_china_slope"]]),
+  "LVEF0", "baseline LVEF 60 vs 72.82%", (60 / 72.82)^th_l[["cov_lvef_bl_rbase"]],
+  "LVEF0", "nonobstructive HCM vs obstructive HCM", exp(th_l[["cov_dis_hcm_nonobstructive_rbase"]]),
+  "LVEF0", "SRT patient type vs obstructive HCM", exp(th_l[["cov_dis_hcm_srt_rbase"]]),
+  "LVEF0", "female vs male", exp(th_l[["cov_sexf_rbase"]]),
+  "LVEF0", "China vs global", exp(th_l[["cov_region_china_rbase"]]),
+  "kMAVA (LVEF)", "SRT patient type vs obstructive HCM", exp(th_l[["cov_dis_hcm_srt_slope"]]),
+  "kMAVA (LVEF)", "China vs global", exp(th_l[["cov_region_china_slope"]])
 )
 cov_tab |>
   mutate(Ratio = signif(Ratio, 3)) |>

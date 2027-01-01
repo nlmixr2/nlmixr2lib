@@ -82,9 +82,9 @@ below collects them in one place for review.
 | `lka` -> Ka                  | 3.43 1/h (fixed)     | Rower 2017 Table 2 / Results "Population PK model" paragraph 1             |
 | `lcl` -> CL/F                | 9.5064 L/h (ke*V)    | Rower 2017 Table 2 final model: ke = 0.0408 /h, V = 233 L; CL/F = ke * V   |
 | `lvc` -> V/F                 | 233 L                | Rower 2017 Table 2 final-model V (RSE 17%)                                 |
-| `e_age_cl_vc` (AGE exponent) | 0.775                | Rower 2017 Table 2 "Volume: age exponent" (RSE 13%)                        |
-| `e_crcl_cl` (CRCL exponent)  | 0.850                | Rower 2017 Table 2 "Elimination rate: creatinine clearance exponent" (RSE 24%) |
-| `e_azole_cl` (FLUC frac.)    | -0.343               | Computed from Table 2 ke (no fluc) = 0.0408 vs ke (fluc) = 0.0268: 0.0268/0.0408 - 1 |
+| `cov_age_cl_vc` (AGE exponent) | 0.775                | Rower 2017 Table 2 "Volume: age exponent" (RSE 13%)                        |
+| `cov_crcl_cl` (CRCL exponent)  | 0.850                | Rower 2017 Table 2 "Elimination rate: creatinine clearance exponent" (RSE 24%) |
+| `cov_azole_cl` (FLUC frac.)    | -0.343               | Computed from Table 2 ke (no fluc) = 0.0408 vs ke (fluc) = 0.0268: 0.0268/0.0408 - 1 |
 | AGE reference                | 5.7 years            | Rower 2017 Table 1 model-building cohort median                            |
 | CRCL reference               | 122.4 mL/min/1.73 m^2 | Rower 2017 Table 1 model-building cohort median                            |
 | F (bioavailability)          | 1.0 (not estimated)  | Rower 2017 Methods "PK modelling" (no F1 estimated)                        |

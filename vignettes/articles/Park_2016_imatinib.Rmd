@@ -53,8 +53,8 @@ The same information is available programmatically via
 | `lra` (KA1, Weibull scale) | 0.998 1/h | Table 5, theta5 |
 | `lgam1` (GAMMA, Weibull shape) | 2.24 | Table 5, theta6 |
 | `lkamax` | 1 1/h, fixed | Implicit unit coefficient of the p. 98 equation and Figure 1 |
-| `e_age_vc` | 0.312 | Table 5, theta9; `Vc = theta2 * (Age/24)^theta9` |
-| `e_age_q` | 0.531 | Table 5, theta10; `Q = theta4 * (Age/24)^theta10` |
+| `cov_age_vc` | 0.312 | Table 5, theta9; `Vc = theta2 * (Age/24)^theta9` |
+| `cov_age_q` | 0.531 | Table 5, theta10; `Q = theta4 * (Age/24)^theta10` |
 | `etalcl`, `etalvc` block | 0.0548, 0.0519, 0.0852 | Table 5, omega11, omega12, omega22 |
 | `etalvp`, `etalq` block | 0.129, 0.212, 0.448 | Table 5, omega33, omega34, omega44 |
 | `etalra` | 0.362 | Table 5, omega55 |

@@ -253,10 +253,10 @@ Li_2019_ceftazidime <- function() {
     # the RSEs belong to the earlier estimation step that produced them.
     # See the validation vignette's Assumptions and deviations section.
     # =====================================================================
-    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min (1/(mL/min))")
+    cov_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min (1/(mL/min))")
     # Table 1 row 'Slope 1: CrCL < 100 mL/min, slope1*CrCL' = 0.0103036 (RSE 0.409%);
     # identical to the control-stream constant SLOPE1.
-    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min (1/(mL/min))")
+    cov_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min (1/(mL/min))")
     # Control-stream constant SLOPE2 = 0.00125182; Li 2019 Table 1 prints the
     # same number rounded to 0.001252 (RSE 8.84%). Results: '12.5% increase in
     # CL per 100 mL/min increase in CrCL above 100 mL/min'. That figure is
@@ -281,22 +281,22 @@ Li_2019_ceftazidime <- function() {
     # pyelonephritis, race and ventilation effects in the SAME control
     # stream do use the (1 + theta) form; each is commented accordingly.
     # =====================================================================
-    e_ciai_cl <- 1.16; label("Multiplicative factor on ceftazidime CL for cIAI; not a 1+theta shift (unitless)")
+    cov_ciai_cl <- 1.16; label("Multiplicative factor on ceftazidime CL for cIAI; not a 1+theta shift (unitless)")
     # Table 1: theta5 'Population effect on CL (cIAI)' = 1.16 (RSE 2.2%).
     # Results: '16% higher CL for patients with cIAI vs. healthy subjects and
     # patients with cUTI'.
-    e_habp_vabp_cl <- 0.999; label("Multiplicative factor on ceftazidime CL for nosocomial pneumonia, HAP or VAP (unitless)")
+    cov_habp_vabp_cl <- 0.999; label("Multiplicative factor on ceftazidime CL for nosocomial pneumonia, HAP or VAP (unitless)")
     # Table 1: theta6 'Population effect on CL (NP)' = 0.999 (RSE 2.4%), i.e.
     # NP clearance is indistinguishable from the healthy-volunteer reference.
     # One coefficient covers both pneumonia arms; applied to DIS_HABP + DIS_VABP.
 
-    e_cuti_vc <- 1.03; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless)")   # Table 1: theta9 'Population effect on Vc (cUTI)' = 1.03 (RSE 11.1%)
-    e_ciai_habp_vabp_vc <- 1.14; label("Multiplicative factor on ceftazidime Vc for cIAI or nosocomial pneumonia (unitless)")
+    cov_cuti_vc <- 1.03; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless)")   # Table 1: theta9 'Population effect on Vc (cUTI)' = 1.03 (RSE 11.1%)
+    cov_ciai_habp_vabp_vc <- 1.14; label("Multiplicative factor on ceftazidime Vc for cIAI or nosocomial pneumonia (unitless)")
     # Table 1: theta10 'Population effect on Vc (cIAI or NP)' = 1.14 (RSE 9.9%).
     # A single coefficient shared by cIAI, HAP and VAP; applied to
     # DIS_CIAI + DIS_HABP + DIS_VABP.
 
-    e_dis_ap_vc <- -0.185; label("Proportional shift in ceftazidime Vc for acute pyelonephritis within the cUTI cohort (fraction)")
+    cov_dis_ap_vc <- -0.185; label("Proportional shift in ceftazidime Vc for acute pyelonephritis within the cUTI cohort (fraction)")
     # Table 1: theta11 'Population effect on Vc (cUTI/acute pyelonephritis)' =
     # -0.185 (RSE 41.2%). Control stream applies it as (1 + theta11), stacking
     # multiplicatively on the cUTI factor.
@@ -307,24 +307,24 @@ Li_2019_ceftazidime <- function() {
     # Chinese and leaves Japanese at the non-Asian reference; central
     # volume applies ONE pooled shift to all three levels.
     # =====================================================================
-    e_race_asian_oth_cl <- -0.161; label("Proportional shift in ceftazidime CL for non-Chinese, non-Japanese Asian race (fraction)")
+    cov_race_asian_oth_cl <- -0.161; label("Proportional shift in ceftazidime CL for non-Chinese, non-Japanese Asian race (fraction)")
     # Table 1: theta7 'Race effect on CL (ASN)' = -0.161 (RSE 11.8%).
     # Results: 'non-Chinese, non-Japanese Asians had 16% lower CL'.
-    e_race_chinese_cl <- -0.0855; label("Proportional shift in ceftazidime CL for Chinese race (fraction)")
+    cov_race_chinese_cl <- -0.0855; label("Proportional shift in ceftazidime CL for Chinese race (fraction)")
     # Table 1: theta8 'Race effect on CL' = -0.0855 (RSE 27%).
     # Results: 'Chinese patients had 9% lower CL'.
-    e_race_asian_vc <- -0.27; label("Proportional shift in ceftazidime Vc for any Asian race, pooled across the three levels (fraction)")
+    cov_race_asian_vc <- -0.27; label("Proportional shift in ceftazidime Vc for any Asian race, pooled across the three levels (fraction)")
     # Table 1: theta12 'Race effect on Vc (ASN, CHN, JPN)' = -0.27 (RSE 18.6%).
     # Results: '27% lower Vc for Asian compared with non-Asian patients'.
     # Control stream applies it when RCE is 3, 13 or 14, i.e. to the sum
     # RACE_ASIAN_OTH + RACE_CHINESE + RACE_JAPANESE.
 
-    e_wt_vc <- 1.01; label("Body-weight power exponent on ceftazidime Vc, WT/70 (unitless)")
+    cov_wt_vc <- 1.01; label("Body-weight power exponent on ceftazidime Vc, WT/70 (unitless)")
     # Table 1: theta13 'WT effect on Vc' = 1.01 (RSE 12.6%). Results: weights at
     # the 10th (50 kg) and 90th (94 kg) percentiles give 24% lower and 26%
     # higher Vc than the 70 kg median, which reproduce from (WT/70)^1.01.
 
-    e_mech_vent_vc <- 0.297; label("Proportional shift in ceftazidime Vc when a ventilator is present on the PK sampling day (fraction)")
+    cov_mech_vent_vc <- 0.297; label("Proportional shift in ceftazidime Vc when a ventilator is present on the PK sampling day (fraction)")
     # Table 1: theta14 'Population effect on Vc (NPv)' = 0.297 (RSE 45.4%).
     # Results: '29.7% higher Vc for patients with NPv than for non-NPv patients'.
 
@@ -395,8 +395,8 @@ Li_2019_ceftazidime <- function() {
     #    lower arm here passes through the origin, so this factor is NOT 1
     #    at the hinge -- it is 1.0030 there and 1 at CRCL = 97.1.
     # ------------------------------------------------------------------
-    renal_cl <- e_crcl_cl_lt100 * CRCL * (CRCL < 100) +
-      (e_crcl_cl_lt100 * 100 + e_crcl_cl_ge100 * (CRCL - 100)) * (CRCL >= 100)
+    renal_cl <- cov_crcl_cl_lt100 * CRCL * (CRCL < 100) +
+      (cov_crcl_cl_lt100 * 100 + cov_crcl_cl_ge100 * (CRCL - 100)) * (CRCL >= 100)
 
     # ------------------------------------------------------------------
     # 2. Infection-type factors. The four indicators are mutually
@@ -406,12 +406,12 @@ Li_2019_ceftazidime <- function() {
     #    (1 - indicator) + factor * indicator.
     # ------------------------------------------------------------------
     infect_cl <- (1 - DIS_CIAI - DIS_HABP - DIS_VABP) +
-      e_ciai_cl * DIS_CIAI +
-      e_habp_vabp_cl * (DIS_HABP + DIS_VABP)
+      cov_ciai_cl * DIS_CIAI +
+      cov_habp_vabp_cl * (DIS_HABP + DIS_VABP)
 
     infect_vc <- (1 - DIS_CUTI - DIS_CIAI - DIS_HABP - DIS_VABP) +
-      e_cuti_vc * DIS_CUTI +
-      e_ciai_habp_vabp_vc * (DIS_CIAI + DIS_HABP + DIS_VABP)
+      cov_cuti_vc * DIS_CUTI +
+      cov_ciai_habp_vabp_vc * (DIS_CIAI + DIS_HABP + DIS_VABP)
 
     # ------------------------------------------------------------------
     # 3. Individual PK parameters. Control stream:
@@ -422,12 +422,12 @@ Li_2019_ceftazidime <- function() {
     #    Neither Q nor Vp carries any covariate.
     # ------------------------------------------------------------------
     cl <- exp(lcl + etalcl) * renal_cl * infect_cl *
-      (1 + e_race_asian_oth_cl * RACE_ASIAN_OTH + e_race_chinese_cl * RACE_CHINESE)
+      (1 + cov_race_asian_oth_cl * RACE_ASIAN_OTH + cov_race_chinese_cl * RACE_CHINESE)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * infect_vc *
-      (1 + e_dis_ap_vc * DIS_AP) *
-      (1 + e_race_asian_vc * (RACE_ASIAN_OTH + RACE_CHINESE + RACE_JAPANESE)) *
-      (1 + e_mech_vent_vc * MECH_VENT)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * infect_vc *
+      (1 + cov_dis_ap_vc * DIS_AP) *
+      (1 + cov_race_asian_vc * (RACE_ASIAN_OTH + RACE_CHINESE + RACE_JAPANESE)) *
+      (1 + cov_mech_vent_vc * MECH_VENT)
 
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)

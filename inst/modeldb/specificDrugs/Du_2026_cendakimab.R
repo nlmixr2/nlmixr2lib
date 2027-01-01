@@ -174,12 +174,12 @@ Du_2026_cendakimab <- function() {
     # POPPBOKON = LOG(2)/(168*THETA(2)) per hour.
     lkplacebo <- log(log(2) / (168 * 27.66)); label("Placebo-onset rate constant kPBOKON; half-life 27.66 weeks (1/h)") # Table 2: half-life of PBO onset = 27.66 weeks (RSE 31.60%); THETA(2)
     lpmax <- log(8.092); label("Maximum placebo effect Pmax at the typical baseline; logit scale (unitless)") # Table 2: Pmax = 8.092 (RSE 7.320%); THETA(3)
-    e_logitrbase_pmax <- 0.9115; label("Change in Pmax per logit unit of individual BASE above the typical BASE (unitless)") # Table 2: BASEPmax = 0.9115 (RSE 0.9780%); THETA(10)
+    cov_logitrbase_pmax <- 0.9115; label("Change in Pmax per logit unit of individual BASE above the typical BASE (unitless)") # Table 2: BASEPmax = 0.9115 (RSE 0.9780%); THETA(10)
 
     # Drug effect: turnover latent variable with kin = kout = DEKON.
     lkout <- log(log(2) / (168 * 1.408)); label("Drug-effect onset and offset rate constant kDEKON; half-life 1.408 weeks (1/h)") # Table 2: half-life of drug onset = 1.408 weeks (RSE 22.60%); THETA(4)
     lemax <- log(1.865); label("Maximum drug effect Emax in steroid responders or steroid-naive subjects; logit scale (unitless)") # Table 2: Emax = 1.865 (RSE 16.80%); THETA(5)
-    e_steroid_ir_emax <- 0.2377; label("Log-scale shift in Emax for steroid inadequate responders or intolerant subjects (unitless)") # Table 2: SIRINEmax = 0.2377 (RSE 88.50%); THETA(11)
+    cov_steroid_ir_emax <- 0.2377; label("Log-scale shift in Emax for steroid inadequate responders or intolerant subjects (unitless)") # Table 2: SIRINEmax = 0.2377 (RSE 88.50%); THETA(11)
     lec50 <- 4.337; label("Cendakimab serum concentration at half-maximal drug effect, EC50; 76.5 ug/mL (ug/mL)") # Table 2: log-transformed EC50 = 4.337 (RSE 9.000%); THETA(6)
 
     # CUB mixture weight on the logit scale; PIP = EXP(PIPT)/(1+EXP(PIPT)).
@@ -220,9 +220,9 @@ Du_2026_cendakimab <- function() {
         logitwidth_logitrbase
 
     kpbo <- exp(lkplacebo + etalkplacebo)
-    pmax <- exp(lpmax) + (rbase - logitrbase) * e_logitrbase_pmax
+    pmax <- exp(lpmax) + (rbase - logitrbase) * cov_logitrbase_pmax
     kout <- exp(lkout)
-    emax <- exp(lemax + e_steroid_ir_emax * STEROID_IR)
+    emax <- exp(lemax + cov_steroid_ir_emax * STEROID_IR)
     ec50 <- exp(lec50)
     pinform <- expit(logitpinform)
 

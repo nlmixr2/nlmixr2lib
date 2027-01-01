@@ -51,12 +51,12 @@ table below collects them for review.
 |----------------------|-------|-----------------|
 | `lka` (KA)           | `fixed(log(0.0813))` 1/h | Table 3 (fixed) |
 | `lcl` (CL/F)         | `log(1.01)` L/h          | Table 3 (95% CI 0.922-1.09) |
-| `e_wt_cl` (WT on CL) | `0.762`                  | Table 3 (95% CI 0.565-0.958); reference WT = 100 kg |
-| `e_sex_cl` (sex on CL) | `1.12`                 | Table 3 (95% CI 0.993-1.24); applied as `e_sex_cl^(1 - SEXF)` so males have 1.12x CL |
-| `e_age_child_cl`     | `1.11`                   | Table 3 (90% CI 0.89-1.34); applied as `1.11^CHILD` |
-| `e_age_adolescent_cl`| `1.06`                   | Table 3 (90% CI 0.931-1.19); applied as `1.06^ADOLESCENT` |
+| `cov_wt_cl` (WT on CL) | `0.762`                  | Table 3 (95% CI 0.565-0.958); reference WT = 100 kg |
+| `cov_sex_cl` (sex on CL) | `1.12`                 | Table 3 (95% CI 0.993-1.24); applied as `cov_sex_cl^(1 - SEXF)` so males have 1.12x CL |
+| `cov_age_child_cl`     | `1.11`                   | Table 3 (90% CI 0.89-1.34); applied as `1.11^CHILD` |
+| `cov_age_adolescent_cl`| `1.06`                   | Table 3 (90% CI 0.931-1.19); applied as `1.06^ADOLESCENT` |
 | `lvc` (V/F)          | `fixed(log(13.8))` L     | Table 3 (fixed) |
-| `e_wt_vc` (WT on V)  | `0.587`                  | Table 3 (95% CI 0.475-0.700); reference WT = 100 kg |
+| `cov_wt_vc` (WT on V)  | `0.587`                  | Table 3 (95% CI 0.475-0.700); reference WT = 100 kg |
 | `etalcl` IIV         | `log(1 + 0.312^2)`       | Table 3: CV 31.2% on CL/F (log-normal, CV% = sqrt(exp(omega^2) - 1) * 100) |
 | `etalvc` IIV         | `log(1 + 0.317^2)`       | Table 3: CV 31.7% on V/F |
 | `propSd` (prop. RUV) | `0.433`                  | Table 3: proportional residual error 43.3% |
@@ -316,19 +316,19 @@ knitr::kable(compare_tbl,
 
 - The published analysis covariate `SEXM` (1 = male, 0 = female) was
   translated to the canonical `SEXF` (1 = female). The sex effect on CL is
-  encoded as `e_sex_cl^(1 - SEXF)` so that males retain the 1.12x factor
+  encoded as `cov_sex_cl^(1 - SEXF)` so that males retain the 1.12x factor
   from Table 3 and females are the reference (factor = 1). The previous
-  implementation `(1 - SEXF)^e_sex_cl` was a bug: for females (SEXF = 1),
+  implementation `(1 - SEXF)^cov_sex_cl` was a bug: for females (SEXF = 1),
   `0^1.12 = 0` would have zeroed CL.
 - The IIV was previously encoded as `log(1 + CV)` (historical shorthand).
   Carlsson Petri 2021 Table 3 reports log-normal `%CV = sqrt(exp(omega^2)
   - 1) * 100`, so the correct transformation is `omega^2 = log(1 + CV^2)`.
   This was fixed in the model file; see the in-file comment on `etalcl` /
   `etalvc`.
-- The age-effect encoding was previously `CHILD^e_age_child_cl *
-  ADOLESCENT^e_age_adolescent_cl`, which evaluates to `0^1.11 * 0^1.06 = 0`
+- The age-effect encoding was previously `CHILD^cov_age_child_cl *
+  ADOLESCENT^cov_age_adolescent_cl`, which evaluates to `0^1.11 * 0^1.06 = 0`
   for adults (both indicators 0). The corrected form is
-  `e_age_child_cl^CHILD * e_age_adolescent_cl^ADOLESCENT`, which correctly
+  `cov_age_child_cl^CHILD * cov_age_adolescent_cl^ADOLESCENT`, which correctly
   evaluates to 1 for adults, 1.06 for adolescents, and 1.11 for children.
 - The simulated cohort uses the NN2211-4180 adolescent phase 3a demographics
   (weight, sex). Race/ethnicity is not a model covariate and is therefore

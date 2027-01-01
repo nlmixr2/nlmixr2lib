@@ -27,7 +27,7 @@ notes: 'Reference: enters as a linear ADDITIVE effect on the second-process Weib
   changes"), so the reference is a nominal zero dose rather than a cohort centring
   value and no median is needed. In `Perlstein_2026_olanzapine_lai.R` the release
   processes are parameterised by their rate scalers, so the effect is applied on the
-  reciprocal: `ra2 = 1 / (1 / ra2_0 + e_dose_ra2 * DOSE_TV44749_MG)`, which is algebraically
+  reciprocal: `ra2 = 1 / (1 / ra2_0 + cov_dose_ra2 * DOSE_TV44749_MG)`, which is algebraically
   identical. Doses observed in the source study: 70 and 105 mg (healthy participants,
   subtherapeutic), 283, 318, 425, 531 and 566 mg (patients); the paper simulated 150-708
   mg. Must be supplied on observation records as well as dose records, because it

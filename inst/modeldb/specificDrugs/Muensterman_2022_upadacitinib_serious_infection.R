@@ -80,11 +80,11 @@ Muensterman_2022_upadacitinib_serious_infection <- function() {
     label("Logit of the probability of a serious infection through week 24 at zero exposure at the centring age (unitless)")
     # Table S5 Serious Infections 'Intercept' = -5.19 (95% CI -5.90; -4.49)
 
-    e_cav_logit <- 0.04
+    cov_cav_logit <- 0.04
     label("Logit shift per ng/mL of upadacitinib average concentration (unitless)")
     # Table S5 Serious Infections 'Slope' = 0.04 (95% CI 0.01; 0.06)
 
-    e_age_logit <- 0.07
+    cov_age_logit <- 0.07
     label("Logit shift per year of age above the centring value (unitless)")
     # Table S5 Serious Infections 'Age on Intercept' = 0.07 (95% CI 0.03; 0.10)
 
@@ -99,8 +99,8 @@ Muensterman_2022_upadacitinib_serious_infection <- function() {
     # the age term added to the intercept. Centring age assumed (see AGE).
     ref_age <- 52 # years
     logit_serious_infection <- logit_ref +
-      e_age_logit * (AGE - ref_age) +
-      e_cav_logit * CAV
+      cov_age_logit * (AGE - ref_age) +
+      cov_cav_logit * CAV
     prob_serious_infection <- expit(logit_serious_infection)
     prob_serious_infection ~ add(addSd_prob_serious_infection)
   })

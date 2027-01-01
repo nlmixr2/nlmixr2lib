@@ -87,8 +87,8 @@ Yeung_2025_indomethacin_uop <- function() {
 
   ini({
     lurine_output_nadir <- 1.23; label("ln UOP rate nadir at Cmax = 0 and median fluid intake (ln mL/kg/h)") # Table 2, UOP block 'Intercept' = 1.23 (95% CI 1.09, 1.37)
-    e_cmax_urine_output_nadir <- -0.088; label("Change in ln UOP nadir per ug/mL of Cmax (mL/ug)") # Table 2, UOP block 'Cmax (ug/mL)' = -0.088 (95% CI -0.17, -0.00027), p = 0.044
-    e_fluid_urine_output_nadir <- 0.0034; label("Change in ln UOP nadir per fluid intake above the median (1/(mL/kg/day))") # Table 2, UOP block 'delta fluid intake' printed 0.00034 (mL/kg/h) with 95% CI 0.00068, 0.0061 and p = 0.014; value and unit taken from the CI (see vignette)
+    cov_cmax_urine_output_nadir <- -0.088; label("Change in ln UOP nadir per ug/mL of Cmax (mL/ug)") # Table 2, UOP block 'Cmax (ug/mL)' = -0.088 (95% CI -0.17, -0.00027), p = 0.044
+    cov_fluid_urine_output_nadir <- 0.0034; label("Change in ln UOP nadir per fluid intake above the median (1/(mL/kg/day))") # Table 2, UOP block 'delta fluid intake' printed 0.00034 (mL/kg/h) with 95% CI 0.00068, 0.0061 and p = 0.014; value and unit taken from the CI (see vignette)
 
     etalurine_output_nadir ~ fixed(0) # subject random intercept (Methods); variance not reported, see expSd_urine_output_nadir
 
@@ -98,8 +98,8 @@ Yeung_2025_indomethacin_uop <- function() {
   model({
     dfluid <- FLUID_IN_24H / WT - 150
     urine_output_nadir <- exp(lurine_output_nadir + etalurine_output_nadir +
-      e_cmax_urine_output_nadir * CMAX +
-      e_fluid_urine_output_nadir * dfluid)
+      cov_cmax_urine_output_nadir * CMAX +
+      cov_fluid_urine_output_nadir * dfluid)
     urine_output_nadir ~ lnorm(expSd_urine_output_nadir)
   })
 }

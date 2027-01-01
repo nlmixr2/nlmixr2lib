@@ -68,8 +68,8 @@ them.
 | `lka` | `fixed(log(1.5))` 1/h | Results: 'absorption constant ka was fixed to 1.5 1/hr' |
 | `lcl` (CL/F, malignant reference) | `log(13.4)` L/h | Table 3 final model; Abstract and Results equation |
 | `lvc` (V/F at 63.9 kg) | `log(42.6)` L | Table 3 final model; Abstract and Results equation |
-| `e_nonmalig_cl` | 0.141 | Abstract and Results equation `CL=13.4[1+(0.141 x Disease)]`; Table 3 'CL thetaDIS' 0.14 |
-| `e_wt_vc` | 0.010 1/kg | Abstract and Results equation `Vd=42.6[1+0.010 x (Weight-63.9)]`; Table 3 'Vd thetaWT' 0.01 |
+| `cov_nonmalig_cl` | 0.141 | Abstract and Results equation `CL=13.4[1+(0.141 x Disease)]`; Table 3 'CL thetaDIS' 0.14 |
+| `cov_wt_vc` | 0.010 1/kg | Abstract and Results equation `Vd=42.6[1+0.010 x (Weight-63.9)]`; Table 3 'Vd thetaWT' 0.01 |
 | `etalcl` | 0.182^2 = 0.033124 | Table 3 final model 'omega CL (%)' 18.2 |
 | `etalvc` | 0.158^2 = 0.024964 | Table 3 final model 'omega Vd (%)' 15.8 |
 | `propSd` | 0.321 | Table 3 final model 'sigma2 (%)' 32.1 |

@@ -140,7 +140,7 @@ Goeyvaerts_2026_mosnodenvir <- function() {
     label("Absorption rate constant Ka, fasted oral solution at 400 mg (1/h)") # Supplement Table S2: Ka,fasted,solution,400mg = 0.0417 1/h (RSE 4.63%)
     lka_fed <- log(0.0536)
     label("Absorption rate constant Ka, fed tablet (1/h)") # Supplement Table S2: Ka,fed = 0.0536 1/h (RSE 5.19%)
-    e_dose_ka <- -0.152
+    cov_dose_ka <- -0.152
     label("Power exponent of dose/400 mg on the fasted-solution Ka (unitless)") # Supplement Table S2: Dose on Ka,fasted,solution gamma_D,Ka = -0.152 (RSE 29.1%)
 
     lktr <- log(6.26)
@@ -148,11 +148,11 @@ Goeyvaerts_2026_mosnodenvir <- function() {
     lktr_fed <- log(4.19)
     label("Transit rate constant KTR, fed tablet (1/h)") # Supplement Table S2: KTR,fed = 4.19 1/h (RSE 5.70%)
 
-    e_bmi_cl <- -1.69
+    cov_bmi_cl <- -1.69
     label("Power exponent of BMI/24.7 on CL/F (unitless)") # Supplement Table S2: BMI on CL/F gamma_BMI,CL/F = -1.69 (RSE 8.40%)
-    e_bmi_fdepot <- -1.58
+    cov_bmi_fdepot <- -1.58
     label("Power exponent of BMI/24.7 on F (unitless)") # Supplement Table S2: BMI on F gamma_BMI,F = -1.58 (RSE 10.1%)
-    e_bmi_ka <- 1.39
+    cov_bmi_ka <- 1.39
     label("Power exponent of BMI/24.7 on Ka (unitless)") # Supplement Table S2: BMI on Ka gamma_BMI,Ka = 1.39 (RSE 14.5%)
 
     # IIV / IOV variances = log(CV^2 + 1); Supplement Table S2 footnote:
@@ -197,22 +197,22 @@ Goeyvaerts_2026_mosnodenvir <- function() {
       FORM_SOLUTION * f_dose +
       tablet_fasted * f_dose +
       (1 - FORM_CAPSULE) * (1 - FORM_SOLUTION) * FED * exp(lfdepot)
-    fdepot <- f_form * bmi_ratio^e_bmi_fdepot * exp(etalfdepot + iov_fdepot)
+    fdepot <- f_form * bmi_ratio^cov_bmi_fdepot * exp(etalfdepot + iov_fdepot)
 
     # Absorption rate constant (Supplement Table S2 note):
     # fasted solution Ka = Ka,400mg * (DOSE/400)^gamma_D,Ka.
     ka_form <- FORM_SOLUTION *
       exp(lka_solution) *
-      (DOSE_MOSNODENVIR_MG / 400)^e_dose_ka +
+      (DOSE_MOSNODENVIR_MG / 400)^cov_dose_ka +
       FORM_CAPSULE * exp(lka) +
       tablet_fasted * exp(lka) +
       (1 - FORM_CAPSULE) * (1 - FORM_SOLUTION) * FED * exp(lka_fed)
-    ka <- ka_form * bmi_ratio^e_bmi_ka * exp(etalka)
+    ka <- ka_form * bmi_ratio^cov_bmi_ka * exp(etalka)
 
     # Transit rate constant: food effect only (Supplement, PopPK model).
     ktr <- exp((1 - FED) * lktr + FED * lktr_fed + etalktr + iov_ktr)
 
-    cl <- exp(lcl + etalcl) * bmi_ratio^e_bmi_cl
+    cl <- exp(lcl + etalcl) * bmi_ratio^cov_bmi_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

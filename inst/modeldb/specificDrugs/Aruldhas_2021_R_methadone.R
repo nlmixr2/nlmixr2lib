@@ -288,7 +288,7 @@ Aruldhas_2021_R_methadone <- function() {
   ini({
     # ----- Absorption (Aruldhas 2021 Table 2, R-methadone) -----
     lka              <- log(0.318);          label("Suspension first-order absorption rate constant; canonical Ka, reference formulation (1/h)")  # Aruldhas 2021 Table 2 'Ka susp (h^-1) = 0.318 (28.3)' for R-methadone
-    e_form_tablet_ka <- log(0.123 / 0.318);  label("Log-additive multiplicative shift on Ka for the tablet formulation (unitless)")               # Aruldhas 2021 Table 2 'Ka tablet (h^-1) = 0.123 (47.2)' / 'Ka susp (h^-1) = 0.318' for R-methadone; log(0.123/0.318) = -0.951 reproduces the 61% slower tablet absorption
+    cov_form_tablet_ka <- log(0.123 / 0.318);  label("Log-additive multiplicative shift on Ka for the tablet formulation (unitless)")               # Aruldhas 2021 Table 2 'Ka tablet (h^-1) = 0.123 (47.2)' / 'Ka susp (h^-1) = 0.318' for R-methadone; log(0.123/0.318) = -0.951 reproduces the 61% slower tablet absorption
 
     # ----- Parent R-methadone disposition (Aruldhas 2021 Table 2) -----
     lcl              <- log(15.7);           label("Typical R-methadone total apparent clearance CL at 70 kg, CYP2B6 activity score 1, and heterozygous rs2246709 (L/h)")  # Aruldhas 2021 Table 2 'CL (L*h^-1) = 15.7 (27.1)' for R-methadone
@@ -305,15 +305,15 @@ Aruldhas_2021_R_methadone <- function() {
     lvf              <- fixed(log(1));       label("VF scaling factor between R-methadone V2 and R-EDDP V3; V3 = V2 * VF; 1 due to metabolite unidentifiability (unitless)")  # Aruldhas 2021 Table 2 'VF = 1 FIX' and Figure 1 legend
 
     # ----- Allometric exponent (fixed) -----
-    e_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on R-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on R methadone' paragraph 1: "Bodyweight was added allometrically to the clearance of the drug with a fixed exponent of 0.75"; estimating the exponent gave 1.2 but was fixed to 0.75 to avoid small-cohort bias
+    cov_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on R-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on R methadone' paragraph 1: "Bodyweight was added allometrically to the clearance of the drug with a fixed exponent of 0.75"; estimating the exponent gave 1.2 but was fixed to 0.75 to avoid small-cohort bias
 
     # ----- Covariate effects on V2 (linear centered-additive multiplicative form) -----
-    e_snp_orm1_rs17650_vc        <- -0.443;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on R-methadone V2; per active allele (unitless)")  # Aruldhas 2021 Table 2 'V2rs17650 = -0.443 (35.4)' for R-methadone; V2 = V2_typ * (1 + coef * (n_active - 1))
-    e_aag_vc                     <- -0.00291;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on R-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00291 (31.3)' for R-methadone; V2 = V2_typ * (1 - 0.00291 * (AAG - 94.76))
+    cov_snp_orm1_rs17650_vc        <- -0.443;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on R-methadone V2; per active allele (unitless)")  # Aruldhas 2021 Table 2 'V2rs17650 = -0.443 (35.4)' for R-methadone; V2 = V2_typ * (1 + coef * (n_active - 1))
+    cov_aag_vc                     <- -0.00291;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on R-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00291 (31.3)' for R-methadone; V2 = V2_typ * (1 - 0.00291 * (AAG - 94.76))
 
     # ----- Covariate effects on CLF (linear centered-additive multiplicative form) -----
-    e_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
-    e_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
+    cov_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
+    cov_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
 
     # ----- Between-subject variability (Aruldhas 2021 Table 2) -----
     # Exact log-normal conversion omega^2 = log(CV^2 + 1).
@@ -336,17 +336,17 @@ Aruldhas_2021_R_methadone <- function() {
     # Absorption: single depot Ka selected per oral dose by the FORM_TABLET
     # covariate. Suspension is the canonical reference (FORM_TABLET = 0),
     # tablet is a log-additive multiplicative shift.
-    ka      <- exp(lka + e_form_tablet_ka * FORM_TABLET)
+    ka      <- exp(lka + cov_form_tablet_ka * FORM_TABLET)
 
     # Parent CL: allometric WT effect (fixed exponent 0.75) on the typical
     # value; log-normal BSV.
-    cl      <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
+    cl      <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
 
     # Parent central volume V2: linear centered-additive effects of the ORM1
     # rs17650 active-allele count and the (time-varying) AAG concentration.
     vc      <- exp(lvc + etalvc) *
-               (1 + e_snp_orm1_rs17650_vc * (SNP_ORM1_RS17650 - 1)) *
-               (1 + e_aag_vc              * (AAG - ref_aag))
+               (1 + cov_snp_orm1_rs17650_vc * (SNP_ORM1_RS17650 - 1)) *
+               (1 + cov_aag_vc              * (AAG - ref_aag))
 
     # Intercompartmental clearance Q (no covariates, no reported BSV).
     q       <- exp(lq)
@@ -361,8 +361,8 @@ Aruldhas_2021_R_methadone <- function() {
     # effects of the CYP2B6 activity score and the CYP3A4 rs2246709 active-
     # allele count; log-normal BSV.
     clf     <- exp(lclf + etalclf) *
-               (1 + e_cyp2b6_clf               * (CYP2B6 - 1)) *
-               (1 + e_snp_cyp3a4_rs2246709_clf * (SNP_CYP3A4_RS2246709 - 1))
+               (1 + cov_cyp2b6_clf               * (CYP2B6 - 1)) *
+               (1 + cov_snp_cyp3a4_rs2246709_clf * (SNP_CYP3A4_RS2246709 - 1))
 
     # Metabolite clearance CL3 (no covariates, log-normal BSV).
     cl_eddp <- exp(lcl_eddp + etalcl_eddp)

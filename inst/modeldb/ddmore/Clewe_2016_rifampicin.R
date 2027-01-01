@@ -107,14 +107,12 @@ Clewe_2016_rifampicin <- function() {
     # very wide IIV -- etabar p-value 0.06, 41% etashrink -- see vignette Errata.
 
     # Residual error: NONMEM `IPRED = LOG(F+S); Y = IPRED + EPS(1)` with
-    # SIGMA = 0.160 (variance on log-scale residual). Per
-    # the package's NONMEM-to-nlmixr2 translation convention this maps to a
-    # proportional error in linear space: cfu ~ prop(propSd) with
-    # propSd = sqrt(SIGMA) = sqrt(0.160) = 0.400.
-    propSd <- sqrt(0.160)
-    label("Proportional residual error on culturable CFU (F+S) -- fraction; sqrt of SIGMA(1) on log-scale (fraction)")
+    # SIGMA = 0.160 (variance on log-scale residual), an additive error on
+    # log-transformed CFU: log-normal with SD sqrt(0.160) = 0.400.
+    expSd <- sqrt(0.160)
+    label("Residual SD on the log scale, culturable CFU (F+S) (unitless)")
     # Output_real_MTP.lst SIGMA EPS1 = 1.60E-01 (variance);
-    # propSd = sqrt(0.160) = 0.4 ~ 40% CV in linear space.
+    # expSd = sqrt(0.160) = 0.4 on the log scale.
   })
 
   model({
@@ -153,6 +151,6 @@ Clewe_2016_rifampicin <- function() {
     # Observation: culturable CFU = F + S (matches IPRED = LOG(A(1)+A(2))
     # in .mod $ERROR; non-multiplying N bacteria do not form colonies).
     cfu <- fbugs + sbugs
-    cfu ~ prop(propSd)
+    cfu ~ lnorm(expSd)
   })
 }

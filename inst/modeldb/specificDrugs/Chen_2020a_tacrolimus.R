@@ -82,10 +82,10 @@ Chen_2020a_tacrolimus <- function() {
     lcl <- log(15.5); label("Apparent oral clearance CL/F at 70 kg without Wuzhi capsule (L/h)")  # Table II CL/F = 15.5 L/h, SE 0.729
     lvc <- log(174); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table II V/F = 174 L, SE 1.908
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation iii, power = 0.75 for CL/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation iii, power = 1 for V/F
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation iii, power = 0.75 for CL/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation iii, power = 1 for V/F
 
-    e_conmed_wuzhi_cl <- -0.290; label("Fractional change in CL/F with Wuzhi capsule (unitless)")  # Table II theta WZ = -0.290, SE 0.390
+    cov_conmed_wuzhi_cl <- -0.290; label("Fractional change in CL/F with Wuzhi capsule (unitless)")  # Table II theta WZ = -0.290, SE 0.390
 
     # Table II reports omega CL/F = 0.172 without saying whether it is a
     # variance or an SD. Read as the SD of eta (variance 0.172^2 = 0.029584):
@@ -98,9 +98,9 @@ Chen_2020a_tacrolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_conmed_wuzhi_cl * CONMED_WUZHI)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_conmed_wuzhi_cl * CONMED_WUZHI)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

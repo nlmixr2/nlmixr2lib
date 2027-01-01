@@ -1,0 +1,14 @@
+names:
+- DOSE_PYRIDOXINE_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the daily pyridoxine prophylaxis dose was not recorded for this subject;
+  0 = dose recorded in `DOSE_PYRIDOXINE_MG`. Time-fixed per subject.
+reference_category: 0 (dose recorded).
+example_models: Court_2021_cycloserine_neuropathy.R
+notes: Member of the established `<COV>_MISSING` missing-indicator family (`AAG_MISSING`,
+  `ADA_MISSING`, `FED_MISSING`). Shifts the typical log hazard, as `ADA_MISSING` shifts
+  a typical value; set to 0 when simulating patients with a known dose.
+gloss: canonical for pyridoxine-dose-not-recorded indicator
+section: Drug exposure metrics

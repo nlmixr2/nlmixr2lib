@@ -16,7 +16,7 @@ source_aliases:
 - alias: ARDS
   note: '`ARDS` -- used in `Taubert_2016_linezolid.R` (Taubert 2016 patient-group-1
     baseline indicator; ARDS = 1 multiplies CL by 1.82, encoded inside `model` as
-    a log-additive shift `e_dis_ards_cl = log(1.82)` per Taubert 2016 page 5256 covariate-model
+    a log-additive shift `cov_dis_ards_cl = log(1.82)` per Taubert 2016 page 5256 covariate-model
     equation).'
   from: bullet
 example_models: Taubert_2016_linezolid.R

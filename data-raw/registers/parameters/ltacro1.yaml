@@ -1,0 +1,15 @@
+names:
+- ltacro1
+type: log-transformed-pk
+role: Log-scale acrophase (clock time of the peak) of the 24 h cosine harmonic, paired
+  with [[lamp1]]. Bare counterpart `acro1` inside `model()`.
+source_aliases:
+- alias: Acrophase24
+  note: '`Acrophase24` / `phi24` -- the 24 h-harmonic acrophase symbol in the bedaquiline
+    QTcF model (Tanneau 2021 Eq. 9).'
+  from: bullet
+example_models: vanBeek_2022_bedaquiline_QTcF.R
+notes: Multi-harmonic sibling of the single-oscillation `ltacro`; see [[lamp1]].
+gloss: canonical log-transformed acrophase of the first (24 h) harmonic of a multi-harmonic
+  circadian oscillation
+section: Log-transformed structural PK parameters

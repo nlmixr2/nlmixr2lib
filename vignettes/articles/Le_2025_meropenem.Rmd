@@ -62,10 +62,10 @@ The same information is available programmatically via
 | `lvp` (thetaV2) | `log(4.53)` L | Table 2 |
 | `lcl` (thetaCL) | `log(9.72)` L/h | Table 2 |
 | `lq` (thetaQ) | `log(1.66)` L/h | Table 2 |
-| `e_wt_cl_q` | `fixed(0.75)` | Methods (Pharmacokinetic Modeling); Table 2 footnote |
-| `e_wt_vc_vp` | `fixed(1)` | Methods; Table 2 footnote |
-| `e_cysc_vc` (thetaV1-SCys) | 0.449 | Table 2 |
-| `e_crcl_cl` (thetaCL-eGFR-MS) | 0.169 | Table 2 |
+| `cov_wt_cl_q` | `fixed(0.75)` | Methods (Pharmacokinetic Modeling); Table 2 footnote |
+| `cov_wt_vc_vp` | `fixed(1)` | Methods; Table 2 footnote |
+| `cov_cysc_vc` (thetaV1-SCys) | 0.449 | Table 2 |
+| `cov_crcl_cl` (thetaCL-eGFR-MS) | 0.169 | Table 2 |
 | `etalcl` | 0.487 (variance) | Table 2 row 'etaCL' |
 | `etalvc` (shared by V1 and V2) | 0.306 (variance) | Table 2 row 'etaV1, etaV2'; Results 'assumed to be equal' |
 | `propSd` | `sqrt(0.133)` = 0.3647 | Table 2 row 'epsilon' |

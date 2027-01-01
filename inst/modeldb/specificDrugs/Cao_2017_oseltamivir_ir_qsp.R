@@ -44,7 +44,7 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
   dosing <- "depot"
 
   # Paper-mechanistic innate and adaptive immune states without canonical
-  # analogues in inst/references/compartment-names.md (`depot`, `central`,
+  # analogues in data-raw/registers/compartments/ (`depot`, `central`,
   # `virus`, `target`, and `infected` are canonical).
   paper_specific_compartments <- c(
     "refractory",

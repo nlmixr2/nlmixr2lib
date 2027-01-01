@@ -81,7 +81,7 @@ tibble::tribble(
   "Vc = 16.378 L",           "RSE 2.283%; 95% CI 15.641-17.116", "Table 2, row 'Vc (L)'",
   "Vp = 10.904 L",           "RSE 3.951%; 95% CI 10.054-11.754", "Table 2, row 'Vp (L)'",
   "Q = 7.645 L/h",           "RSE 4.086%; 95% CI 7.029-8.261", "Table 2, row 'Q (L/h)'",
-  "e_crcl_cl = 0.473",       "RSE 5.181%; 95% CI 0.425-0.521", "Table 2, row 'fCrCl'; Eq. 8",
+  "cov_crcl_cl = 0.473",       "RSE 5.181%; 95% CI 0.425-0.521", "Table 2, row 'fCrCl'; Eq. 8",
   "CrCl centring = 99.896 mL/min", "stated median of CrCl", "Text immediately below Eq. 8",
   "IIV Vc, CV 89.853%",      "omega^2 = log(0.89853^2 + 1) = 0.5918651", "Table 2, 'Iiv (CV%)' column",
   "IIV Vp, CV 8.319%",       "omega^2 = log(0.08319^2 + 1) = 0.0068967", "Table 2, 'Iiv (CV%)' column",
@@ -544,7 +544,7 @@ by_stratum <- pta |>
 #    subjects (so subject j carries the same etas in all four strata), and
 #    the Eq. 8 exponent is positive. Subject j therefore has a strictly lower
 #    CL -- and so a strictly higher trough -- in a lower stratum. A sign error
-#    on e_crcl_cl, or a covariate wired to the wrong parameter, inverts it.
+#    on cov_crcl_cl, or a covariate wired to the wrong parameter, inverts it.
 stopifnot(
   all(by_stratum$`CrCl 17.8-30` >= by_stratum$`CrCl 30-60`),
   all(by_stratum$`CrCl 30-60`   >= by_stratum$`CrCl 60-90`),

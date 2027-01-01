@@ -6,7 +6,7 @@ role: 'Constant fraction unbound in plasma estimated separately for each method 
   measured the unbound concentration: `fu_ultrafiltrate` from in vitro ultrafiltration
   of plasma samples, `fu_microdialysis` from (recovery-corrected) intravascular microdialysate.
   Each scales the total concentration to its own unbound output, `Cu_ultrafiltrate
-  <- fu_ultrafiltrate * Cc` and `Cu_microdialysis <- fu_microdialysis * Cc` (compartment-names.md).
+  <- fu_ultrafiltrate * Cc` and `Cu_microdialysis <- fu_microdialysis * Cc` (data-raw/registers/compartments/).
   Estimated on the log scale as `lfu_ultrafiltrate` / `lfu_microdialysis`; a microdialysis
   value above 1 is possible because the recovery correction is imperfect.'
 example_models:

@@ -89,20 +89,20 @@ Yin_2021_pexidartinib <- function() {
 
     # Multiplicative covariate effects on baseline Y0, kdrug, and konset. The
     # values in Yin 2021 Table S2 are the already-exponentiated multipliers
-    # `exp(theta_i)`; the parameterization is `Y0 = base_TV * exp(e_ext_base *
-    # TUMEXT_UPPER) * exp(e_size_base * JOINT_SMALL) * exp(e_age_base * (AGE - 44))`,
+    # `exp(theta_i)`; the parameterization is `Y0 = base_TV * exp(cov_ext_base *
+    # TUMEXT_UPPER) * exp(cov_size_base * JOINT_SMALL) * exp(cov_age_base * (AGE - 44))`,
     # so the stored values are `log(exp(theta_i))` = theta_i on the natural-log scale.
-    e_ext_base   <- log(0.692) ; label("Effect of TUMEXT_UPPER on baseline Y0; multiplicative on log scale (unitless)")         # Yin 2021 Table S2 exp(theta3)  = 0.692 (95% CI 0.418, 1.15),  RSE 70.0%
-    e_size_base  <- log(0.581) ; label("Effect of JOINT_SMALL on baseline Y0; multiplicative on log scale (unitless)")          # Yin 2021 Table S2 exp(theta4)  = 0.581 (95% CI 0.441, 0.767), RSE 26.1%
-    e_age_base   <- log(1.01)  ; label("Effect of AGE per year (rel 44) on baseline Y0; multiplicative on log scale (1/year)") # Yin 2021 Table S2 exp(theta5)  = 1.01  (95% CI 1.00, 1.02),   RSE 40.3%
+    cov_ext_base   <- log(0.692) ; label("Effect of TUMEXT_UPPER on baseline Y0; multiplicative on log scale (unitless)")         # Yin 2021 Table S2 exp(theta3)  = 0.692 (95% CI 0.418, 1.15),  RSE 70.0%
+    cov_size_base  <- log(0.581) ; label("Effect of JOINT_SMALL on baseline Y0; multiplicative on log scale (unitless)")          # Yin 2021 Table S2 exp(theta4)  = 0.581 (95% CI 0.441, 0.767), RSE 26.1%
+    cov_age_base   <- log(1.01)  ; label("Effect of AGE per year (rel 44) on baseline Y0; multiplicative on log scale (1/year)") # Yin 2021 Table S2 exp(theta5)  = 1.01  (95% CI 1.00, 1.02),   RSE 40.3%
 
-    e_ext_kdrug  <- log(0.527) ; label("Effect of TUMEXT_UPPER on kdrug; multiplicative on log scale (unitless)")               # Yin 2021 Table S2 exp(theta9)  = 0.527 (95% CI 0.101, 2.75),  RSE 132%
-    e_size_kdrug <- log(2.14)  ; label("Effect of JOINT_SMALL on kdrug; multiplicative on log scale (unitless)")                # Yin 2021 Table S2 exp(theta10) = 2.14  (95% CI 0.886, 5.19), RSE 59.1%
-    e_age_kdrug  <- log(0.918) ; label("Effect of AGE per year (rel 44) on kdrug; multiplicative on log scale (1/year)")      # Yin 2021 Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958), RSE 25.2%
+    cov_ext_kdrug  <- log(0.527) ; label("Effect of TUMEXT_UPPER on kdrug; multiplicative on log scale (unitless)")               # Yin 2021 Table S2 exp(theta9)  = 0.527 (95% CI 0.101, 2.75),  RSE 132%
+    cov_size_kdrug <- log(2.14)  ; label("Effect of JOINT_SMALL on kdrug; multiplicative on log scale (unitless)")                # Yin 2021 Table S2 exp(theta10) = 2.14  (95% CI 0.886, 5.19), RSE 59.1%
+    cov_age_kdrug  <- log(0.918) ; label("Effect of AGE per year (rel 44) on kdrug; multiplicative on log scale (1/year)")      # Yin 2021 Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958), RSE 25.2%
 
-    e_ext_konset  <- log(7.82) ; label("Effect of TUMEXT_UPPER on konset; multiplicative on log scale (unitless)")              # Yin 2021 Table S2 exp(theta13) = 7.82  (95% CI 0.741, 82.4), RSE 58.4%
-    e_size_konset <- log(1.82) ; label("Effect of JOINT_SMALL on konset; multiplicative on log scale (unitless)")               # Yin 2021 Table S2 exp(theta14) = 1.82  (95% CI 0.772, 4.28), RSE 73.1%
-    e_age_konset  <- log(1.01) ; label("Effect of AGE per year (rel 44) on konset; multiplicative on log scale (1/year)")     # Yin 2021 Table S2 exp(theta15) = 1.01  (95% CI 0.980, 1.05), RSE 122%
+    cov_ext_konset  <- log(7.82) ; label("Effect of TUMEXT_UPPER on konset; multiplicative on log scale (unitless)")              # Yin 2021 Table S2 exp(theta13) = 7.82  (95% CI 0.741, 82.4), RSE 58.4%
+    cov_size_konset <- log(1.82) ; label("Effect of JOINT_SMALL on konset; multiplicative on log scale (unitless)")               # Yin 2021 Table S2 exp(theta14) = 1.82  (95% CI 0.772, 4.28), RSE 73.1%
+    cov_age_konset  <- log(1.01) ; label("Effect of AGE per year (rel 44) on konset; multiplicative on log scale (1/year)")     # Yin 2021 Table S2 exp(theta15) = 1.01  (95% CI 0.980, 1.05), RSE 122%
 
     # Inter-individual variability -- 3x3 log-normal block on (baseline, kdrug,
     # konset). Yin 2021 Table S2 reports Omega variances on the diagonal and
@@ -137,9 +137,9 @@ Yin_2021_pexidartinib <- function() {
     # Individual baseline tumor size Y0, drug-effect rate constant kdrug, and
     # drug-effect onset rate constant konset -- log-normal IIV with a 3x3
     # correlated block; multiplicative covariate effects (Yin 2021 Table S2).
-    y0     <- exp(lrbase   + etalrbase   + e_ext_base   * TUMEXT_UPPER + e_size_base   * JOINT_SMALL + e_age_base   * age_dev)
-    kdrug  <- exp(lkdrug  + etalkdrug  + e_ext_kdrug  * TUMEXT_UPPER + e_size_kdrug  * JOINT_SMALL + e_age_kdrug  * age_dev)
-    konset <- exp(lkonset + etalkonset + e_ext_konset * TUMEXT_UPPER + e_size_konset * JOINT_SMALL + e_age_konset * age_dev)
+    y0     <- exp(lrbase   + etalrbase   + cov_ext_base   * TUMEXT_UPPER + cov_size_base   * JOINT_SMALL + cov_age_base   * age_dev)
+    kdrug  <- exp(lkdrug  + etalkdrug  + cov_ext_kdrug  * TUMEXT_UPPER + cov_size_kdrug  * JOINT_SMALL + cov_age_kdrug  * age_dev)
+    konset <- exp(lkonset + etalkonset + cov_ext_konset * TUMEXT_UPPER + cov_size_konset * JOINT_SMALL + cov_age_konset * age_dev)
 
     # Algebraic RECIST tumor size prediction (Yin 2021 Eq. 1 with the +growth
     # linear term collapsed because growth is FIXED to 0). CAV is supplied by

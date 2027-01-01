@@ -81,10 +81,10 @@ Gasthuys_2023_paracetamol_dog <- function() {
     # here; the disagreement moves Q by at most 8% across the observed
     # 7.90-13.3 kg weight range. Documented in vignette Errata.
     # ======================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Gasthuys 2023 Table 3: beta_WTonCL = 0.75 [FIX]
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vd (unitless)")  # Gasthuys 2023 Table 3: beta_WTonVd = 1 [FIX]
-    e_wt_vp <- fixed(1);    label("Allometric exponent on Vp (unitless)")  # Gasthuys 2023 Table 3: beta_WTonVp = 1 [FIX]
-    e_wt_q  <- fixed(1);    label("Allometric exponent on Q (unitless)")   # Gasthuys 2023 Table 3: beta_WTonQ  = 1 [FIX]
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Gasthuys 2023 Table 3: beta_WTonCL = 0.75 [FIX]
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vd (unitless)")  # Gasthuys 2023 Table 3: beta_WTonVd = 1 [FIX]
+    cov_wt_vp <- fixed(1);    label("Allometric exponent on Vp (unitless)")  # Gasthuys 2023 Table 3: beta_WTonVp = 1 [FIX]
+    cov_wt_q  <- fixed(1);    label("Allometric exponent on Q (unitless)")   # Gasthuys 2023 Table 3: beta_WTonQ  = 1 [FIX]
 
     # ======================================================================
     # Random effects -- Gasthuys 2023 Table 3.
@@ -131,10 +131,10 @@ Gasthuys_2023_paracetamol_dog <- function() {
 
     # Disposition parameters carry the fixed-exponent allometry only; the
     # dog fit estimated no between-subject variability on them.
-    cl <- exp(lcl) * (WT / wtref)^e_wt_cl
-    vc <- exp(lvc) * (WT / wtref)^e_wt_vc
-    vp <- exp(lvp) * (WT / wtref)^e_wt_vp
-    q  <- exp(lq)  * (WT / wtref)^e_wt_q
+    cl <- exp(lcl) * (WT / wtref)^cov_wt_cl
+    vc <- exp(lvc) * (WT / wtref)^cov_wt_vc
+    vp <- exp(lvp) * (WT / wtref)^cov_wt_vp
+    q  <- exp(lq)  * (WT / wtref)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

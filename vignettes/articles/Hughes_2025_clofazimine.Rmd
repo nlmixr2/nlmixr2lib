@@ -60,8 +60,8 @@ str(readModelDb("Hughes_2025_clofazimine")()$population)
 | `lq` | log(6.62) L/h | Table 4, Q/F |
 | `lvp` | log(9450) L | Table 4, VP/F |
 | `lfdepot` | log(1), fixed | Table 4, F '1 fix' |
-| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Table 4 footnote a |
-| `e_wt_vc`, `e_wt_vp` | 1, fixed | Table 4 footnote a |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, fixed | Table 4 footnote a |
+| `cov_wt_vc`, `cov_wt_vp` | 1, fixed | Table 4 footnote a |
 | reference weight | 24.9 kg | Table 4 footnote a; Results, Pharmacokinetic Modeling |
 | `etalcl` | 0.294329 (58.5% CV) | Table 4, CL/F interindividual |
 | `etaiov_fdepot_1`, `etaiov_fdepot_2` | 0.087282 (30.2% CV) | Table 4, F interoccasion; occasions per Results, Pharmacokinetic Modeling |

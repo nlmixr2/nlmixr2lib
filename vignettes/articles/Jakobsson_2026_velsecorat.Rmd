@@ -106,7 +106,7 @@ R code (<https://github.com/fcc-ludvig-jakobsson/pef-mehmm>, function
 | `lvar_pef` (mu3, log sigma^2) | 6.837 | Table S4 |
 | `logit2p_hl` (mu4, logit 2 p01) | -2.716 | Table S4 |
 | `logit2p_lh` (mu5, logit 2 p10) | -3.008 | Table S4 |
-| `e_active_logitd` (beta2, constant effect) | 0.212 | Table S4 |
+| `cov_active_logitd` (beta2, constant effect) | 0.212 | Table S4 |
 | `emax_lvar` (Emax,3) | -0.447 | Table S4 |
 | `led50_lvar` (log ED50,3, ug) | 5.039 | Table S4 |
 | `emax_logit2p_lh` (Emax,5) | 0.705 | Table S4 |

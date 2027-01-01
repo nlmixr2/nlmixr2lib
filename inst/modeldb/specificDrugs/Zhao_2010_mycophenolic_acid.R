@@ -94,14 +94,14 @@ Zhao_2010_mycophenolic_acid <- function() {
     # abstract value 9.7 L/h).
     lcl     <- log(22.5);         label("Apparent oral clearance anchor q1; CL/F = q1 * (WT/23.5)^q2 * [1-q3*(ALB/38.6)] (L/h)")  # Table 3 q1 = 22.5 L/h
 
-    # Covariate effects. e_wt_cl is the power exponent (q2) of the WT/23.5
-    # ratio on CL/F. e_alb_cl is the linear coefficient (q3) of the
+    # Covariate effects. cov_wt_cl is the power exponent (q2) of the WT/23.5
+    # ratio on CL/F. cov_alb_cl is the linear coefficient (q3) of the
     # ALB/38.6 ratio inside the [1 - q3 * (ALB/38.6)] factor on CL/F --
     # note this is NOT a power form; see vignette Assumptions and
     # deviations for the rationale (the paper writes it this way in
     # Equation just above Table 2).
-    e_wt_cl   <- 0.753;           label("Power exponent of WT/23.5 on CL/F (unitless)")                               # Table 3 q2 = 0.753
-    e_alb_cl  <- 0.570;           label("Linear coefficient of ALB/38.6 in [1 - q3 * (ALB/38.6)] on CL/F (unitless)") # Table 3 q3 = 0.570
+    cov_wt_cl   <- 0.753;           label("Power exponent of WT/23.5 on CL/F (unitless)")                               # Table 3 q2 = 0.753
+    cov_alb_cl  <- 0.570;           label("Linear coefficient of ALB/38.6 in [1 - q3 * (ALB/38.6)] on CL/F (unitless)") # Table 3 q3 = 0.570
 
     # Inter-individual variability. Source paper reports IIV as % CV
     # (Table 3 'Interindividual variability'); translated here to the
@@ -139,7 +139,7 @@ Zhao_2010_mycophenolic_acid <- function() {
     # paper estimated q3 as a positive 0.570 inside this functional form,
     # so the term decreases CL/F with rising ALB and yields 0.430 at the
     # reference ALB = 38.6 g/L.
-    cl <- exp(lcl + etalcl) * (WT / 23.5)^e_wt_cl * (1 - e_alb_cl * (ALB / 38.6))
+    cl <- exp(lcl + etalcl) * (WT / 23.5)^cov_wt_cl * (1 - cov_alb_cl * (ALB / 38.6))
 
     # Micro-constants and ODEs for the 2-compartment depot model.
     kel <- cl / vc

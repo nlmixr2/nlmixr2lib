@@ -84,11 +84,11 @@ deVriesSchultink_2018_zenocutuzumab_cyno <- function() {
     lkm   <- fixed(log(0.219)); label("Michaelis-Menten constant Km, unscaled across species (mg/L)")           # Table 1: Km = 0.219 mg/L Fixed (RSE 74% in monkey estimation; Results 'Safe starting dose')
 
     # Allometric scaling exponents (Results 'PK model': 0.75 on CL, Q, Vmax; 1 on V1, V2).
-    e_wt_cl   <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)")    # Results 'PK model': factor = 0.75 on CL
-    e_wt_q    <- fixed(0.75); label("Allometric body-weight exponent on Q (unitless)")     # Results 'PK model': factor = 0.75 on Q
-    e_wt_vmax <- fixed(0.75); label("Allometric body-weight exponent on Vmax (unitless)")  # Results 'PK model': factor = 0.75 on Vmax
-    e_wt_vc   <- fixed(1);    label("Allometric body-weight exponent on V1 (unitless)")    # Results 'PK model': factor = 1 on V1
-    e_wt_vp   <- fixed(1);    label("Allometric body-weight exponent on V2 (unitless)")    # Results 'PK model': factor = 1 on V2
+    cov_wt_cl   <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)")    # Results 'PK model': factor = 0.75 on CL
+    cov_wt_q    <- fixed(0.75); label("Allometric body-weight exponent on Q (unitless)")     # Results 'PK model': factor = 0.75 on Q
+    cov_wt_vmax <- fixed(0.75); label("Allometric body-weight exponent on Vmax (unitless)")  # Results 'PK model': factor = 0.75 on Vmax
+    cov_wt_vc   <- fixed(1);    label("Allometric body-weight exponent on V1 (unitless)")    # Results 'PK model': factor = 1 on V1
+    cov_wt_vp   <- fixed(1);    label("Allometric body-weight exponent on V2 (unitless)")    # Results 'PK model': factor = 1 on V2
 
     # Between-subject variability (Table 1 reports %CV on log-normal parameters;
     # converted via omega^2 = log(1 + CV^2)).
@@ -102,11 +102,11 @@ deVriesSchultink_2018_zenocutuzumab_cyno <- function() {
 
   model({
     # Allometrically scaled individual PK parameters (Results 'PK model')
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q    <- exp(lq)           * (WT / 70)^e_wt_q
-    vp   <- exp(lvp)          * (WT / 70)^e_wt_vp
-    vmax <- exp(lvmax)        * (WT / 70)^e_wt_vmax
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q    <- exp(lq)           * (WT / 70)^cov_wt_q
+    vp   <- exp(lvp)          * (WT / 70)^cov_wt_vp
+    vmax <- exp(lvmax)        * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
 
     kel <- cl / vc

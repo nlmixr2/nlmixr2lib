@@ -104,9 +104,9 @@ Chupradit_2023_abacavir <- function() {
     label("Relative oral bioavailability, reference for the IOV on F (unitless)") # Results: IOV on F included; F not printed in Table 2, so the typical F is the conventional fixed 1
 
     # Allometric exponents, fixed (Methods, Population Pharmacokinetic Analysis).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Methods: 'exponents fixed at 0.75 and 1'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Methods: 'exponents fixed at 0.75 and 1'
 
     # Maturation of CL/F on postnatal age, Eq. 1.
@@ -153,8 +153,8 @@ Chupradit_2023_abacavir <- function() {
     mf_cl <- pna_yr^hill_cl / (mat50_cl^hill_cl + pna_yr^hill_cl)
 
     # 3. Individual parameters, allometric reference weight 12.9 kg.
-    cl <- exp(lcl + etalcl) * (WT / 12.9)^e_wt_cl * mf_cl
-    vc <- exp(lvc) * (WT / 12.9)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 12.9)^cov_wt_cl * mf_cl
+    vc <- exp(lvc) * (WT / 12.9)^cov_wt_vc
     ka <- exp(lka + etalka + iov_ka)
     kel <- cl / vc
 

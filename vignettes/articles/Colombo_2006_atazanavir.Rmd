@@ -71,7 +71,7 @@ collects them in one place for review.
 | `lka`          | `fixed(log(0.405))` | Table 3 + Results p.3804: ka = 0.405 1/h, fixed to rich-data substudy estimate |
 | `ltlag`        | `fixed(log(0.876))` | Results p.3804: lag = 0.876 h, fixed mean (Table 3 reports rounded 0.88 h, RSE 10.3%) |
 | `lfdepot`      | `log(0.81)`    | Table 3 final-model column: F_sparse = 0.81 (RSE 75%)                    |
-| `e_rtv_cl`     | `-0.46`        | Table 3 final-model column: theta_ritonavir = -0.46 (RSE 18.0%); Table 2 row "RTV: CL = theta_a * (1 + theta_b * RTV)" |
+| `cov_rtv_cl`     | `-0.46`        | Table 3 final-model column: theta_ritonavir = -0.46 (RSE 18.0%); Table 2 row "RTV: CL = theta_a * (1 + theta_b * RTV)" |
 | `etalcl`       | `0.065413`     | Table 3: CV(CL/F) = 26%; omega^2 = log(1 + 0.26^2) (RSE 56%)             |
 | `etalvc`       | `0.080750`     | Table 3: CV(V/F) = 29%; omega^2 = log(1 + 0.29^2) (RSE 80%)              |
 | `etalka`       | `fixed(0.911640)` | Table 3: CV(ka) = 122%, fixed to rich-data substudy; omega^2 = log(1 + 1.22^2) |
@@ -82,7 +82,7 @@ collects them in one place for review.
 Covariate equation (Colombo 2006 Table 2 row "RTV"):
 
 ```
-CL/F_i = exp(lcl + etalcl_i) * (1 + e_rtv_cl * CONMED_RTV_i)
+CL/F_i = exp(lcl + etalcl_i) * (1 + cov_rtv_cl * CONMED_RTV_i)
 ```
 
 where `CONMED_RTV = 0` for the unboosted reference stratum (CL/F = 12.9 L/h

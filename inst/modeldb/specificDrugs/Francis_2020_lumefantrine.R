@@ -277,8 +277,8 @@ Francis_2020_lumefantrine <- function() {
     lvp2 <- log(39.1); label("Apparent second peripheral volume Vp2/F (L)") # Table 3: V second peripheral = 39.1 L (95% CI 37.1-41.2)
 
     # ---- Allometric exponents (fixed; Methods) ------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances (unitless)") # Methods: exponent fixed to 0.75 for clearance parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent on volumes (unitless)") # Methods: exponent fixed to 1 for volumes of distribution
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearances (unitless)") # Methods: exponent fixed to 0.75 for clearance parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent on volumes (unitless)") # Methods: exponent fixed to 1 for volumes of distribution
 
     # ---- Absorption ----------------------------------------------------------
     lmtt <- log(2.86); label("Mean absorption transit time MTT (h)") # Table 3: MTT = 2.86 h (95% CI 2.74-2.94)
@@ -287,19 +287,19 @@ Francis_2020_lumefantrine <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F; reference: InterACT/SEACAT evening doses (unitless)") # Table 3: F = 1 FIXED
 
     # ---- Drug-drug interactions (fractional effects; Table 3) ---------------
-    e_conmed_lpv_cl <- -0.501; label("Fractional effect of LPV/r-based ART on CL/F (unitless)") # Table 3: Lopinavir-ritonavir on CL = -50.1% (95% CI -53.0 to -46.4)
-    e_conmed_lpv_fdepot <- 0.672; label("Fractional effect of LPV/r-based ART on F (unitless)") # Table 3: Lopinavir-ritonavir on F = 67.2% (95% CI 49.1-88.9)
-    e_conmed_lpv_ka <- -0.476; label("Fractional effect of LPV/r-based ART on ka (unitless)") # Table 3: Lopinavir-ritonavir on Ka = -47.6% (95% CI -56.5 to -37.4)
-    e_conmed_efv_cl <- 0.899; label("Fractional effect of efavirenz-based ART on CL/F (unitless)") # Table 3: Efavirenz on CL = 89.9% (95% CI 81.1-99.7)
-    e_conmed_rif_cl <- 1.42; label("Fractional effect of rifampicin-based TB treatment on CL/F (unitless)") # Table 3: Rifampin-based TB treatment on CL = 142% (95% CI 111-180)
+    cov_conmed_lpv_cl <- -0.501; label("Fractional effect of LPV/r-based ART on CL/F (unitless)") # Table 3: Lopinavir-ritonavir on CL = -50.1% (95% CI -53.0 to -46.4)
+    cov_conmed_lpv_fdepot <- 0.672; label("Fractional effect of LPV/r-based ART on F (unitless)") # Table 3: Lopinavir-ritonavir on F = 67.2% (95% CI 49.1-88.9)
+    cov_conmed_lpv_ka <- -0.476; label("Fractional effect of LPV/r-based ART on ka (unitless)") # Table 3: Lopinavir-ritonavir on Ka = -47.6% (95% CI -56.5 to -37.4)
+    cov_conmed_efv_cl <- 0.899; label("Fractional effect of efavirenz-based ART on CL/F (unitless)") # Table 3: Efavirenz on CL = 89.9% (95% CI 81.1-99.7)
+    cov_conmed_rif_cl <- 1.42; label("Fractional effect of rifampicin-based TB treatment on CL/F (unitless)") # Table 3: Rifampin-based TB treatment on CL = 142% (95% CI 111-180)
 
     # ---- Study and dose-occasion effects on F (fractional; Table 3) ---------
-    e_study_seacat_first_fdepot <- -0.486; label("Fractional effect on F of the first (morning) dose in SEACAT (unitless)") # Table 3: First dose in SECAT on F = -48.6% (95% CI -54.9 to -41.7)
-    e_study_seacat_am_fdepot <- -0.772; label("Fractional effect on F of consecutive morning doses in SEACAT (unitless)") # Table 3: Consecutive morning doses in SEACAT on F = -77.2% (95% CI -80.7 to -73.8)
-    e_study_uganda_fdepot <- -0.269; label("Fractional effect on F in the Uganda studies (unitless)") # Table 3: Uganda studies on F = -26.9% (95% CI -32.3 to -20.7)
-    e_study_nigeria1_fdepot <- -0.608; label("Fractional effect on F of the 6th (morning) dose in Nigeria study 1 (unitless)") # Table 3: Nigeria study 1 on F = -60.8% (95% CI -73.2 to -47.3); Results text says 60.1%, see vignette
+    cov_study_seacat_first_fdepot <- -0.486; label("Fractional effect on F of the first (morning) dose in SEACAT (unitless)") # Table 3: First dose in SECAT on F = -48.6% (95% CI -54.9 to -41.7)
+    cov_study_seacat_am_fdepot <- -0.772; label("Fractional effect on F of consecutive morning doses in SEACAT (unitless)") # Table 3: Consecutive morning doses in SEACAT on F = -77.2% (95% CI -80.7 to -73.8)
+    cov_study_uganda_fdepot <- -0.269; label("Fractional effect on F in the Uganda studies (unitless)") # Table 3: Uganda studies on F = -26.9% (95% CI -32.3 to -20.7)
+    cov_study_nigeria1_fdepot <- -0.608; label("Fractional effect on F of the 6th (morning) dose in Nigeria study 1 (unitless)") # Table 3: Nigeria study 1 on F = -60.8% (95% CI -73.2 to -47.3); Results text says 60.1%, see vignette
     tlag_unobs <- 4.30; label("Delay of the unobserved 5th dose in Nigeria study 1 and the US healthy-volunteer study (h)") # Table 3: Delay for unobserved dose = 4.30 h (95% CI 2.84-5.73)
-    e_sample_dbs_cc <- 2.28; label("Dried-blood-spot to plasma concentration scaling factor (unitless)") # Table 3: Scaling factor for DBS concn = 2.28-fold (95% CI 2.05-2.55)
+    cov_sample_dbs_cc <- 2.28; label("Dried-blood-spot to plasma concentration scaling factor (unitless)") # Table 3: Scaling factor for DBS concn = 2.28-fold (95% CI 2.05-2.55)
 
     # ---- Between-subject / between-visit variability ------------------------
     # Table 3 reports 'approximate CV%' (footnote b); for log-normal etas the
@@ -408,22 +408,22 @@ Francis_2020_lumefantrine <- function() {
     # CL/F. Between-visit variability on CL/F is a single subject-level draw
     # (one visit); redraw etabvv_cl for a second visit of the same subject.
     cl_bsv <- exp(lcl + etalcl)
-    cl <- cl_bsv * exp(etabvv_cl) * (WT / 57)^e_wt_cl *
-      (1 + e_conmed_lpv_cl * CONMED_LPV) *
-      (1 + e_conmed_efv_cl * CONMED_EFV) *
-      (1 + e_conmed_rif_cl * CONMED_RIF)
-    vc <- exp(lvc) * (WT / 57)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 57)^e_wt_cl
-    vp <- exp(lvp) * (WT / 57)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 57)^e_wt_cl
-    vp2 <- exp(lvp2) * (WT / 57)^e_wt_vc
+    cl <- cl_bsv * exp(etabvv_cl) * (WT / 57)^cov_wt_cl *
+      (1 + cov_conmed_lpv_cl * CONMED_LPV) *
+      (1 + cov_conmed_efv_cl * CONMED_EFV) *
+      (1 + cov_conmed_rif_cl * CONMED_RIF)
+    vc <- exp(lvc) * (WT / 57)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 57)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 57)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 57)^cov_wt_cl
+    vp2 <- exp(lvp2) * (WT / 57)^cov_wt_vc
 
     # Absorption. Savic 2007 transit model: ktr = (NN + 1) / MTT, the
     # separately estimated ka empties the absorption compartment (depot).
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     ktr <- (ntr + 1) / mtt
-    ka <- exp(lka + iov_ka) * (1 + e_conmed_lpv_ka * CONMED_LPV)
+    ka <- exp(lka + iov_ka) * (1 + cov_conmed_lpv_ka * CONMED_LPV)
 
     # Relative bioavailability of the current dose: reference = evening doses
     # of InterACT and SEACAT; study- and dose-occasion-specific fractional
@@ -432,11 +432,11 @@ Francis_2020_lumefantrine <- function() {
     seacat_am <- STUDY_SEACAT * (oc3 + oc5 + oc7 + oc9 + oc11)
     nigeria1_d6 <- STUDY_NIGERIA1 * oc6
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) *
-      (1 + e_conmed_lpv_fdepot * CONMED_LPV) *
-      (1 + e_study_seacat_first_fdepot * seacat_first) *
-      (1 + e_study_seacat_am_fdepot * seacat_am) *
-      (1 + e_study_uganda_fdepot * STUDY_UGANDA) *
-      (1 + e_study_nigeria1_fdepot * nigeria1_d6)
+      (1 + cov_conmed_lpv_fdepot * CONMED_LPV) *
+      (1 + cov_study_seacat_first_fdepot * seacat_first) *
+      (1 + cov_study_seacat_am_fdepot * seacat_am) *
+      (1 + cov_study_uganda_fdepot * STUDY_UGANDA) *
+      (1 + cov_study_nigeria1_fdepot * nigeria1_d6)
 
     # Estimated delay of the unobserved 5th dose, whose time was imputed as
     # exactly 12 h before the observed 6th dose (Results '(c) Dosing time').
@@ -474,7 +474,7 @@ Francis_2020_lumefantrine <- function() {
 
     # Venous plasma lumefantrine (mg/L x 1000 = ng/mL); dried-blood-spot
     # samples are scaled by the estimated 2.28-fold matrix factor.
-    Cc <- 1000 * central / vc * (1 + (e_sample_dbs_cc - 1) * SAMPLE_DBS)
+    Cc <- 1000 * central / vc * (1 + (cov_sample_dbs_cc - 1) * SAMPLE_DBS)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

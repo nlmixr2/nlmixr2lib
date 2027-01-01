@@ -117,13 +117,13 @@ Khosravan_2016_sunitinib_su12662 <- function() {
     lq_su12662 <- log(0.979); label("Apparent SU12662 intercompartmental clearance Q/F (L/h)") # Table 2 SU12662 'Q/F, L/h' = 0.979 (0.904-1.05)
 
     # Covariate effects: Table 2 and Eqs. 3-4
-    e_age_cl_su12662 <- -0.00743; label("Linear coefficient of (AGE - 58) on SU12662 CL/F (1/year)") # Table 2 SU12662 'AGE on CL/F' = -0.00743 (-0.0103 to -0.00457); Eq. 3
-    e_race_asian_cl_su12662 <- -0.205; label("Fractional change in SU12662 CL/F for Asian race (unitless)") # Table 2 SU12662 'RAC on CL/F' = -0.205 (-0.278 to -0.132); Eq. 3
-    e_sexf_cl_su12662 <- -0.354; label("Fractional change in SU12662 CL/F for females (unitless)") # Table 2 SU12662 'SEX on CL/F' = -0.354 (-0.402 to -0.306); Eq. 3
-    e_tumtp_gist_cl_su12662 <- 0.324; label("Fractional change in SU12662 CL/F for GIST vs RCC (unitless)") # Table 2 SU12662 'TUMR on CL/F' = 0.324 (0.223-0.425); Eq. 3
-    e_wt_vc_su12662 <- 0.00892; label("Linear coefficient of (WT - 77.3) on SU12662 Vc/F (1/kg)") # Table 2 SU12662 'BWT on Vc/F' = 0.00892 (0.00614-0.0117); Eq. 4
-    e_sexf_vc_su12662 <- -0.272; label("Fractional change in SU12662 Vc/F for females (unitless)") # Table 2 SU12662 'SEX on Vc/F' = -0.272 (-0.376 to -0.168); Eq. 4
-    e_tumtp_gist_vc_su12662 <- 0.635; label("Fractional change in SU12662 Vc/F for GIST vs RCC (unitless)") # Table 2 SU12662 'TUMR on Vc/F' = 0.635 (0.417-0.853); Eq. 4
+    cov_age_cl_su12662 <- -0.00743; label("Linear coefficient of (AGE - 58) on SU12662 CL/F (1/year)") # Table 2 SU12662 'AGE on CL/F' = -0.00743 (-0.0103 to -0.00457); Eq. 3
+    cov_race_asian_cl_su12662 <- -0.205; label("Fractional change in SU12662 CL/F for Asian race (unitless)") # Table 2 SU12662 'RAC on CL/F' = -0.205 (-0.278 to -0.132); Eq. 3
+    cov_sexf_cl_su12662 <- -0.354; label("Fractional change in SU12662 CL/F for females (unitless)") # Table 2 SU12662 'SEX on CL/F' = -0.354 (-0.402 to -0.306); Eq. 3
+    cov_tumtp_gist_cl_su12662 <- 0.324; label("Fractional change in SU12662 CL/F for GIST vs RCC (unitless)") # Table 2 SU12662 'TUMR on CL/F' = 0.324 (0.223-0.425); Eq. 3
+    cov_wt_vc_su12662 <- 0.00892; label("Linear coefficient of (WT - 77.3) on SU12662 Vc/F (1/kg)") # Table 2 SU12662 'BWT on Vc/F' = 0.00892 (0.00614-0.0117); Eq. 4
+    cov_sexf_vc_su12662 <- -0.272; label("Fractional change in SU12662 Vc/F for females (unitless)") # Table 2 SU12662 'SEX on Vc/F' = -0.272 (-0.376 to -0.168); Eq. 4
+    cov_tumtp_gist_vc_su12662 <- 0.635; label("Fractional change in SU12662 Vc/F for GIST vs RCC (unitless)") # Table 2 SU12662 'TUMR on Vc/F' = 0.635 (0.417-0.853); Eq. 4
 
     # IIV: Table 2 reports interpatient variability as %CV; omega^2 = log(1 + CV^2)
     etalcl_su12662 ~ 0.12378 # Table 2 SU12662 interpatient variability 'CL/F' = 36.3% (33.9-38.6%)
@@ -139,14 +139,14 @@ Khosravan_2016_sunitinib_su12662 <- function() {
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot)
     cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) *
-      (1 + e_age_cl_su12662 * (AGE - 58)) *
-      (1 + e_race_asian_cl_su12662 * RACE_ASIAN) *
-      (1 + e_sexf_cl_su12662 * SEXF) *
-      (1 + e_tumtp_gist_cl_su12662 * TUMTP_GIST)
+      (1 + cov_age_cl_su12662 * (AGE - 58)) *
+      (1 + cov_race_asian_cl_su12662 * RACE_ASIAN) *
+      (1 + cov_sexf_cl_su12662 * SEXF) *
+      (1 + cov_tumtp_gist_cl_su12662 * TUMTP_GIST)
     vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) *
-      (1 + e_wt_vc_su12662 * (WT - 77.3)) *
-      (1 + e_sexf_vc_su12662 * SEXF) *
-      (1 + e_tumtp_gist_vc_su12662 * TUMTP_GIST)
+      (1 + cov_wt_vc_su12662 * (WT - 77.3)) *
+      (1 + cov_sexf_vc_su12662 * SEXF) *
+      (1 + cov_tumtp_gist_vc_su12662 * TUMTP_GIST)
     vp_su12662 <- exp(lvp_su12662)
     q_su12662 <- exp(lq_su12662)
 

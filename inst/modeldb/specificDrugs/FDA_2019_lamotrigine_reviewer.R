@@ -38,7 +38,7 @@ FDA_2019_lamotrigine_reviewer <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL/F normalised to the 9.5 kg median: (WT / 9.5)^e_wt_cl with e_wt_cl = 1.3 (review p. 107 continuous-covariate form; Table 10, p. 116).",
+      notes = "Power effect on CL/F normalised to the 9.5 kg median: (WT / 9.5)^cov_wt_cl with cov_wt_cl = 1.3 (review p. 107 continuous-covariate form; Table 10, p. 116).",
       source_name = "WT"
     ),
     CONMED_VPA = list(
@@ -46,7 +46,7 @@ FDA_2019_lamotrigine_reviewer <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant valproate; the 'neutral' AED group when CONMED_EIAED is also 0)",
-      notes = "Reviewer covariate VPA (Table 10, 'Effect of VPA' = -0.70). Additive term inside the AED bracket of CL/F: (1 + e_conmed_vpa_cl * CONMED_VPA + e_conmed_eiaed_cl * CONMED_EIAED). The analysis groups subjects into exactly one of inducer, VPA or neutral (Table 11), so the two indicators are not both 1.",
+      notes = "Reviewer covariate VPA (Table 10, 'Effect of VPA' = -0.70). Additive term inside the AED bracket of CL/F: (1 + cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_eiaed_cl * CONMED_EIAED). The analysis groups subjects into exactly one of inducer, VPA or neutral (Table 11), so the two indicators are not both 1.",
       source_name = "VPA"
     ),
     CONMED_EIAED = list(
@@ -91,11 +91,11 @@ FDA_2019_lamotrigine_reviewer <- function() {
     lvc <- log(35.9)
     label("Apparent volume of distribution V/F (L)") # Table 10 (p. 116): V/F = 35.9 L (RSE 19%)
 
-    e_wt_cl <- 1.3
+    cov_wt_cl <- 1.3
     label("Power exponent of body weight on CL/F (unitless)") # Table 10 (p. 116): Effect of Body weight = 1.3 (RSE 15%); form (WT/9.5)^theta from p. 107
-    e_conmed_vpa_cl <- -0.70
+    cov_conmed_vpa_cl <- -0.70
     label("Fractional change in CL/F with concomitant valproate (unitless)") # Table 10 (p. 116): Effect of VPA = -0.70 (RSE 6%)
-    e_conmed_eiaed_cl <- 0.8
+    cov_conmed_eiaed_cl <- 0.8
     label("Fractional change in CL/F with enzyme-inducing AEDs (unitless)") # Table 10 (p. 116): Effect of IND = 0.8 (RSE 22%)
 
     # Log-normal IIV (p. 107); omega^2 = log(CV^2 + 1).
@@ -110,8 +110,8 @@ FDA_2019_lamotrigine_reviewer <- function() {
     # Concomitant-AED bracket: 'Effect of VPA' -0.70 lowers and 'Effect of IND'
     # 0.8 raises CL/F (review conclusions p. 119: CL/F -70% with VPA, +80% with
     # inducers; reproduced by Table 11 and the p. 11 mL/min/kg ranges).
-    aed_cl <- 1 + e_conmed_vpa_cl * CONMED_VPA + e_conmed_eiaed_cl * CONMED_EIAED
-    cl <- exp(lcl + etalcl) * aed_cl * (WT / 9.5)^e_wt_cl
+    aed_cl <- 1 + cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_eiaed_cl * CONMED_EIAED
+    cl <- exp(lcl + etalcl) * aed_cl * (WT / 9.5)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

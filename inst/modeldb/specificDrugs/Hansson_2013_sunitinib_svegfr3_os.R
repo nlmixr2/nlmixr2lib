@@ -78,7 +78,7 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
       source_name = "EC53"
     ),
     TUMSZ = list(
-      description = "Observed baseline tumor size (sum of longest diameters of target lesions, SLD, mm) at study entry; per-subject, time-fixed. Enters the OS hazard via a log-linear multiplier exp(e_tumbase_haz * TUMSZ).",
+      description = "Observed baseline tumor size (sum of longest diameters of target lesions, SLD, mm) at study entry; per-subject, time-fixed. Enters the OS hazard via a log-linear multiplier exp(cov_tumbase_haz * TUMSZ).",
       units = "mm",
       type = "continuous",
       reference_category = NULL,
@@ -125,14 +125,14 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # hazard, i.e., worse survival -- consistent with the paper's
     # observation that "smaller decreases in sVEGFR-3 ... were associated
     # with an increased risk of death".
-    e_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3; paper Table 3 = 3.77, RSE 16% (unitless)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
+    cov_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3; paper Table 3 = 3.77, RSE 16% (unitless)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
 
     # Hazard log-linear coefficient on baseline tumor size (paper units:
     # 1/mm). Positive sign means that larger baseline tumor size
     # corresponds to higher hazard / worse survival -- consistent with the
     # paper's observation that "... larger baseline tumor size were
     # associated with an increased risk of death".
-    e_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size; paper Table 3 = 0.00237, RSE 28% (1/mm)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
+    cov_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size; paper Table 3 = 0.00237, RSE 28% (1/mm)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
 
     # ----------------------------------------------------------------------
     # Censoring Weibull (paper Figure 4 caption: "Censoring was described
@@ -192,7 +192,7 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     #    (the same numerical device used in Zecchin_2016_survival).
     del <- 1e-6
     hazard_os <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
-      exp(e_svegfr3_haz * bm_svegfr3 + e_tumbase_haz * TUMSZ)
+      exp(cov_svegfr3_haz * bm_svegfr3 + cov_tumbase_haz * TUMSZ)
     d/dt(cumhaz_os) <- hazard_os
     cumhaz_os(0) <- 0
     sur_os <- exp(-cumhaz_os)

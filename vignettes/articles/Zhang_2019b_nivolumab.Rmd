@@ -113,19 +113,19 @@ back-transforms. The table below collects them in one place for review.
 | `lvc` (VCTV, L)                         | log(4.19)             | Table S7, VCTV (theta2)                |
 | `lq` (QTV, L/day)                       | log(29.3 x 24/1000)   | Table S7, QTV (theta3) = 29.3 mL/h     |
 | `lvp` (VPTV, L)                         | log(2.64)             | Table S7, VPTV (theta4)                |
-| `e_wt_cl` (power, WT on CL)             | 0.529                 | Table S7, CLBBWT (theta7)              |
-| `e_crcl_cl` (power, eGFR on CL)         | 0.132                 | Table S7, CLGFR (theta9)               |
-| `e_sexf_cl` (exp, female on CL)         | -0.182                | Table S7, CLSEX (theta12)              |
-| `e_ecog_ge1_cl` (exp, PS > 0 on CL)     | 0.138                 | Table S7, CLPS (theta13)               |
-| `e_tumtp_npc_cl` (exp, NPC on CL)       | 0.0889                | Table S7, CLNPC (theta14)              |
-| `e_tumtp_other_cl` (exp, other on CL)   | 0.0718                | Table S7, CLOTH (theta15)              |
-| `e_wt_vc` (power, WT on VC)             | 0.740                 | Table S7, VCBBWT (theta17)             |
-| `e_sexf_vc` (exp, female on VC)         | -0.132                | Table S7, VCSEX (theta18)              |
+| `cov_wt_cl` (power, WT on CL)             | 0.529                 | Table S7, CLBBWT (theta7)              |
+| `cov_crcl_cl` (power, eGFR on CL)         | 0.132                 | Table S7, CLGFR (theta9)               |
+| `cov_sexf_cl` (exp, female on CL)         | -0.182                | Table S7, CLSEX (theta12)              |
+| `cov_ecog_ge1_cl` (exp, PS > 0 on CL)     | 0.138                 | Table S7, CLPS (theta13)               |
+| `cov_tumtp_npc_cl` (exp, NPC on CL)       | 0.0889                | Table S7, CLNPC (theta14)              |
+| `cov_tumtp_other_cl` (exp, other on CL)   | 0.0718                | Table S7, CLOTH (theta15)              |
+| `cov_wt_vc` (power, WT on VC)             | 0.740                 | Table S7, VCBBWT (theta17)             |
+| `cov_sexf_vc` (exp, female on VC)         | -0.132                | Table S7, VCSEX (theta18)              |
 | `cl_time_max` (Emax, unitless)          | -0.378                | Table S7, CLEMAX (theta24)             |
 | `lcl_t50` (T50, log days)               | log(1380/24)          | Table S7, CLt50 (theta25) = 1.38e3 h   |
 | `cl_time_hill` (Hill, unitless)         | 1.92                  | Table S7, CLHILL (theta26)             |
-| `e_race_black_cl` (exp, Black on CL)    | -0.00409              | Table S7, CLRAAA (theta27)             |
-| `e_race_asian_cl` (exp, Asian on CL)    | -0.0891               | Table S7, CLRAAS (theta28)             |
+| `cov_race_black_cl` (exp, Black on CL)    | -0.00409              | Table S7, CLRAAA (theta27)             |
+| `cov_race_asian_cl` (exp, Asian on CL)    | -0.0891               | Table S7, CLRAAS (theta28)             |
 | IIV block `etalcl + etalvc`             | c(0.119, 0.0551, 0.101) | Table S7, omega1,1 / omega1,2 / omega2,2 |
 | `etalvp`                                | 0.283                 | Table S7, omega3,3 (ZVP)               |
 | `etacl_time_max`                        | 0.0951                | Table S7, omega4,4 (ZEMAX)             |
@@ -177,11 +177,11 @@ claims <- tibble::tibble(
   Computed = c(
     sprintf("%.1f%%", 100 * exp(th[["cl_time_max"]])),
     sprintf("%.1f%%", 100 * (1 - exp(th[["cl_time_max"]]))),
-    sprintf("%.1f%% lower", 100 * (1 - exp(th[["e_race_asian_cl"]]))),
-    sprintf("%.1f%% higher", 100 * (exp(th[["e_tumtp_npc_cl"]]) - 1)),
-    sprintf("%.1f%% increase", 100 * (exp(th[["e_ecog_ge1_cl"]]) - 1)),
-    sprintf("%.1f%% lower", 100 * (1 - exp(th[["e_sexf_cl"]]))),
-    sprintf("%.1f%% lower", 100 * (1 - exp(th[["e_sexf_vc"]]))),
+    sprintf("%.1f%% lower", 100 * (1 - exp(th[["cov_race_asian_cl"]]))),
+    sprintf("%.1f%% higher", 100 * (exp(th[["cov_tumtp_npc_cl"]]) - 1)),
+    sprintf("%.1f%% increase", 100 * (exp(th[["cov_ecog_ge1_cl"]]) - 1)),
+    sprintf("%.1f%% lower", 100 * (1 - exp(th[["cov_sexf_cl"]]))),
+    sprintf("%.1f%% lower", 100 * (1 - exp(th[["cov_sexf_vc"]]))),
     sprintf("%.2f months", exp(th[["lcl_t50"]]) / 30.4375)
   )
 )
@@ -193,9 +193,9 @@ knitr::kable(claims, caption = "Main-text claims recovered from the packaged ini
 stopifnot(
   abs(100 * exp(th[["cl_time_max"]]) - 68.5) < 0.5,
   abs(100 * (1 - exp(th[["cl_time_max"]])) - 32) < 1.0,
-  abs(100 * (1 - exp(th[["e_race_asian_cl"]])) - 9) < 1.0,
-  abs(100 * (exp(th[["e_tumtp_npc_cl"]]) - 1) - 9) < 1.0,
-  abs(100 * (exp(th[["e_ecog_ge1_cl"]]) - 1) - 15) < 1.0,
+  abs(100 * (1 - exp(th[["cov_race_asian_cl"]])) - 9) < 1.0,
+  abs(100 * (exp(th[["cov_tumtp_npc_cl"]]) - 1) - 9) < 1.0,
+  abs(100 * (exp(th[["cov_ecog_ge1_cl"]]) - 1) - 15) < 1.0,
   abs(exp(th[["lcl_t50"]]) / 30.4375 - 2) < 0.2
 )
 ```

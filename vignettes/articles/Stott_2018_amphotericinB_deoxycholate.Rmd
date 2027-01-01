@@ -79,15 +79,15 @@ in-file comment pointing at its source location. They are collected here.
 | `cl` | n/a | Equation e: `SCL = Int_c + (Wt * Sl_c)` |
 | `vc` | n/a | Equation f: `V = Int_v + (Wt * Sl_v)` |
 | `lcl` | `log(0.67)` | Table 2, model 2, `SCL_intercept (liters/h)` mean |
-| `e_wt_cl` | `0.03` | Table 2, model 2, `SCL_slope (liters/h/kg)` mean |
+| `cov_wt_cl` | `0.03` | Table 2, model 2, `SCL_slope (liters/h/kg)` mean |
 | `lvc` | `log(1.76)` | Table 2, model 2, `Vc_intercept (liters)` mean |
-| `e_wt_vc` | `0.82` | Table 2, model 2, `Vc_slope (liters/kg)` mean |
+| `cov_wt_vc` | `0.82` | Table 2, model 2, `Vc_slope (liters/kg)` mean |
 | `lk12` | `log(5.36)` | Table 2, model 2, `K12 (h-1)` mean |
 | `lk21` | `log(9.92)` | Table 2, model 2, `K21 (h-1)` mean |
 | `etalcl` | `0.000223` | Table 2, model 2, `SCL_intercept` SD 0.01; `log(1 + (0.01/0.67)^2)` |
-| `etae_wt_cl` | `0.105361` | Table 2, model 2, `SCL_slope` SD 0.01; `log(1 + (0.01/0.03)^2)` |
+| `etacov_wt_cl` | `0.105361` | Table 2, model 2, `SCL_slope` SD 0.01; `log(1 + (0.01/0.03)^2)` |
 | `etalvc` | `0.429977` | Table 2, model 2, `Vc_intercept` SD 1.29; `log(1 + (1.29/1.76)^2)` |
-| `etae_wt_vc` | `0.668759` | Table 2, model 2, `Vc_slope` SD 0.80; `log(1 + (0.80/0.82)^2)` |
+| `etacov_wt_vc` | `0.668759` | Table 2, model 2, `Vc_slope` SD 0.80; `log(1 + (0.80/0.82)^2)` |
 | `etalk12` | `0.951894` | Table 2, model 2, `K12` SD 6.76; `log(1 + (6.76/5.36)^2)` |
 | `etalk21` | `0.928184` | Table 2, model 2, `K21` SD 12.27; `log(1 + (12.27/9.92)^2)` |
 | `propSd` | `0.093` | Materials and Methods, "Measurement of amphotericin B concentrations": assay coefficient of variation below 9.3 percent over 0.05 to 8 mg/L. Not a fitted residual - see Assumptions and deviations |
@@ -671,7 +671,7 @@ tibble(
 * **IIV on the covariate slopes.** In a nonparametric fit every one of the four
   quantities in equations e and f is a subject-level parameter, so both the
   intercept and the slope of the clearance and volume relations carry their own
-  eta (`etalcl` / `etae_wt_cl` and `etalvc` / `etae_wt_vc`). Correlations among
+  eta (`etalcl` / `etacov_wt_cl` and `etalvc` / `etacov_wt_vc`). Correlations among
   the six parameters are not published, so the etas are encoded as independent.
 
 * **Residual error is an assay-precision stand-in, not a fitted estimate.**

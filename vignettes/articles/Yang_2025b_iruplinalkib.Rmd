@@ -99,8 +99,8 @@ value. They are collected here.
 | human projection | `lcl`, `lvc`, `lq`, `lvp` | 33.7 L/h, 379 L, 134 L/h, 239 L | Table 2 |
 | clinical | `lka`, `lcl`, `lvc`, `lq`, `lvp` | 1.11 1/h, 20.5 L/h, 342 L, 14.8 L/h, 336 L | Table 3 |
 | clinical | `ltlag` | 0.479 h (fed only) | Table 3 'ALAG for fed subjects' |
-| clinical | `e_fed_ka` | 0.796 | Table 3 'Food on Ka' |
-| clinical | `e_alb_cl`, `e_wt_base_cl`, `e_wt_base_vc` | 1.23, 0.713, 2.02 | Table 3; footnote equations (ALB/42), (BBWT/63) |
+| clinical | `cov_fed_ka` | 0.796 | Table 3 'Food on Ka' |
+| clinical | `cov_alb_cl`, `cov_wt_base_cl`, `cov_wt_base_vc` | 1.23, 0.713, 2.02 | Table 3; footnote equations (ALB/42), (BBWT/63) |
 | clinical | `etalka`, `etalcl`, `etalvc` | 0.513, 0.0940, 0.163 | Table 3 IIV 81.9%, 31.4%, 42.1%; omega^2 = log(1 + CV^2) |
 | clinical | `propSd_Cc_patient`, `propSd_Cc_hv` | 0.326, 0.547 | Table 3 residual errors for WX-0593-001 and -002 |
 

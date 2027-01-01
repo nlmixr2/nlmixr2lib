@@ -14,6 +14,7 @@ description: 'Ceftiofur area under the concentration-time curve over a 24 h expo
 example_models:
 - Mi_2022_ceftiofur_pkpd_plasma.R
 - Mi_2022_ceftiofur_pkpd_balf.R
+- Luo_2021_ceftiofur.R
 notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
   and the predicted 24 h change in log10 CFU/mL reduces to the control value `E0`.
   Specific scope -- ceftiofur-specific. Member of the `AUC_<DRUG>` family; the full

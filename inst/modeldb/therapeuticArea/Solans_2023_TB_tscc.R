@@ -53,14 +53,14 @@ Solans_2023_TB_tscc <- function() {
     lgam_haz <- log(1.61); label("Weibull shape beta at the median baseline TTP (unitless)") # Table 2 'Shape 1.61 (7.18) [1.48-1.90]'
     # PsN stepwise-covariate linear form P * (1 + theta * (x - 16.38)); see
     # the vignette for the printed '(1 + theta) x (Baseline - 16.38)'.
-    e_ttp_lam_haz <- 0.0095; label("Baseline TTP effect on the Weibull hazard rate; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on base .0095 (24.89) [.0012-.019]'
-    e_ttp_gam_haz <- -0.018; label("Baseline TTP effect on the Weibull shape; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on shape -.018 (26.13) [-.019-.004]'
+    cov_ttp_lam_haz <- 0.0095; label("Baseline TTP effect on the Weibull hazard rate; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on base .0095 (24.89) [.0012-.019]'
+    cov_ttp_gam_haz <- -0.018; label("Baseline TTP effect on the Weibull shape; fractional change per day of baseline TTP from 16.38 days (1/day)") # Table 2 'Baseline TTP effect on shape -.018 (26.13) [-.019-.004]'
   })
   model({
     # Supplementary 'Model Equations': baseline TTP modifies both Weibull
     # parameters, centred at the population median 16.38 days.
-    lam_haz <- exp(llam_haz) * (1 + e_ttp_lam_haz * (TTP_MGIT_BASE - 16.38))
-    gam_haz <- exp(lgam_haz) * (1 + e_ttp_gam_haz * (TTP_MGIT_BASE - 16.38))
+    lam_haz <- exp(llam_haz) * (1 + cov_ttp_lam_haz * (TTP_MGIT_BASE - 16.38))
+    gam_haz <- exp(lgam_haz) * (1 + cov_ttp_gam_haz * (TTP_MGIT_BASE - 16.38))
 
     # Supplementary 'Model Equations': h(t) = BASEH * beta * (BASEH * t)^(beta - 1).
     # The 1e-6 offset keeps the term finite at t = 0 when beta < 1, which

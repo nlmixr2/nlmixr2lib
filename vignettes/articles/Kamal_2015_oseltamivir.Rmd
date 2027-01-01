@@ -58,7 +58,7 @@ collects the entries in one place for review.
 | `led50` (log ED50 in mg) | log(3.2) | Table 2: ED50 = 3.2 mg, %SEM 69 (derived from ED50* via Equation 4 footnote) |
 | `etalp_prod` | log(0.65^2 + 1) | Table 2: IIV p = 65% CV |
 | `etalemax` | log(0.82^2 + 1) | Table 2: IIV Emax = 82% CV |
-| `propSd` | 0.14 | Table 2: sigma_error = 14% CV (proportional in linear space; additive on log10 fit scale) |
+| `expSd` | 0.14 | Table 2: sigma_error = 14% CV (additive on the log scale) |
 | ODE 1: `d/dt(target_cells) = -beta * T * V` | n/a | Equation 1 of Kamal 2015 |
 | ODE 2: `d/dt(infected_cells) = beta * T * V - delta * I` | n/a | Equation 2 of Kamal 2015 |
 | ODE 3: `d/dt(virus) = p_eff * I - c * V` | n/a | Equation 3 of Kamal 2015 |
@@ -339,11 +339,11 @@ ggplot(vpc_quantiles, aes(time, Q50)) +
   compartment (delayed viral production) -- addition did not improve fit or
   meaningfully reduce the MOF and was excluded from the final model. The
   packaged model matches the published final structure.
-- **Residual error sign convention.** The paper fit log10(V) with additive
-  error which corresponds to a proportional error model on the untransformed
-  viral_load scale (Materials and Methods, last paragraph). The packaged
-  `Cc ~ prop(propSd)` form with `propSd = 0.14` matches the reported 14% CV
-  sigma_error.
+- **Residual error scale.** The paper fit log10(V) with additive error
+  (Materials and Methods, last paragraph), encoded as
+  `viral_load ~ lnorm(expSd)`. The reported sigma_error of 14% CV is read as
+  the CV of the titer, so `expSd = 0.14`. If it were 0.14 log10 units, `expSd`
+  would be `0.14 * log(10)` = 0.32.
 - **No covariates retained in the final model.** Kamal 2015 also explored
   in vitro viral-growth-curve covariates (initial growth rate IGR, AUC of
   the viral growth curve, peak titer) as candidate covariates on the

@@ -1,0 +1,476 @@
+---
+title: "Cefquinome against Actinobacillus pleuropneumoniae in vitro and ex vivo (Zhang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against Actinobacillus pleuropneumoniae in vitro and ex vivo (Zhang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Zhang 2021 studied cefquinome against *Actinobacillus pleuropneumoniae*
+strain CVCC259, a porcine respiratory pathogen, in two settings: static
+time-kill curves in tryptic soy broth (TSB), analysed as a kill rate against
+concentration, and ex vivo time-kill curves in serum and tissue cage fluid
+(TCF) collected from piglets after a single 2 mg/kg intramuscular dose,
+analysed against AUC24h/MIC. The paper fits two kinds of sigmoid model,
+packaged as nine model files that share this vignette:
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Zhang_2021_cefquinome_killrate_0to1h` | Sigmoid Emax kill rate vs static concentration, 0-1 h window | Kill-rate equation; Table 2, row 0-1 h |
+| `Zhang_2021_cefquinome_killrate_1to3h` | The same, 1-3 h window | Table 2, row 1-3 h |
+| `Zhang_2021_cefquinome_killrate_3to6h` | The same, 3-6 h window | Table 2, row 3-6 h |
+| `Zhang_2021_cefquinome_killrate_6to9h` | The same, 6-9 h window | Table 2, row 6-9 h |
+| `Zhang_2021_cefquinome_killrate_0to3h` | The same, 0-3 h window | Table 2, row 0-3 h |
+| `Zhang_2021_cefquinome_killrate_0to6h` | The same, 0-6 h window | Table 2, row 0-6 h |
+| `Zhang_2021_cefquinome_killrate_0to9h` | The same, 0-9 h window (the paper's best fit, Figure 2) | Table 2, row 0-9 h |
+| `Zhang_2021_cefquinome_serum_aucmic` | Inhibitory sigmoid Emax of the 24 h change in count on AUC24h/MIC, ex vivo serum | Ex vivo equation; Table 4, serum |
+| `Zhang_2021_cefquinome_tcf_aucmic` | The same, ex vivo tissue cage fluid | Table 4, TCF |
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2021_cefquinome_serum_aucmic"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2021.751957> (PMCID: PMC8710486, open access)
+
+```{r descriptions, results = "asis"}
+kill_names <- paste0(
+  "Zhang_2021_cefquinome_killrate_",
+  c("0to1h", "1to3h", "3to6h", "6to9h", "0to3h", "0to6h", "0to9h")
+)
+mods <- c(kill_names, "Zhang_2021_cefquinome_serum_aucmic", "Zhang_2021_cefquinome_tcf_aucmic")
+for (m in mods[c(7, 8, 9)]) {
+  cat("**`", m, "`** -- ", rxode2::rxode(readModelDb(m))$description, "\n\n", sep = "")
+}
+```
+
+The other six kill-rate files carry the same description with their own
+window and Table 2 row.
+
+# Population (experimental system)
+
+* **Organism.** *A. pleuropneumoniae* CVCC259 (Chinese Veterinary Culture
+  Collection Center). Cefquinome MIC 0.008 ug/mL in TSB and 0.016 ug/mL in
+  both piglet serum and TCF (Results).
+* **Static time-kill.** 15 mL tubes (100 uL drug + 1 mL culture at about
+  10^7 CFU/mL + 8.9 mL TSB, so about 10^6 CFU/mL) at 0, 0.5, 1, 2, 4, 8, 16, 32
+  and 64 x MIC, prepared from 0.39-50 ug/mL stock solutions, i.e. 0.0039-0.5
+  ug/mL in the tube; counted at 0, 1, 3, 6, 9, 12 and 24 h in triplicate;
+  detection limit 50 CFU/mL (Methods, "Determination of MIC and Time-Kill
+  Curves").
+* **Ex vivo.** Six healthy Duroc x Landrace x Yorkshire piglets (3 female,
+  3 male, about 25 kg) with two subcutaneous neck tissue cages each received
+  cefquinome 2 mg/kg intramuscularly. Serum (0-48 h) and TCF (0-96 h) samples
+  were inoculated to about 5 x 10^7 CFU/mL and the change in count over a 24 h
+  incubation was the effect (Methods, "Animals and TC Implantation", "PK of
+  Cefquinome and Ex vivo Antimicrobial Activity").
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Kill-rate equation `E = E0 + (Emax - E0) Ce^N / (Ce^N + EC50^N)` | -- | Methods, "Calculation and Integration of Kill Rate and Concentration" |
+| Kill rate = change in count over a window / its length, log10 CFU/mL/h | -- | same section; Table 1 |
+| 0-1 h: Emax / EC50 / E0 / N | 0.5408 / 0.0071 ug/mL / 0.0895 / 0.9883 | Table 2 |
+| 1-3 h | 0.5480 / 0.0075 / -0.7198 / 1.7084 | Table 2 |
+| 3-6 h | 0.4743 / 0.0045 / -0.2585 / 0.8631 | Table 2 |
+| 6-9 h | 0.3990 / 0.0145 / -0.2588 / 1.1948 | Table 2 |
+| 0-3 h | 0.5424 / 0.0069 / -0.5018 / 1.5435 | Table 2 |
+| 0-6 h | 0.5157 / 0.0049 / -0.4982 / 1.0821 | Table 2 |
+| 0-9 h | 0.4777 / 0.0077 / -0.3405 / 1.1043 | Table 2 |
+| Time-kill inoculum | 10^6 CFU/mL (1 mL of 10^7 in 10 mL) | Methods, "Determination of MIC and Time-Kill Curves" |
+| Ex vivo equation (sign corrected, see below) `I = I0 + (Imax - I0) Ce^N / (Ce^N + IC50^N)` | -- | Methods, "Ex vivo PK/PD Integration" |
+| AUC24h = sample concentration x 24 h; Ce = AUC24h/MIC | -- | same section |
+| Serum: I0 / Imax / IC50 / N | 0.93 / -4.43 / 90.43 h / 1.00 | Table 4 |
+| TCF: I0 / Imax / IC50 / N | 0.72 / -4.36 / 24.54 h / 1.02 | Table 4 |
+| MIC in serum and TCF | 0.016 ug/mL | Results, "PK of Cefquinome and Ex vivo Antibacterial Activity" |
+| AUC24h/MIC for I = 0, -3, -4 (serum; TCF) | 18.94, 246.8, 1013.23 h; 4.2, 65.81, 391.35 h | Table 4 |
+
+No fit reported between-replicate variability or a residual SD (only R^2), so
+every model is a typical-value model with its residual SD fixed at 0.
+
+# Part 1 - Static kill rates (`Zhang_2021_cefquinome_killrate_*`)
+
+## Table 1 data against the Table 2 curves
+
+```{r table1}
+xmic <- c(0, 0.5, 1, 2, 4, 8, 16, 32, 64)
+conc <- c(0, 0.39, 0.78, 1.56, 3.12, 6.25, 12.5, 25, 50) / 100 # ug/mL in the tube
+windows <- c("0-1 h", "1-3 h", "3-6 h", "6-9 h", "0-3 h", "0-6 h", "0-9 h")
+names(kill_names) <- windows
+table1 <- tibble::tibble(
+  window = rep(windows, each = 9L),
+  xmic = rep(xmic, 7L),
+  conc = rep(conc, 7L),
+  kill_obs = c(
+    0.09, 0.21, 0.36, 0.42, 0.43, 0.51, 0.40, 0.65, 0.51,
+    -0.70, -0.46, -0.02, 0.30, 0.36, 0.46, 0.61, 0.53, 0.59,
+    -0.26, 0.11, 0.19, 0.26, 0.27, 0.54, 0.50, 0.40, 0.41,
+    -0.27, -0.15, 0.05, -0.08, 0.32, 0.30, 0.33, 0.39, 0.38,
+    -0.49, -0.23, 0.11, 0.34, 0.38, 0.48, 0.54, 0.57, 0.56,
+    -0.50, -0.06, 0.15, 0.30, 0.33, 0.51, 0.52, 0.49, 0.49,
+    -0.34, -0.09, 0.11, 0.17, 0.33, 0.44, 0.46, 0.45, 0.45
+  )
+)
+kill_mods <- lapply(kill_names, function(m) rxode2::rxode(readModelDb(m)))
+
+kill_rate <- function(conc, mod, form = c("asymptote", "increment")) {
+  form <- match.arg(form)
+  th <- mod$theta
+  e0 <- th[["e0"]]
+  emax <- exp(th[["lemax"]])
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  f <- conc^hill / (ec50^hill + conc^hill)
+  if (form == "asymptote") e0 + (emax - e0) * f else e0 + emax * f
+}
+r2 <- function(obs, pred) 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2)
+
+table1 <- table1 |>
+  rowwise() |>
+  mutate(
+    kill_model = kill_rate(conc, kill_mods[[window]]),
+    kill_incr = kill_rate(conc, kill_mods[[window]], "increment")
+  ) |>
+  ungroup()
+
+fit_tab <- table1 |>
+  group_by(window) |>
+  summarise(
+    r2_asymptote = r2(kill_obs, kill_model),
+    r2_increment = r2(kill_obs, kill_incr),
+    .groups = "drop"
+  ) |>
+  mutate(
+    r2_printed = c(
+      "0-1 h" = 0.9183, "1-3 h" = 0.9937, "3-6 h" = 0.9627, "6-9 h" = 0.9529,
+      "0-3 h" = 0.9952, "0-6 h" = 0.9949, "0-9 h" = 0.9955
+    )[window]
+  ) |>
+  arrange(match(window, windows))
+
+fit_tab |>
+  rename(
+    "Window" = window,
+    "R^2, equation as printed" = r2_asymptote,
+    "R^2, Emax read as an increment above E0" = r2_increment,
+    "R^2 printed (Table 2)" = r2_printed
+  ) |>
+  knitr::kable(digits = 3, caption = "Table 2 curves scored against the Table 1 mean kill rates.")
+
+stopifnot(
+  # The equation as printed (Emax is the saturating kill rate) fits every
+  # window; reading Emax as an increment above E0 is worse in every window.
+  all(fit_tab$r2_asymptote > 0.84),
+  all(fit_tab$r2_asymptote > fit_tab$r2_increment + 0.15),
+  # The paper's headline 'maximum kill rate 0.48' is the 0-9 h asymptote.
+  abs(kill_rate(1e6, kill_mods[["0-9 h"]]) - 0.48) < 0.005
+)
+```
+
+The equation as printed reproduces the Table 1 means with R^2 0.85-0.99. The
+recomputed values sit below the printed ones, most for the noisy 0-1 h window
+(0.85 against 0.918, where the 16 x MIC mean falls below both neighbours). The
+paper does not say how its R^2 was computed or whether WinNonlin was fitted to
+the means or to the triplicates, so the gap is not pursued further. Reading Emax as an increment above E0 gives R^2 between -0.64 and
+0.66, which rules that reading out.
+
+```{r fig2}
+curve2 <- tibble::tibble(conc = seq(0, 0.5, length.out = 400)) |>
+  mutate(kill = kill_rate(conc, kill_mods[["0-9 h"]]))
+ggplot(curve2, aes(conc, kill)) +
+  geom_line(colour = "blue") +
+  geom_point(
+    data = filter(table1, window == "0-9 h"), aes(conc, kill_obs),
+    shape = 1, colour = "red", size = 3
+  ) +
+  labs(
+    x = "Cefquinome concentration (ug/mL)", y = "Kill rate (log10 CFU/mL/h)",
+    caption = "Replicates Figure 2 of Zhang 2021 (0-9 h window). Points: Table 1."
+  )
+
+stopifnot(
+  # Figure 2: the curve starts at about -0.34 and is near its plateau of
+  # about 0.45 from 0.1 ug/mL.
+  abs(kill_rate(0, kill_mods[["0-9 h"]]) + 0.34) < 0.005,
+  abs(kill_rate(0.125, kill_mods[["0-9 h"]]) - 0.44) < 0.02
+)
+```
+
+```{r all-windows, fig.height = 5}
+curves <- bind_rows(lapply(windows, function(w) {
+  tibble::tibble(conc = c(0, exp(seq(log(1e-4), log(0.5), length.out = 200)))) |>
+    mutate(window = w, kill = kill_rate(conc, kill_mods[[w]]))
+}))
+ggplot(curves, aes(pmax(conc, 1e-4), kill, colour = window)) +
+  geom_line() +
+  geom_point(data = table1, aes(pmax(conc, 1e-4), kill_obs), shape = 1) +
+  scale_x_log10() +
+  facet_wrap(~ factor(window, windows), ncol = 4) +
+  labs(
+    x = "Cefquinome (ug/mL; the control is drawn at 1e-4)",
+    y = "Kill rate (log10 CFU/mL/h)",
+    caption = "All seven Table 2 fits against the Table 1 kill rates."
+  ) +
+  theme(legend.position = "none")
+```
+
+## The ODE reproduces the kill rate
+
+Each model integrates its kill rate on the bacterial density, so at a constant
+concentration the log10 count must fall by exactly the kill rate times the
+elapsed time.
+
+```{r killrate-ode}
+win_len <- c("0-1 h" = 1, "1-3 h" = 2, "3-6 h" = 3, "6-9 h" = 3, "0-3 h" = 3, "0-6 h" = 6, "0-9 h" = 9)
+ev_kill <- bind_rows(lapply(seq_along(conc), function(i) {
+  data.frame(
+    id = i, time = c(0, 0.5, 1, 2, 3, 6, 9), amt = 0, evid = 0, cmt = "bact",
+    CONC_CEFQUINOME_MGL = conc[i], xmic = xmic[i]
+  )
+}))
+
+sim_kill <- bind_rows(lapply(windows, function(w) {
+  as.data.frame(rxode2::rxSolve(kill_mods[[w]], ev_kill, keep = "xmic")) |>
+    mutate(window = w)
+}))
+
+ode_chk <- sim_kill |>
+  filter(time == win_len[window]) |>
+  mutate(
+    decline_ode = 6 - log10(bact),
+    decline_closed = win_len[window] * kill_log10
+  )
+stopifnot(
+  !anyNA(sim_kill$log_cfu),
+  nrow(ode_chk) == 7L * 9L,
+  # Same parameters on both sides: pure numerical error.
+  all(abs(ode_chk$decline_ode - ode_chk$decline_closed) < 1e-4)
+)
+```
+
+## The windows together against the 9 h counts
+
+The 0-9 h model predicts the change in count from 0 to 9 h directly; chaining
+the 0-1, 1-3, 3-6 and 6-9 h models (each window's change is its kill rate
+times its length) predicts it too. Table 1 gives the observed 0-9 h change as
+nine times the 0-9 h kill rate. The 0-9 h counts at 16-64 x MIC sit at the
+50 CFU/mL detection limit, so the observed change there is a floor.
+
+```{r chain}
+chain <- table1 |>
+  select(xmic, window, kill_model, kill_obs) |>
+  mutate(len = win_len[window]) |>
+  group_by(xmic) |>
+  summarise(
+    chained = -sum((len * kill_model)[window %in% c("0-1 h", "1-3 h", "3-6 h", "6-9 h")]),
+    single = -(9 * kill_model[window == "0-9 h"]),
+    observed = -(9 * kill_obs[window == "0-9 h"]),
+    .groups = "drop"
+  )
+
+chain |>
+  rename(
+    "x MIC" = xmic, "Chained 0-1, 1-3, 3-6, 6-9 h models" = chained,
+    "0-9 h model" = single, "Observed (Table 1)" = observed
+  ) |>
+  knitr::kable(digits = 2, caption = "Change in log10 CFU/mL from 0 to 9 h.")
+
+stopifnot(
+  # Both routes track the observed 9 h change (median miss about 0.15
+  # log10 CFU/mL); a sign error in E0 alone moves the control row by 6.
+  median(abs(chain$chained - chain$observed)) < 0.3,
+  median(abs(chain$single - chain$observed)) < 0.3
+)
+
+sim_chain <- bind_rows(lapply(seq_along(conc), function(i) {
+  start <- 6
+  out <- list()
+  for (w in c("0-1 h", "1-3 h", "3-6 h", "6-9 h")) {
+    t0 <- c("0-1 h" = 0, "1-3 h" = 1, "3-6 h" = 3, "6-9 h" = 6)[[w]]
+    tt <- seq(0, win_len[[w]], by = 0.25)
+    out[[w]] <- tibble::tibble(
+      xmic = xmic[i], time = t0 + tt,
+      log_cfu = start - tt * kill_rate(conc[i], kill_mods[[w]])
+    )
+    start <- tail(out[[w]]$log_cfu, 1)
+  }
+  bind_rows(out)
+}))
+
+ggplot(sim_chain, aes(time, log_cfu, colour = factor(xmic))) +
+  geom_line() +
+  geom_hline(yintercept = log10(50), linetype = 2) +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL", colour = "x MIC",
+    caption = paste(
+      "Chained 0-1, 1-3, 3-6 and 6-9 h kill-rate models from 10^6 CFU/mL",
+      "(compare the first 9 h of Figure 1 of Zhang 2021). Dashed: detection limit."
+    )
+  )
+```
+
+# Part 2 - Ex vivo AUC24h/MIC models
+
+## The printed equation has a sign misprint
+
+The Methods print `I = I0 + (I0 - Imax) Ce^N / (Ce^N + IC50^N)`. With Table 4's
+serum values that curve starts at I0 = +0.93 and rises towards
+2 I0 - Imax = +6.29, so it can never reach the bacteriostatic (I = 0),
+bactericidal (I = -3) or eradication (I = -4) targets Table 4 reports.
+Table 4 itself lists `Imax - I0` as -5.37 and -5.08, so the fitted model is
+`I = I0 + (Imax - I0) Ce^N / (Ce^N + IC50^N)`, which falls from I0 to Imax;
+the packaged models use that form.
+
+## Table 4 targets
+
+Solving the packaged model for I = 0, -3 and -4 reproduces the AUC24h/MIC
+values Table 4 reports.
+
+```{r targets}
+exvivo <- list(
+  serum = rxode2::rxode(readModelDb("Zhang_2021_cefquinome_serum_aucmic")),
+  TCF = rxode2::rxode(readModelDb("Zhang_2021_cefquinome_tcf_aucmic"))
+)
+index_for <- function(I, mod) {
+  th <- mod$theta
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  ec50 * ((th[["e0"]] - I) / (I - th[["emax"]]))^(1 / hill)
+}
+targets <- tibble::tibble(
+  matrix = rep(c("serum", "TCF"), each = 3L),
+  effect = rep(c("bacteriostatic (I = 0)", "bactericidal (I = -3)", "eradication (I = -4)"), 2L),
+  I = rep(c(0, -3, -4), 2L),
+  printed = c(18.94, 246.8, 1013.23, 4.2, 65.81, 391.35)
+) |>
+  rowwise() |>
+  mutate(model = index_for(I, exvivo[[matrix]])) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model - printed) / printed)
+
+targets |>
+  select(matrix, effect, printed, model, pct_diff) |>
+  rename(
+    "Matrix" = matrix, "Effect" = effect, "AUC24h/MIC printed (h)" = printed,
+    "AUC24h/MIC from the model (h)" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 1), caption = "Table 4 AUC24h/MIC targets.")
+
+# With the printed Imax - I0 instead of Imax, the serum targets are exact.
+serum_delta <- 90.43 * ((0.93 - c(0, -3, -4)) / (c(0, -3, -4) - (0.93 - 5.37)))
+stopifnot(
+  # Serum: the bacteriostatic and bactericidal targets within 1%.
+  all(abs(targets$pct_diff[1:2]) < 1),
+  # Serum eradication sits on the flat part of the curve, where rounding
+  # Imax to -4.43 moves the target by about 2%; the printed Imax - I0 of
+  # -5.37 recovers all three serum targets to within 0.05%.
+  abs(targets$pct_diff[3]) < 3,
+  all(abs(serum_delta / c(18.94, 246.8, 1013.23) - 1) < 5e-4),
+  # TCF: the bacteriostatic and bactericidal targets within 0.5%.
+  all(abs(targets$pct_diff[4:5]) < 0.5),
+  # TCF eradication: Table 4's parameters give about 306 h, not 391.35 h.
+  abs(targets$model[6] - 306) < 2
+)
+```
+
+Five of the six targets are reproduced to within 2.3%. The TCF eradication
+target is not: Table 4's TCF parameters give about 306 h for I = -4, while the
+paper prints 391.35 h (and repeats it in the Abstract and Discussion). The
+printed value corresponds to I = -4.08 on the fitted curve, and no rounding of
+the four printed TCF parameters reaches it while still reproducing the
+bacteriostatic and bactericidal targets, so the printed eradication value
+appears to be an error in the paper rather than in the transcribed parameters.
+The model is left as fitted.
+
+## Figure 6 and the solver
+
+```{r fig6}
+mic <- 0.016
+grid <- tibble::tibble(
+  matrix = rep(c("serum", "TCF"), each = 201L),
+  aucmic = c(seq(0, 10000, length.out = 201), seq(0, 2000, length.out = 201))
+) |>
+  mutate(id = seq_len(n()), time = 0, evid = 0, amt = 0, AUC_CEFQ = aucmic * mic)
+
+sim_ex <- bind_rows(lapply(names(exvivo), function(m) {
+  d <- filter(grid, matrix == m)
+  as.data.frame(rxode2::rxSolve(exvivo[[m]], d, keep = c("matrix", "aucmic")))
+}))
+
+closed <- function(x, mod) {
+  th <- mod$theta
+  ec50 <- exp(th[["lec50"]])
+  hill <- exp(th[["lhill"]])
+  th[["e0"]] + (th[["emax"]] - th[["e0"]]) * x^hill / (ec50^hill + x^hill)
+}
+sim_ex <- sim_ex |>
+  rowwise() |>
+  mutate(closed_form = closed(aucmic, exvivo[[matrix]])) |>
+  ungroup()
+
+stopifnot(
+  !anyNA(sim_ex$Cc),
+  # Same parameters on both sides of an algebraic model.
+  all(abs(sim_ex$Cc - sim_ex$closed_form) < 1e-8),
+  # Figure 6: the serum curve ends near -4.4 at 10000 h and the TCF curve
+  # near -4.3 at 2000 h.
+  abs(sim_ex$Cc[sim_ex$matrix == "serum" & sim_ex$aucmic == 10000] + 4.38) < 0.03,
+  abs(sim_ex$Cc[sim_ex$matrix == "TCF" & sim_ex$aucmic == 2000] + 4.30) < 0.03
+)
+
+ggplot(sim_ex, aes(aucmic, Cc)) +
+  geom_line(colour = "blue") +
+  geom_hline(yintercept = c(0, -3, -4), linetype = 3) +
+  facet_wrap(~matrix, scales = "free_x") +
+  labs(
+    x = "AUC24h/MIC (h)", y = "I (change in log10 CFU/mL over 24 h)",
+    caption = "Replicates the fitted curves of Figure 6A (serum) and 6B (TCF) of Zhang 2021."
+  )
+```
+
+# PKNCA
+
+Not applicable: none of the nine models has a PK component. Zhang 2021
+analysed the piglet serum and TCF concentrations non-compartmentally (Table 3:
+serum Cmax 5.65 ug/mL, Tmax 0.58 h, terminal half-life 2.24 h; TCF Cmax
+1.13 ug/mL, Tmax 2.60 h, half-life 12.22 h) and fitted no compartmental model,
+and the individual concentrations are given only in Figure 3. The ex vivo
+models take each sample's AUC24h (its concentration times 24 h) as the
+covariate `AUC_CEFQ`.
+
+# Assumptions and deviations
+
+* **Kill-rate windows as separate models.** Table 2 fits the same equation to
+  seven windows; each is packaged as its own file, as in the paper. The kill
+  rate is positive for killing (Table 1 is the change in count divided by the
+  window, sign reversed so that growth in the control is negative).
+* **Bacterial density.** The paper fits the kill rate only. The packaged
+  kill-rate models also integrate it on a bacterial density starting at the
+  10^6 CFU/mL inoculum (`log10_cfu0`, fixed), so that `log_cfu` falls at
+  exactly the kill rate. For windows that start after 0 h, set `log10_cfu0` to
+  the count at the start of the window. The models have no detection-limit
+  floor or regrowth term and should not be run beyond their window.
+* **Tube concentrations.** The time-kill concentrations are taken as the
+  stock concentrations divided by 100 (0.0039-0.5 ug/mL), which is how the
+  points in Figure 2 are placed. Using exact MIC multiples of 0.008 ug/mL
+  instead changes the recomputed R^2 by less than 0.001.
+* **Ex vivo equation sign.** The printed `(I0 - Imax)` is read as
+  `(Imax - I0)`, as Table 4's `Imax - I0` row and the reported targets require.
+* **Ex vivo index.** The index is supplied as the sample's AUC24h (`AUC_CEFQ`,
+  h*ug/mL) and divided by the fixed MIC of 0.016 ug/mL, which the paper
+  reports for both serum and TCF.
+* **TCF eradication target.** The printed 391.35 h is not reproduced (306 h
+  from the printed parameters); see Part 2.
+* **No variability.** No between-replicate or between-animal variability and
+  no residual SD were reported; `addSd` is fixed at 0 in every model.
+* **Errata.** No erratum or correction to Zhang 2021 was found in Europe PMC
+  (checked 2026-12-29).

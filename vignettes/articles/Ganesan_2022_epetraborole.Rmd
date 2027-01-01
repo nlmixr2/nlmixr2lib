@@ -78,7 +78,7 @@ is Table 2 of the abstract (identical to poster Table 2).
 | `lvc` (Vc, L per 70 kg) | log(15.6) | T2 'Vc (L/70 kg)' |
 | `lvp` (Vp, L per 70 kg) | log(140) | T2 'Vp (L/70 kg)' |
 | `lvp2` (Vp2, L per 70 kg) | log(33.2) | T2 'Vp2 (L/70 kg)' |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Not printed; Results 'allometric scaling approach' (see below) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Not printed; Results 'allometric scaling approach' (see below) |
 | `lka_fasted` (1/h) | log(2.89) | T2 'Ka, fast' |
 | `lka_fed` (1/h) | log(1.34) | T2 'Ka, fed' |
 | `logitfdepot` | logit(0.565) | T2 'F' |

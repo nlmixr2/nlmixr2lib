@@ -49,8 +49,8 @@ observation at the nominal time since the last dose (TLAST = 8, 12 or
 | `lcl` | CL/F = 23.862 L/h (reference: WT 59.290826 kg, SEXN = 0) | Table 3 THETA1 |
 | `lka` | KA = 0.77 1/h, fixed | Table 3 THETA2; Methods 'Fixed-parameter sensitivity analysis' |
 | `lvc` | V/F = 1220 L, fixed | Table 3 THETA3; Methods 'Fixed-parameter sensitivity analysis' |
-| `e_wt_cl` | 0.247429 (power on WT/59.290826) | Table 3 THETA4; final-model equation in Results 'Final model' |
-| `e_male_cl` | 0.268169 (exponential on SEXN, 1 = male) | Table 3 THETA5; final-model equation; Methods 'Covariate analysis' (SEXN coding) |
+| `cov_wt_cl` | 0.247429 (power on WT/59.290826) | Table 3 THETA4; final-model equation in Results 'Final model' |
+| `cov_male_cl` | 0.268169 (exponential on SEXN, 1 = male) | Table 3 THETA5; final-model equation; Methods 'Covariate analysis' (SEXN coding) |
 | `etalcl` | omega^2 = 0.241728 | Table 3 OMEGA11 |
 | `propSd` | sigma^2 = 0.101962, SD = 0.3193 | Table 3 SIGMA11; Methods (proportional model Y = F x (1 + eps)) |
 | CL/F equation | `23.862 * (WT/59.290826)^0.247429 * exp(0.268169 * SEXN)` | Results 'Final model' |
@@ -145,7 +145,7 @@ sim_trough <- rxode2::rxSolve(mod_typ, ev_trough, returnType = "data.frame") |>
 chk_closed <- ref_subjects |>
   left_join(sim_trough, by = "id") |>
   mutate(
-    cl_i = cl_ref * (WT / 59.290826)^p$e_wt_cl * exp(p$e_male_cl * (1 - SEXF)),
+    cl_i = cl_ref * (WT / 59.290826)^p$cov_wt_cl * exp(p$cov_male_cl * (1 - SEXF)),
     Cc_closed = css_closed(tau, dose, tau, cl_i, v_ref, ka_ref),
     pct_diff = 100 * (Cc - Cc_closed) / Cc_closed
   )
@@ -169,11 +169,11 @@ stopifnot(
 ```
 
 The CL/F ratio between a man and a woman of the same weight is
-`exp(0.268169)` = `r round(exp(p$e_male_cl), 3)`, the 30.7% higher apparent
+`exp(0.268169)` = `r round(exp(p$cov_male_cl), 3)`, the 30.7% higher apparent
 clearance in men reported in Results 'Final model'.
 
 ```{r male-ratio}
-stopifnot(abs(exp(p$e_male_cl) - 1.307) < 0.001)
+stopifnot(abs(exp(p$cov_male_cl) - 1.307) < 0.001)
 ```
 
 # PKNCA: AUC over a steady-state dosing interval

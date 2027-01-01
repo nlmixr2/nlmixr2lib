@@ -72,10 +72,10 @@ all parameter values and structural equations for audit.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (TVCL at de-indexed CKD-EPI = 74 mL/min, non-ICU) | `log(3.53)` L/h | Table 2, final model (RSE 2.7%; bootstrap 3.54, 95% CI 3.29-3.79) |
-| `e_crcl_cl` (exponent on `CRCL/74`) | `fixed(1)` | Table 2 (`CL = TVCL * (CKD-EPI_di / 74) * F_IC`) and Methods (linear function by fixing exponent to 1) |
-| `e_dis_critill_cl` (`F_IC`, ICU scaling factor on CL) | `0.751` | Table 2 (RSE 5.7%; bootstrap 0.76, 95% CI 0.66-0.87); Results (24.9% CL reduction during ICU stay) |
+| `cov_crcl_cl` (exponent on `CRCL/74`) | `fixed(1)` | Table 2 (`CL = TVCL * (CKD-EPI_di / 74) * F_IC`) and Methods (linear function by fixing exponent to 1) |
+| `cov_dis_critill_cl` (`F_IC`, ICU scaling factor on CL) | `0.751` | Table 2 (RSE 5.7%; bootstrap 0.76, 95% CI 0.66-0.87); Results (24.9% CL reduction during ICU stay) |
 | `lvc` (TVV1 at TBW = 70 kg) | `log(16.6)` L | Table 2, final model (RSE 5.2%; bootstrap 16.4, 95% CI 14.5-18.4) |
-| `e_wt_vc` (exponent on `WT/70`) | `fixed(1)` | Table 2 (`V1 = TVV1 * (TBW / 70)`) and Results (estimated 0.91, fixed to 1, OFV +0.45, P > 0.05) |
+| `cov_wt_vc` (exponent on `WT/70`) | `fixed(1)` | Table 2 (`V1 = TVV1 * (TBW / 70)`) and Results (estimated 0.91, fixed to 1, OFV +0.45, P > 0.05) |
 | `lq` (Q) | `log(1.48)` L/h | Table 2, final model (RSE 14.3%; bootstrap 1.72, 95% CI 0.30-3.13) |
 | `lvp` (V2) | `log(13.4)` L | Table 2, final model (RSE 7.6%; bootstrap 13.5, 95% CI 9.48-17.5) |
 | `etalcl` (IIV on CL) | `log(1 + 0.363^2)` (= 0.1238) | Table 2 (36.3%, RSE 6.2%, shrinkage 23%) and footnote c (`sqrt(exp(omega^2) - 1)`) |
@@ -681,7 +681,7 @@ stopifnot(
 - **Fixed linear covariate exponents:** Table 2 writes `CL = TVCL * (CKD-EPI_di / 74) * F_IC`
   and `V1 = TVV1 * (TBW / 70)`. Per Methods and Results (where the TBW exponent
   on V1 was estimated as 0.91 and then fixed to 1 with OFV +0.45, P > 0.05),
-  both exponents are encoded as `fixed(1)` (`e_crcl_cl` and `e_wt_vc`) in
+  both exponents are encoded as `fixed(1)` (`cov_crcl_cl` and `cov_wt_vc`) in
   `ini()`.
 - **Errata check:** No correction notice or erratum was linked in the PMC
   record (`PMC7566361`) as of 2026-12-25.

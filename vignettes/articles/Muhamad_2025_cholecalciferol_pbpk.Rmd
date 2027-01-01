@@ -104,7 +104,7 @@ in-file comment naming its source location. They are collected here.
 | `lc50` (C50) | 86.3 nmol/L, fixed | Table S4; Table S6 model 9d "FIXED" |
 | `lhill` (gamma) | 5.64, fixed | Table S4; Table S6 model 9d "FIXED" |
 | `fm_25d3` (Fm) | 1/3, fixed | Section 2.3 ("assumed to be 0.33"); Figures S2/S3 equations use 3 and 1/3 |
-| `e_wt_clmax` | 0.75, fixed | Section 2.3; Table S5 models 3-11 |
+| `cov_wt_clmax` | 0.75, fixed | Section 2.3; Table S5 models 3-11 |
 | `etalclmax` | variance 0.332 | Table 2 footnote |
 | `propSd` | 0.109 | Table 2 |
 | `addSd` | 0.00249 nmol/L | Table 2 |
@@ -154,7 +154,7 @@ ini_df <- ui$iniDf
 th <- function(nm) ini_df$est[match(nm, ini_df$name)]
 
 clmax_30 <- exp(th("lclmax"))
-clmax_70 <- clmax_30 * (70 / 30)^th("e_wt_clmax")
+clmax_70 <- clmax_30 * (70 / 30)^th("cov_wt_clmax")
 omega_clmax <- ini_df$est[ini_df$name == "etalclmax" &
                             !is.na(ini_df$neta1)][1]
 iiv_cv <- sqrt(exp(omega_clmax) - 1) * 100

@@ -13,6 +13,6 @@ reference_category: 0 (non-neonatal circuit; adult circuit when `CIRCUIT_SIZE_NE
 example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
 notes: Ratified by the maintainers 2026-12-19 under the modality-neutral `CIRCUIT_`
   prefix shared with [[CIRCUIT_PRIME_VOL]]. Selects the `neonate` age-band stratum
-  level in `parameter-names.md`.
+  level in `data-raw/registers/parameters/`.
 gloss: canonical for neonatal extracorporeal circuit size indicator
 section: Surgical history / disease state

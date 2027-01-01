@@ -84,16 +84,16 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | ceftolozane healthy | `propSd`, `addSd` (and `_Celf` copies) | sqrt(0.00603), sqrt(0.297) mg/L | Table 1, 'Variance of RVP / RVA' |
 | tazobactam healthy | `lcl`, `lvc`, `lq`, `lvp` | 24.5 L/h, 15.0 L (70 kg), 3.91 L/h, 4.42 L | Table 1, tazobactam |
 | tazobactam healthy | `lq_c_elf`, `lq_elf_c` | 0.792, 1.72 L/h | Table 1, tazobactam |
-| tazobactam healthy | `e_crcl_cl` | 0.438 on CrCL/119 | Table 1, 'Exponent of (CrCL/119) on CL' |
-| tazobactam healthy | `e_wt_vc` | 1, fixed, on WT/70 | Table 1 'Vc, L, at 70-kg body weight'; see Assumptions |
+| tazobactam healthy | `cov_crcl_cl` | 0.438 on CrCL/119 | Table 1, 'Exponent of (CrCL/119) on CL' |
+| tazobactam healthy | `cov_wt_vc` | 1, fixed, on WT/70 | Table 1 'Vc, L, at 70-kg body weight'; see Assumptions |
 | tazobactam healthy | `etalcl`, `etalq_elf_c` | 0.00412, 0.229 | Table 1, 'Variance of IIV on CL / Qec' |
 | tazobactam healthy | `propSd` (and `_Celf` copy) | sqrt(0.0233) | Table 1, 'Variance of RVP' |
-| ceftolozane pneumonia | `lcl`, `e_crcl_cl`, `e_ciai_cl`, `etalcl` | 5.11 L/h, 0.715 on CrCL/109, 0.195, 0.109 | 'CL=5.11*(CrCL/109)^0.715*exp[0.195+N(0, 109)]' |
-| ceftolozane pneumonia | `lvc`, `e_wt_vc`, `e_ciai_vc`, `etalvc` | 11.4 L, 1 on WT/74, 0.464, 0.158 | 'Vc=11.4*(WT/74)*exp[0.464+N(0, 0.158)]' |
+| ceftolozane pneumonia | `lcl`, `cov_crcl_cl`, `cov_ciai_cl`, `etalcl` | 5.11 L/h, 0.715 on CrCL/109, 0.195, 0.109 | 'CL=5.11*(CrCL/109)^0.715*exp[0.195+N(0, 109)]' |
+| ceftolozane pneumonia | `lvc`, `cov_wt_vc`, `cov_ciai_vc`, `etalvc` | 11.4 L, 1 on WT/74, 0.464, 0.158 | 'Vc=11.4*(WT/74)*exp[0.464+N(0, 0.158)]' |
 | ceftolozane pneumonia | `lq`, `lvp` | 1.19 L/h, 2.88 L | 'Q2=1.19; V2=2.88' |
 | ceftolozane pneumonia | `lq_c_elf`, `etalq_c_elf`, `lq_elf_c` | 0.850 L/h, 0.174, 1.66 L/h | 'Qce=0.850*exp[N(0, 0.174)]; Qec=1.66' |
-| tazobactam pneumonia | `lcl`, `e_crcl_cl`, `etalcl` | 18.0 L/h, 0.670 on CrCL/115, 0.252 | 'CL=18.0*(CrCL/115)^0.670*exp[N(0, 0.252)]' |
-| tazobactam pneumonia | `lvc`, `e_ciai_vc`, `etalvc` | 14.2 L, 0.387, 0.2756 | 'Vc=14.2*exp[N(0, 0.387)]' restored; see Assumptions |
+| tazobactam pneumonia | `lcl`, `cov_crcl_cl`, `etalcl` | 18.0 L/h, 0.670 on CrCL/115, 0.252 | 'CL=18.0*(CrCL/115)^0.670*exp[N(0, 0.252)]' |
+| tazobactam pneumonia | `lvc`, `cov_ciai_vc`, `etalvc` | 14.2 L, 0.387, 0.2756 | 'Vc=14.2*exp[N(0, 0.387)]' restored; see Assumptions |
 | tazobactam pneumonia | `lq`, `lvp` | 3.13 L/h, 4.29 L | 'Q2=3.13; V2=4.29' |
 | tazobactam pneumonia | `lq_c_elf`, `lq_elf_c`, `etalq_elf_c` | 0.792 L/h, 1.72 L/h, 0.229 | 'Qce=0.792; Qec=1.72*exp[N(0, 0.229)]' |
 | both pneumonia | residual error | 0, fixed | none specified for the simulations |

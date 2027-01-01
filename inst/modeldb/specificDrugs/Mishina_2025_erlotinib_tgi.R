@@ -72,11 +72,11 @@ Mishina_2025_erlotinib_tgi <- function() {
 
     # Covariate effects: log(P_i) = log(P_pop) + beta * log(COV / median) for
     # continuous covariates and + beta * [SMKSTAT = 2] for smoking.
-    e_ldh_rbase <- 0.454
+    cov_ldh_rbase <- 0.454
     label("Exponent of baseline LDH / 177 U/L on Base (unitless)") # S4 TGI table: beta_Base_LDHb = 0.454 (RSE 18.1%)
-    e_nlr_kkill <- -0.883
+    cov_nlr_kkill <- -0.883
     label("Exponent of baseline NLR / 3.72 on kd (unitless)") # S4 TGI table: beta_k_d_NLRb = -0.883 (RSE 23.5%)
-    e_smoke_kkill <- -1.51
+    cov_smoke_kkill <- -1.51
     label("Log-scale shift in kd for current smokers vs never smokers (unitless)") # S4 TGI table: beta_k_d_SMKSTAT_2 = -1.51 (RSE 18.3%)
 
     # IIV. cov(Base, kd) = corr * omega_Base * omega_kd = -0.396 * 0.65 * 1.57 = -0.404118
@@ -93,8 +93,8 @@ Mishina_2025_erlotinib_tgi <- function() {
   })
 
   model({
-    rbase <- exp(lrbase + e_ldh_rbase * log(LDH / 177) + etalrbase)
-    kkill <- exp(lkkill + e_nlr_kkill * log(NLR / 3.72) + e_smoke_kkill * SMOKE + etalkkill)
+    rbase <- exp(lrbase + cov_ldh_rbase * log(LDH / 177) + etalrbase)
+    kkill <- exp(lkkill + cov_nlr_kkill * log(NLR / 3.72) + cov_smoke_kkill * SMOKE + etalkkill)
     p <- exp(lp + etalp)
     res <- exp(lres + etalres)
 

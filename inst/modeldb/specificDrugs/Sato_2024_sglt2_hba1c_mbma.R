@@ -66,7 +66,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
         "prediction reduces to the placebo term. Setting two columns non-zero ",
         "simultaneously is outside the source's calibration and would make the ",
         "model ADD the two normalized doses. This column also selects the ",
-        "canagliflozin Emax potentiation (e_cana_emax): the model derives the ",
+        "canagliflozin Emax potentiation (cov_cana_emax): the model derives the ",
         "indicator as DOSE_CANA_MGD > 0. Sato 2024 instead keyed the CANA ",
         "indicator off the study ID, so placebo arms inside canagliflozin ",
         "trials also carried CANA = 1; the two definitions give IDENTICAL ",
@@ -393,22 +393,22 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
 
     # ----- Emax covariates (Sato 2024 Table 2B, "f(COV)" column) ------------
     # Every one of these multiplies Emax (Eq. 8).
-    e_hba1c_emax <- 0.438
+    cov_hba1c_emax <- 0.438
     label("Coefficient on (HBA1C - 8) in the exponential baseline-HbA1c effect on Emax; per % NGSP (1/%)")  # Sato 2024 Table 2B f(COV) = exp(0.438 * (COV - 8)); S3A SE 0.0719
 
-    e_wt_emax <- -0.661
+    cov_wt_emax <- -0.661
     label("Power exponent on (WT / 81.6) for Emax (unitless)")  # Sato 2024 Table 2B f(COV) = (COV / 81.6)^-0.661; S3A SE 0.175
 
-    e_cana_emax <- 0.328
+    cov_cana_emax <- 0.328
     label("Fractional increase in Emax for canagliflozin arms (unitless)")  # Sato 2024 Table 2B f(COV) = "Cana: 1.33; Others: 1"; S3A theta = 0.328 (SE 0.045) entering as (1 + 0.328) = 1.328, and the authors' script MOESM1 confirms EMAX * (1 + CANA)
 
-    e_crcl_emax <- 0.821
+    cov_crcl_emax <- 0.821
     label("Power exponent on (CRCL / 85.9) for Emax (unitless)")  # Sato 2024 Table 2B f(COV) = (COV / 85.9)^0.821; S3A SE 0.102
 
-    e_trt_t2dm_naive_emax <- 0.230
+    cov_trt_t2dm_naive_emax <- 0.230
     label("Fractional increase in Emax for drug-naive arms (unitless)")  # Sato 2024 Table 2B f(COV) = "Yes: 1; No: 1.230" for Pre-treatment, i.e. (1 + 0.230) when the arm is drug-naive; S3A theta = 0.230 (SE 0.081)
 
-    e_t_diag_diab_emax <- -0.025
+    cov_t_diag_diab_emax <- -0.025
     label("Linear coefficient on (T_DIAG_DIAB - 6.6) for Emax (1/year)")  # Sato 2024 Table 2B f(COV) = 1 - 0.025 * (COV - 6.6), encoded here as 1 + (-0.025) * (COV - 6.6); see the sign note below
 
     # NOTE on the diabetes-duration sign. Table S3 reports this theta with
@@ -423,7 +423,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
 
     # ----- Placebo covariate (Sato 2024 Table 2B) ---------------------------
     # The only covariate on Base, and it is ADDITIVE (Eq. 7).
-    e_trt_t2dm_addon_pmax <- 0.156
+    cov_trt_t2dm_addon_pmax <- 0.156
     label("Additive shift in the placebo HbA1c change for arms with NO background antihyperglycemic therapy; % NGSP (%)")  # Sato 2024 Table 2B f(COV) = "Yes: 0; No: 0.156"; S3A SE 0.0348
 
     # ========================================================================
@@ -554,7 +554,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # ABSENCE of background therapy, matching Table 2B's "Yes: 0; No: 0.156".
     # ======================================================================
     base <- pmax +
-      e_trt_t2dm_addon_pmax * (1 - TRT_T2DM_ADDON) +
+      cov_trt_t2dm_addon_pmax * (1 - TRT_T2DM_ADDON) +
       eta_study_pmax
 
     # ======================================================================
@@ -566,12 +566,12 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # inside the observed ranges.
     # ======================================================================
     emaxArm <- emax *
-      exp(e_hba1c_emax * (HBA1C - 8)) *
-      (WT / 81.6)^e_wt_emax *
-      (1 + e_cana_emax * canaFlag) *
-      (CRCL / 85.9)^e_crcl_emax *
-      (1 + e_trt_t2dm_naive_emax * TRT_T2DM_NAIVE) *
-      (1 + e_t_diag_diab_emax * (T_DIAG_DIAB - 6.6)) *
+      exp(cov_hba1c_emax * (HBA1C - 8)) *
+      (WT / 81.6)^cov_wt_emax *
+      (1 + cov_cana_emax * canaFlag) *
+      (CRCL / 85.9)^cov_crcl_emax *
+      (1 + cov_trt_t2dm_naive_emax * TRT_T2DM_NAIVE) *
+      (1 + cov_t_diag_diab_emax * (T_DIAG_DIAB - 6.6)) *
       exp(eta_study_emax)
 
     # ======================================================================

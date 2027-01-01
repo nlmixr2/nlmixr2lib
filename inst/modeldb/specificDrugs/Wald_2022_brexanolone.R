@@ -167,10 +167,10 @@ Wald_2022_brexanolone <- function() {
     label("Milk-to-plasma concentration ratio (unitless)")
     # ESM Table S1: Kp (milk:plasma) = 1.36 (SE 0.235 on log scale; 95% CI 0.858-2.16)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)")
     # ESM 'PopPK Model Development': allometric fixed constant 0.75 for CL and Q
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V1 and V2 (unitless)")
     # ESM 'PopPK Model Development': allometric fixed constant 1 for V1 and V2
 
@@ -188,10 +188,10 @@ Wald_2022_brexanolone <- function() {
   model({
     # ESM Table S1 footnote: P = theta * (WT / 82.9)^f, f = 0.75 for CL and Q,
     # f = 1 for V1 and V2.
-    cl <- exp(lcl + etalcl) * (WT / 82.9)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 82.9)^e_wt_vc
-    q <- exp(lq) * (WT / 82.9)^e_wt_cl
-    vp <- exp(lvp) * (WT / 82.9)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 82.9)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 82.9)^cov_wt_vc
+    q <- exp(lq) * (WT / 82.9)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 82.9)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

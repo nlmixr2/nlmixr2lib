@@ -1,0 +1,17 @@
+names:
+- ltdoubling
+- tdoubling
+type: paper-named-param
+role: Cellular doubling time during the exponential growth phase of a piecewise base-2
+  CAR-T cellular kinetic model, `C(t) = C0 * 2^((t - tlag) / tdoubling)` (time). Log-transformed
+  in `ini()`, bare inside `model()`.
+source_aliases:
+- alias: Tdbl
+  note: '`Tdbl` -- Ogasawara 2021 Equations 4-5 and Table 2.'
+  from: bullet
+example_models: Ogasawara_2021_lisocabtageneMaraleucel.R
+notes: Ratified by the maintainers 2026-12-07. Interconvertible with a base-e exponential
+  growth rate `rho = log(2) / tdoubling`, kept on the doubling-time scale because
+  the paper places its BSV and linear age covariate directly on `Tdbl`.
+gloss: canonical log-transformed doubling time during exponential cellular growth
+section: Paper-named mechanistic parameters

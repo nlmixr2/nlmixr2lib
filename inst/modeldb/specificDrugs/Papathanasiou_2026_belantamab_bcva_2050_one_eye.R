@@ -6,8 +6,8 @@ Papathanasiou_2026_belantamab_bcva_2050_one_eye <- function() {
     "mafodotin, bortezomib and dexamethasone; fitted to the BVd arm of",
     "DREAMM-7 (n = 242, 2.5 mg/kg Q3W) (Papathanasiou 2026).",
     "logit(prob_bcva_2050_one_eye) = logite0 +",
-    "e_bcva_logmar_worse_eye_logit * BCVA_LOGMAR_WORSE_EYE +",
-    "e_cmax_cysmcmmaf_logit * CMAX_CYSMCMMAF. Supplementary Table 7",
+    "cov_bcva_logmar_worse_eye_logit * BCVA_LOGMAR_WORSE_EYE +",
+    "cov_cmax_cysmcmmaf_logit * CMAX_CYSMCMMAF. Supplementary Table 7",
     "prints only the odds ratios (2.49 per logMAR unit of worse-eye",
     "BCVA; 0.785 per 0.22 ng/mL of Cycle 1 cys-mcMMAF Cmax). SIGN",
     "CONFLICT: the printed payload odds ratio and its interval lie",
@@ -84,8 +84,8 @@ Papathanasiou_2026_belantamab_bcva_2050_one_eye <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- 1.4739; label("Logit of the probability with every covariate at zero (unitless)") # back-solved: logit(155/242) - slope_worse * 0.123 - slope_cmax * 0.917, the Table S6 incidence (64.0%) at the Table 1 DREAMM-7 mean worse-eye BCVA and the 2.5 mg/kg typical payload Cmax; not printed
-    e_bcva_logmar_worse_eye_logit <- log(2.49); label("Log-odds change per logMAR unit of baseline worse-eye BCVA (unitless)") # Supplementary Table 7 'Probability of BCVA worsening in one eye to 20/50 or worse' 'Baseline BCVA (worst eye)' OR 2.49 (1.48, 4.65) per logMAR unit (Delta = 1 default)
-    e_cmax_cysmcmmaf_logit <- log(0.785) / 0.22; label("Log-odds change per unit of Cycle 1 cys-mcMMAF Cmax (1/(ng/mL))") # Supplementary Table 7 same endpoint 'Cycle 1 cys-mcMMAF Cmax' OR 0.785 (0.669, 0.903) per 0.22 ng/mL; sign as printed, see vignette
+    cov_bcva_logmar_worse_eye_logit <- log(2.49); label("Log-odds change per logMAR unit of baseline worse-eye BCVA (unitless)") # Supplementary Table 7 'Probability of BCVA worsening in one eye to 20/50 or worse' 'Baseline BCVA (worst eye)' OR 2.49 (1.48, 4.65) per logMAR unit (Delta = 1 default)
+    cov_cmax_cysmcmmaf_logit <- log(0.785) / 0.22; label("Log-odds change per unit of Cycle 1 cys-mcMMAF Cmax (1/(ng/mL))") # Supplementary Table 7 same endpoint 'Cycle 1 cys-mcMMAF Cmax' OR 0.785 (0.669, 0.903) per 0.22 ng/mL; sign as printed, see vignette
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -94,8 +94,8 @@ Papathanasiou_2026_belantamab_bcva_2050_one_eye <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_bcva_logmar_worse_eye_logit * BCVA_LOGMAR_WORSE_EYE +
-      e_cmax_cysmcmmaf_logit * CMAX_CYSMCMMAF
+      cov_bcva_logmar_worse_eye_logit * BCVA_LOGMAR_WORSE_EYE +
+      cov_cmax_cysmcmmaf_logit * CMAX_CYSMCMMAF
     prob_bcva_2050_one_eye <- expit(logit_p)
     prob_bcva_2050_one_eye ~ add(addSd_prob_bcva_2050_one_eye)
   })

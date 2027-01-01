@@ -98,7 +98,7 @@ Kumar_2025_upifitamabRilsodotin <- function() {
 
     # Itraconazole (base model, CYP3A4 and P-gp inhibited) on unconjugated
     # AF-HPA clearance: CL multiplier = 1 / published AUC0-inf GMR.
-    e_itraconazole_cl_afhpa <- fixed(1 / 1.34); label("Multiplier of itraconazole coadministration on unconjugated AF-HPA CL, power form on CONMED_ITRACONAZOLE (unitless)") # derived: Kumar 2025 Table 2 base model AUC0-inf GMR 1.34
+    cov_itraconazole_cl_afhpa <- fixed(1 / 1.34); label("Multiplier of itraconazole coadministration on unconjugated AF-HPA CL, power form on CONMED_ITRACONAZOLE (unitless)") # derived: Kumar 2025 Table 2 base model AUC0-inf GMR 1.34
 
     # Residual error. Kumar 2025 is a deterministic PBPK simulation study and
     # reports no residual-error model; the CV% values in Tables S3-S5 are
@@ -113,7 +113,7 @@ Kumar_2025_upifitamabRilsodotin <- function() {
     k21 <- exp(lk21)
     cl <- exp(lcl)
     vc <- exp(lvc)
-    cl_afhpa <- exp(lcl_afhpa) * e_itraconazole_cl_afhpa^CONMED_ITRACONAZOLE
+    cl_afhpa <- exp(lcl_afhpa) * cov_itraconazole_cl_afhpa^CONMED_ITRACONAZOLE
     vc_afhpa <- exp(lvc_afhpa)
 
     # 2. Micro-constants

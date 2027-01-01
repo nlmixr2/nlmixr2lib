@@ -1,0 +1,18 @@
+names:
+- T_MEAL
+type: continuous
+scope: general
+units: min
+description: Time of the meal (the start of its prandial dose) that a meal-centred
+  concentration profile belongs to, on the model integration axis. Time-fixed within
+  a profile. Used inside `model()` to place a profile-specific time reference, e.g.
+  `t - (T_MEAL + 300)`. Member of the auto-approved `T_<event>` family.
+example_models: Goudie_2015_insulinAspart.R
+notes: 'Reference: an offset on the time axis. Values observed: 1080 min (18:00 dinner
+  on day 1) and about 1860 min (07:00 breakfast on day 2) with model time zero at
+  midnight before day 1 (Goudie 2015). General scope: a meal time on the model clock
+  means the same for any drug. Distinct from `MEAL_FLAG` (a time-varying in-meal-window
+  indicator) and from `MEAL_BREAKFAST` (which meal it is). Mirrors the time-fixed-offset
+  pattern of `T_CONMED` and `T_SURG_START`.'
+gloss: canonical for time of a meal relative to model time zero
+section: Occasion / period (IOV)

@@ -108,12 +108,12 @@ Khoei_2026_dolutegravir_macs <- function() {
     ltlag <- fixed(log(0.353)); label("Absorption lag time tlag, transferred from iPK (h)")           # Supplement 1C: THETA Tlag = 0.353 FIXED; Table 2 rounds to 0.35 (FIX)
 
     # Covariate effects on CL/F -- Khoei 2026 Table 2 and Supplement 1C $PK
-    e_tbili_cl         <- -0.18;     label("Power exponent of total bilirubin on CL/F (unitless)")                                    # Table 2: Total bilirubin on CL/F = -0.18 (38.4% RSE); prose gives -0.187
-    e_wt_cl            <- 0.34;      label("Power exponent of body weight on CL/F (unitless)")                                        # Table 2: Body Weight on CL/F = 0.34 (68.6% RSE); prose gives 0.342
-    e_age_cl           <- 0.24;      label("Power exponent of age on CL/F (unitless)")                                                # Table 2: Age on CL/F = 0.24 (74.3% RSE)
-    e_race_black_cl    <- log(0.97); label("Log-scale multiplier of Black race vs White on CL/F; exp(e_race_black_cl) = 0.97 (unitless)")    # Table 2: Race Black on CL/F = 0.97 (9.1% RSE)
-    e_race_other_cl    <- log(1.03); label("Log-scale multiplier of Other race vs White on CL/F; exp(e_race_other_cl) = 1.03 (unitless)")    # Table 2: Race other on CL/F = 1.03 (14.1% RSE)
-    e_race_hispanic_cl <- log(0.93); label("Log-scale multiplier of Hispanic ethnicity on CL/F; exp(e_race_hispanic_cl) = 0.93 (unitless)")  # Table 2: Ethnicity on CL/F = 0.93 (12.1% RSE)
+    cov_tbili_cl         <- -0.18;     label("Power exponent of total bilirubin on CL/F (unitless)")                                    # Table 2: Total bilirubin on CL/F = -0.18 (38.4% RSE); prose gives -0.187
+    cov_wt_cl            <- 0.34;      label("Power exponent of body weight on CL/F (unitless)")                                        # Table 2: Body Weight on CL/F = 0.34 (68.6% RSE); prose gives 0.342
+    cov_age_cl           <- 0.24;      label("Power exponent of age on CL/F (unitless)")                                                # Table 2: Age on CL/F = 0.24 (74.3% RSE)
+    cov_race_black_cl    <- log(0.97); label("Log-scale multiplier of Black race vs White on CL/F; exp(cov_race_black_cl) = 0.97 (unitless)")    # Table 2: Race Black on CL/F = 0.97 (9.1% RSE)
+    cov_race_other_cl    <- log(1.03); label("Log-scale multiplier of Other race vs White on CL/F; exp(cov_race_other_cl) = 1.03 (unitless)")    # Table 2: Race other on CL/F = 1.03 (14.1% RSE)
+    cov_race_hispanic_cl <- log(0.93); label("Log-scale multiplier of Hispanic ethnicity on CL/F; exp(cov_race_hispanic_cl) = 0.93 (unitless)")  # Table 2: Ethnicity on CL/F = 0.93 (12.1% RSE)
 
     # Diagonal IIV variances -- Khoei 2026 Table 2 and Supplement 1C '$OMEGA'
     # (KA and ALAG IIV fixed to 0 in Supplement 1C)
@@ -131,12 +131,12 @@ Khoei_2026_dolutegravir_macs <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (tbili_mgdL / 0.6)^e_tbili_cl *
-      (WT / 79.6)^e_wt_cl *
-      (AGE / 60.9)^e_age_cl *
-      exp(e_race_black_cl * RACE_BLACK) *
-      exp(e_race_other_cl * RACE_OTHER) *
-      exp(e_race_hispanic_cl * RACE_HISPANIC)
+      (tbili_mgdL / 0.6)^cov_tbili_cl *
+      (WT / 79.6)^cov_wt_cl *
+      (AGE / 60.9)^cov_age_cl *
+      exp(cov_race_black_cl * RACE_BLACK) *
+      exp(cov_race_other_cl * RACE_OTHER) *
+      exp(cov_race_hispanic_cl * RACE_HISPANIC)
     vc   <- exp(lvc + etalvc)
     tlag <- exp(ltlag)
 

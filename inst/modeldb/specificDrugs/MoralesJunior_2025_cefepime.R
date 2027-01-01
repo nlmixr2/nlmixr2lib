@@ -229,7 +229,7 @@ MoralesJunior_2025_cefepime <- function() {
     # bootstrap median 6.41, 95% CI 5.85-7.04). Repeated in Sect. 3.2:
     # "Clearance was 6.38 L/h/70 kg^0.75 with an IIV of 38.1%".
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on (WT / 70) shared by CL and Q (unitless)")
     # Morales Junior 2025 Sect. 2.6: "employing a power function with a
     # fixed exponent of 0.75 for clearance parameters and 1 for volume
@@ -237,7 +237,7 @@ MoralesJunior_2025_cefepime <- function() {
     # Reported without RSE in Table 2 because it was not estimated; the
     # exponent is printed inside both the CL and the Q equations.
 
-    e_crcl_cl <- 0.66
+    cov_crcl_cl <- 0.66
     label("Power exponent on (CRCL / 147.6) for CL (unitless)")
     # Morales Junior 2025 Table 2, "beta_eGFR" = 0.66 (RSE 11%; bootstrap
     # median 0.66, 95% CI 0.51-0.79). Enters as the printed Table 2
@@ -251,14 +251,14 @@ MoralesJunior_2025_cefepime <- function() {
     # median 16.41, 95% CI 10.74-20.39). Repeated in Sect. 3.2 and in the
     # Discussion ("the central volume of distribution [was] ... 15 L/70 kg").
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on (WT / 70) shared by V1 and V2 (unitless)")
-    # Morales Junior 2025 Sect. 2.6 (same sentence as e_wt_cl_q): the
+    # Morales Junior 2025 Sect. 2.6 (same sentence as cov_wt_cl_q): the
     # volume exponent was fixed at 1. Table 2 prints the volume equations
     # with a bare (WT/70) ratio and no exponent, which is the exponent-1
     # form.
 
-    e_cum_fluid_bal_pct_vc <- 0.026
+    cov_cum_fluid_bal_pct_vc <- 0.026
     label("Exponential coefficient of cumulative percentage of fluid balance on V1 (1/%)")
     # Morales Junior 2025 Table 2, "beta_Cum%FB" = 0.026 (RSE 44%;
     # bootstrap median 0.022, 95% CI 0.002-0.041). Enters EXPONENTIALLY,
@@ -328,20 +328,20 @@ MoralesJunior_2025_cefepime <- function() {
     crcl_ref <- 147.6 # mL/min/1.73 m^2
 
     # Table 2: CL = CLpop * (WT/70)^0.75 * (eGFR/147.6)^beta * e^(etaCl)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl_q * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl_q * (CRCL / crcl_ref)^cov_crcl_cl
 
     # Table 2: V1 = V1pop * (WT/70) * e^(beta * Cum%FB) * e^(etaV1)
     # The fluid-balance term is EXPONENTIAL, not proportional.
     vc <-
       exp(lvc + etalvc) *
-      (WT / wt_ref)^e_wt_vc_vp *
-      exp(e_cum_fluid_bal_pct_vc * CUM_FLUID_BAL_PCT)
+      (WT / wt_ref)^cov_wt_vc_vp *
+      exp(cov_cum_fluid_bal_pct_vc * CUM_FLUID_BAL_PCT)
 
     # Table 2: Q = Qpop * (WT/70)^0.75 and V2 = V2pop * (WT/70).
     # Both share the weight exponents with CL and V1 respectively and
     # carry no other covariate and no random effect.
-    q  <- exp(lq)  * (WT / wt_ref)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc_vp
+    q  <- exp(lq)  * (WT / wt_ref)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

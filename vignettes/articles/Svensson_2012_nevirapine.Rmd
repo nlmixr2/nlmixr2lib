@@ -56,12 +56,12 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lcl_slow`           | log(1.45) | Svensson 2012 Table 2 `CL/F pop. 2 (l h-1) = 1.45` (RSE 14.70%); reference: FFM 42 kg, slow-eliminator subpopulation |
 | `lvc`                | log(105)  | Svensson 2012 Table 2 `V/F (l) = 105` (RSE 4.90%); reference: WT 70 kg |
 | `lmtt_fasted`        | log(0.596) | Svensson 2012 Table 2 `MTT (h) fasted = 0.596` (RSE 8.70%) |
-| `e_fed_mtt`          | log(2.46/0.596) = 1.418 | Svensson 2012 Table 2 `MTT (h) fed = 2.46` (RSE 7.50%) vs `MTT (h) fasted = 0.596`; log-additive shift on MTT for fed dosing |
+| `cov_fed_mtt`          | log(2.46/0.596) = 1.418 | Svensson 2012 Table 2 `MTT (h) fed = 2.46` (RSE 7.50%) vs `MTT (h) fasted = 0.596`; log-additive shift on MTT for fed dosing |
 | `ntr`             | fixed(2)  | Svensson 2012 Results 'Population pharmacokinetics' paragraph 1: 'the number of transit compartments was fixed to two without significant loss of goodness of fit' |
 | `lfdepot`            | fixed(log(1.0)) | Svensson 2012 Methods 'Modelling' and Discussion: oral-only data; absolute F not identifiable; F = 1 is the reference for the relative TB-treatment effect |
-| `e_tb_pos_fdepot`    | log(0.613) = -0.489 | Svensson 2012 Table 2 `F (%) when TB treatment = 61.30` (RSE 8.70%); 39% decrease in F on TB treatment |
-| `e_ffm_cl`           | fixed(0.75) | Svensson 2012 Results 'Population pharmacokinetics' paragraph 2: allometric coefficients fixed to 3/4 for CL and 1 for V |
-| `e_wt_vc`            | fixed(1.00) | Svensson 2012 Results 'Population pharmacokinetics' paragraph 2 |
+| `cov_tb_pos_fdepot`    | log(0.613) = -0.489 | Svensson 2012 Table 2 `F (%) when TB treatment = 61.30` (RSE 8.70%); 39% decrease in F on TB treatment |
+| `cov_ffm_cl`           | fixed(0.75) | Svensson 2012 Results 'Population pharmacokinetics' paragraph 2: allometric coefficients fixed to 3/4 for CL and 1 for V |
+| `cov_wt_vc`            | fixed(1.00) | Svensson 2012 Results 'Population pharmacokinetics' paragraph 2 |
 | `etalcl_fast`        | 0.06015 | Svensson 2012 Table 2 BSV CL/F = 24.90%; omega^2 = log(1 + 0.249^2); shared across mixture sub-populations |
 | `etalmtt`            | 0.34331 | Svensson 2012 Table 2 BOV MTT = 64.00% folded in as BSV-equivalent; omega^2 = log(1 + 0.640^2) |
 | `etalfdepot`         | 0.06986 | Svensson 2012 Table 2 BOV F = 26.90% folded in as BSV-equivalent; omega^2 = log(1 + 0.269^2) |

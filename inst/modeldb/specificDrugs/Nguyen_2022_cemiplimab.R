@@ -117,17 +117,17 @@ Nguyen_2022_cemiplimab <- function() {
     cl_time_hill <- fixed(2.50); label("Hill exponent of the time-dependent change in CL (unitless)") # Table 1: HILL = 2.50, held constant per footnote c
 
     # Covariate effects (Table 1; equation forms from the Appendix S1 control stream)
-    e_wt_cl_q <- 0.539; label("Power exponent of baseline weight on CL and Q (unitless)") # Table 1: CL_WGTBL = 0.539
-    e_wt_vc_vp <- 0.499; label("Power exponent of baseline weight on V1 and V2 (unitless)") # Table 1: VssWGTBL = 0.499
-    e_sexf_cl <- -0.137; label("Fractional change in CL for female patients (unitless)") # Table 1: CL_SEX = -0.137
-    e_sexf_vc <- -0.0801; label("Fractional change in V1 for female patients (unitless)") # Table 1: V1_SEX = -0.0801
-    e_alb_base_vc <- -0.217; label("Power exponent of baseline albumin on V1 (unitless)") # Table 1: V1_ALBBL = -0.217
-    e_alb_cl <- -1.11; label("Power exponent of time-varying albumin on CL (unitless)") # Table 1: CL_ALB = -1.11
-    e_alt_cl <- -0.0729; label("Power exponent of baseline ALT on CL (unitless)") # Table 1: CL_ALTBL = -0.0729
-    e_tumtp_cscc_cl <- -0.216; label("Fractional change in CL for CSCC vs NSCLC (unitless)") # Table 1: CL_CSCC = -0.216
-    e_tumtp_bcc_cl <- -0.211; label("Fractional change in CL for BCC vs NSCLC (unitless)") # Table 1: CL_BCC = -0.211
-    e_tumtp_bcc_cl_time_max <- -0.872; label("Fractional change in Emax of time-dependent CL for BCC (unitless)") # Table 1: Emax_BCC = -0.872
-    e_tumtp_other_cl_t50 <- -0.491; label("Fractional change in T50 of time-dependent CL for other tumor types (unitless)") # Table 1: T50_OTHER = -0.491
+    cov_wt_cl_q <- 0.539; label("Power exponent of baseline weight on CL and Q (unitless)") # Table 1: CL_WGTBL = 0.539
+    cov_wt_vc_vp <- 0.499; label("Power exponent of baseline weight on V1 and V2 (unitless)") # Table 1: VssWGTBL = 0.499
+    cov_sexf_cl <- -0.137; label("Fractional change in CL for female patients (unitless)") # Table 1: CL_SEX = -0.137
+    cov_sexf_vc <- -0.0801; label("Fractional change in V1 for female patients (unitless)") # Table 1: V1_SEX = -0.0801
+    cov_alb_base_vc <- -0.217; label("Power exponent of baseline albumin on V1 (unitless)") # Table 1: V1_ALBBL = -0.217
+    cov_alb_cl <- -1.11; label("Power exponent of time-varying albumin on CL (unitless)") # Table 1: CL_ALB = -1.11
+    cov_alt_cl <- -0.0729; label("Power exponent of baseline ALT on CL (unitless)") # Table 1: CL_ALTBL = -0.0729
+    cov_tumtp_cscc_cl <- -0.216; label("Fractional change in CL for CSCC vs NSCLC (unitless)") # Table 1: CL_CSCC = -0.216
+    cov_tumtp_bcc_cl <- -0.211; label("Fractional change in CL for BCC vs NSCLC (unitless)") # Table 1: CL_BCC = -0.211
+    cov_tumtp_bcc_cl_time_max <- -0.872; label("Fractional change in Emax of time-dependent CL for BCC (unitless)") # Table 1: Emax_BCC = -0.872
+    cov_tumtp_other_cl_t50 <- -0.491; label("Fractional change in T50 of time-dependent CL for other tumor types (unitless)") # Table 1: T50_OTHER = -0.491
 
     # IIV: one eta shared by CL and Q, one shared by V1 and V2, no covariance
     # (Base model section; Appendix S1 $PK CL/Q use ETA(1), V1/V2 use ETA(2)).
@@ -140,23 +140,23 @@ Nguyen_2022_cemiplimab <- function() {
   })
   model({
     # Covariate effects; reference values from the Appendix S1 $PK block.
-    cov_cl <- (WT / 75)^e_wt_cl_q *
-      (ALB / 38.6)^e_alb_cl *
-      (ALT / 19)^e_alt_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tumtp_cscc_cl * TUMTP_CSCC + e_tumtp_bcc_cl * TUMTP_BCC)
-    cov_vc <- (WT / 75)^e_wt_vc_vp *
-      (ALB_BASE / 38.6)^e_alb_base_vc *
-      (1 + e_sexf_vc * SEXF)
+    cov_cl <- (WT / 75)^cov_wt_cl_q *
+      (ALB / 38.6)^cov_alb_cl *
+      (ALT / 19)^cov_alt_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tumtp_cscc_cl * TUMTP_CSCC + cov_tumtp_bcc_cl * TUMTP_BCC)
+    cov_vc <- (WT / 75)^cov_wt_vc_vp *
+      (ALB_BASE / 38.6)^cov_alb_base_vc *
+      (1 + cov_sexf_vc * SEXF)
 
     cl_base <- exp(lcl + etalcl) * cov_cl
-    q <- exp(lq + etalcl) * (WT / 75)^e_wt_cl_q
+    q <- exp(lq + etalcl) * (WT / 75)^cov_wt_cl_q
     vc <- exp(lvc + etalvc) * cov_vc
-    vp <- exp(lvp + etalvc) * (WT / 75)^e_wt_vc_vp
+    vp <- exp(lvp + etalvc) * (WT / 75)^cov_wt_vc_vp
 
     # Sigmoid-Emax change in CL over time since the first dose.
-    cl_time_max_i <- cl_time_max * (1 + e_tumtp_bcc_cl_time_max * TUMTP_BCC)
-    cl_t50_i <- exp(lcl_t50) * (1 + e_tumtp_other_cl_t50 * TUMTP_OTHER)
+    cl_time_max_i <- cl_time_max * (1 + cov_tumtp_bcc_cl_time_max * TUMTP_BCC)
+    cl_t50_i <- exp(lcl_t50) * (1 + cov_tumtp_other_cl_t50 * TUMTP_OTHER)
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50_i^cl_time_hill + t^cl_time_hill))
 
     kel <- cl / vc

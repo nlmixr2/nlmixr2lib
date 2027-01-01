@@ -1,0 +1,41 @@
+names:
+- AUC_TILMICOSIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Tilmicosin area under the concentration-time curve from 0 to 96 h after
+  a single dose (AUC0-96h), measured in the external-compartment medium of an in-vitro
+  dynamic (dilution) apparatus rather than in plasma, used as the numerator of the
+  AUC0-96h/MIC index that drives an antibacterial PK/PD-index model. Huang 2020 computed
+  it from the concentrations measured in an absorption-chamber + central-chamber peristaltic-pump
+  model of tilmicosin in porcine lung epithelial lining fluid; the PD model consumes
+  it as one time-invariant value per dose group, the effect being defined over the
+  whole 96 h after the dose. Units: equivalently `mg*h/L`. Document per-model via
+  `covariateData[[AUC_TILMICOSIN]]$units` and `$notes` if a different exposure unit
+  or AUC window is reported.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` / `AUC0-96 h` -- printed in Huang 2020 Table 1 (`AUC (h.mg/L)`, 47.2-896.6
+    across eight dose groups) and as the numerator of the `AUC0-96 h/MIC` index in
+    Section 2.6 and Table 2.'
+  from: bullet
+example_models: Huang_2020_tilmicosin_aucmic.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted change in mycoplasma count reduces to the zero-exposure value
+  `e0`. Specific scope -- tilmicosin-specific. Member of the `AUC_<DRUG>` family;
+  the full INN is spelled out (as in `AUC_DOXYCYCLINE`, `AUC_TULATHROMYCIN` and `AUC_CEFTIOFUR`)
+  per the standing preference for new canonicals, in preference to the `TILM` token
+  of the ratio-carrying `AUCMIC_TILM` and `FTMIC_TILM` and of the unregistered `AUC_TILM`
+  used by `Chen_2023_tilmicosin.R`. Follows the `AUCMIC_TYLO` entry''s rule for choosing
+  between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families, including
+  the splittability test the `AUCMIC_TILM` entry adds: Huang 2020 reports the challenge
+  strain''s microdilution MIC (1.6 ug/mL at the 10^6 and 10^7 CFU/mL inocula), and
+  dividing the Table 1 AUCs by it reproduces every Figure 5A index value (47.2 / 1.6
+  = 29.5 h to 896.6 / 1.6 = 560.4 h), so the absolute-AUC form plus a model `mic`
+  parameter is used. Unlike `AUC_DOXYCYCLINE` and `AUC_AMPH` the window is 96 h, not
+  a 24 h interval; the paired Cmax/MIC index of the same paper is registered as `CMAX_TILMICOSIN`.
+  Name ratified by the maintainers (PMC7350388) alongside the Huang 2020 tilmicosin
+  extraction.'
+gloss: canonical for the tilmicosin 0-96 h AUC of a single dose in an in-vitro dynamic
+  model
+section: Drug exposure metrics

@@ -1,0 +1,20 @@
+names:
+- lrbase_post_tlag
+- rbase_post_tlag
+type: paper-named-param
+role: Delay (time) in time since last dose (`TSLD`) during which the biomarker baseline
+  remains at its pre-treatment value `rbase` before beginning its exponential decline
+  toward `rbase_post` at rate `rbase_post_kdes`. Log-transformed in `ini()` (`lrbase_post_tlag`),
+  bare inside `model()` (`rbase_post_tlag = exp(lrbase_post_tlag)`).
+source_aliases:
+- alias: tlag
+  note: '`tlag` -- Dosne 2022 Eqs 5-6 and FDA NDA 212018 Multi-disciplinary Review
+    Table 130 (`143 h`, post-treatment interruption lag-time before phosphate baseline
+    value decline).'
+  from: bullet
+example_models: Dosne_2022_erdafitinib.R
+notes: Ratified 2026-12-07 (PMC9124353). Named under the `rbase_post` family rather
+  than `ltlag_rbase` so it does not read as a stratum suffix on the PK absorption
+  lag canonical `ltlag`.
+gloss: canonical lag time before post-treatment baseline decline
+section: Neural-ODE (NODE) network parameters

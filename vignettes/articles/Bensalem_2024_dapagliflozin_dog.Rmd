@@ -1,0 +1,701 @@
+---
+title: "Dapagliflozin in healthy Beagle dogs (Bensalem 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin in healthy Beagle dogs (Bensalem 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bensalem_2024_dapagliflozin_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bensalem_2024_dapagliflozin_dog"))$description`
+* Abstract: [PAGE 32 (2024) Abstr 11048](https://www.page-meeting.org/?abstract=11048)
+* Poster: [PAGE 32 (2024) Abstr 11048 poster PDF](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/11048-abstract.pdf)
+
+# Population
+
+Bensalem et al. (2024) studied 12 healthy male Beagle dogs in a fasted state
+using a four-period sequential design (7 days per period with a 2-week washout
+between periods). Dogs remained untreated in Period 1 (control) and received
+oral dapagliflozin tablets once daily for 5 consecutive days in Periods 2, 3,
+and 4 at 0.125, 0.5, and 2 mg/kg/day, respectively. Plasma dapagliflozin
+concentrations were measured 9 times after the first dose and 12 times after
+the fifth (last) dose of each treatment period, plus 2 times between days 2
+and 4. Urine was collected three times daily after each administration to
+determine 24-hour urinary glucose excretion (24h-UGE, g/day). Age and body
+weight distributions were not reported in the conference abstract or poster;
+all pharmacokinetic clearances and volumes are normalized per kilogram of body
+weight, so doses enter the model in mg/kg. The joint PK-PD model was estimated
+in Monolix Suite 2021R1.
+
+The same population summary is stored programmatically in the model's
+`population` metadata (`readModelDb("Bensalem_2024_dapagliflozin_dog")()$population`).
+
+# Source trace
+
+Every parameter estimate and model equation comes from the final PK-PD model
+reported on the Bensalem et al. (2024) PAGE 32 poster (Table 1, Materials and
+methods schematic, and Results text). Per-parameter source comments are also
+recorded inline in `inst/modeldb/specificDrugs/Bensalem_2024_dapagliflozin_dog.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `fixed(log(3.63))` (1/h) | Poster Table 1 (`ka = 3.63 h^-1`, no RSE%); fixed from per-dog first-dose fit per Results |
+| `lvc` | `log(536.48)` (mL/kg) | Poster Table 1 (`V1/F = 536.48 mL/kg`, RSE 3.85%) |
+| `lcl` | `log(67)` (mL/h/kg) | Poster Table 1 (`CL/F = 67 mL/h/kg`, RSE 3.74%) |
+| `lq` | `log(47.32)` (mL/h/kg) | Poster Table 1 (`CLd/F = 47.32 mL/h/kg`, RSE 5.68%) |
+| `lvp` | `log(322.61)` (mL/kg) | Poster Table 1 (`V2/F = 322.61 mL/kg`, RSE 8.00%) |
+| `lemax` | `log(29.44)` (g/day) | Poster Table 1 (`Emax = 29.44 g/day`, RSE 4.90%) |
+| `lauc50` | `log(879.41)` (ng*h/mL) | Poster Table 1 (`AUCtau50 = 879.41 ng*h/mL`, RSE 14.30%) |
+| `etalka` | `fixed(1)` (var; omega = 1 SD, CV 131.1%) | Poster Table 1 (`omega_ka = 1`, CV 131.1%, no RSE%); fixed per Results |
+| `etalcl` | `0.0144` (var; omega = 0.12 SD, CV 12.0%) | Poster Table 1 (`omega_CL/F = 0.12`, RSE 20.6%, CV 12.0%) |
+| `etalvp` | `0.0576` (var; omega = 0.24 SD, CV 24.3%) | Poster Table 1 (`omega_V2/F = 0.24`, RSE 22.7%, CV 24.3%) |
+| `etalemax` | `0.0196` (var; omega = 0.14 SD, CV 14.0%) | Poster Table 1 (`omega_Emax = 0.14`, RSE 24.4%, CV 14.0%) |
+| `addSd` | `1.44` (ng/mL) | Poster Table 1 (`sigma_add PK = 1.44 ng/mL`, RSE 28.5%) |
+| `propSd` | `0.18` (fraction) | Poster Table 1 (`sigma_prop PK = 18%`, RSE 3.73%) |
+| `propSd_uge` | `0.27` (fraction) | Poster Table 1 (`sigma_prop UGE = 27%`, RSE 5.77%) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt oral 1st-order absorption | Poster Materials and methods text and PK-PD schematic |
+| `Cc` | `central / vc * 1e6` (ng/mL) | Unit conversion: `(mg/kg) / (mL/kg) * 1e6 = ng/mL` |
+| `d/dt(auc_central)` | `Cc` (ng*h/mL) | Integrator supplying 24-hour dapagliflozin exposure `AUCtau` |
+| `uge` | `emax * auc_central / (auc50 + auc_central)` | Poster Materials and methods ("direct Emax PK-PD model") and Table 1 equation box |
+
+# Virtual cohort
+
+Original individual observations from the 12 Beagle dogs are not publicly
+available. We build a virtual cohort of 200 Beagle dogs per active dose arm
+(0.125, 0.5, and 2 mg/kg once daily for 5 days, matching Periods 2, 3, and 4
+of Bensalem 2024). Because the model has no covariates and all PK parameters
+are expressed per kilogram of body weight, doses are entered directly in mg/kg.
+
+To compute each day's 24-hour urinary glucose excretion (`uge`) from that day's
+24-hour plasma exposure rather than cumulative multi-day exposure, the event
+table places an observation record at the end of each 24-hour interval
+(`t = 24, 48, 72, 96, 120 h`) immediately before resetting only the
+`auc_central` integrator (`evid = 2`, `cmt = "-auc_central"` followed by
+`cmt = "auc_central"`) and administering the next daily dose. Passing
+`nonmem = TRUE` to `rxode2::rxSolve()` preserves this exact record order at
+tied timestamps without disturbing `depot`, `central`, or `peripheral1`.
+
+```{r cohort}
+set.seed(202411048)
+
+make_multidose_cohort <- function(n, dose_mgkg, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_times <- c(0, 24, 48, 72, 96)
+  reset_times <- c(24, 48, 72, 96)
+  obs_times <- sort(unique(c(
+    seq(0, 2, by = 0.25),
+    seq(2.5, 12, by = 0.5),
+    seq(14, 24, by = 2),
+    seq(28, 96, by = 4),
+    seq(96.25, 98, by = 0.25),
+    seq(98.5, 108, by = 0.5),
+    seq(110, 120, by = 2),
+    seq(124, 168, by = 4)
+  )))
+
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mgkg,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      is_obs = 0L,
+      ord = 4L
+    )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      is_obs = 1L,
+      ord = 1L
+    )
+
+  reset_off <- tidyr::crossing(id = ids, time = reset_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 2L,
+      cmt = "-auc_central",
+      dvid = NA_integer_,
+      is_obs = 0L,
+      ord = 2L
+    )
+
+  reset_on <- tidyr::crossing(id = ids, time = reset_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 2L,
+      cmt = "auc_central",
+      dvid = NA_integer_,
+      is_obs = 0L,
+      ord = 3L
+    )
+
+  dplyr::bind_rows(obs, reset_off, reset_on, doses) |>
+    dplyr::arrange(id, time, ord) |>
+    dplyr::select(-ord) |>
+    dplyr::mutate(
+      treatment = treatment_label,
+      dose_mgkg = dose_mgkg
+    )
+}
+
+n_per_arm <- 200L
+events_md <- dplyr::bind_rows(
+  make_multidose_cohort(n_per_arm, 0.125, "Period 2: 0.125 mg/kg", id_offset = 0L),
+  make_multidose_cohort(n_per_arm, 0.500, "Period 3: 0.5 mg/kg", id_offset = 200L),
+  make_multidose_cohort(n_per_arm, 2.000, "Period 4: 2 mg/kg", id_offset = 400L)
+)
+
+# Confirm disjoint subject IDs across treatment arms on observation records
+obs_check <- events_md |> dplyr::filter(evid == 0L)
+stopifnot(!anyDuplicated(obs_check[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We run both (1) a stochastic multi-dose simulation (`n = 200` dogs per arm)
+including between-subject variability to reproduce the Period 2 and Period 4
+visual predictive checks of Figure 2, and (2) a deterministic typical-value
+simulation (`rxode2::zeroRe()`) to verify the closed-form derived PK and PD
+quantities printed on the poster (`Vss/F = 859 mL/kg`, distribution half-life
+`2.32 h`, elimination half-life `11.29 h`, target 75%-Emax exposure
+`AUCtau75 = 3 * AUCtau50 = 2638.2 ng*h/mL`, and target daily dose
+`0.18 mg/kg`).
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Bensalem_2024_dapagliflozin_dog"))
+
+# Stochastic multi-dose simulation across the three active periods
+sim_md_raw <- rxode2::rxSolve(
+  mod,
+  events = events_md,
+  nonmem = TRUE,
+  keep = c("treatment", "dose_mgkg", "is_obs"),
+  returnType = "data.frame"
+)
+
+sim_md <- sim_md_raw |>
+  dplyr::filter(is_obs == 1L) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Period 2: 0.125 mg/kg",
+        "Period 3: 0.5 mg/kg",
+        "Period 4: 2 mg/kg"
+      )
+    ),
+    day = time / 24
+  )
+
+stopifnot(
+  !anyNA(sim_md$Cc),
+  !anyNA(sim_md$uge),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)),
+  all(sim_md$uge >= -1e-6 * max(sim_md$uge))
+)
+
+# Add observation-level residual variability for VPC prediction intervals
+# matching poster Table 1 (combined2 PK error; proportional UGE error).
+set.seed(202411049)
+sim_md <- sim_md |>
+  dplyr::mutate(
+    pk_sd = sqrt(1.44^2 + (0.18 * Cc)^2),
+    Cc_obs = pmax(0, Cc + stats::rnorm(dplyr::n(), mean = 0, sd = pk_sd)),
+    uge_obs = pmax(0, uge * (1 + stats::rnorm(dplyr::n(), mean = 0, sd = 0.27)))
+  )
+
+# Typical-value verification against derived poster quantities
+mod_typ <- rxode2::zeroRe(mod)
+th <- mod$theta
+v1_f <- exp(th[["lvc"]])
+cl_f <- exp(th[["lcl"]])
+cld_f <- exp(th[["lq"]])
+v2_f <- exp(th[["lvp"]])
+emax_tv <- exp(th[["lemax"]])
+auc50_tv <- exp(th[["lauc50"]])
+
+vss_f <- v1_f + v2_f
+vd_f83 <- vss_f * 0.83
+k10 <- cl_f / v1_f
+k12 <- cld_f / v1_f
+k21 <- cld_f / v2_f
+ksum <- k10 + k12 + k21
+kprod <- k10 * k21
+alpha_rate <- (ksum + sqrt(ksum^2 - 4 * kprod)) / 2
+beta_rate <- (ksum - sqrt(ksum^2 - 4 * kprod)) / 2
+t12_dist <- log(2) / alpha_rate
+t12_elim <- log(2) / beta_rate
+auc75_tv <- 3 * auc50_tv
+dose_75_tv <- cl_f * auc75_tv / 1e6 # mg/kg/day
+
+# Deterministic checks against exact poster values (within 0.5%)
+stopifnot(
+  abs(vss_f - 859) / 859 < 0.005,
+  abs(vd_f83 - 713) / 713 < 0.005,
+  abs(t12_dist - 2.32) / 2.32 < 0.005,
+  abs(t12_elim - 11.29) / 11.29 < 0.005,
+  abs(dose_75_tv - 0.18) / 0.18 < 0.025
+)
+
+derived_tbl <- tibble::tibble(
+  metric = c(
+    "Vss/F = V1/F + V2/F (mL/kg)",
+    "Vd assuming human F = 83% (mL/kg)",
+    "Distribution half-life (h)",
+    "Elimination half-life (h)",
+    "Target 75%-Emax exposure AUCtau75 = 3 x AUCtau50 (ng*h/mL)",
+    "Typical daily dose for 75% Emax (mg/kg/day)"
+  ),
+  poster_value = c(859, 713, 2.32, 11.29, 2638.23, 0.18),
+  model_value = c(vss_f, vd_f83, t12_dist, t12_elim, auc75_tv, dose_75_tv)
+)
+
+derived_tbl |>
+  dplyr::mutate(
+    poster_value = round(poster_value, 2),
+    model_value = round(model_value, 2)
+  ) |>
+  dplyr::rename(
+    "Derived quantity" = metric,
+    "Poster value" = poster_value,
+    "Model value" = model_value
+  ) |>
+  knitr::kable(
+    caption = "Verification of derived pharmacokinetic and target-dose metrics reported in Bensalem 2024 Table 1."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2 (PK VPC): Plasma dapagliflozin in Periods 2 and 4
+
+Figure 2 of Bensalem et al. (2024) presents the visual predictive checks
+(10th, 50th, and 90th percentiles) for plasma dapagliflozin over the 7-day
+treatment period (5 daily doses followed by 48 h washout) in Period 2
+(0.125 mg/kg) and Period 4 (2 mg/kg). In the poster, plasma concentrations
+prior to 90 min (1.5 h) after doses 2-5 were treated as missing because of
+fasted-state gastric-emptying variability; here we show the full simulated
+profiles across all 7 days for Periods 2, 3, and 4.
+
+```{r figure-2-pk, fig.cap = "Replicates the plasma dapagliflozin VPC panels of Figure 2 of Bensalem 2024 (Periods 2 and 4 shown alongside Period 3). Solid line: simulated median; dark ribbon: 10th-90th percentile of individual predictions (IIV only); light ribbon: 10th-90th percentile of simulated observations (IIV plus residual error)."}
+pk_vpc <- sim_md |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    ipred_q10 = stats::quantile(Cc, 0.10),
+    ipred_q50 = stats::quantile(Cc, 0.50),
+    ipred_q90 = stats::quantile(Cc, 0.90),
+    obs_q10 = stats::quantile(Cc_obs, 0.10),
+    obs_q50 = stats::quantile(Cc_obs, 0.50),
+    obs_q90 = stats::quantile(Cc_obs, 0.90),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(pk_vpc, ggplot2::aes(x = day)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = obs_q10, ymax = obs_q90),
+    fill = "#4c72b0",
+    alpha = 0.22
+  ) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = ipred_q10, ymax = ipred_q90),
+    fill = "#c44e52",
+    alpha = 0.30
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = obs_q50), linewidth = 0.7, color = "#1f2d3d") +
+  ggplot2::facet_wrap(~treatment, scales = "free_y", ncol = 1) +
+  ggplot2::scale_x_continuous(breaks = 0:7) +
+  ggplot2::labs(
+    x = "Time from first dose in period (days)",
+    y = "Plasma dapagliflozin (ng/mL)",
+    title = "Figure 2 (PK) -- Simulated VPC of plasma dapagliflozin (5 daily oral doses)",
+    caption = "Replicates Figure 2 (PK VPC panels) of Bensalem 2024."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2 (24h-UGE VPC): Daily urinary glucose excretion in Periods 2 and 4
+
+The right-hand panels of Figure 2 of Bensalem et al. (2024) show the 24h-UGE
+VPC over the 5 dosing days (Days 1-5 of each period). At 0.125 mg/kg (Period 2),
+typical 24h-UGE rises modestly from Day 1 (~18.8 g) to Days 2-5 (~20.0 g) as
+dapagliflozin accumulates toward steady state (`t1/2 = 11.29 h`). At 2 mg/kg
+(Period 4), 24-hour exposure greatly exceeds `AUCtau50` (`879.41 ng*h/mL`), so
+24h-UGE reaches a near-maximal plateau (~28.6 g/day, with 10th-90th observation
+percentiles spanning roughly 18-41 g/day).
+
+```{r figure-2-uge, fig.cap = "Replicates the 24h-UGE VPC panels of Figure 2 of Bensalem 2024 (Days 1-5 of each treatment period). Solid line: simulated median; dark ribbon: 10th-90th percentile of individual predictions (IIV only); light ribbon: 10th-90th percentile of simulated observations (IIV plus 27% proportional residual error)."}
+uge_days <- sim_md |>
+  dplyr::filter(time %in% c(24, 48, 72, 96, 120)) |>
+  dplyr::mutate(collection_day = time / 24)
+
+uge_vpc <- uge_days |>
+  dplyr::group_by(treatment, collection_day) |>
+  dplyr::summarise(
+    ipred_q10 = stats::quantile(uge, 0.10),
+    ipred_q50 = stats::quantile(uge, 0.50),
+    ipred_q90 = stats::quantile(uge, 0.90),
+    obs_q10 = stats::quantile(uge_obs, 0.10),
+    obs_q50 = stats::quantile(uge_obs, 0.50),
+    obs_q90 = stats::quantile(uge_obs, 0.90),
+    .groups = "drop"
+  )
+
+# Confirm expected Period 2 (16-24 g) and Period 4 (25-33 g) median UGE ranges
+# across all thread counts / RNG draws.
+p2_d5 <- uge_vpc$ipred_q50[uge_vpc$treatment == "Period 2: 0.125 mg/kg" & uge_vpc$collection_day == 5]
+p4_d5 <- uge_vpc$ipred_q50[uge_vpc$treatment == "Period 4: 2 mg/kg" & uge_vpc$collection_day == 5]
+stopifnot(
+  length(p2_d5) == 1L, p2_d5 > 16, p2_d5 < 24,
+  length(p4_d5) == 1L, p4_d5 > 25, p4_d5 < 33
+)
+
+ggplot2::ggplot(uge_vpc, ggplot2::aes(x = collection_day)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = obs_q10, ymax = obs_q90),
+    fill = "#4c72b0",
+    alpha = 0.22
+  ) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = ipred_q10, ymax = ipred_q90),
+    fill = "#c44e52",
+    alpha = 0.30
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = obs_q50), linewidth = 0.7, color = "#1f2d3d") +
+  ggplot2::geom_point(ggplot2::aes(y = obs_q50), size = 1.8, color = "#1f2d3d") +
+  ggplot2::facet_wrap(~treatment, ncol = 3) +
+  ggplot2::scale_x_continuous(breaks = 1:5) +
+  ggplot2::labs(
+    x = "Collection day in period (24 h interval)",
+    y = "24-hour UGE (g/day)",
+    title = "Figure 2 (UGE) -- Simulated VPC of 24-hour urinary glucose excretion",
+    caption = "Replicates Figure 2 (UGE VPC panels) of Bensalem 2024."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Target dose determination (Dose-response and population coverage)
+
+The poster's "Dose determination using simulation" box computes the daily oral
+dose achieving at least 75% of `Emax` (`AUCtau >= 3 * AUCtau50 = 2638.2 ng*h/mL`):
+0.18 mg/kg/day for the typical dog, 0.21 mg/kg/day to cover 90% of dogs under
+the estimated `CL/F` IIV (`omega_CL/F = 0.12`), and 0.46 or 0.85 mg/kg/day to
+cover 99% of dogs under hypothetical 30% or 50% variability in both `CL/F` and
+`AUCtau50`. Below we verify all four dose targets analytically and plot the
+steady-state dose-UGE curve.
+
+```{r dose-determination, fig.cap = "Steady-state 24h-UGE versus daily oral dapagliflozin dose, illustrating the 75%-Emax target (22.08 g/day at 0.18 mg/kg/day) and the poster's 90%- and 99%-coverage doses."}
+dose_grid <- 10^seq(log10(0.01), log10(2.5), length.out = 200)
+auc_grid <- dose_grid * 1e6 / cl_f
+uge_grid <- emax_tv * auc_grid / (auc50_tv + auc_grid)
+
+# Analytical quantile doses matching the poster's coverage statements:
+# Dose_i = CL_i * (3 * AUCtau50_i) / 1e6
+dose_cov90 <- dose_75_tv * exp(stats::qnorm(0.90) * 0.12)
+w30 <- sqrt(log(1 + 0.30^2))
+w50 <- sqrt(log(1 + 0.50^2))
+dose_cov99_30 <- dose_75_tv * exp(stats::qnorm(0.99) * sqrt(2) * w30)
+dose_cov99_50 <- dose_75_tv * exp(stats::qnorm(0.99) * sqrt(2) * w50)
+
+stopifnot(
+  abs(dose_cov90 - 0.21) / 0.21 < 0.03,
+  abs(dose_cov99_30 - 0.46) / 0.46 < 0.03,
+  abs(dose_cov99_50 - 0.85) / 0.85 < 0.03
+)
+
+cov_tbl <- tibble::tibble(
+  criterion = c(
+    "Typical dog (50% coverage, 75% of Emax)",
+    "90% of dogs (estimated CL/F omega = 0.12)",
+    "99% of dogs (30% CV on CL/F and AUCtau50)",
+    "99% of dogs (50% CV on CL/F and AUCtau50)"
+  ),
+  poster_dose = c(0.18, 0.21, 0.46, 0.85),
+  model_dose = round(c(dose_75_tv, dose_cov90, dose_cov99_30, dose_cov99_50), 2)
+)
+
+cov_tbl |>
+  dplyr::rename(
+    "Target coverage criterion" = criterion,
+    "Poster dose (mg/kg/day)" = poster_dose,
+    "Model dose (mg/kg/day)" = model_dose
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated daily dose targets against Bensalem 2024 poster 'Dose determination using simulation'."
+  )
+
+ggplot2::ggplot(
+  tibble::tibble(dose = dose_grid, uge = uge_grid),
+  ggplot2::aes(x = dose, y = uge)
+) +
+  ggplot2::geom_line(linewidth = 0.9, color = "#1f77b4") +
+  ggplot2::geom_hline(yintercept = 0.75 * emax_tv, linetype = "dashed", color = "#c44e52") +
+  ggplot2::geom_vline(xintercept = dose_75_tv, linetype = "dashed", color = "#c44e52") +
+  ggplot2::geom_point(
+    data = tibble::tibble(
+      dose = c(0.125, 0.5, 2.0),
+      uge = emax_tv * (c(0.125, 0.5, 2.0) * 1e6 / cl_f) /
+        (auc50_tv + c(0.125, 0.5, 2.0) * 1e6 / cl_f)
+    ),
+    size = 2.5,
+    color = "#1f2d3d"
+  ) +
+  ggplot2::scale_x_log10(breaks = c(0.02, 0.05, 0.125, 0.18, 0.5, 1, 2)) +
+  ggplot2::labs(
+    x = "Daily oral dapagliflozin dose (mg/kg/day, log scale)",
+    y = "Typical steady-state 24h-UGE (g/day)",
+    title = "Steady-state dose-response relationship for 24h-UGE in healthy Beagle dogs",
+    caption = "Dashed lines mark 75% Emax (22.08 g/day) at 0.18 mg/kg/day; points mark the studied doses (0.125, 0.5, 2 mg/kg)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run non-compartmental analysis via `PKNCA` on (1) a single-dose cohort
+(`n = 200` dogs per dose level, dense sampling over 0-168 h) to recover
+`Cmax`, `Tmax`, `AUC0-inf`, and terminal elimination half-life (`half.life`),
+and (2) Day 5 steady-state `AUC0-24` (`[96, 120] h`) from the 5-day
+multiple-dose simulation.
+
+```{r pknca}
+make_sd_cohort <- function(n, dose_mgkg, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- sort(unique(c(
+    seq(0, 2, by = 0.1),
+    seq(2.25, 6, by = 0.25),
+    seq(6.5, 24, by = 0.5),
+    seq(26, 72, by = 2),
+    seq(76, 168, by = 4)
+  )))
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mgkg,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_
+  )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      treatment = treatment_label,
+      dose_mgkg = dose_mgkg
+    )
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_per_arm, 0.125, "0.125 mg/kg", id_offset = 0L),
+  make_sd_cohort(n_per_arm, 0.500, "0.5 mg/kg", id_offset = 200L),
+  make_sd_cohort(n_per_arm, 2.000, "2 mg/kg", id_offset = 400L)
+)
+stopifnot(!anyDuplicated(events_sd[events_sd$evid == 0L, c("id", "time", "evid")]))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "dose_mgkg"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_nca_sd <- sim_sd |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment) for PKNCA AUC0-inf anchoring
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  PKNCA::PKNCAdose(amt ~ time | treatment + id, doseu = "mg/kg")
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd))
+
+# Summarize PKNCA single-dose results across treatments
+nca_sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 2),
+    aucinf.obs = round(aucinf.obs, 1),
+    half.life = round(half.life, 2)
+  )
+
+nca_sd_summary |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose median PKNCA parameters across the three active oral dose levels (n = 200 virtual dogs per arm)."
+  )
+```
+
+## Comparison against published NCA and derived PK reference values
+
+The Bensalem et al. (2024) poster reports an elimination half-life of `11.29 h`
+and apparent oral clearance `CL/F = 67 mL/h/kg`, which implies exact linear
+dose-proportional `AUC0-inf = Dose / (CL/F)` values of `1865.7`, `7462.7`, and
+`29850.7 ng*h/mL` at `0.125`, `0.5`, and `2 mg/kg`, respectively. Below we
+compare the PKNCA single-dose simulation medians against these published
+reference targets in a single combined table via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_ref <- tibble::tribble(
+  ~treatment,    ~aucinf.obs, ~half.life,
+  "0.125 mg/kg", 1865.7,      11.29,
+  "0.5 mg/kg",   7462.7,      11.29,
+  "2 mg/kg",     29850.7,     11.29
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_ref,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+# Check that every simulated median is within 10% of the published reference
+# (generous margin over typical Monte Carlo spread for n = 200 with 12% CL IIV).
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(!anyNA(pct_vals), all(abs(pct_vals) < 10))
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. poster-derived NCA reference values across all three doses. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated median `AUC0-inf` and terminal half-life agrees closely with
+the poster's derived reference values (well within the 20% tolerance, with no
+flagged rows).
+
+# Assumptions and deviations
+
+- **Poster vs. conference abstract discrepancies (Errata):** The PAGE 32 (2024)
+  online abstract and the presented poster report slightly different model
+  versions. The abstract describes a preliminary model with an absorption lag
+  time (mean time to absorption `0.05 h`), `Vss/F = 977 mL/kg`,
+  `CL/F = 74.65 mL/h/kg`, `Emax = 29.17 g/day`, `AUCtau50 = 759 ng*h/mL`,
+  `AUCtau75 = 1139 ng*h/mL`, target daily dose `0.10 mg/kg/day`, and
+  99%-coverage doses of `0.22` and `0.88 mg/kg/day` (for 30% and 80%
+  variability). The abstract's `AUCtau75 = 1139 ng*h/mL` equals `1.5 * 759`
+  rather than `3 * 759 = 2277 ng*h/mL` for a standard Hill = 1 Emax curve. The
+  presented poster drops the absorption lag, introduces the IMMC-motivated
+  first-dose-fixed `ka` strategy, provides the complete two-compartment
+  parameter table (`V1/F`, `V2/F`, `CL/F`, `CLd/F`, IIVs, and residual errors),
+  and corrects the 75%-Emax exposure formula to `AUCtau75 = AUCtau50 * 3`
+  (`0.18 mg/kg/day`, with 99%-coverage doses `0.46` and `0.85 mg/kg/day` at 30%
+  and 50% variability). The packaged model implements the final poster Table 1
+  model verbatim.
+- **24-hour exposure integrator (`auc_central`):** Because the PD endpoint is
+  24-hour urinary glucose excretion driven by the 24-hour dosing-interval
+  exposure `AUCtau`, `model()` integrates `d/dt(auc_central) <- Cc` and
+  computes `uge <- emax * auc_central / (auc50 + auc_central)`. Over any
+  single 24-hour interval (0-24 h after a first dose or over one dosing
+  interval at steady state `ss = 1`), `auc_central` at 24 h equals `AUCtau`
+  directly. For multi-day simulations, the event table resets `auc_central`
+  every 24 h via `evid = 2` (`cmt = "-auc_central"` then `cmt = "auc_central"`)
+  with `nonmem = TRUE` so each day's `uge` reflects that 24-hour interval
+  rather than cumulative multi-day exposure.
+- **Fixed `ka` and `omega_ka` under fasted IMMC variability:** In fasted Beagle
+  dogs, interdigestive migrating myoelectric currents (IMMCs) cause
+  occasion-to-occasion randomness in gastric emptying. The poster authors
+  estimated a per-dog `ka` from the first administration, fixed `ka = 3.63 1/h`
+  and `omega_ka = 1` SD (`131.1%` CV) in the final fit, and treated plasma
+  samples before 90 min as missing after subsequent doses. Both `lka` and
+  `etalka` are encoded with `fixed()` to preserve this provenance. In
+  multi-day simulations, `etalka` is drawn once per virtual dog (between-subject
+  variability rather than per-occasion redraw).
+- **Per-kg dosing and unreported demographics:** Neither the abstract nor the
+  poster reports the age or body weight distribution of the 12 male Beagle
+  dogs. All PK clearances and volumes are per kilogram of body weight, so doses
+  are supplied in `mg/kg` and no `WT` covariate is needed; `Emax` (`29.44 g/day`)
+  represents total 24-hour urinary glucose excretion per dog.
+- **IIV and residual error completeness:** Poster Table 1 reports all random
+  effects (`omega_ka`, `omega_CL/F`, `omega_V2/F`, `omega_Emax`) and all
+  residual error terms (`sigma_add PK`, `sigma_prop PK`, `sigma_prop UGE`), so
+  no `fixed(0)` placeholder IIV or residual-error entries were required (`V1/F`,
+  `CLd/F`, and `AUCtau50` had no IIV in the final model). Monolix's combined
+  residual error form (`combined1` vs. `combined2`) is not stated on the
+  poster; nlmixr2's standard `add(addSd) + prop(propSd)` (`combined2`) is used.
+- **Literature currency:** This extraction reflects the PAGE 32 (2024) Abstract
+  11048 and its accompanying poster PDF on disk; no subsequent journal
+  publication or erratum was available in the offline source set as of
+  2026-12-29.

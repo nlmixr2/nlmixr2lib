@@ -50,15 +50,15 @@ Chiesa_2020_treosulfan_engraftment <- function() {
 
   ini({
     # Table 3 univariable Cox model, engraftment column:
-    #   h(t) = h0(t) * exp(e_auc_haz * AUC / 1000)
+    #   h(t) = h0(t) * exp(cov_auc_haz * AUC / 1000)
     # The coefficient is the natural log of the printed hazard ratio; it is
     # negative, so higher treosulfan exposure lowers the hazard of poor
     # engraftment. No baseline hazard is encoded (semiparametric Cox).
-    e_auc_haz <- log(0.61); label("Log hazard ratio for low myeloid engraftment per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (1/(g*h/L))") # Table 3 univariable engraftment: HR 0.61 (95% CI 0.36, 1.04), P = 0.072
+    cov_auc_haz <- log(0.61); label("Log hazard ratio for low myeloid engraftment per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (1/(g*h/L))") # Table 3 univariable engraftment: HR 0.61 (95% CI 0.36, 1.04), P = 0.072
   })
 
   model({
-    lhr <- e_auc_haz * AUC_TREOSULFAN_COURSE / 1000
+    lhr <- cov_auc_haz * AUC_TREOSULFAN_COURSE / 1000
     hr <- exp(lhr)
   })
 }

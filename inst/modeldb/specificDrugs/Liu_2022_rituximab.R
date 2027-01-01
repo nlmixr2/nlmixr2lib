@@ -61,9 +61,9 @@ Liu_2022_rituximab <- function() {
     lvp <- log(7.37); label("Peripheral volume V2 (L)") # Table 3 'tvV2 (L)' = 7.37
     lq <- log(0.65); label("Intercompartmental clearance CL2 (L/day)") # Table 3 'tvCl2 (L/d)' = 0.65
 
-    e_bsa_cl <- 1.32; label("Power exponent of (BSA/1.64) on CL (unitless)") # Table 3 'dCl-BSA' = 1.32
-    e_ann_arbor_stage3_q <- 0.77; label("Stage III effect on CL2, exp(theta) multiplier (unitless)") # Table 3 'dCl2-stage III' = 0.77
-    e_ann_arbor_stage4_q <- -0.49; label("Stage IV effect on CL2, exp(theta) multiplier (unitless)") # Table 3 'dCl2-stage IV' = -0.49
+    cov_bsa_cl <- 1.32; label("Power exponent of (BSA/1.64) on CL (unitless)") # Table 3 'dCl-BSA' = 1.32
+    cov_ann_arbor_stage3_q <- 0.77; label("Stage III effect on CL2, exp(theta) multiplier (unitless)") # Table 3 'dCl2-stage III' = 0.77
+    cov_ann_arbor_stage4_q <- -0.49; label("Stage IV effect on CL2, exp(theta) multiplier (unitless)") # Table 3 'dCl2-stage IV' = -0.49
 
     # Interindividual variability (Table 3 omega^2, exponential); no CL2 IIV reported.
     etalcl ~ 0.06 # Table 3 'omega2 CL' = 0.06
@@ -79,10 +79,10 @@ Liu_2022_rituximab <- function() {
     stage3 <- ANN_ARBOR_LT4 - ANN_ARBOR_LT3
     stage4 <- 1 - ANN_ARBOR_LT4
 
-    cl <- exp(lcl + etalcl) * (BSA / 1.64)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.64)^cov_bsa_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
-    q <- exp(lq) * exp(e_ann_arbor_stage3_q * stage3 + e_ann_arbor_stage4_q * stage4)
+    q <- exp(lq) * exp(cov_ann_arbor_stage3_q * stage3 + cov_ann_arbor_stage4_q * stage4)
 
     kel <- cl / vc
     k12 <- q / vc

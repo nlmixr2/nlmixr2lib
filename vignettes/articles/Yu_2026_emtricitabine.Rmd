@@ -99,7 +99,7 @@ the Methods section "Pharmacokinetics of TDF, TAF, and FTC".
 | `lvmax_pbmc` | Vmax = 5.54 umol/L/h | Table S1 |
 | `lkm_pbmc` | km = 0.273 umol/L | Table S1 |
 | `lkeff_pbmc` | kel-PBMC = 0.356 1/h | Table S1 |
-| `e_preg_cl` | 0.18 (held constant) | Methods, "Pharmacokinetics of TDF, TAF, and FTC" (from Valade 2014) |
+| `cov_preg_cl` | 0.18 (held constant) | Methods, "Pharmacokinetics of TDF, TAF, and FTC" (from Valade 2014) |
 | `etalcl` | CV 32.1% | Table S1 |
 | `etalvc` | CV 21.3% | Table S1 |
 | `etalka` | CV 39.6% | Table S1 |
@@ -424,7 +424,7 @@ the intracellular pool follows the slow terminal phase of plasma FTC.
   reproduced here.
 * **Pregnancy effect.** The 18% increase in CL/F is not estimated in Yu 2026;
   it is carried over from Valade 2014 and is held constant
-  (`e_preg_cl = fixed(0.18)`). It applies from 14 weeks of gestational age
+  (`cov_preg_cl = fixed(0.18)`). It applies from 14 weeks of gestational age
   (the start of the second trimester, the same boundary as
   `Yu_2026_tenofovir_pregnancy_tfv`), since Yu 2026 prints no trimester
   cut-offs. First-trimester and postpartum records use the non-pregnant value,

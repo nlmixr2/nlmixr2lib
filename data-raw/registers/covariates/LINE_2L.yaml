@@ -1,0 +1,38 @@
+names:
+- LINE_2L
+type: binary
+scope: general
+units: (binary)
+description: 1 = the analyzed treatment is the subject's second line of therapy (2L),
+  i.e. the subject received exactly **one** prior anticancer regimen; 0 = otherwise
+  (first line, or third line or later). Time-fixed per subject. Fills the gap between
+  `LINE_1L` and `LINE_3L` for source papers that fit a "second line versus later lines"
+  contrast.
+reference_category: 0 (not second line). In the founding Cheng 2022 models the reference
+  is more than one prior regimen (third line or later). In `Bei_2020_nivolumab_*`
+  the cohorts (CheckMate 017, 057 and 063 plus the Japanese ONO-4538-05 / -06 studies)
+  enrolled no first-line patients, so 0 there means third line or later.
+source_aliases:
+- alias: Line of therapy (2nd:>2nd)
+  note: '`Line of therapy (2nd:>2nd)` -- Bei 2020 Tables S4 and S5, squamous and non-squamous
+    NSCLC overall-survival and ORR models.'
+  from: bullet
+example_models:
+- Cheng_2022_pomalidomide_mm007_pfs.R
+- Cheng_2022_lenalidomide_mm009_pfs.R
+- Bei_2020_nivolumab_os_nsclc_squam.R
+- Bei_2020_nivolumab_os_nsclc_nonsquam.R
+- Bei_2020_nivolumab_orr_nsclc_squam.R
+- Bei_2020_nivolumab_orr_nsclc_nonsquam.R
+notes: 'The parallel `LINE_2L` canonical anticipated in the `LINE_1L` Notes. As for
+  `LINE_3L`, the line number is one more than the prior-regimen count: `LINE_2L =
+  as.integer(n_prior_regimens == 1)`. Record the source''s convention in `covariateData[[LINE_2L]]$source_name`.
+  In Cheng 2022 study CC-5013-MM-009 the prior-therapy range starts at 0; a subject
+  with no prior regimen is first line (`LINE_1L`) and falls in that model''s reference
+  level. Same line-numbering convention as `LINE_3L`: the line number is one more
+  than the prior-regimen count, so `LINE_2L = as.integer(n_prior_regimens == 1)`.
+  Not the study-arm fraction `LINE_2L_PCT`. Distinct from `LINE_1L`, whose 0 level
+  pools every line from the second onward: in a cohort that includes first-line patients,
+  `LINE_2L = 0` does not imply `LINE_1L = 1`.'
+gloss: canonical for second-line-therapy indicator
+section: Oncology

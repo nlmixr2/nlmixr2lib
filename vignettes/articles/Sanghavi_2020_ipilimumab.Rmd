@@ -83,14 +83,14 @@ below collects them in one place for review.
 | `Emax` (monotherapy)     | -0.0644                     | Table 2: Emax_REF            |
 | `lcl_t50` (T50, days)       | log(2540 / 24) = log(105.83)| Table 2: T50 = 2,540 h       |
 | `cl_time_hill` (HILL exponent)   | 7.43                        | Table 2: HILL                |
-| `e_wt_cl_q`  (WT on CL/Q)| 0.694                       | Table 2: CL_BBWT             |
-| `e_wt_vc_vp` (WT on Vc/Vp)| 0.600                      | Table 2: V_BBWT              |
-| `e_logldh_cl`            | 0.703                       | Table 2: CL_log-BLDH         |
-| `e_sclc_cl`              | -0.124                      | Table 2: CL_SCLC             |
-| `e_line_cl` (1L vs 2L+)  | -0.0949                     | Table 2: CL_LINE             |
-| `e_n1q3w_cl`             | 0.0950                      | Table 2: CL_N1Q3W            |
-| `e_n3q2w_cl`             | 0.191                       | Table 2: CL_N3Q2W            |
-| `e_combo_cl_time_max`           | -0.202                      | Table 2: Emax_COMBO          |
+| `cov_wt_cl_q`  (WT on CL/Q)| 0.694                       | Table 2: CL_BBWT             |
+| `cov_wt_vc_vp` (WT on Vc/Vp)| 0.600                      | Table 2: V_BBWT              |
+| `cov_logldh_cl`            | 0.703                       | Table 2: CL_log-BLDH         |
+| `cov_sclc_cl`              | -0.124                      | Table 2: CL_SCLC             |
+| `cov_line_cl` (1L vs 2L+)  | -0.0949                     | Table 2: CL_LINE             |
+| `cov_n1q3w_cl`             | 0.0950                      | Table 2: CL_N1Q3W            |
+| `cov_n3q2w_cl`             | 0.191                       | Table 2: CL_N3Q2W            |
+| `cov_combo_cl_time_max`           | -0.202                      | Table 2: Emax_COMBO          |
 | IIV `etalcl + etalvc` block | c(0.112, 0.0404, 0.0884) | Table 2: ω²_CL, cov, ω²_VC   |
 | `etaEmax`                | 0.0158                      | Table 2: ω²_Emax             |
 | `propSd`                 | 0.223                       | Table 2: Proportional        |
@@ -325,7 +325,7 @@ late-elimination predictions to inter-individual variability — see
 - **Reference covariates.** Sanghavi 2020 Figure 1 defines the
   reference patient as 80 kg BBWT, 217 U/L BLDH, melanoma, ipilimumab
   monotherapy, 2L+. These reference values are hard-coded into the
-  packaged model's covariate centering (e.g., `(WT/80)^e_wt_cl_q`); a
+  packaged model's covariate centering (e.g., `(WT/80)^cov_wt_cl_q`); a
   user supplying a different cohort must verify their covariate
   centering matches.
 - **BLDH covariate form.** The paper's final-model equation writes
@@ -335,7 +335,7 @@ late-elimination predictions to inter-individual variability — see
   the conventional form would predict > 100% CL changes across the
   reported BLDH range (74–6,245 U/L), inconsistent with the paper's
   narrative that the BLDH effect was < 20% and not clinically
-  meaningful. See the in-file comment near `e_logldh_cl` in
+  meaningful. See the in-file comment near `cov_logldh_cl` in
   `Sanghavi_2020_ipilimumab.R` for the numerical justification.
 - **Time-varying CL uses simulation time `t`.** The packaged model
   uses rxode2's built-in `t` symbol for the time-on-CL function,

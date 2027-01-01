@@ -98,7 +98,7 @@ onto the indicators as `CYP2D6_ASG2 = (CYP == 2)`, `CYP2D6_ASG3 = (CYP == 3)`,
 | `ltmat50`, `lhill_cl` (CLPO maturation) | 39.1 weeks, 6.76, fixed | Table 5; `$PK` |
 | `ltm50_cl_form_m1`, `lhill_cl_form_m1` (CLPM maturation) | 39.8 weeks, 9, fixed | Table 5; `$PK` |
 | `ltm50_cl_m1`, `lhill_cl_m1` (CLMO maturation) | 47.7 weeks, 3.4, fixed | Table 5; `$PK` |
-| `e_wt_cl`, `e_wt_vc` (allometric exponents) | 0.75, 1, fixed | Eq. 1; `$PK` |
+| `cov_wt_cl`, `cov_wt_vc` (allometric exponents) | 0.75, 1, fixed | Eq. 1; `$PK` |
 | `lka` (oral absorption) | 1.28 1/h, fixed | Methods (ref. 28) |
 | Molar ratio on M1 central outflows | 0.947 | Methods; `$DES` |
 | `etalcl` (CLPO) | 0.161 | Table 5 |

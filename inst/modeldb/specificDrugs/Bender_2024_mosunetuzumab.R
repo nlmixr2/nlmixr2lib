@@ -132,28 +132,28 @@ Bender_2024_mosunetuzumab <- function() {
     # ---- Covariate effects (Bender 2024 Table 2) ----
     # Body weight enters as a power model on (WT / 78 kg). The weight effect on
     # Q is THETA(10) = 0 FIX in Table S3 and is not reported in Table 2, so no
-    # e_wt_q term exists.
-    e_wt_cl_exp_inf <- 0.549; label("Power exponent for body weight on CLss (unitless)") # Bender 2024 Table 2 WT_CLss = 0.549 (%RSE 10.5; 95% CI 0.436, 0.662). Table S3 applies THETA(8) to TVCLSS despite its stale 'WT_CLbase' $THETA comment.
-    e_wt_vc <- 0.433; label("Power exponent for body weight on V1 (unitless)") # Bender 2024 Table 2 WT_V1 = 0.433 (%RSE 13.4; 95% CI 0.319, 0.547)
-    e_wt_vp <- 0.737; label("Power exponent for body weight on V2 (unitless)") # Bender 2024 Table 2 WT_V2 = 0.737 (%RSE 15.9; 95% CI 0.508, 0.966)
+    # cov_wt_q term exists.
+    cov_wt_cl_exp_inf <- 0.549; label("Power exponent for body weight on CLss (unitless)") # Bender 2024 Table 2 WT_CLss = 0.549 (%RSE 10.5; 95% CI 0.436, 0.662). Table S3 applies THETA(8) to TVCLSS despite its stale 'WT_CLbase' $THETA comment.
+    cov_wt_vc <- 0.433; label("Power exponent for body weight on V1 (unitless)") # Bender 2024 Table 2 WT_V1 = 0.433 (%RSE 13.4; 95% CI 0.319, 0.547)
+    cov_wt_vp <- 0.737; label("Power exponent for body weight on V2 (unitless)") # Bender 2024 Table 2 WT_V2 = 0.737 (%RSE 15.9; 95% CI 0.508, 0.966)
 
     # Albumin enters as a power model on (ALB / 39 g/L).
-    e_alb_cl <- -1.51; label("Power exponent for serum albumin on CLbase (unitless)") # Bender 2024 Table 2 ALB_CLbase = -1.51 (%RSE 19.1; 95% CI -2.074, -0.946)
-    e_alb_vc <- -0.481; label("Power exponent for serum albumin on V1 (unitless)") # Bender 2024 Table 2 ALB_V1 = -0.481 (%RSE 23.3; 95% CI -0.701, -0.261)
+    cov_alb_cl <- -1.51; label("Power exponent for serum albumin on CLbase (unitless)") # Bender 2024 Table 2 ALB_CLbase = -1.51 (%RSE 19.1; 95% CI -2.074, -0.946)
+    cov_alb_vc <- -0.481; label("Power exponent for serum albumin on V1 (unitless)") # Bender 2024 Table 2 ALB_V1 = -0.481 (%RSE 23.3; 95% CI -0.701, -0.261)
 
     # Composite baseline anti-CD20 drug concentration on CLbase. See the
     # ratio-of-logarithms comment in model() -- this exponent is NOT applied to
     # a concentration ratio.
-    e_acd20_cl <- -0.573; label("Power exponent for the composite baseline anti-CD20 concentration on CLbase (unitless)") # Bender 2024 Table 2 aCD20_CLbase = -0.573 (%RSE 20.2; 95% CI -0.800, -0.346)
+    cov_acd20_cl <- -0.573; label("Power exponent for the composite baseline anti-CD20 concentration on CLbase (unitless)") # Bender 2024 Table 2 aCD20_CLbase = -0.573 (%RSE 20.2; 95% CI -0.800, -0.346)
 
     # Tumor SPD enters as a power model on sqrt(SPD) / 54.5 mm.
-    e_tumsz_cl_exp_inf <- 0.0935; label("Power exponent for sqrt(tumor SPD) on CLss (unitless)") # Bender 2024 Table 2 SPD_CLss = 0.0935 (%RSE 26.6; 95% CI 0.045, 0.142)
+    cov_tumsz_cl_exp_inf <- 0.0935; label("Power exponent for sqrt(tumor SPD) on CLss (unitless)") # Bender 2024 Table 2 SPD_CLss = 0.0935 (%RSE 26.6; 95% CI 0.045, 0.142)
 
     # Sex enters as the LINEAR multiplier (1 + theta) for female relative to
     # the male reference, not as a power or exponential term (Table S3
     # V1SEX / CLSSSEX definition blocks).
-    e_sexf_cl_exp_inf <- -0.128; label("Fractional change in CLss for female vs male (unitless)") # Bender 2024 Table 2 Sex_CLss = -0.128 (%RSE 18.8; 95% CI -0.175, -0.081); Results: '12.8% slower in female subjects'
-    e_sexf_vc <- -0.126; label("Fractional change in V1 for female vs male (unitless)") # Bender 2024 Table 2 Sex_V1 = -0.126 (%RSE 18.9; 95% CI -0.173, -0.079); Results: '12.6% lower in female subjects'
+    cov_sexf_cl_exp_inf <- -0.128; label("Fractional change in CLss for female vs male (unitless)") # Bender 2024 Table 2 Sex_CLss = -0.128 (%RSE 18.8; 95% CI -0.175, -0.081); Results: '12.8% slower in female subjects'
+    cov_sexf_vc <- -0.126; label("Fractional change in V1 for female vs male (unitless)") # Bender 2024 Table 2 Sex_V1 = -0.126 (%RSE 18.9; 95% CI -0.173, -0.079); Results: '12.6% lower in female subjects'
 
     # ---- CD20 equilibrium-binding constants (Bender 2024 Table S3 $PK) ----
     # Scatchard-derived dissociation constants, fixed (they are not $THETAs and
@@ -206,8 +206,8 @@ Bender_2024_mosunetuzumab <- function() {
     # All power models are normalised to the cohort median of the covariate
     # (Bender 2024 Table 1): WT 78 kg, ALB 39 g/L, SPD 2970 mm^2. Sex enters as
     # a linear (1 + theta) multiplier with male as the reference.
-    cov_cl_alb <- (ALB / 39)^e_alb_cl
-    cov_vc_alb <- (ALB / 39)^e_alb_vc
+    cov_cl_alb <- (ALB / 39)^cov_alb_cl
+    cov_vc_alb <- (ALB / 39)^cov_alb_vc
 
     # The composite anti-CD20 covariate is a power model on the RATIO OF
     # LOGARITHMS, not on the concentration ratio:
@@ -225,22 +225,22 @@ Bender_2024_mosunetuzumab <- function() {
     # parameter values of CLbase, CLss, and V1 when evaluated at the extremes'.
     # The ratio-of-logs form gives 28%, inside that bound. Methods likewise
     # says the anti-CD20 concentrations 'were log-transformed'.
-    cov_cl_acd20 <- (log(CP_ACD20_UGML * 1000) / log(500))^e_acd20_cl
+    cov_cl_acd20 <- (log(CP_ACD20_UGML * 1000) / log(500))^cov_acd20_cl
 
     # Tumor burden enters through the SQUARE ROOT of SPD, referenced to
     # sqrt(2970 mm^2) = 54.5 mm (Bender 2024 Table S3 CLSSBSPD block).
-    cov_cl_exp_inf_tumsz <- (sqrt(TUMSZ) / 54.5)^e_tumsz_cl_exp_inf
+    cov_cl_exp_inf_tumsz <- (sqrt(TUMSZ) / 54.5)^cov_tumsz_cl_exp_inf
 
     # ---- 2. Individual parameters ----
     # CLbase carries albumin and aCD20; CLss carries body weight, sex and
     # tumor SPD; V1 carries body weight, albumin and sex; V2 carries body
     # weight only; Q carries no covariate (its weight exponent was fixed to 0).
     clbase <- exp(lcl + etalcl) * cov_cl_alb * cov_cl_acd20
-    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * (WT / 78)^e_wt_cl_exp_inf *
-      cov_cl_exp_inf_tumsz * (1 + e_sexf_cl_exp_inf * SEXF)
+    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * (WT / 78)^cov_wt_cl_exp_inf *
+      cov_cl_exp_inf_tumsz * (1 + cov_sexf_cl_exp_inf * SEXF)
     cl_exp_thalf <- exp(lcl_exp_thalf + etalcl_exp_thalf)
-    vc <- exp(lvc + etalvc) * (WT / 78)^e_wt_vc * cov_vc_alb * (1 + e_sexf_vc * SEXF)
-    vp <- exp(lvp + etalvp) * (WT / 78)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 78)^cov_wt_vc * cov_vc_alb * (1 + cov_sexf_vc * SEXF)
+    vp <- exp(lvp + etalvp) * (WT / 78)^cov_wt_vp
     q <- exp(lq)
 
     kd_mosun <- exp(lkd_mosun)

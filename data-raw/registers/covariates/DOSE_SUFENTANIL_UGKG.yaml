@@ -1,0 +1,25 @@
+names:
+- DOSE_SUFENTANIL_UGKG
+type: continuous
+scope: specific
+units: ug/kg
+description: The prespecified per-kilogram intravenous sufentanil dose of a patient's
+  study drug pair, in ug/kg. One value per subject (constant); no PK layer reconstructs
+  an amount.
+source_aliases:
+- alias: Dsuf
+  note: '`Dsuf` -- Su 2022 Eq. 1 and Table 1. Note the main-text sentence transposes
+    the `Dsuf` / `Ddex` labels against dexmedetomidine and sufentanil; the ED50 definitions
+    and numeric values fix `Dsuf` as the sufentanil dose.'
+  from: bullet
+example_models: Su_2022_dexmedetomidine_sufentanil.R
+notes: 'Reference: enters linearly and uncentred on the logit of the probability of
+  no haemodynamic response to intubation (Su 2022 Eq. 1), coefficient beta1 = 22.86.
+  Dose grid 0.1, 0.15, 0.2, 0.3, 0.4, 0.5 ug/kg (Su 2022 Table 1); ED50suf = beta0/beta1
+  = 0.37 ug/kg. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
+  (cf. `DOSE_CARBOPLATIN_MGKG`, `DOSE_EMPA_MGD`), so no separate ratification was
+  required. A dedicated per-drug column rather than the general `DOSE` canonical because
+  the paper''s response-surface model is additive in two separate drug doses that
+  must be distinguished in `model()`.'
+gloss: canonical for intravenous sufentanil dose per kilogram of body weight
+section: Drug exposure metrics

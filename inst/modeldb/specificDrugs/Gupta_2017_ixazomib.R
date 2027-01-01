@@ -28,7 +28,7 @@ Gupta_2017_ixazomib <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used as a power covariate on the second peripheral volume V4 (canonical name `lvp2`) with reference BSA = 1.87 m^2 and exponent 2.06 (Gupta 2017 Table 3). The paper does not state the BSA formula (DuBois / Mosteller / Haycock); recorded as unspecified. The covariate-effect coefficient is encoded as `e_bsa_vp2` consistent with the e_<cov>_<param> convention. BSA was preferred over body weight in model selection because it gave a marginally larger drop in OFV and the V4 inter-individual variance (Gupta 2017 Results section 3.2).",
+      notes = "Used as a power covariate on the second peripheral volume V4 (canonical name `lvp2`) with reference BSA = 1.87 m^2 and exponent 2.06 (Gupta 2017 Table 3). The paper does not state the BSA formula (DuBois / Mosteller / Haycock); recorded as unspecified. The covariate-effect coefficient is encoded as `cov_bsa_vp2` consistent with the cov_<cov>_<param> convention. BSA was preferred over body weight in model selection because it gave a marginally larger drop in OFV and the V4 inter-individual variance (Gupta 2017 Results section 3.2).",
       source_name = "BSA"
     )
   )
@@ -83,7 +83,7 @@ Gupta_2017_ixazomib <- function() {
     # percentile of BSA (1.5 and 2.25 m^2) the implied factor on V4 is
     # -37% and +46% respectively, both stated in the same Table 3 row.
     # ------------------------------------------------------------------
-    e_bsa_vp2 <- 2.06  ; label("Power exponent for BSA effect on V4 (unitless)")        # Gupta 2017 Table 3 V4[BSA] = 2.06 (RSE 18%)
+    cov_bsa_vp2 <- 2.06  ; label("Power exponent for BSA effect on V4 (unitless)")        # Gupta 2017 Table 3 V4[BSA] = 2.06 (RSE 18%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. The paper reports IIV as % CV (Table
@@ -101,15 +101,14 @@ Gupta_2017_ixazomib <- function() {
 
     # ------------------------------------------------------------------
     # Residual error: additive on log-transformed concentration
-    # (Eq. 2 of Gupta 2017), which maps to a proportional error in
-    # linear concentration space for nlmixr2. The residual standard
+    # (Eq. 2 of Gupta 2017), i.e. lognormal. The residual standard
     # deviation is itself a function of time after dose (Eq. 3,
     # Karlsson 1995 model 3) declining exponentially from SD1 at
     # t = 0 toward the plateau SD0:
     #   sd(eps) = SD0 + (SD1 - SD0) * exp(-KSD * tad)
     # The decay half-life log(2)/KSD = log(2)/0.84 = 0.825 h (~50 min)
     # is quoted in Table 3 as "t1/2 = 50 min". The derived residual
-    # SD (`errSd`) is computed in `model()` and passed to `prop()`.
+    # SD (`errSd`) is computed in `model()` and passed to `lnorm()`.
     # All three components are estimated.
     # ------------------------------------------------------------------
     sd0  <- 0.46 ; label("Steady-state residual SD on log-concentration; Karlsson 1995 SD0 (unitless)")  # Gupta 2017 Table 3 SD0 = 0.46 (RSE 3%)
@@ -132,7 +131,7 @@ Gupta_2017_ixazomib <- function() {
     q    <- exp(lq)
     vp   <- exp(lvp)
     q2   <- exp(lq2)
-    vp2  <- exp(lvp2 + etalvp2) * (BSA / 1.87) ^ e_bsa_vp2
+    vp2  <- exp(lvp2 + etalvp2) * (BSA / 1.87) ^ cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -171,12 +170,9 @@ Gupta_2017_ixazomib <- function() {
     # the time since the most recent dose; the source paper says the
     # residual SD "decreases over the first 2-4 h post-dose towards a
     # plateau" so the time-after-dose interpretation is consistent
-    # with the paper's text. NONMEM additive-on-log-scale residual
-    # error maps to nlmixr2 `prop()` in linear concentration space
-    # (per the library's NONMEM -> nlmixr2 syntax
-    # convention).
+    # with the paper's text.
     # ------------------------------------------------------------------
     errSd <- sd0 + (sd1 - sd0) * exp(-ksd * tad())
-    Cc ~ prop(errSd)
+    Cc ~ lnorm(errSd)
   })
 }

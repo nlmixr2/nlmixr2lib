@@ -58,8 +58,8 @@ str(rxode2::rxode(readModelDb("Bai_2026_vancomycin"))$population)
 | `V = 147.47 * (ALB/30.5)^1.36 * exp(eta_V)` | n/a | Results 'Covariate analysis', second printed equation |
 | `lcl` | log(4.40 L/h) | Table 3, exp(theta1) (RSE 7.18%) |
 | `lvc` | log(147.47 L) | Table 3, exp(theta2) (RSE 14.22%) |
-| `e_crcl_cl` | 1.26 | Table 3, theta3 (RSE 11.58%) |
-| `e_alb_vc` | 1.36 | Table 3, theta4 (RSE 23.04%) |
+| `cov_crcl_cl` | 1.26 | Table 3, theta3 (RSE 11.58%) |
+| `cov_alb_vc` | 1.36 | Table 3, theta4 (RSE 23.04%) |
 | `etalcl` | 0.2697 | Table 3, CL 'Inter-individual variability%' 26.97, read as omega^2 x 100 (see below) |
 | `etalvc` | 0.6146 | Table 3, V 'Inter-individual variability%' 61.46, read as omega^2 x 100 (see below) |
 | `propSd` | 0.42 | Table 3, sigma1 'Proportional residual error' |

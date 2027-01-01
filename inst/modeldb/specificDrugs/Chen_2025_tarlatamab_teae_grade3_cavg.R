@@ -90,7 +90,7 @@ Chen_2025_tarlatamab_teae_grade3_cavg <- function() {
     # approximation to the individual exposures, which the paper does not
     # publish.
     logit_ref <- 0.6237; label("Logit of the event probability at CAV = 1 ng/mL (unitless)") # back-solved from Chen 2025 Figure 6 quartile counts (253/412) with the printed slope fixed; not printed
-    e_cav_logit <- -0.0224; label("Log-odds of the event per natural-log unit of Cavg, first cycle (unitless)") # Chen 2025 Supplemental Table 5 'Grade >= 3 TEAE' Cavg, first cycle: Estimate -0.0224, SE 0.0516, P = 0.664
+    cov_cav_logit <- -0.0224; label("Log-odds of the event per natural-log unit of Cavg, first cycle (unitless)") # Chen 2025 Supplemental Table 5 'Grade >= 3 TEAE' Cavg, first cycle: Estimate -0.0224, SE 0.0516, P = 0.664
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -101,7 +101,7 @@ Chen_2025_tarlatamab_teae_grade3_cavg <- function() {
 
   model({
     # Chen 2025 Eq. A: logit(p) = beta0 + beta_pk * ln(PK).
-    logit_p <- logit_ref + e_cav_logit * log(CAV)
+    logit_p <- logit_ref + cov_cav_logit * log(CAV)
     prob_teae_grade3 <- expit(logit_p)
 
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)

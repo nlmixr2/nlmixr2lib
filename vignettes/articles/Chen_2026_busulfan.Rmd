@@ -68,7 +68,7 @@ table collects them, with the equations in `model()`.
 | `lvp` (theta4) | log(1.27 L) | Table 3 |
 | `tm50_cl` (theta5, TM50) | 0.217 years | Table 3 |
 | `hill_cl` (theta6, gamma) | 0.6 | Table 3 |
-| `e_wt_cl` (k1) | 0.75, fixed | Methods Equation 3; Table 3 CL equation |
+| `cov_wt_cl` (k1) | 0.75, fixed | Methods Equation 3; Table 3 CL equation |
 | `etalcl` | 0.311^2 | Table 3 'CL (%CV)' = 31.1 |
 | `etalvc` | 0.269^2 | Table 3 'V1 (%CV)' = 26.9 |
 | cov(`etalcl`, `etalvc`) | 0.055 | Table 3; Results (correlation 0.661) |

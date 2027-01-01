@@ -14,7 +14,7 @@ source_aliases:
   from: bullet
 example_models: Tang_2020_nintedanib_exacerbation.R
 notes: 'Reference: continuous; Tang 2020 centres it at 0.15 L, the INPULSIS median,
-  inside a log-linear hazard term `exp(e_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15))`.
+  inside a log-linear hazard term `exp(cov_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15))`.
   Sign follows the source, which states the covariate as a decline: positive = loss,
   so a larger value raises the hazard. This is the opposite sign to the library''s
   signed change-from-baseline convention (`<state>cfb`, `RCFB6_SLD`), where a loss

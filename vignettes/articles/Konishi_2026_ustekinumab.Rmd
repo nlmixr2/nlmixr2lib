@@ -87,19 +87,19 @@ str(mods$Konishi_2026_ustekinumab_dmb3115$population[c("n_subjects", "n_studies"
 | `lka` | log(0.0218) 1/h | Table 3, KA |
 | `lvc` | log(15.6) L | Table 3, V/F |
 | `lcl` | log(0.0211) L/h | Table 3, CL/F |
-| `cl <- ... * (WT / 79)^e_wt_cl * e_ada_cl^ADA_POS` | n/a | Results: CL/F = CLpop/F x (bodyweight/79)^0.399 x 1.13 (ADA-positive) |
-| `e_wt_cl` | 0.399 | Table 3, Weight on CL/F |
-| `e_ada_cl` | 1.13 | Table 3, ADA on CL/F |
+| `cl <- ... * (WT / 79)^cov_wt_cl * cov_ada_cl^ADA_POS` | n/a | Results: CL/F = CLpop/F x (bodyweight/79)^0.399 x 1.13 (ADA-positive) |
+| `cov_wt_cl` | 0.399 | Table 3, Weight on CL/F |
+| `cov_ada_cl` | 1.13 | Table 3, ADA on CL/F |
 | `etalka` | 0.3163 | Table 3, IIV KA 61.0 CV%, as log(CV^2 + 1) |
 | `etalvc` | 0.1897 | Table 3, IIV V/F 45.7 CV%, as log(CV^2 + 1) |
 | `etalcl` | 0.1423 | Table 3, IIV CL/F 39.1 CV%, as log(CV^2 + 1) |
 | `addSd` | 15.2 ng/mL | Table 3, RUVadd 231, read as a variance (see Assumptions) |
 | `propSd` | 0.168 | Table 3, RUVprop 0.0283, read as a variance (see Assumptions) |
-| `logit_pasi75 <- logit_ref + e_cmax_logit * CMAX` | n/a | Methods: logistic regression with Cmax as the only explanatory variable |
-| `e_cmax_logit` | log(1.000071) per ng/mL | Results, Regression Analysis: odds ratio 1.000071 (95% CI 0.999959-1.000194) |
+| `logit_pasi75 <- logit_ref + cov_cmax_logit * CMAX` | n/a | Methods: logistic regression with Cmax as the only explanatory variable |
+| `cov_cmax_logit` | log(1.000071) per ng/mL | Results, Regression Analysis: odds ratio 1.000071 (95% CI 0.999959-1.000194) |
 | `logit_ref` | 1.175 | Digitised from Figure 2 (upper panel) with the slope fixed |
-| `pasicfb <- pasicfb_int + e_cmax_pasicfb * CMAX` | n/a | Methods: linear regression with Cmax as the only explanatory variable |
-| `e_cmax_pasicfb` | -0.00015 per ng/mL | Results, Regression Analysis: slope -0.00015 (SE 0.00031), R2 0.00041 |
+| `pasicfb <- pasicfb_int + cov_cmax_pasicfb * CMAX` | n/a | Methods: linear regression with Cmax as the only explanatory variable |
+| `cov_cmax_pasicfb` | -0.00015 per ng/mL | Results, Regression Analysis: slope -0.00015 (SE 0.00031), R2 0.00041 |
 | `pasicfb_int` | -85.6 % | Digitised from Figure 1 (upper panel) with the slope fixed |
 | `addSd_pasicfb` | 13.9 % | Back-calculated from the slope SE and R2 (see Assumptions) |
 

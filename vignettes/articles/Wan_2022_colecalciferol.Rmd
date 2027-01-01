@@ -88,8 +88,8 @@ stream, `ADVAN2 TRANS2`) has these parts:
 | `lcl` (CL/F at 24 kg) | `log(0.0328)` L/h | Supplement `$THETA(2)`; Table 2 prints 0.033 (RSE 23%); Discussion 0.0328 L/h |
 | `lvc` (V/F at 24 kg) | `log(322)` L | Supplement `$THETA(1)`; Table 2 322 L (RSE 31%) |
 | `lrbase` (C0) | `log(17.2)` ng/mL | Supplement `$THETA(3)` BC; Table 2 17.2 ng/mL (RSE 6%) |
-| `e_wt_cl` | `fixed(0.75)` | Section 3.1, Table 2 footnote, supplement `$PK` |
-| `e_wt_vc` | `fixed(1)` | Section 3.1, Table 2 footnote, supplement `$PK` |
+| `cov_wt_cl` | `fixed(0.75)` | Section 3.1, Table 2 footnote, supplement `$PK` |
+| `cov_wt_vc` | `fixed(1)` | Section 3.1, Table 2 footnote, supplement `$PK` |
 | `etalcl`, `etalrbase` | `c(0.878, -0.273, 0.117)` | Supplement `$OMEGA BLOCK(2)`; Table 2 93.7% and 34.2% = sqrt(omega) |
 | `expSd` | `0.381` | Supplement `$SIGMA 0.145` (variance on ln scale); Table 2 38.1% = sqrt(0.145) |
 | `cl <- exp(lcl + etalcl) * (WT/24)^0.75` | n/a | Section 3.1 equation; supplement `TVCL`, `CL = TVCL*EXP(ETA(1))` |

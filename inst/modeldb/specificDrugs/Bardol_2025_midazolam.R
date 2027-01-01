@@ -49,7 +49,7 @@ Bardol_2025_midazolam <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 73.6 weeks is only meaningful on that scale (see the PAGE entry in inst/references/covariate-columns.md). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) applied to both the midazolam formation clearance and the metabolite clearance (Methods: 'a PMA-based sigmoidal maturation function was used to describe the influence of age on the clearances of clonidine, midazolam, and 1-OH midazolam'). Maturation parameters fixed to the midazolam values of Anderson et al. (reference [17]): PMA50 = 73.6 weeks, Hill = 3 (Table 2, 'PMA_50mid 73.6 FIX', 'Hillmid 3 FIX'). Table 1 median PMA 40.1 weeks (range 36.3-371.9) in the midazolam arm. Time-varying.",
+      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 73.6 weeks is only meaningful on that scale (see the PAGE entry in data-raw/registers/covariates/). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) applied to both the midazolam formation clearance and the metabolite clearance (Methods: 'a PMA-based sigmoidal maturation function was used to describe the influence of age on the clearances of clonidine, midazolam, and 1-OH midazolam'). Maturation parameters fixed to the midazolam values of Anderson et al. (reference [17]): PMA50 = 73.6 weeks, Hill = 3 (Table 2, 'PMA_50mid 73.6 FIX', 'Hillmid 3 FIX'). Table 1 median PMA 40.1 weeks (range 36.3-371.9) in the midazolam arm. Time-varying.",
       source_name = "PMA"
     )
   )
@@ -128,8 +128,8 @@ Bardol_2025_midazolam <- function() {
 
     # Fixed allometric exponents, centred at 70 kg (Methods 'Pharmacometric
     # Modeling': 0.75 for clearances, 1 for volumes).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Methods: 'allometric scaling (0.75 exponent for clearances ...)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Methods: '... and 1 for volumes'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Methods: 'allometric scaling (0.75 exponent for clearances ...)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Methods: '... and 1 for volumes'
 
     # Sigmoidal PMA maturation applied to both clearances, PAGE^Hill /
     # (PMA50^Hill + PAGE^Hill), fixed to the Anderson et al. midazolam values
@@ -156,10 +156,10 @@ Bardol_2025_midazolam <- function() {
   model({
     # Individual parameters. PAGE (postmenstrual age) is carried in weeks.
     maturation_cl <- PAGE^pma_hill / (pma_tm50^pma_hill + PAGE^pma_hill)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl_1ohm <- exp(lcl_1ohm) * (WT / 70)^e_wt_cl * maturation_cl
-    vc_1ohm <- exp(lvc_1ohm) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl_1ohm <- exp(lcl_1ohm) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc_1ohm <- exp(lvc_1ohm) * (WT / 70)^cov_wt_vc
 
     # Rate constants (Supplement S7: K12 = CLTM/V, K20 = CLOM/VM).
     k12 <- cl / vc

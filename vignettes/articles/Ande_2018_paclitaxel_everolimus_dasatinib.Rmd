@@ -361,6 +361,6 @@ with the source-trace evidence.
 
 * The paper's parameter Table 3 uses Vp / Vt for the PK central and
   peripheral volumes; the packaged model uses the nlmixr2lib canonical
-  Vc / Vp (per `parameter-names.md`: V1 / V2 in NONMEM `linCmt()`
+  Vc / Vp (per `data-raw/registers/parameters/`: V1 / V2 in NONMEM `linCmt()`
   conventions map to canonical Vc / Vp regardless of the paper's local
   naming). The mapping is documented as inline `label()` text.

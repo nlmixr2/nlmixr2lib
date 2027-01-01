@@ -51,7 +51,7 @@ Aziz_2025_T2DM_egfr <- function() {
         "so the flag may change between visits; supply it per record.",
         "Dose was not modelled (Discussion: 'irrespective of the",
         "administered dosage'). Multiplicative linear factor",
-        "(1 + e_conmed_metformin_rbase * CONMED_METFORMIN) on the eGFR",
+        "(1 + cov_conmed_metformin_rbase * CONMED_METFORMIN) on the eGFR",
         "trajectory, Table 5 row 6. Prevalence in the cohort is not reported."
       ),
       source_name = "Metformin"
@@ -65,7 +65,7 @@ Aziz_2025_T2DM_egfr <- function() {
         "Time-varying per visit (Aziz 2025 Methods lists FBS among the",
         "time-varying covariates; missing values, < 5% per variable, were",
         "multiply imputed). Enters CENTRED at 7.4 mmol/L as",
-        "(1 + e_fpg_rbase * (FPG - 7.4)), Table 5 row 3. Cohort means",
+        "(1 + cov_fpg_rbase * (FPG - 7.4)), Table 5 row 3. Cohort means",
         "8.2 +/- 2.9 mmol/L (non-DN) and 9.1 +/- 3.1 mmol/L (DN), Table 1."
       ),
       source_name = "FBS"
@@ -81,7 +81,7 @@ Aziz_2025_T2DM_egfr <- function() {
         "substitute the pooled CONMED_RAS_INHIBITOR column. Individual",
         "agents and prevalence are not reported. Treated as time-varying",
         "per record like the other pharmacological covariates (Methods).",
-        "Factor (1 + e_conmed_arb_rbase * CONMED_ARB), Table 5 row 4."
+        "Factor (1 + cov_conmed_arb_rbase * CONMED_ARB), Table 5 row 4."
       ),
       source_name = "ARBs"
     ),
@@ -94,7 +94,7 @@ Aziz_2025_T2DM_egfr <- function() {
         "Any statin at any dose; Aziz 2025 does not itemise agents, doses or",
         "prevalence. Treated as time-varying per record like the other",
         "pharmacological covariates (Methods). Factor",
-        "(1 + e_conmed_statin_rbase * CONMED_STATIN), Table 5 row 5."
+        "(1 + cov_conmed_statin_rbase * CONMED_STATIN), Table 5 row 5."
       ),
       source_name = "Statin"
     ),
@@ -109,7 +109,7 @@ Aziz_2025_T2DM_egfr <- function() {
         "it includes. Hypertension was screened as a separate covariate",
         "(Table 4) and not retained, so it is not part of this flag.",
         "Prevalence is not reported. Factor",
-        "(1 + e_dis_cvd_rbase * DIS_CVD), Table 5 row 6."
+        "(1 + cov_dis_cvd_rbase * DIS_CVD), Table 5 row 6."
       ),
       source_name = "CVD"
     )
@@ -181,11 +181,11 @@ Aziz_2025_T2DM_egfr <- function() {
     # state. Signed, so kept on the bare scale.
     slope_dp <- -0.0041; label("Fractional linear rate of eGFR change per year since T2DM diagnosis, alpha (1/year)") # Table 6 'Rate of DP' = -0.0041 (RSE 20%)
 
-    e_conmed_metformin_rbase <- 0.029; label("Fractional change in eGFR with concomitant metformin (unitless)") # Table 6 'Metformin' = 0.029 (RSE 28%)
-    e_fpg_rbase <- -0.0038; label("Fractional change in eGFR per mmol/L of fasting blood sugar above 7.4 mmol/L (L/mmol)") # Table 6 'FBS' = -0.0038 (RSE 34%)
-    e_conmed_arb_rbase <- 0.0361; label("Fractional change in eGFR with concomitant angiotensin II receptor blocker (unitless)") # Table 6 'ARBs' = 0.0361 (RSE 32%)
-    e_conmed_statin_rbase <- 0.0314; label("Fractional change in eGFR with concomitant statin (unitless)") # Table 6 'Statin' = 0.0314 (RSE 33%)
-    e_dis_cvd_rbase <- -0.0925; label("Fractional change in eGFR with cardiovascular disease (unitless)") # Table 6 'CVD' = -0.0925 (RSE 25%)
+    cov_conmed_metformin_rbase <- 0.029; label("Fractional change in eGFR with concomitant metformin (unitless)") # Table 6 'Metformin' = 0.029 (RSE 28%)
+    cov_fpg_rbase <- -0.0038; label("Fractional change in eGFR per mmol/L of fasting blood sugar above 7.4 mmol/L (L/mmol)") # Table 6 'FBS' = -0.0038 (RSE 34%)
+    cov_conmed_arb_rbase <- 0.0361; label("Fractional change in eGFR with concomitant angiotensin II receptor blocker (unitless)") # Table 6 'ARBs' = 0.0361 (RSE 32%)
+    cov_conmed_statin_rbase <- 0.0314; label("Fractional change in eGFR with concomitant statin (unitless)") # Table 6 'Statin' = 0.0314 (RSE 33%)
+    cov_dis_cvd_rbase <- -0.0925; label("Fractional change in eGFR with cardiovascular disease (unitless)") # Table 6 'CVD' = -0.0925 (RSE 25%)
 
     # Exponential BSV (Data S1 Equation 2, P_i = TVP_i * exp(eta)). The
     # paper does not state how its BSV % was computed from omega^2, so the
@@ -205,11 +205,11 @@ Aziz_2025_T2DM_egfr <- function() {
 
     # Linear covariate factor on the whole trajectory, Table 5 row 6 (and
     # rows 7-11, which drop one term each and confirm the final set).
-    cov_factor <- 1 + e_conmed_metformin_rbase * CONMED_METFORMIN +
-      e_fpg_rbase * (FPG - 7.4) +
-      e_conmed_arb_rbase * CONMED_ARB +
-      e_conmed_statin_rbase * CONMED_STATIN +
-      e_dis_cvd_rbase * DIS_CVD
+    cov_factor <- 1 + cov_conmed_metformin_rbase * CONMED_METFORMIN +
+      cov_fpg_rbase * (FPG - 7.4) +
+      cov_conmed_arb_rbase * CONMED_ARB +
+      cov_conmed_statin_rbase * CONMED_STATIN +
+      cov_dis_cvd_rbase * DIS_CVD
 
     # S(t) = S0 * (1 + alpha * t) * (1 + covariates), t in years since the
     # T2DM diagnosis.

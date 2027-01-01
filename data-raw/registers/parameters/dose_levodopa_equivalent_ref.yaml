@@ -9,6 +9,6 @@ example_models:
 - Ribba_2024_parkinson_updrs2.R
 - Ribba_2024_parkinson_updrs3.R
 notes: Ratified by the maintainers 2026-12-19. Paired with the `DOSE_LEVODOPA_EQUIVALENT_MGD`
-  covariate and the `e_dose_levodopa_equivalent_<output>` symptomatic-effect parameter.
+  covariate and the `cov_dose_levodopa_equivalent_<output>` symptomatic-effect parameter.
 gloss: canonical reference levodopa-equivalent daily dose for normalisation
 section: Paper-named mechanistic parameters

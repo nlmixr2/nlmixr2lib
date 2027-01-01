@@ -61,8 +61,8 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (log clearance, 1.0 kg / 30 wk PMA reference) | `log(0.0247)` | Suyagh 2011 abstract Results: CL = 0.0247 L/h |
 | `lvc` (log per-kg volume slope) | `log(0.726)` | Suyagh 2011 abstract Results: V = 0.726 * WT |
-| `e_wt_cl` (allometric CL exponent) | `fixed(0.75)` | Suyagh 2011 abstract Results: (WT/1.00)^0.75 |
-| `e_pma_cl` (PMA slope per week, centred at 30 wk) | `0.107` | Suyagh 2011 abstract Results: (1 + 0.107 * (PMA - 30)) |
+| `cov_wt_cl` (allometric CL exponent) | `fixed(0.75)` | Suyagh 2011 abstract Results: (WT/1.00)^0.75 |
+| `cov_pma_cl` (PMA slope per week, centred at 30 wk) | `0.107` | Suyagh 2011 abstract Results: (1 + 0.107 * (PMA - 30)) |
 | `etalcl`, `etalvc` (IIV on CL, V) | `fixed(0)` | Not reported in the abstract -- see Errata |
 | `propSd` (proportional residual error) | `fixed(0)` | Not reported in the abstract -- see Errata |
 | One-compartment IV disposition (`d/dt(central) <- -kel * central`) | n/a | Suyagh 2011 abstract Results: "A 1-compartment model best described the data" |

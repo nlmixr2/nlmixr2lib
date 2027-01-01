@@ -84,14 +84,14 @@ Badawi_2024_venetoclax_cr <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S2, AUCss / >=CR block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     # Table S2 prints the intercept as '2.904'. That gives p = 0.948 at zero
     # exposure, whereas Figure S1(C) starts near 5% and the Kd control arm
     # had 1 of 18 (5.6%) patients with >= CR (Figure 2C); -2.904 reproduces
     # both, and the sibling Cavg >= CR intercept is -2.725. The printed value
     # is a dropped minus sign.
     logit_ref <- -2.904; label("Logit of the probability of complete response or better at zero venetoclax exposure (Kd control) (unitless)") # Table S2 'AUCss >=CR' Intercept printed as 2.904; encoded as -2.904 (dropped minus sign, see comment above)
-    e_auc_logit <- 2.088; label("Log-odds of complete response or better per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S2 'AUCss >=CR' log(1+AUCss) = 2.088, p = 0.0182
+    cov_auc_logit <- 2.088; label("Log-odds of complete response or better per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S2 'AUCss >=CR' log(1+AUCss) = 2.088, p = 0.0182
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -101,7 +101,7 @@ Badawi_2024_venetoclax_cr <- function() {
   })
 
   model({
-    logit_cr <- logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    logit_cr <- logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     prob_cr <- expit(logit_cr)
 
     prob_cr ~ add(addSd_prob_cr)

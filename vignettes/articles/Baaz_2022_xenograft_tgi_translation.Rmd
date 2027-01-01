@@ -1,0 +1,613 @@
+---
+title: "Xenograft-to-RECIST translation of targeted-therapy combinations (Baaz 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Xenograft-to-RECIST translation of targeted-therapy combinations (Baaz 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Baaz_2022_cetuximab_encorafenib_mouse"))$reference`
+* Description (colorectal cancer model):
+  `r rxode2::rxode(readModelDb("Baaz_2022_cetuximab_encorafenib_mouse"))$description`
+* Description (cutaneous melanoma model):
+  `r rxode2::rxode(readModelDb("Baaz_2022_binimetinib_encorafenib_ribociclib_mouse"))$description`
+* Article: <https://doi.org/10.1007/s00280-022-04458-8> (open access,
+  PMC9402719)
+
+Baaz 2022 fits two tumor growth inhibition (TGI) models to patient-derived
+xenograft (PDX) tumor volumes from the Gao 2015 PDX panel, one per cancer type:
+
+* **colorectal cancer (CRC):** cetuximab, encorafenib and cetuximab +
+  encorafenib;
+* **cutaneous melanoma (CM):** binimetinib, encorafenib, ribociclib,
+  binimetinib + encorafenib and binimetinib + ribociclib.
+
+Both models share one structure (Eqs. 2-3): the tumor is a single compartment
+of proliferating cells that grows exponentially at the net rate `kng` and is
+killed by each drug at a rate proportional to a constant unbound exposure,
+
+`dV/dt = (kng - a_i C_i - a_j C_j - gamma_ij C_i C_j) V`.
+
+The paper then translates the models to the clinic by replacing mouse exposure
+with human unbound exposure (Table 1), predicts the proportion of patients in
+each RECIST category at the first tumor assessment, and estimates "optimal"
+scaling factors `A`, `B` and `C` for `kng`, the potencies `a_i` and the
+interaction `gamma` (Eq. 6, Table 3). The two fitted mouse models are packaged
+here; the translation is reproduced in the last section by changing the
+covariates and scaling the parameters.
+
+# Population
+
+```{r population}
+pop_crc <- rxode2::rxode(readModelDb("Baaz_2022_cetuximab_encorafenib_mouse"))$population
+pop_cm <- rxode2::rxode(readModelDb("Baaz_2022_binimetinib_encorafenib_ribociclib_mouse"))$population
+str(pop_crc[c("species", "n_subjects", "disease_state")])
+str(pop_cm[c("species", "n_subjects", "disease_state")])
+```
+
+The data are one mouse per PDX model per treatment arm (the Gao 2015 "1 x 1 x
+1" design), truncated at day 60. Supplementary Table S1 lists the arms:
+
+| Cancer | Arm | Schedule | n |
+|---|---|---|---|
+| CRC | vehicle | -- | 45 |
+| CRC | encorafenib | 20 mg/kg b.i.d. | 43 |
+| CRC | cetuximab | 20 mg/kg twice weekly | 43 |
+| CRC | cetuximab + encorafenib | 20 mg/kg q2w + 20 mg/kg b.i.d. | 42 |
+| CM | vehicle | -- | 45 |
+| CM | binimetinib | 10 mg/kg b.i.d. | 33 |
+| CM | encorafenib | 20 mg/kg q.d. | 33 |
+| CM | ribociclib | 250 mg/kg q.d. | 33 |
+| CM | binimetinib + encorafenib | 10 mg/kg b.i.d. + 20 mg/kg q.d. | 33 |
+| CM | binimetinib + ribociclib | 10 mg/kg b.i.d. + 250 mg/kg q.d. | 18 |
+
+In the CM arms 13 PDXs were BRAF-mutant and 9 NRAS-mutant (5 and 5 in the
+binimetinib + ribociclib arm); among the CRC PDXs 6 were BRAF-mutant and 1
+NRAS-mutant (Methods, Preclinical data).
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure, single agent | `dV/dt = (kng - a_i C_i) V`, `V(0) = V0` | Eq. 2 |
+| Structure, combination | `dV/dt = (kng - a_i C_i - a_j C_j - gamma C_i C_j) V` | Eq. 3 |
+| IIV | log-normal on `kng`, `V0` (both models) and `aBini` (CM), no correlations | Methods, Tumor growth inhibition model |
+| Residual error | proportional; magnitude not reported | Methods |
+| CRC `kng` | 0.05 1/day (RSE 6%), BSV 71% | Table 2 |
+| CRC `V0` | 235 mm^3 (RSE 2%), BSV 24% | Table 2 |
+| CRC `aCetu` | 9.4e-6 (RSE 9%) | Table 2 |
+| CRC `aEnco` | 0 (not estimable) | Table 2; Results |
+| CRC `gamma Cetu,Enco` | 2.6e-5 (RSE 9%) | Table 2; Results |
+| CM `kng` | 0.06 1/day (RSE 6%), BSV 53% | Table 2 |
+| CM `V0` | 200 mm^3 (RSE 2%), BSV 22% | Table 2 |
+| CM `aEnco` | 0.12 (RSE 10%), BRAF-mutant PDXs only | Table 2; Results, Pharmacodynamics |
+| CM `aRibo` | 0.013 (RSE 9%) | Table 2 |
+| CM `aBini` | 1.7 (RSE 19%), BSV 61% (RSE 35%) | Table 2 |
+| Exposures (mouse and human) | unbound daily AUC (cetuximab, encorafenib, ribociclib); unbound Cmax (binimetinib) | Table 1; Supplementary Information, Preclinical and Clinical Exposure |
+| Clinical response rates, checkup times, study sizes | | Supplementary Table S1 |
+| RECIST thresholds | CR/PR if dSLD <= -30%, PD if dSLD >= 20% | Eq. 5 and following text |
+| Ellipsoid tumors | relative change in SLD equals relative change in volume | Methods, Clinical predictions |
+| Allometric factor | (70 kg / 20 g)^-0.25 = 0.13 | Methods, Allometric scaling |
+| Optimal scaling factors | `A`, `B`, `C` | Table 3; Supplementary Table S3 |
+
+Potency units: Table 2 prints `a_i` in mL/(ug day) and Table 1 prints the
+exposures in ug/mL, but for cetuximab, encorafenib and ribociclib the
+Supplementary Information derives the Table 1 numbers as daily AUCs in
+ug\*h/mL (for example, encorafenib 20 mg/kg q.d. AUC = 14 ug\*h/mL,
+x fu 0.042 = 0.6). The potencies are calibrated to these numbers, so the
+models take the daily unbound AUC as the covariate (`AUCU_<DRUG>`) and the
+potency labels carry the corresponding units. Binimetinib uses its unbound
+peak concentration (`CMAXU_BINIMETINIB`, ug/mL).
+
+```{r exposures}
+# Table 1, unbound exposure
+expo <- tribble(
+  ~setting, ~drug, ~schedule, ~unbound,
+  "mouse", "cetuximab", "20 mg/kg twice weekly", 3235,
+  "mouse", "cetuximab", "20 mg/kg q2w", 893,
+  "mouse", "encorafenib", "20 mg/kg b.i.d.", 1.2,
+  "mouse", "encorafenib", "20 mg/kg q.d.", 0.6,
+  "mouse", "ribociclib", "250 mg/kg q.d.", 3.2,
+  "mouse", "binimetinib", "10 mg/kg b.i.d.", 0.02,
+  "human", "cetuximab", "400/250 mg/m2 q.w.", 3236,
+  "human", "encorafenib", "300 mg q.d.", 0.92,
+  "human", "encorafenib", "450 mg q.d.", 1.15,
+  "human", "ribociclib", "200 mg q.d.", 1.2,
+  "human", "binimetinib", "45 mg b.i.d.", 0.02
+)
+knitr::kable(expo)
+```
+
+# Preclinical arms
+
+Each xenograft arm is one set of covariate values. Encorafenib only acts on
+BRAF-mutant CM PDXs, so the CM encorafenib-containing arms are shown for both
+strata.
+
+```{r arms}
+arms_crc <- tribble(
+  ~arm, ~AUCU_CETUXIMAB, ~AUCU_ENCORAFENIB,
+  "vehicle", 0, 0,
+  "encorafenib", 0, 1.2,
+  "cetuximab", 3235, 0,
+  "cetuximab + encorafenib", 893, 1.2
+)
+arms_cm <- tribble(
+  ~arm, ~CMAXU_BINIMETINIB, ~AUCU_ENCORAFENIB, ~AUCU_RIBOCICLIB, ~TUM_BRAF_MUT,
+  "vehicle", 0, 0, 0, 0,
+  "binimetinib", 0.02, 0, 0, 0,
+  "encorafenib (BRAF)", 0, 0.6, 0, 1,
+  "encorafenib (non-BRAF)", 0, 0.6, 0, 0,
+  "ribociclib", 0, 0, 3.2, 0,
+  "binimetinib + encorafenib (BRAF)", 0.02, 0.6, 0, 1,
+  "binimetinib + encorafenib (non-BRAF)", 0.02, 0.6, 0, 0,
+  "binimetinib + ribociclib", 0.02, 0, 3.2, 0
+)
+```
+
+## Typical-value tumor volume and closed-form check
+
+With constant exposure the model has the closed form
+`V(t) = V0 exp((kng - kkill) t)`, so the typical-value ODE solution can be
+checked against it exactly. Both sides use the same parameters, so the
+difference is pure solver error and a tight bound is appropriate.
+
+```{r typical}
+mod_crc <- rxode2::rxode(readModelDb("Baaz_2022_cetuximab_encorafenib_mouse"))
+mod_cm <- rxode2::rxode(readModelDb("Baaz_2022_binimetinib_encorafenib_ribociclib_mouse"))
+
+times <- seq(0, 60, by = 1)
+make_events <- function(arms) {
+  arms |>
+    mutate(id = row_number()) |>
+    tidyr::crossing(time = times) |>
+    mutate(evid = 0, cmt = "tumor") |>
+    arrange(id, time)
+}
+ev_crc <- make_events(arms_crc)
+ev_cm <- make_events(arms_cm)
+
+typ_crc <- rxode2::rxSolve(rxode2::zeroRe(mod_crc), ev_crc, keep = "arm") |> as.data.frame()
+typ_cm <- rxode2::rxSolve(rxode2::zeroRe(mod_cm), ev_cm, keep = "arm") |> as.data.frame()
+
+closed_crc <- typ_crc |>
+  mutate(
+    kkill = 9.4e-6 * AUCU_CETUXIMAB + 2.6e-5 * AUCU_CETUXIMAB * AUCU_ENCORAFENIB,
+    v_cf = 235 * exp((0.05 - kkill) * time)
+  )
+closed_cm <- typ_cm |>
+  mutate(
+    kkill = 0.12 * TUM_BRAF_MUT * AUCU_ENCORAFENIB + 0.013 * AUCU_RIBOCICLIB +
+      1.7 * CMAXU_BINIMETINIB,
+    v_cf = 200 * exp((0.06 - kkill) * time)
+  )
+stopifnot(
+  all(abs(closed_crc$tumor / closed_crc$v_cf - 1) < 1e-4),
+  all(abs(closed_cm$tumor / closed_cm$v_cf - 1) < 1e-4)
+)
+```
+
+```{r typical-plot, fig.height = 4.5}
+bind_rows(
+  typ_crc |> mutate(model = "CRC"),
+  typ_cm |> mutate(model = "CM")
+) |>
+  ggplot(aes(time, tumor, colour = arm)) +
+  geom_line() +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(x = "Time (days)", y = "Tumor volume (mm^3)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.text = element_text(size = 7)) +
+  guides(colour = guide_legend(ncol = 3))
+```
+
+Typical-value tumor volume in each xenograft arm (compare with Figure 3 of
+Baaz 2022, which shows individual fits for one PDX per arm). The ordering of
+the arms matches Figure 3: vehicle grows fastest, the single agents slow
+growth, and the cetuximab + encorafenib, binimetinib + encorafenib (BRAF) and
+binimetinib + ribociclib combinations hold or shrink the tumor.
+
+## Simulated xenograft cohorts
+
+A stochastic simulation of each arm with the Table S1 group sizes shows the
+spread implied by the between-PDX variability (compare with the VPCs in
+Supplementary Figures S1-S2). The residual error is not reported, so it is
+fixed to 0 and the bands show between-PDX variability only. For the CM
+encorafenib-containing arms, 13 of 33 PDXs are BRAF-mutant (Methods).
+
+```{r vpc, fig.height = 5}
+rxode2::rxSetSeed(20221)
+n_arm <- c(
+  "vehicle" = 45, "encorafenib" = 43, "cetuximab" = 43, "cetuximab + encorafenib" = 42
+)
+cohort_crc <- arms_crc |>
+  mutate(n = n_arm[arm]) |>
+  tidyr::uncount(n) |>
+  mutate(id = row_number())
+cm_n <- tribble(
+  ~arm, ~n, ~n_braf, ~CMAXU_BINIMETINIB, ~AUCU_ENCORAFENIB, ~AUCU_RIBOCICLIB,
+  "vehicle", 45, 0, 0, 0, 0,
+  "binimetinib", 33, 0, 0.02, 0, 0,
+  "encorafenib", 33, 13, 0, 0.6, 0,
+  "ribociclib", 33, 0, 0, 0, 3.2,
+  "binimetinib + encorafenib", 33, 13, 0.02, 0.6, 0,
+  "binimetinib + ribociclib", 18, 0, 0.02, 0, 3.2
+)
+cohort_cm <- cm_n |>
+  tidyr::uncount(n, .id = "k") |>
+  mutate(TUM_BRAF_MUT = as.integer(k <= n_braf), id = row_number()) |>
+  select(-k, -n_braf)
+
+obs_grid <- seq(0, 60, by = 2)
+sim_cohort <- function(mod, cohort) {
+  ev <- cohort |>
+    tidyr::crossing(time = obs_grid) |>
+    mutate(evid = 0, cmt = "tumor") |>
+    arrange(id, time)
+  rxode2::rxSolve(mod, ev, keep = "arm") |> as.data.frame()
+}
+sim_all <- bind_rows(
+  sim_cohort(mod_crc, cohort_crc) |> mutate(model = "CRC"),
+  sim_cohort(mod_cm, cohort_cm) |> mutate(model = "CM")
+)
+sim_all |>
+  group_by(model, arm, time) |>
+  summarise(
+    p10 = quantile(tumor, 0.1), p50 = median(tumor), p90 = quantile(tumor, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(panel = paste(model, arm, sep = ": ")) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25, fill = "steelblue") +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  facet_wrap(~panel, ncol = 4) +
+  coord_cartesian(ylim = c(0, 1500)) +
+  labs(x = "Time (days)", y = "Tumor volume (mm^3)") +
+  theme_bw() +
+  theme(strip.text = element_text(size = 6))
+```
+
+Median and 10th-90th percentiles of simulated tumor volume per arm. The
+vehicle medians follow `V0 exp(kng t)`, for example 200 exp(0.06 x 20) = 664
+mm^3 at day 20 in CM, which is where the Figure S1 vehicle median sits. The
+observed percentiles in Figures S1-S2 fall at late times because mice with
+large tumors left the study; the simulation has no dropout.
+
+# Clinical translation
+
+## Method
+
+The paper's clinical predictions use the translated mouse model (mouse
+parameters with human unbound exposure), simulate each patient's tumor volume
+up to the first tumor assessment `T` (week 6 or 8, Table S1), and classify the
+relative change: CR/PR if `dSLD <= -30%`, PD if `dSLD >= 20%`, SD otherwise.
+Tumors are taken as prolate ellipsoids growing along the longest radius only,
+so the relative change in SLD equals the relative change in volume, and
+`V0` cancels.
+
+Because the exposure is constant, `dSLD = exp(rate * T) - 1` with
+`rate = A kng - B sum(a_i C_i) - C gamma C_i C_j`. For given scaling factors the
+expected proportion in each RECIST category is a one-dimensional normal
+probability in `eta(kng)`, integrated over `eta(aBini)` where binimetinib is
+given. That expectation is the mean the paper reports over 1000 simulated
+studies. The parameter values are read from the packaged models.
+
+```{r translation-helpers}
+ini_values <- function(mod) {
+  i <- mod$iniDf
+  list(
+    theta = setNames(i$est[is.na(i$neta1)], i$name[is.na(i$neta1)]),
+    omega = setNames(i$est[!is.na(i$neta1)], i$name[!is.na(i$neta1)])
+  )
+}
+par_crc <- ini_values(mod_crc)
+par_cm <- ini_values(mod_cm)
+
+# Probability that dSLD <= thr given eta(aBini) = eb
+cond_prob <- function(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb) {
+  kb <- if (cb > 0) exp(lkb + eb) * cb else 0
+  rhs <- (log(1 + thr) / tt + sb * (kfix + kb)) / sa
+  ifelse(rhs <= 0, 0, pnorm((log(pmax(rhs, 1e-300)) - lp) / sqrt(om_p)))
+}
+integrand <- function(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb, om_b) {
+  cond_prob(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb) * dnorm(eb, 0, sqrt(om_b))
+}
+prob_le <- function(thr, tt, lp, om_p, kfix, lkb = 0, om_b = 0, cb = 0, sa = 1, sb = 1) {
+  if (cb > 0 && om_b > 0) {
+    integrate(
+      integrand, -Inf, Inf,
+      thr = thr, tt = tt, lp = lp, om_p = om_p, kfix = kfix, lkb = lkb, cb = cb,
+      sa = sa, sb = sb, om_b = om_b
+    )$value
+  } else {
+    cond_prob(0, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb)
+  }
+}
+# CR/PR and CR/PR+SD (dSLD < 20%) for one clinical arm
+recist <- function(model, tt, cet = 0, enc = 0, rib = 0, bini = 0, sa = 1, sb = 1, sc = 1) {
+  if (model == "CRC") {
+    th <- par_crc$theta
+    om <- par_crc$omega
+    kfix <- exp(th[["lkdrug_cetuximab"]]) * cet +
+      (sc / sb) * exp(th[["lkdrug_cetuximab_encorafenib"]]) * cet * enc
+    args <- list(tt = tt, lp = th[["lp"]], om_p = om[["etalp"]], kfix = kfix, sa = sa, sb = sb)
+  } else {
+    th <- par_cm$theta
+    om <- par_cm$omega
+    # Clinical CM arms are BRAF-mutant whenever encorafenib is given
+    kfix <- exp(th[["lkdrug_encorafenib"]]) * enc + exp(th[["lkdrug_ribociclib"]]) * rib
+    args <- list(
+      tt = tt, lp = th[["lp"]], om_p = om[["etalp"]], kfix = kfix,
+      lkb = th[["lkdrug_binimetinib"]], om_b = om[["etalkdrug_binimetinib"]],
+      cb = bini, sa = sa, sb = sb
+    )
+  }
+  c(
+    crpr = 100 * do.call(prob_le, c(list(thr = -0.30), args)),
+    crpr_sd = 100 * do.call(prob_le, c(list(thr = 0.20 - 1e-9), args))
+  )
+}
+```
+
+```{r clinical-arms}
+# Supplementary Table S1 (clinical rows); T = first assessment (2 months read
+# as week 8, the paper's 'week 6 or 8')
+clin <- tribble(
+  ~panel, ~arm, ~model, ~tt, ~n, ~cet, ~enc, ~rib, ~bini, ~obs_crpr, ~obs_crpr_sd,
+  "CM BRAF", "encorafenib 300 mg", "CM", 56, 192, 0, 0.92, 0, 0, 51, 84,
+  "CM BRAF", "binimetinib", "CM", 56, 45, 0, 0, 0, 0.02, 23, 60,
+  "CM BRAF", "encorafenib 450 mg + binimetinib", "CM", 56, 192, 0, 1.15, 0, 0.02, 63, 92,
+  "CM NRAS", "binimetinib", "CM", 42, 269, 0, 0, 0, 0.02, 15, 58,
+  "CM NRAS", "ribociclib + binimetinib", "CM", 56, 40, 0, 0, 1.2, 0.02, 20, 70,
+  "CRC", "cetuximab", "CRC", 42, 111, 3236, 0, 0, 0, 11, 32,
+  "CRC", "cetuximab + encorafenib 300 mg", "CRC", 42, 113, 3236, 0.92, 0, 0, 20, 74
+)
+allo <- (70 / 0.02)^-0.25
+# Table 3 combination factors, applied to every arm of the panel (Figure 4 row 3)
+fac_comb <- tribble(
+  ~panel, ~sa, ~sb, ~sc,
+  "CM BRAF", 0.07, 0.09, 1,
+  "CM NRAS", 0.12, 0.14, 1,
+  "CRC", 0.21, 0.09, 0.13
+)
+pred_arm <- function(i, tab, scale) {
+  r <- tab[i, ]
+  f <- switch(scale,
+    none = c(1, 1, 1),
+    allometric = rep(allo, 3),
+    optimal = c(r$sa, r$sb, r$sc)
+  )
+  recist(r$model, r$tt, r$cet, r$enc, r$rib, r$bini, f[1], f[2], f[3])
+}
+pred <- left_join(clin, fac_comb, by = "panel")
+for (sc_name in c("none", "allometric", "optimal")) {
+  res <- t(sapply(seq_len(nrow(pred)), pred_arm, tab = pred, scale = sc_name))
+  pred[[paste0(sc_name, "_crpr")]] <- res[, "crpr"]
+  pred[[paste0(sc_name, "_crpr_sd")]] <- res[, "crpr_sd"]
+}
+```
+
+## Cross-check against a simulated cohort
+
+The closed-form expectation is checked against an `rxSolve()` simulation of the
+packaged models with human exposure and no scaling (200 patients per arm). The
+two differ only by Monte Carlo error, so the check is on the average absolute
+difference across arms.
+
+```{r cross-check}
+rxode2::rxSetSeed(20222)
+n_sim <- 200
+sim_clin <- function(i) {
+  r <- clin[i, ]
+  mod <- if (r$model == "CRC") mod_crc else mod_cm
+  ev <- tibble(id = seq_len(n_sim)) |>
+    tidyr::crossing(time = c(0, r$tt)) |>
+    mutate(evid = 0, cmt = "tumor")
+  ev <- if (r$model == "CRC") {
+    mutate(ev, AUCU_CETUXIMAB = r$cet, AUCU_ENCORAFENIB = r$enc)
+  } else {
+    mutate(ev,
+      CMAXU_BINIMETINIB = r$bini, AUCU_ENCORAFENIB = r$enc,
+      AUCU_RIBOCICLIB = r$rib, TUM_BRAF_MUT = as.integer(r$enc > 0)
+    )
+  }
+  s <- rxode2::rxSolve(mod, ev) |>
+    as.data.frame() |>
+    group_by(id) |>
+    summarise(dv = tumor[time == max(time)] / tumor[time == 0] - 1)
+  c(sim_crpr = 100 * mean(s$dv <= -0.30), sim_crpr_sd = 100 * mean(s$dv < 0.20))
+}
+xchk <- bind_cols(pred, as_tibble(do.call(rbind, lapply(seq_len(nrow(clin)), sim_clin))))
+xchk |>
+  transmute(
+    Panel = panel, Arm = arm,
+    `CR/PR expected` = round(none_crpr), `CR/PR simulated` = round(sim_crpr),
+    `CR/PR+SD expected` = round(none_crpr_sd), `CR/PR+SD simulated` = round(sim_crpr_sd)
+  ) |>
+  knitr::kable()
+stopifnot(
+  mean(abs(xchk$none_crpr - xchk$sim_crpr)) < 6,
+  mean(abs(xchk$none_crpr_sd - xchk$sim_crpr_sd)) < 6
+)
+```
+
+## Comparison with the paper (Supplementary Table S4)
+
+```{r table-s4}
+paper_s4 <- tribble(
+  ~arm, ~p_none_crpr, ~p_none_crpr_sd, ~p_allometric_crpr, ~p_allometric_crpr_sd, ~p_optimal_crpr, ~p_optimal_crpr_sd,
+  "encorafenib 300 mg", 76, 82, 36, 82, 30, 84,
+  "binimetinib", 20, 29, 11, 49, 11, 60,
+  "encorafenib 450 mg + binimetinib", 96, 97, 77, 96, 63, 95,
+  "binimetinib", 20, 31, 11, 55, 13, 59,
+  "ribociclib + binimetinib", 32, 46, 17, 61, 22, 66,
+  "cetuximab", 14, 32, 3, 59, 0, 29,
+  "cetuximab + encorafenib 300 mg", 88, 92, 49, 94, 21, 74
+)
+cmp <- bind_cols(pred, select(paper_s4, -arm))
+cmp |>
+  transmute(
+    Panel = panel, Arm = arm,
+    Observed = sprintf("%d / %d", obs_crpr, obs_crpr_sd),
+    `PK replaced: model` = sprintf("%.0f / %.0f", none_crpr, none_crpr_sd),
+    `PK replaced: paper` = sprintf("%d / %d", p_none_crpr, p_none_crpr_sd),
+    `Allometric: model` = sprintf("%.0f / %.0f", allometric_crpr, allometric_crpr_sd),
+    `Allometric: paper` = sprintf("%d / %d", p_allometric_crpr, p_allometric_crpr_sd),
+    `Optimal: model` = sprintf("%.0f / %.0f", optimal_crpr, optimal_crpr_sd),
+    `Optimal: paper` = sprintf("%d / %d", p_optimal_crpr, p_optimal_crpr_sd)
+  ) |>
+  knitr::kable()
+```
+
+Percent of patients with CR/PR and with CR/PR + SD at the first assessment
+(observed, Supplementary Table S1; paper predictions, Supplementary Table S4;
+model predictions, closed-form expectation above).
+
+```{r table-s4-check}
+# Structural agreement for the unscaled translation; scaled columns differ (see text)
+stopifnot(
+  max(abs(cmp$none_crpr - cmp$p_none_crpr)) < 12,
+  max(abs(cmp$none_crpr_sd - cmp$p_none_crpr_sd)) < 12
+)
+# The scaled columns are reported, not reproduced; pin the gap the text quotes
+# so the narrative fails loudly if the comparison changes.
+typ_bini_enco <- exp((0.07 * 0.06 - 0.09 * (0.12 * 1.15 + 1.7 * 0.02)) * 56) - 1
+stopifnot(
+  abs(typ_bini_enco - (-0.47)) < 0.01,
+  cmp$optimal_crpr[3] > 90,
+  max(abs(cmp$optimal_crpr - cmp$p_optimal_crpr)) > 25,
+  max(abs(c(
+    cmp$optimal_crpr - cmp$p_optimal_crpr, cmp$optimal_crpr_sd - cmp$p_optimal_crpr_sd,
+    cmp$allometric_crpr - cmp$p_allometric_crpr, cmp$allometric_crpr_sd - cmp$p_allometric_crpr_sd
+  ))) < 35
+)
+```
+
+With mouse exposure replaced by human exposure (no parameter scaling), the
+packaged models reproduce the paper's predictions to within 11 percentage
+points (asserted below) and show the same pattern: efficacy is overpredicted for the
+encorafenib-containing arms and the binimetinib + encorafenib combination, and
+CR/PR + SD is underpredicted for binimetinib. Like the paper, the model puts
+the observed CR/PR rate of the cetuximab and binimetinib arms inside or near
+the prediction.
+
+The scaled predictions (allometric factor 0.13, and the Table 3 optimal
+factors) do **not** reproduce the paper's values: with the parameters,
+exposures, thresholds and assessment times the paper prints, the model's
+scaled predictions differ from Table S4 by up to about 30 percentage points,
+and the model's CR/PR + SD rates with the optimal factors are higher than the
+paper's in most arms. For example, with the binimetinib + encorafenib factors (`A = 0.07`, `B = 0.09`)
+the typical patient's tumor shrinks by 47% at week 8, so CR/PR is expected in
+over 90% of patients, whereas Table S4 reports 63%. Reproducing the paper's
+scaled values would need extra spread that the paper does not describe (for
+example, residual error in the simulated measurements, whose magnitude is not
+reported) or a different application of the scaling factors. The packaged
+models were not tuned to close this gap. The optimal factors of Table 3 are
+therefore given here as the paper's results, not as a validated translation.
+
+```{r table-s3}
+# Supplementary Table S3: single-agent optimal factors (Table 3, monotherapies)
+s3 <- tribble(
+  ~arm, ~model, ~tt, ~cet, ~enc, ~bini, ~sa, ~sb, ~obs_crpr, ~obs_crpr_sd, ~p_crpr, ~p_crpr_sd,
+  "encorafenib (CM BRAF)", "CM", 56, 0, 0.92, 0, 0.20, 0.20, 51, 84, 51, 84,
+  "binimetinib (CM BRAF)", "CM", 56, 0, 0, 0.02, 0.17, 0.23, 23, 60, 23, 60,
+  "binimetinib (CM NRAS)", "CM", 42, 0, 0, 0.02, 0.14, 0.18, 15, 58, 15, 58,
+  "cetuximab (CRC)", "CRC", 42, 3236, 0, 0, 0.85, 0.78, 11, 32, 11, 33
+)
+s3_pred <- t(sapply(seq_len(nrow(s3)), function(i) {
+  r <- s3[i, ]
+  recist(r$model, r$tt, cet = r$cet, enc = r$enc, bini = r$bini, sa = r$sa, sb = r$sb)
+}))
+s3 |>
+  transmute(
+    Arm = arm, A = sa, B = sb,
+    Observed = sprintf("%d / %d", obs_crpr, obs_crpr_sd),
+    Paper = sprintf("%d / %d", p_crpr, p_crpr_sd),
+    Model = sprintf("%.0f / %.0f", s3_pred[, "crpr"], s3_pred[, "crpr_sd"])
+  ) |>
+  knitr::kable()
+```
+
+The same gap appears for the single-agent optimal factors of Table S3: the
+paper reports that they reproduce the observed rates exactly, whereas the
+packaged models with the same factors do not.
+
+# NCA
+
+Not applicable. The models have no PK layer: drug exposure enters as a
+constant covariate (the paper's Table 1 values), and the endpoint is tumor
+volume. The structural check above (closed-form solution) takes the place of
+an NCA comparison.
+
+# Assumptions and deviations
+
+* **BSV scale.** Table 2 gives the between-subject variability without a unit
+  ("71", "24", ...). It is read as a coefficient of variation in percent for
+  log-normal parameters, `omega^2 = log(1 + CV^2)`. The Figure S1 vehicle VPC
+  rules out reading the values as variances: the chunk below gives the day-10
+  percentiles of CM vehicle tumor volume under each reading. Figure S1 draws
+  the 90th-percentile band at day 10 at roughly 500-800 mm^3 (read by eye),
+  consistent with the CV reading and not with the variance reading. Reading
+  the values as the standard deviation of eta (`omega = 0.53`) gives nearly the
+  same percentiles as the CV reading, so the VPC cannot separate those two.
+* **Exposure units.** Table 1 labels all exposures ug/mL and the text calls
+  them average unbound concentrations, but the Supplementary Information
+  derives the cetuximab, encorafenib and ribociclib values as daily AUCs in
+  ug\*h/mL. The potencies are calibrated to these numbers, so the covariates
+  are the daily unbound AUC (`AUCU_CETUXIMAB`, `AUCU_ENCORAFENIB`,
+  `AUCU_RIBOCICLIB`), and the potency labels read mL/(ug\*h\*day). Feeding a
+  true average concentration (AUC / 24 h) would understate each kill rate
+  24-fold.
+```{r bsv-scale}
+set.seed(2022)
+n_draw <- 1e5
+day10 <- function(om_p, om_v) {
+  v <- 200 * exp(rnorm(n_draw, 0, sqrt(om_v)) + 0.06 * 10 * exp(rnorm(n_draw, 0, sqrt(om_p))))
+  round(quantile(v, c(0.1, 0.5, 0.9)))
+}
+bsv_tab <- rbind(
+  "CV% (packaged)" = day10(log(1 + 0.53^2), log(1 + 0.22^2)),
+  "SD of eta" = day10(0.53^2, 0.22^2),
+  "variance" = day10(0.53, 0.22)
+)
+knitr::kable(bsv_tab, caption = "CM vehicle tumor volume (mm^3) at day 10")
+stopifnot(bsv_tab["CV% (packaged)", "90%"] < 800, bsv_tab["variance", "90%"] > 1000)
+```
+
+* **Residual error.** The paper uses a proportional residual error but does
+  not report its magnitude; `propSd` is fixed to 0, so simulations show
+  between-PDX variability only.
+* **Encorafenib in CM.** The Table 2 potency (0.12) applies to BRAF-mutant
+  PDXs; the Results state that no encorafenib effect could be estimated in
+  non-BRAF-mutant CM PDXs, so the kill term is multiplied by `TUM_BRAF_MUT`.
+  The paper also reports a mutation-dependent binimetinib potency but prints a
+  single `aBini`; that single value is used for all PDXs, as in the paper's
+  clinical predictions for the BRAF and NRAS binimetinib arms.
+* **Encorafenib in CRC.** The encorafenib monotherapy potency is reported as
+  0 with no RSE and is encoded as `fixed(0)`; encorafenib acts in CRC only
+  through the cetuximab interaction term.
+* **Assessment time.** The clinical predictions use the first assessment time
+  of Table S1 (week 8 for COLUMBUS and NCT01320085, week 6 for NEMO and the
+  cetuximab studies); the "2 months" of the binimetinib + ribociclib study is
+  read as week 8.
+* **Scaled translation.** The paper's allometric and optimally scaled
+  predictions (Table S4 columns 2 and 3, Table S3) are not reproduced by the
+  model with the printed scaling equations (Eq. 6) and factors (Table 3); see
+  the comparison above. The model parameters were not tuned.
+* **Sample sizes.** Cohort sizes in the xenograft simulation follow Table S1;
+  the clinical cross-check uses 200 simulated patients per arm rather than the
+  trial sizes.

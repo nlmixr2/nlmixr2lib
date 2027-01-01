@@ -63,7 +63,7 @@ Nakamura_2026_migraine_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the arm received placebo or a different active treatment).",
-      notes = "MBMA study-arm-level indicator. Selects emax_erenumab = -1.63 MMD and, with DOSE_HIGH = 1 (140 mg monthly), the extra e_dose_high_emax_erenumab = -0.303 MMD. Nakamura 2026 Table 1: 10 trials, 3030 patients, 70 mg monthly (8 arms) and 140 mg monthly (6 arms). Erenumab targets the CGRP receptor; the other three antibodies target the CGRP ligand.",
+      notes = "MBMA study-arm-level indicator. Selects emax_erenumab = -1.63 MMD and, with DOSE_HIGH = 1 (140 mg monthly), the extra cov_dose_high_emax_erenumab = -0.303 MMD. Nakamura 2026 Table 1: 10 trials, 3030 patients, 70 mg monthly (8 arms) and 140 mg monthly (6 arms). Erenumab targets the CGRP receptor; the other three antibodies target the CGRP ligand.",
       source_name = "DRUG = 2 (Nakamura 2026 Data S1 / Dataset S1)"
     ),
     TRT_FREMANEZUMAB = list(
@@ -87,7 +87,7 @@ Nakamura_2026_migraine_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the arm received placebo or a different active treatment).",
-      notes = "MBMA study-arm-level indicator. Selects emax_eptinezumab = -1.60 MMD and, with DOSE_HIGH = 1 (300 mg every 3 months), the extra e_dose_high_emax_eptinezumab = -0.391 MMD. Nakamura 2026 Table 1: 6 trials, 2790 patients, 100 mg every 3 months (6 arms) and 300 mg every 3 months (4 arms). The only intravenous antibody; route was screened as a covariate and not retained (Table S2 Model 15, dOFV -0.001).",
+      notes = "MBMA study-arm-level indicator. Selects emax_eptinezumab = -1.60 MMD and, with DOSE_HIGH = 1 (300 mg every 3 months), the extra cov_dose_high_emax_eptinezumab = -0.391 MMD. Nakamura 2026 Table 1: 6 trials, 2790 patients, 100 mg every 3 months (6 arms) and 300 mg every 3 months (4 arms). The only intravenous antibody; route was screened as a covariate and not retained (Table S2 Model 15, dOFV -0.001).",
       source_name = "DRUG = 5 (Nakamura 2026 Data S1 / Dataset S1)"
     ),
     DOSE_HIGH = list(
@@ -104,7 +104,7 @@ Nakamura_2026_migraine_mbma <- function() {
       type = "continuous",
       notes = paste(
         "MBMA study-arm-level covariate: the published arm's mean baseline, not an individual patient's. Arm values in Dataset S1 range 6.64-21.0 days/month; Table 1 medians by drug are 8.45 (erenumab), 11.4 (fremanezumab), 9.07 (galcanezumab) and 16.1 (eptinezumab), 9.45 for placebo. The scaling acts on the drug effect only (Data S1 'F=EPB+DEFF*BASED'), so a higher baseline predicts a larger reduction.",
-        "Reference as the source reports it: n/a -- power form (MIGRAINE_DAYS_BL / 9.3)^e_migraine_days_bl_emax; 9.3 is the reference value hard-coded in Data S1 ('BASED = (BASE/9.3)**THETA(5)'), so an arm at 9.3 days/month realises exactly the tabulated Emax."
+        "Reference as the source reports it: n/a -- power form (MIGRAINE_DAYS_BL / 9.3)^cov_migraine_days_bl_emax; 9.3 is the reference value hard-coded in Data S1 ('BASED = (BASE/9.3)**THETA(5)'), so an arm at 9.3 days/month realises exactly the tabulated Emax."
       ),
       source_name = "BASE (Nakamura 2026 Dataset S1); 'baseline MMD' (Eq. 7, Table 2 row theta_base)"
     ),
@@ -198,20 +198,20 @@ Nakamura_2026_migraine_mbma <- function() {
     # erenumab and eptinezumab only; the fremanezumab and galcanezumab
     # terms are THETA(117) / THETA(118) '0 FIXED' in Data S1.
     # ================================================================
-    e_dose_high_emax_erenumab <- -0.303
+    cov_dose_high_emax_erenumab <- -0.303
     label("Additional effect of erenumab 140 mg monthly over 70 mg on the drug effect (day/month)") # Table 2 'delta ERE (day)' = -0.303 (RSE 45.2%)
-    e_dose_high_emax_fremanezumab <- fixed(0)
+    cov_dose_high_emax_fremanezumab <- fixed(0)
     label("Additional effect of fremanezumab 675 mg every 3 months over 225 mg monthly on the drug effect (day/month)") # Data S1 THETA(117) '0 FIXED ; HIGH_FRE'; Table S2 Model 12 not retained
-    e_dose_high_emax_galcanezumab <- fixed(0)
+    cov_dose_high_emax_galcanezumab <- fixed(0)
     label("Additional effect of galcanezumab 240 mg monthly over 120 mg monthly on the drug effect (day/month)") # Data S1 THETA(118) '0 FIXED ; HIGH_GAL'; Table S2 Model 13 not retained
-    e_dose_high_emax_eptinezumab <- -0.391
+    cov_dose_high_emax_eptinezumab <- -0.391
     label("Additional effect of eptinezumab 300 mg over 100 mg every 3 months on the drug effect (day/month)") # Table 2 'delta EPT (day)' = -0.391 (RSE 14.2%)
 
     # ================================================================
     # Baseline-MMD power exponent on the whole drug effect (Eq. 7;
     # Data S1 'BASED = (BASE/9.3)**THETA(5)').
     # ================================================================
-    e_migraine_days_bl_emax <- 0.512
+    cov_migraine_days_bl_emax <- 0.512
     label("Power exponent on (MIGRAINE_DAYS_BL / 9.3) scaling the drug effect (unitless)") # Table 2 'theta base' = 0.512 (RSE 33.2%)
 
     # ================================================================
@@ -241,13 +241,13 @@ Nakamura_2026_migraine_mbma <- function() {
 
     # Nakamura 2026 Eq. 7: (E_max,j + delta_j * D_high) for the arm's drug.
     emax_arm <-
-      (emax_erenumab + e_dose_high_emax_erenumab * DOSE_HIGH) * TRT_ERENUMAB +
-      (emax_fremanezumab + e_dose_high_emax_fremanezumab * DOSE_HIGH) * TRT_FREMANEZUMAB +
-      (emax_galcanezumab + e_dose_high_emax_galcanezumab * DOSE_HIGH) * TRT_GALCANEZUMAB +
-      (emax_eptinezumab + e_dose_high_emax_eptinezumab * DOSE_HIGH) * TRT_EPTINEZUMAB
+      (emax_erenumab + cov_dose_high_emax_erenumab * DOSE_HIGH) * TRT_ERENUMAB +
+      (emax_fremanezumab + cov_dose_high_emax_fremanezumab * DOSE_HIGH) * TRT_FREMANEZUMAB +
+      (emax_galcanezumab + cov_dose_high_emax_galcanezumab * DOSE_HIGH) * TRT_GALCANEZUMAB +
+      (emax_eptinezumab + cov_dose_high_emax_eptinezumab * DOSE_HIGH) * TRT_EPTINEZUMAB
 
     # Eq. 7 baseline-MMD power term; 9.3 days/month is the Data S1 reference.
-    mmdfactor <- (MIGRAINE_DAYS_BL / 9.3)^e_migraine_days_bl_emax
+    mmdfactor <- (MIGRAINE_DAYS_BL / 9.3)^cov_migraine_days_bl_emax
 
     # Data S1 'IF(TIME.EQ.0) DEFF=0; IF(TIME.GT.0) DEFF=E_DRUG': the effect
     # is a step at the first dose, constant over the 6-month window.

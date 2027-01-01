@@ -71,7 +71,7 @@ table collects them in one place.
 | `lq` (Q/F) | 33.3 L/h | Table S2.1 |
 | `lvp` (V3/F) | 491 L | Table S2.1 |
 | `ltlag` (ALAG) | 0.221 h | Table S2.1 |
-| `e_wt_cl` | 0.402 | Table S2.1 "Cov Weight" |
+| `cov_wt_cl` | 0.402 | Table S2.1 "Cov Weight" |
 | `etalka`, `etalcl`, `etalvc`, `etalvp` | 0.058, 0.083, 0.490, 0.070 | Table S2.1 |
 | `propSd` (PK) | sqrt(0.092) | Table S2.1 "Sigma" |
 | Friberg chains, `ktr = kprol = kcirc = 4 / MTT`, all states start at Circ0 | -- | Material S2, Model formulation; Material S3 `$DES` |
@@ -87,7 +87,7 @@ table collects them in one place.
 | `lkout_phlebotomy` | -log(0.9) / 0.5 = 0.2107 1/h (fixed) | Methods: "lasting 30 min and with a total reduction of 10%" |
 | `prob_phlebotomy` (0 below 45%, logistic at or above) | -- | Equations 1 and 2 |
 | `logit_ref` (b0) | -29.957 | Results, Probabilistic model for phlebotomy events |
-| `e_hct_logit` (b1) | 0.601 per % | Results, Probabilistic model for phlebotomy events |
+| `cov_hct_logit` (b1) | 0.601 per % | Results, Probabilistic model for phlebotomy events |
 
 ```{r model}
 mod <- readModelDb("Tosca_2024_givinostat")

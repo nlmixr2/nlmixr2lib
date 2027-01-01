@@ -64,14 +64,14 @@ Oualha_2018_enoxaparin <- function() {
     lvc <- log(14.6)         ; label("Apparent central volume V/F at 70 kg and fbw=0 (L)")   # Table 3: V_TYP = 14.6 L for 70 kg BWPREOP and f_BW = 0 (RSE 27%)
 
     # Allometric exponents -- FIXED per Table 3 (theta_BW(CL) = 3/4, theta_BW(V) = 1).
-    e_wt_cl <- fixed(0.75)   ; label("BWPREOP allometric exponent on CL/F (unitless)") # Table 3: theta_BW(CL) = 0.75 (fixed)
-    e_wt_vc <- fixed(1)      ; label("BW(t) allometric exponent on V/F (unitless)")     # Table 3: theta_BW(V) = 1 (fixed)
+    cov_wt_cl <- fixed(0.75)   ; label("BWPREOP allometric exponent on CL/F (unitless)") # Table 3: theta_BW(CL) = 0.75 (fixed)
+    cov_wt_vc <- fixed(1)      ; label("BW(t) allometric exponent on V/F (unitless)")     # Table 3: theta_BW(V) = 1 (fixed)
 
     # ---- BW(t) evolution sub-model (Table 3 of Oualha 2018) ----------------
     # Post-operative bodyweight curve: BW(t) = (BWPREOP + PFA/1000) *
     # (1 - (1 - fbw) * t^hill_bw / (tbw50^hill_bw + t^hill_bw)).
     # Encoded under the canonical lfbw / lhill_bw / ltbw50 family registered
-    # alongside this paper in parameter-names.md section "Body-weight evolution".
+    # alongside this paper in data-raw/registers/parameters/ section "Body-weight evolution".
     lfbw     <- log(0.89)    ; label("Asymptotic fractional body-weight retention after fluid loss (unitless)") # Table 3: theta_fBW = 0.89 (RSE 1%)
     lhill_bw <- log(4.43)    ; label("Hill steepness of the BW(t) decline curve (unitless)")                    # Table 3: theta_Hill = 4.43 (RSE 7%)
     ltbw50   <- log(61.3)    ; label("Time to 50% of the post-operative BW loss (h)")                           # Table 3: theta_tBW50 = 61.3 h (RSE 18%)
@@ -109,8 +109,8 @@ Oualha_2018_enoxaparin <- function() {
     # ka is fixed; CL scaled allometrically by static BWPREOP (=WT);
     # V scaled allometrically by the time-varying BW(t).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT  / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (bwt / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT  / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (bwt / 70)^cov_wt_vc
 
     # ---- ODE system --------------------------------------------------------
     # depot holds absorbed dose (IU); central holds circulating drug (IU);

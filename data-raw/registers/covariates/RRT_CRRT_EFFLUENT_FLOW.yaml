@@ -38,6 +38,7 @@ example_models:
 - Roberts_2025_piperacillin.R
 - Roberts_2025_tazobactam.R
 - Tikiso_2023_linezolid.R
+- Scharf_2022_vancomycin.R
 notes: 'Reference: enters as a through-origin linear ratio `(RRT_CRRT_EFFLUENT_FLOW
   / ref)` or a power-centered ratio on the CRRT clearance arm, and is meaningful only
   while `RRT_CRRT_ACTIVE = 1`. Reference values observed: 2000 mL/h (2 L/h; Zurawska

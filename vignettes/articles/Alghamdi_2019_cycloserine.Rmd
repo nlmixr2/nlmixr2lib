@@ -70,9 +70,9 @@ below collects them in one place for review. Every value is taken from the
 | `lka` | 6.61 1/h (RSE 17.1%) | Table 2, row `k a (h-1)`, final model |
 | `lvc` (V/F at 59.0 kg) | 24.9 L (RSE 2.92%) | Table 2, row `V / F (liter)`; Results restates 24.9 L |
 | `lcl` (CL/F, healthy, CrCL 89.1) | 2.00 L/h (RSE 11.9%) | Table 2, row `CL/ F (liter/h)`; Results restates 2.00 L/h healthy and 1.03 L/h patients |
-| `e_wt_vc` | 1.00, fixed | Table 2, row `beta V, wt`; Results, "exponent fixed to 1" |
-| `e_patient_cl` | -0.660 (RSE 18.7%, P < 0.0001) | Table 2, row `beta CL, patients (vs HS)` |
-| `e_crcl_cl` | 0.413 (RSE 18.1%, P < 0.0001) | Table 2, row `beta CL, CrCL` |
+| `cov_wt_vc` | 1.00, fixed | Table 2, row `beta V, wt`; Results, "exponent fixed to 1" |
+| `cov_patient_cl` | -0.660 (RSE 18.7%, P < 0.0001) | Table 2, row `beta CL, patients (vs HS)` |
+| `cov_crcl_cl` | 0.413 (RSE 18.1%, P < 0.0001) | Table 2, row `beta CL, CrCL` |
 | `etaltlag` | 0.409 SD, squared to 0.167281 | Table 2, row `omega , T lag` |
 | `etalka` | 1.52 SD, squared to 2.3104 | Table 2, row `omega , k a` |
 | `etalvc` | 0.174 SD, squared to 0.030276 | Table 2, row `omega , V / F` |

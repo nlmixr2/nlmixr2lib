@@ -25,7 +25,7 @@ Wang_2019_lamotrigine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant valproic acid)",
-      notes = "Recorded per observation: 'Comedication status was recorded when the LTG concentration was determined during the study' (Subjects and Methods, 'Patients and Study Design'), so the indicator is time-varying within a subject. 157 of 419 observations (37.5%) were on LTG + VPA and a further 19 (4.5%) on LTG + VPA + RFP (Table 1). Enters CL/F as the fractional factor (1 + e_conmed_vpa_cl * CONMED_VPA) with e_conmed_vpa_cl = -0.386, i.e. a 38.6% reduction, consistent with valproate's inhibition of lamotrigine glucuronidation.",
+      notes = "Recorded per observation: 'Comedication status was recorded when the LTG concentration was determined during the study' (Subjects and Methods, 'Patients and Study Design'), so the indicator is time-varying within a subject. 157 of 419 observations (37.5%) were on LTG + VPA and a further 19 (4.5%) on LTG + VPA + RFP (Table 1). Enters CL/F as the fractional factor (1 + cov_conmed_vpa_cl * CONMED_VPA) with cov_conmed_vpa_cl = -0.386, i.e. a 38.6% reduction, consistent with valproate's inhibition of lamotrigine glucuronidation.",
       source_name = "VPA"
     ),
     CONMED_RIF = list(
@@ -33,7 +33,7 @@ Wang_2019_lamotrigine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant rifampicin)",
-      notes = "Recorded per observation at the LTG sampling time point, so time-varying within a subject; 57 of 419 observations (13.6%) were on LTG + RFP and a further 19 (4.5%) on LTG + VPA + RFP (Table 1). Wang 2019 defines no induction-onset lag: blood was drawn only at steady state after at least 7 days on the same dose (Methods, 'Patients and Study Design'), so the indicator represents chronic co-administration at post-induction equilibrium. Enters CL/F as the fractional factor (1 + e_conmed_rif_cl * CONMED_RIF) with e_conmed_rif_cl = 0.647, i.e. a 64.7% increase, attributed to induction of UGT1A4 / UGT2B7 glucuronidation.",
+      notes = "Recorded per observation at the LTG sampling time point, so time-varying within a subject; 57 of 419 observations (13.6%) were on LTG + RFP and a further 19 (4.5%) on LTG + VPA + RFP (Table 1). Wang 2019 defines no induction-onset lag: blood was drawn only at steady state after at least 7 days on the same dose (Methods, 'Patients and Study Design'), so the indicator represents chronic co-administration at post-induction equilibrium. Enters CL/F as the fractional factor (1 + cov_conmed_rif_cl * CONMED_RIF) with cov_conmed_rif_cl = 0.647, i.e. a 64.7% increase, attributed to induction of UGT1A4 / UGT2B7 glucuronidation.",
       source_name = "RFP"
     ),
     SNP_SLC22A1_RS628031_HOM = list(
@@ -41,7 +41,7 @@ Wang_2019_lamotrigine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (pooled 1222GG wild-type homozygotes and 1222GA heterozygotes)",
-      notes = "1 = 1222AA genotype, 0 = GG or GA. Recessive encoding: Wang 2019 retained only the AA stratum. Cohort frequencies (Table 3): GG 41 (46.1%), GA 43 (48.3%), AA 5 (5.6%). Enters CL/F as (1 + e_snp_slc22a1_rs628031_hom_cl * SNP_SLC22A1_RS628031_HOM) with e_snp_slc22a1_rs628031_hom_cl = -0.525, a 52.5% reduction. OCT1 mediates active uptake of lamotrigine into hepatocytes, so a loss-of-function variant slows clearance (Discussion, citing Dickens 2012 and Shikata 2007).",
+      notes = "1 = 1222AA genotype, 0 = GG or GA. Recessive encoding: Wang 2019 retained only the AA stratum. Cohort frequencies (Table 3): GG 41 (46.1%), GA 43 (48.3%), AA 5 (5.6%). Enters CL/F as (1 + cov_snp_slc22a1_rs628031_hom_cl * SNP_SLC22A1_RS628031_HOM) with cov_snp_slc22a1_rs628031_hom_cl = -0.525, a 52.5% reduction. OCT1 mediates active uptake of lamotrigine into hepatocytes, so a loss-of-function variant slows clearance (Discussion, citing Dickens 2012 and Shikata 2007).",
       source_name = "SLC22A1-1222AA"
     ),
     SNP_ABCG2_RS2231137_HOM = list(
@@ -49,7 +49,7 @@ Wang_2019_lamotrigine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (pooled 34GG wild-type homozygotes and 34GA heterozygotes)",
-      notes = "1 = 34AA genotype, 0 = GG or GA. Recessive encoding: Wang 2019 retained only the AA stratum. Cohort frequencies (Results, 'Frequencies of UGTs, MDR1, ABBC2, and SLC22A1 Genotyping Variants'): GG 36.0%, AA 13.5%. Enters V/F as (1 + e_snp_abcg2_rs2231137_hom_vc * SNP_ABCG2_RS2231137_HOM) with e_snp_abcg2_rs2231137_hom_vc = -0.420, a 42.0% reduction. Distinct SNP from the register's rs2231142 (Q141K, c.421C>A) entries.",
+      notes = "1 = 34AA genotype, 0 = GG or GA. Recessive encoding: Wang 2019 retained only the AA stratum. Cohort frequencies (Results, 'Frequencies of UGTs, MDR1, ABBC2, and SLC22A1 Genotyping Variants'): GG 36.0%, AA 13.5%. Enters V/F as (1 + cov_snp_abcg2_rs2231137_hom_vc * SNP_ABCG2_RS2231137_HOM) with cov_snp_abcg2_rs2231137_hom_vc = -0.420, a 42.0% reduction. Distinct SNP from the register's rs2231142 (Q141K, c.421C>A) entries.",
       source_name = "ABCG2-34AA"
     ),
     SNP_ABCB1_RS2032582_HOM = list(
@@ -65,7 +65,7 @@ Wang_2019_lamotrigine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (pooled 3435CC wild-type homozygotes and 3435CT heterozygotes)",
-      notes = "1 = 3435TT genotype, 0 = CC or CT. Cohort frequencies (Results): CC 47.2%, CT 38.2%, TT 14.6%. Used ONLY in combination with SNP_ABCB1_RS2032582_HOM (see that entry); the product of the two indicators enters V/F as (1 + e_snp_abcb1_2677tt_3435tt_vc * ...) with e_snp_abcb1_2677tt_3435tt_vc = 1.390, i.e. a 139% increase (2.39-fold).",
+      notes = "1 = 3435TT genotype, 0 = CC or CT. Cohort frequencies (Results): CC 47.2%, CT 38.2%, TT 14.6%. Used ONLY in combination with SNP_ABCB1_RS2032582_HOM (see that entry); the product of the two indicators enters V/F as (1 + cov_snp_abcb1_2677tt_3435tt_vc * ...) with cov_snp_abcb1_2677tt_3435tt_vc = 1.390, i.e. a 139% increase (2.39-fold).",
       source_name = "MDR1-C3435TT"
     )
   )
@@ -186,15 +186,15 @@ Wang_2019_lamotrigine <- function() {
     # the bootstrap CI, they agree exactly with the three other E values, and they
     # are the values corroborated by the Abstract's own percentages. See the
     # vignette Errata.
-    e_conmed_vpa_cl <- -0.386
+    cov_conmed_vpa_cl <- -0.386
     label("Fractional effect of concomitant valproic acid on CL/F (unitless)") # Table 4 'theta VPA on CL/F': -0.386 (%CV 19.1, bootstrap 95% CI -0.55 to -0.25)
-    e_conmed_rif_cl <- 0.647
+    cov_conmed_rif_cl <- 0.647
     label("Fractional effect of concomitant rifampicin on CL/F (unitless)") # Table 4 'theta RFP on CL/F': 0.647 (%CV 15.4, bootstrap 95% CI 0.48-0.86)
-    e_snp_slc22a1_rs628031_hom_cl <- -0.525
+    cov_snp_slc22a1_rs628031_hom_cl <- -0.525
     label("Fractional effect of SLC22A1 1222AA on CL/F (unitless)") # Table 4 'theta SLC22A1-1222AA on CL/F': -0.525 (%CV 29.5, bootstrap 95% CI -0.79 to -0.19)
-    e_snp_abcg2_rs2231137_hom_vc <- -0.420
+    cov_snp_abcg2_rs2231137_hom_vc <- -0.420
     label("Fractional effect of ABCG2 34AA on V/F (unitless)") # Table 4 'theta ABCG2-34AA on V/F': -0.420 (%CV 35.5, bootstrap 95% CI -0.65 to -0.14)
-    e_snp_abcb1_2677tt_3435tt_vc <- 1.390
+    cov_snp_abcb1_2677tt_3435tt_vc <- 1.390
     label("Fractional effect of MDR1 2677TT + 3435TT on V/F (unitless)") # Table 4 'theta MDR1-2677TT + C3435TT on V/F': 1.390 (%CV 43.0, bootstrap 95% CI 0.21-3.25)
 
     # IIV. Exponential ('The IIV was modeled with an exponential error model
@@ -227,9 +227,9 @@ Wang_2019_lamotrigine <- function() {
     # CL/F: three multiplicative fractional covariate factors, each reducing to 1
     # when the covariate is 0 (Wang 2019 Results, final-model equations).
     cl <- exp(lcl + etalcl) *
-      (1 + e_conmed_vpa_cl * CONMED_VPA) *
-      (1 + e_conmed_rif_cl * CONMED_RIF) *
-      (1 + e_snp_slc22a1_rs628031_hom_cl * SNP_SLC22A1_RS628031_HOM)
+      (1 + cov_conmed_vpa_cl * CONMED_VPA) *
+      (1 + cov_conmed_rif_cl * CONMED_RIF) *
+      (1 + cov_snp_slc22a1_rs628031_hom_cl * SNP_SLC22A1_RS628031_HOM)
 
     # V/F: the ABCG2 34AA factor, plus the COMBINED MDR1 covariate. Wang 2019
     # merged the 2677G>T and 3435C>T SNPs into a single variable
@@ -238,8 +238,8 @@ Wang_2019_lamotrigine <- function() {
     # indicators and is 1 only for subjects who are TT at both loci.
     mdr1TTTT <- SNP_ABCB1_RS2032582_HOM * SNP_ABCB1_RS1045642_HOM
     vc <- exp(lvc + etalvc) *
-      (1 + e_snp_abcg2_rs2231137_hom_vc * SNP_ABCG2_RS2231137_HOM) *
-      (1 + e_snp_abcb1_2677tt_3435tt_vc * mdr1TTTT)
+      (1 + cov_snp_abcg2_rs2231137_hom_vc * SNP_ABCG2_RS2231137_HOM) *
+      (1 + cov_snp_abcb1_2677tt_3435tt_vc * mdr1TTTT)
 
     kel <- cl / vc
 

@@ -66,19 +66,19 @@ Discussion's percentages.
 | Parameter / equation | Value | Source location |
 |---|---|---|
 | `lcl` (CL/F, CYP3A5 expresser) | log(28.2) L/h | Table 2, footnote a |
-| `e_cyp3a5_nonexpr_cl` | -0.466 | Table 2; Discussion "46.6% lower CL/F" |
+| `cov_cyp3a5_nonexpr_cl` | -0.466 | Table 2; Discussion "46.6% lower CL/F" |
 | `lvc` (Vc/F, male) | log(180) L | Table 2, footnote b |
-| `e_sexf_vc` | -0.345 | Table 2; Discussion "34.5% lower" |
+| `cov_sexf_vc` | -0.345 | Table 2; Discussion "34.5% lower" |
 | `lq` (Q/F) | log(51.0) L/h | Table 2 |
 | `lvp` (Vp/F) | log(1688) L | Table 2 |
 | `lfdepot` (F at 59 years) | fixed(log(1)) | Table 2 footnotes c, d; Results 3.2 |
-| `e_age_fdepot` | 0.0123 per year | Table 2; form from Figure 4A (see below) |
+| `cov_age_fdepot` | 0.0123 per year | Table 2; form from Figure 4A (see below) |
 | `lmtt` (ka = 1/MTT) | log(0.676) h | Table 2; Results 3.2; Figure 2 |
 | `ltlag` | log(0.369) h | Table 2 |
 | `lratio_pbmc_central` (R_C:PBMC) | log(1.96) | Table 2, footnote f; Equation 2 |
-| `e_cyp3a5_nonexpr_ratio_pbmc_central` | 0.424 | Table 2; Discussion "42.4% higher" |
-| `e_nr1i2_hom_ratio_pbmc_central` | 0.607 | Table 2; Discussion "60.7% higher" |
-| `e_sample_rbc_contam_ratio_pbmc_central` | 0.709 | Table 2; Results 3.2 "70.9% of R_C:PBMC without redness" |
+| `cov_cyp3a5_nonexpr_ratio_pbmc_central` | 0.424 | Table 2; Discussion "42.4% higher" |
+| `cov_nr1i2_hom_ratio_pbmc_central` | 0.607 | Table 2; Discussion "60.7% higher" |
+| `cov_sample_rbc_contam_ratio_pbmc_central` | 0.709 | Table 2; Results 3.2 "70.9% of R_C:PBMC without redness" |
 | `boxcox_lratio_pbmc_central` (lambda) | -2.50 | Table 2 |
 | `etalcl` | 0.210^2 | Table 2 IIV 21.0% |
 | `etalfdepot` | 0.410^2 | Table 2 IIV 41.0% |

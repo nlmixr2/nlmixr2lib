@@ -86,8 +86,8 @@ Bonifacio_2020_batiraxcept <- function() {
     lkm <- log(0.102); label("Concentration at half-maximal target-mediated elimination (ug/mL)") # Table 2: KM 102 ng/mL = 0.102 ug/mL (RSE 7.01)
 
     # Allometric exponents held at the stated values (not estimated)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Q and Vmax (unitless)") # Methods 'Model predictions of clinical PK/PD'; Supplement 'Scaling to Human Pharmacokinetics'
-    e_wt_vc <- fixed(1); label("Allometric exponent on VC and VP (unitless)") # Methods 'Model predictions of clinical PK/PD'; Supplement 'Scaling to Human Pharmacokinetics'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Q and Vmax (unitless)") # Methods 'Model predictions of clinical PK/PD'; Supplement 'Scaling to Human Pharmacokinetics'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on VC and VP (unitless)") # Methods 'Model predictions of clinical PK/PD'; Supplement 'Scaling to Human Pharmacokinetics'
 
     # PD: direct inhibitory sigmoid Emax on serum GAS6 (Supplement Table 2,
     # fit to time-matched monkey AVB-S6-500 / GAS6 pairs; not scaled to human)
@@ -111,11 +111,11 @@ Bonifacio_2020_batiraxcept <- function() {
 
   model({
     # Individual parameters with allometric scaling centred on 70 kg
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
     km <- exp(lkm + etalkm)
 
     rbase_target <- exp(lrbase_target)

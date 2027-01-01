@@ -1,5 +1,8 @@
 names:
 - plt
 role: Platelet cell-type suffix.
+example_models:
+- DeCarlo_2026_carboplatin.R
+- Fornari_2019_carboplatin_rat.R
 gloss: canonical platelet cell-type suffix
 section: Cell-type suffixes (Friberg multi-cell-type chains)

@@ -1,0 +1,20 @@
+names:
+- v_spleen_t50
+type: paper-named-param
+role: Time at which the adaptive spleen volume expansion function reaches its
+source_aliases:
+- alias: T50
+  note: '`T50` -- Willmer 2021 Figure 1B and Table 1 (''Variable 2'' for Exponential
+    Hill Equation).'
+  from: bullet
+- alias: B2
+  note: '`B2` -- Willmer 2021 Figure 1B and Table 1 (''Variable 2'' for Rational Square
+    Root Sigmoid, exact inflection time).'
+  from: bullet
+example_models:
+- Willmer_2021_clofazimine_mouse_hill.R
+- Willmer_2021_clofazimine_mouse_sqrt.R
+notes: Ratified 2026-12-07. Shared by both the exponential Hill and rational square-root
+  expansion forms because `B2` satisfies `f(B2) = B1 / 2` exactly.
+gloss: canonical half-maximum time of an adaptive spleen volume expansion
+section: Bare structural PK parameters

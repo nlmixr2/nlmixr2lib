@@ -1,0 +1,606 @@
+---
+title: "Circadian core clock in mouse liver and colorectal cancer cells (Hesse 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Circadian core clock in mouse liver and colorectal cancer cells (Hesse 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hesse et al. (2021) built a quantitative model of the mammalian core
+circadian clock, coupled it to the transcription of irinotecan-relevant
+genes, and added a cellular irinotecan PK-PD and cytotoxicity model to
+predict the time of day at which irinotecan is most toxic to colorectal
+cancer cells. The core-clock model was fitted separately to three
+datasets, and each fit is packaged here as its own model:
+
+```{r models}
+model_names <- c(
+  liver = "Hesse_2021_circadianClock_liver_qsp",
+  sw480 = "Hesse_2021_circadianClock_sw480_qsp",
+  sw620 = "Hesse_2021_circadianClock_sw620_qsp"
+)
+uis <- lapply(model_names, function(n) rxode2::rxode(readModelDb(n)))
+```
+
+* Citation: `r uis$liver$reference`
+* Article: <https://doi.org/10.1016/j.csbj.2021.08.051> (open access;
+  the model equations and parameters are in the Supplementary
+  Information, mmc1.pdf)
+* Descriptions:
+    * `r model_names[["liver"]]`: `r uis$liver$description`
+    * `r model_names[["sw480"]]`: `r uis$sw480$description`
+    * `r model_names[["sw620"]]`: `r uis$sw620$description`
+
+Only the core-clock layer is packaged. The clock-irinotecan gene network
+and the irinotecan PK-PD / cytotoxicity model are not, because the paper
+does not print the values needed to run them (see "Layers not packaged"
+below).
+
+# Population
+
+* **Mouse liver.** C57BL/6 male mice under 12 h light / 12 h dark. Mean
+  gene (RT-PCR, every 4 h to 48 h) and protein (absolute mass
+  spectrometry, every 4 h to 24 h) concentrations from Narumi et al.
+  2016, two mice per time point, converted to mol/L with a 1 pL cell
+  volume (Supplementary Section 1.3.1).
+* **SW480.** Human colon adenocarcinoma cell line from the primary tumour
+  (Dukes' B) of a 51-year-old man. RT-qPCR of PER2, REV-ERBA and BMAL1
+  9-54 h after medium-change synchronisation (3-h sampling, n = 3), in
+  control and shBMAL1 cells, combined with microarray Cry, Ror and Clock
+  time series and RNA-seq mean levels (main text, Methods and Results).
+* **SW620.** Lymph-node metastasis of the same patient, one year later;
+  same data types as SW480.
+
+The model is deterministic: there are no subjects, no inter-individual
+variability and no residual error. The `population` element of each
+model holds the same information:
+
+```{r population}
+str(uis$sw480$population)
+```
+
+# Model structure
+
+Eighteen ODEs (Supplementary Eqs. 1.1-1.18; state names in
+Supplementary Table 1) describe six clock genes in three cellular forms:
+
+* mRNA of *Per*, *Cry*, *Rev-Erb*, *Ror*, *Bmal* and *Clock*
+  (`per_mrna`, ..., `clock_mrna`), transcribed with Hill-type activation
+  by nuclear CLOCK/BMAL (*Per*, *Cry*, *Rev-Erb*, *Ror*) or nuclear ROR
+  (*Bmal*, *Clock*) and repression by nuclear PER/CRY or nuclear REV-ERB;
+  *Cry* is also repressed by REV-ERB;
+* cytoplasmic proteins (`*_cyt`), translated from the mRNA, which form
+  the CLOCK/BMAL and PER/CRY complexes by mass action;
+* nuclear proteins and complexes (`*_nuc`). Nuclear-transport terms in
+  the cytoplasmic equations are multiplied by the cytoplasm/nucleus
+  volume ratio `vfrac_cyt / vfrac_nuc` (Supplementary Section 1.1.5).
+
+Whole-cell protein concentrations, which the proteomics data measure,
+are the volume-weighted sums of Supplementary Eqs. 1.19-1.24
+(`per_tot`, `cry_tot`, `reverb_tot`, `ror_tot`, `bmal_tot`,
+`clock_tot`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its Supplementary
+Table 2 symbol, row and dataset column. The table below collects the
+equation sources and lists the parameter values of the three fits as
+read back from the packaged models.
+
+| Model element | Source |
+|---|---|
+| State variables | Supplementary Table 1 |
+| `clock_bmal_cyt`, `clock_bmal_nuc` | Supplementary Eqs. 1.1, 1.2 |
+| `clock_cyt` | Supplementary Eq. 1.3 |
+| `reverb_mrna`, `ror_mrna` (transcription terms `tx_reverb`, `tx_ror`) | Supplementary Eqs. 1.4, 1.5 |
+| `reverb_cyt`, `ror_cyt` | Supplementary Eqs. 1.6, 1.7 |
+| `reverb_nuc`, `ror_nuc` | Supplementary Eqs. 1.8, 1.9 |
+| `clock_mrna`, `bmal_mrna` (`tx_clock`, `tx_bmal`) | Supplementary Eqs. 1.10, 1.11 |
+| `bmal_cyt` | Supplementary Eq. 1.12 |
+| `per_mrna`, `cry_mrna` (`tx_per`, `tx_cry`) | Supplementary Eqs. 1.13, 1.14 |
+| `cry_cyt`, `per_cyt` | Supplementary Eqs. 1.15, 1.16 |
+| `per_cry_cyt`, `per_cry_nuc` | Supplementary Eqs. 1.17, 1.18 |
+| `*_tot` whole-cell proteins | Supplementary Eqs. 1.19-1.24 |
+| All parameters | Supplementary Table 2, columns Liver / SW480 / SW620 |
+
+```{r param-table}
+symbols <- c(
+  kdeg_clock_bmal_nuc = "dx1", kdeg_per_cry_nuc = "dx2", kdeg_reverb_nuc = "dx5",
+  kdeg_ror_nuc = "dx6", kdeg_per_mrna = "dy1", kdeg_cry_mrna = "dy2",
+  kdeg_reverb_mrna = "dy3", kdeg_ror_mrna = "dy4", kdeg_bmal_mrna = "dy5",
+  kdeg_clock_mrna = "dy6", kdeg_cry_cyt = "dz1", kdeg_per_cyt = "dz2",
+  kdeg_clock_cyt = "dz5", kdeg_reverb_cyt = "dz6", kdeg_ror_cyt = "dz7",
+  kdeg_bmal_cyt = "dz8", kon_clock_bmal = "kfz9", kon_per_cry = "kfz4",
+  koff_clock_bmal = "kdz9", koff_per_cry = "kdz4", vmax_per = "V1max",
+  vmax_cry = "V2max", vmax_reverb = "V3max", vmax_ror = "V4max",
+  vmax_bmal = "V5max", vmax_clock = "V6max", kact_per = "kt1", kinh_per = "ki1",
+  kact_cry = "kt2", kinh_cry = "ki2", kinh_cry_reverb = "ki21",
+  kact_reverb = "kt3", kinh_reverb = "ki3", kact_ror = "kt4", kinh_ror = "ki4",
+  kact_bmal = "kt5", kinh_bmal = "ki5", kact_clock = "kt6", kinh_clock = "ki6",
+  fold_per = "a", fold_cry = "d", fold_reverb = "g", fold_ror = "h",
+  fold_bmal = "i", fold_clock = "j", ktl_per = "kp1", ktl_cry = "kp2",
+  ktl_reverb = "kp3", ktl_ror = "kp4", ktl_bmal = "kp5", ktl_clock = "kp6",
+  kimp_per_cry = "kiz4", kimp_reverb = "kiz6", kimp_ror = "kiz7",
+  kimp_clock_bmal = "kiz9", kexp_clock_bmal = "kex1", kexp_per_cry = "kex2",
+  hill_act = "b", hill_inh = "c", hill_act_cry = "e", hill_inh_cry = "f",
+  hill_inh_cry_reverb = "f1", vfrac_cyt = "vc", vfrac_nuc = "vn"
+)
+theta <- lapply(uis, function(u) {
+  d <- u$iniDf[!is.na(u$iniDf$ntheta), ]
+  setNames(d$est, d$name)
+})
+stopifnot(
+  identical(names(theta$liver), names(theta$sw480)),
+  identical(names(theta$liver), names(theta$sw620)),
+  setequal(names(symbols), names(theta$liver))
+)
+param_tab <- data.frame(
+  parameter = names(theta$liver),
+  symbol = unname(symbols[names(theta$liver)]),
+  label = uis$liver$iniDf$label[match(names(theta$liver), uis$liver$iniDf$name)],
+  liver = signif(theta$liver, 7),
+  sw480 = signif(theta$sw480, 7),
+  sw620 = signif(theta$sw620, 7)
+)
+param_tab |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Supp. Table 2 symbol" = symbol,
+    "Description (units)" = label,
+    "Liver" = liver,
+    "SW480" = sw480,
+    "SW620" = sw620
+  ) |>
+  knitr::kable(row.names = FALSE)
+```
+
+## Units
+
+All states are concentrations in nmol/L and time is in hours, so every
+ODE term is in nmol/L/h:
+
+| Term | Units |
+|---|---|
+| transcription `vmax_x * (Hill ratio)` | nmol/L/h x unitless |
+| degradation, import, export, dissociation `k * state` | 1/h x nmol/L |
+| translation `ktl_x * mRNA` | 1/h x nmol/L |
+| complex formation `kon_x * protein1 * protein2` | L/(nmol*h) x (nmol/L)^2 |
+| Hill ratios `(state / k)^n` | (nmol/L / nmol/L)^unitless |
+
+The paper's figures plot mRNA in pmol/L and protein in nmol/L; the
+simulated mRNA below is multiplied by 1000 to match.
+
+# Simulation
+
+No initial conditions are published. Every state starts at 0 and the
+first 2000 h are discarded so that only the limit cycle remains.
+
+```{r simulate}
+state_names <- c(
+  "clock_bmal_cyt", "clock_bmal_nuc", "clock_cyt", "reverb_mrna", "ror_mrna",
+  "reverb_cyt", "ror_cyt", "reverb_nuc", "ror_nuc", "clock_mrna", "bmal_mrna",
+  "bmal_cyt", "per_mrna", "cry_mrna", "cry_cyt", "per_cyt", "per_cry_cyt",
+  "per_cry_nuc"
+)
+burn_in <- 2000
+window <- 120
+ev <- rxode2::et(c(seq(0, burn_in, by = 20), seq(burn_in, burn_in + window, by = 0.05)))
+
+solve_clock <- function(ui, inits = NULL) {
+  out <- as.data.frame(rxode2::rxSolve(
+    ui, ev,
+    inits = inits, atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+  ))
+  out <- out[out$time >= burn_in, ]
+  out$time <- out$time - burn_in
+  stopifnot(!anyNA(out[, state_names]))
+  out
+}
+sims <- lapply(uis, solve_clock)
+```
+
+## The limit cycle does not depend on the start
+
+Because the paper gives no initial conditions, the packaged models rely
+on the clock settling onto a single attractor. Restarting each model
+from every state at 1 nmol/L reaches the same cycle:
+
+```{r uniqueness}
+alt <- lapply(uis, solve_clock, inits = setNames(rep(1, length(state_names)), state_names))
+range_rel_diff <- vapply(names(uis), function(k) {
+  r0 <- vapply(state_names, function(s) range(sims[[k]][[s]]), numeric(2))
+  r1 <- vapply(state_names, function(s) range(alt[[k]][[s]]), numeric(2))
+  max(abs(r1 - r0) / pmax(abs(r0), 1e-12))
+}, numeric(1))
+range_rel_diff
+# Deterministic: both starts are solved to rtol 1e-10, so the extremes of
+# every state agree to well under 0.1%.
+stopifnot(all(range_rel_diff < 1e-3))
+```
+
+## Period
+
+```{r period}
+peak_times <- function(time, y) {
+  i <- which(diff(sign(diff(y))) == -2) + 1
+  time[i]
+}
+periods <- vapply(sims, function(s) mean(diff(peak_times(s$time, s$reverb_mrna))), numeric(1))
+round(periods, 2)
+stopifnot(
+  abs(periods[["liver"]] - 24.0) < 0.15,
+  abs(periods[["sw480"]] - 22.2) < 0.2,
+  abs(periods[["sw620"]] - 29.5) < 0.3
+)
+```
+
+The paper does not state the periods of the core-clock fits. The liver
+fit oscillates with a period of 24.0 h, as expected for a clock fitted to
+48 h of data from light-entrained mice. The cell-line periods (22.2 h for
+SW480, 29.5 h for SW620) are close to those the paper reports for the
+larger clock-irinotecan network refitted to the same cell lines (21.6 h
+and 28.8 h; main text, Results).
+
+# Replicating Figure 2: mouse liver
+
+The simulation is aligned to the figure's time axis by placing the
+*Rev-Erb* mRNA peak at ZT 7, where Figure 2 shows it. This alignment is
+for display only; the published time axis is relative to lights on, and
+the free-running model has no light input that would fix its phase.
+
+```{r align}
+align <- function(sim, peak_at, period) {
+  first_peak <- peak_times(sim$time, sim$reverb_mrna)[1]
+  shift <- first_peak - peak_at
+  if (shift < 0) shift <- shift + period
+  out <- sim[sim$time >= shift & sim$time <= shift + 60, ]
+  out$time <- out$time - shift
+  out
+}
+gene_cols <- c(
+  Per = "per_mrna", Cry = "cry_mrna", `Rev-Erb` = "reverb_mrna",
+  Ror = "ror_mrna", Bmal = "bmal_mrna", Clock = "clock_mrna"
+)
+prot_cols <- c(
+  PER = "per_tot", CRY = "cry_tot", `REV-ERB` = "reverb_tot",
+  ROR = "ror_tot", BMAL = "bmal_tot", CLOCK = "clock_tot"
+)
+to_long <- function(sim, cols, scale) {
+  out <- sim[, c("time", unname(cols))]
+  names(out) <- c("time", names(cols))
+  out <- tidyr::pivot_longer(out, -time, names_to = "species", values_to = "value")
+  out$value <- out$value * scale
+  out$species <- factor(out$species, levels = names(cols))
+  out
+}
+liver_aligned <- align(sims$liver, peak_at = 7, period = periods[["liver"]])
+```
+
+```{r fig2a, fig.cap = "Replicates Figure 2a of Hesse 2021: mouse-liver mRNA (pmol/L)."}
+ggplot(to_long(liver_aligned, gene_cols, 1000), aes(time, value)) +
+  geom_line(colour = "orange", linewidth = 1) +
+  facet_wrap(~species, nrow = 1, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 24, 48)) +
+  labs(x = "Zeitgeber time (h)", y = "Gene expression (pmol/L)")
+```
+
+```{r fig2b, fig.cap = "Replicates Figure 2b of Hesse 2021: mouse-liver whole-cell protein (nmol/L)."}
+ggplot(to_long(liver_aligned, prot_cols, 1), aes(time, value)) +
+  geom_line(colour = "orange", linewidth = 1) +
+  facet_wrap(~species, nrow = 1, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 24, 48)) +
+  labs(x = "Zeitgeber time (h)", y = "Protein concentration (nmol/L)")
+```
+
+The table compares the minimum and maximum of each simulated curve with
+the minimum and maximum of the published model curve, read by the
+maintainers from Figure 2 (to about the width of the plotted line, so a
+few percent).
+
+```{r fig2-table}
+liver_published <- tibble::tribble(
+  ~panel, ~species, ~pub_min, ~pub_max,
+  "mRNA (pmol/L)", "Per", 8, 45,
+  "mRNA (pmol/L)", "Cry", 33, 71,
+  "mRNA (pmol/L)", "Rev-Erb", 22, 208,
+  "mRNA (pmol/L)", "Ror", 25, 88,
+  "mRNA (pmol/L)", "Bmal", 1.3, 8.3,
+  "mRNA (pmol/L)", "Clock", 10, 27,
+  "protein (nmol/L)", "PER", 8, 46.5,
+  "protein (nmol/L)", "CRY", 47, 76,
+  "protein (nmol/L)", "REV-ERB", 9, 88,
+  "protein (nmol/L)", "ROR", 10.5, 34,
+  "protein (nmol/L)", "BMAL", 30.5, 48,
+  "protein (nmol/L)", "CLOCK", 27.5, 40.5
+)
+sim_range <- function(sim, cols, scale) {
+  data.frame(
+    species = names(cols),
+    sim_min = vapply(cols, function(v) min(sim[[v]]) * scale, numeric(1)),
+    sim_max = vapply(cols, function(v) max(sim[[v]]) * scale, numeric(1))
+  )
+}
+liver_sim <- rbind(
+  sim_range(sims$liver, gene_cols, 1000),
+  sim_range(sims$liver, prot_cols, 1)
+)
+liver_cmp <- dplyr::inner_join(liver_published, liver_sim, by = "species")
+stopifnot(nrow(liver_cmp) == 12)
+liver_cmp <- dplyr::mutate(
+  liver_cmp,
+  pct_min = 100 * (sim_min / pub_min - 1),
+  pct_max = 100 * (sim_max / pub_max - 1)
+)
+liver_cmp |>
+  dplyr::mutate(dplyr::across(c(sim_min, sim_max, pct_min, pct_max), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Panel" = panel, "Species" = species,
+    "Published min" = pub_min, "Simulated min" = sim_min, "Min diff (%)" = pct_min,
+    "Published max" = pub_max, "Simulated max" = sim_max, "Max diff (%)" = pct_max
+  ) |>
+  knitr::kable()
+```
+
+```{r fig2-check}
+# Deterministic solve. The peaks are read from Figure 2 to within a few
+# percent and sit on the steep flanks of high-order Hill terms, so 10%
+# bounds the transcription and rounding error of the 4-significant-digit
+# Table 2 values. Troughs are flatter in absolute terms but small, so the
+# same absolute misreading is a larger relative error: 30%. The PER
+# protein trough is the one curve whose published minimum (about 8 nmol/L)
+# sits clearly below the simulation (10.6 nmol/L); it is pinned separately.
+is_per <- liver_cmp$species == "PER"
+stopifnot(
+  all(abs(liver_cmp$pct_max) < 10),
+  all(abs(liver_cmp$pct_min[!is_per]) < 30),
+  liver_cmp$pct_min[is_per] > 20, liver_cmp$pct_min[is_per] < 45
+)
+```
+
+All twelve curves reproduce Figure 2: every peak is within 8% of the
+published curve (most within 5%), and the troughs within the reading accuracy of the
+figure except PER protein, whose published trough (about 8 nmol/L) is
+lower than the simulated 10.6 nmol/L.
+
+# Replicating Figure 3 and Supplementary Figure 2: SW480 and SW620
+
+Figure 3a/b show PER2, REV-ERBA and BMAL1 mRNA for the two cell lines,
+and Supplementary Figure 2a/b the remaining genes. The simulations below
+are aligned by putting the *Rev-Erb* mRNA peak where the figures show it
+(5 h after synchronisation for SW480, 16 h for SW620).
+
+```{r cell-align}
+cell_aligned <- dplyr::bind_rows(
+  dplyr::mutate(to_long(align(sims$sw480, 5, periods[["sw480"]]), gene_cols, 1000), line = "SW480"),
+  dplyr::mutate(to_long(align(sims$sw620, 16, periods[["sw620"]]), gene_cols, 1000), line = "SW620")
+)
+```
+
+```{r fig3ab, fig.height = 5, fig.cap = "Replicates Figure 3a-b and Supplementary Figure 2a-b of Hesse 2021: cell-line mRNA (pmol/L). Log scale, because the SW620 Per curve is three orders of magnitude above the others."}
+ggplot(cell_aligned, aes(time, value, colour = line)) +
+  geom_line(linewidth = 1) +
+  facet_grid(line ~ species, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c(SW480 = "#1f5f99", SW620 = "#6cb8e6")) +
+  scale_x_continuous(breaks = c(0, 24, 48)) +
+  labs(x = "Time since synchronisation (h)", y = "Gene expression (pmol/L)", colour = NULL) +
+  theme(legend.position = "none")
+```
+
+```{r cell-table}
+cell_published <- tibble::tribble(
+  ~line, ~species, ~figure, ~pub_min, ~pub_max,
+  "SW480", "Per", "Fig. 3a", 0.30, 0.85,
+  "SW480", "Rev-Erb", "Fig. 3a", 10.5, 18.3,
+  "SW480", "Bmal", "Fig. 3a", 1.9, 4.8,
+  "SW480", "Cry", "Supp. Fig. 2a", 5.4, 9.3,
+  "SW480", "Ror", "Supp. Fig. 2a", 4.4, 5.2,
+  "SW480", "Clock", "Supp. Fig. 2a", 15.5, 18.5,
+  "SW620", "Per", "Fig. 3b", 2.0, 3.0,
+  "SW620", "Rev-Erb", "Fig. 3b", 3.4, 4.7,
+  "SW620", "Bmal", "Fig. 3b", 1.8, 2.1,
+  "SW620", "Cry", "Supp. Fig. 2b", 7.4, 7.6,
+  "SW620", "Ror", "Supp. Fig. 2b", 1.40, 1.47,
+  "SW620", "Clock", "Supp. Fig. 2b", 9.4, 9.6
+)
+cell_sim <- dplyr::bind_rows(
+  dplyr::mutate(sim_range(sims$sw480, gene_cols, 1000), line = "SW480"),
+  dplyr::mutate(sim_range(sims$sw620, gene_cols, 1000), line = "SW620")
+)
+cell_cmp <- dplyr::inner_join(cell_published, cell_sim, by = c("line", "species"))
+stopifnot(nrow(cell_cmp) == 12)
+cell_cmp <- dplyr::mutate(
+  cell_cmp,
+  pub_mid = (pub_min + pub_max) / 2,
+  sim_mid = (sim_min + sim_max) / 2,
+  fold = sim_mid / pub_mid
+)
+cell_cmp |>
+  dplyr::select(line, species, figure, pub_min, pub_max, sim_min, sim_max, fold) |>
+  dplyr::mutate(dplyr::across(c(sim_min, sim_max, fold), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Cell line" = line, "Species" = species, "Source" = figure,
+    "Published min" = pub_min, "Published max" = pub_max,
+    "Simulated min" = sim_min, "Simulated max" = sim_max,
+    "Simulated / published mid-range" = fold
+  ) |>
+  knitr::kable()
+```
+
+```{r cell-check}
+reproduced <- (cell_cmp$line == "SW480" & cell_cmp$species != "Ror") |
+  (cell_cmp$line == "SW620" & cell_cmp$species %in% c("Rev-Erb", "Bmal", "Clock"))
+# Reproduced curves: mid-range within 25% of the figure (a deterministic
+# solve; the cell-line axes are coarser than Figure 2's).
+stopifnot(all(abs(log(cell_cmp$fold[reproduced])) < log(1.25)))
+# The curves that do not reproduce are off by an order of magnitude or
+# more. Pin that, so a corrected parameter value shows up here.
+stopifnot(all(abs(log(cell_cmp$fold[!reproduced])) > log(10)))
+```
+
+With the printed Supplementary Table 2 values:
+
+* **SW480** reproduces five of six mRNAs (Per, Cry, Rev-Erb, Bmal and
+  Clock, each within 25% of the published curve) and a period close to
+  the published one. *Ror* mRNA sits about 27-fold below the published
+  curve.
+* **SW620** reproduces *Rev-Erb*, *Bmal* and *Clock* and the damped,
+  long-period (about 29.5 h) oscillation. *Per* mRNA is about 1500-fold
+  above the published curve, *Cry* about 17-fold below and *Ror* about
+  40-fold above. *Per* mRNA is a dead end in this parameter set: PER
+  protein is in large excess over CRY, so the PER/CRY complex is limited
+  by CRY and the *Per* level does not feed back on the other genes. The
+  printed `vmax_per` (V1max = 5.5144 nmol/L/h) therefore affects only
+  *Per* mRNA and PER protein; dividing it by 1000 leaves the other five
+  genes unchanged but still does not reproduce the shape of the published
+  *Per* curve, so the discrepancy is not a simple unit slip and was not
+  corrected.
+
+The maintainers could not find the cause of these discrepancies in the
+paper. The cytoplasm/nucleus volume ratio is one candidate that was
+ruled out: the main text says the ratio "was set to 5" for both cell
+lines, while Supplementary Table 2 prints vc = 0.8 and vn = 0.2 (a ratio
+of 4). The printed fractions are used here; a ratio of 5 worsens the
+SW480 fit (period 26.3 h, *Per* and *Bmal* far outside the published
+curves) and does not repair SW620.
+
+# Replicating Figure 3c: liver versus SW480 versus SW620
+
+Figure 3c normalises each mRNA to its mesor and aligns the *Bmal1* peaks
+of liver and SW480. The paper reports that, after that alignment, PER2
+peaks about 5 h and REV-ERBA about 1 h apart between SW480 and liver.
+
+```{r fig3c, fig.height = 3, fig.cap = "Replicates Figure 3c of Hesse 2021: mesor-normalised mRNA, Bmal peaks of liver and SW480 aligned at 2 h."}
+align_bmal <- function(sim, period, at = 2) {
+  pk <- peak_times(sim$time, sim$bmal_mrna)[1]
+  shift <- pk - at
+  if (shift < 0) shift <- shift + period
+  out <- sim[sim$time >= shift & sim$time <= shift + 60, ]
+  out$time <- out$time - shift
+  out
+}
+norm_long <- function(sim, label) {
+  out <- to_long(sim, gene_cols[c("Per", "Rev-Erb", "Bmal")], 1)
+  out <- dplyr::mutate(dplyr::group_by(out, species), value = value / ((min(value) + max(value)) / 2))
+  dplyr::mutate(dplyr::ungroup(out), system = label)
+}
+cmp3c <- dplyr::bind_rows(
+  norm_long(align_bmal(sims$liver, periods[["liver"]]), "Liver"),
+  norm_long(align_bmal(sims$sw480, periods[["sw480"]]), "SW480"),
+  norm_long(align(sims$sw620, 16, periods[["sw620"]]), "SW620")
+)
+ggplot(cmp3c, aes(time, value, colour = system)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~species, nrow = 1) +
+  scale_colour_manual(values = c(Liver = "orange", SW480 = "#1f5f99", SW620 = "#6cb8e6")) +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 48)) +
+  labs(x = "Time (h)", y = "Gene expression / mesor", colour = NULL)
+```
+
+```{r phase-shift}
+first_peak_after_bmal <- function(sim, col) {
+  b <- peak_times(sim$time, sim$bmal_mrna)[1]
+  p <- peak_times(sim$time, sim[[col]])
+  p[p >= b][1] - b
+}
+phase <- vapply(c(per = "per_mrna", reverb = "reverb_mrna"), function(col) {
+  first_peak_after_bmal(sims$sw480, col) - first_peak_after_bmal(sims$liver, col)
+}, numeric(1))
+round(phase, 1)
+# Main text: 5 h for PER2 and 1 h for REV-ERBA. The published shifts are
+# quoted to the hour, so 1.5 h bounds rounding plus reading the peak on
+# the 0.05 h output grid.
+stopifnot(abs(abs(phase[["per"]]) - 5) < 1.5, abs(abs(phase[["reverb"]]) - 1) < 1.5)
+```
+
+Relative amplitudes shrink from liver to SW480 to SW620, as the paper
+describes. After aligning *Bmal*, *Per* peaks 6.3 h and *Rev-Erb* 1.8 h
+earlier in SW480 than in liver, close to the 5 h (PER2) and 1 h
+(REV-ERBA) the paper reports.
+
+# Layers not packaged
+
+The paper's other two layers cannot be run from what it prints:
+
+* **Clock-irinotecan transcription network** (Supplementary Eqs.
+  3.1-3.19, Table 6; 39 ODEs). Table 6 omits the protein parameters of
+  UGT1A1, CES2, ABCB1 and ABCC1, and its post-transcriptional chain
+  parameters do not match the symbols of Eqs. 3.13-3.19 (Table 6 prints
+  `d_CesStar` and `d_ToCesStar`; the equations use `s_Ces*`, `d_Ces*`,
+  `s_Abcc*` and `d_Abcc*`). Eq. 3.2 prints `k_i4` in the *Rev-Erb* term
+  where the core clock uses `k_i3`. No initial conditions are given, and
+  from generic starts Table 6's three-significant-digit SW480 values
+  settle to a non-oscillating steady state.
+* **Irinotecan cellular PK-PD and cytotoxicity** (Supplementary Eqs.
+  3.20-3.31). The cellular PK-PD constants are inherited from Ballesta
+  et al. 2011 (PLoS Comput Biol, PMC3169519) and Dulong et al. 2015 (Mol
+  Cancer Ther, doi:10.1158/1535-7163.MCT-15-0129). Nineteen values that
+  Hesse et al. fitted are not printed anywhere in the paper, the
+  Supplementary Information or the figures: the refitted formation rate
+  of the irreversible TOP1-DNA-SN-38 complex, the twelve circadian
+  protein-degradation parameters of Eq. 3.29 (magnitude, amplitude and
+  phase for UGT1A1, CES2, ABCB1 and ABCC1), and the six proliferation and
+  circadian-apoptosis parameters of Eqs. 3.30-3.31 (`k_prol`,
+  `k_control`, `p_treat`, `k_apop`, `A_apop`, `phi_apop`), together with
+  the initial cell counts. Their names appear in the Sobol sensitivity
+  plot of Supplementary Figure 9, but their values do not.
+
+These layers can be added once the missing values are available from
+the authors or the upstream papers.
+
+# Assumptions and deviations
+
+* **Initial conditions.** Not published. Every state starts at 0; the
+  limit cycle is independent of the start (checked above from two
+  starts; the maintainers also checked eight random log-uniform starts
+  between 1e-4 and 100 nmol/L for SW620). Discard at least 2000 h before
+  reading the oscillation.
+* **Phase.** The free-running model has no light or synchronisation
+  input, so its phase on the figures' time axes is set here by aligning
+  one peak to the published figure; this is display only and no
+  validation check depends on it except the Figure 3c phase differences,
+  which are relative.
+* **Units of the complex-formation rates.** Supplementary Table 2 labels
+  `kfz9` and `kfz4` "nmol x L^-1 x hours^-1"; as second-order mass-action
+  rates in Eqs. 1.1, 1.3, 1.12 and 1.15-1.17 they must be L/(nmol*h),
+  which is how they are labelled in the model files. The values are
+  unchanged.
+* **Units of Figure 2b.** The Figure 2 caption says the protein panel is
+  in pmol/L; its axis and the model give nmol/L.
+* **Units of production rates.** Table 2 gives the translation rates
+  `kp1`-`kp6` in "molecules x mRNA^-1 x hour^-1", which, with mRNA and
+  protein both in nmol/L, is 1/h.
+* **Volume scaling.** Nuclear-transport terms of the cytoplasmic
+  equations are multiplied by vc/vn exactly as printed in Eqs. 1.1, 1.6,
+  1.7 and 1.17, including the export term into the cytoplasm.
+* **Volume ratio of the cell lines.** Table 2's vc = 0.8, vn = 0.2 (ratio
+  4) are used, not the ratio of 5 quoted in the main text; see above.
+* **Fixed parameters.** `fold_bmal` (i = 12 in all three fits, and the
+  only Hill or fold parameter missing from the Supplementary Figure 1
+  sensitivity list) and the two volume fractions are encoded as
+  `fixed()`; this agrees with the main text's count of 58 estimated
+  parameters out of the 64 in Table 2 for liver, where V3max, V4max and
+  V6max were also derived from the Bmal1-/- data (Supplementary Eqs.
+  1.25-1.27) rather than estimated. In the liver fit `hill_act` (b = 8)
+  and `hill_inh_cry_reverb` (f1 = 1) sit on the bounds of the estimation
+  interval [1, 8].
+* **SW480 shBMAL1 fit.** The SW480 knock-down fit shares every parameter
+  with the control fit except Bmal basal transcription, which was 375-fold
+  lower (main text); the knock-down value of that parameter is not
+  printed, so only the control fit is packaged.
+* **Cell-line discrepancies.** SW480 *Ror* and SW620 *Per*, *Cry* and
+  *Ror* mRNA do not reproduce the published curves with the printed
+  values (see above). The values are packaged as printed and were not
+  tuned.

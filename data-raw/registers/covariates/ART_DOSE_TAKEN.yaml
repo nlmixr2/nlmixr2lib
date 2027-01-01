@@ -1,0 +1,25 @@
+names:
+- ART_DOSE_TAKEN
+type: binary
+scope: general
+units: (binary)
+description: 'Daily antiretroviral-therapy adherence indicator: 1 = the prescribed
+  ART dose was taken on that day, 0 = the dose was missed. Time-varying, one value
+  per treatment day (or one record per change, carried forward). The days with
+  `ART_DOSE_TAKEN = 0` are the missed-dose set of an adherence pattern, random or
+  regular, so one column encodes any pattern a simulation needs.'
+reference_category: 1 (dose taken; full adherence).
+example_models:
+- Xiao_2017_hiv_art_qsp.R
+notes: 'Used where a model reads adherence day by day rather than as a summary rate.
+  In `Xiao_2017_hiv_art_qsp.R` it gates the growth of an effective-time-on-ART state,
+  so the treatment benefit index stays flat on missed days, and the cumulative count
+  of missed days scales drug sensitivity and efficacy (Xiao 2017 Eqs. 14-18); the
+  column is read only after ART starts. Setting it to 1 throughout gives full adherence.
+  Distinct from `ADHERENCE_VAS` (a self-reported 0-100% score over a recall period)
+  and from `SELFADMIN` (whether a single administered dose was observed). In a PK
+  model a missed dose is an absent dose record, not this column; this column is for
+  models with no explicit dosing whose drug effect depends on whether treatment was
+  taken.'
+gloss: canonical for daily ART dose-taken (adherence) indicator
+section: Disease / treatment history

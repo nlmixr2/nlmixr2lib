@@ -87,10 +87,10 @@ Hayashi_1998_epoetinBeta <- function() {
 
     # Covariate effects (power form: param * (cov/cov_ref)^exp).
     # All estimated by the paper with reported SE (Table 4); not held fixed.
-    e_wt_ka    <- -1.92;  label("Power exponent of (WT/62) on apparent ka (unitless)")                                # Table 4 (theta_ka^WT; SE 0.95)
-    e_wt_cl_vc <-  0.776; label("Shared power exponent of (WT/62) on apparent CL/F and V/F (unitless)")                # Table 4 (theta_V/F^WT; SE 0.235; propagated to CL/F via CL = ke * V/F)
-    e_creat_cl <- -0.542; label("Power exponent of (CREAT/0.98) on apparent CL/F; from k_e covariate model (unitless)") # Table 4 (theta_ke^Cr; SE 0.288)
-    e_age_cl   <- -1.13;  label("Power exponent of (AGE/22.7) on apparent CL/F; from k_e covariate model (unitless)")   # Table 4 (theta_ke^Age; SE 0.69)
+    cov_wt_ka    <- -1.92;  label("Power exponent of (WT/62) on apparent ka (unitless)")                                # Table 4 (theta_ka^WT; SE 0.95)
+    cov_wt_cl_vc <-  0.776; label("Shared power exponent of (WT/62) on apparent CL/F and V/F (unitless)")                # Table 4 (theta_V/F^WT; SE 0.235; propagated to CL/F via CL = ke * V/F)
+    cov_creat_cl <- -0.542; label("Power exponent of (CREAT/0.98) on apparent CL/F; from k_e covariate model (unitless)") # Table 4 (theta_ke^Cr; SE 0.288)
+    cov_age_cl   <- -1.13;  label("Power exponent of (AGE/22.7) on apparent CL/F; from k_e covariate model (unitless)")   # Table 4 (theta_ke^Age; SE 0.69)
 
     # Apparent endogenous EPO production rate (mesor) with fixed circadian
     # sinusoid. The paper estimates three period-specific E/F values:
@@ -132,10 +132,10 @@ Hayashi_1998_epoetinBeta <- function() {
 
     # Individual PK parameters. Reparameterised CL/F, V/F per the
     # algebraic identity CL/F = k_e * V/F (see ini-block comment).
-    ka  <- exp(lka + etalka) * (WT / wt_ref)^e_wt_ka
-    cl  <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl_vc *
-           (CREAT / creat_ref)^e_creat_cl * (AGE / age_ref)^e_age_cl
-    vc  <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_cl_vc
+    ka  <- exp(lka + etalka) * (WT / wt_ref)^cov_wt_ka
+    cl  <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl_vc *
+           (CREAT / creat_ref)^cov_creat_cl * (AGE / age_ref)^cov_age_cl
+    vc  <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_cl_vc
     kel <- cl / vc
 
     # Endogenous EPO production (IU/h) with circadian sinusoidal modulation.

@@ -17,7 +17,7 @@ notes: Founding example Penney 2025 (Eq 2). Named into the free-target family be
   it is not matched by `targetLocationRegex`, which admits only `csf` / `isf` / `peripheral<n>`,
   so it is registered explicitly. Use this only when the free CD3 pool is an ODE STATE.
   Betts 2019 and Poels 2025 instead derive free CD3 algebraically from a T-cell density
-  and a per-cell receptor count (see `parameter-names.md` `cd3_receptors`), which
+  and a per-cell receptor count (see `data-raw/registers/parameters/` `cd3_receptors`), which
   needs no compartment; Penney 2025 needs the state because CD3 is depleted by internalisation
   of the drug-CD3 dimer and resupplied by synthesis, so its level is drug-dependent.
   Baseline is `cd3_receptors * tcell_blood / N_A`, the same conversion the derived

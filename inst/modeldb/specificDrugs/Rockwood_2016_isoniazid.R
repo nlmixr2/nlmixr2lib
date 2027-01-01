@@ -182,14 +182,14 @@ Rockwood_2016_isoniazid <- function() {
     label("Oral bioavailability F, the reference (fraction)") # Table 3 'Bioavailability (F)' = 1 (fixed)
 
     # Allometric exponents (Methods: 'as suggested by Anderson and Holford').
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of FFM on CL/F and Q/F (unitless)") # Anderson and Holford, Methods ref. 29
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on both volumes (unitless)") # Anderson and Holford, Methods ref. 29
 
     # Fractional change reproducing the Table 3 typical CL/F values:
     # 20.02 / 26.0 - 1 = -0.23.
-    e_hiv_pos_cl <- -0.23
+    cov_hiv_pos_cl <- -0.23
     label("Fractional change in CL/F in HIV-1-infected patients (unitless)") # Table 3 CL/F 20.02 vs 26.0 L/h ('23% decrease')
 
     # Monolix reports omega, the SD of the log-normal eta; Table 3 prints it
@@ -220,10 +220,10 @@ Rockwood_2016_isoniazid <- function() {
     ntr <- exp(lntr)
     ka <- exp(lka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot)
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl * (1 + e_hiv_pos_cl * HIV_POS)
-    q <- exp(lq) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
-    vp <- exp(lvp) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl * (1 + cov_hiv_pos_cl * HIV_POS)
+    q <- exp(lq) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
+    vp <- exp(lvp) * (FFM / 45)^cov_ffm_vc
 
     kel <- cl / vc
     k12 <- q / vc

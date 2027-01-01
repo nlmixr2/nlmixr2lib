@@ -149,17 +149,17 @@ Hartmann_2026_nintedanib_adult_fvcz <- function() {
   ini({
     rbase <- -1.86; label("Typical baseline FVC Z-score, 65.44-year-old non-SENSCIS, not Korean, Indian or Japanese; Z-score (unitless)") # Table 5 'Baseline' = -1.86 Z-score (RSE 1.52%), footnote a
     slope_placebo <- -0.309; label("Typical annual rate of change in FVC Z-score under placebo, non-SENSCIS; Z-score per year (1/year)") # Table 5 'Slope' = -0.309 Z-score/year (RSE 4.59%)
-    e_study_senscis_slope_placebo <- -0.450; label("Fractional change in the placebo slope for SENSCIS (unitless)") # Table 5 'SENSCIS on slope' = -0.450 (RSE 13.0%)
+    cov_study_senscis_slope_placebo <- -0.450; label("Fractional change in the placebo slope for SENSCIS (unitless)") # Table 5 'SENSCIS on slope' = -0.450 (RSE 13.0%)
 
     emax <- 0.324; label("Maximum improvement in the annual rate of change in FVC Z-score; Z-score per year (1/year)") # Table 5 'Z-score at maximum drug effect (Emax)' = 0.324 Z-score/year (RSE 16.7%)
     ec50 <- 10.4; label("Steady-state trough concentration producing half of Emax (nM)") # Table 5 'EC50' = 10.4 nM (RSE 45.1%)
 
-    e_age_rbase <- 0.0217; label("Fractional increase of baseline toward zero per year of (AGE - 65.44) (1/year)") # Table 5 'Age on Baseline' = 0.0217 Fract. Increase/year (RSE 6.35%); Data S1 (1 - 0.0217*(AGE - 65.44))
-    e_korean_rbase <- -0.344; label("Fractional increase of baseline toward zero for Korean ethnicity (unitless)") # Table 5 'Korean on Baseline' = -0.344 Fraction increase (RSE 16.9%); Data S1 (1 + 0.344)
-    e_indian_rbase <- -0.319; label("Fractional increase of baseline toward zero for Indian ethnicity (unitless)") # Table 5 'Indian on Baseline' = -0.319 Fraction increase (RSE 24.0%); Data S1 (1 + 0.319)
-    e_japanese_rbase <- 0.146; label("Fractional increase of baseline toward zero for Japanese ethnicity (unitless)") # Table 5 'Japanese on Baseline' = 0.146 Fraction increase (RSE 27.0%); Data S1 (1 - 0.146)
-    e_study_senscis_rbase <- 0.104; label("Fractional increase of baseline toward zero for SENSCIS (unitless)") # Table 5 'SENSCIS on Baseline' = 0.104 Fraction increase (RSE 26.2%); Data S1 (1 - 0.104)
-    e_japanese_slope_placebo <- 0.463; label("Fractional change in the placebo slope for Japanese ethnicity (unitless)") # Table 5 'Japanese on slope' = 0.463 (RSE 23.4%); Data S1 (1 + 0.463)
+    cov_age_rbase <- 0.0217; label("Fractional increase of baseline toward zero per year of (AGE - 65.44) (1/year)") # Table 5 'Age on Baseline' = 0.0217 Fract. Increase/year (RSE 6.35%); Data S1 (1 - 0.0217*(AGE - 65.44))
+    cov_korean_rbase <- -0.344; label("Fractional increase of baseline toward zero for Korean ethnicity (unitless)") # Table 5 'Korean on Baseline' = -0.344 Fraction increase (RSE 16.9%); Data S1 (1 + 0.344)
+    cov_indian_rbase <- -0.319; label("Fractional increase of baseline toward zero for Indian ethnicity (unitless)") # Table 5 'Indian on Baseline' = -0.319 Fraction increase (RSE 24.0%); Data S1 (1 + 0.319)
+    cov_japanese_rbase <- 0.146; label("Fractional increase of baseline toward zero for Japanese ethnicity (unitless)") # Table 5 'Japanese on Baseline' = 0.146 Fraction increase (RSE 27.0%); Data S1 (1 - 0.146)
+    cov_study_senscis_rbase <- 0.104; label("Fractional increase of baseline toward zero for SENSCIS (unitless)") # Table 5 'SENSCIS on Baseline' = 0.104 Fraction increase (RSE 26.2%); Data S1 (1 - 0.104)
+    cov_japanese_slope_placebo <- 0.463; label("Fractional change in the placebo slope for Japanese ethnicity (unitless)") # Table 5 'Japanese on slope' = 0.463 (RSE 23.4%); Data S1 (1 + 0.463)
 
     etaRUV ~ 0.173056 # Table 5 'IIV RUV' CV = 0.416 (RSE 2.22%, shrinkage 5.65%); 0.416^2
     etarbase + etaslope_placebo ~ c(1.3456, 0.0537776, 0.1444) # Table 5 'IIV Baseline' SD = 1.16 (shrinkage 0.168%), 'IIV Slope' SD = 0.380 (shrinkage 8.98%), 'COR' = 0.122; 1.16^2, 0.122*1.16*0.380, 0.380^2
@@ -169,15 +169,15 @@ Hartmann_2026_nintedanib_adult_fvcz <- function() {
   model({
     # Data S1 FVC Z-score baseline equation.
     base_fvcz <- rbase *
-      (1 - e_age_rbase * (AGE - 65.44)) *
-      (1 - e_study_senscis_rbase * STUDY_SENSCIS) *
-      (1 - e_korean_rbase * RACE_KOREAN) *
-      (1 - e_indian_rbase * RACE_INDIAN) *
-      (1 - e_japanese_rbase * RACE_JAPANESE) + etarbase
+      (1 - cov_age_rbase * (AGE - 65.44)) *
+      (1 - cov_study_senscis_rbase * STUDY_SENSCIS) *
+      (1 - cov_korean_rbase * RACE_KOREAN) *
+      (1 - cov_indian_rbase * RACE_INDIAN) *
+      (1 - cov_japanese_rbase * RACE_JAPANESE) + etarbase
 
     slope_i <- slope_placebo *
-      (1 + e_study_senscis_slope_placebo * STUDY_SENSCIS) *
-      (1 + e_japanese_slope_placebo * RACE_JAPANESE) + etaslope_placebo
+      (1 + cov_study_senscis_slope_placebo * STUDY_SENSCIS) *
+      (1 + cov_japanese_slope_placebo * RACE_JAPANESE) + etaslope_placebo
 
     dreff <- emax * CTROUGH / (ec50 + CTROUGH)
 

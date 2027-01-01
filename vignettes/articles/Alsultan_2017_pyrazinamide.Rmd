@@ -65,9 +65,9 @@ The table below collects the entries in one place.
 | `lcl` (CL/F at 70 kg) | 5.06 L/h | Table 3 final-model row "CL/F (liters/h [% RSE])" |
 | `lvc` (V/F at 70 kg, female) | 46.5 L | Table 3 final-model row "V/F (liters [% RSE]) Females" |
 | Male V/F at 70 kg (= 46.5 * exp(0.148)) | 53.9 L (paper quotes 54.2 L) | Table 3 final model and footnote a |
-| `e_wt_cl` (allometric WT exponent on CL/F, fixed) | 0.75 | Results paragraph "fixed exponents of 1 and 0.75" + Table 3 footnote a equation |
-| `e_wt_vc` (allometric WT exponent on V/F, fixed) | 1 | Results paragraph "fixed exponents of 1 and 0.75" + Table 3 footnote a equation |
-| `e_sex_vc` (exponential coefficient of male sex on V/F) | 0.148 | Table 3 footnote a equation: `0.148 * sex(male)` |
+| `cov_wt_cl` (allometric WT exponent on CL/F, fixed) | 0.75 | Results paragraph "fixed exponents of 1 and 0.75" + Table 3 footnote a equation |
+| `cov_wt_vc` (allometric WT exponent on V/F, fixed) | 1 | Results paragraph "fixed exponents of 1 and 0.75" + Table 3 footnote a equation |
+| `cov_sex_vc` (exponential coefficient of male sex on V/F) | 0.148 | Table 3 footnote a equation: `0.148 * sex(male)` |
 | IIV ka (CV%) | 220% | Table 3 final-model row "IIV for ka (% CV)" |
 | IIV V/F (CV%) | 10.9% | Table 3 final-model row "IIV for V/F (% CV)" |
 | IIV CL/F (CV%) | 23% | Table 3 final-model row "IIV for CL/F (% CV)" |

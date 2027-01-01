@@ -1,0 +1,21 @@
+names:
+- AUCU_RIBOCICLIB
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Unbound ribociclib plasma area under the concentration-time curve per
+  24 h (daily AUC), carried as a constant per-subject exposure that drives a linear
+  drug-kill term in a tumor-growth-inhibition (TGI) model. Baaz 2022 computed total
+  daily AUC from a one-compartment mouse PK model (16 ug*h/mL for 250 mg/kg once daily)
+  and from the clinical efficacy study (about 4 ug*h/mL at 200 mg once daily, steady
+  state), and multiplied by the in vitro unbound fraction (0.2 in mouse, 0.3 in human).
+  Ribociclib is an oral CDK4/6 inhibitor. Units: document per-model via `covariateData[[AUCU_RIBOCICLIB]]$units`.'
+example_models: Baaz_2022_binimetinib_encorafenib_ribociclib_mouse.R
+notes: 'Reference: enters linearly, `kdrug_ribociclib * AUCU_RIBOCICLIB`; set to 0
+  for records without ribociclib. Baaz 2022 Table 1 values: 3.2 (mouse) and 1.2 (human).
+  Specific scope. Member of the `AUCU_<DRUG>` family (`AUCU_VALE`), with the unboundness
+  marked in the stem. Do not feed a true average concentration (AUC / 24 h): the Baaz
+  2022 potency would then be mis-scaled by a factor of 24.'
+gloss: canonical for unbound ribociclib daily AUC used as a constant tumor-growth-inhibition
+  driver
+section: Drug exposure metrics

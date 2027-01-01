@@ -43,7 +43,7 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     "Parameter values: Table 4, 'PP-NRS' column.",
     "Included trials, arm sizes and the per-arm IGA severity split: Table 3.",
     "Covariate functional form: reconstructed from Fig. 4A and 4C - the paper",
-    "never prints the covariate equation. See the e_igamod_edrug_nemolizumab",
+    "never prints the covariate equation. See the cov_igamod_edrug_nemolizumab",
     "note in ini().",
     sep = " "
   )
@@ -228,9 +228,9 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     label("Maximum nemolizumab effect on the logit scale at the reference arm severity (unitless)")
     # Table 4 PP-NRS column, row Edrug,nemolizumab: 1.63 (%RSE 4.5). This is
     # the value AT the covariate reference (IGA_MOD_PCT = 59.0), not an
-    # unconditional maximum - see e_igamod_edrug_nemolizumab.
+    # unconditional maximum - see cov_igamod_edrug_nemolizumab.
 
-    e_igamod_edrug_nemolizumab <- -1.84
+    cov_igamod_edrug_nemolizumab <- -1.84
     label("Fractional change in the maximum nemolizumab effect per unit increase in the arm's moderate-IGA fraction (IGA_MOD_PCT/100) away from 0.590 (unitless)")
     # Table 4 PP-NRS column, row 'PPM effect on Edrug,nemolizumab': -1.84
     # (%RSE 17.5). The IGA column prints a dash for this row, i.e. the
@@ -329,11 +329,11 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     ppmFrac <- IGA_MOD_PCT / 100
 
     # Fractional deviation from the median arm of Table 3 (59.0 percent
-    # moderate). Reconstructed form - see the e_igamod_edrug_nemolizumab note
+    # moderate). Reconstructed form - see the cov_igamod_edrug_nemolizumab note
     # in ini() for the arithmetic that selects it over a power function and
     # over an additive logit shift.
     edrugNemolizumab <-
-      edrug_nemolizumab * (1 + e_igamod_edrug_nemolizumab * (ppmFrac - 0.590))
+      edrug_nemolizumab * (1 + cov_igamod_edrug_nemolizumab * (ppmFrac - 0.590))
 
     # ---- 4. Placebo and drug effects on the logit scale ----------------------
     # f0 = A + Pmax * (1 - exp(-Kp * time)); present in every arm including

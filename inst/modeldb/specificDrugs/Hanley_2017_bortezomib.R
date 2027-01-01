@@ -163,7 +163,7 @@ Hanley_2017_bortezomib <- function() {
     # --------------------------------------------------------------------
     lcl <- log(9.59)
     label("Clearance CL at the reference BSA (L/h)") # Table 2: CL 9.59 L/h (95%CI 8.79-10.37)
-    e_bsa_cl <- 0.97
+    cov_bsa_cl <- 0.97
     label("Power exponent on (BSA/1.30) for CL (unitless)") # Table 2: 'BSA effect on CL' 0.97 (95%CI 0.72-1.25) -- approximately linear, the paper's support for BSA-based dosing
 
     lvc <- log(10.0)
@@ -177,7 +177,7 @@ Hanley_2017_bortezomib <- function() {
 
     lq2 <- log(26.6)
     label("Intercompartmental clearance Q3 at the reference BSA, central to peripheral2 (L/h)") # Table 2: Q3 26.6 L/h (95%CI 21.3-30.7)
-    e_bsa_q2 <- 0.75
+    cov_bsa_q2 <- 0.75
     label("Power exponent on (BSA/1.30) for Q3 (unitless)") # Table 2: 'BSA effect on Q3' 0.75 (95%CI 0.43-0.99)
 
     lvp2 <- log(975)
@@ -218,11 +218,11 @@ Hanley_2017_bortezomib <- function() {
     # reference, on CL and on Q3 only (Results 'Final model development';
     # Table 2). No covariate acts on V1, Q2, V2 or V3.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (BSA / 1.30)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.30)^cov_bsa_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    q2 <- exp(lq2 + etalq2) * (BSA / 1.30)^e_bsa_q2
+    q2 <- exp(lq2 + etalq2) * (BSA / 1.30)^cov_bsa_q2
     vp2 <- exp(lvp2)
 
     # ------------------------------------------------------------------

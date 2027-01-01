@@ -99,7 +99,7 @@ Punyawudho_2025_dolutegravir <- function() {
     # =========================================================================
     # Covariate effects.
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on apparent clearance (unitless)")
     # Punyawudho 2025 Methods: 'The allometric exponents were fixed to the
     # values of 0.75 and 1 for CL/F and V/F, respectively.' The reference
@@ -107,13 +107,13 @@ Punyawudho_2025_dolutegravir <- function() {
     # (Results): CL/F = 2.82 x (body weight / 60)^0.75 x
     # exp(-0.297 x (total bilirubin - 0.38)).
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on apparent volume of distribution (unitless)")
     # Punyawudho 2025 Methods (fixed at 1 for V/F). The paper prints only the
     # CL/F equation, but the Methods statement covers both parameters and the
     # 60 kg reference is shared.
 
-    e_tbili_cl <- -0.297
+    cov_tbili_cl <- -0.297
     label("Exponential total-bilirubin coefficient on CL/F (1/(mg/dL))")
     # Punyawudho 2025 Table 2 row 'CL-Bilirubin' = -0.297, %RSE 9.7%, 95% CI
     # -0.347 to -0.240 (bootstrap median -0.295, 95% CI -0.512 to -0.118), and
@@ -207,9 +207,9 @@ Punyawudho_2025_dolutegravir <- function() {
     #                  x exp(-0.297 x (total bilirubin - 0.38))
     #    with the volume scaled allometrically on the same 60 kg reference at
     #    an exponent of 1 (Methods).
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl *
-      exp(e_tbili_cl * (tbili_mgdL - 0.38))
-    vc <- exp(lvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl *
+      exp(cov_tbili_cl * (tbili_mgdL - 0.38))
+    vc <- exp(lvc) * (WT / 60)^cov_wt_vc
     ka <- exp(lka + iov_ka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot + iov_fdepot)

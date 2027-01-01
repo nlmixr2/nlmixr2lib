@@ -575,16 +575,16 @@ through `params`.
 
 ```{r figure-7f}
 th <- rxode2::rxode(mod)$theta
-dm_neutral <- c(e_dm_cyp1a2 = 1, e_dm_cyp2b6 = 1, e_dm_cyp2c9 = 1,
-                e_dm_cyp2c19 = 1, e_dm_cyp3a4 = 1, e_dm_ces1 = 1)
+dm_neutral <- c(cov_dm_cyp1a2 = 1, cov_dm_cyp2b6 = 1, cov_dm_cyp2c9 = 1,
+                cov_dm_cyp2c19 = 1, cov_dm_cyp3a4 = 1, cov_dm_ces1 = 1)
 transit_healthy <- c(ktr_stomach_dm = th[["ktr_stomach"]], ktr_duodenum_dm = th[["ktr_duodenum"]],
                      ktr_jejunum_dm = th[["ktr_jejunum"]], ktr_ileum_dm = th[["ktr_ileum"]],
                      ktr_cecum_dm = th[["ktr_cecum"]], ktr_colon_dm = th[["ktr_colon"]])
 scenarios <- list(
   "Transit rates" = dm_neutral,
-  "CES1" = replace(c(dm_neutral, transit_healthy), "e_dm_ces1", th[["e_dm_ces1"]]),
-  "CYP2C19" = replace(c(dm_neutral, transit_healthy), "e_dm_cyp2c19", th[["e_dm_cyp2c19"]]),
-  "CYP3A4" = replace(c(dm_neutral, transit_healthy), "e_dm_cyp3a4", th[["e_dm_cyp3a4"]])
+  "CES1" = replace(c(dm_neutral, transit_healthy), "cov_dm_ces1", th[["cov_dm_ces1"]]),
+  "CYP2C19" = replace(c(dm_neutral, transit_healthy), "cov_dm_cyp2c19", th[["cov_dm_cyp2c19"]]),
+  "CYP3A4" = replace(c(dm_neutral, transit_healthy), "cov_dm_cyp3a4", th[["cov_dm_cyp3a4"]])
 )
 ev_cad <- make_subject(1, "CAD", 0, 300, IHD = 1, obs_times = seq(0, 24, by = 0.02))
 auc_h4 <- function(s) {

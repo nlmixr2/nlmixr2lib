@@ -92,8 +92,8 @@ Rodier_2022_osimertinib_pfs_auc <- function() {
     # the printed HR and carries its two-decimal rounding.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_auc_haz <- log(2.73); label("Log hazard ratio for progression or death per natural-log unit of the mean steady-state osimertinib AUC; HR 2.73 (unitless)") # Table 6, multivariate, risk of progression: 'Log AUC' HR 2.73 (1.11-6.70), p = 0.029
-    e_smoke_ever_haz <- log(2.41); label("Log hazard ratio for progression or death in ex- or current smokers versus non-smokers; HR 2.41 (unitless)") # Table 6, multivariate, risk of progression (AUC model): 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.41 (1.16-5.03), p = 0.019
+    cov_auc_haz <- log(2.73); label("Log hazard ratio for progression or death per natural-log unit of the mean steady-state osimertinib AUC; HR 2.73 (unitless)") # Table 6, multivariate, risk of progression: 'Log AUC' HR 2.73 (1.11-6.70), p = 0.029
+    cov_smoke_ever_haz <- log(2.41); label("Log hazard ratio for progression or death in ex- or current smokers versus non-smokers; HR 2.41 (unitless)") # Table 6, multivariate, risk of progression (AUC model): 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.41 (1.16-5.03), p = 0.019
   })
 
   model({
@@ -102,8 +102,8 @@ Rodier_2022_osimertinib_pfs_auc <- function() {
     # an AUC of 5266 ng*h/mL; h(t) = h0(t) * hr for an unspecified h0(t).
     auc_ngml <- AUC_OSIMERTINIB * 499.62 / 1000
 
-    lhr <- e_auc_haz * log(auc_ngml / 5266) +
-      e_smoke_ever_haz * (1 - SMOKE_NEVER)
+    lhr <- cov_auc_haz * log(auc_ngml / 5266) +
+      cov_smoke_ever_haz * (1 - SMOKE_NEVER)
 
     hr <- exp(lhr)
   })

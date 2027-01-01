@@ -200,9 +200,9 @@ Shadid_2025_cholecalciferol <- function() {
     # Covariate effects on CL (Shadid 2025 Table 2).
     # Table 2 MathML equation has a typesetting typo 'theta_EASE' for the
     # baseline exponent; the row below and footnote correctly print theta_BASE.
-    e_ega_cl      <- 0.016;  label("Exponential slope of maternal gestational age on CL (1/week)") # Table 2, theta_GA = 0.016 (RSE 9%)
-    e_wt_cl       <- 0.176;  label("Power exponent of body weight on CL (unitless)") # Table 2, theta_WT = 0.176 (RSE 9%)
-    e_d25oh_bl_cl <- -0.408; label("Power exponent of baseline serum 25(OH)D on CL (unitless)") # Table 2, theta_BASE = -0.408 (RSE 2%)
+    cov_ega_cl      <- 0.016;  label("Exponential slope of maternal gestational age on CL (1/week)") # Table 2, theta_GA = 0.016 (RSE 9%)
+    cov_wt_cl       <- 0.176;  label("Power exponent of body weight on CL (unitless)") # Table 2, theta_WT = 0.176 (RSE 9%)
+    cov_d25oh_bl_cl <- -0.408; label("Power exponent of baseline serum 25(OH)D on CL (unitless)") # Table 2, theta_BASE = -0.408 (RSE 2%)
 
     # IIV (Shadid 2025 Table 2 and Supplementary Table S4).
     # Table 2 prints 'IIV on CL (%) = 44 (2) [1]'. Supplementary Table S4
@@ -226,9 +226,9 @@ Shadid_2025_cholecalciferol <- function() {
     #   CL_ind = CL_pop * exp((GA - 27.64) * theta_GA) *
     #            (WT / 76.82)^theta_WT * (BASE / 63.4)^theta_BASE * exp(eta_CL)
     cl <- exp(lcl + etalcl) *
-      exp((EGA - 27.64) * e_ega_cl) *
-      (WT / 76.82)^e_wt_cl *
-      (D25OH_BL / 63.4)^e_d25oh_bl_cl
+      exp((EGA - 27.64) * cov_ega_cl) *
+      (WT / 76.82)^cov_wt_cl *
+      (D25OH_BL / 63.4)^cov_d25oh_bl_cl
 
     # 2. Micro-constant
     kel <- cl / vc

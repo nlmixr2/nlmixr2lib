@@ -703,6 +703,6 @@ knitr::kable(
   PMB, MEM, FOF) and a trailing life-cycle digit. `bacterialSubpopRegex` in
   `R/conventions.R` previously admitted at most two phenotype tokens; it was
   widened to any number in this same change, and
-  `inst/references/compartment-names.md` now documents the scheme as N-drug
+  `data-raw/registers/compartments/` now documents the scheme as N-drug
   rather than two-drug. Nothing already registered changes meaning -- the
   existing one- and two-token names still match.

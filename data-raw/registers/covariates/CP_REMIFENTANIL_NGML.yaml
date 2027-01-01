@@ -13,7 +13,14 @@ source_aliases:
   note: '`CRemi` -- Garraza-Obaldia 2024 Equation (4); the Minto-predicted plasma
     concentration.'
   from: bullet
-example_models: GarrazaObaldia_2024_propofol_remifentanil.R
+- alias: CpREMI
+  note: '`CpREMI`, `Cp,remi` -- Marco-Arino 2022 Equations 3 and 9, Supplementary
+    materials 2, 3, and 4; the Minto-predicted plasma concentration.'
+  from: bullet
+example_models:
+- GarrazaObaldia_2024_propofol_remifentanil.R
+- MarcoArino_2022_remifentanil_pupil.R
+- MarcoArino_2022_remifentanil_movement.R
 notes: 'Reference: enters as the concentration argument of a sigmoid Emax expression.
   Set to 0 before the infusion and after washout. Reference values observed: effect-site
   TCI targets of about 0.5-4 ng/mL in Garraza-Obaldia 2024 (Table S1), against a fitted

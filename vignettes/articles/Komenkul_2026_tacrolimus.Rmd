@@ -63,13 +63,13 @@ Every `ini()` value carries an in-file comment pointing to its source in
 | `lvc` (Vc/F) | 81.88 L | Table 3 'Vc/F' |
 | `lq` (Q/F) | 36.99 L/h | Table 3 'Q/F' |
 | `lvp` (Vp/F) | 367.71 L | Table 3 'Vp/F' |
-| `e_dose_tac_cl`, `(DOSE_TAC_MGD / 4)^e` | 0.22 | Table 3 'Daily dose'; final-model equation |
-| `e_hgb_cl`, `(HGB / 11)^e` | -0.15 | Table 3 'Hemoglobin'; final-model equation |
-| `e_conmed_fluconazole_cl`, `1 + e * FLU` | -0.33 | Table 3 'Fluconazole'; final-model equation |
-| `e_conmed_prednisolone_cl`, `1 + e * PSL` | 0.08 | Table 3 'Prednisolone'; final-model equation |
-| `e_cyp3a5_exnex_cl` (recipient Ex, donor Nex) | -0.15 | Table 3 'Expressors/non-expressors'; equation COMB = 0.85 |
-| `e_cyp3a5_nexex_cl` (recipient Nex, donor Ex) | -0.16 | Table 3 'Non-expressors/expressors'; equation COMB = 0.84 |
-| `e_cyp3a5_nexnex_cl` (both Nex) | -0.24 | Table 3 'Non-expressors/non-expressors'; equation COMB = 0.76 |
+| `cov_dose_tac_cl`, `(DOSE_TAC_MGD / 4)^e` | 0.22 | Table 3 'Daily dose'; final-model equation |
+| `cov_hgb_cl`, `(HGB / 11)^e` | -0.15 | Table 3 'Hemoglobin'; final-model equation |
+| `cov_conmed_fluconazole_cl`, `1 + e * FLU` | -0.33 | Table 3 'Fluconazole'; final-model equation |
+| `cov_conmed_prednisolone_cl`, `1 + e * PSL` | 0.08 | Table 3 'Prednisolone'; final-model equation |
+| `cov_cyp3a5_exnex_cl` (recipient Ex, donor Nex) | -0.15 | Table 3 'Expressors/non-expressors'; equation COMB = 0.85 |
+| `cov_cyp3a5_nexex_cl` (recipient Nex, donor Ex) | -0.16 | Table 3 'Non-expressors/expressors'; equation COMB = 0.84 |
+| `cov_cyp3a5_nexnex_cl` (both Nex) | -0.24 | Table 3 'Non-expressors/non-expressors'; equation COMB = 0.76 |
 | `etalcl`, `etalvc` variances | 0.07, 0.24 | Table 3 'IIV CL/F', 'IIV Vc/F' |
 | `etalcl`-`etalvc` covariance | 0.12254 | Table 3 'Corr CL-Vc, %' = 94.54 |
 | `etalvp` variance | 1.22 | Table 3 'IIV Vp/F' |
@@ -255,7 +255,7 @@ stopifnot(
   # Genotype gradient (set by COMB): centre of the six non-reference ratios.
   abs(median(fig2_cmp$ratio_sim[fig2_cmp$geno != "Ex/Ex"] /
                fig2_cmp$ratio_pub[fig2_cmp$geno != "Ex/Ex"]) - 1) < 0.08,
-  # Fluconazole contrast (set by e_conmed_fluconazole_cl), centre over genotypes.
+  # Fluconazole contrast (set by cov_conmed_fluconazole_cl), centre over genotypes.
   abs(median(flu_ratio$rel) - 1) < 0.08,
   # Level: the simulated medians sit above Figure 2 (see Assumptions and
   # deviations); this envelope documents that offset.
