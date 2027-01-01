@@ -140,11 +140,11 @@ Sun_2025_maribavir_dysgeusia <- function() {
     logit_ref <- -2.06; label("Logit of the dysgeusia probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Intercept -2.06 (SE 0.423), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0686; label("Log-odds of dysgeusia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Estimate 0.0686 (SE 0.0129), odds ratio 1.07 (1.04-1.10), p < 0.001
+    cov_auc_logit <- 0.0686; label("Log-odds of dysgeusia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Estimate 0.0686 (SE 0.0129), odds ratio 1.07 (1.04-1.10), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_region_asiapacific_logit <- -0.455; label("Log-odds of dysgeusia for enrolment in Asia Pacific versus North America (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Asia Pacific Estimate -0.455 (SE 0.469), odds ratio 0.635 (0.253-1.59), p = 0.33200
-    e_region_europe_logit <- -1.22; label("Log-odds of dysgeusia for enrolment in Europe versus North America (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Europe Estimate -1.22 (SE 0.386), odds ratio 0.295 (0.138-0.629), p = 0.00157
+    cov_region_asiapacific_logit <- -0.455; label("Log-odds of dysgeusia for enrolment in Asia Pacific versus North America (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Asia Pacific Estimate -0.455 (SE 0.469), odds ratio 0.635 (0.253-1.59), p = 0.33200
+    cov_region_europe_logit <- -1.22; label("Log-odds of dysgeusia for enrolment in Europe versus North America (unitless)")  # Sun 2025 Figure S3 panel a (Supporting Information file s002), Enrolling region, Europe Estimate -1.22 (SE 0.386), odds ratio 0.295 (0.138-0.629), p = 0.00157
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -162,9 +162,9 @@ Sun_2025_maribavir_dysgeusia <- function() {
 
     # ----- Linear predictor -----
     logit_dysgeusia <- logit_ref +
-      e_auc_logit * auc10 +
-      e_region_asiapacific_logit * REGION_ASIAPACIFIC +
-      e_region_europe_logit * REGION_EUROPE
+      cov_auc_logit * auc10 +
+      cov_region_asiapacific_logit * REGION_ASIAPACIFIC +
+      cov_region_europe_logit * REGION_EUROPE
 
     prob_dysgeusia <- expit(logit_dysgeusia)
 

@@ -91,13 +91,13 @@ Wang_2020_ontamalimab <- function() {
     # 0.29-1.52, median 0.75) and sits oddly beside the 0.635 volume exponents in the same table,
     # but it IS what the paper reports. This encoding is faithful, NOT a transcription error --
     # do not "correct" it to 0.75 without new evidence from the authors. See issue #478.
-    e_wt_cl    <-  0.0034; label("Power exponent of (WT/70 kg) on CL/F (unitless)")                              # Wang 2020 Table 2: CL/F ~ WT
-    e_wt_vc    <-  0.635;  label("Power exponent of (WT/70 kg) on Vc/F (unitless)")                              # Wang 2020 Table 2: Vc/F ~ WT
-    e_wt_q     <-  0.0034; label("Power exponent of (WT/70 kg) on Q/F (unitless)")                               # Wang 2020 Table 2: CLd/F ~ WT
-    e_wt_vp    <-  0.635;  label("Power exponent of (WT/70 kg) on Vp/F (unitless)")                              # Wang 2020 Table 2: Vp/F ~ WT
-    e_wt_vmax  <-  1.89;   label("Power exponent of (WT/70 kg) on Vmax/F (unitless)")                            # Wang 2020 Table 2: Vmax/F ~ WT
-    e_alb_cl   <- -0.889;  label("Power exponent of (ALB/39 g/L) on CL/F (unitless)")                            # Wang 2020 Table 2: CL/F ~ ALB
-    e_crp_cl   <-  0.147;  label("Power exponent of (CRP/0.837 mg/dL) on CL/F (unitless)")                       # Wang 2020 Table 2: CL/F ~ CRP
+    cov_wt_cl    <-  0.0034; label("Power exponent of (WT/70 kg) on CL/F (unitless)")                              # Wang 2020 Table 2: CL/F ~ WT
+    cov_wt_vc    <-  0.635;  label("Power exponent of (WT/70 kg) on Vc/F (unitless)")                              # Wang 2020 Table 2: Vc/F ~ WT
+    cov_wt_q     <-  0.0034; label("Power exponent of (WT/70 kg) on Q/F (unitless)")                               # Wang 2020 Table 2: CLd/F ~ WT
+    cov_wt_vp    <-  0.635;  label("Power exponent of (WT/70 kg) on Vp/F (unitless)")                              # Wang 2020 Table 2: Vp/F ~ WT
+    cov_wt_vmax  <-  1.89;   label("Power exponent of (WT/70 kg) on Vmax/F (unitless)")                            # Wang 2020 Table 2: Vmax/F ~ WT
+    cov_alb_cl   <- -0.889;  label("Power exponent of (ALB/39 g/L) on CL/F (unitless)")                            # Wang 2020 Table 2: CL/F ~ ALB
+    cov_crp_cl   <-  0.147;  label("Power exponent of (CRP/0.837 mg/dL) on CL/F (unitless)")                       # Wang 2020 Table 2: CL/F ~ CRP
 
     # Inter-individual variability - Wang 2020 Table 2 reports BSV as CV%.
     # Convert log-normal variance via omega^2 = log(CV^2 + 1):
@@ -120,13 +120,13 @@ Wang_2020_ontamalimab <- function() {
     # Individual PK parameters with Wang 2020 covariate models. Reference
     # subject: WT 70 kg, ALB 39 g/L, CRP 0.837 mg/dL.
     cl   <- exp(lcl + etalcl) *
-            (WT / 70)^e_wt_cl *
-            (ALB / 39)^e_alb_cl *
-            (CRP / 0.837)^e_crp_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q    <- exp(lq) * (WT / 70)^e_wt_q
-    vp   <- exp(lvp) * (WT / 70)^e_wt_vp
-    vmax <- exp(lvmax) * (WT / 70)^e_wt_vmax
+            (WT / 70)^cov_wt_cl *
+            (ALB / 39)^cov_alb_cl *
+            (CRP / 0.837)^cov_crp_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q    <- exp(lq) * (WT / 70)^cov_wt_q
+    vp   <- exp(lvp) * (WT / 70)^cov_wt_vp
+    vmax <- exp(lvmax) * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)

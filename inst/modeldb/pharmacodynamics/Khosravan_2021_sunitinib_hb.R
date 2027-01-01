@@ -122,15 +122,15 @@ Khosravan_2021_sunitinib_hb <- function() {
     lvc <- fixed(log(3160)); label("Sunitinib apparent central volume Vc/F, typical value (L)") # Table 2 sunitinib 'Vc/F' = 3160 (2952-3367); Eq. 3
     lvp <- fixed(log(348)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 2 sunitinib 'Vp/F' = 348 (274-422)
     lq <- fixed(log(1.05)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F' = 1.05 (0.678-1.42)
-    e_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
-    e_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
-    e_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
-    e_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
-    e_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
-    e_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
-    e_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
-    e_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
-    e_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
+    cov_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
+    cov_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
+    cov_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
+    cov_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
+    cov_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
+    cov_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
+    cov_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
+    cov_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
+    cov_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
 
     # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalcl ~ fixed(0.12766) # Table 2 sunitinib intersubject variability 'CL/F' = 36.9%
@@ -142,7 +142,7 @@ Khosravan_2021_sunitinib_hb <- function() {
     lmtt <- log(1410); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 3 hemoglobin 'MTT (theta2), h' = 1410 (1196, 1624)
     lslope <- log(0.000277); label("Linear sunitinib effect kPD on proliferation, typical value (mL/ng)") # Table 3 hemoglobin 'kPD (theta3), mL/ng' = 0.000277 (0.000226, 0.000328); Eq. 16
     lgamma <- log(0.153); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 hemoglobin 'POW (theta4)' = 0.153 (0.141, 0.165)
-    e_race_asian_slope <- 1.4; label("Fractional change in hemoglobin kPD for Asian race (unitless)") # Table 3 hemoglobin 'thetaRAC(kPD)' = 1.4; Eq. 16: (1 + 1.4 x RACE_Asian)
+    cov_race_asian_slope <- 1.4; label("Fractional change in hemoglobin kPD for Asian race (unitless)") # Table 3 hemoglobin 'thetaRAC(kPD)' = 1.4; Eq. 16: (1 + 1.4 x RACE_Asian)
 
     # IIV: Table 3 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.014535 # Table 3 hemoglobin 'BASE' intersubject variability = 12.1%
@@ -158,13 +158,13 @@ Khosravan_2021_sunitinib_hb <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 55) + e_age2_cl * (AGE - 55)^2) *
-      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tum_solid_cl * (1 - TUMTP_GIST))
-    vc <- exp(lvc + etalvc) * (AGE / 55)^e_age_vc * (BSA / 1.81)^e_bsa_vc *
-      (1 + e_tum_solid_vc * (1 - TUMTP_GIST))
+      (1 + cov_age_cl * (AGE - 55) + cov_age2_cl * (AGE - 55)^2) *
+      (1 + cov_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tum_solid_cl * (1 - TUMTP_GIST))
+    vc <- exp(lvc + etalvc) * (AGE / 55)^cov_age_vc * (BSA / 1.81)^cov_bsa_vc *
+      (1 + cov_tum_solid_vc * (1 - TUMTP_GIST))
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -186,7 +186,7 @@ Khosravan_2021_sunitinib_hb <- function() {
     mtt <- exp(lmtt + etalmtt)
     gamma <- exp(lgamma)
     ktr <- 4 / mtt
-    slope <- exp(lslope + etalslope) * (1 + e_race_asian_slope * RACE_ASIAN)
+    slope <- exp(lslope + etalslope) * (1 + cov_race_asian_slope * RACE_ASIAN)
     edrug <- slope * Cc
     feed <- (rbase / circ)^gamma
 

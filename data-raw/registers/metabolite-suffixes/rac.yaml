@@ -1,0 +1,9 @@
+names:
+- rac
+role: 'Racemic-sum observation output in a stereoselective popPK model: `Cc_rac =
+  Cc_l + Cc_d` (and `propSd_Cc_rac` for the racemic-output residual SD).'
+example_models: Jansson_2008_eflornithine_rat.R
+notes: Algebraic sum only; no `central_rac`, `peripheral1_rac`, or `depot_rac` compartment
+  exists.
+gloss: canonical racemic-sum output suffix
+section: Stereoisomer / enantiomer suffixes (Jansson 2008 eflornithine)

@@ -76,10 +76,10 @@ equation font (`0.75` is extracted as `0:75`).
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` | `log(0.345)` | Equation 1, leading coefficient `CL (L/h) = 0.345 x ...` |
-| `e_wt_cl` | `0.75` | Equation 1, exponent on `(Weight / 2.9 kg)` |
-| `pma_tm50` | `34.8` | Equation 1, denominator of `(PMA_weeks / 34.8)` |
+| `cov_wt_cl` | `0.75` | Equation 1, exponent on `(Weight / 2.9 kg)` |
+| `tmat50` | `34.8` | Equation 1, denominator of `(PMA_weeks / 34.8)` |
 | `pma_hill` | `4.53` | Equation 1, magnitude of the negative exponent `-4.53` |
-| `e_creat_cl` | `0.267` | Equation 1, exponent on `(1 / Cr_mg/dL)` |
+| `cov_creat_cl` | `0.267` | Equation 1, exponent on `(1 / Cr_mg/dL)` |
 | `lvc` | `log(1.75)` | Equation 2, leading coefficient `V (L) = 1.75 x ...` |
 | weight on `vc` | `(WT / 2.9)^1` | Equation 2 carries **no** exponent on `(Weight / 2.9 kg)` |
 | `etalcl` | `0.216^2 = 0.046656` | Methods, Model Evaluation: exponential IIV on CL, "% CV 21.6%" |

@@ -1,0 +1,15 @@
+names:
+- AGE_DONOR
+type: continuous
+scope: general
+units: years
+description: Age of the organ donor at donation, in years. Time-fixed per recipient.
+  Sibling of the recipient-age canonical `AGE`, following the `_DONOR` suffix of `CYP3A5_EXPR_DONOR`.
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: 'Reference: (continuous; centre per model -- Kosinski 2023 centres on 44 years).
+  Never substitute the recipient''s `AGE`: the two are different people and both can
+  enter one model (the founding example uses both). For a donor-age effect that a
+  paper categorises (e.g. an expanded-criteria donor flag), register a separate indicator
+  rather than thresholding this column.'
+gloss: canonical for organ-donor age
+section: Surgical history / disease state

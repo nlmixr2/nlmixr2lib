@@ -1,0 +1,23 @@
+names:
+- TRT_SORAFENIB
+type: binary
+scope: specific
+units: (binary)
+description: Indicator that the antiangiogenic therapy administered in this trial
+  arm was sorafenib rather than one of the other antiangiogenic agents.
+reference_category: 0 (a non-sorafenib AAT arm, or a placebo arm)
+source_aliases:
+- alias: SORAFENIB
+  note: '`SORAFENIB` -- spelling in `Zierhut_2016_hcc_antiangiogenic_os_mbma.R`.'
+  from: bullet
+example_models: Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+notes: 'MBMA per-drug trial-arm indicator, applied ON TOP OF ON_TREATMENT rather than
+  instead of it: Zierhut 2016 Table 3 reports exp(theta_SOR) = 121%, i.e. a sorafenib
+  arm''s median overall survival is 1.21 times that of a non-sorafenib AAT arm with
+  the same covariates, so a sorafenib arm needs BOTH ON_TREATMENT = 1 and TRT_SORAFENIB
+  = 1. Table 1 records 26 sorafenib arms of the 68 total. Distinct from CP_SORAFENIB_NGML,
+  which is an individual patient''s measured sorafenib plasma concentration driving
+  a concentration-response model; this column carries no exposure information at all
+  and no sorafenib dose was a covariate in this meta-analysis.'
+gloss: canonical for sorafenib trial-arm indicator
+section: Formulation / assay / study

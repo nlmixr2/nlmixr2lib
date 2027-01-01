@@ -1,0 +1,25 @@
+names:
+- nivolumab
+role: Nivolumab drug-name suffix for two-drug ipilimumab + nivolumab models, covering
+  its compartments (`central_nivolumab`, `peripheral1_nivolumab`, `auc_central_nivolumab`),
+  parameters (`lcl_nivolumab`, `lvc_nivolumab`, `lq_nivolumab`, `lvp_nivolumab`, `cl_time_max_nivolumab`,
+  `etalcl_nivolumab`, ...), the output `Cc_nivolumab` and its residual SDs `propSd_nivolumab`
+  / `addSd_nivolumab`.
+source_aliases:
+- alias: NIVO
+  note: '`NIVO` -- Zielhuis 2026 control-stream prefix (`NIVO_CL`, `NIVO_V1`, `NIVOCENTRAL`).'
+  from: header
+- alias: NIVO_CL
+  note: '`NIVO` -- Zielhuis 2026 control-stream prefix (`NIVO_CL`, `NIVO_V1`, `NIVOCENTRAL`).'
+  from: header
+- alias: NIVO_V1
+  note: '`NIVO` -- Zielhuis 2026 control-stream prefix (`NIVO_CL`, `NIVO_V1`, `NIVOCENTRAL`).'
+  from: header
+- alias: NIVOCENTRAL
+  note: '`NIVO` -- Zielhuis 2026 control-stream prefix (`NIVO_CL`, `NIVO_V1`, `NIVOCENTRAL`).'
+  from: header
+example_models: Zielhuis_2026_ipilimumab_nivolumab.R
+notes: Full INN name (lowercase), paired with `ipilimumab`. Standalone nivolumab models
+  (`Zhang_2019_nivolumab.R`, `Bajaj_2017_nivolumab.R`, ...) keep bare canonical names.
+gloss: canonical nivolumab drug-name suffix
+section: K-PD virtual drug compartments

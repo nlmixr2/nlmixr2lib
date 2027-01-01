@@ -1,0 +1,21 @@
+names:
+- CP_DELAMANID_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of delamanid, supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in PD-only linear mixed-effects concentration-QTc models.
+source_aliases:
+- alias: C
+  note: '`C` (delamanid concentration) -- Sasaki 2022 Methods equation and Table S4
+    (UPLC-MS/MS, LLOQ 1.00 ng/mL).'
+  from: bullet
+example_models: Sasaki_2022_delamanid_QTc_parent.R
+notes: 'Reference: enters as a linear-slope term `DeltaQTc = e0 + slope * CP_DELAMANID_NGML
+  + ...` with the slope in ms per ng/mL. Set to 0 to recover the drug-free prediction.
+  Follows the `CP_<drug>_<units>` precedent (`CP_TUVUSERTIB_NGML`, `CP_OXY_NGML`).
+  Can be fed from the `Cc` output of `Sasaki_2022_delamanid.R`.'
+gloss: canonical for instantaneous delamanid plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -51,17 +51,17 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lrate_fast`           | `log(0.373)` (0.373 / year)      | Table 2 final 'Fast disease progression rate, 1/year' = 0.373  |
 | `lrate_slow`           | `log(0.260)` (0.260 / year)      | Table 2 final 'Slow disease progression rate, 1/year' = 0.26   |
 | `ldot`                 | `log(16.1)` (16.1 years)         | Table 2 final 'DOT, year' = 16.1                               |
-| `e_cdr_sob_dot`        | -0.072                           | Table 2 final 'COV CDR-SOB on DOT'                             |
-| `e_adas_cog_dot`       | -0.0439                          | Table 2 final 'COV ADAS on DOT'                                |
+| `cov_cdr_sob_dot`        | -0.072                           | Table 2 final 'COV CDR-SOB on DOT'                             |
+| `cov_adas_cog_dot`       | -0.0439                          | Table 2 final 'COV ADAS on DOT'                                |
 | `lalpha`               | `log(0.0499)`                    | Table 2 final 'Multiplicative term (alpha)' = 0.0499           |
-| `e_mmse_alpha`         | -2.01                            | Table 2 final 'COV SCORE_MMSE on alpha'                              |
+| `cov_mmse_alpha`         | -2.01                            | Table 2 final 'COV SCORE_MMSE on alpha'                              |
 | `blc`                  | 4.48                             | Table 2 final 'Baseline correction (BLC)' = 4.48               |
 | `lpl`                  | `log(0.434)`                     | Table 2 final 'Placebo magnitude (PL)' = 0.434                 |
-| `lkpl`                 | `fixed(log(1))`                  | Table 2 final 'Placebo rate (KPL), 1/year' = 1 (FIXED)         |
+| `lkplacebo`                 | `fixed(log(1))`                  | Table 2 final 'Placebo rate (KPL), 1/year' = 1 (FIXED)         |
 | `logit_p_slow`         | `log(0.44/0.56)`                 | imputed from Table 2 'MCI/AD slow' = 44/3 (see Errata)         |
-| `e_cdr_sob_slow`       | -1.27                            | Table 2 final 'COV CDR-SOB on $MIX'                            |
-| `e_faq_slow`           | -0.341                           | Table 2 final 'COV SCORE_FAQ on $MIX'                                |
-| `e_rhpnm_slow`         | 7.5                              | Table 2 final 'COV SCORE_RHPNM on $MIX'                              |
+| `cov_cdr_sob_slow`       | -1.27                            | Table 2 final 'COV CDR-SOB on $MIX'                            |
+| `cov_faq_slow`           | -0.341                           | Table 2 final 'COV SCORE_FAQ on $MIX'                                |
+| `cov_rhpnm_slow`         | 7.5                              | Table 2 final 'COV SCORE_RHPNM on $MIX'                              |
 | `etaldot`              | omega^2 = 0.000225               | Table 2 final IIV(DOT) = 1.5%                                  |
 | `etalalpha`            | omega^2 = 0.3433                 | Table 2 final IIV(alpha) = 64%                                 |
 | `etalpl`               | omega^2 = 0.5537                 | Table 2 final IIV(PL) = 86%                                    |

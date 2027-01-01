@@ -76,25 +76,25 @@ naming its source location. The table below collects them.
 
 | Model element | Value | Source location |
 |---|---|---|
-| `lvc`, `e_lbm_vc` | 53.7 L at LBW 65.2 kg; exponent 1.00 | Table 2 rows `V PCM,LBW 65.2 kg` and `N`; control stream THETA(1), THETA(17) |
+| `lvc`, `cov_lbm_vc` | 53.7 L at LBW 65.2 kg; exponent 1.00 | Table 2 rows `V PCM,LBW 65.2 kg` and `N`; control stream THETA(1), THETA(17) |
 | `lka` | 0.0531 1/min | Table 2 row `k a (min^-1)`; control stream THETA(2) |
 | `lfdepot` (Fa) | 0.745 | Table 2 row `F a`; control stream THETA(3) as `F1` |
 | `lka2` | 0.00312 1/min | Table 2 row `k a2 (min^-1)`; control stream THETA(24) |
-| `lclint_gluc`, `e_lbm_clint_gluc` | 0.300 L/min at LBW 65.2 kg; exponent 0.888 | Table 2 rows `CL HGLU,LBW 65.2 kg` and `O`; control stream THETA(4), THETA(19) |
-| `lclint_sulf`, `e_lbm_clint_sulf` | 0.0667 L/min; exponent fixed 0 | Table 2 row `CL HSUL, LBW65.2 kg`; control stream THETA(5), THETA(20) `0 FIX` |
-| `lclint_cysmer`, `e_lbm_clint_cysmer`, `e_study_chen_clint_cysmer` | 0.0417 L/min at LBW 65.2 kg; exponent 1.36; Study 2 factor 1.94 | Table 2 rows `CL HCYS, LBW65.2 kg`, `P`, `R`; control stream THETA(6), THETA(21), THETA(29) |
+| `lclint_gluc`, `cov_lbm_clint_gluc` | 0.300 L/min at LBW 65.2 kg; exponent 0.888 | Table 2 rows `CL HGLU,LBW 65.2 kg` and `O`; control stream THETA(4), THETA(19) |
+| `lclint_sulf`, `cov_lbm_clint_sulf` | 0.0667 L/min; exponent fixed 0 | Table 2 row `CL HSUL, LBW65.2 kg`; control stream THETA(5), THETA(20) `0 FIX` |
+| `lclint_cysmer`, `cov_lbm_clint_cysmer`, `cov_study_chen_clint_cysmer` | 0.0417 L/min at LBW 65.2 kg; exponent 1.36; Study 2 factor 1.94 | Table 2 rows `CL HCYS, LBW65.2 kg`, `P`, `R`; control stream THETA(6), THETA(21), THETA(29) |
 | `fclint_gut` | 0.00474 | Table 2 row `Fraction CL G,int` with footnote a; control stream THETA(8) |
 | `fub` | 0.855 fixed | Table 2 row `Fraction unbound in blood (f UB)`; Table S1 row 1; control stream THETA(7) `0.855 FIX` |
 | `fug` | 1 fixed | Table S1 row `Fraction of drug unbound in the gut wall (f UG)`; control stream `FUG= 1` |
 | `lclperm` | 3.79 L/min fixed | Table 2 row `CL perm`; Table S1 `CL_perm = P_app * A` with P_app 31.6e-6 cm/s, A 200 m^2; control stream THETA(9) `3.79 FIX` |
-| `lvh`, `lvpv`, `lvgw` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
-| `lvc_gluc`, `e_wt_vc_gluc` | 26.8 L at TBW 130.9 kg; exponent 0.485 | Table 2 rows `V PCM-GLU, TBW130.9 kg` and `S`; control stream THETA(10), THETA(18) |
+| `lv_liver`, `lv_portal_vein`, `lv_gut_wall` | 1 L each, fixed | Table S1 rows `Volume of liver`, `Volume of portal vein`, `Volume of gut wall`; control stream `VH= 1`, `VPV= 1`, `VGW= 1` |
+| `lvc_gluc`, `cov_wt_vc_gluc` | 26.8 L at TBW 130.9 kg; exponent 0.485 | Table 2 rows `V PCM-GLU, TBW130.9 kg` and `S`; control stream THETA(10), THETA(18) |
 | `lvc_sulf`, `lvp_sulf` | 5.66 L each, fixed | Table 2 row `V PCM-SUL, central = V PCM,peripheral`; Table S1; control stream THETA(11) `5.66 FIX`, `V8=V4` |
 | `lq_sulf` | 0.695 L/min | Table 2 row `Q(L, min^-1)`; control stream THETA(13) |
 | `lvc_cysmer` | 15.6 L fixed | Table 2 row `V PCM-CYS/MER`; Table S1; control stream THETA(12) `15.6 FIX` |
-| `lcle_gluc`, `e_lbm_cle_gluc`, `e_study_chen_cle_gluc` | 0.193 L/min; exponent 0.537; Study 2 factor 0.650 | Table 2 rows `CL E GLU`, `T`, `U`; control stream THETA(14), THETA(25), THETA(26) |
-| `lcle_sulf`, `e_study_chen_cle_sulf` | 0.100 L/min; Study 2 factor 0.826 | Table 2 rows `CL E,SUL` and `W`; control stream THETA(15), THETA(27) |
-| `lcle_cysmer`, `e_study_chen_cle_cysmer` | 0.397 L/min; Study 2 factor 1.59 | Table 2 rows `CL E CYS` and `X`; control stream THETA(16), THETA(28) |
+| `lcle_gluc`, `cov_lbm_cle_gluc`, `cov_study_chen_cle_gluc` | 0.193 L/min; exponent 0.537; Study 2 factor 0.650 | Table 2 rows `CL E GLU`, `T`, `U`; control stream THETA(14), THETA(25), THETA(26) |
+| `lcle_sulf`, `cov_study_chen_cle_sulf` | 0.100 L/min; Study 2 factor 0.826 | Table 2 rows `CL E,SUL` and `W`; control stream THETA(15), THETA(27) |
+| `lcle_cysmer`, `cov_study_chen_cle_cysmer` | 0.397 L/min; Study 2 factor 1.59 | Table 2 rows `CL E CYS` and `X`; control stream THETA(16), THETA(28) |
 | `lktr_cysmer`, `lktr_gluc` | 0.00332 and 0.0687 1/min | Table 2 rows `k tr` and `k tr2`; control stream THETA(30), THETA(31) |
 | `fgb`, `lkgg`, `ldgb` | 0.1, 10 1/min, 6 min, all fixed | Table 2 rows `F GB`, `k GG`, `Duration of gallbladder emptying`; Table S1; control stream THETA(23), THETA(22), THETA(33) |
 | `ltgb1_papaya`, `ltgb2_papaya` | 60 and 240 min, fixed | Table 2 `Start gallbladder emptying, Study 1`; control stream THETA(32), THETA(36) |

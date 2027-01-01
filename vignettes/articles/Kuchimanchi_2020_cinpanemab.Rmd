@@ -72,11 +72,11 @@ study, from Biogen in-house Japanese Parkinson's disease data (Figure S2: mean
 | `lvc` (V1, 70 kg) | 2.43 L | Table 1 tvV1 |
 | `lq` (Q) | 0.0183 L/h | Table 1 tvQ |
 | `lvp` (V2) | 2.21 L | Table 1 tvV2 |
-| `lvcsf` (V3), fixed | 0.175 L | Table 1 tvV3; Methods ('V3 was fixed to 0.175 L'); `final.ctl` |
+| `lv_csf` (V3), fixed | 0.175 L | Table 1 tvV3; Methods ('V3 was fixed to 0.175 L'); `final.ctl` |
 | `lk_central_csf` (K13) | 7.38e-7 1/h | Table 1 tvK13 |
 | `lk_csf_central` (K31) | 0.00732 1/h | Table 1 tvK31 |
-| `e_wt_cl` | 0.851 | Table 1; Results 'Model' |
-| `e_wt_vc` | 0.588 | Table 1; Results 'Model' |
+| `cov_wt_cl` | 0.851 | Table 1; Results 'Model' |
+| `cov_wt_vc` | 0.588 | Table 1; Results 'Model' |
 | WT reference 70 kg, power form | -- | Methods; `final.ctl` `(BW/70)**THETA` |
 | `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalk_central_csf` | 0.0645, 0.0192, 0.0544, 0.0169, 0.2 | Table 1 'IIV' rows (variances; CV% in parentheses) |
 | No IIV on K31 or V3 | -- | Methods; `final.ctl` `$PK` |
@@ -232,13 +232,13 @@ dose groups.
 ```{r identities}
 th <- rxode2::rxode(mod)$theta
 typ <- function(wt) {
-  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]]
-  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
+  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["cov_wt_cl"]]
+  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["cov_wt_vc"]]
   q <- exp(th[["lq"]])
   vp <- exp(th[["lvp"]])
   k13 <- exp(th[["lk_central_csf"]])
   k31 <- exp(th[["lk_csf_central"]])
-  vcsf <- exp(th[["lvcsf"]])
+  v_csf <- exp(th[["lv_csf"]])
   kmat <- rbind(
     c(-(cl / vc + q / vc + k13), q / vp, k31),
     c(q / vc, -q / vp, 0),
@@ -249,7 +249,7 @@ typ <- function(wt) {
     WT = wt, CL = cl,
     Vss = vc + vp + k13 * vc / k31,
     t_half_days = log(2) / lz / 24,
-    csf_ratio_pct = 100 * k13 * vc / (vcsf * (k31 - lz))
+    csf_ratio_pct = 100 * k13 * vc / (v_csf * (k31 - lz))
   )
 }
 ident <- do.call(rbind, lapply(c(70, 76), typ))

@@ -1,0 +1,15 @@
+names:
+- FORM_TEPOTINIB_TF1FINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record given as TF1*, the version of tepotinib tablet formulation
+  1 that contains finely micronised (rather than just-micronised) drug substance,
+  0 = any other formulation (reference tablet TF2).
+reference_category: 0 (tablet formulation TF2).
+example_models: Xiong_2022_tepotinib.R
+notes: Time-varying per dose record. Mutually exclusive with `FORM_TEPOTINIB_TF1`.
+  Development formulation.
+gloss: canonical for tepotinib tablet formulation 1 with finely micronised drug substance
+  (TF1*) indicator
+section: Formulation / assay / study

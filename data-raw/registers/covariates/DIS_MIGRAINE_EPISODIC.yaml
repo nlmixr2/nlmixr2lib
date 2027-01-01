@@ -1,0 +1,17 @@
+names:
+- DIS_MIGRAINE_EPISODIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with episodic migraine (fewer than 15 headache days per month;
+  includes frequent episodic migraine), 0 = otherwise. Time-fixed per subject.
+reference_category: 0. Used together with the mutually exclusive sibling `DIS_MIGRAINE_CHRONIC`;
+  a subject with both indicators 0 is in the reference group (healthy participant
+  in Baker 2020).
+example_models: Baker_2020_eptinezumab.R
+notes: '`DIS_HEALTHY` cannot carry this contrast because it is a single healthy-vs-any-patient
+  binary; the episodic / chronic split needs two indicators. The `DIS_MIGRAINE_<subtype>`
+  form was chosen over `DIS_EM` / `DIS_CM`, which collide with other disease abbreviations
+  (CMV, CML, cardiomyopathy).'
+gloss: canonical for episodic-migraine patient indicator
+section: Disease state (cross-population indicators)

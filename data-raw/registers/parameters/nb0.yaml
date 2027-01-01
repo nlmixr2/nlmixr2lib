@@ -1,0 +1,11 @@
+names:
+- nb0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  nb0: initial number of naive B cells.
+example_models:
+- Chen_2014_immunogenicity_qsp.R
+- Selvaggio_2021_mRNA_vaccine_QSP.R
+gloss: canonical initial number of naive B cells, Chen 2014 and Selvaggio 2021 models
+section: Parameters shared within one model lineage

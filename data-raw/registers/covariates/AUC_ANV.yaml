@@ -1,0 +1,54 @@
+names:
+- AUC_ANV
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Ainuovirine (ANV) area under the plasma concentration-time curve over
+  the once-daily 24 h dosing interval at steady state (AUCtau), used as the exposure
+  driver of landmark logistic exposure-response regressions. Per-subject and time-fixed
+  within the analysis: Han 2024 derives it by Bayesian post-hoc estimation from the
+  companion population PK model reported in the same paper (Methods: "Individual steady-state
+  trough concentration (Ctrough) and area under the steady-state curve (AUCtau) were
+  exposure factors evaluated by Bayesian analysis") and carries it into the exposure-response
+  runs as a data column. Because the regimen is once daily, AUCtau is AUC(0-24) at
+  steady state and equals AUCss numerically. The closed form under the companion PK
+  model is `F * dose / (CL/F)` with the **steady-state** clearance, i.e. `0.716 *
+  150 mg / 15.96 L/h` for the phase 3 regimen. Units: equivalently `ug*h/L`. Document
+  per model via `covariateData[[AUC_ANV]]$units`.'
+source_aliases:
+- alias: AUCtau
+  note: '`AUCtau` / `AUC tau` -- Han 2024 Methods, Tables 4 and 5, and Figures 4B/4D/4F
+    and 5B/5D/5F.'
+  from: bullet
+example_models:
+- Han_2024_ainuovirine_adr_auctau.R
+- Han_2024_ainuovirine_virologic_auctau.R
+notes: 'Reference: a continuous exposure regressor entering **linearly and uncentred**
+  on the logit scale, `beta0 + beta1 * AUC_ANV`. Han 2024 states the linear form outright
+  ("Logistic regression indicated a linear effect of Ctrough, AUCtau, and curative
+  effect"), so the coefficient is per `ng*h/mL` and not per e-fold; the intercept
+  is consequently the logit at zero exposure, an extrapolated anchor rather than a
+  reference-patient probability. Reference values observed: Han 2024 tabulates no
+  AUCtau distribution and does not print the quartile boundaries used for its Figures
+  4D and 5D, so the only anchor is the model-predicted `0.716 * 150000 ug / 15.96
+  L/h` = about 6700 `ng*h/mL` for the 150 mg once-daily regimen. Specific scope because
+  the column meaning is tied to ainuovirine and to the once-daily steady-state 24
+  h AUC convention. Member of the `AUC_<DRUG>` family (`AUC_LEN`, `AUC_VAREN`, `AUC_EMPA`,
+  `AUC_RTV`, `AUC_VERUB`, `AUC_LCM`, `AUC_CBZ`, ...); `AUC_RTV` is the closest structural
+  analogue, being likewise the 0-24 h interval AUC of an orally dosed antiretroviral.
+  **The units are load-bearing and Han 2024 never states them on Tables 4 or 5**,
+  so they were established from the paper''s own unit system: Figure 1D plots dose-normalised
+  AUCinf on an axis labelled `h*ng*mL^-1*mg^-1`, so the un-normalised AUC is in `ng*h/mL`,
+  and every ainuovirine concentration in the paper (Figure 1A/1B y-axes, the Table
+  3 additive residual of 8.89 ng/mL) is in ng/mL. Two internal cross-checks agree:
+  the ratio of the paper''s Ctrough slope to its AUCtau slope on the ADR endpoint
+  is `0.40e-2 / 0.14e-3` = 28.6 h, the right order of magnitude for an AUCtau/Ctrough
+  ratio over a 24 h interval and not the 28600 h a 1000-fold unit error would imply;
+  and at the exposure the companion PK model predicts for the phase 3 regimen the
+  AUCtau and Ctrough parameterisations of the ADR endpoint agree to about one percentage
+  point. A future ainuovirine model using a different exposure metric (Cmax, or a
+  cumulative rather than per-interval AUC) should register a parallel canonical rather
+  than overload `AUC_ANV`; the trough metric already has one in the general `CTROUGH`
+  canonical.'
+gloss: canonical for ainuovirine steady-state AUC over the 24 h dosing interval
+section: Drug exposure metrics

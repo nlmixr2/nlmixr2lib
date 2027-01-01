@@ -1,0 +1,69 @@
+names:
+- crcl
+- crclObs
+role: Creatinine-clearance PD output / renal-function state, in mL/min. Used in models
+  that put a creatinine-clearance TIME COURSE on a state or algebraic observable rather
+  than consuming a single baseline value -- gestational renal adaptation, renal-function
+  recovery after injury, ontogeny of renal elimination. Distinct from the covariate
+  column `CRCL`, which is the time-fixed observed BASELINE renal function used to
+  scale parameters; this compartment is the modelled trajectory. `crclObs` is the
+  canonical sibling name for the **observed / model-predicted** creatinine clearance
+  when a model separates it from the integrated state; see the `uacr` / `uacrObs`
+  entry for the rationale. Use the sibling only when the two genuinely differ; when
+  the state IS the observation, observe `crcl`.
+source_aliases:
+- alias: CRCL
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: CrCl
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: ClCr
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: CLCR
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: CRCLPRED
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: crcl
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: CrCL_obs
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+- alias: crclObs
+  note: '`CRCL`, `CrCl`, `ClCr`, `CLCR`, `CRCLPRED` -- translate to `crcl`. The observed-value
+    symbol of a source paper that separates it from the predicted trajectory (e.g.
+    a `CrCL_obs` in a residual-error equation) -- translate to `crclObs`.'
+  from: header
+example_models:
+- vanHasselt_2014_crcl_pregnancy.R
+- vanHasselt_2014_cefazolin_semiphysiological.R
+notes: Lowercase, matching the lowercase-state / uppercase-covariate split already
+  established twice in this family (`uacr` vs the `UACR` column, `egfr` vs the `EGFR`
+  column) rather than the clinical abbreviation's conventional `CrCL` capitalisation.
+  Ratified by the maintainers (PMC4397420, 2026-09-21) over a mixed-case `CrCL` appealing
+  to the `QTc` / `aPTT` / `P1NP` precedent; the two immediate renal siblings were
+  weighted more heavily, so that the state sits one namespace away from -- not one
+  case-fold away from -- the `CRCL` covariate column. A model whose creatinine-clearance
+  trajectory is a pure algebraic function of a covariate (as in the founding example,
+  where it is a closed-form function of gestational age) still uses this name; the
+  register does not require the state to be integrated.
+gloss: canonical creatinine clearance
+section: Standard clinical PD-output biomarkers

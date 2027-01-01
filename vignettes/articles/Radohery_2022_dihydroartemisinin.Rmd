@@ -1,0 +1,662 @@
+---
+title: "Dihydroartemisinin (Radohery 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dihydroartemisinin (Radohery 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Radohery et al. (2022) characterized the pharmacokinetics (PK) of
+dihydroartemisinin (DHA, the active metabolite of oral sodium artesunate) in
+human malaria volunteers and in *Plasmodium falciparum*-infected humanized NSG
+mice, and coupled those PK profiles to an age-structured partial differential
+equation (PDE) model of parasite viability and dead-parasite clearance. This
+article validates the two packaged DHA one-compartment PK models:
+
+* Human model (`Radohery_2022_dihydroartemisinin_human`):
+  `r rxode2::rxode(readModelDb("Radohery_2022_dihydroartemisinin_human"))$description`
+* Mouse model (`Radohery_2022_dihydroartemisinin_mouse`):
+  `r rxode2::rxode(readModelDb("Radohery_2022_dihydroartemisinin_mouse"))$description`
+* Citation:
+  `r rxode2::rxode(readModelDb("Radohery_2022_dihydroartemisinin_human"))$reference`
+* Article: [Antimicrob Agents Chemother 66(7):e00114-22](https://doi.org/10.1128/aac.00114-22)
+* Open-access text (PMC): [PMC9295577](https://pmc.ncbi.nlm.nih.gov/articles/PMC9295577/)
+
+# Population
+
+Two host species were modeled independently for DHA PK after oral sodium
+artesunate administration, with the DHA-equivalent dose `D` calculated as
+`0.7397` times the administered sodium artesunate mass (the ratio of DHA to
+artesunate molecular weights):
+
+* **Human volunteers (`Radohery_2022_dihydroartemisinin_human`)**: Data were
+  drawn from the randomized volunteer infection study ACTRN12617001394336
+  (Watts et al. 2020, *PLoS Med* 17:e1003203) and its exploratory parasite
+  viability substudy (Rebelo et al. 2021, *J Infect Dis* 223:2154-2163). Five
+  healthy volunteers infected intravenously with blood-stage artemisinin-sensitive
+  (ART-S) *P. falciparum* 3D7 parasites received a single oral dose of 2 mg/kg
+  sodium artesunate 8 days post-infection; whole-blood artesunate and DHA
+  concentrations were measured at 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10,
+  and 12 h post-dose (limit of detection [LOD] 10 ng/mL, Supplement Section B).
+  Table S1 footnotes note that the one-compartment PK parameters were fitted by
+  pooling both ART-S and artemisinin-resistant (ART-R) volunteers from the
+  viability substudy (`n = 10` volunteers for the bootstrapped dose-normalised
+  `AUC0-inf` average), whereas Results, Table 1, Materials and Methods, and
+  Figure S4 report the `n = 5` ART-S 3D7 subset. Baseline age, weight, and sex
+  distributions are not tabulated in Radohery et al. (2022).
+* **Humanized NSG mice (`Radohery_2022_dihydroartemisinin_mouse`)**: Age-matched
+  female immunodeficient NSG mice (The Jackson Laboratory) were engrafted with
+  human erythrocytes 14 days prior to intravenous infection with `2e5`
+  *P. falciparum* Pf3D70087/N9-infected erythrocytes (day 0). Oral sodium
+  artesunate formulated in 70% Tween 80 / 30% ethanol was initiated on day 3.
+  DHA PK was measured in `n = 4` mice (experiment 4): two mice receiving
+  50 mg/kg once daily for 4 days (sampled at 0.75, 1.5, 3, 8, 26, 50, and 74 h)
+  and two mice receiving a single 200 mg/kg dose (sampled at 0.75, 1.5, 3, and
+  8 h) via 25 uL tail-vein whole-blood samples assayed by HPLC-MS/MS (LOD
+  1 ng/mL). Table 1 footnote b specifies an assumed average mouse weight of
+  25 g (0.025 kg).
+
+The same metadata are accessible programmatically via
+`readModelDb("Radohery_2022_dihydroartemisinin_human")()$population` and
+`readModelDb("Radohery_2022_dihydroartemisinin_mouse")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Radohery_2022_dihydroartemisinin_human.R` and
+`inst/modeldb/specificDrugs/Radohery_2022_dihydroartemisinin_mouse.R`. The
+table below summarizes every model equation and `ini()` entry.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Human | `lka` (`ka`) | `log(2.29)` (`2.29 /h`, 95% CI 1.17-3.42) | Supplement Table S1 |
+| Human | `lcl` (`CL/F`) | `log(254.5)` (`254.5 L/h`, 95% CI 144.5-364.5) | Table 1; Supplement Table S1 |
+| Human | `lvc` (`Vd/F`) | `log(165.9)` (`165.9 L`, 95% CI 132.7-199.2) | Table 1; Supplement Table S1 |
+| Human | `ltlag` (`tlag`) | `log(0.62)` (`0.62 h`, 95% CI 0.4-0.83) | Supplement Table S1 |
+| Human | `lfdepot` | `fixed(log(0.7397))` | Methods ("Pharmacokinetic model"): DHA/artesunate MW ratio `0.7397` |
+| Human | `etalcl` | `log(1 + (167 / 254.5)^2)` (`0.3581`, CV 65.6%) | Supplement Table S1: BSV SD `167` on `254.5 L/h` |
+| Human | `etalka` | `log(1 + (0.94 / 2.29)^2)` (`0.1557`, CV 41.0%) | Supplement Table S1: BSV SD `0.94` on `2.29 /h` |
+| Human | `etaltlag` | `log(1 + (0.33 / 0.62)^2)` (`0.2494`, CV 53.2%) | Supplement Table S1: BSV SD `0.33` on `0.62 h` |
+| Human | IIV on `Vd/F` | None | Methods ("Model fitting") & Table S1 (`-`) |
+| Human | `propSd` | `fixed(0)` | Not reported in source (LOD `10 ng/mL`, Supplement B) |
+| Human | `d/dt(depot)`, `d/dt(central)`, `alag(depot)` | 1-cmt oral with lag | Methods ("Pharmacokinetic model"), Equation 2 |
+| Mouse | `lcl` (`CL/F`) | `log(0.94)` (`0.94 L/h`, 95% CI 0.73-1.15) | Table 1 |
+| Mouse | `lvc` (`Vd/F`) | `log(0.55)` (`0.55 L`, 95% CI 0.39-0.71) | Table 1 |
+| Mouse | `lfcentral` | `fixed(log(0.7397))` | Methods ("Pharmacokinetic model"): DHA/artesunate MW ratio `0.7397` |
+| Mouse | IIV on `CL/F` | Omitted | Mentioned in Methods/Fig. S3; variance not reported |
+| Mouse | `propSd` | `fixed(0)` | Not reported in source (LOD `1 ng/mL`, Supplement B) |
+| Mouse | `d/dt(central)` | 1-cmt open, `tlag = 0`, `ka -> Inf` | Methods ("Pharmacokinetic model"), Equation 2 reduced form |
+
+# Virtual cohort
+
+Original concentration-time datasets are not publicly deposited. We simulate:
+
+1. **Human cohort (`n = 200` virtual volunteers)**: A single oral dose of
+   140 mg sodium artesunate (2 mg/kg for a 70 kg reference adult; DHA-equivalent
+   dose `D = 140 * 0.7397 = 103.558 mg`) into `depot`, observed on a dense grid
+   from 0 to 12 h (`cmt = "central"`).
+2. **Mouse regimens (25 g reference NSG mouse)**: Two deterministic regimens
+   matching Figure S3 and Table 1:
+   * `200 mg/kg single dose`: 5.0 mg sodium artesunate (`D = 3.6985 mg` DHA)
+     into `central` at `t = 0`.
+   * `50 mg/kg q24h x 4 days`: 1.25 mg sodium artesunate (`D = 0.924625 mg` DHA)
+     into `central` at `t = 0, 24, 48, 72 h` (plotted over 0-30 h to match
+     Figure S3, and evaluated on the first 0-10 h interval for single-dose NCA).
+
+```{r cohort}
+set.seed(202207)
+
+# Human cohort: 200 virtual volunteers receiving 140 mg oral sodium artesunate
+# (2 mg/kg for a 70 kg adult). Observations target ODE state "central".
+n_human <- 200L
+human_times <- sort(unique(c(
+  0,
+  seq(0.05, 3.0, by = 0.05),
+  seq(3.25, 12.0, by = 0.25)
+)))
+
+make_human_events <- function(n, dose_mg = 140, times = human_times,
+                              treatment = "Human 2 mg/kg (140 mg AS)",
+                              id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_human_pop <- make_human_events(n = n_human, id_offset = 0L)
+ev_human_typ <- make_human_events(
+  n = 1L,
+  treatment = "Human 2 mg/kg typical",
+  id_offset = 1000L
+)
+stopifnot(!anyDuplicated(unique(ev_human_pop[, c("id", "time", "evid")])))
+
+# Mouse regimens (25 g reference mouse -> 5.0 mg for 200 mg/kg, 1.25 mg for 50 mg/kg).
+mouse_times_fig <- sort(unique(c(
+  seq(0, 10, by = 0.05),
+  seq(10.5, 24, by = 0.5),
+  seq(24, 30, by = 0.05)
+)))
+mouse_times_nca <- seq(0, 10, by = 0.05)
+
+make_mouse_events <- function(id, dose_mg, dose_times, times, treatment) {
+  doses <- tibble::tibble(
+    id = id,
+    time = dose_times,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_mouse_200_fig <- make_mouse_events(1L, 5.0, 0, mouse_times_fig, "Mouse 200 mg/kg single dose")
+ev_mouse_50_fig <- make_mouse_events(2L, 1.25, c(0, 24, 48, 72), mouse_times_fig, "Mouse 50 mg/kg q24h x 4d")
+
+ev_mouse_200_nca <- make_mouse_events(101L, 5.0, 0, mouse_times_nca, "Mouse 200 mg/kg single dose")
+ev_mouse_50_nca <- make_mouse_events(102L, 1.25, 0, mouse_times_nca, "Mouse 50 mg/kg dose 1")
+
+ev_mouse_nca <- dplyr::bind_rows(ev_mouse_200_nca, ev_mouse_50_nca)
+stopifnot(!anyDuplicated(unique(ev_mouse_nca[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both typical-value trajectories (for closed-form Equation 2
+verification and Figure S3) and the 200-subject human stochastic VPC (for
+Figure S4 and Table S1 dose-normalised `AUC0-inf` comparison). Because the
+human model carries an absorption lag `alag(depot)`, `addlKeepsCov = FALSE` is
+passed explicitly on every human `rxSolve()` call.
+
+```{r simulate}
+mod_human <- readModelDb("Radohery_2022_dihydroartemisinin_human")
+mod_mouse <- readModelDb("Radohery_2022_dihydroartemisinin_mouse")
+
+# Human typical-value solve (zeroRe) and exact check against closed-form Eq. 2
+sim_human_typ <- rxode2::rxSolve(
+  mod_human |> rxode2::zeroRe(),
+  events = ev_human_typ,
+  keep = "treatment",
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_human_typ$id)) sim_human_typ$id <- 1000L
+
+D_human_dha <- 140 * 0.7397
+ka_h <- 2.29
+cl_h <- 254.5
+vc_h <- 165.9
+tlag_h <- 0.62
+kel_h <- cl_h / vc_h
+
+cf_human <- ifelse(
+  sim_human_typ$time <= tlag_h,
+  0,
+  1000 * D_human_dha * ka_h / (vc_h * (ka_h - kel_h)) *
+    (exp(-kel_h * (sim_human_typ$time - tlag_h)) -
+      exp(-ka_h * (sim_human_typ$time - tlag_h)))
+)
+idx_h <- sim_human_typ$time > tlag_h + 0.05 & cf_human > 1e-3
+human_cf_rel_err <- max(abs(sim_human_typ$Cc[idx_h] / cf_human[idx_h] - 1))
+# Measured ~4.2e-9 on numeric ODE path (rtol = 1e-10, atol = 1e-12); 1e-6 gives >200x headroom.
+stopifnot(human_cf_rel_err < 1e-6)
+
+# Human stochastic VPC (200 volunteers)
+sim_human_pop <- rxode2::rxSolve(
+  mod_human,
+  events = ev_human_pop,
+  keep = "treatment",
+  addlKeepsCov = FALSE,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_human_pop$Cc >= -1e-6 * max(sim_human_pop$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Mouse typical-value solves (solved per regimen because the mouse model has no omega)
+solve_mouse_one <- function(ev, id_val) {
+  out <- rxode2::rxSolve(
+    mod_mouse,
+    events = ev,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- id_val
+  out
+}
+
+sim_mouse_fig <- dplyr::bind_rows(
+  solve_mouse_one(ev_mouse_200_fig, 1L),
+  solve_mouse_one(ev_mouse_50_fig, 2L)
+)
+
+sim_mouse_nca <- dplyr::bind_rows(
+  solve_mouse_one(ev_mouse_200_nca, 101L),
+  solve_mouse_one(ev_mouse_50_nca, 102L)
+)
+
+# Exact check of mouse 200 mg/kg single dose against Eq. 2 reduced form
+sim_m200 <- sim_mouse_nca |>
+  dplyr::filter(treatment == "Mouse 200 mg/kg single dose")
+cf_m200 <- 1000 * (5.0 * 0.7397 / 0.55) * exp(-(0.94 / 0.55) * sim_m200$time)
+mouse_cf_rel_err <- max(abs(sim_m200$Cc / cf_m200 - 1))
+# Measured ~5.5e-9 on numeric ODE path (rtol = 1e-10, atol = 1e-12); 1e-6 gives >100x headroom.
+stopifnot(mouse_cf_rel_err < 1e-6)
+```
+
+Maximum relative error versus the paper's closed-form Equation 2 is
+`r signif(human_cf_rel_err, 3)` for the human model and
+`r signif(mouse_cf_rel_err, 3)` for the mouse 200 mg/kg profile.
+
+# Replicate published figures
+
+## Figure S4 -- Human DHA pharmacokinetic profiles
+
+```{r figure-s4, fig.width = 7, fig.height = 4.5}
+# Replicates Figure S4 of Radohery et al. (2022), Supplementary Material.
+human_vpc <- sim_human_pop |>
+  dplyr::mutate(Cc_plot = pmax(Cc, 0.05)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_plot, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc_plot, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc_plot, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+human_sample5 <- sim_human_pop |>
+  dplyr::filter(id %in% 1:5, Cc >= 0.05)
+
+ggplot() +
+  geom_ribbon(
+    data = human_vpc |> dplyr::filter(time >= 0.25),
+    aes(x = time, ymin = Q05, ymax = Q95),
+    fill = "grey75",
+    alpha = 0.45
+  ) +
+  geom_line(
+    data = human_sample5,
+    aes(x = time, y = Cc, group = factor(id), colour = factor(id)),
+    linewidth = 0.6,
+    alpha = 0.8
+  ) +
+  geom_line(
+    data = sim_human_typ |> dplyr::filter(Cc >= 0.05),
+    aes(x = time, y = Cc),
+    colour = "black",
+    linewidth = 1.0
+  ) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 12), ylim = c(0.1, 1e4)) +
+  labs(
+    x = "Time post-treatment (h)",
+    y = "DHA concentration (ng/mL)",
+    colour = "Virtual volunteer",
+    title = "Figure S4 -- Human DHA PK profiles after 2 mg/kg oral artesunate (140 mg)",
+    subtitle = "Black line: typical value; shaded band: 5th-95th percentiles (n = 200); dashed line: 10 ng/mL LOD",
+    caption = "Replicates Figure S4 of Radohery et al. (2022), Supplementary Material."
+  ) +
+  theme_minimal()
+```
+
+## Figure S3 -- Mouse DHA pharmacokinetic profiles
+
+```{r figure-s3, fig.width = 7, fig.height = 4.2}
+# Replicates Figure S3 of Radohery et al. (2022), Supplementary Material.
+sim_mouse_fig_plot <- sim_mouse_fig |>
+  dplyr::filter(time <= 30, Cc >= 10)
+
+ggplot(sim_mouse_fig_plot, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(
+    values = c(
+      "Mouse 200 mg/kg single dose" = "blue3",
+      "Mouse 50 mg/kg q24h x 4d" = "red3"
+    )
+  ) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 30), ylim = c(10, 1e4)) +
+  labs(
+    x = "Time (h)",
+    y = "DHA concentration (ng/mL)",
+    colour = "Regimen (25 g mouse)",
+    title = "Figure S3 -- Mouse DHA PK profiles (typical predictions)",
+    subtitle = "200 mg/kg single dose (5.0 mg AS, blue) and 50 mg/kg/day x 4 days (1.25 mg AS/dose, red)",
+    caption = "Replicates Figure S3 of Radohery et al. (2022), Supplementary Material."
+  ) +
+  theme_minimal()
+```
+
+# PKNCA validation
+
+We run PKNCA separately for the human cohort (extravascular, oral sodium
+artesunate into `depot`) and the mouse regimens (intravascular-equivalent bolus
+into `central` because absorption is instantaneous in Equation 2's mouse form).
+For PKNCA, any tiny solver undershoot is floored at zero and the numerically
+zero far tail past the peak is excluded so `lambda.z` tracks the true terminal
+elimination slope rather than integrator noise.
+
+```{r pknca}
+# ---- Human PKNCA (typical + 200-subject cohort) ----
+human_conc_all <- dplyr::bind_rows(sim_human_typ, sim_human_pop) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 with Cc = 0 per (id, treatment)
+human_conc_all <- dplyr::bind_rows(
+  human_conc_all,
+  human_conc_all |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+human_dose_all <- dplyr::bind_rows(ev_human_typ, ev_human_pop) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_human <- PKNCA::PKNCAconc(
+  human_conc_all,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_human <- PKNCA::PKNCAdose(
+  human_dose_all,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_single <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_human <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_human, dose_human, intervals = intervals_single)
+)
+
+# ---- Mouse PKNCA (200 mg/kg single dose & 50 mg/kg dose 1) ----
+mouse_conc_df <- sim_mouse_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+mouse_dose_df <- ev_mouse_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_mouse <- PKNCA::PKNCAconc(
+  mouse_conc_df,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_mouse <- PKNCA::PKNCAdose(
+  mouse_dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg",
+  route = "intravascular"
+)
+
+nca_mouse <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mouse, dose_mouse, intervals = intervals_single)
+)
+```
+
+## Summary of simulated PKNCA parameters
+
+```{r nca_summary}
+nca_combined_res <- dplyr::bind_rows(
+  as.data.frame(nca_human$result),
+  as.data.frame(nca_mouse$result)
+)
+
+nca_summary_tbl <- nca_combined_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment group" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  nca_summary_tbl,
+  digits = 2,
+  caption = "Median simulated PKNCA parameters across human (140 mg oral AS) and mouse (25 g) regimens."
+)
+```
+
+## Comparison against published NCA and Table 1 / Table S1 metrics
+
+Radohery et al. (2022) report compartmental elimination half-lives in Table 1
+(`t1/2 = 0.45 h` in humans and `0.40 h` in mice, defined in footnote c as
+`ln(2) * Vd / CL`) and a bootstrapped population mean dose-normalised
+`AUC0-inf` in Supplement Table S1 (`5.34 ug*h/L/mg`, 95% CI `3.83-6.52`,
+average across the 10 volunteers in the viability subset). Because
+`1 ng/mL = 1 ug/L`, dividing simulated `AUC0-inf` (`ng*h/mL`) by the
+DHA-equivalent dose `D_DHA = 140 * 0.7397 = 103.558 mg` yields dose-normalised
+`AUC0-inf` in `ug*h/L/mg DHA`.
+
+```{r nca_compare}
+# Half-life comparison via nlmixr2lib::ncaComparisonTable()
+published_hl <- tibble::tribble(
+  ~treatment,                    ~half.life,
+  "Human 2 mg/kg typical",       0.45,
+  "Human 2 mg/kg (140 mg AS)",   0.45,
+  "Mouse 200 mg/kg single dose", 0.40,
+  "Mouse 50 mg/kg dose 1",       0.40
+)
+
+cmp_hl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_combined_res,
+  reference = published_hl,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_hl,
+  caption = "Simulated vs. published Table 1 elimination half-life. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic half-life assertions (exact ODE vs Table 1 values)
+hl_human_typ <- nca_combined_res$PPORRES[
+  nca_combined_res$treatment == "Human 2 mg/kg typical" &
+    nca_combined_res$PPTESTCD == "half.life"
+]
+hl_mouse_200 <- nca_combined_res$PPORRES[
+  nca_combined_res$treatment == "Mouse 200 mg/kg single dose" &
+    nca_combined_res$PPTESTCD == "half.life"
+]
+stopifnot(length(hl_human_typ) == 1L, abs(hl_human_typ - 0.45) / 0.45 < 0.025)
+stopifnot(length(hl_mouse_200) == 1L, abs(hl_mouse_200 - 0.40) / 0.40 < 0.025)
+
+# Human dose-normalised AUC0-inf check against Table S1 (5.34 ug*h/L/mg; 95% CI 3.83-6.52)
+human_auc_pop <- nca_combined_res |>
+  dplyr::filter(
+    treatment == "Human 2 mg/kg (140 mg AS)",
+    PPTESTCD == "aucinf.obs"
+  ) |>
+  dplyr::mutate(
+    dn_auc_dha = PPORRES / D_human_dha,
+    dn_auc_as = PPORRES / 140
+  )
+
+dn_auc_mean_dha <- mean(human_auc_pop$dn_auc_dha, na.rm = TRUE)
+dn_auc_mean_as <- mean(human_auc_pop$dn_auc_as, na.rm = TRUE)
+dn_auc_analytic_dha <- (1000 / 254.5) * exp(log(1 + (167 / 254.5)^2) / 2)
+
+dn_auc_tbl <- tibble::tibble(
+  Metric = c(
+    "Published Table S1 (1-cmt model, mean of 10 volunteers)",
+    "Simulated cohort mean (per mg DHA-equivalent dose)",
+    "Analytic log-normal mean (per mg DHA-equivalent dose)",
+    "Simulated cohort mean (per mg sodium artesunate dose)"
+  ),
+  Value = c(5.34, dn_auc_mean_dha, dn_auc_analytic_dha, dn_auc_mean_as),
+  Notes = c(
+    "95% bootstrap CI: 3.83 to 6.52 ug*h/L/mg",
+    "n = 200 virtual subjects, log-normal IIV on CL/F",
+    "(1000 / 254.5) * exp(omega_cl^2 / 2)",
+    "0.7397 * (per mg DHA-equivalent dose)"
+  )
+) |>
+  dplyr::rename("Dose-normalised AUC0-inf (ug*h/L/mg)" = Value)
+
+knitr::kable(
+  dn_auc_tbl,
+  digits = 2,
+  caption = "Human dose-normalised AUC0-inf compared with Radohery et al. (2022) Supplement Table S1."
+)
+
+# Theoretical mean is 4.70 ug*h/L/mg DHA (SD ~3.0 across subjects, SE ~0.21 for n = 200).
+# Bounds [3.5, 6.2] span >5 SE around 4.70 across solver thread counts while still failing
+# on a unit or 0.7397 scaling error.
+stopifnot(dn_auc_mean_dha > 3.5, dn_auc_mean_dha < 6.2)
+```
+
+The typical-value elimination half-lives match Table 1 within 2% for both hosts
+(`r round(hl_human_typ, 3)` h vs. `0.45 h` in humans and
+`r round(hl_mouse_200, 3)` h vs. `0.40 h` in mice). In the 200-subject human
+stochastic cohort, the median apparent terminal half-life is modestly longer
+(`~0.53 h`) than Table 1's typical-value `ln(2) * Vd / CL = 0.45 h` because
+substantial BSV on `CL/F` (CV 65.6%) and `ka` (CV 41.0%) puts faster-clearing
+subjects into flip-flop kinetics (`CL/V > ka`), where the terminal slope is
+rate-limited by `ka` rather than `CL/V`. The simulated human population mean
+dose-normalised `AUC0-inf` per mg DHA (`r round(dn_auc_mean_dha, 2)`
+`ug*h/L/mg`, theoretical log-normal mean `r round(dn_auc_analytic_dha, 2)`
+`ug*h/L/mg`) sits well inside Table S1's published 95% bootstrap confidence
+interval (`3.83-6.52 ug*h/L/mg`, mean `5.34`).
+
+# Assumptions and deviations
+
+1. **Age-structured PDE pharmacodynamic model omitted (held pending unreported
+   parameters)**: Radohery et al. (2022) coupled the DHA PK profiles above to a
+   McKendrick-von Foerster age-structured PDE model of viable (`v(a, t)`) and
+   nonviable (`u(a, t)`) *P. falciparum* 3D7 parasites over a 40-h asexual
+   cycle (`A = 40 h`, refractory late schizonts `a >= a_schiz = 36.67 h`,
+   circulating sequestration cutoff `a_s = 20 h` in humans and `40 h` in mice):
+   `v_t(a, t) + v_a(a, t) = -kappa(a, C(t)) * v(a, t)`,
+   `u_t(a, t) = kappa(a, C(t)) * v(a, t) - delta * u(a, t)`, with boundary
+   condition `v(0, t) = (1 - E(t)) * PMF * v(A, t)` and
+   `E(t) = C(t)^gamma / (C(t)^gamma + EC50^gamma)`. Table 2 reports two
+   statistically indistinguishable co-best PD fits (`Delta AIC = 1.74 < 10`):
+   * *Common `EC50` and `gamma` (AIC 741.96)*: `EmaxH = 1.45 /h` (95% CI
+     1.21-1.73), `EmaxM = 0.74 /h` (0.63-0.87), `deltaH = 0.18 /h` (0.15-0.22),
+     `deltaM = 0.097 /h` (0.086-0.11), `EC50 = 0.0074 ug/L` (0.0012-0.044),
+     `gamma = 0.70` (0.26-1.86).
+   * *Common `Emax` and `gamma` (AIC 743.70)*: `Emax = 1.34 /h` (1.04-1.74),
+     `deltaH = 0.18 /h` (0.16-0.21), `deltaM = 0.097 /h` (0.085-0.11),
+     `EC50H = 0.0025 ug/L` (1.5e-4 to 0.04), `EC50M = 1.32 ug/L` (0.22-7.87),
+     `gamma = 0.41` (0.23-0.73).
+   The PD model is not packaged here because required parameters are absent from
+   the published text, tables, figures, and supplement (and model code is not
+   publicly deposited): (a) the per-cycle parasite multiplication factor (`PMF`)
+   is never reported numerically; (b) the initial truncated-normal parasite age
+   distribution parameters (`P0`, `mu`, `sigma`) are shown only graphically in
+   Figures S5-S6; and (c) all 6 residual-error standard deviation parameters
+   counted in Tables S2-S3 are omitted. In addition, the continuous-age
+   advection PDE cannot be represented natively in `rxode2` without a
+   method-of-lines discretization.
+2. **Human PK between-subject variability parameterization**: Supplement
+   Table S1 reports linear-scale BSV standard deviations (`167 L/h` on `CL/F =
+   254.5 L/h`, `0.94 /h` on `ka = 2.29 /h`, `0.33 h` on `tlag = 0.62 h`; no BSV
+   on `Vd/F`) without stating whether random effects were normal or log-normal.
+   To guarantee strictly positive individual parameters, the maintainers encoded
+   log-normal IIV via `omega^2 = log(1 + (SD / mean)^2)`, giving `CV = 65.6%`,
+   `41.0%`, and `53.2%`, respectively.
+3. **Unreported residual error and mouse BSV**: Neither the main paper nor the
+   supplement reports residual unexplained variability magnitudes for the human
+   or mouse PK fits (only assay LODs of `10 ng/mL` and `1 ng/mL`, Supplement
+   Section B), nor the magnitude of between-mouse variability on `CL/F`
+   (visible in Figure S3). Residual error is held at `propSd = fixed(0)` in both
+   models, and mouse BSV is omitted rather than introducing a zero-variance
+   diagonal in OMEGA.
+4. **Dosing convention and molecular-weight scaling**: Both models accept oral
+   sodium artesunate doses in `mg` and apply the published DHA-to-artesunate
+   molecular-weight ratio (`0.7397`) via `f(depot)` (human) or `f(central)`
+   (mouse). Users who wish to supply DHA-equivalent doses directly should
+   override `lfdepot = log(1)` (human) or `lfcentral = log(1)` (mouse).
+5. **Human cohort size and virtual adult weight**: Results, Table 1, Methods,
+   and Figure S4 cite `n = 5` ART-S 3D7 volunteers, whereas Table S1 footnotes
+   indicate the compartmental PK fit pooled both ART-S and ART-R volunteers from
+   the viability subset (`n = 10` for the bootstrapped dose-normalised
+   `AUC0-inf`). Because volunteer body weights are not tabulated in Radohery et
+   al. (2022), a standard 70 kg adult weight (`2 mg/kg = 140 mg` sodium
+   artesunate) is assumed for the Figure S4 and PKNCA simulations.
+6. **Mouse specimen wording**: Materials and Methods ("Measuring DHA
+   concentrations") describes collecting 25 uL tail-vein whole-blood samples,
+   whereas the Figure S3 caption refers to "mice plasma". The model metadata
+   record `specimen = "whole blood"` to match the assay protocol.
+7. **Errata check**: No correction or erratum notice appears in the PMC9295577
+   JATS XML record (acquired 2026-12-09); external journal correction feeds were
+   not queried in this offline verification environment (checked 2026-12-28).

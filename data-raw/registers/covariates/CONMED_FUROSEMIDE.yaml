@@ -1,0 +1,39 @@
+names:
+- CONMED_FUROSEMIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered furosemide during the study window (or,
+  for per-time-point datasets, at the current time), 0 = no concomitant furosemide.
+  Screened in popPK analyses of renally cleared substrates and of electrolytes, because
+  loop-diuretic inhibition of the Na-K-2Cl cotransporter in the thick ascending limb
+  both contracts plasma volume and abolishes the lumen-positive potential that drives
+  paracellular magnesium and calcium reabsorption. In observational obstetric and
+  critical-care cohorts the indicator is frequently a **marker of the disease state
+  that prompted the prescription** (volume overload, oliguria, declining renal function)
+  rather than of a direct drug interaction, and its estimated effect will then have
+  the sign of the underlying disease rather than of the diuretic's own pharmacology;
+  state which interpretation the source paper supports in `covariateData[[CONMED_FUROSEMIDE]]$notes`.
+reference_category: 0 (no concomitant furosemide). Effect is encoded either as a fractional-change
+  term `1 + cov_conmed_furosemide_<param> * CONMED_FUROSEMIDE` (Deng 2024 form) or multiplicatively
+  as `Theta^CONMED_FUROSEMIDE`.
+source_aliases:
+- alias: furosemide
+  note: '`furosemide` -- Deng 2024 narrative and equation term; used in `Deng_2024_magnesiumSulfate.R`.'
+  from: bullet
+- alias: frusemide
+  note: '`frusemide` -- the former British Approved Name for the same drug; treat
+    as identical.'
+  from: bullet
+example_models: Deng_2024_magnesiumSulfate.R
+notes: Named-drug member of the `CONMED_<INN>` family, registered separately from
+  the class-level `CONMED_DIURETIC` per the standing instruction in that entry's Notes
+  ("When a paper requires class-resolved encoding ... register sibling canonicals
+  rather than overloading this one") and in `CONMED_MANNITOL`'s Notes ("Register `CONMED_FUROSEMIDE`
+  and other named diuretics separately"). Use `CONMED_FUROSEMIDE` when the source
+  paper names furosemide specifically; use `CONMED_DIURETIC` when it pools a class
+  and enumerates the membership. The two coexist, exactly as `CONMED_SPIRON` coexists
+  with `CONMED_DIURETIC`; a paper that resolves furosemide out of a broader diuretic
+  indicator may legitimately carry both columns.
+gloss: canonical for concomitant furosemide (loop diuretic) coadministration indicator
+section: Concomitant / prior medication

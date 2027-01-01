@@ -207,10 +207,10 @@ Zingmark_2003_clomethiazole <- function() {
     # increase at WT50 = 100 kg via a Hill-style smooth-step
     # function (also estimated, value below).
     # ------------------------------------------------------------
-    e_wt_cl_noind <- 0.009; label("WT effect on CL in non-inducer patients (1/kg)") # Table 3: WT on CL = 0.009 (95% CI 0.006-0.011)
-    e_wt_cl_ind   <- 0.013; label("WT effect on CL in inducer patients (1/kg)")    # Table 3: WT on CL = 0.013 (95% CI 0.005-0.021)
-    e_wt_vc       <- 0.013; label("WT effect on V1 (1/kg)")                        # Table 3: WT on V1 = 0.013 (95% CI 0.009-0.017)
-    e_wt_vp       <- 0.014; label("WT effect on V2 (1/kg)")                        # Table 3: WT on V2 = 0.014 (95% CI 0.010-0.017)
+    cov_wt_cl_noind <- 0.009; label("WT effect on CL in non-inducer patients (1/kg)") # Table 3: WT on CL = 0.009 (95% CI 0.006-0.011)
+    cov_wt_cl_ind   <- 0.013; label("WT effect on CL in inducer patients (1/kg)")    # Table 3: WT on CL = 0.013 (95% CI 0.005-0.021)
+    cov_wt_vc       <- 0.013; label("WT effect on V1 (1/kg)")                        # Table 3: WT on V1 = 0.013 (95% CI 0.009-0.017)
+    cov_wt_vp       <- 0.014; label("WT effect on V2 (1/kg)")                        # Table 3: WT on V2 = 0.014 (95% CI 0.010-0.017)
 
     # ------------------------------------------------------------
     # WT50: the body weight above which the linear WT-CL increase
@@ -224,7 +224,7 @@ Zingmark_2003_clomethiazole <- function() {
     # Liver-enzyme-inducer effect on the population-typical CL at
     # WT = 75 kg (proportional shift, additive on the (1 + .) scale).
     # ------------------------------------------------------------
-    e_cyp3a4_ind_cl <- 0.399; label("Multiplicative inducer effect on CL at WT=75 kg (fraction)") # Table 3: Inducer on CL = 0.399 (95% CI 0.076-0.722)
+    cov_cyp3a4_ind_cl <- 0.399; label("Multiplicative inducer effect on CL at WT=75 kg (fraction)") # Table 3: Inducer on CL = 0.399 (95% CI 0.076-0.722)
 
     # ------------------------------------------------------------
     # Interindividual variability. The Zingmark 2003 model uses
@@ -258,12 +258,10 @@ Zingmark_2003_clomethiazole <- function() {
 
     # ------------------------------------------------------------
     # Residual error. Paper text: "An additive residual error
-    # model on the log-transformed data was sufficient". In nlmixr2
-    # linear space this is a proportional error model. Table 3:
-    # residual CV = 44% (RSE 12%). Using CV approx propSd for the
-    # small-CV approximation typically used in popPK summaries.
+    # model on the log-transformed data was sufficient". Table 3:
+    # residual CV = 44% (RSE 12%), used as the log-scale SD.
     # ------------------------------------------------------------
-    propSd <- 0.44; label("Proportional residual error (fraction)") # Table 3: residual CV = 44% (RSE 12%) -- log-additive in paper, proportional in linear space
+    expSd <- 0.44; label("Residual SD on the log scale (unitless)") # Table 3: residual CV = 44% (RSE 12%) -- additive error on log-transformed concentrations
   })
 
   model({
@@ -280,10 +278,10 @@ Zingmark_2003_clomethiazole <- function() {
 
     # ------------------------------------------------------------
     # 2. WT-CL slope is itself piecewise in the inducer indicator:
-    #    non-inducer patients have slope e_wt_cl_noind (0.9%/kg),
-    #    inducer patients have slope e_wt_cl_ind (1.3%/kg).
+    #    non-inducer patients have slope cov_wt_cl_noind (0.9%/kg),
+    #    inducer patients have slope cov_wt_cl_ind (1.3%/kg).
     # ------------------------------------------------------------
-    slope_wt_cl <- e_wt_cl_noind * (1 - CONMED_CYP3A4_IND) + e_wt_cl_ind * CONMED_CYP3A4_IND
+    slope_wt_cl <- cov_wt_cl_noind * (1 - CONMED_CYP3A4_IND) + cov_wt_cl_ind * CONMED_CYP3A4_IND
 
     # ------------------------------------------------------------
     # 3. Individual PK parameters. Log-normal IIV via parameter-
@@ -292,16 +290,16 @@ Zingmark_2003_clomethiazole <- function() {
     #    clomethiazole adsorption to the infusion tubing).
     # ------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      (1 + e_cyp3a4_ind_cl * CONMED_CYP3A4_IND) *
+      (1 + cov_cyp3a4_ind_cl * CONMED_CYP3A4_IND) *
       (1 + slope_wt_cl * (wt_eff - 75))
 
     vc <- exp(lvc + etalvc) *
-      (1 + e_wt_vc * (WT - 75))
+      (1 + cov_wt_vc * (WT - 75))
 
     q  <- exp(lq  + etalq)
 
     vp <- exp(lvp + etalvp) *
-      (1 + e_wt_vp * (WT - 75))
+      (1 + cov_wt_vp * (WT - 75))
 
     # ------------------------------------------------------------
     # 4. Two-compartment IV PK. Clomethiazole is dosed by IV
@@ -325,6 +323,6 @@ Zingmark_2003_clomethiazole <- function() {
     #    C6H8ClNS = 161.65 g/mol (PubChem CID 10109; ChEBI:46955).
     # ------------------------------------------------------------
     Cc <- (central / vc) / 0.16166
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

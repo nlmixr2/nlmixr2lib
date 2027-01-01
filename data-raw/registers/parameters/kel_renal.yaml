@@ -1,0 +1,13 @@
+names:
+- kel_renal
+type: bare-pk
+role: Bare counterpart of `lkel_renal`. Renal component of an additive renal + non-renal
+  elimination rate constant (1 / time). Also the conventional name for a renal rate
+  constant DERIVED inside `model()` as `cl_renal / vc` (e.g. to drive a `urine` compartment),
+  in which case no `lkel_renal` is estimated.
+example_models:
+- Liu_2020_cefepime.R
+- Bulitta_2011_cefpirome.R
+- Borghardt_2016_olodaterol.R
+gloss: canonical bare renal elimination rate constant arm
+section: Bare structural PK parameters

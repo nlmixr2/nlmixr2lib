@@ -28,7 +28,7 @@ Bjornsson_2023_buprenorphine <- function() {
     "opioid-use-disorder status and female sex on the CAM2038 Q1W fast-pathway",
     "dose fraction; a thigh injection site routes the entire CAM2038 Q1W dose",
     "through the slow pathway. Residual error is additive on log-transformed",
-    "concentrations, i.e. proportional on the linear scale.",
+    "concentrations (lognormal).",
     sep = " "
   )
   reference <- paste(
@@ -329,7 +329,7 @@ Bjornsson_2023_buprenorphine <- function() {
     #                t_lag,SL1, then first-order ka_SL1 into central.
     #   depot_sl2 -- first-order ka_SL2 into central.
     # F_SL is the overall SL bioavailability (dose-dependent, see
-    # e_dose_fdepot_sl); F_SL1 splits the bioavailable dose between the two
+    # cov_dose_fdepot_sl); F_SL1 splits the bioavailable dose between the two
     # pathways. Both are constrained to (0, 1) by a logit transformation
     # (Bjornsson 2023 Eqs. 2-3), so the ini() values are logits.
     # ---------------------------------------------------------------------
@@ -373,12 +373,12 @@ Bjornsson_2023_buprenorphine <- function() {
     # Eqs. 4-5). The sublingual dose effect is a power model on F_SL as
     # printed verbatim in Results 3.1.3.
     # ---------------------------------------------------------------------
-    e_age_cl              <- -0.233; label("Power exponent for age on CL; reference 35 years (unitless)")                                  # Table 3: Age covariate on CL = -0.233 (RSE 23.4%)
-    e_wt_cl               <-  0.413; label("Power exponent for body weight on CL; reference 72.4 kg (unitless)")                           # Table 3: WT covariate on CL = 0.413 (RSE 20.9%)
-    e_dis_oud_vc          <-  2.69;  label("Fractional difference in Vc for participants with OUD vs healthy (unitless)")                   # Table 3: Population covariate on Vc = 2.69 (RSE 20.7%); 64.3 * (1 + 2.69) = 237 L per Results 3.1.3
-    e_dis_oud_fdepot_q1w1 <- -0.671; label("Additive shift on logit(Fq1w1) for participants with OUD vs healthy (unitless)")                # Table 3: Population covariate on Fq1w1 = -0.671 (RSE 30.3%); footnote a 'Patients with OUD versus healthy volunteers'
-    e_sexf_fdepot_q1w1    <-  0.576; label("Additive shift on logit(Fq1w1) for female vs male sex (unitless)")                              # Table 3: Sex covariate on Fq1w1 = 0.576 (RSE 36.1%); footnote b 'Females versus males'
-    e_dose_fdepot_sl      <- -0.371; label("Power exponent for sublingual dose on F_SL; reference 16 mg (unitless)")                        # Table 3: Dose dependency on F_SL = -0.371 (RSE 18.4%); Results 3.1.3 F_SL = 0.14 * (Dose/16)^-0.371
+    cov_age_cl              <- -0.233; label("Power exponent for age on CL; reference 35 years (unitless)")                                  # Table 3: Age covariate on CL = -0.233 (RSE 23.4%)
+    cov_wt_cl               <-  0.413; label("Power exponent for body weight on CL; reference 72.4 kg (unitless)")                           # Table 3: WT covariate on CL = 0.413 (RSE 20.9%)
+    cov_dis_oud_vc          <-  2.69;  label("Fractional difference in Vc for participants with OUD vs healthy (unitless)")                   # Table 3: Population covariate on Vc = 2.69 (RSE 20.7%); 64.3 * (1 + 2.69) = 237 L per Results 3.1.3
+    cov_dis_oud_fdepot_q1w1 <- -0.671; label("Additive shift on logit(Fq1w1) for participants with OUD vs healthy (unitless)")                # Table 3: Population covariate on Fq1w1 = -0.671 (RSE 30.3%); footnote a 'Patients with OUD versus healthy volunteers'
+    cov_sexf_fdepot_q1w1    <-  0.576; label("Additive shift on logit(Fq1w1) for female vs male sex (unitless)")                              # Table 3: Sex covariate on Fq1w1 = 0.576 (RSE 36.1%); footnote b 'Females versus males'
+    cov_dose_fdepot_sl      <- -0.371; label("Power exponent for sublingual dose on F_SL; reference 16 mg (unitless)")                        # Table 3: Dose dependency on F_SL = -0.371 (RSE 18.4%); Results 3.1.3 F_SL = 0.14 * (Dose/16)^-0.371
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table 3, 'IIV / CV (%)' column).
@@ -412,9 +412,9 @@ Bjornsson_2023_buprenorphine <- function() {
     # unexplained variability (RUV) for BPN was best described by an
     # additive error model on the log-transformed data (approximately
     # proportional on untransformed data)', and Table 3 reports it directly
-    # as sigma_prop = 27.7%.
+    # as sigma_prop = 27.7%, the SD on the log scale.
     # ---------------------------------------------------------------------
-    propSd <- 0.277; label("Proportional residual error on BPN plasma concentration (fraction)") # Table 3: sigma_prop = 27.7% (RSE 30.3%)
+    expSd <- 0.277; label("Residual SD on the log scale, BPN plasma concentration (unitless)") # Table 3: sigma_prop = 27.7% (RSE 30.3%)
   })
 
   model({
@@ -428,11 +428,11 @@ Bjornsson_2023_buprenorphine <- function() {
 
     # ------------------ Individual disposition parameters -----------------
     # CL = 52.1 * (AGE/35)^-0.233 * (WT/72.4)^0.413 (Results 3.1.3).
-    cl  <- exp(lcl + etalcl) * (AGE / age_ref)^e_age_cl * (WT / wt_ref)^e_wt_cl
+    cl  <- exp(lcl + etalcl) * (AGE / age_ref)^cov_age_cl * (WT / wt_ref)^cov_wt_cl
 
     # Vc carries the OUD fractional difference (Eq. 5): healthy 64.3 L,
     # OUD 64.3 * (1 + 2.69) = 237 L.
-    vc  <- exp(lvc + etalvc) * (1 + e_dis_oud_vc * DIS_OUD)
+    vc  <- exp(lvc + etalvc) * (1 + cov_dis_oud_vc * DIS_OUD)
 
     q   <- exp(lq)
     vp  <- exp(lvp)
@@ -449,7 +449,7 @@ Bjornsson_2023_buprenorphine <- function() {
     # typical value is not a bare theta; rxode2 emits a non-mu-reference note
     # for it, which affects estimation efficiency only, not simulation.)
     fdepot_sl_tv <- (expit(logitfdepot_sl)) *
-      (DOSE_BPN_SL_MG / dose_sl_ref)^e_dose_fdepot_sl
+      (DOSE_BPN_SL_MG / dose_sl_ref)^cov_dose_fdepot_sl
     lgt_sl       <- log(fdepot_sl_tv / (1 - fdepot_sl_tv)) + etalogitfdepot_sl
     fdepot_sl    <- expit(lgt_sl)
 
@@ -468,8 +468,8 @@ Bjornsson_2023_buprenorphine <- function() {
     # in Results 3.1.3. A thigh injection routes the whole dose through the
     # slow pathway (Fq1w1 fixed to 0; Results 3.1.1).
     lgt_q1w1    <- logitfdepot_q1w1 +
-      e_dis_oud_fdepot_q1w1 * DIS_OUD +
-      e_sexf_fdepot_q1w1 * SEXF +
+      cov_dis_oud_fdepot_q1w1 * DIS_OUD +
+      cov_sexf_fdepot_q1w1 * SEXF +
       etalogitfdepot_q1w1
     fdepot_q1w1 <- (1 - INJSITE_THIGH) / (1 + exp(-lgt_q1w1))
 
@@ -528,6 +528,6 @@ Bjornsson_2023_buprenorphine <- function() {
     # ng/mL units of the published concentrations (Methods 2.1: calibration
     # range 0.0250-10.0 ng/mL).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

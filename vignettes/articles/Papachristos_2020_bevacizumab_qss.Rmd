@@ -76,10 +76,10 @@ The same metadata is available programmatically via
 | `lkout` (kout, 1/day)                 | log(0.116) | Papachristos 2020 Table 2, Koutpop                       |
 | `lbm0` (BM0, nM)                      | log(0.0137)| Papachristos 2020 Table 2, BM0pop = 0.0137 nM (= 616.5 ng/L) |
 | `lkss` (Kss, nM)                      | log(135)   | Papachristos 2020 Table 2, KSSpop                        |
-| `e_wt_cl` (allometric exponent)       | 1.01       | Papachristos 2020 Table 2, "log(weight/70) on CL"        |
-| `e_icam1_rs1799969_cl`                | -0.33      | Papachristos 2020 Table 2, "ICAM-1 rs1799969 mutant on CL" |
-| `e_vegfa_rs699947_kss`                | +1.22      | Papachristos 2020 Table 2, "VEGF-A rs699947 mutant on KSS" |
-| `e_vegfa_rs699947_bm0`                | -0.851     | Papachristos 2020 Table 2, "VEGF-A rs699947 mutant on BM0" |
+| `cov_wt_cl` (allometric exponent)       | 1.01       | Papachristos 2020 Table 2, "log(weight/70) on CL"        |
+| `cov_icam1_rs1799969_cl`                | -0.33      | Papachristos 2020 Table 2, "ICAM-1 rs1799969 mutant on CL" |
+| `cov_vegfa_rs699947_kss`                | +1.22      | Papachristos 2020 Table 2, "VEGF-A rs699947 mutant on KSS" |
+| `cov_vegfa_rs699947_bm0`                | -0.851     | Papachristos 2020 Table 2, "VEGF-A rs699947 mutant on BM0" |
 | `etalcl` variance                     | 0.09548    | Papachristos 2020 Table 2, ω_CL = 0.309 (var = SD²)      |
 | `etalq` variance                      | 0.04040    | Papachristos 2020 Table 2, ω_Q = 0.201                   |
 | `cov(etalcl, etalq)`                  | -0.06205   | Papachristos 2020 Table 2, ρ(Q,CL) = -0.999 × 0.309 × 0.201 |

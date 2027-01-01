@@ -111,7 +111,7 @@ Shemesh_2020_atezolizumab_aeg34_ctrough <- function() {
     # the source.
     # ==================================================================
     logit_ref <- 0.9521; label("Logit of the probability of a grade 3/4 adverse event at CTROUGH = 0 ug/mL (unitless)")  # digitised from Figure S6B (pixel trace of the fitted curve; see comment block above)
-    e_ctrough_logit <- -0.0902; label("Log-odds of a grade 3/4 adverse event per 10 ug/mL increase in Cycle-1 Cmin (unitless)")  # digitised from Figure S6B; printed exploratory P = .2217 (not significant)
+    cov_ctrough_logit <- -0.0902; label("Log-odds of a grade 3/4 adverse event per 10 ug/mL increase in Cycle-1 Cmin (unitless)")  # digitised from Figure S6B; printed exploratory P = .2217 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -124,7 +124,7 @@ Shemesh_2020_atezolizumab_aeg34_ctrough <- function() {
     # Linear predictor, linear and uncentred in the exposure metric. The
     # divisor 10 converts the ug/mL data column into the per-10
     # unit in which the slope is expressed.
-    logit_aeg34 <- logit_ref + e_ctrough_logit * (CTROUGH / 10)
+    logit_aeg34 <- logit_ref + cov_ctrough_logit * (CTROUGH / 10)
 
     prob_aeg34 <- expit(logit_aeg34)
 

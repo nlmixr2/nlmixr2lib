@@ -105,7 +105,7 @@ Gibbs_2011_amg221 <- function() {
     # Bioavailability: F1 = 1 for 30 and 100 mg (fixed anchor); F1 = 0.546
     # at 3 mg (estimated). Encoded via the DOSE_LOW_AMG221 indicator.
     lfdepot                  <- fixed(log(1));  label("Relative bioavailability F1 at 30/100 mg reference (unitless)")
-    e_dose_low_amg221_fdepot <- log(0.546);     label("log F1(3 mg) / F1(30 or 100 mg) ratio (unitless)")   # Table III + footnote a: F1(3 mg) = 0.546, SE 0.0415 (7.6% RSE); F1(30/100 mg) fixed at 1
+    cov_dose_low_amg221_fdepot <- log(0.546);     label("log F1(3 mg) / F1(30 or 100 mg) ratio (unitless)")   # Table III + footnote a: F1(3 mg) = 0.546, SE 0.0415 (7.6% RSE); F1(30/100 mg) fixed at 1
 
     # PK IIV (exponential structure per Gibbs 2011 Equation 6; omega^2
     # reported directly in Table III). Partial covariance block: CLp-V2;
@@ -128,7 +128,7 @@ Gibbs_2011_amg221 <- function() {
     # for the adipose effect-compartment + Imax 11-beta-HSD1 model.
     # =================================================================
     lke0    <- log(0.220);   label("Effect-compartment equilibration rate constant keo (1/h)")            # Table IV: keo = 0.220 1/h, SE 0.0209 (9.5% RSE)
-    lkpp    <- log(1.36);    label("Adipose-plasma density correction factor kpp (mL/g)")                  # Table IV: kpp = 1.36 mL/g, SE 0.0657 (4.8% RSE); Gibbs 2011 Discussion notes 1/kpp = 0.735 g/mL approximates the density of fat
+    ldensity_correction_adipose    <- log(1.36);    label("Adipose-plasma density correction factor kpp (mL/g)")                  # Table IV: kpp = 1.36 mL/g, SE 0.0657 (4.8% RSE); Gibbs 2011 Discussion notes 1/kpp = 0.735 g/mL approximates the density of fat
     lrbase  <- log(755);     label("Baseline 11-beta-HSD1 enzyme activity E0 (pmol/mg)")                    # Table IV: E0 = 755 pmol/mg, SE 61.2 (8.1% RSE)
     limax   <- log(0.975);   label("Maximal fractional inhibition of 11-beta-HSD1 activity Imax; 0-1 (unitless)")   # Table IV: Imax = 0.975, SE 0.00259 (0.3% RSE)
     lic50   <- log(1.19);    label("Plasma-equivalent AMG 221 concentration at half-max inhibition IC50 (ng/mL)")   # Table IV: IC50 = 1.19 ng/mL, SE 0.121 (10% RSE)
@@ -158,10 +158,10 @@ Gibbs_2011_amg221 <- function() {
     # Dose-dependent bioavailability: F1 = 1 for reference (30 or 100 mg
     # oral AMG 221; DOSE_LOW_AMG221 = 0) and F1 = 0.546 for 3 mg
     # (DOSE_LOW_AMG221 = 1). Gibbs 2011 Table III + footnote a.
-    fdepot <- exp(lfdepot + e_dose_low_amg221_fdepot * DOSE_LOW_AMG221)
+    fdepot <- exp(lfdepot + cov_dose_low_amg221_fdepot * DOSE_LOW_AMG221)
 
     keo   <- exp(lke0   + etalke0)
-    kpp   <- exp(lkpp)
+    density_correction_adipose   <- exp(ldensity_correction_adipose)
     rbase <- exp(lrbase + etalrbase)
     imax  <- exp(limax)
     ic50  <- exp(lic50)
@@ -201,7 +201,7 @@ Gibbs_2011_amg221 <- function() {
     # Adipose tissue AMG 221 concentration (ng/g): plasma-equivalent
     # concentration times the adipose-plasma density correction factor.
     # kpp has units of mL/g so (ng/mL) * (mL/g) = ng/g.
-    Ccadipose <- Ce_plasma_eq * kpp
+    Ccadipose <- Ce_plasma_eq * density_correction_adipose
 
     # 11-beta-HSD1 activity (pmol/mg) with direct-effect Imax inhibition
     # driven by the effect-site plasma-equivalent concentration (Gibbs

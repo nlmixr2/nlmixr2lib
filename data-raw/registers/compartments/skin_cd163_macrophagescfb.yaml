@@ -1,0 +1,23 @@
+names:
+- skin_cd163_macrophagescfb
+- skin_csf1r_macrophagescfb
+role: 'Percent change from the patient''s own pre-treatment value in the count of
+  CD163+ (`skin_cd163_macrophagescfb`) or CSF1R+ (`skin_csf1r_macrophagescfb`) macrophages
+  per high-powered field in an immunohistochemistry-stained skin biopsy, `100 * (count(t)
+  - count(0)) / count(0)`, used as a tissue pharmacodynamic surrogate for tumor-associated
+  macrophage depletion by CSF1R inhibitors. **Sign convention: NEGATIVE for depletion.**
+  Algebraic output in the founding models (no ODE state).'
+example_models:
+- Smart_2020_emactuzumab_cd163.R
+- Smart_2020_emactuzumab_csf1r.R
+notes: Named by the library-wide `<state>cfb` convention on a spelled-out state (`skin_<marker>_macrophages`),
+  with the tissue first and the immunohistochemistry marker in the middle, so a tumor-biopsy
+  sibling (`tumor_cd68_cd163_macrophagescfb`, the CD68+ CD163+ tumor-associated-macrophage
+  endpoint of Smart 2020 Figure 2a, which has no published model) or a blood monocyte
+  endpoint can be added without overloading these names. The two markers are distinct
+  quantities measured on the same biopsy (CSF1R+ cells are the drug's target population;
+  CD163+ marks M2-polarised macrophages) and are kept as two names. A model of the
+  absolute count per high-powered field should register a sibling without the `cfb`
+  suffix.
+gloss: canonical percent change from baseline in CD163+ / CSF1R+ skin macrophages
+section: Cell populations and lymphoid tissues

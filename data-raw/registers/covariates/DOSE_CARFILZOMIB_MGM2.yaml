@@ -1,0 +1,23 @@
+names:
+- DOSE_CARFILZOMIB_MGM2
+type: continuous
+scope: specific
+units: mg/m^2
+description: The carfilzomib dose per administration of a study arm, normalised to
+  body-surface area and expressed in mg/m^2.
+source_aliases:
+- alias: dose
+  note: '`dose` -- the Shah 2026 Monolix regressor, read only for the carfilzomib
+    regimen (`trt_reg == 4`).'
+  from: bullet
+example_models: Shah_2026_rrmm_orr_mbma.R
+notes: 'Reference: enters a linear dose-response on the logit of the arm overall response
+  rate of carfilzomib monotherapy arms, `inter + slope * DOSE_CARFILZOMIB_MGM2` (Shah
+  2026 Table S4, `slope_carfilzomib = 0.024`, `inter_carfilzomib = 3.55`); Shah 2026
+  Figure 4 evaluates 27 mg/m^2. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. `DOSE_MTX_MGM2`). MBMA study-arm-level: the source normalised dose intensities
+  to the FDA-approved dosing frequency, so the column is a dose per administration
+  on the approved schedule rather than a cumulative or weekly amount. Ignored on arms
+  of other regimens.'
+gloss: canonical for carfilzomib dose per administration per body-surface area
+section: Inflammation markers

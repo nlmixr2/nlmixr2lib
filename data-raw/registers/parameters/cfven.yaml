@@ -1,0 +1,38 @@
+names:
+- cfven
+- cfven_max
+- cfven_t50
+type: paper-named-param
+role: Scale a model's ARTERIAL concentration prediction `Cc` to the venous-plasma
+  prediction `Cvenous = Cc * ratio_ven` when a pooled dataset mixes arterial and venous
+  samples and the source accounts for the arterio-venous difference empirically, in
+  the observation model, rather than with a physiological mixing model. `cfven` is
+  the constant venous:arterial ratio applied after the end of an infusion or bolus
+  (unitless). `cfven_max` and `cfven_t50` parameterise the during-infusion branch,
+  an Emax function of the time since the start of the infusion, `ratio_ven = cfven_max
+  * tslc / (tslc + cfven_t50)`, where `cfven_max` is the maximum ratio (unitless)
+  and `cfven_t50` the time to half of it (model time units). Arterial samples take
+  a ratio of 1, i.e. they are observed through `Cc` itself.
+source_aliases:
+- alias: RATIO2
+  note: '`RATIO2`, `RMAX`, `T50` (Zhou 2021 Figure S3 `$ERROR`).'
+  from: header
+- alias: RMAX
+  note: '`RATIO2`, `RMAX`, `T50` (Zhou 2021 Figure S3 `$ERROR`).'
+  from: header
+- alias: T50
+  note: '`RATIO2`, `RMAX`, `T50` (Zhou 2021 Figure S3 `$ERROR`).'
+  from: header
+example_models: Zhou_2021_remimazolam.R
+notes: 'The venous counterpart of `cfcap`, with the opposite reference: `cfcap` scales
+  a VENOUS `Cc` to a capillary `Ccap`, whereas `cfven` scales an ARTERIAL `Cc` to
+  a venous `Cvenous`. Do not use `cfcap` for this -- the reference matrix differs
+  and so does the sign of any deviation from 1. A source that estimates a single constant
+  ratio at all times needs only `cfven`; the `_max` / `_t50` pair is needed only when
+  the ratio is time-dependent during administration. The during-infusion flag needs
+  the infusion duration as the `TINF` covariate column, because rxode2 does not expose
+  a dose record''s duration to `model()`. Distinct from the `fven_delay` / `kdelay_ven`
+  pair, which is a mechanistic first-order arterio-venous delay-compartment model
+  rather than an empirical ratio.'
+gloss: canonical venous:arterial concentration-ratio parameters
+section: Paper-named mechanistic parameters

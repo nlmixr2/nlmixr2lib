@@ -1,0 +1,12 @@
+names:
+- prob_nausea_vomiting_grade2
+role: Probability (0..1) that a patient has nausea OR vomiting of CTCAE grade >= 2
+  as a treatment-emergent adverse event, in a static landmark exposure-safety logistic
+  model with one observation per subject.
+example_models: Li_2025_patritumabDeruxtecan_nausea_vomiting.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  grade >= 2 threshold sibling of `prob_nausea_vomiting`, which counts any grade,
+  so the two must not be compared or substituted for one another: grade 1 nausea is
+  common with DXd-payload conjugates and is excluded here.'
+gloss: canonical moderate-or-worse composite nausea-or-vomiting probability output
+section: Paper-specific PD-endpoint output states

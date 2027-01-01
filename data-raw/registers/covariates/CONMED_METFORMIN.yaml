@@ -1,0 +1,27 @@
+names:
+- CONMED_METFORMIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is on concomitant metformin during the modelled treatment
+  period, 0 = not. Time-fixed in source datasets where metformin is a study-design
+  "add-on" arm (e.g., Retlich 2015 Study 4 add-on-to-metformin design); permits a
+  time-varying form for cohorts with on/off metformin transitions, document per-model
+  via `covariateData[[CONMED_METFORMIN]]$notes`.
+reference_category: 0 (no concomitant metformin).
+source_aliases:
+- alias: METFORMIN
+  note: '`METFORMIN` -- Rossouw 2026 NONMEM `$INPUT` column (1 = randomised to the
+    adjunctive metformin arm); identical coding.'
+  from: bullet
+example_models:
+- Retlich_2015_linagliptin.R
+- Rossouw_2026_isoniazid.R
+- Rossouw_2026_rifampicin.R
+- Aziz_2025_T2DM_egfr.R
+notes: Follows the `CONMED_*` concomitant-medication pattern (AZA / MP / MTX / AMINO
+  / NSAID / PARA / AD / RITUX / AED / CHEMO / EIAED / EFV / AZOLE). Metformin is a
+  widely-co-prescribed first-line T2DM oral antidiabetic; future T2DM-popPK / -DDI
+  extractions should reuse this canonical.
+gloss: canonical for concomitant metformin co-administration indicator
+section: Concomitant / prior medication

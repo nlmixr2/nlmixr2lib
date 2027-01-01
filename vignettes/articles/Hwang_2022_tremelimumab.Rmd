@@ -130,9 +130,9 @@ collects them in one place for review.
 | `lvc` (Vc, L)                       | log(3.64)         | Hwang 2022 Table 3, Vc = 3.64 L                            |
 | `lq`  (Q, L/day)                    | log(0.357)        | Hwang 2022 Table 3, Q  = 0.357 L/day                       |
 | `lvp` (Vp, L)                       | log(2.40)         | Hwang 2022 Table 3, Vp = 2.40 L                            |
-| `e_alb_cl` (power, ALB on CL)       | -0.996            | Hwang 2022 Table 3, covariate 1 ALB on CL                  |
-| `e_wt_vc`  (power, WT on Vc)        |  0.606            | Hwang 2022 Table 3, covariate 2 WT on Vc                   |
-| `e_wt_cl`  (power, WT on CL)        |  0.638            | Hwang 2022 Table 3, covariate 3 WT on CL                   |
+| `cov_alb_cl` (power, ALB on CL)       | -0.996            | Hwang 2022 Table 3, covariate 1 ALB on CL                  |
+| `cov_wt_vc`  (power, WT on Vc)        |  0.606            | Hwang 2022 Table 3, covariate 2 WT on Vc                   |
+| `cov_wt_cl`  (power, WT on CL)        |  0.638            | Hwang 2022 Table 3, covariate 3 WT on CL                   |
 | `cl_time_max_mono` (Tmax mono)          |  0.151            | Hwang 2022 Table 3, covariate 4 Tmax (monotherapy)         |
 | `cl_t50` (TC50, days)              | 95.1              | Hwang 2022 Table 3, covariate 5 TC50 (common)              |
 | `cl_time_hill_mono` (lambda mono)      | 14.5              | Hwang 2022 Table 3, covariate 6 Lambda (monotherapy)       |

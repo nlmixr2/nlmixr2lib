@@ -77,10 +77,10 @@ Krause_2026_warfarin <- function() {
     lvp <- log(2.12301525481965); label("Apparent peripheral volume for a 75 kg adult (L)") # Table 2 Vp 2.12 L; populationParameters.txt V2_pop
 
     # Allometric exponents, fixed (mlxtran method=FIXED)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 beta CL, body weight 0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Table 2 beta Q, body weight 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table 2 beta Vc, body weight 1.00
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp (unitless)") # Table 2 beta Vp, body weight 1.00
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 beta CL, body weight 0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Table 2 beta Q, body weight 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table 2 beta Vc, body weight 1.00
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp (unitless)") # Table 2 beta Vp, body weight 1.00
 
     # IIV: Monolix reports omega as the SD of the log-normal random effect;
     # the variances below are omega^2 and reproduce the Table 2 %CV column.
@@ -101,10 +101,10 @@ Krause_2026_warfarin <- function() {
     # (Supplementary Material 1 covariate equations)
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

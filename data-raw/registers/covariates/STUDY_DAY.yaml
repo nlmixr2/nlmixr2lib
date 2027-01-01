@@ -1,0 +1,32 @@
+names:
+- STUDY_DAY
+type: categorical
+scope: general
+units: day
+description: Integer study (treatment) day on which a record was collected (1 = first
+  dosing day). Time-varying within subject. Used as a categorical index crossed with
+  `NTIME` to select one cell of an unstructured study-day by nominal-time fixed effect,
+  as in concentration-QTc analyses that sample several intensive ECG/PK days; decomposed
+  inside `model()` into indicators such as `(STUDY_DAY == 3) * (NTIME == 1)`.
+reference_category: 1 (the first dosing day; together with `NTIME = 0` it is the reference
+  cell of the day-by-time effect).
+source_aliases:
+- alias: D
+  note: '`D` -- the day token of the `D<day>:H<hour>` parameter labels in Zhou 2022
+    (doi:10.1002/cpdd.1075) Table 2 and Tables S3-S4.'
+  from: bullet
+example_models:
+- Zhou_2022_simurosertib_QTcF.R
+- Zhou_2022_simurosertib_HR.R
+- Zhou_2022_simurosertib_QTcP.R
+notes: 'General scope: one integer column covers any multi-day sampling schedule,
+  so a new study with different sampling days needs no new canonical, and the indicators
+  derived from it cannot contradict each other the way separate binary `DAY<n>` flags
+  can. Distinct from the `DAY<n>` landmark indicators (`DAY8`, `DAY14`), which are
+  binary step changes on a single day, from `OCC` (an occasion index carrying per-occasion
+  `eta` slots), and from `NTIME` (the nominal hour within the day). Not a member of
+  the `STUDY_<study>` study-identifier shape despite the shared prefix: it is a registered
+  entry in its own right and takes precedence over that pattern. Supply the protocol
+  day as a whole number.'
+gloss: canonical for the integer study (treatment) day of a record
+section: Occasion / period (IOV)

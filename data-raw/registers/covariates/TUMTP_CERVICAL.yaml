@@ -1,0 +1,20 @@
+names:
+- TUMTP_CERVICAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = uterine cervical carcinoma (cervix cancer; in tissue-level imaging
+  models, a cervical carcinoma lesion region of interest), 0 = normal cervix tissue
+  or other tumor types / healthy subject.
+reference_category: 0 (in Wang 2019, normal cervical tissue ROI, drawn from healthy
+  subjects or uninvolved cervix of patients with small lesions).
+example_models:
+- Wang_2019_gadopentetate_sc.R
+- Wang_2019_gadopentetate_aath.R
+- Wang_2019_gadopentetate_dp.R
+notes: Follows the `TUMTP_<type>` family. In the founding Wang 2019 DCE-MRI models,
+  this is an ROI-level indicator rather than purely a patient-level flag, because
+  24 of the 36 cervical cancer patients contributed both lesion ROIs (`TUMTP_CERVICAL
+  = 1`) and normal cervical tissue ROIs (`TUMTP_CERVICAL = 0`).
+gloss: canonical for uterine cervical carcinoma tumor-type indicator
+section: Oncology

@@ -90,14 +90,14 @@ Bulitta_2024_contezolid <- function() {
       description = "Administered oral contezolid dose (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "800 mg (the reference dose of Table 2)",
       notes = paste(
         "Time-varying per dose record. Used only to pick the relative",
         "bioavailability row of Table 2, which the paper estimated for",
         "the three studied dose levels: values below 600 mg use the",
         "400 mg row, 600-1000 mg use the 800 mg row and above 1000 mg",
         "use the 1200 mg row. The paper gives no interpolation rule;",
-        "the band edges are the midpoints between studied doses."
+        "the band edges are the midpoints between studied doses.",
+        "Reference: 800 mg (the reference dose of Table 2)."
       ),
       source_name = "dose level"
     ),
@@ -280,9 +280,9 @@ Bulitta_2024_contezolid <- function() {
     label("MRX-1320 peripheral volume V2_1320 (L)") # Table 2: V2_1320 = 67.9 L (RSE 9.4%)
 
     # ---- Allometric exponents ------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on all clearances and Michaelis-Menten maximum rates (unitless)") # Methods 'Covariate effects': 'fixed to 0.75 for all clearances'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on all volumes of distribution (unitless)") # Methods 'Covariate effects': 'and to 1.0 for volumes'
 
     # ---- Between-subject variability (omega^2 = BSV^2) -----------------
@@ -362,8 +362,8 @@ Bulitta_2024_contezolid <- function() {
     mw_mrx1320 <- 444.36
 
     # Allometric size factors (70 kg reference).
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_v <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_v <- (WT / 70)^cov_wt_vc
 
     # Oral-dose condition indicators.
     fasted <- 1 - FED

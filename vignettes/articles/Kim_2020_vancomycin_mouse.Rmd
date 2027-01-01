@@ -1,0 +1,472 @@
+---
+title: "Vancomycin innovator and generic dose-response in neutropenic mice (Kim 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin innovator and generic dose-response in neutropenic mice (Kim 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the four preclinical Hill sigmoid
+dose-response pharmacodynamic models from Kim et al. (2020), comparing the
+innovator vancomycin product (Vancocin CP) against five commercial generic
+vancomycin products available in the Republic of Korea in a neutropenic mouse
+thigh-infection model:
+
+- `Kim_2020_vancomycin_atcc29213_low_mouse`: *Staphylococcus aureus* ATCC 29213, low inoculum ($10^4$ CFU/thigh; Table 3 block 1, Figure 2A).
+- `Kim_2020_vancomycin_atcc29213_high_mouse`: *Staphylococcus aureus* ATCC 29213, high inoculum ($10^8$ CFU/thigh; Table 3 block 2, Figure 2B).
+- `Kim_2020_vancomycin_mu3_low_mouse`: *Staphylococcus aureus* Mu3 (h-VISA), low inoculum ($10^4$ CFU/thigh; Table 3 block 3, Figure 2C).
+- `Kim_2020_vancomycin_mu3_high_mouse`: *Staphylococcus aureus* Mu3 (h-VISA), high inoculum ($10^8$ CFU/thigh; Table 3 block 4, Figure 2D).
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2020_vancomycin_atcc29213_low_mouse"))$reference`
+* Article: [Yonsei Med J 2020;61(4):301-309](https://doi.org/10.3349/ymj.2020.61.4.301) ([PMC7105400](https://pmc.ncbi.nlm.nih.gov/articles/PMC7105400/))
+
+# Population
+
+Six-week-old, pathogen-free female ICR mice weighing 24-28 g were rendered
+neutropenic by intraperitoneal cyclophosphamide (150 mg/kg on day -4 and
+100 mg/kg on day -1). Six vancomycin products were evaluated simultaneously:
+the innovator Vancocin CP (Eurofarma Laboratorios Ltda / Menarini Pharma Korea)
+and five commercial generics available in Korea (CJ-vancomycin HCl, Hanomycin,
+Pfizer-vancomycin, Dong-A vancomycin HCl, and Huons-vancomycin HCl), blinded as
+Generics A through E in all tables and figures.
+
+In vitro susceptibility testing (CLSI broth microdilution) showed identical MIC
+and MBC values across all six products: MIC 1 mg/L and MBC 2 mg/L for
+*S. aureus* ATCC 29213, and MIC 2 mg/L and MBC 4 mg/L for hetero-vancomycin-intermediate
+*S. aureus* (h-VISA) strain Mu3. HPLC purity testing (Table 1) found lower
+vancomycin factor B content (90.3-93.8%) and higher total impurities (6.2-9.7%)
+in the five generics compared with Vancocin CP (94.5% vancomycin factor B, 5.5%
+total impurities).
+
+For the in vivo pharmacodynamic thigh-infection experiments, both thighs of
+neutropenic mice were inoculated with 100 uL of log-phase bacterial suspension
+containing approximately $10^4$ (low inoculum) or $10^8$ (high inoculum) CFU of
+*S. aureus* ATCC 29213 or Mu3. Beginning 2 h after inoculation, vancomycin was
+administered subcutaneously at total daily doses of 25, 50, 100, 200, or
+400 mg/kg/day divided into four injections every 6 h over 24 h; three untreated
+control mice were included per experiment. All thigh-infection experiments were
+repeated three times. At 24 h after starting treatment, thighs were aseptically
+dissected, homogenized, serially diluted, and plated for bacterial counts.
+
+The structured population metadata are attached to each packaged model:
+
+```{r population-meta}
+ui_low <- rxode2::rxode(readModelDb("Kim_2020_vancomycin_atcc29213_low_mouse"))
+pop <- ui_low$population
+tibble::tibble(
+  Field = c("species", "age_range", "weight_range", "sex_female_pct", "dose_range", "regions"),
+  Value = c(
+    pop$species,
+    pop$age_range,
+    pop$weight_range,
+    paste0(pop$sex_female_pct, "%"),
+    pop$dose_range,
+    pop$regions
+  )
+) |>
+  knitr::kable(caption = "Study population metadata from Kim_2020_vancomycin_atcc29213_low_mouse.")
+```
+
+# Source trace
+
+In Kim 2020 (Methods, "Statistical analysis"), the net 24 h antibacterial effect
+$E$ (in $\log_{10}\text{ CFU/g}$) was defined as the thigh bacterial count of
+treated mice at 24 h minus that of untreated control mice at 24 h (negative
+values denote bacterial killing). Each product's dose-response curve was fitted
+independently by least-squares nonlinear regression in SigmaPlot 10.0 to the
+three-parameter Hill sigmoid model (Equation 1):
+
+$$E = \frac{E_{\max} \times \text{Dose}^N}{\text{ED}_{50}^N + \text{Dose}^N}$$
+
+In the packaged models, $E_{\max}$ magnitudes are stored on the log scale
+(`lemax`, `lemax_gena`, ..., `lemax_gene`) with the negative sign applied inside
+`model()`, $\text{ED}_{50}$ is stored on the log scale (`led50`, `led50_gena`,
+..., `led50_gene`), and the Hill slope $N$ is stored on its natural estimation
+scale (`hill`, `hill_gena`, ..., `hill_gene`). Every model shares the same
+six-covariate interface: `DOSE_VANCOMYCIN_MGKGD` (mg/kg/day) and five mutually
+exclusive binary product indicators `FORM_VANCOMYCIN_GENERICA` through
+`FORM_VANCOMYCIN_GENERICE` (all zero selects the innovator reference Vancocin CP).
+
+```{r source-trace}
+table3_ref <- tibble::tribble(
+  ~model, ~panel, ~product, ~r2, ~emax, ~emax_se, ~hill, ~hill_se, ~ed50, ~ed50_se, ~bd, ~lkd1, ~source_loc,
+  "Kim_2020_vancomycin_atcc29213_low_mouse",  "A: ATCC 29213 (10^4)", "Vancocin CP", 0.995,  -9.33, 0.27, 0.69, 0.36,  1.22, 1.61,  6.39, 19.97, "Table 3, ATCC 29213 10^4, Vancocin CP",
+  "Kim_2020_vancomycin_atcc29213_low_mouse",  "A: ATCC 29213 (10^4)", "Generic A",   0.996, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, "Table 3, ATCC 29213 10^4, Generic A (IVP)",
+  "Kim_2020_vancomycin_atcc29213_low_mouse",  "A: ATCC 29213 (10^4)", "Generic B",   0.992,  -9.34, 0.35, 0.69, 0.43,  1.53, 2.15,  7.80, 23.95, "Table 3, ATCC 29213 10^4, Generic B",
+  "Kim_2020_vancomycin_atcc29213_low_mouse",  "A: ATCC 29213 (10^4)", "Generic C",   0.995,  -9.22, 0.13, 1.15, 0.39,  4.32, 2.37, 12.07, 24.59, "Table 3, ATCC 29213 10^4, Generic C",
+  "Kim_2020_vancomycin_atcc29213_low_mouse",  "A: ATCC 29213 (10^4)", "Generic D",   0.995,  -9.18, 0.26, 0.71, 0.41,  1.19, 1.76,  6.58, 22.63, "Table 3, ATCC 29213 10^4, Generic D",
+  "Kim_2020_vancomycin_atcc29213_low_mouse",  "A: ATCC 29213 (10^4)", "Generic E",   0.994,  -9.27, 0.17, 1.04, 0.33,  4.59, 2.24, 14.02, 30.17, "Table 3, ATCC 29213 10^4, Generic E",
+  "Kim_2020_vancomycin_atcc29213_high_mouse", "B: ATCC 29213 (10^8)", "Vancocin CP", 0.989, -16.34, 0.57, 0.86, 0.22,  8.36, 1.83, 20.46, 29.17, "Table 3, ATCC 29213 10^8, Vancocin CP",
+  "Kim_2020_vancomycin_atcc29213_high_mouse", "B: ATCC 29213 (10^8)", "Generic A",   0.986, -16.44, 0.62, 0.87, 0.23,  9.26, 1.89, 21.84, 30.80, "Table 3, ATCC 29213 10^8, Generic A",
+  "Kim_2020_vancomycin_atcc29213_high_mouse", "B: ATCC 29213 (10^8)", "Generic B",   0.989, -16.61, 0.65, 0.79, 0.18, 10.12, 1.46, 24.83, 35.78, "Table 3, ATCC 29213 10^8, Generic B",
+  "Kim_2020_vancomycin_atcc29213_high_mouse", "B: ATCC 29213 (10^8)", "Generic C",   0.991, -16.25, 0.51, 0.86, 0.19,  8.91, 1.59, 22.09, 31.58, "Table 3, ATCC 29213 10^8, Generic C",
+  "Kim_2020_vancomycin_atcc29213_high_mouse", "B: ATCC 29213 (10^8)", "Generic D",   0.991, -16.52, 0.59, 0.81, 0.18,  9.32, 1.46, 23.10, 33.32, "Table 3, ATCC 29213 10^8, Generic D",
+  "Kim_2020_vancomycin_atcc29213_high_mouse", "B: ATCC 29213 (10^8)", "Generic E",   0.991, -16.95, 0.87, 0.67, 0.16,  9.19, 1.26, 24.52, 37.17, "Table 3, ATCC 29213 10^8, Generic E",
+  "Kim_2020_vancomycin_mu3_low_mouse",        "C: Mu3 h-VISA (10^4)", "Vancocin CP", 0.950,  -9.71, 2.59, 0.41, 1.40,  0.19, 2.23,  3.29, 29.32, "Table 3, Mu3 10^4, Vancocin CP",
+  "Kim_2020_vancomycin_mu3_low_mouse",        "C: Mu3 h-VISA (10^4)", "Generic A",   0.931,  -9.58, 1.77, 0.56, 1.11,  1.22, 5.28, 10.48, 59.01, "Table 3, Mu3 10^4, Generic A (ED50 printed '1,22')",
+  "Kim_2020_vancomycin_mu3_low_mouse",        "C: Mu3 h-VISA (10^4)", "Generic B",   0.958,  -9.29, 0.53, 0.93, 0.76,  4.48, 5.44, 18.03, 69.31, "Table 3, Mu3 10^4, Generic B",
+  "Kim_2020_vancomycin_mu3_low_mouse",        "C: Mu3 h-VISA (10^4)", "Generic C",   0.940,  -9.18, 0.55, 1.01, 1.25,  3.77, 7.96, 14.23, 63.21, "Table 3, Mu3 10^4, Generic C",
+  "Kim_2020_vancomycin_mu3_low_mouse",        "C: Mu3 h-VISA (10^4)", "Generic D",   0.966, -10.65, 7.47, 0.24, 0.79,  0.16, 0.72,  5.75, 60.59, "Table 3, Mu3 10^4, Generic D",
+  "Kim_2020_vancomycin_mu3_low_mouse",        "C: Mu3 h-VISA (10^4)", "Generic E",   0.947,  -9.36, 1.07, 0.66, 1.28,  1.13, 5.53,  8.08, 50.62, "Table 3, Mu3 10^4, Generic E",
+  "Kim_2020_vancomycin_mu3_high_mouse",       "D: Mu3 h-VISA (10^8)", "Vancocin CP", 0.994, -17.77, 0.78, 0.66, 0.11, 12.38, 1.09, 24.14, 34.99, "Table 3, Mu3 10^8, Vancocin CP",
+  "Kim_2020_vancomycin_mu3_high_mouse",       "D: Mu3 h-VISA (10^8)", "Generic A",   0.995, -19.89, 2.27, 0.41, 0.11, 15.15, 6.97, 23.14, 38.05, "Table 3, Mu3 10^8, Generic A",
+  "Kim_2020_vancomycin_mu3_high_mouse",       "D: Mu3 h-VISA (10^8)", "Generic B",   0.991, -19.02, 1.87, 0.49, 0.13, 13.71, 3.94, 23.88, 37.14, "Table 3, Mu3 10^8, Generic B",
+  "Kim_2020_vancomycin_mu3_high_mouse",       "D: Mu3 h-VISA (10^8)", "Generic C",   0.993, -18.29, 1.37, 0.52, 0.12, 12.05, 2.24, 24.47, 38.27, "Table 3, Mu3 10^8, Generic C",
+  "Kim_2020_vancomycin_mu3_high_mouse",       "D: Mu3 h-VISA (10^8)", "Generic D",   0.995, -19.70, 2.01, 0.43, 0.09, 15.43, 6.14, 24.47, 39.93, "Table 3, Mu3 10^8, Generic D",
+  "Kim_2020_vancomycin_mu3_high_mouse",       "D: Mu3 h-VISA (10^8)", "Generic E",   NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_, "Table 3, Mu3 10^8, Generic E (IVP)"
+)
+
+table3_ref |>
+  dplyr::mutate(
+    Emax_fmt = ifelse(is.na(emax), "IVP", sprintf("%.2f +/- %.2f", emax, emax_se)),
+    Hill_fmt = ifelse(is.na(hill), "IVP", sprintf("%.2f +/- %.2f", hill, hill_se)),
+    ED50_fmt = ifelse(is.na(ed50), "IVP", sprintf("%.2f +/- %.2f", ed50, ed50_se))
+  ) |>
+  dplyr::select(panel, product, Emax_fmt, Hill_fmt, ED50_fmt, source_loc) |>
+  dplyr::rename(
+    "Cohort (Figure 2 panel)" = panel,
+    "Product" = product,
+    "Emax (log10 CFU/g)" = Emax_fmt,
+    "Slope N (unitless)" = Hill_fmt,
+    "ED50 (mg/kg/day)" = ED50_fmt,
+    "Source location" = source_loc
+  ) |>
+  knitr::kable(caption = "Source trace for all 22 packaged Hill dose-response curves and 2 IVP cells (Kim 2020 Table 3; residual SD addSd fixed at 0 because only R^2 is reported).")
+```
+
+# Virtual cohort and simulation
+
+Original mouse-level bacterial counts are not publicly deposited. Because the
+four models are deterministic typical-value dose-response relationships (no
+inter-individual variability and `addSd` fixed at 0), we simulate across a
+smooth grid of daily vancomycin doses from 0 to 400 mg/kg/day (including the
+exact experimental levels 0, 25, 50, 100, 200, and 400 mg/kg/day) for every
+valid product in each of the four cohorts.
+
+```{r simulate}
+product_levels <- c("Vancocin CP", "Generic A", "Generic B", "Generic C", "Generic D", "Generic E")
+dose_grid <- sort(unique(c(0, seq(1, 24, by = 1), 25, seq(30, 400, by = 5))))
+tested_doses <- c(0, 25, 50, 100, 200, 400)
+
+build_product_events <- function(products, doses) {
+  grid <- tidyr::crossing(product = products, DOSE_VANCOMYCIN_MGKGD = doses) |>
+    dplyr::mutate(
+      id = dplyr::row_number(),
+      time = 24,
+      evid = 0L,
+      FORM_VANCOMYCIN_GENERICA = as.integer(product == "Generic A"),
+      FORM_VANCOMYCIN_GENERICB = as.integer(product == "Generic B"),
+      FORM_VANCOMYCIN_GENERICC = as.integer(product == "Generic C"),
+      FORM_VANCOMYCIN_GENERICD = as.integer(product == "Generic D"),
+      FORM_VANCOMYCIN_GENERICE = as.integer(product == "Generic E")
+    )
+  stopifnot(!anyDuplicated(unique(grid[, c("id", "time", "evid")])))
+  grid
+}
+
+solve_cohort <- function(model_name, panel_label, valid_products, doses) {
+  ev <- build_product_events(valid_products, doses)
+  mod <- readModelDb(model_name)
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("product", "DOSE_VANCOMYCIN_MGKGD"),
+    returnType = "data.frame"
+  )
+  if (is.null(sim$id)) sim$id <- 1L
+  sim$model <- model_name
+  sim$panel <- panel_label
+  sim
+}
+
+cohort_specs <- table3_ref |>
+  dplyr::filter(!is.na(emax)) |>
+  dplyr::group_by(model, panel) |>
+  dplyr::summarise(valid_products = list(product), .groups = "drop")
+
+sim_curves <- dplyr::bind_rows(
+  lapply(seq_len(nrow(cohort_specs)), function(i) {
+    solve_cohort(
+      cohort_specs$model[i],
+      cohort_specs$panel[i],
+      cohort_specs$valid_products[[i]],
+      dose_grid
+    )
+  })
+) |>
+  dplyr::mutate(
+    product = factor(product, levels = product_levels),
+    panel = factor(
+      panel,
+      levels = c(
+        "A: ATCC 29213 (10^4)",
+        "B: ATCC 29213 (10^8)",
+        "C: Mu3 h-VISA (10^4)",
+        "D: Mu3 h-VISA (10^8)"
+      )
+    )
+  )
+
+sim_tested <- sim_curves |>
+  dplyr::filter(DOSE_VANCOMYCIN_MGKGD %in% tested_doses)
+```
+
+# Replicate published figures
+
+Figure 2 of Kim 2020 plots the fitted Hill dose-response curves for all tested
+products across the four strain-by-inoculum cohorts (panels A-D), together with
+a dashed horizontal Bacteriostasis line and the global curve-fitting analysis
+(CFA) p-value. Below we evaluate each packaged model at its published
+bacteriostatic doses (`BD`, Table 3) to place the panel-level Bacteriostasis
+reference line and plot the replicated curves.
+
+```{r figure-2, fig.width = 9, fig.height = 7}
+# Evaluate each packaged model at each valid product's published BD and 1LKD
+eval_secondary <- function(row_df) {
+  ev <- build_product_events(row_df$product, c(row_df$bd, row_df$lkd1))
+  ev$target <- c("BD", "1LKD")
+  mod <- readModelDb(row_df$model)
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("product", "DOSE_VANCOMYCIN_MGKGD", "target"),
+    returnType = "data.frame"
+  )
+  out$model <- row_df$model
+  out$panel <- row_df$panel
+  out
+}
+
+valid_rows <- table3_ref |> dplyr::filter(!is.na(emax))
+sec_eval <- dplyr::bind_rows(lapply(seq_len(nrow(valid_rows)), function(i) eval_secondary(valid_rows[i, ])))
+
+bacteriostasis_lines <- sec_eval |>
+  dplyr::filter(target == "BD") |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(e_bd_mean = mean(log_cfu), .groups = "drop") |>
+  dplyr::mutate(
+    panel = factor(panel, levels = levels(sim_curves$panel))
+  )
+
+cfa_labels <- tibble::tibble(
+  panel = factor(levels(sim_curves$panel), levels = levels(sim_curves$panel)),
+  label = c(
+    "p = 0.298 by global CFA",
+    "p = 0.491 by global CFA",
+    "p = 0.983 by global CFA",
+    "p = 0.036 by global CFA"
+  )
+)
+
+product_cols <- c(
+  "Vancocin CP" = "#D62728",
+  "Generic A"   = "#1F77B4",
+  "Generic B"   = "#7F3C8D",
+  "Generic C"   = "#E68310",
+  "Generic D"   = "#2CA02C",
+  "Generic E"   = "#333333"
+)
+
+ggplot(sim_curves, aes(x = DOSE_VANCOMYCIN_MGKGD, y = log_cfu, color = product)) +
+  geom_hline(
+    data = bacteriostasis_lines,
+    aes(yintercept = e_bd_mean),
+    linetype = "dashed",
+    color = "grey35",
+    linewidth = 0.5
+  ) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = sim_tested, size = 1.8) +
+  geom_text(
+    data = cfa_labels,
+    aes(x = 20, y = -1.2, label = label),
+    inherit.aes = FALSE,
+    hjust = 0,
+    size = 3.2,
+    fontface = "italic"
+  ) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_color_manual(values = product_cols, name = "Product") +
+  scale_x_continuous(breaks = c(25, 50, 100, 200, 400)) +
+  coord_cartesian(ylim = c(-17.5, 0.5)) +
+  labs(
+    x = "Vancomycin 24 h total dose (mg/kg)",
+    y = "Antibacterial effect (Delta log10 CFU/g at 24 h)",
+    title = "Figure 2 replication -- In vivo dose-response of vancomycin products",
+    caption = "Replicates Figure 2A-D of Kim 2020. Dashed lines indicate panel-mean bacteriostatic effect implied by Table 3 BD values."
+  ) +
+  theme_bw(base_size = 11) +
+  theme(legend.position = "bottom")
+```
+
+# Quantitative validation against published results
+
+Because the packaged models are direct dose-response pharmacodynamic models
+without a concentration-time pharmacokinetic layer, non-compartmental analysis
+(PKNCA) does not apply. Instead, we validate the packaged models on four
+quantitative checks directly against Kim 2020:
+
+1. **Exact Equation 1 identity across all 22 valid curves and tested doses.**
+2. **Consistency with Table 3 secondary PD parameters (`BD` and `1LKD`, Equations 2-3).**
+3. **Key high-inoculum h-VISA Mu3 comparison (Figure 2D):** innovator Vancocin CP achieves greater bacterial killing than Generics A-D across 100-400 mg/kg/day.
+4. **Fail-loud guards:** IVP arms (`Generic A` in ATCC 29213 $10^4$, `Generic E` in Mu3 $10^8$) and invalid indicator combinations return `NaN`.
+
+```{r validation-checks}
+# 1. Closed-form Equation 1 check on all 22 valid curves x 6 tested doses
+check_eq1 <- sim_tested |>
+  dplyr::select(id, model, panel, product, DOSE_VANCOMYCIN_MGKGD, log_cfu) |>
+  dplyr::mutate(product = as.character(product), panel = as.character(panel)) |>
+  dplyr::left_join(valid_rows, by = c("model", "panel", "product")) |>
+  dplyr::mutate(
+    expected = emax * (DOSE_VANCOMYCIN_MGKGD^hill) / (ed50^hill + DOSE_VANCOMYCIN_MGKGD^hill),
+    abs_err = abs(log_cfu - expected)
+  )
+
+stopifnot(nrow(check_eq1) == 22L * 6L)
+stopifnot(max(check_eq1$abs_err) < 1e-10)
+stopifnot(all(check_eq1$log_cfu[check_eq1$DOSE_VANCOMYCIN_MGKGD == 0] == 0))
+
+# Monotone killing with increasing dose for every valid curve
+mono_ok <- check_eq1 |>
+  dplyr::arrange(model, product, DOSE_VANCOMYCIN_MGKGD) |>
+  dplyr::group_by(model, product) |>
+  dplyr::summarise(monotone = all(diff(log_cfu) < 0), .groups = "drop")
+stopifnot(nrow(mono_ok) == 22L, all(mono_ok$monotone))
+
+# 2. Secondary PD parameter cross-check (Table 3 BD and 1LKD)
+sec_summary <- sec_eval |>
+  dplyr::select(panel, product, target, DOSE_VANCOMYCIN_MGKGD, log_cfu) |>
+  tidyr::pivot_wider(names_from = target, values_from = c(DOSE_VANCOMYCIN_MGKGD, log_cfu)) |>
+  dplyr::mutate(
+    delta_1lkd_minus_bd = log_cfu_BD - log_cfu_1LKD
+  )
+
+stopifnot(nrow(sec_summary) == 22L)
+
+# Check panel-level consistency of E(BD): within each cohort, all products must
+# cross bacteriostasis within 0.25 log10 CFU/g (residual reflects rounding of
+# Table 3's 2-decimal parameters and per-replicate averaging)
+bd_spread <- sec_summary |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(
+    n_products = dplyr::n(),
+    e_bd_mean = mean(log_cfu_BD),
+    e_bd_range = max(log_cfu_BD) - min(log_cfu_BD),
+    e_1lkd_mean = mean(log_cfu_1LKD),
+    step_mean = mean(delta_1lkd_minus_bd),
+    .groups = "drop"
+  )
+stopifnot(all(bd_spread$e_bd_range < 0.25))
+stopifnot(all(bd_spread$step_mean > 0.95 & bd_spread$step_mean < 1.35))
+
+# 3. High-inoculum h-VISA Mu3 (Figure 2D): Vancocin CP gives more killing (more
+# negative log_cfu) than every valid generic at 100, 200 and 400 mg/kg/day
+mu3_hi_cmp <- sim_tested |>
+  dplyr::filter(model == "Kim_2020_vancomycin_mu3_high_mouse", DOSE_VANCOMYCIN_MGKGD %in% c(100, 200, 400)) |>
+  dplyr::group_by(DOSE_VANCOMYCIN_MGKGD) |>
+  dplyr::summarise(
+    vancocin = log_cfu[product == "Vancocin CP"],
+    best_generic = min(log_cfu[product != "Vancocin CP"]),
+    .groups = "drop"
+  )
+stopifnot(nrow(mu3_hi_cmp) == 3L, all(mu3_hi_cmp$vancocin < mu3_hi_cmp$best_generic))
+
+# 4. Fail-loud IVP and invalid-indicator guards
+ev_ivp_low <- build_product_events("Generic A", c(25, 100))
+sim_ivp_low <- rxode2::rxSolve(
+  readModelDb("Kim_2020_vancomycin_atcc29213_low_mouse"),
+  events = ev_ivp_low,
+  returnType = "data.frame"
+)
+stopifnot(all(is.na(sim_ivp_low$log_cfu)))
+
+ev_ivp_mu3 <- build_product_events("Generic E", c(25, 100))
+sim_ivp_mu3 <- rxode2::rxSolve(
+  readModelDb("Kim_2020_vancomycin_mu3_high_mouse"),
+  events = ev_ivp_mu3,
+  returnType = "data.frame"
+)
+stopifnot(all(is.na(sim_ivp_mu3$log_cfu)))
+
+ev_double <- build_product_events("Generic B", 100)
+ev_double$FORM_VANCOMYCIN_GENERICC <- 1L
+sim_double <- rxode2::rxSolve(
+  readModelDb("Kim_2020_vancomycin_atcc29213_high_mouse"),
+  events = ev_double,
+  returnType = "data.frame"
+)
+stopifnot(all(is.na(sim_double$log_cfu)))
+
+bd_spread |>
+  dplyr::mutate(
+    e_bd_mean = round(e_bd_mean, 2),
+    e_bd_range = round(e_bd_range, 3),
+    e_1lkd_mean = round(e_1lkd_mean, 2),
+    step_mean = round(step_mean, 2)
+  ) |>
+  dplyr::rename(
+    "Cohort" = panel,
+    "Valid products" = n_products,
+    "Mean E(BD) (log10 CFU/g)" = e_bd_mean,
+    "Spread of E(BD)" = e_bd_range,
+    "Mean E(1LKD) (log10 CFU/g)" = e_1lkd_mean,
+    "Mean E(BD) - E(1LKD)" = step_mean
+  ) |>
+  knitr::kable(caption = "Internal consistency of packaged Hill curves at Table 3 published BD and 1LKD doses.")
+```
+
+## Summary of published single-dose mouse PK (not packaged)
+
+Kim 2020 also conducted single-dose subcutaneous PK studies (100 mg/kg in
+neutropenic ICR mice, 10 replicates per product, cardiac-puncture sampling at
+0.25, 1, 2, and 4 h) analysed with a one-compartment first-order absorption and
+elimination model in Phoenix NLME 1.3. Because Table 2 reports only secondary
+PK metrics (`T1/2`, `Cmax`, `AUC`, and bioequivalence geometric mean ratios)
+without primary structural parameters (`ka`, `CL/F`, `V/F`), between-subject
+variability, residual error, or concentration-time curves, no PK model is
+packaged. Table 2 is summarized below for reference alongside the PD curves.
+
+```{r table2-pk-summary}
+tibble::tribble(
+  ~product, ~vanc_b_pct, ~t_half, ~cmax, ~cmax_gmr, ~auc, ~auc_gmr,
+  "Vancocin CP", 94.5, 0.83, 86.92, "Reference",               135.93, "Reference",
+  "Generic A",   90.7, 0.56, 68.66, "75.14 (65.84-85.76)*",    100.73, "78.88 (69.75-89.22)*",
+  "Generic B",   90.3, 0.59, 71.83, "75.16 (65.86-85.78)*",    102.30, "82.33 (72.80-93.12)*",
+  "Generic C",   92.2, 0.71, 79.05, "81.65 (71.54-93.18)*",    114.40, "87.97 (77.78-99.50)*",
+  "Generic D",   93.8, 0.70, 77.95, "84.77 (74.28-96.74)*",    114.93, "89.57 (79.20-101.31)",
+  "Generic E",   92.9, 0.61, 74.71, "76.92 (67.40-87.79)*",    104.66, "86.32 (76.32-97.63)*"
+) |>
+  dplyr::rename(
+    "Product" = product,
+    "Vancomycin B (%)" = vanc_b_pct,
+    "T1/2 (h)" = t_half,
+    "Cmax (mg/L)" = cmax,
+    "Cmax GMR (90% CI)" = cmax_gmr,
+    "AUC (mg*h/L)" = auc,
+    "AUC GMR (90% CI)" = auc_gmr
+  ) |>
+  knitr::kable(caption = "Purity (Table 1) and single-dose 100 mg/kg SC mouse PK summary (Table 2) of Kim 2020. * p <= 0.1 vs Vancocin CP.")
+```
+
+# Assumptions and deviations
+
+- **PK model not packaged:** Kim 2020 fitted a one-compartment first-order absorption/elimination model in Phoenix NLME 1.3 to single-dose (100 mg/kg SC) mouse serum concentrations, but Table 2 reports only derived secondary parameters (`T1/2`, `Cmax`, `AUC`, and GMRs) and prints no primary PK parameters (`ka`, `CL/F`, `V/F`), no random effects, no residual error, and no concentration-time data or plots. The PK model therefore cannot be reconstructed without inventing unprinted parameters and is omitted.
+- **Direct Equation 1 endpoint without unprinted control growth `G`:** Kim 2020 does not print numerical values of the 24 h untreated-control growth `G` (it appears only as the dashed horizontal Bacteriostasis line in Figure 2 and implicitly through `BD` and `1LKD` in Equations 2-3). The packaged models therefore implement Equation 1 directly, returning the signed 24 h net antibacterial effect `log_cfu` (treated minus untreated control, in `log10 CFU/g`), rather than back-calculating an unprinted `G`.
+- **Residual error held at 0:** Table 3 reports coefficients of determination ($R^2 = 0.931$--$0.996$) and parameter standard errors, but no regression residual standard deviation ($S_{y\cdot x}$). Accordingly `addSd` is fixed at 0 for deterministic typical-value simulation.
+- **Typographical correction in Table 3 (`Mu3` $10^4$, Generic A):** Table 3 prints Generic A's `ED50` in the *S. aureus* Mu3 $10^4$ cohort as `1,22 +/- 5.28` with a comma decimal separator. Using `1.22 mg/kg/day` yields `E(BD = 10.48) = -7.37 log10 CFU/g`, matching all five sibling products in that cohort (`-7.28` to `-7.48 log10 CFU/g`), whereas `122` would yield `-1.95 log10 CFU/g`. The parameter is therefore encoded as `1.22 mg/kg/day`.
+- **Blinded generic product labels:** Methods names the five commercial Korean generic vancomycin products evaluated, but Tables 1-3 and Figures 1-2 blind them as Generics A-E with no brand-to-letter key. The packaged models preserve the blinded labels via `FORM_VANCOMYCIN_GENERICA` through `FORM_VANCOMYCIN_GENERICE`.
+- **Invalid-parameter (`IVP`) arms:** Two product-cohort combinations (Generic A in ATCC 29213 $10^4$ and Generic E in Mu3 $10^8$) failed Kim 2020's nonlinear-regression normality/homoscedasticity assumptions and are reported as `IVP`. Requesting either arm (or any invalid combination of `FORM_VANCOMYCIN_GENERIC*` indicators) intentionally returns `NaN` rather than silently substituting the innovator curve.
+- **Schedule specificity:** The dose-response curves were estimated under an every-6-h subcutaneous dosing schedule over 24 h; applying `DOSE_VANCOMYCIN_MGKGD` to a different dosing interval or route is outside the fitted experiment.
+- **Supplements and errata:** No supplementary material and no erratum or corrigendum were found in the PMC JATS record as of 2026-12-25.

@@ -30,6 +30,8 @@ Kim_2024_niclosamide_hamster_linear <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
   dosing <- c("depot", "depot2")
 
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "niclosamide", units = "mg", specimen = "plasma", verified = TRUE),
     depot2 = list(analyte = "niclosamide", units = "mg", specimen = "plasma", verified = TRUE),

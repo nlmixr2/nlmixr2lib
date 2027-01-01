@@ -4,6 +4,8 @@ Du_2022_busulfan <- function() {
   vignette <- "Du_2022_busulfan"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = TRUE)
   )
@@ -15,7 +17,8 @@ Du_2022_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Combined with FFM to build the clearance-specific normal fat mass, NFM = FFM + Ffat * (WT - FFM) (Supplementary Equation S4). The standard subject is a 70 kg, 176 cm adult male (Methods, Equations 1-2).",
-      source_name = "ABW"
+      source_name = "ABW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Janmahasatian 2005 semi-mechanistic equation, derived from body weight, height and sex)",
@@ -23,7 +26,8 @@ Du_2022_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Supplementary Equation S3: FFM = WHSmax * HT^2 * WT / (WHS50 * HT^2 + WT), HT in metres, with WHSmax = 42.92 and WHS50 = 30.93 kg/m^2 for males and 37.99 and 35.98 kg/m^2 for females. The paper applies this adult equation to children without a paediatric correction. FFMSTD = 56.1 kg is the male equation at 70 kg and 1.76 m (Table 1 and 2 footnotes).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     AGE = list(
       description = "Postnatal age",
@@ -96,7 +100,7 @@ Du_2022_busulfan <- function() {
     ffat_cl <- 0.692;  label("Fraction of fat mass contributing to NFM on CL (unitless)")           # Table 2 Ffat_CL = 0.692
 
     # Allometric exponent on CL fixed to the theory-based value in Model III.
-    e_nfm_cl <- fixed(0.75);  label("Allometric exponent of NFM on CL (unitless)")                  # Methods; Table 1 Model III k1 = 0.75 (fixed)
+    cov_nfm_cl <- fixed(0.75);  label("Allometric exponent of NFM on CL (unitless)")                  # Methods; Table 1 Model III k1 = 0.75 (fixed)
 
     # Sigmoid maturation of CL on postmenstrual age (Supplementary Equation S5).
     tm50_mat <- 31.0;  label("Postmenstrual age at which CL reaches 50% of the adult value (week)") # Table 2 TM50 = 31.0 weeks
@@ -126,7 +130,7 @@ Du_2022_busulfan <- function() {
     fmat <- 1 / (1 + (pma / tm50_mat)^(-hill_mat))
 
     # Equation 1 (CL) and Equation 2 (V; exponent 1, Ffat_V = 0 so NFM = FFM).
-    cl <- exp(lcl + etalcl) * (nfm_cl / nfm_std_cl)^e_nfm_cl * fmat
+    cl <- exp(lcl + etalcl) * (nfm_cl / nfm_std_cl)^cov_nfm_cl * fmat
     vc <- exp(lvc + etalvc) * (FFM / 56.1)
 
     kel <- cl / vc

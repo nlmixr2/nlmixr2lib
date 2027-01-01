@@ -1,0 +1,318 @@
+---
+title: "Tuberculosis lesion penetration (Ernest 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tuberculosis lesion penetration (Ernest 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ernest et al. built a rabbit-to-human translational framework for predicting
+anti-tuberculosis drug exposure at the site of disease. For each drug, a plasma
+population PK model was fit to infected New Zealand White rabbits, the plasma
+parameters were then fixed, and three site-of-disease effect compartments
+(uninvolved lung, cellular lesion, and caseum) were added. Each tissue state
+holds a concentration and equilibrates with plasma by the paper's Equation 1,
+
+$$\frac{dC_{tissue}}{dt} = k_{plasma\text{-}tissue}\left(PC_{plasma\text{-}tissue}\cdot C_{plasma} - C_{tissue}\right),$$
+
+so the steady-state tissue:plasma AUC ratio over a dosing interval equals the
+partition coefficient `PC`. In the packaged models the delay rate
+`k_plasma-tissue` is `ke0_<tissue>` and the partition coefficient `PC` is
+`kp_<tissue>`.
+
+* Article: [Nat Commun 2026, Ernest et al.](https://doi.org/10.1038/s41467-026-78502-z) (PMCID: PMC13812089)
+* Rabbit plasma and site-of-disease parameters: Supplementary Table 6.
+* Rabbit vs. clinical exposures (validation doses and AUC): Supplementary Table 5.
+* Partition coefficients: Figure 3c.
+
+This vignette packages the **rabbit site-of-disease PK models** (Supplementary
+Table 6), one model file per drug. The seven drugs with both clinical and rabbit
+data (CFZ, INH, KAN, LZD, MXF, PZA, RIF) plus 13 further priority drugs and
+candidates were profiled in rabbits; the models here are the self-contained
+rabbit models for the drugs whose full plasma structure and site-of-disease
+parameters appear in Supplementary Table 6.
+
+```{r model-list}
+drugs <- tibble::tribble(
+  ~stem,                        ~drug,          ~dose_mg, ~auc_tbl5, ~kinetics,
+  "Ernest_2026_pyrazinamide_rabbit",  "PZA",   312.5, 104,   "linear",
+  "Ernest_2026_isoniazid_rabbit",     "INH",   75,    31,    "linear",
+  "Ernest_2026_moxifloxacin_rabbit",  "MXF",   62.5,  15.1,  "linear",
+  "Ernest_2026_rifampicin_rabbit",    "RIF",   75,    41.3,  "autoinduction",
+  "Ernest_2026_clofazimine_rabbit",   "CFZ",   120,   7.8,   "linear",
+  "Ernest_2026_rifapentine_rabbit",   "RPT",   250,   364,   "linear",
+  "Ernest_2026_rifabutin_rabbit",     "RBT",   37.5,  4.5,   "linear",
+  "Ernest_2026_pretomanid_rabbit",    "PMD",   50,    23.2,  "linear",
+  "Ernest_2026_delamanid_rabbit",     "DLM",   12.5,  7.4,   "linear",
+  "Ernest_2026_ganfeborole_rabbit",   "GFB",   1,     4.2,   "linear",
+  "Ernest_2026_quabodepistat_rabbit", "QBS",   5,     8.6,   "linear",
+  "Ernest_2026_btz043_rabbit",        "BTZ-043", 312.5, 1.9, "linear",
+  "Ernest_2026_rifalazil_rabbit",     "RZL",   25,    0.36,  "linear",
+  "Ernest_2026_tbd11_rabbit",         "TBD-11", 25,   45.7,  "linear",
+  "Ernest_2026_bedaquiline_rabbit",   "BDQ",   400,   35.8,  "linear",
+  "Ernest_2026_sutezolid_rabbit",     "SZD",   500,   16.8,  "linear",
+  "Ernest_2026_tbaj587_rabbit",       "TBAJ-587", 300, 42.1, "linear",
+  "Ernest_2026_gsk286_rabbit",        "GSK-286", 250, 2.6,   "michaelis-menten",
+  "Ernest_2026_gatifloxacin_rabbit",  "GTX",   250,   1440,  "michaelis-menten",
+  "Ernest_2026_tbaj876_rabbit",       "TBAJ-876", 125, 12.2, "michaelis-menten"
+)
+knitr::kable(drugs |> dplyr::select(Drug = drug, `Model` = stem, `Dose (mg)` = dose_mg,
+  `Rabbit AUCss0-24h (Table 5)` = auc_tbl5, Kinetics = kinetics))
+```
+
+Example citation and description for one model:
+
+* Citation: `r readModelDb("Ernest_2026_rifampicin_rabbit")()$reference`
+* Description: `r readModelDb("Ernest_2026_rifampicin_rabbit")()$description`
+
+# Population
+
+The rabbit models were fit to female New Zealand White rabbits (12-14 weeks old,
+2.2-2.6 kg) infected by nose-only aerosol with *Mycobacterium tuberculosis*
+HN878 and allowed to develop mature cellular and necrotic (caseous) lung lesions
+(16-20 weeks post-infection). On average 27 rabbits per drug contributed an
+aggregate of ~6,500 plasma and tissue PK observations across the study
+(Supplementary Table 1). Doses used for the lesion PK studies are in
+Supplementary Table 2; rabbit doses were chosen to match human-equivalent plasma
+exposures (Supplementary Table 5).
+
+The same information is available programmatically, e.g.
+`readModelDb("Ernest_2026_rifampicin_rabbit")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its Supplementary
+Table 6 cell. The plasma structure, the three site-of-disease partition
+coefficients (`kp_<tissue>`, Figure 3c) and equilibration rates
+(`ke0_<tissue>`), the residual errors, and the between-animal variances
+(back-transformed from the reported %CV via `omega^2 = log(1 + CV^2)`) are all
+sourced there. The structural plasma model per drug (1-, 2- or 3-compartment,
+transit absorption, Michaelis-Menten elimination, or enzyme autoinduction) is
+the "Plasma PK structural model" column of Supplementary Table 6.
+
+# Validation 1 - rabbit steady-state exposure (PKNCA vs. Supplementary Table 5)
+
+For each drug the typical-value model is dosed once daily at the lesion-study
+dose to steady state, and the plasma AUC over the final 24-hour interval is
+computed with **PKNCA** and compared to the rabbit `AUCss0-24h` reported in
+Supplementary Table 5. Doses reported in mg/kg are converted with a 2.5 kg
+reference rabbit (the value consistent across drugs with the printed CL and
+Table 5 AUC, within the 2.2-2.6 kg range).
+
+```{r sim-helper}
+# Solve one typical-value (zeroRe) model at steady state over a single 24 h
+# dosing interval. The dose row uses rxode2 steady-state dosing (`ss = 1`,
+# `ii = 24`), so the system is placed at its exact once-daily steady state
+# analytically -- no multi-week run-in, and the result does not depend on how
+# many days are simulated or on the machine. Observation rows sit on the ODE
+# state `central` with `dvid = 1` (the plasma endpoint); rxode2 returns every
+# derived output (Cc, Clung, Clesion, Ccaseum) as a column at those rows, so one
+# solve yields all four compartments.
+solve_ss <- function(stem, dose_mg) {
+  ui <- rxode2::rxode2(readModelDb(stem)())
+  dose <- data.frame(id = 1L, time = 0, amt = dose_mg, evid = 1L,
+                     ss = 1L, ii = 24, cmt = "depot", dvid = NA_integer_)
+  obs <- data.frame(id = 1L, time = seq(0, 24, by = 0.25), amt = NA_real_,
+                    evid = 0L, ss = 0L, ii = 0, cmt = "central", dvid = 1L)
+  ev <- dplyr::bind_rows(dose, obs)
+  rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame")
+}
+
+auc_tau <- function(df, col = "Cc") {
+  d <- data.frame(conc = df[[col]], time = df$time)
+  res <- PKNCA::pk.calc.auc(conc = d$conc, time = d$time,
+                            interval = c(min(d$time), max(d$time)),
+                            method = "linear")
+  as.numeric(res)
+}
+
+# Solve every model once at its lesion-study dose and reuse the final
+# steady-state interval across all validation sections below.
+ss_list <- stats::setNames(
+  Map(solve_ss, drugs$stem, drugs$dose_mg),
+  drugs$drug
+)
+```
+
+```{r validate-auc}
+val <- drugs
+val$auc_sim <- vapply(ss_list, auc_tau, numeric(1), col = "Cc")
+val$pct_diff <- 100 * (val$auc_sim - val$auc_tbl5) / val$auc_tbl5
+
+val |>
+  dplyr::transmute(
+    Drug = drug, Kinetics = kinetics,
+    `Simulated AUCss0-24h` = signif(auc_sim, 3),
+    `Table 5 AUCss0-24h` = auc_tbl5,
+    `% difference` = round(pct_diff)
+  ) |>
+  knitr::kable()
+```
+
+Eighteen of the twenty models reproduce the published rabbit steady-state AUC to
+within a few percent (the AUC of a linear oral model at steady state is
+`F * Dose / CL`, which the model encodes directly from the printed parameters;
+the enzyme-autoinduction model for RIF and the saturable model for TBAJ-876 also
+reach their reported AUC at true steady state). The two exceptions are the
+Michaelis-Menten profiling models GSK-286 and GTX; see *Assumptions and
+deviations*.
+
+```{r validate-auc-assert}
+# GSK-286 and GTX are the two Michaelis-Menten profiling models (no clinical PK
+# model) whose printed CLint/Km do not reproduce the observed Table 5 AUC; GTX
+# in particular has no finite once-daily steady state. Every other model is a
+# structural reproduction of its published steady-state exposure and must track
+# Table 5 tightly on any machine.
+chk <- val[!val$drug %in% c("GSK-286", "GTX"), ]
+stopifnot(max(abs(chk$pct_diff)) < 5)
+```
+
+# Validation 2 - site-of-disease partitioning (Figure 3c)
+
+At steady state the ratio of the tissue AUC to the plasma AUC over a dosing
+interval equals the partition coefficient `PC`, for every tissue regardless of
+how fast it equilibrates (integrate Equation 1 over a full steady-state period:
+the tissue state returns to its starting value so its derivative integrates to
+zero, leaving `AUC_tissue / AUC_plasma = PC`). Because the steady-state dosing
+above places even the slowly-equilibrating caseum compartment at its equilibrium,
+the ratios below recover each published `kp_<tissue>` exactly. (Clinically the
+diarylquinolines reach this caseum equilibrium only over weeks to months, as the
+paper emphasises; that is a time-to-steady-state property, separate from the
+steady-state ratio checked here.)
+
+```{r validate-pc}
+pc_rows <- list()
+for (i in seq_len(nrow(drugs))) {
+  m <- readModelDb(drugs$stem[i])()
+  ini <- as.data.frame(m$iniDf)
+  getpar <- function(nm) {
+    v <- ini$est[ini$name == nm]
+    if (length(v) == 1) exp(v) else NA_real_
+  }
+  ss <- ss_list[[drugs$drug[i]]]
+  r <- function(col) auc_tau(ss, col) / auc_tau(ss, "Cc")
+  pc_rows[[i]] <- data.frame(
+    Drug = drugs$drug[i],
+    kp_lung = getpar("lkp_lung"),   lung_ratio = r("Clung"),
+    kp_lesion = getpar("lkp_lesion"), lesion_ratio = r("Clesion"),
+    kp_caseum = getpar("lkp_caseum"), caseum_ratio = r("Ccaseum")
+  )
+}
+pc <- do.call(rbind, pc_rows)
+pc |>
+  dplyr::transmute(
+    Drug,
+    `kp lung` = signif(kp_lung, 3), `lung AUC ratio` = signif(lung_ratio, 3),
+    `kp lesion` = signif(kp_lesion, 3), `lesion AUC ratio` = signif(lesion_ratio, 3),
+    `kp caseum` = signif(kp_caseum, 3), `caseum AUC ratio` = signif(caseum_ratio, 3)
+  ) |>
+  knitr::kable()
+```
+
+```{r validate-pc-assert}
+# At true steady state the tissue:plasma AUC ratio equals the published
+# partition coefficient for every tissue of every drug with a finite steady
+# state (all but the two Michaelis-Menten exceptions GSK-286 and GTX).
+chk_pc <- pc[!pc$Drug %in% c("GSK-286", "GTX"), ]
+rel <- function(a, b) abs(a - b) / b
+stopifnot(
+  all(rel(chk_pc$lung_ratio, chk_pc$kp_lung) < 0.02),
+  all(rel(chk_pc$lesion_ratio, chk_pc$kp_lesion) < 0.02),
+  all(rel(chk_pc$caseum_ratio, chk_pc$kp_caseum) < 0.02)
+)
+```
+
+# Validation 3 - differential site-of-disease penetration profiles
+
+Steady-state plasma and tissue concentration-time profiles over one dosing
+interval, for a rifamycin (RIF) and a diarylquinoline (BDQ), illustrate the
+paper's central observation: lesion concentrations track the partition
+coefficient, and caseum penetration is slowest (Figures 2 and 4).
+
+```{r profiles, fig.height = 4}
+prof <- function(drug) {
+  ss <- ss_list[[drug]]
+  ss$t <- ss$time - min(ss$time)
+  tidyr::pivot_longer(ss[, c("t", "Cc", "Clung", "Clesion", "Ccaseum")],
+                      cols = c("Cc", "Clung", "Clesion", "Ccaseum"),
+                      names_to = "compartment", values_to = "conc") |>
+    dplyr::mutate(drug = drug)
+}
+pd <- dplyr::bind_rows(prof("RIF"), prof("BDQ"))
+pd$compartment <- factor(pd$compartment,
+  levels = c("Cc", "Clung", "Clesion", "Ccaseum"),
+  labels = c("plasma", "uninvolved lung", "cellular lesion", "caseum"))
+ggplot(pd, aes(t, conc, colour = compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(x = "time within steady-state dosing interval (h)",
+       y = "concentration (mg/L)", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Reference body weight.** Rabbit doses reported in mg/kg are converted to an
+  absolute mg amount with a 2.5 kg reference weight. This value reproduces the
+  Supplementary Table 5 AUC across drugs given the printed CL (e.g. BTZ-043
+  125 mg/kg / 163.9 L/h = 1.9 mg*h/L) and lies within the stated 2.2-2.6 kg
+  range. The models themselves take an absolute mg dose into `depot`.
+* **Transit absorption topology.** Drugs described with "N transit compartments"
+  (CFZ, RPT, RIF, GSK-286, TBAJ-876) or a single transit compartment (BDQ,
+  TBAJ-587) are encoded as an explicit transit chain
+  (`depot -> transit... -> central`). Where the summary table reports both a Ka
+  and an MTT (or Ktr) without specifying the wiring, the chain rate is
+  `ktr = (n+1)/MTT` (or the printed Ktr) and the final transfer into `central`
+  uses the printed Ka. Steady-state AUC is invariant to this choice for linear
+  PK, so it does not affect Validation 1.
+* **Enzyme autoinduction (RIF).** Clearance is `CL = CL0 * enzyme`, with a
+  relative enzyme pool `d/dt(enzyme) = kenz * (1 + Emax*Cc/(EC50+Cc) - enzyme)`
+  and baseline `enzyme(0) = 1`. The printed CL is the pre-induction value; the
+  steady-state induced clearance reproduces the Table 5 AUC.
+* **Michaelis-Menten profiling models (GSK-286, GTX).** These encode the printed
+  CLint and Km faithfully with saturable elimination `CLint * Cc / (1 + Cc/Km)`.
+  Their once-daily steady-state AUC does not match the Supplementary Table 5
+  rabbit AUC: GSK-286 is about +50%, and for GTX the printed CLint/Km give a
+  maximum elimination rate below the 100 mg/kg daily input, so no finite steady
+  state exists (the Table 5 value is an observed NCA exposure, not a once-daily
+  steady-state simulation). The parameters are not tuned - the discrepancy is a
+  property of the published summary estimates for these poorly-identified
+  saturable fits (GTX CLint %RSE 87, Km %RSE 114). GSK-286 and GTX have no
+  clinical population PK model and were profiling-only in the paper. The third
+  saturable model, TBAJ-876, does reach its reported AUC at true steady state and
+  is included in the validation above.
+* **Between-occasion variability (SZD).** Sutezolid's F carries a 45.6% CV
+  between-occasion variability. Without an occasion column it is carried on the
+  eta for F and behaves as between-animal variability; a user who adds an
+  occasion structure recovers true IOV.
+* **Metabolite sub-models not packaged.** The paper reports M2 (bedaquiline),
+  M1 (sutezolid) and M3 (TBAJ-587, TBAJ-876) metabolite disposition and
+  site-of-disease partitioning (Supplementary Table 6). Coupling a metabolite to
+  its parent requires a formation fraction and a parent-to-metabolite
+  molecular-weight conversion, neither of which is reported in the paper, its
+  supplements, or the Source Data file. Rather than invent those values, the
+  packaged models are parent-only; the metabolite parameters remain in
+  Supplementary Table 6 for anyone who can supply the missing formation terms.
+* **Clinical lesion models not packaged here.** The updated clinical lesion PK
+  parameters (Supplementary Table 4, seven drugs) attach to clinical population
+  plasma PK models taken from separate publications (Supplementary Table 5
+  "Model reference"). Those upstream clinical PK models are not on disk, so the
+  clinical lesion layer is a candidate for a future extraction once the backbone
+  popPK models are available.
+* **AMK, KAN, EMB, LZD, TBI-223.** The rabbit plasma and lesion PK for these
+  five drugs were published previously and are not in Supplementary Table 6, so
+  they are not part of this extraction.
+```

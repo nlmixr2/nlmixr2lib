@@ -207,33 +207,33 @@ DeCarlo_2026_carboplatin <- function() {
     # ---- Carboplatin PK: fixed to Ekhart 2006 (De Carlo 2026 Methods 2.2:
     # 'individual PK parameters were fixed to the population values found in
     # the original work and adjusted by patient covariates'). No PK IIV. ----
-    lcl_nonren <- fixed(log(115.5)); label("Creatinine-independent carboplatin clearance intercept (mL/min)") # De Carlo 2026 Eq. S1.1 '115.5'; Ekhart 2006 Results equation 'Cl_carbo (mL/min) = 115.5 + ...' (Table 3 model 4)
+    lcl_nonrenal <- fixed(log(115.5)); label("Creatinine-independent carboplatin clearance intercept (mL/min)") # De Carlo 2026 Eq. S1.1 '115.5'; Ekhart 2006 Results equation 'Cl_carbo (mL/min) = 115.5 + ...' (Table 3 model 4)
     cl_renal_fraction <- fixed(0.212); label("Coefficient of (140 - AGE) * WT / CREAT in carboplatin clearance (mL/min/(year*kg/(umol/L)))") # De Carlo 2026 Eq. S1.1 '0.212'; Ekhart 2006 Results equation
-    e_sexf_cl_renal <- fixed(0.736); label("Multiplicative factor on the creatinine-dependent clearance arm for women (unitless)") # De Carlo 2026 Eq. S1.1 '0.736^Gender'; Ekhart 2006 Results equation
+    cov_sexf_cl_renal <- fixed(0.736); label("Multiplicative factor on the creatinine-dependent clearance arm for women (unitless)") # De Carlo 2026 Eq. S1.1 '0.736^Gender'; Ekhart 2006 Results equation
     lvc <- fixed(log(16.3)); label("Central volume of distribution V (L)") # Ekhart 2006 Table 2 'Volume of distribution (L)' = 16.3
     lk12 <- fixed(log(0.104)); label("Distribution rate constant k12, central to peripheral (1/h)") # Ekhart 2006 Table 2 'Distribution microconstant k12' = 0.104 1/h
     lk21 <- fixed(log(0.171)); label("Distribution rate constant k21, peripheral to central (1/h)") # Ekhart 2006 Table 2 'Distribution microconstant k21' = 0.171 1/h
 
     # ---- Platelet Friberg chain (De Carlo 2026 Table 2) ----
     lcirc0_plt <- log(293); label("Baseline platelet count Circ0PLT (10^9/L)") # Table 2 'Circ0PLT' = 293
-    e_tumtp_esophagogastric_circ0_plt <- -0.16; label("Log-linear effect of oesophageal/gastric cancer on Circ0PLT (unitless)") # Table 2 'beta gastric/esophageal on Circ0PLT' = -0.16
-    e_alb_circ0_plt <- -0.503; label("Power exponent of (ALB / 44 g/L) on Circ0PLT (unitless)") # Table 2 'beta Albumin on Circ0PLT' = -0.503
+    cov_tumtp_esophagogastric_circ0_plt <- -0.16; label("Log-linear effect of oesophageal/gastric cancer on Circ0PLT (unitless)") # Table 2 'beta gastric/esophageal on Circ0PLT' = -0.16
+    cov_alb_circ0_plt <- -0.503; label("Power exponent of (ALB / 44 g/L) on Circ0PLT (unitless)") # Table 2 'beta Albumin on Circ0PLT' = -0.503
     lmtt_plt <- log(6.27); label("Mean maturation time of platelets MTTPLT (day)") # Table 2 'MTTPLT' = 6.27 days
-    e_conmed_paclitaxel_mtt_plt <- 0.306; label("Log-linear effect of paclitaxel co-medication on MTTPLT (unitless)") # Table 2 'beta PTX on MTTPLT' = 0.306
+    cov_conmed_paclitaxel_mtt_plt <- 0.306; label("Log-linear effect of paclitaxel co-medication on MTTPLT (unitless)") # Table 2 'beta PTX on MTTPLT' = 0.306
     lgamma_plt <- log(0.188); label("Platelet feedback exponent gammaPLT (unitless)") # Table 2 'gammaPLT' = 0.188
     lslope_plt <- log(0.282); label("Linear carboplatin effect on platelet proliferation SlopePLT at CYCLE = 0 (L/mg)") # Table 2 'SlopePLT' = 0.282 L/mg
-    e_cycle_slope_plt <- 0.756; label("Linear effect of treatment cycle on SlopePLT, factor (1 + beta * CYCLE) (unitless)") # Table 2 'beta Treatment on SlopePLT' = 0.756; Eq. S2.1
-    e_alb_slope_plt <- -0.26; label("Power exponent of (ALB / 44 g/L) on SlopePLT (unitless)") # Table 2 'beta Albumin on SlopePLT' = -0.26
-    e_conmed_paclitaxel_slope_plt <- -0.562; label("Log-linear effect of paclitaxel co-medication on SlopePLT (unitless)") # Table 2 'beta PTX on SlopePLT' = -0.562
+    cov_cycle_slope_plt <- 0.756; label("Linear effect of treatment cycle on SlopePLT, factor (1 + beta * CYCLE) (unitless)") # Table 2 'beta Treatment on SlopePLT' = 0.756; Eq. S2.1
+    cov_alb_slope_plt <- -0.26; label("Power exponent of (ALB / 44 g/L) on SlopePLT (unitless)") # Table 2 'beta Albumin on SlopePLT' = -0.26
+    cov_conmed_paclitaxel_slope_plt <- -0.562; label("Log-linear effect of paclitaxel co-medication on SlopePLT (unitless)") # Table 2 'beta PTX on SlopePLT' = -0.562
 
     # ---- Neutrophil Friberg chain (De Carlo 2026 Table 2) ----
     lcirc0_anc <- log(5.16); label("Baseline neutrophil count Circ0NT (10^9/L)") # Table 2 'Circ0NT' = 5.16
-    e_alb_circ0_anc <- -0.471; label("Power exponent of (ALB / 44 g/L) on Circ0NT (unitless)") # Table 2 'beta Albumin on Circ0NT' = -0.471
-    e_conmed_pemetrexed_circ0_anc <- 0.355; label("Log-linear effect of pemetrexed co-medication on Circ0NT (unitless)") # Table 2 'beta Pemetrexed on Circ0NT' = 0.355
+    cov_alb_circ0_anc <- -0.471; label("Power exponent of (ALB / 44 g/L) on Circ0NT (unitless)") # Table 2 'beta Albumin on Circ0NT' = -0.471
+    cov_conmed_pemetrexed_circ0_anc <- 0.355; label("Log-linear effect of pemetrexed co-medication on Circ0NT (unitless)") # Table 2 'beta Pemetrexed on Circ0NT' = 0.355
     lmtt_anc <- log(6.24); label("Mean maturation time of neutrophils MTTNT (day)") # Table 2 'MTTNT' = 6.24 days
     lgamma_anc <- log(0.074); label("Neutrophil feedback exponent gammaNT (unitless)") # Table 2 'gammaNT' = 0.074
     lslope_anc <- log(0.509); label("Linear carboplatin effect on neutrophil proliferation SlopeNT (L/mg)") # Table 2 'SlopeNT' = 0.509 L/mg
-    e_crcl_slope_anc <- -0.602; label("Power exponent of (CRCL / 100) on SlopeNT (unitless)") # Table 2 'beta GFR CKDEPI on SlopeNT' = -0.602
+    cov_crcl_slope_anc <- -0.602; label("Power exponent of (CRCL / 100) on SlopeNT (unitless)") # Table 2 'beta GFR CKDEPI on SlopeNT' = -0.602
 
     # ---- IIV: Table 2 reports omega as SDs; variance = omega^2. The second
     # block of four omega rows is mislabelled 'PLT' in the published table;
@@ -256,7 +256,7 @@ DeCarlo_2026_carboplatin <- function() {
     # Carboplatin clearance, Ekhart 2006 model 4 as reproduced in De Carlo
     # 2026 Eq. S1.1, in mL/min with CREAT in umol/L; converted to L/day
     # (x 1.44). The rate constants are reported per hour (x 24 to 1/day).
-    cl_mlmin <- exp(lcl_nonren) + cl_renal_fraction * (140 - AGE) * WT * e_sexf_cl_renal^SEXF / CREAT
+    cl_mlmin <- exp(lcl_nonrenal) + cl_renal_fraction * (140 - AGE) * WT * cov_sexf_cl_renal^SEXF / CREAT
     cl <- cl_mlmin * 1.44
     vc <- exp(lvc)
     k12 <- exp(lk12) * 24
@@ -264,17 +264,17 @@ DeCarlo_2026_carboplatin <- function() {
     kel <- cl / vc
 
     # Platelet chain parameters (Eq. S2.1)
-    circ0_plt <- exp(lcirc0_plt + e_tumtp_esophagogastric_circ0_plt * TUMTP_ESOPHAGOGASTRIC + e_alb_circ0_plt * log(ALB / 44) + etalcirc0_plt)
-    mtt_plt <- exp(lmtt_plt + e_conmed_paclitaxel_mtt_plt * CONMED_PACLITAXEL + etalmtt_plt)
+    circ0_plt <- exp(lcirc0_plt + cov_tumtp_esophagogastric_circ0_plt * TUMTP_ESOPHAGOGASTRIC + cov_alb_circ0_plt * log(ALB / 44) + etalcirc0_plt)
+    mtt_plt <- exp(lmtt_plt + cov_conmed_paclitaxel_mtt_plt * CONMED_PACLITAXEL + etalmtt_plt)
     gamma_plt <- exp(lgamma_plt + etalgamma_plt)
-    slope_plt <- exp(lslope_plt + e_alb_slope_plt * log(ALB / 44) + e_conmed_paclitaxel_slope_plt * CONMED_PACLITAXEL + etalslope_plt) * (1 + e_cycle_slope_plt * CYCLE)
+    slope_plt <- exp(lslope_plt + cov_alb_slope_plt * log(ALB / 44) + cov_conmed_paclitaxel_slope_plt * CONMED_PACLITAXEL + etalslope_plt) * (1 + cov_cycle_slope_plt * CYCLE)
     ktr_plt <- 4 / mtt_plt # (N + 1) / MTT with N = 3 transit compartments
 
     # Neutrophil chain parameters (Eq. S2.1)
-    circ0_anc <- exp(lcirc0_anc + e_conmed_pemetrexed_circ0_anc * CONMED_PEMETREXED + e_alb_circ0_anc * log(ALB / 44) + etalcirc0_anc)
+    circ0_anc <- exp(lcirc0_anc + cov_conmed_pemetrexed_circ0_anc * CONMED_PEMETREXED + cov_alb_circ0_anc * log(ALB / 44) + etalcirc0_anc)
     mtt_anc <- exp(lmtt_anc + etalmtt_anc)
     gamma_anc <- exp(lgamma_anc + etalgamma_anc)
-    slope_anc <- exp(lslope_anc + e_crcl_slope_anc * log(CRCL / 100) + etalslope_anc)
+    slope_anc <- exp(lslope_anc + cov_crcl_slope_anc * log(CRCL / 100) + etalslope_anc)
     ktr_anc <- 4 / mtt_anc
 
     # Carboplatin PK (Eq. S1.1)

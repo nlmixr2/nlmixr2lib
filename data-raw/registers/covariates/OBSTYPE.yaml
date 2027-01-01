@@ -1,0 +1,21 @@
+names:
+- OBSTYPE
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Observer type for visual-analogue-scale pain assessments: 1 = investigator
+  (video-based), 2 = bedside nurse. Used to select between observer-specific VAS difficulty
+  / discrimination THETAs and between observer-specific residual-error SDs. Units:
+  2 levels.'
+reference_category: 1 (video investigator).
+source_aliases:
+- alias: OBSTYPE
+  note: '`OBSTYPE` -- used in the Valitalo 2017 IRT morphine PD model (DDMODEL00000247).'
+  from: header
+example_models: Valitalo_2017_morphine.R
+notes: Specific scope because the binary observer-coding is tied to the Valitalo 2017
+  NM-TRAN dataset. Future IRT models with a different observer split (e.g., parent
+  / nurse / physician) should register their own canonical rather than overloading
+  this 2-level coding.
+gloss: canonical for VAS observer type
+section: Count / Markov-feedback PD covariates

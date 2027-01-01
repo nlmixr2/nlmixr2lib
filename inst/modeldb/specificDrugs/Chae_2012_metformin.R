@@ -55,7 +55,7 @@ Chae_2012_metformin <- function() {
 
     # Covariate effect on CL/F (Chae 2012 final structural equation, p.819:
     # CL/F = 52.6 * (CLcr / 106.5)^0.782). Reference 106.5 mL/min = cohort median.
-    e_crcl_cl <- 0.782; label("Power exponent of (CRCL/106.5) on CL/F (unitless)") # Chae 2012 p.819 final-PK equation
+    cov_crcl_cl <- 0.782; label("Power exponent of (CRCL/106.5) on CL/F (unitless)") # Chae 2012 p.819 final-PK equation
 
     # Structural PD parameters (Chae 2012 Table 2; signal-transduction model).
     ltau   <- log(0.50); label("Mean transit time of each PD transit compartment tau (h)") # Chae 2012 Table 2 (RSE 2.97%)
@@ -87,7 +87,7 @@ Chae_2012_metformin <- function() {
   model({
     # 1. Individual parameters
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (CRCL / 106.5)^e_crcl_cl
+    cl   <- exp(lcl + etalcl) * (CRCL / 106.5)^cov_crcl_cl
     vc   <- exp(lvc + etalvc)
     tau  <- exp(ltau)
     emax <- exp(lemax)
@@ -106,7 +106,7 @@ Chae_2012_metformin <- function() {
     # M1 -> M2 -> M3 form a transit chain with shared mean transit time tau and the
     # third transit compartment M3 is the observed percent-effect output. M1/M2/M3
     # map to canonical transit1/transit2/transit3 compartment names per
-    # compartment-names.md (the paper writes the chain as M1, M2, M3).
+    # data-raw/registers/compartments/ (the paper writes the chain as M1, M2, M3).
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer Hill power is NaN.
     cc_pos <- max(Cc, 0)

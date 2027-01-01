@@ -1,0 +1,12 @@
+names:
+- gallbladder
+role: Gallbladder / biliary recirculation compartment in enterohepatic-circulation
+  (EHC) popPK models. Drug accumulates from central via biliary excretion (`k12`)
+  and re-enters central after a delay (`k21` gated by gallbladder-emptying time `tg`),
+  producing the characteristic second-peak phenomenon.
+example_models:
+- Ide_2009_pravastatin.R
+- Veal_2021_isotretinoin.R
+- HernandezLozano_2019_erlotinib_3c_aif.R
+gloss: canonical gallbladder compartment
+section: Enterohepatic recirculation

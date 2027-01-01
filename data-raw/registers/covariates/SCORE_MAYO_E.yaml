@@ -1,0 +1,32 @@
+names:
+- SCORE_MAYO_E
+type: categorical
+scope: general
+units: (score)
+description: 'Mayo endoscopic subscore at baseline for ulcerative colitis, integer
+  0-3 (0 = normal / inactive disease, 1 = mild, 2 = moderate, 3 = severe). The endoscopic
+  subscore is one of the four components of the full Mayo score (0-12); the partial
+  Mayo score (`SCORE_PMAYO`) excludes it. Time-fixed per subject. Units: 0-3.'
+reference_category: depends on per-model encoding -- papers that include the full
+  0-3 range typically reference Mayo 0 or 1 (mild), while papers restricted to moderate-to-severe
+  UC (the typical biologic-induction-therapy population) reference Mayo 2 or 3. Document
+  the per-model reference category in `covariateData[[SCORE_MAYO_E]]$reference_category`.
+source_aliases:
+- alias: MAYO_E
+  note: '`MAYO_E` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: MPRE
+  note: '`MPRE` -- used in `Faelens_2021_infliximab.R` (NONMEM column for "Mayo endoscopic
+    score pre-induction"). The Faelens 2021 dataset additionally codes a "missing"
+    sentinel `MPRE = -99`; treat this as out-of-domain when applying the model and
+    document per-model.'
+  from: bullet
+example_models:
+- Faelens_2021_infliximab.R
+- Dreesen_2019_infliximab.R
+notes: Distinct from the full Mayo score (0-12) and the partial Mayo score (`SCORE_PMAYO`,
+  0-9). The endoscopic subscore alone is the core inclusion criterion in many UC induction-therapy
+  popPK datasets (typically Mayo 2 or 3 = moderate-to-severe disease). Mutually compatible
+  with `SCORE_PMAYO` in datasets that report both.
+gloss: canonical for baseline Mayo endoscopic subscore
+section: Inflammatory-bowel-disease disease-activity covariates

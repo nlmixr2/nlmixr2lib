@@ -114,26 +114,26 @@ Hu_2024_ipilimumab <- function() {
     lvp <- log(3.47);             label("Peripheral volume VP_REF at the reference covariates (L)")               # Hu 2024 Table 5: VP_REF = 3.47 L
 
     # Continuous covariate effects (power form (LBM / 55)^exponent).
-    e_lbm_cl <- 0.789; label("Power exponent of lean body mass on CL, also applied to Q (unitless)")  # Hu 2024 Table 5: CL_LBM = 0.789
-    e_lbm_vc <- 0.874; label("Power exponent of lean body mass on VC, also applied to VP (unitless)") # Hu 2024 Table 5: VC_LBM = 0.874
+    cov_lbm_cl <- 0.789; label("Power exponent of lean body mass on CL, also applied to Q (unitless)")  # Hu 2024 Table 5: CL_LBM = 0.789
+    cov_lbm_vc <- 0.874; label("Power exponent of lean body mass on VC, also applied to VP (unitless)") # Hu 2024 Table 5: VC_LBM = 0.874
 
     # Patient-population (tumor type x adult / pediatric) effects on CL,
     # relative to the adult melanoma reference (Hu 2024 Results, ipilimumab
     # CL0TV equation; Appendix File S3 assigns each term by POPN).
-    e_cnst_cl     <- -0.661; label("Exponential coefficient of adult CNS tumors on CL (unitless)")                   # Hu 2024 Table 5: CL_CNST = -0.661
-    e_oth_cl      <- -0.698; label("Exponential coefficient of adult other solid tumors on CL (unitless)")           # Hu 2024 Table 5: CL_OTH = -0.698
-    e_pedoth_cl   <- -0.462; label("Exponential coefficient of pediatric (< 18 y) other solid tumors on CL (unitless)") # Hu 2024 Table 5: CL_PEDOTH = -0.462
-    e_pedcnst_cl  <- -0.668; label("Exponential coefficient of pediatric (< 18 y) CNS tumors on CL (unitless)")      # Hu 2024 Table 5: CL_PEDCNST = -0.668
-    e_pedmel_cl   <- -0.347; label("Exponential coefficient of pediatric (< 18 y) melanoma on CL (unitless)")        # Hu 2024 Table 5: CL_PEDMEL = -0.347
+    cov_cnst_cl     <- -0.661; label("Exponential coefficient of adult CNS tumors on CL (unitless)")                   # Hu 2024 Table 5: CL_CNST = -0.661
+    cov_oth_cl      <- -0.698; label("Exponential coefficient of adult other solid tumors on CL (unitless)")           # Hu 2024 Table 5: CL_OTH = -0.698
+    cov_pedoth_cl   <- -0.462; label("Exponential coefficient of pediatric (< 18 y) other solid tumors on CL (unitless)") # Hu 2024 Table 5: CL_PEDOTH = -0.462
+    cov_pedcnst_cl  <- -0.668; label("Exponential coefficient of pediatric (< 18 y) CNS tumors on CL (unitless)")      # Hu 2024 Table 5: CL_PEDCNST = -0.668
+    cov_pedmel_cl   <- -0.347; label("Exponential coefficient of pediatric (< 18 y) melanoma on CL (unitless)")        # Hu 2024 Table 5: CL_PEDMEL = -0.347
 
     # Combination-therapy effects on CL (exponential form).
-    e_nivo1q3w_cl <-  0.0417; label("Exponential coefficient of nivolumab 1 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 5: CL_N1Q3 = 0.0417
-    e_nivo3q3w_cl <-  0.316;  label("Exponential coefficient of nivolumab 3 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 5: CL_N3Q3 = 0.316
+    cov_nivo1q3w_cl <-  0.0417; label("Exponential coefficient of nivolumab 1 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 5: CL_N1Q3 = 0.0417
+    cov_nivo3q3w_cl <-  0.316;  label("Exponential coefficient of nivolumab 3 mg/kg q3w coadministration on CL (unitless)") # Hu 2024 Table 5: CL_N3Q3 = 0.316
 
     # Age-band effects on VC (exponential form). Appendix File S3 gates these
     # on AGE alone, independently of tumor type.
-    e_ped_vc <- -0.296; label("Exponential coefficient of young pediatric age (< 12 y) on VC (unitless)") # Hu 2024 Table 5: VC_PED = -0.296
-    e_ado_vc <- -0.217; label("Exponential coefficient of adolescent age (12-17 y) on VC (unitless)")     # Hu 2024 Table 5: VC_ADO = -0.217
+    cov_ped_vc <- -0.296; label("Exponential coefficient of young pediatric age (< 12 y) on VC (unitless)") # Hu 2024 Table 5: VC_PED = -0.296
+    cov_ado_vc <- -0.217; label("Exponential coefficient of adolescent age (12-17 y) on VC (unitless)")     # Hu 2024 Table 5: VC_ADO = -0.217
 
     # Inter-individual variability: a log-normal 2x2 block on CL and VC only.
     # The source control stream declares a single $OMEGA BLOCK(2) and assigns
@@ -161,30 +161,30 @@ Hu_2024_ipilimumab <- function() {
     # companion nivolumab model, every pediatric term here pools the whole
     # < 18-year range (no 12-year split on CL).
     cl_pop <-
-      e_cnst_cl    * TUMTP_CNS_PRIM * adult +
-      e_oth_cl     * TUMTP_OTHER    * adult +
-      e_pedoth_cl  * TUMTP_OTHER    * child +
-      e_pedcnst_cl * TUMTP_CNS_PRIM * child +
-      e_pedmel_cl  * TUMTP_MEL      * child
+      cov_cnst_cl    * TUMTP_CNS_PRIM * adult +
+      cov_oth_cl     * TUMTP_OTHER    * adult +
+      cov_pedoth_cl  * TUMTP_OTHER    * child +
+      cov_pedcnst_cl * TUMTP_CNS_PRIM * child +
+      cov_pedmel_cl  * TUMTP_MEL      * child
 
     # 2. Individual parameters. Ipilimumab CL was modeled as stationary
     # (Hu 2024 Methods: over a 12-week q3w x 4 dosing period CL was not
     # expected to change materially, so the time-varying term was dropped).
     cl <- exp(lcl + etalcl) *
-      (LBM / 55)^e_lbm_cl *
+      (LBM / 55)^cov_lbm_cl *
       exp(cl_pop) *
-      exp(e_nivo1q3w_cl * CONMED_NIVO_1Q3W) *
-      exp(e_nivo3q3w_cl * CONMED_NIVO_3Q3W)
+      exp(cov_nivo1q3w_cl * CONMED_NIVO_1Q3W) *
+      exp(cov_nivo3q3w_cl * CONMED_NIVO_3Q3W)
 
     vc <- exp(lvc + etalvc) *
-      (LBM / 55)^e_lbm_vc *
-      exp(e_ped_vc * ped) *
-      exp(e_ado_vc * ado)
+      (LBM / 55)^cov_lbm_vc *
+      exp(cov_ped_vc * ped) *
+      exp(cov_ado_vc * ado)
 
     # Q inherits the lean-body-mass exponent of CL and VP that of VC
     # (Hu 2024 Figure 2 caption). Neither carries an eta in this model.
-    q  <- exp(lq)  * (LBM / 55)^e_lbm_cl
-    vp <- exp(lvp) * (LBM / 55)^e_lbm_vc
+    q  <- exp(lq)  * (LBM / 55)^cov_lbm_cl
+    vp <- exp(lvp) * (LBM / 55)^cov_lbm_vc
 
     # 3. Two-compartment micro-constants and ODE system.
     kel <- cl / vc

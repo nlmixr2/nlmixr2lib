@@ -88,7 +88,7 @@ Yu_2025_paliperidone_dog <- function() {
     # reproduces the simulated AUC0-t of Table 3 for all three products.
     lkel <- fixed(log(log(2) / 7.6)); label("Elimination rate constant from central (1/h)")  # Section 3.1.2 and Table 1 half-life 7.6 h
     lvc <- log(8.5); label("Volume of distribution (L)")  # Table 1 Vd,dog 8.5 L; Table 6
-    lcltrans <- log(35); label("Injection-site clearance by local blood flow (mL/h)")  # Table 1 CLdist '35 L/h' (read as mL/h)
+    lcl_injection_site <- log(35); label("Injection-site clearance by local blood flow (mL/h)")  # Table 1 CLdist '35 L/h' (read as mL/h)
 
     # ---- Injection site and physicochemistry (Table 1, Section 3.1.1) ----
     lvregion <- fixed(log(0.5)); label("Injection-site fluid volume (mL)")  # Section 3.1.1 depot volume 0.5 mL
@@ -205,7 +205,7 @@ Yu_2025_paliperidone_dog <- function() {
   model({
     kel <- exp(lkel)
     vc <- exp(lvc)
-    cltrans <- exp(lcltrans)
+    cl_injection_site <- exp(lcl_injection_site)
     vregion <- exp(lvregion)
     hdl <- exp(lhdl)
 
@@ -371,8 +371,8 @@ Yu_2025_paliperidone_dog <- function() {
     d/dt(diss_bin11) <- rdiss11
     d/dt(diss_bin12) <- rdiss12
     d/dt(injsite) <- (rdiss1 + rdiss2 + rdiss3 + rdiss4 + rdiss5 + rdiss6 +
-      rdiss7 + rdiss8 + rdiss9 + rdiss10 + rdiss11 + rdiss12) - csite * cltrans
-    d/dt(central) <- csite * cltrans - kel * central
+      rdiss7 + rdiss8 + rdiss9 + rdiss10 + rdiss11 + rdiss12) - csite * cl_injection_site
+    d/dt(central) <- csite * cl_injection_site - kel * central
 
     f(depot) <- exp(form_r * lfdepot + FORM_PALIPERIDONE_T1 * lfdepot_t1 + FORM_PALIPERIDONE_T2 * lfdepot_t2)
 

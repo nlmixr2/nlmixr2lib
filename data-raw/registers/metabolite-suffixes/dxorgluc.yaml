@@ -1,0 +1,9 @@
+names:
+- dxorgluc
+role: Dextrorphan O-glucuronide (DXO-Glu) metabolite suffix, the UGT glucuronidation
+  product of dextrorphan (CHEBI:32645). Composes `dxor` (dextrorphan) with the `gluc`
+  glucuronide-conjugate pattern. Used for whole-body states of the glucuronide (`liver_dxorgluc`,
+  `venous_dxorgluc`, `urine_dxorgluc`, ...).
+example_models: Grzegorzewski_2022_dextromethorphan_pbpk.R
+gloss: canonical dextrorphan O-glucuronide metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

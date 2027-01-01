@@ -1,0 +1,19 @@
+names:
+- binge_episodes
+role: Number of binge-eating episodes in the 7 days before a visit, normalized to
+  a weekly frequency when the interval since the previous visit was not 7 days (binge-eating
+  disorder). An algebraic PD output, not an ODE state. Because the normalization produces
+  non-integer values, the founding model treats it as a CONTINUOUS variable with additive
+  normal residual error rather than as a count; simulated values below 0 are truncated
+  to 0 by the user, not inside `model()`.
+source_aliases:
+- alias: BEF
+  note: '`BEF`, ''binge-eating episode frequency'' -- Kalaria 2020 notation.'
+  from: header
+example_models: Kalaria_2020_topiramate_bef.R
+notes: Spelled out, as the `<symptom>_days` count family (`migraine_days`, `ms_headache_days`,
+  `dysphagia_days`) and the event outputs (`hae_attacks`, `seizure_count`) are; the
+  weekly interval is recorded in the units, not in the name, as it is for the monthly
+  `migraine_days`. Sibling of `binge_days`.
+gloss: canonical normalized weekly binge-eating episode frequency
+section: Paper-specific PD-endpoint output states

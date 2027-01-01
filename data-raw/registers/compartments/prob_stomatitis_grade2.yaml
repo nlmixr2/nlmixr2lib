@@ -1,0 +1,28 @@
+names:
+- prob_stomatitis_grade2
+role: Probability (0..1) that a patient experiences stomatitis of CTCAE grade 2 or
+  worse, in a static landmark exposure-safety logistic model. Stomatitis -- oral mucosal
+  inflammation and ulceration -- is a characteristic antiproliferative toxicity of
+  agents that damage the rapidly dividing basal epithelium of the oral mucosa, and
+  is the endpoint the Zhou 2018 abstract refers to more loosely as "mucositis".
+source_aliases:
+- alias: mucositis
+  note: '`mucositis` -- Zhou 2018 abstract; the Results and Figure 7 consistently
+    use "stomatitis", which is the narrower and more accurate term and is the one
+    this canonical takes.'
+  from: bullet
+example_models:
+- Zhou_2018_alisertib_stomatitis.R
+- Zhou_2022_alisertib_stomatitis.R
+- Gupta_2022b_mobocertinib_stomatitis.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. In
+  the founding paper this is the STEEPEST of three parallel exposure-safety relationships
+  -- its log-AUC slope is roughly twice that of the neutropenia and diarrhoea endpoints
+  -- so a rise in exposure moves the stomatitis risk proportionally much further than
+  the other two, which is what makes it load-bearing in a regional dose-selection
+  argument even though its absolute event rate is the lowest of the three. The ungraded
+  sibling is `prob_stomatitis`. Distinct from a modelled oral-mucosal-cell ODE state
+  in a mechanistic mucositis model: this is the probability of crossing a categorical
+  toxicity-grade threshold, not a cell count or a lesion area.'
+gloss: canonical moderate-or-worse stomatitis probability output
+section: Paper-specific PD-endpoint output states

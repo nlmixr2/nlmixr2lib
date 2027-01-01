@@ -1,0 +1,656 @@
+---
+title: "Midazolam (Lammers 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam (Lammers 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod <- readModelDb("Lammers_2018_midazolam")
+ui <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Eur J Drug Metab Pharmacokinet 2018;43(6):751-767](https://doi.org/10.1007/s13318-018-0487-5)
+* Open-access full text: [PMC6244726](https://pmc.ncbi.nlm.nih.gov/articles/PMC6244726/)
+
+# Population
+
+The model was developed from an open-label, randomized, three-way crossover
+study in `r ui$population$n_subjects` healthy adult male volunteers conducted at
+the Academic Medical Center, University of Amsterdam, The Netherlands (Table 1
+of Lammers et al., 2018). Baseline demographics were median age 24 years (range
+19-33 years), median height 185 cm (range 175-194 cm), and median body weight
+80 kg (range 68-103 kg), with normal renal and hepatic function and no
+concomitant medications, smoking, or CYP3A4-inhibiting foods. Seven of the nine
+participants provided DNA for genotyping across 11 CYP3A4 polymorphisms; all
+seven were `*1A/*1A` extensive metabolizers.
+
+Each volunteer received a single intravenous bolus of 0.015 mg/kg midazolam at
+08:00 AM on three occasions separated by 4-week washout periods: (1) after a
+standard overnight fast from 10:00 PM the preceding evening (control), (2) after
+36 h of fasting starting at 08:00 PM two evenings prior, and (3) after an
+overnight fast following 3 days of a hypercaloric high-fat diet (habitual diet
+supplemented with 500 mL cream [1715 kcal, 35% fat] after dinner each day). On
+all occasions a standardized fluid meal (Nutridrink Compact) was provided at
+noon. Plasma samples were collected pre-dose and from 2 min to 9 h post-dose for
+midazolam, 1-OH-midazolam, 1-OH-midazolam-O-glucuronide, and 4-OH-midazolam
+(4-OH-midazolam was below the lower limit of quantification in all samples and
+was not included in the model). Concentrations were converted to micromoles per
+liter using molecular weights of 325.8 g/mol (midazolam), 341.8 g/mol
+(1-OH-midazolam), and 517.9 g/mol (1-OH-midazolam-O-glucuronide).
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Lammers_2018_midazolam"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Lammers_2018_midazolam.R`. The table below collects
+all parameter values and structural equations with their locations in Lammers et
+al. (2018).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (midazolam `CL`) | `log(27.3)` L/h (95% CI 24.4-29.2) | Table 2, Midazolam CL |
+| `lvc` (midazolam `V1`) | `log(18.1)` L (95% CI 15.0-21.2) | Table 2, Midazolam V1 |
+| `lq` (midazolam `Q`) | `log(68.5)` L/h (95% CI 26.4-110) | Table 2, Midazolam Q |
+| `lvp` (midazolam `V2 = V3`) | `log(24.3)` L (95% CI 20.4-28.2) | Table 2, Midazolam V2/V3; Results ("first and second peripheral volumes ... equalized") |
+| `lq2` (midazolam `Q2`) | `log(9.55)` L/h (95% CI 3.30-15.8) | Table 2, Midazolam Q2 |
+| `lcl_1ohm` (1-OH-MDZ `CL/fm`) | `log(112)` L/h (95% CI 90.6-133) | Table 2, 1-OH-Midazolam CL |
+| `lvc_1ohm` (1-OH-MDZ `V1/fm`) | `log(87.1)` L (95% CI 69.9-104) | Table 2, 1-OH-Midazolam V1 |
+| `lcl_hmg` (1-OH-MDZ-Glc `CL/(f1*f2)`) | `log(38.9)` L/h (95% CI 31.8-46.0) | Table 2, 1-OH-Midazolam-O-Glucuronide CL |
+| `lvc_hmg` (1-OH-MDZ-Glc `V1/(f1*f2)`) | `log(5.60)` L (95% CI 4.84-6.36) | Table 2, 1-OH-Midazolam-O-Glucuronide V1 |
+| `cov_fasted_36h_cl` | `1.12` (95% CI 1.05-1.19, p < 0.01) | Table 2, Eq. 4, Midazolam theta_Cl 36 h fasting |
+| `cov_fasted_36h_cl_1ohm` | `0.87` (95% CI 0.80-0.95, p < 0.01) | Table 2, Eq. 4, 1-OH-MDZ theta_Cl 36 h fasting |
+| `cov_fasted_36h_cl_hmg` | `0.80` (95% CI 0.68-0.93, p < 0.01) | Table 2, Eq. 4, 1-OH-MDZ-Glc theta_Cl 36 h fasting |
+| `cov_fed_highfat_3d_cl` | `1.05` (95% CI 0.93-1.17, p > 0.05) | Table 2, Eq. 4, Midazolam theta_Cl high fat diet |
+| `cov_fed_highfat_3d_cl_1ohm` | `1.04` (95% CI 0.92-1.16, p > 0.05) | Table 2, Eq. 4, 1-OH-MDZ theta_Cl high fat diet |
+| `cov_fed_highfat_3d_cl_hmg` | `0.97` (95% CI 0.85-1.10, p > 0.05) | Table 2, Eq. 4, 1-OH-MDZ-Glc theta_Cl high fat diet |
+| `etalcl` | `0.021958` (`log(1 + 0.149^2)`) | Table 2, Midazolam IIV CL = 14.9% (95% CI 11.9-17.9%) |
+| `etalcl_1ohm` | `0.032587` (`log(1 + 0.182^2)`) | Table 2, 1-OH-MDZ IIV CL = 18.2% (95% CI 16.0-20.4%) |
+| `etalcl_hmg` | `0.053309` (`log(1 + 0.234^2)`) | Table 2, 1-OH-MDZ-Glc IIV CL = 23.4% (95% CI 20.6-26.2%) |
+| `expSd` | `0.24` (95% CI 0.21-0.27) | Table 2, Midazolam additional error on log-transformed concentrations |
+| `expSd_1ohm` | `0.21` (95% CI 0.13-0.29) | Table 2, 1-OH-MDZ additional error on log-transformed concentrations |
+| `expSd_hmg` | `0.18` (95% CI 0.15-0.21) | Table 2, 1-OH-MDZ-Glc additional error on log-transformed concentrations |
+| 5-compartment sequential ODE system | `central`, `peripheral1`, `peripheral2`, `central_1ohm`, `central_hmg` | Fig. 1, Methods "Structural Model", Eqs. 1-3 |
+| Multiplicative covariate equation | `CL_i = CL_pop * theta_fasting * theta_hfd` | Methods "Covariate analysis", Eq. 4 |
+
+# Virtual cohort
+
+Original individual data are not publicly available. We construct a virtual
+cohort of 100 male subjects per crossover arm (300 subject-arm profiles total)
+whose body weights match Table 1 (median 80 kg, range 68-103 kg). Each subject
+receives a single weight-based IV bolus of 0.015 mg/kg midazolam converted to
+micromoles using MW = 325.8 g/mol (`0.015 * WT / 325.8 * 1000` umol; 3.683 umol
+at 80 kg).
+
+```{r cohort}
+set.seed(20180606)
+
+mw_mdz <- 325.8 # g/mol (Methods, "Pharmacokinetic Analysis")
+n_per_arm <- 100L
+
+# Draw weights matching Table 1 median 80 kg, range 68-103 kg
+draw_weights <- function(n) {
+  # Asymmetric triangular draw on [68, 103] with median 80 kg
+  w <- numeric(n)
+  u <- stats::runif(n)
+  w[u <= 0.5] <- 68 + (80 - 68) * sqrt(2 * u[u <= 0.5])
+  w[u > 0.5] <- 103 - (103 - 80) * sqrt(2 * (1 - u[u > 0.5]))
+  w
+}
+
+# Observation grid covering the trial sampling schedule (0-9 h) plus terminal
+# tail (12-24 h) so PKNCA AUC0-inf has minimal extrapolation
+obs_times <- sort(unique(c(
+  0,
+  c(2, 11.5, 15, 29, 41.5, 60, 90, 135, 173, 180, 195) / 60,
+  3.5, 4, 5, 6, 7, 8, 9, 12, 16, 20, 24
+)))
+
+make_cohort <- function(n, treatment_label, fasted_36h, fed_highfat_3d,
+                        wt_vec, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec,
+    dose_umol = 0.015 * wt_vec / mw_mdz * 1000,
+    FASTED_36H = fasted_36h,
+    FED_HIGHFAT_3D = fed_highfat_3d,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::transmute(
+      id = id,
+      time = 0,
+      amt = dose_umol,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      WT = WT,
+      FASTED_36H = FASTED_36H,
+      FED_HIGHFAT_3D = FED_HIGHFAT_3D,
+      treatment = treatment
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      WT = WT,
+      FASTED_36H = FASTED_36H,
+      FED_HIGHFAT_3D = FED_HIGHFAT_3D,
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+wt_base <- draw_weights(n_per_arm)
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, "Control", 0L, 0L, wt_base, id_offset = 0L),
+  make_cohort(n_per_arm, "36 h Fasting", 1L, 0L, wt_base, id_offset = n_per_arm),
+  make_cohort(n_per_arm, "High Fat Diet", 0L, 1L, wt_base, id_offset = 2L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (with IIV from Table 2) and a
+deterministic typical-value simulation (`rxode2::zeroRe()`) for an 80-kg
+reference subject to verify exact mass-balance AUC identities (Equations 1-3).
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$Cc_1ohm),
+  !anyNA(sim$Cc_hmg),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_1ohm >= -1e-6 * max(sim$Cc_1ohm)),
+  all(sim$Cc_hmg >= -1e-6 * max(sim$Cc_hmg))
+)
+
+sim$treatment <- factor(
+  sim$treatment,
+  levels = c("Control", "36 h Fasting", "High Fat Diet")
+)
+
+# Deterministic typical-value simulation for an 80-kg subject across all 3 arms
+# (solved per single-subject arm so zeroRe() does not emit a multi-subject
+# without-omega notice)
+mod_typ <- mod |> rxode2::zeroRe()
+arm_specs <- list(
+  list(label = "Control", fast = 0L, hfd = 0L, id = 1L),
+  list(label = "36 h Fasting", fast = 1L, hfd = 0L, id = 2L),
+  list(label = "High Fat Diet", fast = 0L, hfd = 1L, id = 3L)
+)
+
+typ_events <- dplyr::bind_rows(lapply(arm_specs, function(a) {
+  make_cohort(1L, a$label, a$fast, a$hfd, 80, id_offset = a$id - 1L)
+}))
+
+sim_typ <- dplyr::bind_rows(lapply(arm_specs, function(a) {
+  ev_arm <- make_cohort(1L, a$label, a$fast, a$hfd, 80, id_offset = a$id - 1L)
+  out <- rxode2::rxSolve(
+    mod_typ,
+    events = ev_arm,
+    keep = c("treatment", "WT"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) {
+    out$id <- a$id
+  }
+  out
+}))
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  !anyNA(sim_typ$Cc_1ohm),
+  !anyNA(sim_typ$Cc_hmg)
+)
+```
+
+# Replicate published figures
+
+## Figure 2: Visual predictive check curves across interventions
+
+Figure 2 of Lammers et al. (2018) displays the simulated 10th and 90th
+percentiles of plasma concentrations (including log-scale additive residual
+error) over 0-8 h for midazolam (panels a1-a4), 1-OH-midazolam (panels b1-b4),
+and 1-OH-midazolam-O-glucuronide (panels c1-c4) across the three nutritional
+interventions, with BLOQ observations plotted at LOQ/2 (0.00614 umol/L for
+midazolam, 0.00293 umol/L for 1-OH-midazolam, and 0.00772 umol/L for
+1-OH-midazolam-O-glucuronide).
+
+```{r figure-2}
+# Add log-scale residual error matching Table 2 SDs (0.24, 0.21, 0.18)
+set.seed(20180607)
+th <- ui$theta
+
+sim_vpc <- sim |>
+  dplyr::filter(time >= 0.25, time <= 8) |>
+  dplyr::mutate(
+    obs_mdz = Cc * exp(stats::rnorm(dplyr::n(), 0, th[["expSd"]])),
+    obs_1ohm = Cc_1ohm * exp(stats::rnorm(dplyr::n(), 0, th[["expSd_1ohm"]])),
+    obs_hmg = Cc_hmg * exp(stats::rnorm(dplyr::n(), 0, th[["expSd_hmg"]]))
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(obs_mdz, obs_1ohm, obs_hmg),
+    names_to = "analyte_code",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte_code,
+      levels = c("obs_mdz", "obs_1ohm", "obs_hmg"),
+      labels = c(
+        "Midazolam (Fig. 2a1)",
+        "1-OH-Midazolam (Fig. 2b1)",
+        "1-OH-Midazolam-O-Glucuronide (Fig. 2c1)"
+      )
+    )
+  )
+
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(analyte, treatment, time) |>
+  dplyr::summarise(
+    q10 = stats::quantile(conc, 0.10),
+    q90 = stats::quantile(conc, 0.90),
+    .groups = "drop"
+  )
+
+loq_half <- tibble::tibble(
+  analyte = factor(
+    c(
+      "Midazolam (Fig. 2a1)",
+      "1-OH-Midazolam (Fig. 2b1)",
+      "1-OH-Midazolam-O-Glucuronide (Fig. 2c1)"
+    ),
+    levels = c(
+      "Midazolam (Fig. 2a1)",
+      "1-OH-Midazolam (Fig. 2b1)",
+      "1-OH-Midazolam-O-Glucuronide (Fig. 2c1)"
+    )
+  ),
+  loq2 = c(4 / 2 / 325.8, 2 / 2 / 341.8, 8 / 2 / 517.9)
+)
+
+ggplot(vpc_summary, aes(x = time, color = treatment, linetype = treatment)) +
+  geom_line(aes(y = q10), linewidth = 0.7) +
+  geom_line(aes(y = q90), linewidth = 0.7) +
+  geom_hline(
+    data = loq_half,
+    aes(yintercept = loq2),
+    linetype = "dotted",
+    color = "grey45"
+  ) +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 8, by = 2), limits = c(0, 8.2)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (umol/L)",
+    color = "Intervention",
+    linetype = "Intervention",
+    title = "Figure 2 -- Simulated 10th and 90th percentile VPC profiles",
+    caption = paste(
+      "Replicates Figure 2a1, 2b1, and 2c1 of Lammers et al. (2018).",
+      "Horizontal dotted lines mark LOQ/2 for each analyte."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA independently for midazolam (`Cc`), 1-OH-midazolam (`Cc_1ohm`), and
+1-OH-midazolam-O-glucuronide (`Cc_hmg`), stratified by intervention arm
+(`treatment + id`), to compute `Cmax`, `Tmax`, `AUC0-inf (obs)`, and terminal
+half-life.
+
+```{r pknca}
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Control", "36 h Fasting", "High Fat Diet")
+    )
+  )
+
+run_analyte_nca <- function(sim_df, conc_col, dose_df) {
+  conc_df <- sim_df |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      Cc = pmax(.data[[conc_col]], 0),
+      treatment = treatment
+    ) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "umol/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "umol"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_mdz <- run_analyte_nca(sim, "Cc", dose_df)
+nca_1ohm <- run_analyte_nca(sim, "Cc_1ohm", dose_df)
+nca_hmg <- run_analyte_nca(sim, "Cc_hmg", dose_df)
+
+# Deterministic typical-value PKNCA check against exact analytical Dose/CL (Eqs. 1-3)
+typ_dose_df <- typ_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+typ_nca_mdz <- run_analyte_nca(sim_typ, "Cc", typ_dose_df)
+typ_nca_1ohm <- run_analyte_nca(sim_typ, "Cc_1ohm", typ_dose_df)
+typ_nca_hmg <- run_analyte_nca(sim_typ, "Cc_hmg", typ_dose_df)
+
+typ_auc_check <- dplyr::bind_rows(
+  as.data.frame(typ_nca_mdz$result) |> dplyr::mutate(analyte = "Midazolam"),
+  as.data.frame(typ_nca_1ohm$result) |> dplyr::mutate(analyte = "1-OH-Midazolam"),
+  as.data.frame(typ_nca_hmg$result) |> dplyr::mutate(analyte = "1-OH-Midazolam-O-Glucuronide")
+) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(
+    dose_umol = 0.015 * 80 / mw_mdz * 1000,
+    cl_analytic = dplyr::case_when(
+      analyte == "Midazolam" & treatment == "Control" ~ 27.3,
+      analyte == "Midazolam" & treatment == "36 h Fasting" ~ 27.3 * 1.12,
+      analyte == "Midazolam" & treatment == "High Fat Diet" ~ 27.3 * 1.05,
+      analyte == "1-OH-Midazolam" & treatment == "Control" ~ 112,
+      analyte == "1-OH-Midazolam" & treatment == "36 h Fasting" ~ 112 * 0.87,
+      analyte == "1-OH-Midazolam" & treatment == "High Fat Diet" ~ 112 * 1.04,
+      analyte == "1-OH-Midazolam-O-Glucuronide" & treatment == "Control" ~ 38.9,
+      analyte == "1-OH-Midazolam-O-Glucuronide" & treatment == "36 h Fasting" ~ 38.9 * 0.80,
+      analyte == "1-OH-Midazolam-O-Glucuronide" & treatment == "High Fat Diet" ~ 38.9 * 0.97
+    ),
+    auc_analytic = dose_umol / cl_analytic,
+    rel_err_pct = 100 * (PPORRES - auc_analytic) / auc_analytic
+  )
+
+# Deterministic mass-balance check: linear-trapezoidal PKNCA AUC0-inf over the
+# finite sampling grid matches exact Dose/CL (Eqs. 1-3) within 2%
+stopifnot(
+  nrow(typ_auc_check) == 9L,
+  !anyNA(typ_auc_check$PPORRES),
+  max(abs(typ_auc_check$rel_err_pct)) < 2
+)
+```
+
+## Figure 3: Simulated versus published AUC distributions
+
+Figure 3 of Lammers et al. (2018) plots post hoc individual AUC distributions
+(median and range) across Control, 36 h Fasting, and High Fat Diet for each
+analyte. The figure below overlays the published post hoc medians (red diamonds)
+on the simulated PKNCA `AUC0-inf` distributions.
+
+```{r figure-3}
+published_auc <- tibble::tribble(
+  ~analyte, ~treatment, ~auc_pub,
+  "Midazolam", "Control", 0.132,
+  "Midazolam", "36 h Fasting", 0.118,
+  "Midazolam", "High Fat Diet", 0.126,
+  "1-OH-Midazolam", "Control", 0.033,
+  "1-OH-Midazolam", "36 h Fasting", 0.038,
+  "1-OH-Midazolam", "High Fat Diet", 0.032,
+  "1-OH-Midazolam-O-Glucuronide", "Control", 0.091,
+  "1-OH-Midazolam-O-Glucuronide", "36 h Fasting", 0.113,
+  "1-OH-Midazolam-O-Glucuronide", "High Fat Diet", 0.093
+) |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Midazolam", "1-OH-Midazolam", "1-OH-Midazolam-O-Glucuronide")
+    ),
+    treatment = factor(
+      treatment,
+      levels = c("Control", "36 h Fasting", "High Fat Diet")
+    )
+  )
+
+sim_auc_df <- dplyr::bind_rows(
+  as.data.frame(nca_mdz$result) |> dplyr::mutate(analyte = "Midazolam"),
+  as.data.frame(nca_1ohm$result) |> dplyr::mutate(analyte = "1-OH-Midazolam"),
+  as.data.frame(nca_hmg$result) |> dplyr::mutate(analyte = "1-OH-Midazolam-O-Glucuronide")
+) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Midazolam", "1-OH-Midazolam", "1-OH-Midazolam-O-Glucuronide")
+    ),
+    treatment = factor(
+      treatment,
+      levels = c("Control", "36 h Fasting", "High Fat Diet")
+    )
+  )
+
+ggplot(sim_auc_df, aes(x = treatment, y = PPORRES, fill = treatment)) +
+  geom_boxplot(alpha = 0.65, outlier.alpha = 0.25) +
+  geom_point(
+    data = published_auc,
+    aes(x = treatment, y = auc_pub),
+    inherit.aes = FALSE,
+    shape = 18,
+    size = 3.5,
+    color = "#B22222"
+  ) +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Intervention",
+    y = "AUC0-inf (umol*h/L)",
+    title = "Figure 3 -- Individual AUC0-inf distributions by nutritional intervention",
+    caption = paste(
+      "Replicates Figure 3 of Lammers et al. (2018).",
+      "Red diamonds indicate published post hoc medians."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Comparison against published NCA
+
+Lammers et al. (2018) report post hoc median AUC values (Results and Figure 3)
+for midazolam, 1-OH-midazolam, and 1-OH-midazolam-O-glucuronide across the three
+crossover interventions. The table below compares simulated PKNCA medians
+against those published medians using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+ref_mdz <- tibble::tribble(
+  ~treatment, ~aucinf.obs,
+  "Control", 0.132,
+  "36 h Fasting", 0.118,
+  "High Fat Diet", 0.126
+)
+ref_1ohm <- tibble::tribble(
+  ~treatment, ~aucinf.obs,
+  "Control", 0.033,
+  "36 h Fasting", 0.038,
+  "High Fat Diet", 0.032
+)
+ref_hmg <- tibble::tribble(
+  ~treatment, ~aucinf.obs,
+  "Control", 0.091,
+  "36 h Fasting", 0.113,
+  "High Fat Diet", 0.093
+)
+
+cmp_mdz <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mdz,
+  reference = ref_mdz,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Analyte = "Midazolam", .before = 1)
+
+cmp_1ohm <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_1ohm,
+  reference = ref_1ohm,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Analyte = "1-OH-Midazolam", .before = 1)
+
+cmp_hmg <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_hmg,
+  reference = ref_hmg,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Analyte = "1-OH-Midazolam-O-Glucuronide", .before = 1)
+
+cmp_all <- dplyr::bind_rows(cmp_mdz, cmp_1ohm, cmp_hmg)
+
+# Every simulated median AUC across all 3 analytes and 3 interventions agrees
+# within 20% of the published post hoc median (typically within ~2-9%; 20%
+# preserves headroom across solver thread counts and Monte Carlo draws)
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_all[["% diff"]]))
+stopifnot(
+  nrow(cmp_all) == 9L,
+  !anyNA(pct_vals),
+  max(abs(pct_vals)) < 20
+)
+
+cmp_all |>
+  dplyr::rename("Intervention" = treatment) |>
+  knitr::kable(
+    caption = "Simulated vs. published post hoc median AUC0-inf across interventions. * differs from reference by >20%.",
+    align = c("l", "l", "l", "r", "r", "r")
+  )
+```
+
+For completeness, the table below summarizes the simulated median (10th-90th
+percentile) `Cmax`, `Tmax`, `AUC0-inf`, and terminal half-life (`t1/2`) across
+all three analytes and interventions.
+
+```{r nca_summary}
+nca_extra <- dplyr::bind_rows(
+  as.data.frame(nca_mdz$result) |> dplyr::mutate(Analyte = "Midazolam"),
+  as.data.frame(nca_1ohm$result) |> dplyr::mutate(Analyte = "1-OH-Midazolam"),
+  as.data.frame(nca_hmg$result) |> dplyr::mutate(Analyte = "1-OH-Midazolam-O-Glucuronide")
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(Analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.4g (%.4g-%.4g)",
+      stats::median(PPORRES),
+      stats::quantile(PPORRES, 0.10),
+      stats::quantile(PPORRES, 0.90)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(Analyte, treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Intervention" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (umol*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  nca_extra,
+  caption = "Simulated PKNCA summary (median, 10th-90th percentile) by analyte and intervention."
+)
+```
+
+# Assumptions and deviations
+
+- **Virtual cohort body weight distribution:** Because individual subject
+  weights were not published, virtual weights were drawn from a bounded
+  triangular distribution matching the Table 1 median (80 kg) and range
+  (68-103 kg) to generate weight-based midazolam doses (`0.015 mg/kg`).
+- **Equalized peripheral volumes:** Per Results ("the first and second
+  peripheral volumes of midazolam were equalized to obtain a stable model"),
+  `V3` is set equal to `V2` (`vp2 <- vp`) rather than estimated as a separate
+  parameter.
+- **Retention of high-fat diet clearance multipliers:** Although the 3-day
+  hypercaloric high-fat diet effects on clearance were not statistically
+  significant (`p > 0.05`), the authors retained all three multipliers (`1.05`,
+  `1.04`, `0.97`) in their final Table 2 model, bootstrap, Figure 2 VPCs, and
+  Figure 3 post hoc AUCs. All three are retained faithfully here.
+- **Covariate canonicalization:** The maintainers ratified two new binary
+  covariates -- `FASTED_36H` (36-h short-term fasting intervention, sibling of
+  `FASTED_STRICT`) and `FED_HIGHFAT_3D` (3-day hypercaloric high-fat dietary
+  regimen followed by an overnight fast before IV dosing, duration-qualified
+  sibling of `FED_HIGHFAT`, which represents a single high-fat test meal taken
+  with an oral dose). The two `FED_HIGHFAT*` columns must not be pooled.
+- **Residual error parameterization:** Methods state that concentrations were
+  log-transformed and fitted with an additive residual error model (Table 2
+  values `0.24`, `0.21`, `0.18`). Comparison against the Figure 2 VPC 10th-90th
+  percentile bands confirms these are log-scale standard deviations, encoded as
+  `lnorm(expSd)`, `lnorm(expSd_1ohm)`, and `lnorm(expSd_hmg)`.
+- **Unmodeled features from source:** 4-OH-midazolam was below LLOQ in all
+  samples and excluded by the authors; inter-occasion variability on midazolam
+  clearance was rejected by the authors due to over-parameterization; the Beal
+  M3 BLOQ likelihood handling applies to parameter estimation rather than
+  forward simulation.
+- **Literature provenance check:** No supplementary material accompanies the
+  article (`pmc-prop-has-supplement: no`), and no published erratum or
+  corrigendum was present in the PMC/EuropePMC record as of 2026-12-29.

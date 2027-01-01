@@ -1,0 +1,52 @@
+names:
+- pilscale
+- po4inh_pthgam
+- pt_hyper_init
+- pt_pool_init
+- pthinit
+- ptout
+- rankinit
+- ranklinit
+- reabs50
+- reabs_max_int
+- reabs_max_slope
+- robinit
+- run_kb_max_fact
+- runkbgam
+- runx20
+- runx2offset
+- runx2thresh
+- rx2init
+- rx2kout0
+- sca_eff_gam
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  pilscale: scale factor converting RANK-RANK-ligand complex to osteoclast-survival
+    driver.
+  po4inh_pthgam: Hill exponent of direct phosphate effect on 1-alpha-hydroxylase.
+  pt_hyper_init: baseline parathyroid gland hypertrophy.
+  pt_pool_init: baseline parathyroid gland pool as fraction of maximal.
+  pthinit: baseline plasma PTH amount.
+  ptout: first-order turnover rate constant of parathyroid gland hypertrophy.
+  rankinit: baseline free RANK concentration.
+  ranklinit: baseline free RANK ligand concentration.
+  reabs50: plasma calcium concentration at half-maximal renal tubular reabsorption.
+  reabs_max_int: intercept of maximal tubular calcium reabsorption.
+  reabs_max_slope: slope of maximal tubular calcium reabsorption on filtration rate.
+  robinit: baseline responding-osteoblast concentration.
+  run_kb_max_fact: maximal fractional RUNX2-driven reduction in osteoblast apoptosis
+    rate constant.
+  runkbgam: Hill exponent of RUNX2 on osteoblast apoptosis rate constant.
+  runx20: RUNX2 value below the BCL-2 threshold and reference value.
+  runx2offset: offset subtracted from BCL-2 to give RUNX2 above threshold.
+  runx2thresh: BCL-2 threshold above which RUNX2 tracks BCL-2.
+  rx2init: baseline RUNX2 level.
+  rx2kout0: baseline first-order elimination rate constant of RUNX2.
+  sca_eff_gam: Hill exponent of calcium on parathyroid pool calcitriol set-point.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  4 of 6
+section: Parameters shared within one model lineage

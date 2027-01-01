@@ -98,7 +98,7 @@ table below collects the mapping in one place for reviewer audit.
 | --- | --- | --- |
 | `LBM` | `LBM` (kg) | Time-fixed baseline. Boer's equation for adults; Peters et al. for children. |
 | `AGE` | `AGE` (years) | Time-fixed baseline. |
-| `ALL` | `DIS_BCPALL` (binary) | 1 = BCP-ALL, 0 = NHL. New canonical entry registered in `inst/references/covariate-columns.md`. Wu 2024 calls this the "ALL effect" because it bundles disease type and the corresponding bioanalytical assay difference. |
+| `ALL` | `DIS_BCPALL` (binary) | 1 = BCP-ALL, 0 = NHL. New canonical entry registered in `data-raw/registers/covariates/`. Wu 2024 calls this the "ALL effect" because it bundles disease type and the corresponding bioanalytical assay difference. |
 | `RITUX` | `CONMED_RITUX` (binary) | 1 = on concomitant rituximab combination therapy, 0 = without rituximab (reference). Wu 2024 Table 3 footnote b explicitly flips the reference category vs. the predecessor Garrett 2019 adult model (which used "with rituximab" as reference). New canonical entry. |
 | `BLSTABL` | `BLSTABL` (10^9 counts) | Baseline absolute blast counts in peripheral blood. Not applicable for NHL patients; supply 0.352 (the BCP-ALL median) for NHL subjects so the gated power term evaluates to 1. New canonical entry. |
 

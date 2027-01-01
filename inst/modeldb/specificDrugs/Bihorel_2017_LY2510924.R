@@ -110,12 +110,12 @@ Bihorel_2017_LY2510924 <- function() {
     label("Span of apparent elimination clearance removed by increasing dose, TVCLdelta/F (L/h)") # Table 2, TVCLdelta/F = 12.9 L/h (%SEM 11.1)
     lcl_dose50 <- fixed(log(3.60))
     label("Daily dose removing half the clearance span, dose50 (mg)") # Table 2, dose50 = 3.60 mg, FIXED (fixed to the Study CXAA base-model estimate; Results)
-    e_wt_cl <- 0.870
+    cov_wt_cl <- 0.870
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2, bCL = 0.870 (%SEM 14.8)
 
     lvc <- log(35.0)
     label("Apparent central volume of distribution TVV2/F (L)") # Table 2, TVV2/F = 35.0 L (%SEM 4.89)
-    e_wt_vc <- 0.948
+    cov_wt_vc <- 0.948
     label("Allometric exponent of body weight on V2/F (unitless)") # Table 2, bV = 0.948 (%SEM 14.8)
     lq <- log(3.74)
     label("Apparent distribution clearance TVQ/F (L/h)") # Table 2, TVQ/F = 3.74 L/h (%SEM 18.8)
@@ -190,13 +190,13 @@ Bihorel_2017_LY2510924 <- function() {
     cl_dosespan <- exp(lcl_dosespan)
     cl_dose50 <- exp(lcl_dose50)
     doseAbove1 <- (DOSE_LY2510924_MGD - 1) * (DOSE_LY2510924_MGD > 1)
-    clTypical <- (WT / 80.1)^e_wt_cl *
+    clTypical <- (WT / 80.1)^cov_wt_cl *
       (cl_dosemin + cl_dosespan -
         cl_dosespan * doseAbove1 / ((cl_dose50 - 1) + doseAbove1))
 
     # ---- 2. Individual PK parameters, Eqs. 2-4 -----------------------------
     cl <- clTypical * exp(etalcl) # Eq. 3
-    vc <- exp(lvc + etalvc) * (WT / 80.1)^e_wt_vc # Eqs. 2 and 4
+    vc <- exp(lvc + etalvc) * (WT / 80.1)^cov_wt_vc # Eqs. 2 and 4
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)

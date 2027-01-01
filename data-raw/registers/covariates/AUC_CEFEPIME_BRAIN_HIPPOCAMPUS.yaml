@@ -1,0 +1,21 @@
+names:
+- AUC_CEFEPIME_BRAIN_HIPPOCAMPUS
+type: continuous
+scope: specific
+units: mg*h/L
+description: Per-subject (time-fixed) cefepime AUC in hippocampus tissue from the
+  first dose to 24 h, used as the exposure regressor of an exposure-toxicity model
+  that carries no PK compartments. In Pais 2026 it is integrated from each rat's empirical-Bayes
+  hippocampus concentration profile (total tissue concentration, ug/g treated as mg/L).
+source_aliases:
+- alias: AUC_hippocampus
+  note: '`AUC_hippocampus` -- Pais 2026 Figure 5e x-axis label.'
+  from: bullet
+example_models: Pais_2026_cefepime_seizure_auchippocampus_rat.R
+notes: 'Reference: enters the logit linearly as `logit_slope * (AUC_CEFEPIME_BRAIN_HIPPOCAMPUS
+  - tc50)`. Pais 2026 cohort median (IQR) 694.8 (151.5-1,152) mg*h/L. Hippocampus
+  sibling of `AUC_CEFEPIME_BRAIN_CORTEX`; see that entry for the naming. Compute it
+  from `modellib(''Pais_2026_cefepime_rat'')` by integrating `Cbrain_hippocampus`
+  from 0 to 24 h.'
+gloss: canonical for cefepime hippocampus tissue AUC over the first 24 h of treatment
+section: Drug exposure metrics

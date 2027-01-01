@@ -1,0 +1,506 @@
+---
+title: "Rituximab (Tratensek 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab (Tratensek 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tratensek_2021_rituximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tratensek_2021_rituximab"))$description`
+* Source: PAGE 29 (2021) Abstr 9852 (<https://www.page-meeting.org/?abstract=9852>).
+  The conference abstract is the sole source for this model.
+
+This model is a semi-mechanistic two-compartment quasi-steady-state (QSS)
+target-mediated drug disposition (TMDD) re-analysis of the 29-patient diffuse
+large B-cell lymphoma (DLBCL) rituximab dataset originally modelled with an
+empirical time-varying clearance function by Rozman et al. (2017; see
+`modellib("Rozman_2017_rituximab")`). Five nonlinear elimination structures were
+compared in NONMEM by objective function value (OFV) and Akaike information
+criterion (AIC): exponential time-varying clearance (Model 1: OFV 3536.21,
+AIC 3556.21), Michaelis-Menten elimination (Model 2: OFV 3531.364, AIC
+3551.364), irreversible binding with zero-order target input (Model 3: OFV
+3535.765, AIC 3557.765), irreversible binding without target turnover (Model 4:
+OFV 3535.768, AIC 3555.768), and the Gibiansky QSS TMDD approximation (Model 5:
+OFV 3522.99, AIC 3546.99). Model 5 achieved the lowest OFV and AIC and was
+selected as the final model.
+
+# Population
+
+The analysis re-used data from 29 newly diagnosed DLBCL patients treated at the
+Institute of Oncology Ljubljana (Slovenia; median age 62 years, median body
+weight 74 kg) who received eight cycles of R-CHOP every 3 weeks (rituximab
+375 mg/m^2 IV per cycle). Eighteen blood samples per patient were collected for
+PK analysis: peak and trough serum rituximab concentrations during cycles 1 to
+7, and peak plus 1-, 3-, and 6-month post-infusion samples after cycle 8.
+During a median follow-up of 52.9 months (range 9.7-66.3 months), 6 of 29
+patients (21%) experienced disease progression.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Tratensek_2021_rituximab"))$population`).
+
+# Source trace
+
+Every parameter's origin is recorded as an in-file trailing comment inside
+`inst/modeldb/specificDrugs/Tratensek_2021_rituximab.R`. The table below
+collects all equations and parameters in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(0.1766)` (0.1766 L/day) | PAGE 29 (2021) Abstr 9852 Results |
+| `lvc` (`V1`) | `log(4.15)` (4.15 L) | PAGE 29 (2021) Abstr 9852 Results |
+| `lvp` (`V2`) | `log(6.96)` (6.96 L) | PAGE 29 (2021) Abstr 9852 Results |
+| `lq` (`Q`) | `log(1.279)` (1.279 L/day) | PAGE 29 (2021) Abstr 9852 Results |
+| `lksyn` (`ksyn`, `PFS_EVENT = 0`) | `log(4.656)` (4.656 nmol/L/day) | PAGE 29 (2021) Abstr 9852 Results |
+| `lkdeg` (`kdeg`) | `log(5736)` (5736 1/day, as printed) | PAGE 29 (2021) Abstr 9852 Results |
+| `lkss` (`Kss`) | `log(3.81e-4)` (3.81e-4 nmol/L) | PAGE 29 (2021) Abstr 9852 Results |
+| `lkint` (`kint`) | `log(1.682e-2)` (1.682e-2 1/day) | PAGE 29 (2021) Abstr 9852 Results |
+| `cov_pfs_event_ksyn` | `0.637` (+63.7% on `ksyn`, `p = 0.026`) | PAGE 29 (2021) Abstr 9852 Results |
+| `etalcl`, `etalvc`, `etalksyn` | `fixed(0)` | PAGE 29 (2021) Abstr 9852 Results (IIV on CL, V1, ksyn included; variances not reported) |
+| `addSd`, `propSd` | `fixed(0)` | PAGE 29 (2021) Abstr 9852 Results (combined additive + proportional error; magnitudes not reported) |
+| QSS algebra (`cfree`, `cplx`) | n/a | Gibiansky et al. (2008) J Pharmacokinet Pharmacodyn 35(5):573-591, Eq. 7 (Ref. 5) |
+| ODE system (`central`, `peripheral1`, `total_target`) | n/a | PAGE 29 (2021) Abstr 9852 Objectives / Results + Gibiansky (2008, 2009) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available, and the conference
+abstract does not report IIV variances or residual error magnitudes. All random
+effects and residual errors are therefore `fixed(0)`, so simulations return
+deterministic typical-value trajectories.
+
+Because the QSS TMDD parameters (`ksyn` in nmol/L/day, `Kss` in nmol/L) are
+parameterised on a molar scale, doses must be supplied in **nmol**. The helper
+below uses rituximab's polypeptide molecular weight (`MW_RTX = 143859` g/mol;
+non-paper-derived constant documented in Assumptions and deviations) to convert
+a representative 700 mg R-CHOP cycle dose (375 mg/m^2 for a ~1.87 m^2 patient,
+matching the median cycle dose of the underlying Rozman 2017 cohort) into
+4865.9 nmol per cycle, infused over 1.5 h every 21 days for 8 cycles (days 0 to
+147) with 6-month post-treatment follow-up through day 327.
+
+```{r cohort}
+MW_RTX <- 143859 # g/mol (WHO INN / DrugBank polypeptide mass; not in abstract)
+mg_to_nmol   <- function(mg) mg * 1e6 / MW_RTX
+nmolL_to_mgL <- function(nmolL) nmolL * MW_RTX / 1e6
+
+dose_mg     <- 700
+dose_nmol   <- mg_to_nmol(dose_mg)
+infusion_d  <- 1.5 / 24 # 1.5 h infusion in days
+dose_times  <- seq(0, by = 21, length.out = 8) # 8 cycles q3w: days 0..147
+last_dose   <- max(dose_times)                 # day 147
+end_time    <- last_dose + 180                 # day 327 (6 months post-cycle 8)
+
+obs_times <- sort(unique(c(
+  0,
+  dose_times,
+  dose_times + infusion_d,
+  dose_times + 0.5,
+  dose_times + 1,
+  seq(0, end_time, by = 1),
+  last_dose + c(30, 90, 180)
+)))
+
+make_rchop_cohort <- function(label, pfs_event, id_offset = 0L) {
+  subj <- tibble(
+    id        = id_offset + 1L,
+    cohort    = label,
+    PFS_EVENT = pfs_event
+  )
+
+  dosing <- subj |>
+    tidyr::expand_grid(time = dose_times) |>
+    mutate(
+      evid = 1L,
+      amt  = dose_nmol,
+      dur  = infusion_d,
+      cmt  = "central"
+    )
+
+  observations <- subj |>
+    tidyr::expand_grid(time = obs_times) |>
+    mutate(
+      evid = 0L,
+      amt  = 0,
+      dur  = 0,
+      cmt  = "central"
+    )
+
+  bind_rows(dosing, observations) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_rchop_cohort("No progression (PFS_EVENT = 0)", pfs_event = 0L, id_offset = 0L),
+  make_rchop_cohort("Progression (PFS_EVENT = 1)",    pfs_event = 1L, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Because `kdeg = 5736` 1/day makes the target ODE stiff whenever free drug
+concentration approaches zero, `rxSolve()` is called with `maxsteps = 1e6` and
+tight tolerances (`rtol = 1e-8`, `atol = 1e-10`).
+
+```{r simulate}
+mod <- readModelDb("Tratensek_2021_rituximab")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events   = events,
+  keep     = c("cohort", "PFS_EVENT"),
+  rtol     = 1e-8,
+  atol     = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$total_target),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$total_target >= -1e-6 * max(sim$total_target))
+)
+
+# Verify baseline target steady state (R0 = ksyn / kdeg) and the +63.7%
+# disease-progression covariate shift on ksyn.
+t0_rows <- sim |>
+  filter(time == 0) |>
+  distinct(PFS_EVENT, .keep_all = TRUE) |>
+  arrange(PFS_EVENT)
+
+stopifnot(
+  nrow(t0_rows) == 2L,
+  abs(t0_rows$ksyn[1] - 4.656) < 1e-8,
+  abs(t0_rows$ksyn[2] / t0_rows$ksyn[1] - 1.637) < 1e-8,
+  abs(t0_rows$total_target[1] - 4.656 / 5736) < 1e-10,
+  abs(t0_rows$total_target[2] - 4.656 * 1.637 / 5736) < 1e-10
+)
+
+# Verify QSS binding algebra across the entire trajectory:
+# ctot = cfree + cplx and cplx = total_target * cfree / (kss + cfree).
+qss_resid <- max(abs(sim$ctot - (sim$cfree + sim$cplx)))
+stopifnot(qss_resid < 1e-8)
+
+sim <- sim |>
+  mutate(
+    Cc_mgL           = nmolL_to_mgL(Cc),
+    cplx_mgL         = nmolL_to_mgL(cplx),
+    total_target_mgL = nmolL_to_mgL(total_target)
+  )
+```
+
+# Predicted concentration and target dynamics
+
+The PAGE 29 conference abstract does not contain published figures to replicate
+numerically. The three figures below illustrate the structural behaviour of the
+QSS TMDD model: (1) free rituximab serum concentration over 8 cycles of R-CHOP
+plus 6-month washout stratified by `PFS_EVENT`, (2) total CD20 target and
+drug-target complex dynamics, and (3) dose-dependent nonlinear PK across single
+IV doses.
+
+```{r figure-conc}
+ggplot(sim, aes(x = time, y = Cc, colour = cohort)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = dose_times, colour = "grey75", linetype = "dashed",
+             linewidth = 0.25) +
+  scale_y_continuous(
+    name = "Free rituximab Cc (nmol/L)",
+    sec.axis = sec_axis(~ nmolL_to_mgL(.), name = "Free rituximab Cc (mg/L)")
+  ) +
+  labs(
+    x       = "Time (days)",
+    colour  = NULL,
+    title   = "Typical-value free rituximab serum concentration during R-CHOP",
+    caption = paste(
+      "8 cycles of 700 mg (4866 nmol) IV q3w (1.5 h infusion) plus 6-month washout.",
+      "Higher ksyn (+63.7%) in progressors lowers free rituximab exposure."
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-target}
+ggplot(sim, aes(x = time, y = total_target, colour = cohort)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = dose_times, colour = "grey75", linetype = "dashed",
+             linewidth = 0.25) +
+  labs(
+    x       = "Time (days)",
+    y       = "Total CD20 target (nmol/L)",
+    colour  = NULL,
+    title   = "Typical-value total CD20 target dynamics (free + complex)",
+    caption = paste(
+      "Because kint (0.01682 1/day) << kdeg (5736 1/day), bound target accumulates",
+      "toward ksyn / kint during therapy and declines as free drug clears."
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+To verify that the QSS TMDD arm produces the expected nonlinear elimination
+when drug concentrations span the transition regime around
+`Kss * kdeg / kint = 129.9 nmol/L` (~18.7 mg/L), the chunk below simulates
+single IV infusions of 50, 200, and 700 mg at `PFS_EVENT = 0` and plots
+dose-normalized concentrations (`Cc / dose_mg`).
+
+```{r figure-nonlinearity}
+dose_levels <- c(50, 200, 700)
+sd_obs <- sort(unique(c(0, infusion_d, seq(0.25, 180, by = 0.5))))
+
+events_sd <- bind_rows(lapply(seq_along(dose_levels), function(i) {
+  d_mg <- dose_levels[[i]]
+  lbl  <- paste0(d_mg, " mg IV")
+  d_row <- tibble(
+    id        = i,
+    time      = 0,
+    evid      = 1L,
+    amt       = mg_to_nmol(d_mg),
+    dur       = infusion_d,
+    cmt       = "central",
+    PFS_EVENT = 0L,
+    dose_grp  = lbl,
+    dose_mg   = d_mg
+  )
+  o_rows <- tibble(
+    id        = i,
+    time      = sd_obs,
+    evid      = 0L,
+    amt       = 0,
+    dur       = 0,
+    cmt       = "central",
+    PFS_EVENT = 0L,
+    dose_grp  = lbl,
+    dose_mg   = d_mg
+  )
+  bind_rows(d_row, o_rows) |> arrange(time, desc(evid))
+}))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events   = events_sd,
+  keep     = c("dose_grp", "dose_mg"),
+  rtol     = 1e-8,
+  atol     = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_sd$Cc), all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+
+sim_sd |>
+  filter(time >= infusion_d, Cc > 1e-2) |>
+  mutate(
+    dose_grp = factor(dose_grp, levels = paste0(dose_levels, " mg IV")),
+    Cc_norm  = Cc / dose_mg
+  ) |>
+  ggplot(aes(x = time, y = Cc_norm, colour = dose_grp)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x       = "Time after single dose (days)",
+    y       = "Dose-normalized Cc (nmol/L per mg)",
+    colour  = "Single IV dose",
+    title   = "Nonlinear target-mediated disposition across single IV doses",
+    caption = paste(
+      "PFS_EVENT = 0. Dose-normalized curves diverge in the terminal phase",
+      "as target-mediated elimination accelerates below ~130 nmol/L."
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+PKNCA is used to compute per-cycle `Cmax`, `Cmin`, `Tmax`, and `AUClast` for
+cycles 1, 4, 7, and 8 of the R-CHOP regimen stratified by `cohort`
+(`PFS_EVENT = 0` vs `PFS_EVENT = 1`).
+
+```{r pknca, message = FALSE, warning = FALSE}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  filter(time <= last_dose + 21) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, cohort)
+
+# Guarantee a time = 0 pre-dose row per (id, cohort) so PKNCA anchors AUC0-*.
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, cohort) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, cohort, time, .keep_all = TRUE) |>
+  arrange(id, cohort, time)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, cohort)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | cohort + id,
+  concu = "nmol/L",
+  timeu = "day"
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | cohort + id,
+  doseu = "nmol"
+)
+
+cycle_intervals <- tibble(
+  cycle   = c(1L, 4L, 7L, 8L),
+  start   = dose_times[c(1L, 4L, 7L, 8L)],
+  end     = dose_times[c(1L, 4L, 7L, 8L)] + 21,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+intervals <- cycle_intervals |> select(-cycle) |> as.data.frame()
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(cohort, start, end, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(cycle_intervals |> select(cycle, start, end), by = c("start", "end")) |>
+  mutate(
+    cmax_mgL    = nmolL_to_mgL(cmax),
+    cmin_mgL    = nmolL_to_mgL(cmin),
+    auclast_mgd = nmolL_to_mgL(auclast)
+  ) |>
+  arrange(cohort, cycle)
+
+# Verify progressors (PFS_EVENT = 1, +63.7% ksyn) have lower exposure than
+# non-progressors (PFS_EVENT = 0) at cycle 8.
+c8_np <- nca_wide |> filter(cycle == 8L, grepl("= 0", cohort))
+c8_p  <- nca_wide |> filter(cycle == 8L, grepl("= 1", cohort))
+stopifnot(
+  nrow(c8_np) == 1L,
+  nrow(c8_p) == 1L,
+  c8_p$auclast < c8_np$auclast,
+  c8_p$cmin < c8_np$cmin
+)
+
+nca_wide |>
+  select(cohort, cycle, cmax, cmax_mgL, cmin, cmin_mgL, auclast, auclast_mgd) |>
+  dplyr::rename(
+    "Cohort"                 = cohort,
+    "Cycle"                  = cycle,
+    "Cmax (nmol/L)"          = cmax,
+    "Cmax (mg/L)"            = cmax_mgL,
+    "Cmin (nmol/L)"          = cmin,
+    "Cmin (mg/L)"            = cmin_mgL,
+    "AUC0-21d (nmol*day/L)"  = auclast,
+    "AUC0-21d (mg*day/L)"    = auclast_mgd
+  ) |>
+  knitr::kable(
+    digits  = 1,
+    caption = paste(
+      "Simulated typical-value PKNCA summary for cycles 1, 4, 7, and 8",
+      "(700 mg = 4866 nmol IV q3w, 1.5 h infusion). Mass-equivalent columns",
+      "use MW = 143,859 g/mol."
+    )
+  )
+```
+
+## Comparison against published NCA
+
+The PAGE 29 (2021) conference abstract does not report NCA summary statistics
+(`Cmax`, `Tmax`, `AUC`, or half-life), so there is no published NCA table to
+compare in `nlmixr2lib::ncaComparisonTable()`. For informal cross-reference on
+the same 29-patient DLBCL cohort, Rozman et al. (2017; see
+`vignettes/articles/Rozman_2017_rituximab.Rmd`) reported pooled median observed
+serum troughs of 23.2 mg/L (range 17.9-31.5 mg/L) before cycle 2 and 80.7 mg/L
+(range 50.0-129.4 mg/L) before cycle 8, and typical-value 6-month post-cycle-8
+serum concentrations near 4.3-4.6 mg/L; the QSS TMDD typical-value predictions
+above sit in the same order of magnitude (cycle-1 trough ~34-37 mg/L, cycle-7
+trough ~115-123 mg/L, 6-month post-cycle-8 concentration ~5.3-7.0 mg/L) and
+reproduce lower rituximab exposure in patients who experienced disease
+progression.
+
+# Assumptions and deviations
+
+- **Conference-abstract source.** PAGE 29 (2021) Abstr 9852 is the sole source
+  for this model. The abstract reports the eight structural/TMDD typical-value
+  parameters and the +63.7% disease-progression covariate effect on `ksyn`, but
+  does not report IIV variances, residual error magnitudes, parameter precision
+  (RSE/CI), or NCA tables.
+- **Errata -- unreported IIV encoded as `fixed(0)`.** The abstract states that
+  IIV was introduced on `CL`, `V1`, and `ksyn` but does not publish numeric
+  variances or CVs. Rather than substituting class-typical placeholders, the
+  model declares `etalcl ~ fixed(0)`, `etalvc ~ fixed(0)`, and
+  `etalksyn ~ fixed(0)`. Simulations therefore represent deterministic
+  typical-value trajectories until numeric IIV estimates are published.
+- **Errata -- unreported residual error encoded as `fixed(0)`.** The abstract
+  states that a combined additive and proportional residual error model was
+  used, without reporting numeric estimates. Both `addSd` and `propSd` are
+  encoded as `fixed(0)` rather than placeholder values.
+- **Errata -- large printed `kdeg` (`5736` 1/day) and small `Kss`
+  (`3.81e-4` nmol/L).** Both values are transcribed verbatim from the abstract
+  Results section. Although `kdeg = 5736` 1/day (corresponding to a free-target
+  half-life of ~10 s) appears unusually large in isolation, in a drug-only QSS
+  TMDD fit without measured CD20 concentrations `kdeg` and `Kss` are strongly
+  inversely correlated and mainly identified via the transition concentration
+  `Kss * kdeg / kint = 129.9 nmol/L` (~18.7 mg/L), which falls directly within
+  the observed rituximab concentration range. Perturbation checks confirm that
+  lowering `kdeg` by 100-fold while holding `Kss` fixed causes premature
+  depletion of free rituximab during the 6-month washout (dropping day-327
+  concentrations from ~7.0 mg/L to <0.2 mg/L), indicating that the printed
+  pair works jointly as fitted rather than representing a simple decimal-point
+  typo. Because `kdeg = 5736` 1/day makes the ODE system stiff near `cfree = 0`,
+  `rxSolve()` calls pass `maxsteps = 1e6`.
+- **Errata -- observation variable (`Cc <- cfree`).** The abstract does not
+  explicitly state whether the residual error was applied to free (`cfree`) or
+  total (`ctot`) rituximab concentration. The packaged model sets `Cc <- cfree`,
+  matching the standard Gibiansky et al. (2008) Eq. 7 QSS observation `C` and
+  the biology of the underlying Rozman 2017 serum assay: CD20 is a B-cell
+  surface membrane antigen removed upon serum separation, and Rozman 2017
+  assayed serum rituximab with an anti-idiotype ELISA (MB2A4). Furthermore,
+  because `kint << kdeg`, drug-target complex accumulates to ~230-370 nmol/L
+  (~33-53 mg/L) by cycle 8; observing `cfree` preserves both the washout
+  concentration scale and the expected clinical direction of the `PFS_EVENT`
+  effect (progressors with higher `ksyn` have lower free rituximab exposure),
+  whereas `ctot = cfree + cplx` would paradoxically predict higher total
+  concentrations in progressors.
+- **Molar dosing conversion (non-paper-derived molecular weight).** The
+  abstract reports `ksyn` in nmol/(L*day) and `Kss` in nmol/L without stating
+  the molecular weight used to convert mg doses to molar amounts. The model
+  accepts doses in `nmol` (`units$dosing = "nmol"`). The vignette uses
+  `MW_RTX = 143,859 g/mol` (WHO INN / DrugBank polypeptide mass for rituximab)
+  solely for illustrative mg-to-nmol conversion and mg/L display; using an
+  approximate glycosylated IgG1 mass of 145,000 g/mol shifts converted molar
+  doses by less than 0.8%.
+- **Post-hoc disease-progression covariate (`PFS_EVENT`).** As in
+  `Rozman_2017_rituximab`, `PFS_EVENT` is an outcome-derived binary indicator
+  assigned from follow-up response assessments (6/29 patients progressed over a
+  median 52.9-month follow-up) and applied post-hoc to `ksyn` (`+63.7%`,
+  `p = 0.026`). Prospective simulations for patients whose future progression
+  status is unknown should set `PFS_EVENT = 0` or sample from the observed 21%
+  progression rate.
+- **Infusion duration simplification.** As in `Rozman_2017_rituximab`, each
+  R-CHOP rituximab cycle is simulated as a uniform 1.5-h IV infusion; this
+  simplification has negligible impact on cycle troughs and 21-day AUCs given
+  rituximab's multi-week terminal half-life.

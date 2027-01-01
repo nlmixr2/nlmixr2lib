@@ -1,0 +1,30 @@
+names:
+- prob_diarrhea
+role: Probability (0..1) that a patient reports diarrhea as a treatment-emergent adverse
+  event, in a static landmark exposure-safety logistic model.
+example_models:
+- Sun_2025_maribavir_diarrhea.R
+- Gall_2023_fluorouracil_mouse.R
+- Gall_2023_fluorouracil_human.R
+- Gall_2023_doxorubicin_mouse.R
+- Gall_2023_doxorubicin_human.R
+- Sathe_2025b_sacituzumab_diarrhea.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+- Xie_2002_irinotecan_diarrhea_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_sn38g.R
+- Gupta_2022b_mobocertinib_diarrhea.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. In the founding `Sun_2025` example the endpoint
+  is an INVESTIGATOR-REPORTED adverse-event term with no severity threshold, so it
+  sits at a higher event rate than a laboratory-defined or CTCAE-graded endpoint for
+  the same toxicity and is subsumed by (not a competing risk against) a composite
+  such as `prob_teae_grade3` or `prob_sae`. Completes the gastrointestinal-tolerability
+  trio with `prob_nausea` and `prob_vomiting`. The same canonical also covers the
+  mechanistic time-varying form (Gall 2023), where the probability is an instantaneous
+  function of a modelled epithelial-injury state rather than a static exposure metric;
+  it is still a probability in `[0, 1]`, not a cell count or a modelled gut-transit
+  / stool-frequency ODE state.
+gloss: canonical diarrhea adverse-event probability output
+section: Paper-specific PD-endpoint output states

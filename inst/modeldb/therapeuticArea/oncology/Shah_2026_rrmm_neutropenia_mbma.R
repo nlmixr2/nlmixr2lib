@@ -130,7 +130,7 @@ Shah_2026_rrmm_neutropenia_mbma <- function() {
       reference_category = "0",
       notes = paste(
         trtNotes,
-        "The lenalidomide regimen has no constant effect: its contribution is e_dose_lenalidomide_logite0 * DOSE_LENALIDOMIDE_MG, so a lenalidomide arm must also carry its dose."
+        "The lenalidomide regimen has no constant effect: its contribution is cov_dose_lenalidomide_logite0 * DOSE_LENALIDOMIDE_MG, so a lenalidomide arm must also carry its dose."
       ),
       source_name = "trt_reg == 9 (Monolix code)"
     ),
@@ -255,40 +255,40 @@ Shah_2026_rrmm_neutropenia_mbma <- function() {
     logite0 <- fixed(-4)
     label("Reference logit intercept EFF0 of the arm Grade >= 3 neutropenia incidence (unitless)") # Back-solved from Figure 3A (digitised; all 11 regimens give -4.00 +/- 0.02); Table S3 caption says 'EFF0 was fixed to zero'
 
-    e_trt_bortezomib_logite0 <- 1.72
+    cov_trt_bortezomib_logite0 <- 1.72
     label("Effect of the bortezomib regimen on the logit of the arm incidence (unitless)") # Table S3 'bortezomib' = 1.72 (SE 0.098, RSE 5.67%)
 
-    e_trt_carfilzomib_logite0 <- 1.55
+    cov_trt_carfilzomib_logite0 <- 1.55
     label("Effect of the carfilzomib regimen on the logit of the arm incidence (unitless)") # Table S3 'carfilzomib' = 1.55 (SE 0.15, RSE 9.97%)
 
-    e_trt_carfilzomib_lenalidomide_logite0 <- 3.06
+    cov_trt_carfilzomib_lenalidomide_logite0 <- 3.06
     label("Effect of the carfilzomib + lenalidomide regimen on the logit of the arm incidence (unitless)") # Table S3 'carfilzomib +lenalidomide' = 3.06 (SE 0.63, RSE 20.5%)
 
-    e_trt_daratumumab_logite0 <- 2.14
+    cov_trt_daratumumab_logite0 <- 2.14
     label("Effect of the daratumumab regimen on the logit of the arm incidence (unitless)") # Table S3 'daratumumab' = 2.14 (SE 0.24, RSE 11.3%)
 
-    e_trt_daratumumab_pomalidomide_logite0 <- 3.97
+    cov_trt_daratumumab_pomalidomide_logite0 <- 3.97
     label("Effect of the daratumumab + pomalidomide regimen on the logit of the arm incidence (unitless)") # Table S3 'daratumumab+pomalidomide' = 3.97 (SE 0.45, RSE 11.3%)
 
-    e_trt_daratumumab_hyaluronidase_logite0 <- 1.56
+    cov_trt_daratumumab_hyaluronidase_logite0 <- 1.56
     label("Effect of the daratumumab + rHuPH20 (subcutaneous) regimen on the logit of the arm incidence (unitless)") # Table S3 'daratumumab+rHuPH20' = 1.56 (SE 0.69, RSE 44.3%)
 
-    e_trt_isatuximab_pomalidomide_logite0 <- 3.99
+    cov_trt_isatuximab_pomalidomide_logite0 <- 3.99
     label("Effect of the isatuximab + pomalidomide regimen on the logit of the arm incidence (unitless)") # Table S3 'isatuximab+pomalidomide' = 3.99 (SE 0.28, RSE 6.96%)
 
-    e_trt_ixazomib_logite0 <- 1.55
+    cov_trt_ixazomib_logite0 <- 1.55
     label("Effect of the ixazomib regimen on the logit of the arm incidence (unitless)") # Table S3 'ixazomib' = 1.55 (SE 0.52, RSE 33.6%)
 
-    e_dose_lenalidomide_logite0 <- 0.12
+    cov_dose_lenalidomide_logite0 <- 0.12
     label("Linear slope of the lenalidomide-monotherapy effect on the logit of the arm incidence per mg of daily lenalidomide dose (1/mg)") # Table S3 'slope_lenalidomide' = 0.12 (SE 0.0091, RSE 7.32%)
 
-    e_trt_pomalidomide_logite0 <- 3.54
+    cov_trt_pomalidomide_logite0 <- 3.54
     label("Effect of the pomalidomide regimen on the logit of the arm incidence (unitless)") # Table S3 'pomalidomide' = 3.54 (SE 0.15, RSE 4.27%)
 
-    e_trt_teclistamab_logite0 <- 4.05
+    cov_trt_teclistamab_logite0 <- 4.05
     label("Effect of the teclistamab regimen on the logit of the arm incidence (unitless)") # Table S3 'teclistamab' = 4.05 (SE 0.35, RSE 8.71%)
 
-    e_conmed_alkylator_logite0 <- 0.44
+    cov_conmed_alkylator_logite0 <- 0.44
     label("Additive shift in the logit of the arm incidence for a background alkylating agent (unitless)") # Table S3 'beta_backalkylating agent' = 0.44 (SE 0.18, RSE 40.9%)
 
     # ================================================================
@@ -310,20 +310,20 @@ Shah_2026_rrmm_neutropenia_mbma <- function() {
     # Regimen effect (Monolix 'trt_reg' switch). Exactly one TRT_
     # indicator is 1 per arm. Lenalidomide monotherapy has no constant
     # term, only the linear dose slope.
-    eff <- e_trt_bortezomib_logite0 * TRT_BORTEZOMIB +
-      e_trt_carfilzomib_logite0 * TRT_CARFILZOMIB +
-      e_trt_carfilzomib_lenalidomide_logite0 * TRT_CARFILZOMIB_LENALIDOMIDE +
-      e_trt_daratumumab_logite0 * TRT_DARATUMUMAB +
-      e_trt_daratumumab_pomalidomide_logite0 * TRT_DARATUMUMAB_POMALIDOMIDE +
-      e_trt_daratumumab_hyaluronidase_logite0 * TRT_DARATUMUMAB_HYALURONIDASE +
-      e_trt_isatuximab_pomalidomide_logite0 * TRT_ISATUXIMAB_POMALIDOMIDE +
-      e_trt_ixazomib_logite0 * TRT_IXAZOMIB +
-      e_dose_lenalidomide_logite0 * DOSE_LENALIDOMIDE_MG * TRT_LENALIDOMIDE +
-      e_trt_pomalidomide_logite0 * TRT_POMALIDOMIDE +
-      e_trt_teclistamab_logite0 * TRT_TECLISTAMAB
+    eff <- cov_trt_bortezomib_logite0 * TRT_BORTEZOMIB +
+      cov_trt_carfilzomib_logite0 * TRT_CARFILZOMIB +
+      cov_trt_carfilzomib_lenalidomide_logite0 * TRT_CARFILZOMIB_LENALIDOMIDE +
+      cov_trt_daratumumab_logite0 * TRT_DARATUMUMAB +
+      cov_trt_daratumumab_pomalidomide_logite0 * TRT_DARATUMUMAB_POMALIDOMIDE +
+      cov_trt_daratumumab_hyaluronidase_logite0 * TRT_DARATUMUMAB_HYALURONIDASE +
+      cov_trt_isatuximab_pomalidomide_logite0 * TRT_ISATUXIMAB_POMALIDOMIDE +
+      cov_trt_ixazomib_logite0 * TRT_IXAZOMIB +
+      cov_dose_lenalidomide_logite0 * DOSE_LENALIDOMIDE_MG * TRT_LENALIDOMIDE +
+      cov_trt_pomalidomide_logite0 * TRT_POMALIDOMIDE +
+      cov_trt_teclistamab_logite0 * TRT_TECLISTAMAB
 
     # Background alkylating agent, additive on the logit (Table S3).
-    effCov <- e_conmed_alkylator_logite0 * CONMED_ALKYLATOR
+    effCov <- cov_conmed_alkylator_logite0 * CONMED_ALKYLATOR
 
     # Between-arm term scaled by arm size; between-study term unscaled
     # (Equation 1).

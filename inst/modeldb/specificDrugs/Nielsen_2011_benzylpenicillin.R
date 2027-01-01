@@ -61,7 +61,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # =============================================================
     # Values are from Table 3 column "Static and dynamic" (the
     # combined-data joint estimation across all five antibiotics).
-    lkgrowth <- log(1.46)
+    lkgrow <- log(1.46)
     label("Log bacterial multiplication rate kgrowth (1/h)")          # Table 3 "Static and dynamic" column: kgrowth = 1.46 (RSE 4.1%)
     lkdeath  <- log(0.187)
     label("Log natural-death rate kdeath (1/h)")                      # Table 3 "Static and dynamic" column: kdeath = 0.187 (RSE 6.2%)
@@ -147,7 +147,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # =============================================================
     # Effective (linear-scale) parameters
     # =============================================================
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
     ke      <- exp(lke)
@@ -167,7 +167,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # growth (kgrowth - kdeath - kSR) goes to zero and the system
     # plateaus -- matching the paper's reparameterisation in terms
     # of the maximum achievable bacterial count.
-    ksr <- (kgrowth - kdeath) / bmax * btot
+    ksr <- (kgrow - kdeath) / bmax * btot
 
     # Sigmoidal Emax killing on the sensitive stage (Eq 6).
     # max(effect, 0): past washout, integration noise can take the effect
@@ -190,7 +190,7 @@ Nielsen_2011_benzylpenicillin <- function() {
 
     # Sensitive bacteria (Eq 3): natural growth - natural death -
     # transfer to resting stage - drug-induced killing.
-    d/dt(bact_sensitive) <- kgrowth * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
+    d/dt(bact_sensitive) <- kgrow * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
 
     # Resting bacteria (Eq 4): seeded by transfer from sensitive,
     # decays only by natural death (kRS = 0 per paper).

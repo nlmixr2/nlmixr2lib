@@ -1,0 +1,18 @@
+names:
+- FORM_MMV390048_PIB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = MMV390048 powder-in-bottle oral formulation, 0 = any tablet formulation
+  (the reference is tartaric acid tablet formulation A).
+reference_category: 0 (tablet formulation A, tartaric acid).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- McCarthy 2020 Supplementary Table S4 (3 = powder-in-bottle); derive
+    `FORM_MMV390048_PIB = as.integer(FORM == 3)`.'
+  from: bullet
+example_models: McCarthy_2020_mmv390048.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Used in the
+  first-in-human study (NCT02230579) and the 20 mg volunteer infection study (NCT02281344).
+gloss: canonical for the MMV390048 powder-in-bottle formulation indicator
+section: Formulation / assay / study

@@ -70,7 +70,6 @@ Mann_2022_carfentanil_iv <- function() {
       description = "Total cardiac output Qb + Qt feeding the FDA delaymymod.c lines 358-368 shock-state Q_Scale feedback that concentrates the opioid in the biophase compartment as hyperperfusion raises Q above baseline.",
       units = "L/min",
       type = "continuous",
-      reference_category = "4.87 (baseline; gives Q_Scale ~ 1, no amplification)",
       notes = paste(
         "Same semantics as the Mann_2022_fentanyl_iv Q_TOTAL_LPM",
         "covariate. Standalone: pass 4.87 to keep Q_Scale = 1.",
@@ -78,7 +77,8 @@ Mann_2022_carfentanil_iv <- function() {
         "physiology's Q_total so that during carfentanil-induced",
         "hyperperfusion Q_Scale saturates at 2 and the effective",
         "central volume halves, doubling the effect-site",
-        "concentration in line with FDA delaymymod.c."
+        "concentration in line with FDA delaymymod.c.",
+        "Reference: 4.87 (baseline; gives Q_Scale ~ 1, no amplification)."
       ),
       source_name = "(none; new canonical covariate registered for this model)"
     )
@@ -144,9 +144,9 @@ Mann_2022_carfentanil_iv <- function() {
     label("Biophase equilibration rate k1; faster than fentanyl (1/min)") # FDA: useFasterBiophaseEquilibriumForCarfentanil = yes -> k1 = 10/min (replaces fentanyl 0.18/min).
 
     # Fixed allometric exponents (inherited from Algera 2021 fentanyl PK)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL and Q (unitless)")  # Inherited from fentanyl PK; Mann 2022 carfentanil uses same WT scaling
-    e_wt_vc  <- fixed(1)
+    cov_wt_vc  <- fixed(1)
     label("Body-weight allometric exponent on V1, V2, V3 (unitless)") # Inherited from fentanyl PK
 
     # IIV -- same omega^2 values as fentanyl (Mann 2022 Supplement 1 Table
@@ -171,12 +171,12 @@ Mann_2022_carfentanil_iv <- function() {
     wt_ratio <- WT / 70
 
     # Individual structural parameters
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * wt_ratio^e_wt_vc
-    vp  <- exp(lvp  + etalvp)  * wt_ratio^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc
-    q   <- exp(lq   + etalq)   * wt_ratio^e_wt_cl
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_cl
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * wt_ratio^cov_wt_vc
+    vp  <- exp(lvp  + etalvp)  * wt_ratio^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
+    q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
     k1  <- exp(lk1)
 
     # Carfentanil free base 394.5 g/mol per FDA delaymymod.c (Mmass

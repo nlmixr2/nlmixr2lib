@@ -1,0 +1,22 @@
+names:
+- lq_urine
+- q_urine
+type: log-transformed-pk
+role: Volumetric flow of ultrafiltrate along the renal tubule (volume / time), carrying
+  drug by convection from one ultrafiltrate compartment to the next and finally into
+  a cumulative `urine` compartment. The bare form `q_urine` is used inside `model()`.
+source_aliases:
+- alias: UF
+  note: '`UF` -- Felmlee 2010 Table I ("Urine flow") and eqs. (6), (7), (8).'
+  from: header
+example_models: Felmlee_2010_ghb_rat.R
+notes: 'Ratified by the maintainers 2026-09-02 (PMC2895455, in preference to widening
+  the registered `lurprod` / `urprod`). Kept distinct from `urprod` deliberately:
+  `urprod` is scoped to an ESTIMATED zero-order rate of urine production that integrates
+  the canonical `urine_vol` volume state, whereas `q_urine` is a FIXED physiological
+  flow that moves drug mass between tubular compartments and never integrates a volume.
+  The two are the same physical dimension and could be numerically equal in a given
+  paper, but they occupy different structural roles, and the register''s standing
+  warning against giving one name two meanings applies.'
+gloss: canonical urine flow through the renal tubule
+section: Paper-named mechanistic parameters

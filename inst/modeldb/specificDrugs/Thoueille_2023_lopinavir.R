@@ -120,7 +120,7 @@ Thoueille_2023_lopinavir <- function() {
     # reported 19%. The allometric alternative would give
     # (100/70)^0.447 - 1 = +17.3%, which does not, confirming the linear
     # reading of the printed equation.
-    e_wt_cl <- 0.447
+    cov_wt_cl <- 0.447
     label("Proportionality coefficient relating CL/F to the relative deviation of body weight from 70 kg (unitless)")  # Thoueille 2023 Table 2: theta_BW = 0.447 (RSE 14%; bootstrap median 0.447, 95% CI 0.196-0.733)
 
     # ---- Between-subject variability. Thoueille 2023 Table 2 reports BSV
@@ -148,7 +148,7 @@ Thoueille_2023_lopinavir <- function() {
     # Apparent oral clearance with the linear body-weight effect
     # (Thoueille 2023 final-model equation beneath Table 2):
     #   TVCL_LPV = CL_LPV * [1 + theta_BW * (BW - 70) / 70]
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 70) / 70)
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 70) / 70)
 
     # Apparent volume of distribution: no covariates and no BSV retained.
     vc <- exp(lvc)

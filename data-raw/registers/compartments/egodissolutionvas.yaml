@@ -1,0 +1,14 @@
+names:
+- egodissolutionvas
+role: 'Single-item ego-dissolution visual analog scale (VAS) output, rated on the
+  statement ''the boundaries between me and my surroundings seem to blur'' (item 71
+  of the 5D-ASC questionnaire presented as a stand-alone VAS): a 100-mm unipolar line
+  from ''not at all'' (0) to ''extremely'' (100), read as percent. Measures loss of
+  the sense of self, a characteristic psychedelic effect. ABSOLUTE reading bounded
+  on 0-100.'
+example_models: Mueller_2025_mescaline_egodissolution.R
+notes: Companion of `anydrugeffectvas`. This is the single-item VAS, not a multi-item
+  5D-ASC dimension score (e.g. 'oceanic boundlessness'), which would need its own
+  canonical.
+gloss: canonical ego-dissolution VAS output compartment
+section: Psychedelic subjective-effect scores

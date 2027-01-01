@@ -1,0 +1,53 @@
+names:
+- RENALFUNC_REL
+type: continuous
+scope: general
+units: (unitless)
+description: 'Dimensionless per-subject renal function expressed as a FRACTION OF
+  NORMAL, so that 1 = normal renal function, 0.5 = half of normal, and values above
+  1 describe supranormal filtration. This is the organ-function scalar of the Groningen
+  / Medimatics MwPharm and Edsim++ modelling tradition, where it lives in a dedicated
+  organ-function object (the `ORG` / `P` object) and multiplies the renal arm of a
+  decomposed clearance: `CLi = CL * (fe * RENALFUNC_REL + (1 - fe) * HEPFUNC_REL)`,
+  with the paper-named parameter `fe` supplying the renal share of total clearance.
+  Compute it as `measured GFR / reference normal GFR` (or as the ratio of any consistent
+  renal-function measure to its own normal reference) -- the ratio, not the absolute
+  measurement, is what this column carries.'
+source_aliases:
+- alias: RF
+  note: '`RF` -- Visscher 2025 Methods section 2.3 and Edsim++ `ORG` object symbol
+    for relative renal function. Same orientation and scale, no value transformation.
+    NOTE: the bare two-letter name `RF` must NOT be used as the canonical, because
+    it is already recorded in this register as a rejected alias of the rheumatoid-factor
+    column.'
+  from: bullet
+- alias: RENAL_FUNCTION_FRACTION
+  note: '`RENAL_FUNCTION_FRACTION`, `GFR_REL`, `GFR/GFR_normal` -- descriptive forms
+    of the same ratio.'
+  from: bullet
+- alias: RF
+  note: '`RF` (eGFR / nGFR) -- O''Hanlon 2024 Eq. 6 (control-stream column `RF_D1LOCF`),
+    where eGFR is a creatinine-production-rate / serum-creatinine clearance and nGFR
+    the size-, PMA- and PNA-matured normal GFR of O''Hanlon et al. 2023. Same orientation
+    and scale; no value transformation.'
+  from: bullet
+example_models:
+- Visscher_2025_parathyroidHormone.R
+- OHanlon_2024_milrinone.R
+notes: 'Reference: the column IS the multiplier and enters the model directly; 1 denotes
+  normal renal function. No centering or power transform is applied. Genuinely distinct
+  from every pre-existing renal-function entry, which is why it needed its own canonical
+  rather than an alias: `CRCL` and `CRCL_BASE` are ABSOLUTE renal function in their
+  own units (mL/min/1.73 m^2) and converting one to a relative multiplier requires
+  a reference denominator that a source paper often does not state; `KBF` is an absolute
+  organ blood flow; and `RENALIMP_MILD` / `RENALIMP_MOD` / `RENALIMP_SEV` are CATEGORICAL
+  impairment bands that cannot express a continuous multiplier. A model that reports
+  an absolute GFR should use `CRCL`; use `RENALFUNC_REL` only when the source''s own
+  parameterisation is the dimensionless fraction-of-normal. Sister canonical to `HEPFUNC_REL`;
+  the two are normally used together, since the point of the parameterisation is to
+  let the renal and non-renal arms of clearance vary independently. Expect reuse:
+  the relative-organ-function scalar is the standard parameterisation of the MwPharm
+  / Edsim++ family (Edsim++ author N.C. Punt is a co-author of the founding paper,
+  whose reference list cites a sibling model from the same group and framework).'
+gloss: canonical for relative renal function, 1 = normal
+section: Renal / hepatic function

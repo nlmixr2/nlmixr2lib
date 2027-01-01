@@ -1,0 +1,20 @@
+names:
+- calycosin
+role: Calycosin drug-name suffix for the non-parent arm of hydroxysafflor yellow A
+  + calycosin combination models, covering its plasma state (`central_calycosin`),
+  its per-biomarker effect compartments (`effect_<biomarker>_calycosin`), the associated
+  parameters (`lkel_calycosin`, `ks_calycosin`, `lc0_calycosin`, `lke0_<biomarker>_calycosin`,
+  `lec50_<biomarker>_calycosin`, `lhill_<biomarker>_calycosin`, `lemax_<biomarker>_calycosin`),
+  the plasma output `Cc_calycosin` and its residual SD `addSd_calycosin`.
+source_aliases:
+- alias: CA
+  note: '`CA` -- Sun 2025 notation.'
+  from: header
+example_models: Sun_2025_hydroxysafflorYellowA_calycosin_rat.R
+notes: Full name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `gabapentin` for whole co-administered agents. Calycosin is a natural
+  product without an INN, so its common chemical name is used. Hydroxysafflor yellow
+  A keeps the bare canonical names because it is listed first and carries the larger
+  effect weights in the source paper.
+gloss: canonical calycosin sibling-drug suffix
+section: K-PD virtual drug compartments

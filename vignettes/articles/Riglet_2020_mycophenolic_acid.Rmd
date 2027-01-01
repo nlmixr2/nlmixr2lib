@@ -76,11 +76,11 @@ unless stated otherwise. The same trace is recorded as a comment next to each
 | `lkns` (theta_pb) | 56.5 | Table 3 |
 | `lclin` (CLin/F) | 1200 L/h | Table 3 |
 | `lclef` (CLout/F) | 43.8 L/h | Table 3 |
-| `lvpbmc` (Vcell/F) | 1980 L | Table 3 |
-| `e_crcl_cl` | 0.38 | Table 3; power form Eq. 5 |
-| `e_crcl_vp` | -1.03 | Table 3; power form Eq. 5 |
-| `e_alb_kns` | 1.46 | Table 3; power form Eq. 5 |
-| `e_snp_abcb1_rs1045642_hom_clef` | -0.64 | Table 3; recessive model, Results section 3.2.2; Eq. 6 (see Assumptions) |
+| `lv_pbmc` (Vcell/F) | 1980 L | Table 3 |
+| `cov_crcl_cl` | 0.38 | Table 3; power form Eq. 5 |
+| `cov_crcl_vp` | -1.03 | Table 3; power form Eq. 5 |
+| `cov_alb_kns` | 1.46 | Table 3; power form Eq. 5 |
+| `cov_snp_abcb1_rs1045642_hom_clef` | -0.64 | Table 3; recessive model, Results section 3.2.2; Eq. 6 (see Assumptions) |
 | CrCL reference | 54.81 mL/min | Results section 3.1 (study median) |
 | Albumin reference | 37 g/L | Back-solved from Results section 3.2.2 (see Assumptions) |
 | IIV Tk0 / CLu / Vpu / theta_pb / CLout | 44 / 30 / 70 / 16 / 70 % | Table 3; `omega^2 = log(CV^2 + 1)` |
@@ -109,7 +109,7 @@ th <- setNames(ini_df$est, ini_df$name)
 p <- list(
   cl = exp(th[["lcl"]]), kns = exp(th[["lkns"]]),
   clin = exp(th[["lclin"]]), clef = exp(th[["lclef"]]),
-  e_alb = th[["e_alb_kns"]], e_tt = th[["e_snp_abcb1_rs1045642_hom_clef"]]
+  e_alb = th[["cov_alb_kns"]], e_tt = th[["cov_snp_abcb1_rs1045642_hom_clef"]]
 )
 ```
 
@@ -194,10 +194,10 @@ table4 <- tibble::tribble(
   "M2",  59.0, 54.6, 1.0, 24.2,
   "M6",  60.7, 40.2, 0.7, 18.9
 )
-e_crcl_cl <- th[["e_crcl_cl"]]
+cov_crcl_cl <- th[["cov_crcl_cl"]]
 dose_unit <- table4 |>
   mutate(
-    cl_occ = p$cl * (crcl_med / 54.81)^e_crcl_cl,
+    cl_occ = p$cl * (crcl_med / 54.81)^cov_crcl_cl,
     u_739 = dose_mpa / cl_occ, u_1000 = 1000 / cl_occ,
     t_739 = (1 + p$kns) * u_739, t_1000 = (1 + p$kns) * u_1000
   )

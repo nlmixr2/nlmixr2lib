@@ -77,6 +77,11 @@ Echterhof_2026_phage_human_pbpk <- function() {
   # of the package specimen vocabulary for gastrointestinal luminal content
   # destined for excretion; the paper measured it in the stomach, not the
   # faeces, so read the label as "GI lumen".
+  paper_specific_parameters <- c(
+    "m_kidney",
+    "ps"
+  )
+
   compartmentData <- list(
     venous = list(analyte = "125I-labelled phage", units = "%ID", specimen = "plasma", verified = TRUE),
     int_venous = list(analyte = "125I-labelled phage", units = "%ID", specimen = "endosome", verified = TRUE),
@@ -228,7 +233,7 @@ Echterhof_2026_phage_human_pbpk <- function() {
     # CO = CO_C * BW^0.75, all three tabulated species land on textbook values
     # simultaneously -- mouse 14.6 mL/min, rat 88 mL/min, human 6.66 L/min. The
     # allometric reading is adopted; see the vignette Errata.
-    CO_C <- fixed(16.5) ; label("Cardiac output coefficient (L/h/kg^0.75)")                      # Table S3 CO, Human
+    co_c <- fixed(16.5) ; label("Cardiac output coefficient (L/h/kg^0.75)")                      # Table S3 CO, Human
 
     # Fractional cardiac output by organ (unitless). The lung sits in series and
     # takes the whole cardiac output; the carcass takes the balance of the
@@ -246,27 +251,27 @@ Echterhof_2026_phage_human_pbpk <- function() {
 
     # Organ volume as a fraction of body weight (unitless). Carcass closes the
     # balance against 1, so no F_V_Crs row is needed.
-    fv_lung             <- fixed(0.008)   ; label("Lung volume as a fraction of body weight (unitless)")            # Table S3 F V_Lun, Human
-    fv_brain            <- fixed(0.02)   ; label("Brain volume as a fraction of body weight (unitless)")           # Table S3 F V_Brn, Human
-    fv_liver            <- fixed(0.0257)   ; label("Liver volume as a fraction of body weight (unitless)")           # Table S3 F V_Lvr, Human
-    fv_spleen           <- fixed(0.00257)    ; label("Spleen volume as a fraction of body weight (unitless)")          # Table S3 F V_Spn, Human (row captioned "Fraction of BW as Lung" -- a copy-paste label error; the row is spleen, see Errata)
-    fv_small_intestine  <- fixed(0.0091)   ; label("Small-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_SI, Human
-    fv_large_intestine  <- fixed(0.0053)   ; label("Large-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_LI, Human
-    fv_kidney           <- fixed(0.0044)   ; label("Kidney volume as a fraction of body weight (unitless)")          # Table S3 F V_Kid, Human
-    fv_muscle           <- fixed(0.4)    ; label("Muscle volume as a fraction of body weight (unitless)")          # Table S3 F V_Msc, Human
-    fv_skin             <- fixed(0.0371)   ; label("Skin volume as a fraction of body weight (unitless)")            # Table S3 F V_Ski, Human
-    fv_bone             <- fixed(0.02)     ; label("Bone volume as a fraction of body weight (unitless)")            # Table S3 F V_Mar, Human
-    fv_stomach          <- fixed(0.0021)    ; label("Stomach volume as a fraction of body weight (unitless)")         # Table S3 Fr_V_Sto, Human
-    fv_blood            <- fixed(0.079) ; label("Blood volume as a fraction of body weight (unitless)")           # Table S3 F V_Pla, Human
+    fvol_lung             <- fixed(0.008)   ; label("Lung volume as a fraction of body weight (unitless)")            # Table S3 F V_Lun, Human
+    fvol_brain            <- fixed(0.02)   ; label("Brain volume as a fraction of body weight (unitless)")           # Table S3 F V_Brn, Human
+    fvol_liver            <- fixed(0.0257)   ; label("Liver volume as a fraction of body weight (unitless)")           # Table S3 F V_Lvr, Human
+    fvol_spleen           <- fixed(0.00257)    ; label("Spleen volume as a fraction of body weight (unitless)")          # Table S3 F V_Spn, Human (row captioned "Fraction of BW as Lung" -- a copy-paste label error; the row is spleen, see Errata)
+    fvol_small_intestine  <- fixed(0.0091)   ; label("Small-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_SI, Human
+    fvol_large_intestine  <- fixed(0.0053)   ; label("Large-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_LI, Human
+    fvol_kidney           <- fixed(0.0044)   ; label("Kidney volume as a fraction of body weight (unitless)")          # Table S3 F V_Kid, Human
+    fvol_muscle           <- fixed(0.4)    ; label("Muscle volume as a fraction of body weight (unitless)")          # Table S3 F V_Msc, Human
+    fvol_skin             <- fixed(0.0371)   ; label("Skin volume as a fraction of body weight (unitless)")            # Table S3 F V_Ski, Human
+    fvol_bone             <- fixed(0.02)     ; label("Bone volume as a fraction of body weight (unitless)")            # Table S3 F V_Mar, Human
+    fvol_stomach          <- fixed(0.0021)    ; label("Stomach volume as a fraction of body weight (unitless)")         # Table S3 Fr_V_Sto, Human
+    fvol_blood            <- fixed(0.079) ; label("Blood volume as a fraction of body weight (unitless)")           # Table S3 F V_Pla, Human
 
     # Vascular (capillary blood) fraction of each organ's volume (unitless).
-    bv_lung             <- fixed(0.3867)   ; label("Vascular fraction of lung volume (unitless)")             # Table S3 F V_Lun_Bld, Human
+    fvasc_lung             <- fixed(0.3867)   ; label("Vascular fraction of lung volume (unitless)")             # Table S3 F V_Lun_Bld, Human
     bv_brain            <- fixed(0.04)  ; label("Vascular fraction of brain volume (unitless)")            # Table S3 F V_Brn_Bld, Human
-    bv_liver            <- fixed(0.11)  ; label("Vascular fraction of liver volume (unitless)")            # Table S3 F V_Lvr_Bld, Human
-    bv_spleen           <- fixed(0.3)  ; label("Vascular fraction of spleen volume (unitless)")           # Table S3 F V_Spn_Bld, Human
+    fvasc_liver            <- fixed(0.11)  ; label("Vascular fraction of liver volume (unitless)")            # Table S3 F V_Lvr_Bld, Human
+    fvasc_spleen           <- fixed(0.3)  ; label("Vascular fraction of spleen volume (unitless)")           # Table S3 F V_Spn_Bld, Human
     bv_small_intestine  <- fixed(0.3)  ; label("Vascular fraction of small-intestine volume (unitless)")  # Table S3 F V_SI_Bld, Human
     bv_large_intestine  <- fixed(0.3)  ; label("Vascular fraction of large-intestine volume (unitless)")  # Table S3 F V_LI_Bld, Human
-    bv_kidney           <- fixed(0.36)  ; label("Vascular fraction of kidney volume (unitless)")           # Table S3 F V_Kid_Bld, Human
+    fvasc_kidney           <- fixed(0.36)  ; label("Vascular fraction of kidney volume (unitless)")           # Table S3 F V_Kid_Bld, Human
     bv_muscle           <- fixed(0.01)  ; label("Vascular fraction of muscle volume (unitless)")           # Table S3 F V_Msc_Bld, Human
     bv_skin             <- fixed(0.08)  ; label("Vascular fraction of skin volume (unitless)")             # Table S3 F V_Ski_Bld, Human
     bv_remainder        <- fixed(0.01)  ; label("Vascular fraction of carcass volume (unitless)")          # Table S3 F V_Crs_Bld, Human
@@ -313,9 +318,9 @@ Echterhof_2026_phage_human_pbpk <- function() {
     # half-life and liver mean residence time, and the narrative set does not.
     # See the vignette Errata for the discriminating simulation.
     # ==================================================================
-    kp_lunkid     <- 0.395     ; label("Partition coefficient, high-flow organs: lung and kidney (unitless)")   # Table 1 K p,LunKid, 0.395 (RSE 5.15%, 0.358-0.437)
-    kp_lvrspnsto  <- 2.12e-4   ; label("Partition coefficient, liver, spleen and stomach (unitless)")           # Table 1 K p,LvrSpnSto, 2.12e-4 (RSE 7.17%, 1.84e-4 to 2.44e-4)
-    kp_crs        <- 0.934     ; label("Partition coefficient, rest of body (unitless)")                        # Table 1 K p,Crs, 0.934 (RSE 6.17%, 0.828-1.05)
+    kp_lung_kidney     <- 0.395     ; label("Partition coefficient, high-flow organs: lung and kidney (unitless)")   # Table 1 K p,LunKid, 0.395 (RSE 5.15%, 0.358-0.437)
+    kp_liver_spleen_stomach  <- 2.12e-4   ; label("Partition coefficient, liver, spleen and stomach (unitless)")           # Table 1 K p,LvrSpnSto, 2.12e-4 (RSE 7.17%, 1.84e-4 to 2.44e-4)
+    kp_remainder        <- 0.934     ; label("Partition coefficient, rest of body (unitless)")                        # Table 1 K p,Crs, 0.934 (RSE 6.17%, 0.828-1.05)
     ps            <- 4.27e-2   ; label("Whole-body permeability-surface coefficient, as a fraction of organ blood flow (unitless)")  # Table 1 P s, 4.27e-2 (RSE 14.3%, 0.0324-0.0562)
 
     a_mps_log10   <- fixed(3.81)  ; label("MPS carrying capacity; phagocytes (log10 PFU/(10^5 cells))")           # Table 1 A MPS, 3.81, Fixed from Bichet et al.; derived in Table S2 as log10(6.59e3) = 3.81913
@@ -356,7 +361,7 @@ Echterhof_2026_phage_human_pbpk <- function() {
     # 1. Blood flows (mL/h). Volumes are handled in mL and amounts in %ID, so
     #    concentrations come out directly as %ID/g (tissue density 1 g/mL).
     # ================================================================
-    q_co <- CO_C * WT^0.75 * 1000
+    q_co <- co_c * WT^0.75 * 1000
 
     q_brain            <- fq_brain            * q_co
     q_liver_art        <- fq_liver            * q_co
@@ -383,31 +388,31 @@ Echterhof_2026_phage_human_pbpk <- function() {
     # ================================================================
     # 2. Organ volumes (mL). Carcass closes the volume balance.
     # ================================================================
-    v_lung             <- fv_lung             * WT * 1000
-    v_brain            <- fv_brain            * WT * 1000
-    v_liver            <- fv_liver            * WT * 1000
-    v_spleen           <- fv_spleen           * WT * 1000
-    v_small_intestine  <- fv_small_intestine  * WT * 1000
-    v_large_intestine  <- fv_large_intestine  * WT * 1000
-    v_kidney           <- fv_kidney           * WT * 1000
-    v_muscle           <- fv_muscle           * WT * 1000
-    v_skin             <- fv_skin             * WT * 1000
-    v_bone             <- fv_bone             * WT * 1000
-    v_stomach          <- fv_stomach          * WT * 1000
-    v_blood            <- fv_blood            * WT * 1000
+    v_lung             <- fvol_lung             * WT * 1000
+    v_brain            <- fvol_brain            * WT * 1000
+    v_liver            <- fvol_liver            * WT * 1000
+    v_spleen           <- fvol_spleen           * WT * 1000
+    v_small_intestine  <- fvol_small_intestine  * WT * 1000
+    v_large_intestine  <- fvol_large_intestine  * WT * 1000
+    v_kidney           <- fvol_kidney           * WT * 1000
+    v_muscle           <- fvol_muscle           * WT * 1000
+    v_skin             <- fvol_skin             * WT * 1000
+    v_bone             <- fvol_bone             * WT * 1000
+    v_stomach          <- fvol_stomach          * WT * 1000
+    v_blood            <- fvol_blood            * WT * 1000
 
     v_remainder <- WT * 1000 - v_lung - v_brain - v_liver - v_spleen -
       v_small_intestine - v_large_intestine - v_kidney - v_muscle -
       v_skin - v_bone - v_stomach - v_blood
 
     # Vascular / interstitial split of each organ
-    vv_lung            <- v_lung            * bv_lung
+    vv_lung            <- v_lung            * fvasc_lung
     vv_brain           <- v_brain           * bv_brain
-    vv_liver           <- v_liver           * bv_liver
-    vv_spleen          <- v_spleen          * bv_spleen
+    vv_liver           <- v_liver           * fvasc_liver
+    vv_spleen          <- v_spleen          * fvasc_spleen
     vv_small_intestine <- v_small_intestine * bv_small_intestine
     vv_large_intestine <- v_large_intestine * bv_large_intestine
-    vv_kidney          <- v_kidney          * bv_kidney
+    vv_kidney          <- v_kidney          * fvasc_kidney
     vv_muscle          <- v_muscle          * bv_muscle
     vv_skin            <- v_skin            * bv_skin
     vv_bone            <- v_bone            * bv_bone
@@ -504,18 +509,18 @@ Echterhof_2026_phage_human_pbpk <- function() {
     # ================================================================
     # 6. Transcapillary diffusion, P_S * Q_i * (C_i,V - C_i,int / K_p)
     # ================================================================
-    diff_lung            <- ps * q_lung            * (cv_lung            - ci_lung            / kp_lunkid)
-    diff_brain           <- ps * q_brain           * (cv_brain           - ci_brain           / kp_crs)
-    diff_liver           <- ps * q_liver_art       * (cv_liver           - ci_liver           / kp_lvrspnsto)
-    diff_spleen          <- ps * q_spleen          * (cv_spleen          - ci_spleen          / kp_lvrspnsto)
-    diff_small_intestine <- ps * q_small_intestine * (cv_small_intestine - ci_small_intestine / kp_crs)
-    diff_large_intestine <- ps * q_large_intestine * (cv_large_intestine - ci_large_intestine / kp_crs)
-    diff_kidney          <- ps * q_kidney          * (cv_kidney          - ci_kidney          / kp_lunkid)
-    diff_muscle          <- ps * q_muscle          * (cv_muscle          - ci_muscle          / kp_crs)
-    diff_skin            <- ps * q_skin            * (cv_skin            - ci_skin            / kp_crs)
-    diff_bone            <- ps * q_bone            * (cv_bone            - ci_bone            / kp_crs)
-    diff_stomach         <- ps * q_stomach         * (cv_stomach         - ci_stomach         / kp_lvrspnsto)
-    diff_remainder       <- ps * q_remainder       * (cv_remainder       - ci_remainder       / kp_crs)
+    diff_lung            <- ps * q_lung            * (cv_lung            - ci_lung            / kp_lung_kidney)
+    diff_brain           <- ps * q_brain           * (cv_brain           - ci_brain           / kp_remainder)
+    diff_liver           <- ps * q_liver_art       * (cv_liver           - ci_liver           / kp_liver_spleen_stomach)
+    diff_spleen          <- ps * q_spleen          * (cv_spleen          - ci_spleen          / kp_liver_spleen_stomach)
+    diff_small_intestine <- ps * q_small_intestine * (cv_small_intestine - ci_small_intestine / kp_remainder)
+    diff_large_intestine <- ps * q_large_intestine * (cv_large_intestine - ci_large_intestine / kp_remainder)
+    diff_kidney          <- ps * q_kidney          * (cv_kidney          - ci_kidney          / kp_lung_kidney)
+    diff_muscle          <- ps * q_muscle          * (cv_muscle          - ci_muscle          / kp_remainder)
+    diff_skin            <- ps * q_skin            * (cv_skin            - ci_skin            / kp_remainder)
+    diff_bone            <- ps * q_bone            * (cv_bone            - ci_bone            / kp_remainder)
+    diff_stomach         <- ps * q_stomach         * (cv_stomach         - ci_stomach         / kp_liver_spleen_stomach)
+    diff_remainder       <- ps * q_remainder       * (cv_remainder       - ci_remainder       / kp_remainder)
 
     # ================================================================
     # 7. Saturable MPS uptake, k_i,up(t) = k_up,max * (1 - A_i,res / A_i,max),

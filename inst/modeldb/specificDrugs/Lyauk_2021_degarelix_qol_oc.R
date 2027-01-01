@@ -25,6 +25,8 @@ Lyauk_2021_degarelix_qol_oc <- function() {
     concentration = "ipssqol (ordinal endpoint; simulated category k is QoL score k - 1)"
   )
 
+  paper_specific_parameters <- c("lthalfrec")
+
   population <- list(
     species = "human",
     n_subjects = 403L,

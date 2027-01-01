@@ -124,9 +124,9 @@ Gibiansky_2005_fospropofol <- function() {
     # mathematically equivalent; this model carries the per-kg form (the
     # form the abstract and Results section state explicitly) and
     # documents the interpretation in the vignette Errata.
-    e_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI; from 55 (1/kg)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
-    e_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI; from 55 (1/kg)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
-    e_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR; from 55 (1/kg)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
+    cov_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI; from 55 (1/kg)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
+    cov_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI; from 55 (1/kg)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
+    cov_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR; from 55 (1/kg)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
 
     # ---------------- IIV (Table 2; correlated 4x4 block) ---------------------
     # Variance / covariance estimates on the log scale of the four
@@ -159,17 +159,19 @@ Gibiansky_2005_fospropofol <- function() {
 
     # ---------------- Residual error (combined add+prop, per output) ----------
     # Poster Error Models section: Ln(Y) = Ln(F) + W * eps with W^2 =
-    # theta1 / F^2 + theta2, which expands in linear space to Var(Y - F)
-    # = theta1 + theta2 * F^2 (standard add+prop). Table 2 reports the
-    # variance parameters theta1 (..._ADD) and theta2 (..._PROP); the SDs
-    # carried below are the square roots and match the SD column of
-    # Table 2. Per-output residual-error parameters follow the
-    # nlmixr2lib multi-output convention (parent suffix-free, metabolite
-    # suffixed by _ppf).
-    propSd     <- 0.4;    label("GPI 15715 proportional residual SD (fraction)")          # Table 2: sigma^2_GPI_PROP = 0.16, RSE 20%, CV 40.0% -> SD = sqrt(0.16) = 0.4
+    # theta1 / F^2 + theta2, so the SD of log(Y) is
+    # sqrt(theta2 + theta1 / F^2): lnorm(expSd) + pow(addSd, powExp) with
+    # expSd = sqrt(theta2), addSd = sqrt(theta1) and powExp = -1. Table 2
+    # reports theta1 (..._ADD) and theta2 (..._PROP) as variances; the values
+    # below are their square roots and match the SD column of Table 2.
+    # Per-output residual-error parameters follow the nlmixr2lib multi-output
+    # convention (parent suffix-free, metabolite suffixed by _ppf).
+    expSd      <- 0.4;    label("Residual SD on the log scale, GPI 15715 (unitless)")          # Table 2: sigma^2_GPI_PROP = 0.16, RSE 20%, CV 40.0% -> SD = sqrt(0.16) = 0.4
     addSd      <- 2.74;   label("GPI 15715 additive residual SD (ug/mL)")                 # Table 2: sigma^2_GPI_ADD = 7.52, RSE 44%, SD = 2.74 ug/mL
-    propSd_ppf <- 0.378;  label("Propofol proportional residual SD (fraction)")           # Table 2: sigma^2_PR_PROP = 0.143, RSE 12%, CV 37.8% -> SD = sqrt(0.143) = 0.378
+    powExp     <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")  # Poster: W^2 = theta1 / F^2 + theta2
+    expSd_ppf <- 0.378;  label("Residual SD on the log scale, propofol (unitless)")           # Table 2: sigma^2_PR_PROP = 0.143, RSE 12%, CV 37.8% -> SD = sqrt(0.143) = 0.378
     addSd_ppf  <- 0.104;  label("Propofol additive residual SD (ug/mL)")                  # Table 2: sigma^2_PR_ADD = 0.0109, RSE 33%, SD = 0.104 ug/mL
+    powExp_ppf <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")  # Poster: W^2 = theta1 / F^2 + theta2
   })
 
   model({
@@ -180,8 +182,8 @@ Gibiansky_2005_fospropofol <- function() {
     # ----- Individual structural parameters -----------------------------------
     # GPI 15715 (parent) carries IIV on Vc only (per Table 2 OMEGA block);
     # CL_GPI, K21_GPI have no IIV component in the final model.
-    vc     <- exp(lvc + etalvc)       * (1 + e_lbm_vc     * (LBM - ref_lbm))
-    cl     <- exp(lcl)                * (1 + e_lbm_cl     * (LBM - ref_lbm))
+    vc     <- exp(lvc + etalvc)       * (1 + cov_lbm_vc     * (LBM - ref_lbm))
+    cl     <- exp(lcl)                * (1 + cov_lbm_cl     * (LBM - ref_lbm))
     k12    <- exp(lk12 + etalk12)
     k21    <- exp(lk21)
     kel    <- cl / vc
@@ -191,7 +193,7 @@ Gibiansky_2005_fospropofol <- function() {
 
     # Propofol (active metabolite) -- Vc_PR fixed typical value with
     # estimated IIV, K10_PR / K12_PR / K21_PR estimated without IIV.
-    vc_ppf  <- exp(lvc_ppf + etalvc_ppf) * (1 + e_lbm_vc_ppf * (LBM - ref_lbm))
+    vc_ppf  <- exp(lvc_ppf + etalvc_ppf) * (1 + cov_lbm_vc_ppf * (LBM - ref_lbm))
     k10_ppf <- exp(lk10_ppf)
     k12_ppf <- exp(lk12_ppf)
     k21_ppf <- exp(lk21_ppf)
@@ -216,7 +218,7 @@ Gibiansky_2005_fospropofol <- function() {
     Cc     <- central     / vc
     Cc_ppf <- central_ppf / vc_ppf
 
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_ppf ~ add(addSd_ppf) + prop(propSd_ppf)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_ppf ~ lnorm(expSd_ppf) + pow(addSd_ppf, powExp_ppf)
   })
 }

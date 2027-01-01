@@ -58,14 +58,14 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` | log(3.02 dL/h) | Table 2: CL (70 kg, 20 y) = 302 mL/h |
 | `lvc` | log(34.6 dL) | Table 2: V (70 kg) = 3.46 L |
-| `e_wt_cl` | 0.95 | Table 2: allometric exponent on CL |
-| `e_wt_vc` | 0.86 | Table 2: allometric exponent on V |
-| `e_age_cl` | -0.01 per year | Table 2: age effect on CL |
+| `cov_wt_cl` | 0.95 | Table 2: allometric exponent on CL |
+| `cov_wt_vc` | 0.86 | Table 2: allometric exponent on V |
+| `cov_age_cl` | -0.01 per year | Table 2: age effect on CL |
 | `etalcl` | log(1 + 0.32^2) = 0.0975 | Table 2: CV of CL = 0.32; Methods: log-normal, uncorrelated |
 | `etalvc` | log(1 + 0.22^2) = 0.0473 | Table 2: CV of V = 0.22 |
 | `propSd`, `addSd` | fixed 0 | Methods: combined proportional + additive error; magnitudes not reported |
-| `vc = V * (WT/70)^e_wt_vc` | n/a | Results equation for V(W), Wref = 70 kg |
-| `cl = CL * (WT/70)^e_wt_cl * (1 + e_age_cl * (AGE - 20))` | n/a | Results equation for CL(W, A), Aref = 20 years |
+| `vc = V * (WT/70)^cov_wt_vc` | n/a | Results equation for V(W), Wref = 70 kg |
+| `cl = CL * (WT/70)^cov_wt_cl * (1 + cov_age_cl * (AGE - 20))` | n/a | Results equation for CL(W, A), Aref = 20 years |
 | `d/dt(central) = -cl/vc * central` | n/a | Results equation Cp(t) = D/V * exp(-CL/V * t) |
 
 # Structural check against the printed closed form

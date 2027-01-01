@@ -1,0 +1,52 @@
+names:
+- SMOKE_TTFC_SCORE
+type: categorical
+scope: general
+units: (score)
+description: 'Fagerstrom Test for Nicotine Dependence (FTND) item 1 -- "How soon after
+  you wake up do you smoke your first cigarette?" -- carried as the instrument''s
+  own published 0-3 ordinal score. Canonical scoring, following the FTND and Ravva
+  2010 Methods: `0` = more than 60 min after waking; `1` = 31-60 min; `2` = 6-30 min;
+  `3` = within 5 min. Higher score means greater nicotine dependence. Baseline-only,
+  time-fixed per subject. Units: ordinal score 0-3.'
+reference_category: '0 (first cigarette more than 60 min after waking) is the conventional
+  model reference level. Beware a distinction that recurs in this literature: the
+  score-0 **model reference category** is frequently NOT the same as the **reporting
+  reference population** a paper uses to quote probabilities (Ravva 2010 quotes everything
+  against a score-2 "first cigarette within 6-30 min" typical smoker). Record both
+  in `covariateData[[SMOKE_TTFC_SCORE]]$notes`.'
+source_aliases:
+- alias: FSQ1
+  note: '`FSQ1` -- "Fagerstrom question 1"; the printed name in Ravva 2010 Table 1,
+    Table 3 and Equation 2. Same 0-3 orientation as the canonical, so no value transformation.'
+  from: bullet
+- alias: TTFC
+  note: '`TTFC`, `FTND_Q1` -- common alternate abbreviations in the smoking-cessation
+    literature.'
+  from: bullet
+example_models:
+- Ravva_2010_varenicline_car_w9_12.R
+- Ravva_2010_varenicline_nausea.R
+- Fediuk_2021_varenicline_nausea.R
+notes: 'A **single ordinal column, decomposed in `model()`** -- deliberately not three
+  pre-binned indicator columns. This follows the `SNP_CYP2B6_RS35303484_G_COUNT` precedent,
+  whose own Notes make the general argument: one column captures the underlying measurement
+  without redundancy and lets the model code derive either a linear per-level effect
+  or a non-additive level-by-level decomposition, depending on the source paper''s
+  parameterisation. That matters here because papers bin time-to-first-cigarette inconsistently
+  (the FTND''s own 4-level split, a 2-level `<=5 min` vs rest split, and heaviness-of-smoking-index
+  variants all occur), and a dataset carrying the raw 0-3 score can serve any of them,
+  whereas pre-binned indicator columns can only serve the paper that created them.
+  Encoding the score does **not** imply a linear dose-response: the founding models
+  estimate a separate exponent per level, and the Ravva 2010 nausea estimates are
+  visibly non-monotone in the score (0.894 at level 1, 0.867 at level 2, 0.961 at
+  level 3), which a linear-in-score encoding could not represent. Genuinely distinct
+  from the existing smoking canonicals, which is why it needed its own entry rather
+  than an alias: `SMOKE`, `SMOKE_CURRENT` and `SMOKE_NEVER` all encode smoking **status**
+  (current / former / never) and are uninformative in a smoking-cessation cohort where
+  every subject is a current smoker by enrolment criterion; `SMOKE_TTFC_SCORE` encodes
+  dependence **severity** among current smokers. Sibling `SMOKE_CPD_SCORE` (FTND item
+  4, cigarettes per day) is the other commonly-collected FTND item; the two are strongly
+  collinear and a source paper will typically retain only one.'
+gloss: canonical for the Fagerstrom time-to-first-cigarette nicotine-dependence score
+section: Lifestyle / medical history

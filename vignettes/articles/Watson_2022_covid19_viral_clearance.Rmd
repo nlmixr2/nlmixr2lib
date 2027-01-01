@@ -1,0 +1,434 @@
+---
+title: "SARS-CoV-2 viral clearance kinetics (Watson 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 viral clearance kinetics (Watson 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Watson et al. (2022) fitted phenomenological hierarchical models to serial
+RT-qPCR viral loads of 280 SARS-CoV-2 infection episodes to find a robust
+pharmacodynamic summary of viral clearance for early-phase antiviral trials.
+Three of the fitted models are packaged, one file each:
+
+* `Watson_2022_covid19_updown` -- the "up-and-down" trajectory model
+  (Equation 1) that the authors fitted to the whole trajectory to estimate
+  each episode's time of peak viral load;
+* `Watson_2022_covid19_exponential` -- Model 1, single exponential
+  (log-linear) decay after the peak (Equation 2), the model the paper
+  recommends for estimating the clearance rate;
+* `Watson_2022_covid19_biexponential` -- Model 2, bi-exponential decay after
+  the peak (Equation 3), the data-generating model of the paper's trial
+  simulations.
+
+The penalised-spline model (Model 3, `mgcv`) is not a parametric model and is
+not packaged.
+
+* Citation: `r rxode2::rxode(readModelDb("Watson_2022_covid19_biexponential"))$reference`
+* Article: <https://doi.org/10.1128/aac.00192-22> (open access, PMC9295592)
+* Code and fitted models deposited by the authors:
+  <https://github.com/jwatowatson/SARS-CoV2-Viral-Clearance-Kinetics>
+
+The paper prints no table of estimates: Supplementary Figure 1 shows only
+the posterior densities of the main parameters. The packaged values are the
+posterior means of the fitted Stan objects in the authors' deposit
+(`Rout/stan_fit_prelim.RData`, `Rout/mod_1.RData`, `Rout/mod_2.RData`, commit
+`d13e684`), read by the maintainers with `rstan`. They agree with the modes of
+the densities in Supplementary Figure 1. The model structures follow the
+deposited Stan code.
+
+# Population
+
+The data are the prospective longitudinal RT-qPCR testing data of the US
+National Basketball Association occupational health programme, collected
+between 28 November 2020 and 10 January 2022 (Kissler et al.; pre-Omicron and
+Omicron variants). Samples were combined anterior-nares and oropharyngeal
+swabs, and Ct values were converted to log10 RNA copies/mL with
+`11.3408917 - 0.2770306 * Ct`. Of 474 infection episodes, 280 had at least 5
+samples with Ct < 40 and at least one with Ct < 30 and were analysed. Of
+these, 77 had a confirmed vaccination status (17 fully vaccinated, 60
+unvaccinated). No antiviral treatment was given. Age, sex and other
+demographics are not reported in the paper.
+
+The clearance models were fitted to the 2347 samples (1818 above the limit
+of detection) taken from each episode's estimated peak to 14 days after it.
+A Ct of 40 (0.26 log10 copies/mL) was treated as left-censored.
+
+The same information is available programmatically via the model's
+`population` metadata, e.g.
+`readModelDb("Watson_2022_covid19_biexponential")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Up-and-down trajectory | `A0 + log(x + y) - log(y exp(-x (t - tmax)) + x exp(y (t - tmax)))` | Equation 1; `model_up_down_tdist.stan` |
+| Up-down `e0` (A0) | 4.583 log10 copies/mL | posterior mean of `A0`, `stan_fit_prelim.RData` |
+| Up-down `lkgrow` (x) | log(1.615) /day | posterior mean of `coef[1]` |
+| Up-down `lalpha` (y) | log(0.6234) /day | posterior mean of `coef[2]` |
+| Up-down `tpeak_viral_load` (tmax) | -0.5225 day | posterior mean of `t_max_pop` |
+| Up-down random-effect SDs | 0.8454, 0.6843, 0.4461, 0.4267 | posterior means of `sigmasq_u` (used as SDs in the Stan code) |
+| Up-down correlations | r12 0.4585, r13 0.2434, r14 0.1989, r23 -0.2013, r24 0.7392, r34 0.0821 | posterior mean of `L_Omega %*% t(L_Omega)` |
+| Up-down `addSd`, `nu` | 0.8820; 5 (fixed) | posterior mean of `sigma_vl`; `student_t(5, ...)` in the Stan code |
+| Model 1 | `(A0 + theta1) - alpha exp(theta2) t` | Equation 2 and its hierarchical form; `model_exp_tdist.stan` |
+| Model 1 `e0` (A0) | 4.967 log10 copies/mL | posterior mean of `intercept`, `mod_1.RData`; Suppl. Fig. 1 |
+| Model 1 `lalpha` | log(0.6269) /day | posterior mean of `coef`; Suppl. Fig. 1 |
+| Model 1 random-effect SDs, correlation | 0.8489, 0.3995; 0.3961 | posterior means of `sigmasq_u` and of the correlation; Suppl. Fig. 1 (`sigma_u1`, `sigma_u2`) |
+| Model 1 `addSd`, `nu` | 0.8785; 8.680 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
+| Model 2 | `log(exp(A0 + theta1 - alpha exp(theta2) t) + exp(B0 + theta3 - beta exp(theta4) t))` | Equation 3 and its hierarchical form; `model_biexp_tdist.stan` (`log_sum_exp`) |
+| Model 2 `e0_fast` (A0), `e0_slow` (B0) | 5.572, 1.421 log10 copies/mL | posterior means of `intercept[2]`, `intercept[1]`, `mod_2.RData`; Suppl. Fig. 1 |
+| Model 2 `lalpha`, `lbeta` | log(1.056), log(0.2051) /day | posterior means of `coef[2]`, `coef[1]`; Suppl. Fig. 1 |
+| Model 2 random-effect SDs | 0.8676, 0.4956, 1.1790, 0.5055 | posterior means of `sigmasq_u`; Suppl. Fig. 1 (`sigma_u1` to `sigma_u4`) |
+| Model 2 correlations | r12 0.2947, r13 0.3009, r14 -0.1654, r23 0.3449, r24 -0.1230, r34 0.2247 | posterior mean of `L_Omega %*% t(L_Omega)` |
+| Model 2 `addSd`, `nu` | 0.7202; 5.524 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
+| Residual error | Student-t with scale `addSd` and `nu` degrees of freedom on log10 viral load | "Error model for models 1-2"; `student_t(t_dof, pred, sigma_vl)` |
+
+The covariance entries in `ini()` are `r_ij * sd_i * sd_j`.
+
+```{r load-models}
+mod_ud <- rxode2::rxode(readModelDb("Watson_2022_covid19_updown"))
+mod_1 <- rxode2::rxode(readModelDb("Watson_2022_covid19_exponential"))
+mod_2 <- rxode2::rxode(readModelDb("Watson_2022_covid19_biexponential"))
+lod <- 11.3408917 - 0.2770306 * 40 # Ct 40 in log10 copies/mL
+```
+
+# Typical clearance profiles (Figure 1a)
+
+Figure 1a draws the "mean predicted values" of the exponential and
+bi-exponential models: the model equations evaluated at the posterior means
+of the population parameters with all random effects at zero, i.e. the
+packaged typical values. The check below compares the packaged models with
+the closed forms the authors' plotting code uses.
+
+```{r fig1a-typical}
+t_grid <- seq(0, 14, by = 0.1)
+typ_1 <- as.data.frame(rxSolve(zeroRe(mod_1), et(t_grid)))
+typ_2 <- as.data.frame(rxSolve(zeroRe(mod_2), et(t_grid)))
+
+ref_1 <- 4.967 - 0.6269 * t_grid
+ref_2 <- log(exp(5.572 - 1.056 * t_grid) + exp(1.421 - 0.2051 * t_grid))
+
+# Same parameters on both sides: the difference is pure numerical error.
+stopifnot(
+  max(abs(typ_1$log10_viral_load - ref_1)) < 1e-8,
+  max(abs(typ_2$log10_viral_load - ref_2)) < 1e-8
+)
+
+# Intercept of Model 2 at t = 0: log(exp(B0) + exp(A0)), close to A0.
+typ_2$log10_viral_load[1]
+```
+
+The observed daily medians (pink triangles in Figure 1a) were computed by
+the maintainers from the authors' deposited data set (samples grouped by the
+day since peak rounded to the nearest integer; a sample at Ct 40 counts as
+the limit of detection). The median is unbiased while fewer than half of a
+day's samples are censored, which holds up to day 9.
+
+```{r observed-medians}
+obs_median <- data.frame(
+  day = 0:9,
+  log10_vl = c(4.991, 4.746, 3.317, 2.483, 1.852, 1.347, 1.130, 0.909, 0.668, 0.529),
+  frac_censored = c(0, 0, 0.004, 0.051, 0.081, 0.230, 0.276, 0.297, 0.401, 0.438)
+)
+```
+
+```{r fig1a-plot, fig.width = 7, fig.height = 4.5}
+bind_rows(
+  data.frame(time = t_grid, vl = typ_1$log10_viral_load, model = "Model 1: exponential"),
+  data.frame(time = t_grid, vl = typ_2$log10_viral_load, model = "Model 2: bi-exponential")
+) |>
+  ggplot(aes(time, vl, colour = model, linetype = model)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = obs_median, aes(day, log10_vl), inherit.aes = FALSE,
+    shape = 17, size = 3, colour = "deeppink"
+  ) +
+  geom_hline(yintercept = lod, linetype = "dotted") +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(
+    x = "Time since peak (days)", y = "log10 RNA copies per mL",
+    colour = NULL, linetype = NULL,
+    title = "Replicates Figure 1a of Watson 2022 (typical-value curves)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+As in the paper, the single exponential gives a compromise fit with a lower
+intercept and a shallower slope, while the bi-exponential follows the
+curvature of the daily medians.
+
+# Simulated daily medians
+
+A stochastic simulation of Model 2 (200 episodes, one sample in each day
+bin for 10 days after the peak, Student-t residual error, values below the limit
+of detection set to it) should reproduce the observed daily medians. The
+comparison is approximate: the observed sampling is irregular and episodes
+with longer follow-up contribute more late samples, and the packaged model
+carries the posterior means rather than the full posterior.
+
+```{r vpc-model2}
+set.seed(2022)
+rxSetSeed(2022)
+n_vpc <- 200
+# One sample in each day bin: day 0 covers [0, 0.5) because time starts at
+# the peak; day d >= 1 covers [d - 0.5, d + 0.5).
+ev_vpc <- do.call(rbind, lapply(seq_len(n_vpc), function(i) {
+  data.frame(id = i, time = c(runif(1, 0, 0.5), 1:9 + runif(9, -0.5, 0.5)))
+}))
+sim_vpc <- as.data.frame(rxSolve(mod_2, ev_vpc))
+stopifnot(!anyNA(sim_vpc$sim))
+
+sim_median <- sim_vpc |>
+  mutate(day = round(time), obs = pmax(sim, lod)) |>
+  group_by(day) |>
+  summarise(sim_median = median(obs), .groups = "drop")
+
+cmp_vpc <- inner_join(obs_median, sim_median, by = "day") |>
+  mutate(diff = sim_median - log10_vl)
+knitr::kable(
+  cmp_vpc |>
+    select(day, log10_vl, sim_median, diff) |>
+    rename(
+      "Day since peak" = day,
+      "Observed median (log10)" = log10_vl,
+      "Simulated median (log10)" = sim_median,
+      "Difference" = diff
+    ),
+  digits = 2
+)
+
+# Days 0-7, where at most 30% of samples are censored. A mis-transcribed
+# intercept or rate moves every day by most of a log10 unit.
+stopifnot(median(abs(cmp_vpc$diff[cmp_vpc$day <= 7])) < 0.4)
+```
+
+The simulated medians follow the observed ones to within a few tenths of a
+log10 unit up to day 7. On day 0 the simulation is about half a log10 unit
+high, as is the bi-exponential curve of Figure 1a against the first daily
+median: the fast phase is steep right after the peak. Later, the observed medians stay above the
+simulation: from day 8 more than 40% of samples are censored, and the
+episodes still being sampled are those that cleared more slowly.
+
+# Trial simulation with a hypothetical antiviral (Figure 4a)
+
+The paper simulated trials from Model 2 by enrolling patients after their
+peak (time since peak uniform on 0 to 4 days, the patient enrolled only if
+the noise-free viral load at enrolment exceeds 3 log10 copies/mL) and
+multiplying both clearance rates by a treatment effect of 1.5. Figure 4a
+plots the mean noise-free log10 viral load against time since enrolment
+(yellow lines; the authors' plotting code averages, although the caption
+says median). The curves below repeat that design with 200 candidate
+patients per arm. The maintainers digitised the yellow lines of Figure 4a.
+
+The grey "before peak" lines of Figure 4a add a pre-peak rise with a fixed
+growth coefficient of 1.5 that is part of the simulation algorithm, not of a
+fitted model, and are not repeated here.
+
+```{r fig4a}
+mod_2_drug <- mod_2 |>
+  ini(lalpha = log(1.056 * 1.5), lbeta = log(0.2051 * 1.5))
+
+t_enrol <- seq(0, 7, length.out = 20) # the authors' sampling grid for Figure 4a
+set.seed(75873426)
+rxSetSeed(75873426)
+n_arm <- 200
+t_start <- runif(n_arm, 0, 4)
+ev_trial <- do.call(rbind, lapply(seq_len(n_arm), function(i) {
+  data.frame(id = i, time = t_enrol + t_start[i], t_enrol = t_enrol)
+}))
+
+sim_arm <- function(mod, arm) {
+  s <- as.data.frame(rxSolve(mod, ev_trial, keep = "t_enrol"))
+  stopifnot(!anyNA(s$ipredSim))
+  enrolled <- s$id[s$t_enrol == 0 & s$ipredSim > 3]
+  s |>
+    filter(id %in% enrolled) |>
+    group_by(t_enrol) |>
+    summarise(mean_vl = mean(ipredSim), n = n(), .groups = "drop") |>
+    mutate(arm = arm)
+}
+fig4 <- bind_rows(
+  sim_arm(mod_2, "No drug"),
+  sim_arm(mod_2_drug, "Drug (50% increase)")
+)
+unique(fig4[, c("arm", "n")])
+
+fig4_digitised <- bind_rows(
+  data.frame(
+    arm = "No drug", t_enrol = seq(0, 5, by = 0.5),
+    mean_vl = c(4.38, 3.86, 3.38, 2.94, 2.55, 2.20, 1.90, 1.63, 1.38, 1.16, 0.96)
+  ),
+  data.frame(
+    arm = "Drug (50% increase)", t_enrol = c(0, 0.5, 1, 1.5, 2, 2.5, 3.5),
+    mean_vl = c(4.32, 3.60, 2.93, 2.38, 1.89, 1.50, 0.86)
+  )
+)
+```
+
+```{r fig4a-plot, fig.width = 6, fig.height = 4.5}
+ggplot(fig4, aes(t_enrol, mean_vl, linetype = arm)) +
+  geom_line(colour = "goldenrod", linewidth = 1) +
+  geom_point(data = fig4_digitised, shape = 1, size = 2) +
+  labs(
+    x = "Time since enrolment (days)", y = "Mean log10 RNA copies per mL",
+    linetype = NULL,
+    title = "Replicates Figure 4a of Watson 2022 (after-peak enrolment)",
+    caption = "Lines: packaged Model 2. Circles: digitised from Figure 4a."
+  ) +
+  coord_cartesian(ylim = c(0.5, 5)) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig4a-check}
+cmp_fig4 <- fig4_digitised |>
+  group_by(arm) |>
+  mutate(sim = approx(
+    fig4$t_enrol[fig4$arm == arm[1]], fig4$mean_vl[fig4$arm == arm[1]],
+    xout = t_enrol
+  )$y) |>
+  ungroup() |>
+  mutate(diff = sim - mean_vl)
+knitr::kable(
+  cmp_fig4 |>
+    rename(
+      "Arm" = arm, "Days since enrolment" = t_enrol,
+      "Figure 4a (digitised)" = mean_vl, "Simulated" = sim, "Difference" = diff
+    ),
+  digits = 2
+)
+
+# Figure 4a itself rests on a single random posterior draw (one draw per
+# call of the authors' simulator), so an exact match is not expected; a
+# transcription error in a rate or intercept shifts these curves by far more.
+stopifnot(
+  median(abs(cmp_fig4$diff)) < 0.25,
+  quantile(abs(cmp_fig4$diff), 0.9) < 0.45
+)
+```
+
+# Up-and-down trajectory model
+
+The up-and-down model describes the whole trajectory, with time measured
+from each episode's sample with the lowest Ct. Its typical value peaks at
+`e0` at `tpeak_viral_load`, and well after the peak it declines log-linearly
+at the rate `alpha`. Its fitted decline rate (0.62 /day) is close to the
+clearance rate of Model 1 (0.63 /day), which was fitted to the post-peak
+samples only.
+
+```{r updown}
+typ_ud_grid <- seq(-10, 15, by = 0.05)
+typ_ud <- as.data.frame(rxSolve(zeroRe(mod_ud), et(typ_ud_grid)))
+peak_row <- which.max(typ_ud$log10_viral_load)
+c(time_of_peak = typ_ud$time[peak_row], peak = typ_ud$log10_viral_load[peak_row])
+
+# Equation 1 equals A0 at t = tmax and is maximal there.
+stopifnot(
+  abs(typ_ud$time[peak_row] - (-0.5225)) <= 0.05,
+  abs(typ_ud$log10_viral_load[peak_row] - 4.583) < 1e-3
+)
+
+# Asymptotic post-peak slope: d f / d t -> -y.
+late <- typ_ud[typ_ud$time >= 12, ]
+slope_late <- unname(coef(lm(log10_viral_load ~ time, data = late))[2])
+stopifnot(abs(slope_late + 0.6234) < 0.01)
+slope_late
+```
+
+```{r updown-vpc, fig.width = 7, fig.height = 4.5}
+set.seed(475)
+rxSetSeed(475)
+n_ud <- 200
+sim_ud <- as.data.frame(rxSolve(mod_ud, et(seq(-10, 15, by = 0.5)), nSub = n_ud))
+stopifnot(!anyNA(sim_ud$sim))
+sim_ud |>
+  mutate(obs = pmax(sim, lod)) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(obs, 0.05), p50 = median(obs), p95 = quantile(obs, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  geom_line(
+    data = typ_ud, aes(time, log10_viral_load), colour = "steelblue",
+    linetype = "dashed"
+  ) +
+  geom_hline(yintercept = lod, linetype = "dotted") +
+  labs(
+    x = "Days from the lowest-Ct sample", y = "log10 RNA copies per mL",
+    title = "Up-and-down model: 5th, 50th, 95th percentiles (200 episodes)",
+    caption = "Dashed: typical value. Values below the limit of detection set to it."
+  ) +
+  theme_bw()
+```
+
+# NCA
+
+The models describe untreated viral loads: there is no dose and no drug
+concentration for PKNCA to summarise, and the paper reports no NCA. The
+paper's own summary of a clearance profile is the area under the log10
+viral-load curve scaled by the intercept (Figure 2), which needs the
+individual random effects of the fit and is not reproduced here.
+
+# Assumptions and deviations
+
+- **Parameter values from the deposited fits.** The paper and its supplement
+  print no numeric estimates; Supplementary Figure 1 shows posterior
+  densities only. The values are posterior means of the Stan fits in the
+  authors' deposit, which the paper cites for all data and code. The
+  deposit's fitted objects predate the supplement (fits dated 3 and 22 May
+  2022; supplement created 23 May 2022), and the means agree with the modes
+  of Supplementary Figure 1. The correlations are posterior means of the
+  correlation matrix, and the covariances combine them with the posterior
+  means of the SDs.
+- **Convergence of Model 2.** Several Model 2 parameters have a split
+  R-hat of 1.10 to 1.13 (`intercept[1]`, `coef[2]`, the SDs of the
+  persistence-phase random effects), with small effective sample sizes, so
+  the posterior means of `e0_slow`, `lalpha` and the third and fourth
+  random-effect SDs are less precise than their digits suggest. The paper
+  checked convergence by trace plots only.
+- **Natural log and exp on the log10 scale.** Equations 1 and 3 write `log`
+  and `e^` applied to log10 viral loads. The Stan code uses the natural
+  `log_sum_exp`, so the packaged models use natural `log()` and `exp()` on
+  the log10 quantities exactly as fitted. This is the authors' definition of
+  the curves, not a conversion error.
+- **Random-effect SDs.** The Stan parameter `sigmasq_u` is named like a
+  variance but enters `diag_pre_multiply(sigmasq_u, L_Omega)`, so it is the
+  SD. The packaged variances are its squares.
+- **Model 1 rate symbol.** The paper's text sometimes calls the Model 1 rate
+  `beta`; Equation 2 and the code use `alpha`, as the packaged model does.
+- **Priors.** The Methods give the prior of the persistence-phase rate as
+  Normal(0.1, 1); the deposited code used Normal(1, 1) (`coef_2_prior = 1`).
+  This affects only the fit, not the packaged values.
+- **Up-and-down model.** The authors used it only to re-centre each episode
+  on its estimated peak. Its residual error used a Student-t distribution
+  with 5 degrees of freedom, fixed in the code (packaged as `fixed(5)`);
+  the Methods describe the t error model only for Models 1 and 2. The code
+  selected samples from 15 days before to 20 days after the lowest-Ct sample
+  and required at least two samples with Ct < 30, where the text says -20 to
+  +20 days and at least one; both give the 280 episodes.
+- **Time origin of the clearance models.** Time zero is each episode's mean
+  estimated peak time from the up-and-down model; Models 1 and 2 do not
+  describe the pre-peak rise.
+- **Censoring.** The fits treated Ct 40 (0.26 log10 copies/mL) as
+  left-censored. The packaged models predict the uncensored curve; to refit
+  them, encode such samples with `CENS = 1` at the limit of detection.
+- **Vaccination.** Vaccination status was compared using the individual
+  random effects after fitting, not as a model covariate, so the packaged
+  models have no covariates.
+- **No erratum** was found (Europe PMC search, 28 December 2026).

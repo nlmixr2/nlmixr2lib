@@ -14,6 +14,11 @@ Thai_2023_isatuximab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "depot_kpd")
 
+  paper_specific_parameters <- c(
+    "llambda",
+    "llambda_pfs"
+  )
+
   compartmentData <- list(
     central = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
@@ -173,16 +178,16 @@ Thai_2023_isatuximab <- function() {
     cl_time_max <- fixed(0.664); label("Log-ratio of baseline to steady-state linear clearance, CLm (unitless)") # Fau 2020 Table S3: CLm = 0.664
     lcl_t50 <- fixed(log(1055 / 24)); label("Time to half of the linear-clearance change, KCL (day)") # Fau 2020 Table S3: KCL = 1055 h
     cl_time_hill <- fixed(3.91); label("Sigmoidicity of the time-varying linear clearance, gamma (unitless)") # Fau 2020 Table S3: gamma = 3.91
-    e_wt_cl <- fixed(0.621); label("Power exponent of WT/75.6 on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ Wght
-    e_wt_vc <- fixed(0.472); label("Power exponent of WT/75.6 on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Wght
-    e_wt_vp <- fixed(0.719); label("Power exponent of WT/75.6 on Vp (unitless)") # Fau 2020 Table S3: Vp ~ Wght
-    e_wt_q <- fixed(0.477); label("Power exponent of WT/75.6 on Q (unitless)") # Fau 2020 Table S3: Q ~ Wght
-    e_b2m_cl <- fixed(0.343); label("Power exponent of B2M/3.90 on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ B2M
-    e_nigg_cl <- fixed(-0.751); label("Exponential coefficient of non-IgG MM on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ IgType=Not_IgG
-    e_nigg_cl_t50 <- fixed(-0.931); label("Exponential coefficient of non-IgG MM on KCL (unitless)") # Fau 2020 Table S3: KCL ~ IgType=Not_IgG
-    e_p2f2_vc <- fixed(-0.137); label("Exponential coefficient of P2F2 drug material on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Formulation=P2F2
-    e_asian_vc <- fixed(-0.275); label("Exponential coefficient of Asian race on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Race=Asian
-    e_sexf_vc <- fixed(-0.126); label("Exponential coefficient of female sex on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Sex=Female
+    cov_wt_cl <- fixed(0.621); label("Power exponent of WT/75.6 on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ Wght
+    cov_wt_vc <- fixed(0.472); label("Power exponent of WT/75.6 on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Wght
+    cov_wt_vp <- fixed(0.719); label("Power exponent of WT/75.6 on Vp (unitless)") # Fau 2020 Table S3: Vp ~ Wght
+    cov_wt_q <- fixed(0.477); label("Power exponent of WT/75.6 on Q (unitless)") # Fau 2020 Table S3: Q ~ Wght
+    cov_b2m_cl <- fixed(0.343); label("Power exponent of B2M/3.90 on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ B2M
+    cov_nigg_cl <- fixed(-0.751); label("Exponential coefficient of non-IgG MM on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ IgType=Not_IgG
+    cov_nigg_cl_t50 <- fixed(-0.931); label("Exponential coefficient of non-IgG MM on KCL (unitless)") # Fau 2020 Table S3: KCL ~ IgType=Not_IgG
+    cov_p2f2_vc <- fixed(-0.137); label("Exponential coefficient of P2F2 drug material on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Formulation=P2F2
+    cov_asian_vc <- fixed(-0.275); label("Exponential coefficient of Asian race on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Race=Asian
+    cov_sexf_vc <- fixed(-0.126); label("Exponential coefficient of female sex on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Sex=Female
 
     # Fau 2020 Table S3 reports IIV as CV; omega^2 = log(1 + CV^2) for the
     # log-normal parameters and (0.664 * CV)^2 for the normal CLm.
@@ -201,15 +206,15 @@ Thai_2023_isatuximab <- function() {
 
     # --- Serum M-protein Claret TGI submodel (Thai 2023 Table 3).
     lrbase <- log(27); label("Baseline serum M-protein M0 for the reference patient (g/L)") # Table 3: M0 = 27 g/L
-    e_nigg_rbase <- -0.255; label("Exponential coefficient of non-IgG MM on M0 (unitless)") # Table 3: beta1~non_IgG = -0.255
-    e_alb_rbase <- -1.83; label("Power exponent of ALB/35 on M0 (unitless)") # Table 3: beta2~ALBN = -1.83
-    e_alpr_rbase <- -0.233; label("Power exponent of ALPR/1 on M0 (unitless)") # Table 3: beta3~ALKN = -0.233
-    e_lines_rbase <- 0.21; label("Power exponent of N_PRIOR_LINES/4 on M0 (unitless)") # Table 3: beta4~LINE = 0.21
-    e_japan_rbase <- -0.216; label("Exponential coefficient of the Japanese study on M0 (unitless)") # Table 3: beta5~Japanese study = -0.216
+    cov_nigg_rbase <- -0.255; label("Exponential coefficient of non-IgG MM on M0 (unitless)") # Table 3: beta1~non_IgG = -0.255
+    cov_alb_rbase <- -1.83; label("Power exponent of ALB/35 on M0 (unitless)") # Table 3: beta2~ALBN = -1.83
+    cov_alpr_rbase <- -0.233; label("Power exponent of ALPR/1 on M0 (unitless)") # Table 3: beta3~ALKN = -0.233
+    cov_lines_rbase <- 0.21; label("Power exponent of N_PRIOR_LINES/4 on M0 (unitless)") # Table 3: beta4~LINE = 0.21
+    cov_japan_rbase <- -0.216; label("Exponential coefficient of the Japanese study on M0 (unitless)") # Table 3: beta5~Japanese study = -0.216
     lp <- log(0.00531); label("Serum M-protein growth rate KL for a lenalidomide-refractory patient (1/day)") # Table 3: KL = 0.00531 day-1
-    e_nonrefractory_len_p <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
-    lkkillmax <- log(0.0396); label("Serum M-protein shrinkage rate KD at the reference baseline M-protein (1/day)") # Table 3: KD = 0.0396
-    e_mcprot_kkillmax <- -0.56; label("Power exponent of MCPROT/28.1 on KD (unitless)") # Table 3: beta7~MPROT = -0.56
+    cov_nonrefractory_len_p <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
+    lkkill_max <- log(0.0396); label("Serum M-protein shrinkage rate KD at the reference baseline M-protein (1/day)") # Table 3: KD = 0.0396
+    cov_mcprot_kkill_max <- -0.56; label("Power exponent of MCPROT/28.1 on KD (unitless)") # Table 3: beta7~MPROT = -0.56
     llambda <- log(0.0192); label("Rate constant of resistance appearance R (1/day)") # Table 3: R = 0.0192 day-1
     lec50 <- log(1.13); label("Isatuximab concentration giving half-maximal shrinkage stimulation EC50 (umol/L)") # Table 3: EC50 = 1.13 (umol/L; text: 170 mg/L)
     lslope_dexamethasone <- log(5.47); label("Linear coefficient k of the dexamethasone K-PD concentration on shrinkage (L/umol)") # Table 3: k = 5.47
@@ -218,7 +223,7 @@ Thai_2023_isatuximab <- function() {
     # (Table 3 'Interindividual variability (%)' = 100 * omega); variance = omega^2.
     etalrbase ~ 0.398^2 # Table 3: omega_M0 = 39.8%
     etalp ~ 0.947^2 # Table 3: omega_KL = 94.7%
-    etalkkillmax ~ 0.87^2 # Table 3: omega_KD = 87%
+    etalkkill_max ~ 0.87^2 # Table 3: omega_KD = 87%
     etallambda ~ 1.13^2 # Table 3: omega_R = 113%
     etalec50 ~ 1.23^2 # Table 3: omega_EC50 = 123%
 
@@ -228,23 +233,23 @@ Thai_2023_isatuximab <- function() {
     # --- PFS submodel (Thai 2023 Table 3, time-to-event part).
     llambda_pfs <- log(272); label("Log-logistic scale (characteristic time) Te of the baseline PFS hazard (day)") # Table 3: Te = 272
     lgamma_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
-    e_dexamethasone_pfs <- -0.363; label("Log-hazard coefficient of dexamethasone co-administration on PFS (unitless)") # Table 3: beta8~Dex = Y = -0.363
-    e_emd_pfs <- 0.799; label("Log-hazard coefficient of plasmacytoma presence on PFS (unitless)") # Table 3: beta9~PCYTOMA = Y = 0.799
-    e_b2m_pfs <- -1.76e-7; label("Log-hazard coefficient of log(B2M/4.53) on PFS (unitless)") # Table 3: beta10~B2MG = -1.76E-07
-    e_mprotein_slope_pfs <- 6.65; label("Log-hazard coefficient of the serum M-protein slope dM/dt on PFS (day*L/g)") # Table 3: beta11~SlopeM = 6.65
+    cov_dexamethasone_pfs <- -0.363; label("Log-hazard coefficient of dexamethasone co-administration on PFS (unitless)") # Table 3: beta8~Dex = Y = -0.363
+    cov_emd_pfs <- 0.799; label("Log-hazard coefficient of plasmacytoma presence on PFS (unitless)") # Table 3: beta9~PCYTOMA = Y = 0.799
+    cov_b2m_pfs <- -1.76e-7; label("Log-hazard coefficient of log(B2M/4.53) on PFS (unitless)") # Table 3: beta10~B2MG = -1.76E-07
+    cov_mprotein_slope_pfs <- 6.65; label("Log-hazard coefficient of the serum M-protein slope dM/dt on PFS (day*L/g)") # Table 3: beta11~SlopeM = 6.65
   })
 
   model({
     # --- Isatuximab PK layer (Fau 2020), time in days.
-    cl <- exp(lcl + etalcl) * (WT / 75.6)^e_wt_cl * (B2M / 3.90)^e_b2m_cl *
-      exp(e_nigg_cl * MM_NIGG)
-    cl_t50 <- exp(lcl_t50 + etalcl_t50) * exp(e_nigg_cl_t50 * MM_NIGG)
+    cl <- exp(lcl + etalcl) * (WT / 75.6)^cov_wt_cl * (B2M / 3.90)^cov_b2m_cl *
+      exp(cov_nigg_cl * MM_NIGG)
+    cl_t50 <- exp(lcl_t50 + etalcl_t50) * exp(cov_nigg_cl_t50 * MM_NIGG)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)
-    vc <- exp(lvc + etalvc) * (WT / 75.6)^e_wt_vc * exp(e_p2f2_vc * FORM_ISA_P2F2) *
-      exp(e_asian_vc * RACE_ASIAN) * exp(e_sexf_vc * SEXF)
-    vp <- exp(lvp + etalvp) * (WT / 75.6)^e_wt_vp
-    q <- exp(lq + etalq) * (WT / 75.6)^e_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 75.6)^cov_wt_vc * exp(cov_p2f2_vc * FORM_ISA_P2F2) *
+      exp(cov_asian_vc * RACE_ASIAN) * exp(cov_sexf_vc * SEXF)
+    vp <- exp(lvp + etalvp) * (WT / 75.6)^cov_wt_vp
+    q <- exp(lq + etalq) * (WT / 75.6)^cov_wt_q
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm + etalkm)
 
@@ -272,17 +277,17 @@ Thai_2023_isatuximab <- function() {
     # --- Serum M-protein (Thai 2023 Methods equation; Table 3 covariates).
     # Continuous covariates enter as log(cov / reference) on the log-normal
     # parameters, categorical ones as exp(beta * indicator).
-    rbase <- exp(lrbase + etalrbase) * exp(e_nigg_rbase * MM_NIGG) *
-      (ALB / 35)^e_alb_rbase * (ALPR / 1)^e_alpr_rbase *
-      (N_PRIOR_LINES / 4)^e_lines_rbase * exp(e_japan_rbase * REGION_JAPAN)
-    p <- exp(lp + etalp) * exp(e_nonrefractory_len_p * (1 - REFRACTORY_LEN))
-    kkillmax <- exp(lkkillmax + etalkkillmax) * (MCPROT / 28.1)^e_mcprot_kkillmax
+    rbase <- exp(lrbase + etalrbase) * exp(cov_nigg_rbase * MM_NIGG) *
+      (ALB / 35)^cov_alb_rbase * (ALPR / 1)^cov_alpr_rbase *
+      (N_PRIOR_LINES / 4)^cov_lines_rbase * exp(cov_japan_rbase * REGION_JAPAN)
+    p <- exp(lp + etalp) * exp(cov_nonrefractory_len_p * (1 - REFRACTORY_LEN))
+    kkill_max <- exp(lkkill_max + etalkkill_max) * (MCPROT / 28.1)^cov_mcprot_kkill_max
     lambda <- exp(llambda + etallambda)
     ec50 <- exp(lec50 + etalec50)
     slope_dexamethasone <- exp(lslope_dexamethasone)
 
     mprotein(0) <- rbase
-    dmdt <- p * mprotein - kkillmax * exp(-lambda * t) *
+    dmdt <- p * mprotein - kkill_max * exp(-lambda * t) *
       (cisa_um / (ec50 + cisa_um) + slope_dexamethasone * cdex_um) * mprotein
     d/dt(mprotein) <- dmdt
 
@@ -296,8 +301,8 @@ Thai_2023_isatuximab <- function() {
     # with M-protein regrowing at several g/L/day, 6.65 * dM/dt exceeds the
     # range of exp(), and at the cap the hazard (> 1e18 /day after the first
     # day) has already driven survival to zero, so the cap does not change it.
-    linpred_pfs <- e_dexamethasone_pfs * CONMED_DEXAMETHASONE + e_emd_pfs * DIS_EMD +
-      e_b2m_pfs * log(B2M / 4.53) + e_mprotein_slope_pfs * dmdt
+    linpred_pfs <- cov_dexamethasone_pfs * CONMED_DEXAMETHASONE + cov_emd_pfs * DIS_EMD +
+      cov_b2m_pfs * log(B2M / 4.53) + cov_mprotein_slope_pfs * dmdt
     hazard_pfs <- hazard0_pfs * exp(min(linpred_pfs, 50))
     d/dt(cumhaz_pfs) <- hazard_pfs
     surv_pfs <- exp(-cumhaz_pfs)

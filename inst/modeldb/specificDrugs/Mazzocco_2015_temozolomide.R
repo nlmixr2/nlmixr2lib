@@ -18,6 +18,10 @@ Mazzocco_2015_temozolomide <- function() {
   )
   vignette <- "Mazzocco_2015_temozolomide"
   paper_specific_compartments <- c("prolif", "quiesc", "quiescDam")
+  paper_specific_parameters <- c(
+    "lq0",
+    "lres"
+  )
 
   units <- list(
     time = "month",
@@ -114,17 +118,17 @@ Mazzocco_2015_temozolomide <- function() {
     # to 10 cm". The Ribba 2014 review PDF is the provenance source for
     # this value; the original Ribba 2012 publication was not available
     # when this model was built.
-    lK        <- fixed(log(100)); label("Carrying capacity K (mm)")                                                  # Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm
+    ltsmax        <- fixed(log(100)); label("Carrying capacity K (mm)")                                                  # Ribba 2014 review Table 1 footnote: K = 10 cm = 100 mm
 
     # Covariate effects on log-scale typical values. Both coefficients are
     # back-derived from the per-stratum point estimates in Mazzocco 2015
     # Table 2:
-    #   gamma = gamma_p0 * exp(e_p53_gamma   * TUM_TP53_MUT)
-    #   kQpP  = kQpP_p0  * exp(e_codel_kqpp * TUM_1P19Q_CODEL)
-    # e_p53_gamma   = log(0.143 / 0.254) = -0.5743
-    # e_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
-    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
-    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
+    #   gamma = gamma_p0 * exp(cov_p53_gamma   * TUM_TP53_MUT)
+    #   kQpP  = kQpP_p0  * exp(cov_codel_kqpp * TUM_1P19Q_CODEL)
+    # cov_p53_gamma   = log(0.143 / 0.254) = -0.5743
+    # cov_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
+    cov_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
+    cov_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
 
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
     # CV(%) for each random effect; for log-normal random effects the
@@ -156,12 +160,12 @@ Mazzocco_2015_temozolomide <- function() {
     q0       <- exp(lq0 + etalq0)
     lambdap  <- exp(llambdap + etallambdap)
     kpq      <- exp(lkpq + etalkpq)
-    kqpp     <- exp(lkqpp + etalkqpp + e_codel_kqpp * TUM_1P19Q_CODEL)
+    kqpp     <- exp(lkqpp + etalkqpp + cov_codel_kqpp * TUM_1P19Q_CODEL)
     dqp      <- exp(ldqp + etaldqp)
-    gamma    <- exp(lgamma + etalgamma + e_p53_gamma * TUM_TP53_MUT)
+    gamma    <- exp(lgamma + etalgamma + cov_p53_gamma * TUM_TP53_MUT)
     res      <- exp(lres + etalres)
     kel      <- exp(lkel + etalkel)
-    K        <- exp(lK)
+    tsmax        <- exp(ltsmax)
 
     # K-PD virtual drug + three tumour-tissue ODEs (Mazzocco 2015 p.731
     # equation set; Figure 2 schematic):
@@ -189,7 +193,7 @@ Mazzocco_2015_temozolomide <- function() {
     drugEffectProlif <- drugEffect * exp(-res * t)
 
     d/dt(depot_kpd)   <- -kel * depot_kpd
-    d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / K) +
+    d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / tsmax) +
                         kqpp * quiescDam -
                         kpq * prolif -
                         drugEffectProlif * prolif

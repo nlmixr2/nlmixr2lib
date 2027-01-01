@@ -122,13 +122,13 @@ Every value in `ini()` comes from Mascarenhas 2015 Table 2 unless noted.
 |---|---|---|
 | `lcl`, `lvc` | Table 2, PA Estimate | 9.66 L/h, 24.5 L |
 | `lrbase` | Table 2, PA C0 | 24.9 umol/L |
-| `lmtt`, `lka`, `lnn` | Table 2, PA | 0.817 h, 0.266 1/h, 6.96 |
+| `lmtt`, `lka`, `lntr` | Table 2, PA | 0.817 h, 0.266 1/h, 6.96 |
 | `lcl_hepta`, `lvc_hepta` | Table 2, HA Estimate | 16.3 L/h, 14.3 L |
 | `lrbase_hepta` | Table 2, HA C0 | 27.4 umol/L |
-| `lmtt_hepta`, `lka_hepta`, `lnn_hepta` | Table 2, HA | 3.52 h, 0.307 1/h, 7.08 |
-| `e_wt_cl`, `e_wt_vc` | Results, allometric model, 70 kg reference | 0.75, 1.0 (fixed) |
-| `e_cf_fdepot`, `e_cf_enz_fdepot` | Table 2, PA F_CF / F_CF,ENZ | 1.07, 0.877 |
-| `e_cf_fdepot_hepta`, `e_cf_enz_fdepot_hepta` | Table 2, HA F_CF / F_CF,ENZ | 0.0292, 0.606 |
+| `lmtt_hepta`, `lka_hepta`, `lntr_hepta` | Table 2, HA | 3.52 h, 0.307 1/h, 7.08 |
+| `cov_wt_cl`, `cov_wt_vc` | Results, allometric model, 70 kg reference | 0.75, 1.0 (fixed) |
+| `cov_cf_fdepot`, `cov_cf_enz_fdepot` | Table 2, PA F_CF / F_CF,ENZ | 1.07, 0.877 |
+| `cov_cf_fdepot_hepta`, `cov_cf_enz_fdepot_hepta` | Table 2, HA F_CF / F_CF,ENZ | 0.0292, 0.606 |
 | `e_pre30/post30/post60_fdepot_hepta` | Table 2, HA F_T1 / F_T2 / F_T3 | 0.911, 0.829, 0.78 |
 | `cl_hepta_eta_scale`, `vc_hepta_eta_scale`, `rbase_hepta_eta_scale` | Table 2, theta20 / 21 / 22 | 0.994, 1.3, 0.998 |
 | 3x3 IIV block | Table 2, Interindividual variance rows | 0.315, 0.162, 0.341, -0.0894, -0.151, 0.143 |

@@ -20,7 +20,7 @@ Ma_2024_vancomycin <- function() {
         "The Results CL equation and Table 2 both normalize by 65.24 mL/min; the paper does not state what",
         "cohort statistic 65.24 is, and Table 1 tabulates eGFR (median 86.85 mL/min/1.73 m^2), not CLcr, so",
         "the CLcr distribution of the cohort is not recoverable from the paper. Stored under canonical CRCL",
-        "with raw mL/min, following the inst/references/covariate-columns.md CRCL entry (which accepts a raw",
+        "with raw mL/min, following the data-raw/registers/covariates/ CRCL entry (which accepts a raw",
         "Cockcroft-Gault creatinine clearance when the source paper does not BSA-normalize) and the",
         "precedent in Delattre_2010_amikacin.R and Alqahtani_2018_vancomycin.R. Do NOT feed a",
         "BSA-normalized eGFR into this model in place of CRCL: the two scales differ systematically in an",
@@ -45,7 +45,7 @@ Ma_2024_vancomycin <- function() {
   # 'Population pharmacokinetic model': "CLcr was identified as the only
   # significant covariate for CL". No point estimate is published for any of
   # these, so they are documentation only. Table 1 also screened covariates
-  # that have no canonical column in inst/references/covariate-columns.md and
+  # that have no canonical column in data-raw/registers/covariates/ and
   # are therefore recorded only in population$notes: SOFA score, dialysis
   # (CRRT / PD / HD), uric acid, respiratory failure type, co-medication count,
   # diabetes, hypertension, hyperlipidemia, and procalcitonin.
@@ -173,7 +173,7 @@ Ma_2024_vancomycin <- function() {
     # Covariate effect (Ma 2024 Table 2 row "CL = theta_1 * (CLcr/65.24)^theta_2").
     # theta_2 is the "typical value of creatinine clearance-dependent fraction
     # of clearance" per the Table 2 legend.
-    e_crcl_cl <- 0.856; label("Power exponent on (CRCL/65.24) for CL (unitless)")  # Ma 2024 Table 2 theta_2 = 0.856 (RSE 4.1%; bootstrap median 0.857, 95% CI 0.792-0.936)
+    cov_crcl_cl <- 0.856; label("Power exponent on (CRCL/65.24) for CL (unitless)")  # Ma 2024 Table 2 theta_2 = 0.856 (RSE 4.1%; bootstrap median 0.857, 95% CI 0.792-0.936)
 
     # Inter-individual variability. Methods, 'Population pharmacokinetic
     # analysis': "To estimate the interindividual variability of the
@@ -203,7 +203,7 @@ Ma_2024_vancomycin <- function() {
   model({
     # Individual PK parameters. CL scales by (CRCL/65.24)^0.856; V has no
     # retained covariate.
-    cl <- exp(lcl + etalcl) * (CRCL / 65.24)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 65.24)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

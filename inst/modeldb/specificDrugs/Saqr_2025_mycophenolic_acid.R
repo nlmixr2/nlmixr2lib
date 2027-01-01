@@ -33,6 +33,8 @@ Saqr_2025_mycophenolic_acid <- function() {
   # in mg MMF enters `central` unchanged, the 0.87 / 0.13 metabolic split and
   # the MPAG -> MPA reconversion conserve moles, and each concentration is
   # converted to mg/L of its own analyte with its molecular weight in model().
+  paper_specific_parameters <- c("lmtime1")
+
   compartmentData <- list(
     central = list(
       analyte = "mycophenolic acid (MPA)",
@@ -223,8 +225,8 @@ Saqr_2025_mycophenolic_acid <- function() {
     lkicv <- log(0.18); label("Gut MPAG-to-MPA central reactivation rate constant K51; 70 kg (1/h)") # Table 3 'K51 (h-1)' = 0.18
 
     # Microbiome community effects on logit(FrEHC)
-    e_stool_community_bacteroides_uniformis_pct_frehc <- 0.19; label("Community 1 log-abundance effect on logit(FrEHC) (unitless)") # Table 3 'Bacterial community 1' = 0.19
-    e_stool_community_bacteroides_vulgatus_pct_frehc <- 0.10; label("Community 2 log-abundance effect on logit(FrEHC) (unitless)") # Table 3 'Bacterial community 2' = 0.10
+    cov_stool_community_bacteroides_uniformis_pct_frehc <- 0.19; label("Community 1 log-abundance effect on logit(FrEHC) (unitless)") # Table 3 'Bacterial community 1' = 0.19
+    cov_stool_community_bacteroides_vulgatus_pct_frehc <- 0.10; label("Community 2 log-abundance effect on logit(FrEHC) (unitless)") # Table 3 'Bacterial community 2' = 0.10
 
     # IIV: omega^2 = log(1 + CV^2) from the Table 3 CVs (the tabled omega^2 are
     # rounded to two decimals; Table 3 footnote d defines CV = sqrt(exp(omega^2) - 1)).
@@ -273,9 +275,9 @@ Saqr_2025_mycophenolic_acid <- function() {
     # centred at the cohort medians 19.97% and 13.23% (main text Eq.1-4;
     # Supplementary Table S4).
     logitfrehc_ind <- logitfrehc + etalogitfrehc +
-      e_stool_community_bacteroides_uniformis_pct_frehc *
+      cov_stool_community_bacteroides_uniformis_pct_frehc *
         log(STOOL_COMMUNITY_BACTEROIDES_UNIFORMIS_PCT / 19.97) +
-      e_stool_community_bacteroides_vulgatus_pct_frehc *
+      cov_stool_community_bacteroides_vulgatus_pct_frehc *
         log(STOOL_COMMUNITY_BACTEROIDES_VULGATUS_PCT / 13.23)
     frehc <- expit(logitfrehc_ind)
 

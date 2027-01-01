@@ -68,11 +68,11 @@ V_i  = 65.5 * (WT/70)^1                                                         
 |----------------------|-------|-----------------|
 | `lcl` (CL at WT = 70 kg, full maturation, SCr = 34 umol/L) | `log(13.9)` | Chung 2026 Methods, Equation (1), leading coefficient |
 | `lvc` (V at WT = 70 kg) | `log(65.5)` | Chung 2026 Methods, Equation (2), leading coefficient |
-| `e_wt_cl` (exponent on WT/70 for CL) | `1` (fixed) | Chung 2026 Equation (1): `(WT/70)^1` |
-| `e_wt_vc` (exponent on WT/70 for V) | `1` (fixed) | Chung 2026 Equation (2): `(WT/70)^1` |
-| `pma50_cl` (TM50, weeks) | `47.7` | Chung 2026 Equation (1), maturation denominator |
+| `cov_wt_cl` (exponent on WT/70 for CL) | `1` (fixed) | Chung 2026 Equation (1): `(WT/70)^1` |
+| `cov_wt_vc` (exponent on WT/70 for V) | `1` (fixed) | Chung 2026 Equation (2): `(WT/70)^1` |
+| `tmat50_cl` (TM50, weeks) | `47.7` | Chung 2026 Equation (1), maturation denominator |
 | `hill_cl` (Hill exponent on PMA) | `0.739` | Chung 2026 Equation (1), exponent on PMA and on 47.7 |
-| `e_creat_cl` (exponent on SCr/34) | `-0.653` | Chung 2026 Equation (1), right-hand term |
+| `cov_creat_cl` (exponent on SCr/34) | `-0.653` | Chung 2026 Equation (1), right-hand term |
 | Reference body weight 70 kg | n/a | Chung 2026 Equations (1) and (2), denominator of the WT ratio |
 | Reference serum creatinine 34 umol/L | n/a | Chung 2026 Equation (1), denominator of the SCr ratio |
 | Covariate units (WT kg, PMA weeks, SCr umol/L) | n/a | Chung 2026 Methods sentence introducing Equations (1) and (2) |

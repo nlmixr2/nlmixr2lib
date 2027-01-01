@@ -1,0 +1,29 @@
+names:
+- CP_MBQ167_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total (bound + unbound) plasma concentration of MBQ-167,
+  a small-molecule dual Rac/Cdc42 GTPase inhibitor in preclinical development (development
+  code; no INN), supplied directly as a time-varying covariate column rather than
+  computed from a coupled PK model. Used as the drug input of Simeoni tumor-growth-inhibition
+  models whose source PBPK model cannot be ported.
+example_models:
+- ReigLopez_2020_mbq167_her2_mouse_tgi.R
+- ReigLopez_2020_mbq167_tnbc_mouse_tgi.R
+notes: 'Reference: converted in-model to umol/L with the molecular weight 338.414
+  g/mol and entered as the argument of a sigmoid Emax kill rate `kmax * C^hill / (ic50^hill
+  + C^hill)` acting on the cycling tumor cells. Set to 0 for vehicle controls. Reference
+  values: the Reig-Lopez 2020 Simcyp-predicted typical profile after a single 10 mg/kg
+  IP dose in a 20 g mouse has Cmax 833.31 ng/mL at 0.26 h, AUC0-12h 1549.1 ng*h/mL
+  and terminal half-life 2.98 h (Table 3 and Discussion). Specific scope; MBQ-167-specific.
+  Follows the established `CP_<drug>_<units>` family (`CP_TUVUSERTIB_NGML`, `CP_FBX_NGML`,
+  `CP_BMS911543_UM`); the name keeps the development code because no INN exists. Reig-Lopez
+  2020 generated the trajectory with a Simcyp Animal V19 whole-body PBPK model whose
+  modified mouse physiology is not published, so users must supply it. With the published
+  Hill coefficient of 0.5, the kill rate is sensitive to the low-concentration tail
+  of each dosing interval; supply the full profile on a fine grid with linear covariate
+  interpolation.'
+gloss: canonical for instantaneous MBQ-167 plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -24,8 +24,7 @@ Mathis_2022_berotralstat <- function() {
       description = "Administered berotralstat dose on the dose record",
       units = "mg",
       type = "continuous",
-      reference_category = "300 mg (the median dose; relative bioavailability = 1)",
-      notes = "Enters relative bioavailability as (DOSE_BEROTRALSTAT_MG / 300)^0.497 (Mathis 2022 Equation 1; Supporting Information Text S2: 'CDOSE = 300', 'F1=1*(DOSE/CDOSE)**THETA(11)*(1+FOODONF)', with the food term fixed to 0 in the final model). Set it to the same value as the dose record's amt. The paper's studies record API-in-capsule doses as the HCl salt and blend-in-capsule doses as the free base (Supporting Information Table S1 note); the commercial 150 mg blend-in-capsule dose is free base.",
+      notes = "Enters relative bioavailability as (DOSE_BEROTRALSTAT_MG / 300)^0.497 (Mathis 2022 Equation 1; Supporting Information Text S2: 'CDOSE = 300', 'F1=1*(DOSE/CDOSE)**THETA(11)*(1+FOODONF)', with the food term fixed to 0 in the final model). Set it to the same value as the dose record's amt. The paper's studies record API-in-capsule doses as the HCl salt and blend-in-capsule doses as the free base (Supporting Information Table S1 note); the commercial 150 mg blend-in-capsule dose is free base. Reference: 300 mg (the median dose; relative bioavailability = 1).",
       source_name = "DOSE"
     )
   )
@@ -138,9 +137,9 @@ Mathis_2022_berotralstat <- function() {
     ltlag <- log(0.468); label("Absorption lag time ALAG1 (h)")       # Table 1 'Absorption lag time (h)' = 0.468 (RSE 2.15%)
 
     # Covariate effects (power models; Text S2 $PK)
-    e_dose_f <- 0.497; label("Power exponent on dose relative to 300 mg for relative bioavailability (unitless)")  # Table 1 'Bioavailability as a function of dose' = 0.497 (RSE 5.51%); Equation 1 THETA(11)
-    e_wt_vc  <- 1.00;  label("Power exponent on body weight relative to 75.2 kg for central volume (unitless)")  # Table 1 'Volume as a function of weight' = 1.00 (RSE 8.28%)
-    e_wt_cl  <- 0.480; label("Power exponent on body weight relative to 75.2 kg for clearance (unitless)")       # Table 1 'Clearance as a function of weight' = 0.480 (RSE 14.3%)
+    cov_dose_f <- 0.497; label("Power exponent on dose relative to 300 mg for relative bioavailability (unitless)")  # Table 1 'Bioavailability as a function of dose' = 0.497 (RSE 5.51%); Equation 1 THETA(11)
+    cov_wt_vc  <- 1.00;  label("Power exponent on body weight relative to 75.2 kg for central volume (unitless)")  # Table 1 'Volume as a function of weight' = 1.00 (RSE 8.28%)
+    cov_wt_cl  <- 0.480; label("Power exponent on body weight relative to 75.2 kg for clearance (unitless)")       # Table 1 'Clearance as a function of weight' = 0.480 (RSE 14.3%)
 
     # Between-subject variability: exponential etas on CL, V2, KA and ALAG1
     # (Text S2: 'CL=TVCL*EXP(ETA(1)+ETA(5))', 'V2=TVV2*EXP(ETA(2))',
@@ -176,8 +175,8 @@ Mathis_2022_berotralstat <- function() {
     # race and food THETAs are 0 FIX there and drop out).
     # ETA(1) (between subject) and ETA(5) (between study) both act on CL.
     clbase <- exp(lcl + etalcl)
-    cl <- clbase * exp(eta_study_lcl) * (WT / 75.2)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75.2)^e_wt_vc
+    cl <- clbase * exp(eta_study_lcl) * (WT / 75.2)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75.2)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 
@@ -195,7 +194,7 @@ Mathis_2022_berotralstat <- function() {
     d/dt(peripheral2) <-  k13 * central - k31 * peripheral2
 
     # Relative bioavailability rises with dose (Equation 1: F1 = (Dose/300)^THETA(11)).
-    f(depot) <- (DOSE_BEROTRALSTAT_MG / 300)^e_dose_f
+    f(depot) <- (DOSE_BEROTRALSTAT_MG / 300)^cov_dose_f
     alag(depot) <- tlag
 
     # Doses in mg and volumes in L give mg/L; x1000 converts to ng/mL, the

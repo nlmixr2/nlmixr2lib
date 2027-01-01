@@ -1,0 +1,61 @@
+names:
+- DIS_ARF
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the subject is in acute renal failure (equivalently,
+  acute kidney injury) at the time of the modelled treatment. 1 = acute renal failure;
+  0 = normal renal function. Used when a population PK analysis pools subjects in
+  acute renal failure with subjects whose renal function is intact and estimates a
+  separate typical clearance in each stratum. Acute renal failure is commonly ascertained
+  from urine output (anuria or oliguria) or from an acute creatinine rise, and in
+  the critical-care popPK literature is frequently reported as a bare cohort yes/no
+  flag with no accompanying creatinine-clearance value -- which is exactly the situation
+  this canonical exists to encode.
+reference_category: 0 (normal renal function).
+source_aliases:
+- alias: ARF
+  note: '`ARF` -- the Table 1 row label and the parameter-name suffix (`CLbody_arf`
+    / `CLbody_nrf`) used in `Zhang_2025_fluconazole.R`.'
+  from: bullet
+- alias: URINE
+  note: '`URINE` -- the NONMEM `$INPUT` column in the Zhang 2025 supplement, a urine-output
+    category whose level 4 denotes normal renal function; `DIS_ARF = 1 - (URINE ==
+    4)`.'
+  from: bullet
+- alias: AKI
+  note: '`AKI` -- Krzyzanski 2023 (KDIGO any-stage acute kidney injury in neonates
+    treated with therapeutic hypothermia: sCr rise >= 0.3 mg/dL within 48 h or >=
+    1.5-fold the lowest prior sCr within 7 days, urine output unavailable); `DIS_ARF
+    = AKI`.'
+  from: bullet
+- alias: GROUP
+  note: '`GROUP` -- the three-level renal-status covariate of Lei 2026 (normal renal
+    function / acute kidney injury / continuous renal replacement therapy, KDIGO-classified
+    at baseline); `DIS_ARF = (GROUP != normal)`, so CRRT subjects carry `DIS_ARF =
+    1`, and the CRRT level is carried by `RRT_CRRT_STATUS`.'
+  from: bullet
+example_models:
+- Zhang_2025_fluconazole.R
+- Lei_2026_meropenem.R
+- Krzyzanski_2023_creatinine.R
+notes: 'Distinct from the `RENALIMP_MILD` / `RENALIMP_MOD` / `RENALIMP_SEV` family,
+  which are CHRONIC-impairment severity bands defined on creatinine clearance: those
+  presuppose a measured CrCl and a stable baseline, whereas acute renal failure is
+  an unstable acute state in which CrCl is neither measurable nor meaningful (the
+  founding cohort is largely anuric or oliguric, so CrCl is near zero and carries
+  no gradation). Do not substitute `RENALIMP_SEV` for `DIS_ARF`; the acute-versus-chronic
+  distinction changes both the covariate''s ascertainment and the direction in which
+  clearance is expected to recover. Distinct from `URINE_FLOW` (instantaneous mL/h)
+  and `URINE_VOL_24H` (24-h residual diuresis), which are the continuous urine-output
+  measurements from which an acute-renal-failure flag may be derived but which are
+  not themselves the binary. Pairs naturally with `RRT_CRRT_ACTIVE` / `RRT_HEMODIAL_ACTIVE`
+  and `QBL` / `QEFF`, because a cohort in acute renal failure is usually receiving
+  renal replacement therapy and the model must then separate residual body clearance
+  from extracorporeal clearance. Scope: general, promoted when `Lei_2026_meropenem.R`
+  became the second model to pool acute kidney injury with normal renal function as
+  a bare binary. Registered in the `DIS_<condition>` family alongside the acute /
+  critical-illness siblings `DIS_CRITILL`, `DIS_ARDS`, `DIS_SEPSIS`, and `DIS_BURN_RECENT`
+  by the maintainers'' decision.'
+gloss: canonical for binary acute-renal-failure indicator
+section: Disease severity scores

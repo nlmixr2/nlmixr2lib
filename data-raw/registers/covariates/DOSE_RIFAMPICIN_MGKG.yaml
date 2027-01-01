@@ -1,0 +1,30 @@
+names: DOSE_RIFAMPICIN_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Oral rifampicin dose of the treatment or dose group, normalised to body
+  weight (mg/kg), used either to select dose-dependent bioavailability or as a static
+  once-daily dose covariate in a dose-response model that consumes no dose events.
+  Per-subject, constant over the modelled window.
+example_models:
+- Ernest_2023_rifampicin_mouse.R
+- TeBrake_2021_rifampicin_tolerability_dose.R
+notes: 'Reference: continuous; the reference is read from the model equations. 10
+  mg/kg -- selects the relative bioavailability estimated per PK dose level (Ernest
+  2023 Table 1 ''F10mg/kg (fixed)'', ''F15mg/kg'' 0.743, ''F20mg/kg'' 0.845, ''F40mg/kg''
+  0.493); Selects the bioavailability estimated for the highest PK dose level (10,
+  15, 20 or 40 mg/kg) not above the dose; below 15 mg/kg the 10 mg/kg reference (F
+  = 1) applies. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
+  (cf. `DOSE_DYP688_MGKG`). Distinct from the human `DOSE_RIFAMPICIN_MG` (mg per administration).
+  Reference: none (continuous; enters linearly and uncentred on the cumulative logit
+  in the founding model). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. Distinct from `DOSE_RIFAMPICIN_MG`, the absolute daily dose of rifampicin
+  as a PERPETRATOR in victim-drug interaction models: this column is the weight-normalised
+  dose of rifampicin as the drug under study. HIGHRIF1 dosed by weight band, so the
+  weight-adjusted dose a patient received scatters about the nominal group level by
+  up to about +/-10%; te Brake 2021 does not say which of the two the model read,
+  and the founding model takes the nominal level. A model that reads the weight-adjusted
+  dose should say so in its `covariateData` note.'
+gloss: canonical for oral rifampicin dose of the treatment group in mg per kg body
+  weight
+section: Drug exposure metrics

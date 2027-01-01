@@ -33,8 +33,8 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     "indirect route), a larger injection volume slows the direct route, and",
     "upper-arm rather than abdominal injection raises ka1 by 33 percent.",
     "Interindividual variability is exponential on ka1, ka2 (correlated with",
-    "ka1), CL and CLMO, and the log-transformed-both-sides residual error is",
-    "proportional on each analyte. The total active moiety TAM = risperidone +",
+    "ka1), CL and CLMO, and the residual error is additive on",
+    "log-transformed concentrations for each analyte. The total active moiety TAM = risperidone +",
     "9-hydroxyrisperidone is the clinically reported quantity, and dopamine",
     "D2-receptor occupancy D2RO is derived from it with the literature Emax",
     "model the authors applied in their simulations (Emax 100 percent, kd 10.1",
@@ -294,10 +294,10 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # (BMI, injection volume) are the cohort MEANS from Table 2, because the
     # paper never prints the medians its own equation refers to -- see the
     # vignette Assumptions and deviations section.
-    e_bmi_ka1          <- -1.1;    label("Power exponent on (BMI / 28.7) for KA1 (unitless)")                        # Table 3: KA1BMI1 = -1.1 (95% CI -1.460 to -0.745 as printed "-1.460 to 0.745"; %RSE 16.6)
-    e_dose_ka1         <- -0.384;  label("Power exponent on (DOSE_TV46000_ML / 0.303) for KA1 (unitless)")           # Table 3: KA1INJV1 = -0.384 (95% CI -0.469 to -0.298; %RSE 11.3)
-    e_injsite_arm_ka1  <- 0.331;   label("Proportional upper-arm-vs-abdomen shift on KA1 (unitless)")                # Table 3: KA1ADMSITE1 = 0.331 (95% CI 0.109-0.553; %RSE 34.2); Results: 33% higher KA1 in the upper arm
-    e_bmi_ka2          <- 1.7;     label("Power exponent on (BMI / 28.7) for KA2 (unitless)")                        # Table 3: KA2BMI1 = 1.7 (95% CI 0.992-2.410; %RSE 21.3)
+    cov_bmi_ka1          <- -1.1;    label("Power exponent on (BMI / 28.7) for KA1 (unitless)")                        # Table 3: KA1BMI1 = -1.1 (95% CI -1.460 to -0.745 as printed "-1.460 to 0.745"; %RSE 16.6)
+    cov_dose_ka1         <- -0.384;  label("Power exponent on (DOSE_TV46000_ML / 0.303) for KA1 (unitless)")           # Table 3: KA1INJV1 = -0.384 (95% CI -0.469 to -0.298; %RSE 11.3)
+    cov_injsite_arm_ka1  <- 0.331;   label("Proportional upper-arm-vs-abdomen shift on KA1 (unitless)")                # Table 3: KA1ADMSITE1 = 0.331 (95% CI 0.109-0.553; %RSE 34.2); Results: 33% higher KA1 in the upper arm
+    cov_bmi_ka2          <- 1.7;     label("Power exponent on (BMI / 28.7) for KA2 (unitless)")                        # Table 3: KA2BMI1 = 1.7 (95% CI 0.992-2.410; %RSE 21.3)
 
     # ---------------- 9-hydroxyrisperidone (metabolite) -------------------
     # FRMET is fixed to 1 (Table 3 footnote: "VMO (apparent) volume of
@@ -337,12 +337,11 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # ------------------------- Residual error -----------------------------
     # Perlstein 2025 Methods: "The 'log-transformed, both-sides' approach was
     # applied, using an additive residual error to describe the residual
-    # variability in the data" -- an additive error on the log scale is a
-    # proportional error in linear space, and Table 3's footnote names the
-    # reported quantity "EP proportional residual error", so the printed
-    # percentages are linear-space CVs and map directly onto propSd.
-    propSd     <- 0.405;  label("Proportional residual error on risperidone plasma concentration (fraction)")            # Table 3, parent: EP = 40.5% (%RSE 2.3, shrinkage 5.8%)
-    propSd_9oh <- 0.383;  label("Proportional residual error on 9-hydroxyrisperidone plasma concentration (fraction)")   # Table 3, metabolite: EP = 38.3% (%RSE 2.0, shrinkage 2.7%)
+    # variability in the data". Table 3's footnote names the reported quantity
+    # "EP proportional residual error"; the printed percentages are used as the
+    # log-scale SDs.
+    expSd     <- 0.405;  label("Residual SD on the log scale, risperidone (unitless)")            # Table 3, parent: EP = 40.5% (%RSE 2.3, shrinkage 5.8%)
+    expSd_9oh <- 0.383;  label("Residual SD on the log scale, 9-hydroxyrisperidone (unitless)")   # Table 3, metabolite: EP = 38.3% (%RSE 2.0, shrinkage 2.7%)
 
     # ------------- Dopamine D2-receptor occupancy (D2RO) ------------------
     # Perlstein 2025 Methods, "Prediction of Individual Exposure Parameters
@@ -378,10 +377,10 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # leaner participant releases more drug by the direct path. Injection
     # volume and injection site act on ka1 only.
     ka1 <- exp(lka1 + etalka1) *
-      (BMI / 28.7)^e_bmi_ka1 *
-      (DOSE_TV46000_ML / 0.303)^e_dose_ka1 *
-      (1 + e_injsite_arm_ka1)^INJSITE_ARM
-    ka2 <- exp(lka2 + etalka2) * (BMI / 28.7)^e_bmi_ka2
+      (BMI / 28.7)^cov_bmi_ka1 *
+      (DOSE_TV46000_ML / 0.303)^cov_dose_ka1 *
+      (1 + cov_injsite_arm_ka1)^INJSITE_ARM
+    ka2 <- exp(lka2 + etalka2) * (BMI / 28.7)^cov_bmi_ka2
     ktr <- exp(lktr)
     cl  <- exp(lcl + etalcl)
     vc  <- exp(lvc)
@@ -424,7 +423,7 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     TAM  <- Cc + Cc_9oh * mw_ratio_9oh
     D2RO <- exp(lemax) * TAM / (kd + TAM)
 
-    Cc     ~ prop(propSd)
-    Cc_9oh ~ prop(propSd_9oh)
+    Cc     ~ lnorm(expSd)
+    Cc_9oh ~ lnorm(expSd_9oh)
   })
 }

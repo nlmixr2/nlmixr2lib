@@ -19,7 +19,7 @@ Chan_2008_maraviroc <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effect on CL_ic, normalised to the median age of 30 years (Chan 2008 Methods, 'Covariate testing': 'Continuous covariates, age and weight, were modelled as multiplicative effects and normalized to their median values, 30 years and 71 kg, respectively.'). Implementation form: CL_ic = CL_ic_typ * (AGE / 30)^e_age_q. At age 60 the multiplier is (60/30)^0.349 = 1.274 (CL_ic is 27.4% greater than at age 30; Chan 2008 Results, 'The population estimate of CLic').",
+      notes = "Power-form effect on CL_ic, normalised to the median age of 30 years (Chan 2008 Methods, 'Covariate testing': 'Continuous covariates, age and weight, were modelled as multiplicative effects and normalized to their median values, 30 years and 71 kg, respectively.'). Implementation form: CL_ic = CL_ic_typ * (AGE / 30)^cov_age_q. At age 60 the multiplier is (60/30)^0.349 = 1.274 (CL_ic is 27.4% greater than at age 30; Chan 2008 Results, 'The population estimate of CLic').",
       source_name = "AGE"
     ),
     RACE_ASIAN = list(
@@ -85,20 +85,20 @@ Chan_2008_maraviroc <- function() {
     # Dose / food effect coefficients on absorption
     qka          <- 0.173   ; label("Dose-power exponent on ka in Chan 2008 Eq 5 (unitless)")                           # Chan 2008 Table 4: theta_ka (dose exp) = 0.173 (RSE 22.9%)
     thetaka1     <- 0.547   ; label("Multiplicative food-vs-fasted ratio applied to ka in Eq 6 (unitless)")             # Chan 2008 Table 4: theta_ka1 = 0.547 (RSE 18.6%); 45.3% reduction under high-fat meal
-    thetaABSEmax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
-    thetaED50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
+    theta_abs_emax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
+    theta_ed50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
 
     # Race covariate effects (multiplicative-exponential: PARAM_i = PARAM_typ * exp(theta * RACE_ASIAN));
-    # age covariate effect (power form: CL_ic = CL_ic_typ * (AGE / 30)^e_age_q).
-    e_race_asian_eh <- -0.0948 ; label("Multiplicative-exponential Asian-vs-non-Asian effect on E_H (unitless)")        # Chan 2008 Table 4: Race effect on E_H = -0.0948 (RSE 15.0%); verified by back-calc from Table 5 F_HEP_Asian = 0.398
-    e_race_asian_vp <- -0.637  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on V_p (unitless)")        # Chan 2008 Table 4: Race effect on V_p = -0.637 (RSE 8.5%)
-    e_race_asian_q  <- -0.298  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on CL_ic (unitless)")      # Chan 2008 Table 4: Race effect on CL_ic = -0.298 (RSE 17.7%)
-    e_age_q         <- 0.349   ; label("Power exponent of AGE on CL_ic; reference 30 years (unitless)")                 # Chan 2008 Table 4: Age effect on CL_ic = 0.349 (RSE 28.3%); verified by back-calc CL_ic(60)/CL_ic(30) = (60/30)^0.349 = 1.274
+    # age covariate effect (power form: CL_ic = CL_ic_typ * (AGE / 30)^cov_age_q).
+    cov_race_asian_eh <- -0.0948 ; label("Multiplicative-exponential Asian-vs-non-Asian effect on E_H (unitless)")        # Chan 2008 Table 4: Race effect on E_H = -0.0948 (RSE 15.0%); verified by back-calc from Table 5 F_HEP_Asian = 0.398
+    cov_race_asian_vp <- -0.637  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on V_p (unitless)")        # Chan 2008 Table 4: Race effect on V_p = -0.637 (RSE 8.5%)
+    cov_race_asian_q  <- -0.298  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on CL_ic (unitless)")      # Chan 2008 Table 4: Race effect on CL_ic = -0.298 (RSE 17.7%)
+    cov_age_q         <- 0.349   ; label("Power exponent of AGE on CL_ic; reference 30 years (unitless)")                 # Chan 2008 Table 4: Age effect on CL_ic = 0.349 (RSE 28.3%); verified by back-calc CL_ic(60)/CL_ic(30) = (60/30)^0.349 = 1.274
 
     # Fixed structural anchors (Chan 2008 Table 4 and Methods)
     absemax <- fixed(1)     ; label("Maximum F_ABS; Eq 4; by the authors (fraction)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
-    fq      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
-    clr     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
+    q_liver      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
+    cl_renal     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
 
     # TAD-dependent residual error (Chan 2008 Eq 12). The error is additive on
     # log-transformed concentration: ln(Y) = ln(Cc) + W(TAD) * eps with var(eps)
@@ -132,25 +132,25 @@ Chan_2008_maraviroc <- function() {
     # (Chan 2008 Table 4 and Results: typical Asian E_H = 0.662 * exp(-0.0948) =
     # 0.6022; F_HEP_Asian = 1 - 0.6022 = 0.3978, matching Table 5 'F_HEP Asian =
     # 0.398' and CL_Asian = 35.89 + 12 = 47.89 L/h matching Table 5 47.88).
-    eh_typ_cov <- eh_pop_typ * exp(e_race_asian_eh * RACE_ASIAN)
+    eh_typ_cov <- eh_pop_typ * exp(cov_race_asian_eh * RACE_ASIAN)
     # IIV via Eq 9: logit(E_H_i) = logit(eh_typ_cov) + etalogiteh.
     # Compact algebraic form using the odds-ratio R = eh_typ_cov / (1 - eh_typ_cov):
     eh_ratio <- eh_typ_cov / (1 - eh_typ_cov) * exp(etalogiteh)
     eh       <- eh_ratio / (1 + eh_ratio)
 
     # ---- Clearance decomposition (Chan 2008 Eqs 2-3 + text) ----
-    clh  <- fq * eh        # Hepatic CL (Eq 2)
-    cl   <- clh + clr      # Total CL = CL_H + CL_R (Methods text)
+    clh  <- q_liver * eh        # Hepatic CL (Eq 2)
+    cl   <- clh + cl_renal      # Total CL = CL_H + CL_R (Methods text)
     fhep <- 1 - eh         # F_HEP = 1 - E_H (Eq 3)
 
     # ---- Volumes and inter-compartmental CL with race / age covariates ----
     # Race effects are multiplicative-exponential on linear PARAM scale; age
     # effect on CL_ic is a power form normalised to the median 30 y.
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * exp(e_race_asian_vp * RACE_ASIAN)
+    vp <- exp(lvp + etalvp) * exp(cov_race_asian_vp * RACE_ASIAN)
     q  <- exp(lq  + etalq)  *
-            exp(e_race_asian_q * RACE_ASIAN) *
-            (AGE / 30)^e_age_q
+            exp(cov_race_asian_q * RACE_ASIAN) *
+            (AGE / 30)^cov_age_q
 
     # ---- Absorption lag ----
     tlag_depot <- exp(ltlag)
@@ -163,8 +163,8 @@ Chan_2008_maraviroc <- function() {
     # ---- Dose-dependent F_ABS with food effects on ABSEmax and ED50 (Eqs 4, 7, 8) ----
     ed50_typ    <- exp(led50 + etaled50)
     hill        <- exp(lhill)
-    absemax_eff <- absemax * exp(thetaABSEmax * FED)
-    ed50_eff    <- ed50_typ * exp(thetaED50 * FED)
+    absemax_eff <- absemax * exp(theta_abs_emax * FED)
+    ed50_eff    <- ed50_typ * exp(theta_ed50 * FED)
     fabs        <- absemax_eff * DOSE^hill / (ed50_eff^hill + DOSE^hill)
 
     # ---- Total bioavailability F = F_HEP * F_ABS (Chan 2008 Eq 1) ----

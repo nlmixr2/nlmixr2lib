@@ -228,15 +228,15 @@ Agergaard_2025_tacrolimus <- function() {
 
     # Covariate effects on whole-blood PK -- Table 2 with the Discussion's
     # percentages confirming the fractional-shift form.
-    e_cyp3a5_nonexpr_cl <- -0.466; label("Fractional change in CL/F for a CYP3A5 non-expresser (unitless)") # Table 2: CYP3A5 non-expressor on CL/F = -0.466 (RSE 10.6%); Discussion '46.6% lower CL/F'
-    e_sexf_vc <- -0.345; label("Fractional change in Vc/F for a female (unitless)") # Table 2: Female on Vc/F = -0.345 (RSE 20.0%); Discussion '34.5% lower apparent oral Vc'
-    e_age_fdepot <- 0.0123; label("Exponential age coefficient on F, centred at 59 years (1/year)") # Table 2: Age on F = 0.0123 (RSE 25.8%); form from Figure 4A
+    cov_cyp3a5_nonexpr_cl <- -0.466; label("Fractional change in CL/F for a CYP3A5 non-expresser (unitless)") # Table 2: CYP3A5 non-expressor on CL/F = -0.466 (RSE 10.6%); Discussion '46.6% lower CL/F'
+    cov_sexf_vc <- -0.345; label("Fractional change in Vc/F for a female (unitless)") # Table 2: Female on Vc/F = -0.345 (RSE 20.0%); Discussion '34.5% lower apparent oral Vc'
+    cov_age_fdepot <- 0.0123; label("Exponential age coefficient on F, centred at 59 years (1/year)") # Table 2: Age on F = 0.0123 (RSE 25.8%); form from Figure 4A
 
     # PBMC layer (Equation 2): Cpbmc = R_C:PBMC * A_C / (Vc/F).
     lratio_pbmc_central <- log(1.96); label("PBMC:whole-blood concentration ratio R_C:PBMC, CYP3A5 expresser with >= 1 NR1I2-25385 C allele (unitless)") # Table 2: R_C:PBMC = 1.96 (RSE 4.97%), footnote f
-    e_cyp3a5_nonexpr_ratio_pbmc_central <- 0.424; label("Fractional change in R_C:PBMC for a CYP3A5 non-expresser (unitless)") # Table 2: CYP3A5 non-expressor on R_C:PBMC = 0.424 (RSE 20.8%); Discussion '42.4% higher'
-    e_nr1i2_hom_ratio_pbmc_central <- 0.607; label("Fractional change in R_C:PBMC for NR1I2-25385 TT (unitless)") # Table 2: NR1I2-25385C>T homozygous mutant = 0.607 (RSE 23.8%); Discussion '60.7% higher'
-    e_sample_rbc_contam_ratio_pbmc_central <- 0.709; label("Multiplier on R_C:PBMC for an erythrocyte-contaminated PBMC sample (unitless)") # Table 2: Erythrocyte dilution = 0.709 (RSE 8.58%); Results 3.2 '70.9% of R_C:PBMC without redness'
+    cov_cyp3a5_nonexpr_ratio_pbmc_central <- 0.424; label("Fractional change in R_C:PBMC for a CYP3A5 non-expresser (unitless)") # Table 2: CYP3A5 non-expressor on R_C:PBMC = 0.424 (RSE 20.8%); Discussion '42.4% higher'
+    cov_nr1i2_hom_ratio_pbmc_central <- 0.607; label("Fractional change in R_C:PBMC for NR1I2-25385 TT (unitless)") # Table 2: NR1I2-25385C>T homozygous mutant = 0.607 (RSE 23.8%); Discussion '60.7% higher'
+    cov_sample_rbc_contam_ratio_pbmc_central <- 0.709; label("Multiplier on R_C:PBMC for an erythrocyte-contaminated PBMC sample (unitless)") # Table 2: Erythrocyte dilution = 0.709 (RSE 8.58%); Results 3.2 '70.9% of R_C:PBMC without redness'
     boxcox_lratio_pbmc_central <- -2.50; label("Box-Cox shape parameter for the IIV on R_C:PBMC (unitless)") # Table 2: lambda = -2.50 (RSE 26.7%)
 
     # IIV -- Table 2 'IIV (%)' read as 100 * the eta standard deviation, so the
@@ -258,23 +258,23 @@ Agergaard_2025_tacrolimus <- function() {
     cyp3a5_nonexpr <- 1 - CYP3A5_EXPR
 
     # Whole-blood PK
-    cl <- exp(lcl + etalcl) * (1 + e_cyp3a5_nonexpr_cl * cyp3a5_nonexpr)
-    vc <- exp(lvc) * (1 + e_sexf_vc * SEXF)
+    cl <- exp(lcl + etalcl) * (1 + cov_cyp3a5_nonexpr_cl * cyp3a5_nonexpr)
+    vc <- exp(lvc) * (1 + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     mtt <- exp(lmtt + etalmtt)
     ka <- 1 / mtt
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot + etalfdepot) * exp(e_age_fdepot * (AGE - 59))
+    fdepot <- exp(lfdepot + etalfdepot) * exp(cov_age_fdepot * (AGE - 59))
 
     # PBMC:whole-blood ratio with a Box-Cox-transformed eta (Petersson 2009
     # form); lambda < 0 gives a long lower tail of R.
     bcLambda <- boxcox_lratio_pbmc_central
     phi_lratio_pbmc_central <- ((exp(etalratio_pbmc_central))^bcLambda - 1) / bcLambda
     ratio_pbmc_central <- exp(lratio_pbmc_central + phi_lratio_pbmc_central) *
-      (1 + e_cyp3a5_nonexpr_ratio_pbmc_central * cyp3a5_nonexpr) *
-      (1 + e_nr1i2_hom_ratio_pbmc_central * SNP_NR1I2_RS3814055_HOM) *
-      (1 - SAMPLE_RBC_CONTAM + e_sample_rbc_contam_ratio_pbmc_central * SAMPLE_RBC_CONTAM)
+      (1 + cov_cyp3a5_nonexpr_ratio_pbmc_central * cyp3a5_nonexpr) *
+      (1 + cov_nr1i2_hom_ratio_pbmc_central * SNP_NR1I2_RS3814055_HOM) *
+      (1 - SAMPLE_RBC_CONTAM + cov_sample_rbc_contam_ratio_pbmc_central * SAMPLE_RBC_CONTAM)
 
     kel <- cl / vc
     k12 <- q / vc

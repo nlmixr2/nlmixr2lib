@@ -17,7 +17,7 @@ Blackman_2026_methotrexate <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate (Methods 'Data and processing': 'Weight, height, and BSA varied over time and were also included as time-varying covariates in the popPK modeling'). Normalized to the cohort median of 1.97 m^2, which matches the Table 1 median BSA of 1.97 m^2 in both the training and test datasets. Enters every one of the six disposition parameters: the exponent on CL (`e_bsa_cl`) is estimated at 0.61, while the exponents on V1, Q2, V2, Q3, and V3 are fixed at 1 per Methods 'Population PK analysis': 'The effect of BSA on clearance was estimated, whereas its effect on all other PK parameters was fixed with an exponent of 1.' Cohort BSA range 1.32-3.01 m^2 (Table 1).",
+      notes = "Time-varying covariate (Methods 'Data and processing': 'Weight, height, and BSA varied over time and were also included as time-varying covariates in the popPK modeling'). Normalized to the cohort median of 1.97 m^2, which matches the Table 1 median BSA of 1.97 m^2 in both the training and test datasets. Enters every one of the six disposition parameters: the exponent on CL (`cov_bsa_cl`) is estimated at 0.61, while the exponents on V1, Q2, V2, Q3, and V3 are fixed at 1 per Methods 'Population PK analysis': 'The effect of BSA on clearance was estimated, whereas its effect on all other PK parameters was fixed with an exponent of 1.' Cohort BSA range 1.32-3.01 m^2 (Table 1).",
       source_name = "BSA"
     ),
     CREAT = list(
@@ -25,7 +25,7 @@ Blackman_2026_methotrexate <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate measured concurrently with the methotrexate concentrations; when no concurrent value existed the closest available value was carried (Methods 'Data and processing': 'SCR concentrations, typically measured concurrently with MTX concentrations, were used as a time-varying covariate. If an SCR measurement was not available at the time of MTX sampling, the closest available value was used'). Source values were reported in mg/dL and converted to umol/L by the authors; this model expects umol/L. Normalized to 68.08 umol/L in the Table 2 Final Model equation, close to but not identical with the Table 1 training-set median of 68.5 umol/L (overall median 68.1 umol/L) -- the model's centering constant is the per-record median rather than the per-subject median. Cohort range 44.2-132 umol/L (Table 1). Enters clearance only, as a power term with the estimated exponent `e_creat_cl` = -0.56.",
+      notes = "Time-varying covariate measured concurrently with the methotrexate concentrations; when no concurrent value existed the closest available value was carried (Methods 'Data and processing': 'SCR concentrations, typically measured concurrently with MTX concentrations, were used as a time-varying covariate. If an SCR measurement was not available at the time of MTX sampling, the closest available value was used'). Source values were reported in mg/dL and converted to umol/L by the authors; this model expects umol/L. Normalized to 68.08 umol/L in the Table 2 Final Model equation, close to but not identical with the Table 1 training-set median of 68.5 umol/L (overall median 68.1 umol/L) -- the model's centering constant is the per-record median rather than the per-subject median. Cohort range 44.2-132 umol/L (Table 1). Enters clearance only, as a power term with the estimated exponent `cov_creat_cl` = -0.56.",
       source_name = "SCR"
     ),
     SEXF = list(
@@ -33,7 +33,7 @@ Blackman_2026_methotrexate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Non-time-varying covariate (Methods 'Data and processing': 'age, which changed minimally over the data collection period, and sex were treated as non-time-varying covariates'). The Table 2 Final Model equation carries the female indicator directly as exp(theta9 * I(female)), so male is the reference category and no value inversion is needed. 60.0% female in the training dataset used to fit this model, 55.8% female overall (Table 1). See the model file comment on `e_sexf_cl` and the vignette Errata for the internal inconsistency between the near-zero point estimate and the reported drop in objective function value.",
+      notes = "Non-time-varying covariate (Methods 'Data and processing': 'age, which changed minimally over the data collection period, and sex were treated as non-time-varying covariates'). The Table 2 Final Model equation carries the female indicator directly as exp(theta9 * I(female)), so male is the reference category and no value inversion is needed. 60.0% female in the training dataset used to fit this model, 55.8% female overall (Table 1). See the model file comment on `cov_sexf_cl` and the vignette Errata for the internal inconsistency between the near-zero point estimate and the reported drop in objective function value.",
       source_name = "Sex"
     ),
     OCC = list(
@@ -88,8 +88,8 @@ Blackman_2026_methotrexate <- function() {
     # restated in the Results 'Population PK model' display equation as
     #   CL_ij = theta1 * (BSA_ij/1.97)^theta7 * (SCR_ij/68.08)^theta8
     #           * exp(theta9 * I(female)_i) * exp(eta_iCL + delta_iCL).
-    e_bsa_cl   <-  0.61 ; label("Power exponent on (BSA / 1.97 m^2) for CL (unitless)")                            # Table 2 Final Model theta7 = 0.61 (SE 0.14) [0.39,0.95]
-    e_creat_cl <- -0.56 ; label("Power exponent on (CREAT / 68.08 umol/L) for CL (unitless)")                      # Table 2 Final Model theta8 = -0.56 (SE 0.08); CI printed as [-0.42,-0.74], i.e. upper bound first
+    cov_bsa_cl   <-  0.61 ; label("Power exponent on (BSA / 1.97 m^2) for CL (unitless)")                            # Table 2 Final Model theta7 = 0.61 (SE 0.14) [0.39,0.95]
+    cov_creat_cl <- -0.56 ; label("Power exponent on (CREAT / 68.08 umol/L) for CL (unitless)")                      # Table 2 Final Model theta8 = -0.56 (SE 0.08); CI printed as [-0.42,-0.74], i.e. upper bound first
     # NOTE -- paper-internal inconsistency, transcribed as printed and NOT
     # adjusted. theta9 = 0.01 with SE 0.05 gives female CL only 1.0% above male
     # and a 95% CI [-0.08,0.11] that comfortably spans zero, yet the paper
@@ -99,7 +99,7 @@ Blackman_2026_methotrexate <- function() {
     # OFV (25.7 units)'). The estimate and its SE are mutually consistent
     # (0.01 +/- 1.96*0.05 = [-0.088,0.108], matching the printed CI), so the
     # printed point estimate is used. See the vignette Errata section.
-    e_sexf_cl  <-  0.01 ; label("Exponential effect of female sex on CL; male = reference (unitless)")             # Table 2 Final Model theta9 = 0.01 (SE 0.05) [-0.08,0.11]
+    cov_sexf_cl  <-  0.01 ; label("Exponential effect of female sex on CL; male = reference (unitless)")             # Table 2 Final Model theta9 = 0.01 (SE 0.05) [-0.08,0.11]
 
     # BSA exponents on the remaining five disposition parameters, fixed at 1 by
     # the authors rather than estimated. Methods 'Population PK analysis': 'The
@@ -108,11 +108,11 @@ Blackman_2026_methotrexate <- function() {
     # due to the lack of a clear physiological rationale for alternative BSA
     # scaling and to preserve model parsimony.' Table 2 prints the exponent
     # literally as a superscript 1 on each of the V1/Q2/V2/Q3/V3 rows.
-    e_bsa_vc  <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for V1 (unitless)")                          # Table 2 Final Model 'V1 = theta2 x (BSA/1.97)^1'
-    e_bsa_q   <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for Q2 (unitless)")                          # Table 2 Final Model 'Q2 = theta3 x (BSA/1.97)^1'
-    e_bsa_vp  <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for V2 (unitless)")                          # Table 2 Final Model 'V2 = theta4 x (BSA/1.97)^1'
-    e_bsa_q2  <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for Q3 (unitless)")                          # Table 2 Final Model 'Q3 = theta5 x (BSA/1.97)^1'
-    e_bsa_vp2 <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for V3 (unitless)")                          # Table 2 Final Model 'V3 = theta6 x (BSA/1.97)^1'
+    cov_bsa_vc  <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for V1 (unitless)")                          # Table 2 Final Model 'V1 = theta2 x (BSA/1.97)^1'
+    cov_bsa_q   <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for Q2 (unitless)")                          # Table 2 Final Model 'Q2 = theta3 x (BSA/1.97)^1'
+    cov_bsa_vp  <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for V2 (unitless)")                          # Table 2 Final Model 'V2 = theta4 x (BSA/1.97)^1'
+    cov_bsa_q2  <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for Q3 (unitless)")                          # Table 2 Final Model 'Q3 = theta5 x (BSA/1.97)^1'
+    cov_bsa_vp2 <- fixed(1) ; label("Power exponent on (BSA / 1.97 m^2) for V3 (unitless)")                          # Table 2 Final Model 'V3 = theta6 x (BSA/1.97)^1'
 
     # Inter-individual variability. Table 2 heads these rows 'omega<param>
     # (%CV)' and the Table 2 footnote states the etas 'follow a lognormal
@@ -171,13 +171,13 @@ Blackman_2026_methotrexate <- function() {
     #    disposition parameters carry BSA with the exponent fixed at 1 plus
     #    their own etas. Reference covariates: BSA 1.97 m^2, SCR 68.08 umol/L,
     #    male sex.
-    cl  <- exp(lcl  + etalcl + iov_cl) * (BSA / 1.97)^e_bsa_cl *
-      (CREAT / 68.08)^e_creat_cl * exp(e_sexf_cl * SEXF)
-    vc  <- exp(lvc  + etalvc)  * (BSA / 1.97)^e_bsa_vc
-    q   <- exp(lq   + etalq)   * (BSA / 1.97)^e_bsa_q
-    vp  <- exp(lvp  + etalvp)  * (BSA / 1.97)^e_bsa_vp
-    q2  <- exp(lq2  + etalq2)  * (BSA / 1.97)^e_bsa_q2
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.97)^e_bsa_vp2
+    cl  <- exp(lcl  + etalcl + iov_cl) * (BSA / 1.97)^cov_bsa_cl *
+      (CREAT / 68.08)^cov_creat_cl * exp(cov_sexf_cl * SEXF)
+    vc  <- exp(lvc  + etalvc)  * (BSA / 1.97)^cov_bsa_vc
+    q   <- exp(lq   + etalq)   * (BSA / 1.97)^cov_bsa_q
+    vp  <- exp(lvp  + etalvp)  * (BSA / 1.97)^cov_bsa_vp
+    q2  <- exp(lq2  + etalq2)  * (BSA / 1.97)^cov_bsa_q2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.97)^cov_bsa_vp2
 
     # 3. Micro-constants.
     kel <- cl / vc

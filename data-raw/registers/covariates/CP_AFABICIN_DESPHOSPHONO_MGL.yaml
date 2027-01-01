@@ -1,0 +1,30 @@
+names:
+- CP_AFABICIN_DESPHOSPHONO_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Instantaneous total plasma concentration of afabicin desphosphono, the
+  active moiety of the FabI-inhibitor prodrug afabicin, supplied as a time-varying
+  covariate column rather than computed from a coupled PK model. Drives the in vivo
+  arm of a bacterial time-kill PD model after conversion to the unbound concentration
+  inside the model.
+example_models:
+- Saporta_2024_afabicin_invitro_mouse.R
+- Saporta_2026_afabicin_invitro_mouse.R
+notes: 'Reference: multiplied by the in-file unbound fraction (`fu = 0.02` in mouse
+  plasma) to give the unbound concentration `C` that enters the sigmoid Emax kill
+  `Emax(t) * C^hill / (EC50^hill + C^hill)` and the adaptation onset `kon * C` (Saporta
+  2024 Eqs 3-5). Set to 0 for growth-control animals and outside the exposure window.
+  Specific scope; afabicin-desphosphono-specific. Follows the `CP_<drug>_<units>`
+  precedent, and like `CP_PROPRANOLOL_NGML` the upstream PK model is unpublished:
+  Saporta 2024 derived the profiles from the mouse PK model of Bader 2017 (ASM Microbe
+  abstract 2176), whose structure is printed in Saporta 2026 (doi:10.1128/aac.00959-25)
+  Supplementary text 2 -- IP depot, absorption transit, two-compartment afabicin desphosphono
+  with an afabicin-to-desphosphono conversion factor -- but whose parameter values
+  appear in no published source. Total, not unbound: the unbound fraction is a model
+  parameter so a user can pair the column with any total-concentration PK model. Carries
+  the active moiety, not the prodrug: Saporta 2024 assumed no killing effect of afabicin
+  itself.'
+gloss: canonical for instantaneous total afabicin desphosphono plasma concentration
+  as a time-varying antibacterial PD driver
+section: Drug exposure metrics

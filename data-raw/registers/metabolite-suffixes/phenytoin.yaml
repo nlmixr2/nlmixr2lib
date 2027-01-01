@@ -1,0 +1,24 @@
+names:
+- phenytoin
+role: Phenytoin, the active anticonvulsant moiety formed when the phosphate-ester
+  prodrug fosphenytoin is hydrolysed by phosphatases (one mole of fosphenytoin gives
+  one mole of phenytoin). Used as the metabolite suffix on `central_phenytoin` /
+  `peripheral1_phenytoin` compartments, `lvmax_phenytoin` / `lkm_phenytoin` /
+  `lvc_phenytoin` parameters and the unbound-concentration output `Cu_phenytoin` in
+  joint prodrug + active-moiety popPK models where fosphenytoin itself is carried
+  as a state and therefore keeps the canonical unsuffixed `central` / `Cc` names.
+source_aliases:
+- alias: PHT
+  note: '`PHT` / `Upht` (unbound phenytoin), the abbreviations of the FDA 2017 Cerebyx
+    pediatric review (Table 5 `propUpht24`, `addUpht28`).'
+  from: header
+example_models: FDA_2017_fosphenytoin.R
+notes: Spelled out rather than abbreviated to `pht`, because a new token is written
+  in full. Apply the suffix only when the fosphenytoin prodrug is itself a modelled
+  state, per the rule that the parent / dosed species keeps the canonical names;
+  models that dose phenytoin directly or treat fosphenytoin as an instantaneous
+  source of phenytoin without a fosphenytoin state (`Tanaka_2012_phenytoin.R`, whose
+  fosphenytoin state is the `depot`; `Hennig_2015_phenytoin.R`) keep phenytoin as
+  the bare `central` / `Cc`.
+gloss: canonical phenytoin suffix
+section: Metabolite / sibling-drug / payload suffixes

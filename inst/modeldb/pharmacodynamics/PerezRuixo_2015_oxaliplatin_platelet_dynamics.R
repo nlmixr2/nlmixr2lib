@@ -280,14 +280,12 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # RESIDUAL ERROR - Perez-Ruixo 2015 Methods 'Statistical Model'.
     # 'Residual variability in platelet counts was evaluated using an
     # additive error model after natural logarithmic transformation of the
-    # observations and model predictions'. Because a NONMEM additive
-    # error on the log scale is proportional in nlmixr2's linear space,
-    # this is encoded as prop(propSd).
+    # observations and model predictions' (lognormal residual).
     # Reported epsilon CV = 25.5% (Table I row 'Residual variability').
     # ------------------------------------------------------------------
 
-    propSd <- 0.255
-    label("Proportional residual error on observed platelet count; equivalent to the paper's 'additive on log-scale' 25.5% CV epsilon (fraction)")                                                                       # Perez-Ruixo 2015 Table I: residual epsilon = 25.5% (RSE 9.98%)
+    expSd <- 0.255
+    label("Residual SD on the log scale, observed platelet count (unitless)")                                                                       # Perez-Ruixo 2015 Table I: residual epsilon = 25.5% (RSE 9.98%)
   })
 
   model({
@@ -365,11 +363,9 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ---- 7. Observation ----
     # Observed PLT is the sum of the five transit compartments (Perez-Ruixo
     # 2015 Eq. 6, transfusion contribution omitted in this port; see
-    # description). Proportional
-    # residual encodes the paper's 'additive on log-scale' error model
-    # (Methods 'Statistical Model'; a NONMEM additive error on the
-    # log scale is proportional in nlmixr2's linear space).
+    # description). The lognormal residual encodes the paper's 'additive on
+    # log-scale' error model (Methods 'Statistical Model').
     PLT <- plt_total
-    PLT ~ prop(propSd)
+    PLT ~ lnorm(expSd)
   })
 }

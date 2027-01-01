@@ -1,0 +1,8 @@
+names:
+- irinotecan
+role: Irinotecan drug-name suffix for combination K-PD compartments and rate constants
+  (`depot_kpd_irinotecan`, `lkel_irinotecan`, `kel_irinotecan`).
+example_models: Wilson_2015_sunitinib_irinotecan_mouse.R
+notes: Full INN name (lowercase) for the same reason as `sunitinib`.
+gloss: canonical irinotecan K-PD drug-name suffix
+section: K-PD virtual drug compartments

@@ -1,0 +1,27 @@
+names:
+- DOSE_TBPPI_MG
+type: continuous
+scope: specific
+units: mg
+description: Administered dose of the oral carbapenem pro-drug tebipenem pivoxil hydrobromide
+  (TBP-PI-HBr) carried on each record, in milligrams of pro-drug (not of the active
+  moiety tebipenem). Time-fixed per subject in fixed-dose designs and time-varying
+  in crossover designs where the same subject receives more than one dose level.
+source_aliases:
+- alias: DOSEMG
+  note: '`DOSEMG` -- the column name printed in Ganesan 2023 Eq. 6.'
+  from: bullet
+example_models: Ganesan_2023_tebipenem.R
+notes: 'Reference: used as a normalized linear term `(DOSE_TBPPI_MG / 1200)` inside
+  a gated covariate effect, where 1200 mg is the high dose of the study SPR994-104
+  crossover. A drug-specific member of the `DOSE_<drug>_<units>` family, preferred
+  here over the general `DOSE` canonical for two reasons. First, the dose recorded
+  is pro-drug mass, so every apparent PK parameter estimated against it is conditioned
+  on the pro-drug-to-active-moiety mass ratio and on the (unmeasured, presumed near-complete)
+  conversion fraction -- a drug-specific caveat worth carrying in the column name.
+  Second, rxode2''s event-table translator (`etTrans`) consumes a column literally
+  named `DOSE` and does not expose it to `model` as a covariate, so a model that reads
+  the dose level as a covariate must use a distinguishable name or supply it through
+  `params`.'
+gloss: canonical for administered tebipenem pivoxil hydrobromide dose level
+section: Drug exposure metrics

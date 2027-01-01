@@ -1,0 +1,19 @@
+names:
+- RACE_ASIAN_SOUTHCENTRAL
+type: binary
+scope: specific
+units: (binary)
+description: South / Central Asian race indicator (Indian, Pakistani, Bangladeshi,
+  Sri Lankan, Nepali, or Central Asian heritage)
+reference_category: '0 (non-South/Central Asian: White, Black, East Asian, Other)'
+example_models: Farrell_2014_eltrombopag.R
+notes: 'Multiplicative fractional change on Vc/F: South/Central Asian CLD patients
+  have an apparent central volume of distribution approximately 3-fold higher than
+  all other races (Farrell 2014 Table 3: ''Vc/F ~ South/Central Asians'' multiplier
+  2.98, 95% CI 2.21-3.75). Farrell 2014 Discussion attributes this to lower median
+  serum albumin (29 vs 35 umol/L in non-S/C-Asian CLD patients) and to a higher proportion
+  of serial-sampling subjects in the South/Central Asian subgroup of Study 3. In the
+  source data set, 21 of the 41 PK-substudy patients in Study 3 (51%) were South/Central
+  Asian.'
+gloss: canonical for south / Central Asian race indicator
+section: Race / ethnicity

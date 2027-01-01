@@ -1,0 +1,14 @@
+names:
+- prob_hepatotoxicity
+role: Probability (0..1) that a patient experiences grade >= 1 hepatotoxicity, a sponsor-defined
+  grouped adverse event of special interest, in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A grouped
+  AESI term, not a single laboratory value: broader than `prob_alt_increase`, `prob_ast_increase`
+  or `prob_bilirubin_increase`, and distinct from `prob_liver_enzyme_increase` (grouped
+  enzyme elevations only).'
+gloss: canonical any-grade hepatotoxicity adverse-event probability output
+section: Paper-specific PD-endpoint output states

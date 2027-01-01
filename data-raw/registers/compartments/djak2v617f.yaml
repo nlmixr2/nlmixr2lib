@@ -1,0 +1,27 @@
+names:
+- djak2v617f
+role: 'Change from baseline in the JAK2 V617F variant allele burden of a patient with
+  a Philadelphia-chromosome-negative myeloproliferative neoplasm, in PERCENTAGE POINTS
+  on the linear scale, used as the observation variable of a direct (algebraic, non-ODE)
+  exposure-response model. NEGATIVE values are the desired direction: they mean the
+  neoplastic clone carrying the driver mutation has shrunk as a fraction of hematopoiesis.
+  This is a molecular / disease-modification endpoint, not a hematologic one -- it
+  measures depletion of the mutant clone itself rather than normalisation of the blood
+  counts the clone drives.'
+example_models:
+- Qin_2025_ropeginterferon_jak2_week24.R
+- Qin_2025_ropeginterferon_jak2_week52.R
+notes: 'Not an ODE state -- the founding models have no `d/dt()` at all -- so a model
+  using `djak2v617f` needs no `compartmentData` entry for it. Follows the `d<quantity>`
+  change-from-baseline output shape founded by `ddbp` and extended by `d_viral_load`
+  and `dmcp1`; a future model of the ABSOLUTE allele burden, or of a clonal-dynamics
+  ODE, should register a sibling `jak2v617f` rather than overload this name. **The
+  scale is percentage POINTS, not a fraction and not a per-cent change from baseline**:
+  a patient going from a 60% to a 40% allele burden has `djak2v617f = -20`, not -0.20
+  and not -33. Because the endpoint is a change, a model predicting it needs the patient''s
+  baseline allele burden only if an absolute post-treatment burden is wanted; that
+  baseline is a separate covariate column. Name carries the specific variant (V617F)
+  because allele burden is variant-specific and the same patient may carry other JAK2
+  abnormalities, such as exon 12 mutations, that are assayed separately.'
+gloss: canonical change-from-baseline JAK2 V617F allele-burden PD output
+section: Paper-specific PD-endpoint output states

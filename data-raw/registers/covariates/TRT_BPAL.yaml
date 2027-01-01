@@ -1,0 +1,25 @@
+names:
+- TRT_BPAL
+- TRT_BPALC
+- TRT_BPALM
+type: binary
+scope: specific
+units: (binary)
+description: Binary randomised-arm indicators for the three experimental 24-week all-oral
+  regimens of the TB-PRACTECAL trial (NCT02589782) for rifampicin-resistant pulmonary
+  tuberculosis. `TRT_BPAL` = 1 for BPaL (bedaquiline, pretomanid, linezolid); `TRT_BPALC`
+  = 1 for BPaLC (BPaL plus clofazimine); `TRT_BPALM` = 1 for BPaLM (BPaL plus moxifloxacin).
+  All three 0 = the locally accepted standard-of-care arm.
+reference_category: 0 for all three (standard-of-care arm). The three indicators are
+  mutually exclusive.
+source_aliases:
+- alias: BPaLArm
+  note: '`BPaLArm`, `BPaLCArm`, `BPaLMArm` -- Nyang''wa 2026 analysis-dataset columns
+    (the authors'' deposited nlmixr2 fit ''MGIT-TTP_final_model'').'
+  from: bullet
+example_models: Nyangwa_2026_bpal_ttp.R
+notes: Members of the `TRT_<...>` trial-arm family, keeping the trial's regimen acronyms.
+  The arms stay separate columns even where a model pools two of them in one estimate,
+  so a dataset can still tell them apart; a model that pools arms sums the indicators.
+gloss: canonical for TB-PRACTECAL randomised-arm indicators
+section: Formulation / assay / study

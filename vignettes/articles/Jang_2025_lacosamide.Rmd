@@ -61,21 +61,21 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F, CYP2C19 normal + intermediate) | log(1.78) L/h | Supplementary Table 2, theta1 (RSE 3.0%); Results |
-| `e_cyp2c19_pm_cl` | 1.43 / 1.78 | Supplementary Table 2, theta2 = 1.43 L/h (RSE 7.4%) over theta1 |
-| `e_conmed_cbz_cl` | 0.771 | Supplementary Table 2, theta3 (RSE 35.4%); Results |
-| `e_conmed_pb_cl` | 0.467 | Supplementary Table 2, theta4 (RSE 45.6%); Results |
-| `e_crcl_cl` | 0.579 | Supplementary Table 2, theta5 (RSE 13.7%); Results |
+| `cov_cyp2c19_pm_cl` | 1.43 / 1.78 | Supplementary Table 2, theta2 = 1.43 L/h (RSE 7.4%) over theta1 |
+| `cov_conmed_cbz_cl` | 0.771 | Supplementary Table 2, theta3 (RSE 35.4%); Results |
+| `cov_conmed_pb_cl` | 0.467 | Supplementary Table 2, theta4 (RSE 45.6%); Results |
+| `cov_crcl_cl` | 0.579 | Supplementary Table 2, theta5 (RSE 13.7%); Results |
 | `lvc` (V/F) | fixed(log(41.6)) L | Supplementary Table 2, theta6 (fixed; Methods) |
-| `e_bsa_vc` | fixed(1.37) | Supplementary Table 2, theta7 (fixed; Methods) |
+| `cov_bsa_vc` | fixed(1.37) | Supplementary Table 2, theta7 (fixed; Methods) |
 | `lka` | fixed(log(6.47)) 1/h | Supplementary Table 2, theta8 (fixed; Methods) |
-| `lfsaliva` | log(1.44) | Supplementary Table 2, theta9 (RSE 4.0%); Results; Discussion |
+| `lkp_saliva` | log(1.44) | Supplementary Table 2, theta9 (RSE 4.0%); Results; Discussion |
 | `etalcl` | 0.05510 = log(1 + 0.238^2) | Supplementary Table 2, omega CL/F = 23.8 %CV |
 | `propSd` (blood) | 0.270 | Supplementary Table 2, sigma blood,prop |
 | `propSd_Csaliva` | 0.407 | Supplementary Table 2, sigma saliva,prop |
 | CL/F equation | `(theta1 or theta2) * (1 + theta3*CBZ + theta4*PB) * (CLcr/107)^theta5` | Supplementary Table 2 structure row; Results |
 | V/F equation | `theta6 * (BSA/1.856)^theta7` | Supplementary Table 2 structure row |
 | One compartment, first-order absorption | `d/dt(depot)`, `d/dt(central)` | Figure 2A; Results |
-| Saliva concentration | `Csaliva = fsaliva * Cc` | Figure 2A; Results |
+| Saliva concentration | `Csaliva = kp_saliva * Cc` | Figure 2A; Results |
 
 # Typical-value check against the closed form
 

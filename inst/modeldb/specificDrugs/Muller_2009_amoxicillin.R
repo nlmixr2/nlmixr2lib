@@ -28,6 +28,10 @@ Muller_2009_amoxicillin <- function() {
   # after the ADVAN5 slot indices, following the precedent set by
   # Fauchet_2015_lopinavir_placental.R ("fetal", "amniotic").
   paper_specific_compartments <- c("cord_venous", "neonate")
+  paper_specific_parameters <- c(
+    "lk41",
+    "lk50"
+  )
 
   compartmentData <- list(
     central = list(
@@ -278,7 +282,7 @@ Muller_2009_amoxicillin <- function() {
     # 'An increase in V1 of 4.2% per week was found and was incorporated
     # into the model.' theta12 is not tabulated; 0.042 comes from that
     # sentence. Not reported with a standard error.
-    e_ga_vc <- 0.042; label("Fractional change in V1 per week of gestational age above 36.8 weeks (1/week)")  # Results paragraph 4
+    cov_ga_vc <- 0.042; label("Fractional change in V1 per week of gestational age above 36.8 weeks (1/week)")  # Results paragraph 4
 
     # Interindividual variability. Table 2's 'Variance model parameters'
     # block reports variances on the log scale: an exponential (log-normal)
@@ -314,7 +318,7 @@ Muller_2009_amoxicillin <- function() {
     #   V1 = theta2 * [1 + theta12 * (GA - 36.8)] * exp(eta2)
     # 36.8 weeks is the study-population median, printed in the equation
     # itself (Muller 2009 Results paragraph 4).
-    vc  <- exp(lvc + etalvc) * (1 + e_ga_vc * (GA - 36.8))
+    vc  <- exp(lvc + etalvc) * (1 + cov_ga_vc * (GA - 36.8))
 
     cl  <- exp(lcl + etalcl)
     vp  <- exp(lvp)

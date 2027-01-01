@@ -1,0 +1,29 @@
+names:
+- UGT2B15_STAR2_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary germline genotype indicator for the UGT2B15*1/*2 heterozygote
+  group. 1 = subject carries exactly one UGT2B15*2 allele (diplotype *1/*2); 0 = otherwise
+  (the union of *1/*1 wild-type homozygotes and *2/*2 homozygous carriers; the paired
+  indicator `UGT2B15_STAR2_HOM` flags the *2/*2 group, and `UGT2B15_MISSING` flags
+  subjects whose genotype was never collected). Time-fixed per subject. UGT2B15*2
+  is the reduced-glucuronidation variant allele, so *2 carriers clear UGT2B15 substrates
+  more slowly and have higher exposure.
+reference_category: 0 (UGT2B15*1/*1 wild-type homozygote), which is realised when
+  `UGT2B15_STAR2_HET`, `UGT2B15_STAR2_HOM` and `UGT2B15_MISSING` are all 0.
+example_models:
+- Stringer_2014_sipoglitazar.R
+- Stringer_2013_sipoglitazar.R
+notes: 'Follows the `CYP2D6_STAR10_HET` / `CYP2D6_STAR10_HOM`, `CYP3A5_STAR1_HET`
+  / `CYP3A5_STAR1_HOM` and `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` precedents --
+  paired binary indicators for a three-level germline diplotype with an implicit wild-type
+  reference. The `_STAR2_` token names the variant-allele orientation, matching the
+  source paper''s star-allele nomenclature. Distinct from the `UGT2B17_EM` / `UGT2B17_PM`
+  phenotype canonicals: those encode an inferred metabolizer PHENOTYPE from a whole-gene
+  deletion locus, whereas these encode the assayed UGT2B15 DIPLOTYPE directly, which
+  is what Stringer 2014 reports and stratifies clearance on. Use `UGT2B15_MISSING`
+  alongside these two when the source paper handles ungenotyped subjects as their
+  own stratum rather than imputing them as wild-type.'
+gloss: canonical for UGT2B15*2 heterozygote indicator
+section: Pharmacogenomic SNPs

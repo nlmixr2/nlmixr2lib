@@ -1,0 +1,38 @@
+names:
+- FORM_SYRUP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the modelled drug as an oral syrup or liquid-suspension
+  formulation (paediatric or extemporaneously-compounded oral suspension); 0 = subject
+  received the comparator solid oral formulation (typically a capsule, but document
+  the per-paper comparator in `covariateData[[FORM_SYRUP]]$notes`). Per-dose-occasion
+  indicator in principle; in paediatric cohorts often time-fixed per subject by clinical
+  convention.
+reference_category: '0 (per-paper non-syrup comparator: capsule in Nanga 2019 tacrolimus;
+  tablet in Sarashina 2005 epinastine).'
+source_aliases:
+- alias: FORM
+  note: '`FORM` (dry syrup vs tablet) -- used in `Sarashina_2005_epinastine.R` (Table
+    4 theta_9 multiplier on CL/F: dry-syrup / tablet ratio 1.06; paediatric arm received
+    dry syrup only, adult arm received tablet or dry syrup).'
+  from: bullet
+example_models:
+- Nanga_2019_tacrolimus_metaanalysis.R
+- Sarashina_2005_epinastine.R
+- Isla_2024_fosfomycinCalcium.R
+notes: 'Specific scope because the comparator solid-oral reference is paper-defined
+  (capsule in Nanga 2019 and Isla 2024, tablet in Sarashina 2005) and because the
+  affected parameter differs by paper (bioavailability in Nanga 2019, apparent clearance
+  in Sarashina 2005, absorption rate and lag time in Isla 2024). Distinct from `FORM_SUSPENSION`
+  (Svensson 2018: tablets extemporaneously suspended in water at bedside immediately
+  before swallowing -- same tablet swallowed two different ways, where the manipulation
+  affects MAT rather than F) because here the contrast is between two distinct drug
+  products (commercial capsules vs paediatric syrup / suspension). Distinct from `FORM_CAPSULE`,
+  `FORM_TABLET`, and `FORM_POWDER`, which compare those solid-oral forms against a
+  liquid solution or against each other. Future paediatric-syrup / oral-suspension
+  formulation comparisons should reuse this canonical; if a future model contrasts
+  syrup against tablet (rather than capsule), extend the per-model notes rather than
+  registering a sibling canonical.'
+gloss: canonical for oral syrup / liquid-suspension formulation indicator
+section: Formulation / assay / study

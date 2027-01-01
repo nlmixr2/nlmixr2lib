@@ -1,0 +1,33 @@
+names:
+- RENALIMP_MILD
+type: binary
+scope: general
+units: (binary)
+description: 1 = mild renal impairment, 0 = normal renal function or any non-mild
+  category. Binary categorical indicator used by source papers that test renal-impairment
+  status as a discrete covariate rather than via continuous creatinine clearance (`CRCL`).
+  The classification scheme that defines "mild" is paper-specific and must be documented
+  in per-model `covariateData[[RENALIMP_MILD]]$notes`. A common scheme (used by Carlsson
+  Petri 2018 and mirrored in FDA / EMA labeling guidance for renal-impairment PK)
+  is eGFR 60-89 mL/min/1.73 m^2 as mild versus eGFR >= 90 mL/min/1.73 m^2 as normal.
+reference_category: 0 (normal renal function; the moderate / severe categories are
+  typically encoded as separate `RENALIMP_MOD` / `RENALIMP_SEV` indicators alongside
+  this one, with all three set to 0 for the normal-renal-function reference).
+source_aliases:
+- alias: RENAL
+  note: '`RENAL` (multi-level categorical with mild as one level; decompose to binary
+    indicators) -- used in `CarlssonPetri_2018_semaglutide.R` (Carlsson Petri 2018
+    Methods ''Renal impairment groups were categorized [by estimated glomerular filtration
+    rate (eGFR)] as normal function (eGFR >= 90 ml/min/1.73 m^2), mild (eGFR = 60-89
+    ml/min/1.73 m^2), moderate (eGFR = 30-59 ml/min/1.73 m^2), or severe (eGFR < 30
+    ml/min/1.73 m^2) renal impairment'').'
+  from: bullet
+example_models: CarlssonPetri_2018_semaglutide.R
+notes: Sister canonical to `RENALIMP_MOD` and `RENALIMP_SEV`; the trio decomposes
+  a four-level renal-function classification (normal / mild / moderate / severe) into
+  three binary indicators with normal as the implicit reference. Follows the `HEPIMP_*`
+  family precedent (mild / moderate / severe as parallel binary canonicals). Companion
+  to continuous `CRCL`. Founded alongside the CarlssonPetri_2018_semaglutide extraction
+  where all three renal-impairment categories were tested simultaneously.
+gloss: canonical for mild renal impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

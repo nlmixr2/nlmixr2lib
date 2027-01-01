@@ -1,0 +1,16 @@
+names:
+- FENTANYL_GE2_DAILY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the participant reported using fentanyl at least twice per day at
+  baseline, 0 = less often or not at all. Subject-level, time-fixed substance-use-history
+  flag.
+reference_category: 0 (fentanyl less than twice daily or none).
+example_models: Lohmer_2026_buprenorphine_craving.R
+notes: A frequency threshold within daily use; see `FENTANYL_DAILY`. Lohmer 2026 imputed
+  it as 0 for the 2015-2016 study. A source that reports weekly frequency ('>= 14
+  times/week', also in Lohmer 2026 Table 1) describes a different item and should
+  register its own sibling.
+gloss: canonical for illicit fentanyl use at least twice per day at baseline indicator
+section: Lifestyle / medical history

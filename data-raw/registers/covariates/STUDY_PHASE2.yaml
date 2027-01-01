@@ -1,0 +1,32 @@
+names:
+- STUDY_PHASE2
+type: binary
+scope: general
+units: (binary)
+description: '1 = record from a phase II study in the pooled analysis, 0 = record
+  from a study of another phase. Per-record (study-fixed) binary indicator. Sibling
+  of `STUDY_PHASE3`, completing the three-way development-phase stratification that
+  a pooled phase I / II / III analysis needs: phase I is the reference when `STUDY_PHASE2`
+  and `STUDY_PHASE3` are both 0.'
+reference_category: 0. Together with `STUDY_PHASE3` = 0 this selects the pooled phase
+  I studies.
+source_aliases:
+- alias: PHASEN
+  note: '`PHASEN` -- the NONMEM `$INPUT` column in Ooi 2026 Supplementary Datafiles
+    S1 and S2, an integer study-phase code branched in `$ERROR` as `IF(PHASEN.EQ.2)`
+    / `IF(PHASEN.EQ.3)`. Derive `STUDY_PHASE2 = as.integer(PHASEN == 2)`.'
+  from: bullet
+example_models:
+- Ooi_2026_elafibranor.R
+- Ooi_2026_elafibranor_gft1007.R
+- Vaddady_2020_doravirine.R
+- Takada_2022_roxadustat.R
+- Hughes_2025_ervogastat.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+- Melin_2022_dapagliflozin.R
+notes: Introduced because `STUDY_PHASE3` alone can only express a two-way phase III
+  versus everything-else split, which is what its founding example `Rich_2026_momelotinib.R`
+  needed. `STUDY_PHASE2A` / `STUDY_PHASE2B` are vupanorsen-specific single-study indicators
+  and are not substitutes for this pooled-stratum column.
+gloss: canonical for pooled phase II study-stratum indicator
+section: Formulation / assay / study

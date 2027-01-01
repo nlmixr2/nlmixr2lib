@@ -1,0 +1,28 @@
+names:
+- AUC_ETHAMBUTOL
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Ethambutol area under the concentration-time curve over one 24 h dosing
+  interval (AUC0-24), supplied as a static exposure column to an exposure-response
+  model that has no PK ODE of its own. In the founding model it is the AUC0-24 of
+  the hollow-fiber central compartment, which was run to mimic unbound ethambutol
+  concentrations at the centre of tuberculosis lung cavities; the model divides it
+  by its own `mic` parameter to form the AUC0-24/MIC index. Units: Document per-model
+  via `covariateData[[AUC_ETHAMBUTOL]]$units`.'
+example_models: Gumbo_2026_ethambutol_hfs.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid Emax
+  term vanishes and the burden equals the drug-free control value. Founding-model
+  exposures: 1.0-16.6 mg*h/L (AUC0-24/MIC 0.13-2.07 against an MIC of 8 mg/L). Member
+  of the `AUC_<DRUG>` family, which `AUC_EMPA`''s Notes declare extensible; INN spelled
+  out, as for `AUC_FENEBRUTINIB` and `AUC_ACALABRUTINIB`. The absolute-AUC form (rather
+  than an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the
+  source reports the challenge-strain MIC (8 mg/L) and that MIC reproduces the paper''s
+  own index: the plotted HFS AUC0-24 values equal 8 x the printed AUC0-24/MIC values
+  for all six regimens. Not a plasma AUC: a model that consumes a patient plasma ethambutol
+  AUC (for example from `Gumbo_2026_ethambutol.R`) should say so in its covariate
+  notes, because Gumbo 2026 compared the hollow-fiber exposures to cavity-centre rather
+  than plasma AUCs.'
+gloss: canonical for ethambutol AUC over a 24 h dosing interval, as the numerator
+  of the AUC0-24/MIC index
+section: Drug exposure metrics

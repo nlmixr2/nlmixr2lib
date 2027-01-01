@@ -1,0 +1,32 @@
+names:
+- MIX_NO_PREGNANCY_CLEARANCE_CHANGE
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject latent mixture-model class indicator from a NONMEM `$MIXTURE`
+  block identifying pregnant women who experience no estimable change in apparent
+  clearance during gestation (`1`) versus the majority subpopulation experiencing
+  gestational clearance induction (`0`, reference). Baseline nonpregnant clearance
+  (`CL_BL`) is shared across both classes; the indicator zeroes only the gestational
+  clearance increment (`(1 - MIX_NO_PREGNANCY_CLEARANCE_CHANGE) * cl_preg`). Time-fixed
+  per subject.
+reference_category: 0 (high gestational clearance change subpopulation; 90.96% in
+  Karanam 2025).
+source_aliases:
+- alias: P2
+  note: '`P2` / `Low Clearance Change Group` -- Karanam 2025 Table 2 (`P2 = 9.04%`,
+    "% population with no clearance change") and Figure 1 (bottom panel); `MIX_NO_PREGNANCY_CLEARANCE_CHANGE
+    = 1` for subpopulation 2 (no gestational clearance change) and `0` for subpopulation
+    1 (high gestational clearance change).'
+  from: bullet
+example_models: Karanam_2025_lamotrigine.R
+notes: Population probability of `MIX_NO_PREGNANCY_CLEARANCE_CHANGE = 1` is recorded
+  per model in `covariateData[[MIX_NO_PREGNANCY_CLEARANCE_CHANGE]]$notes` (`0.0904`
+  in Karanam 2025). For population simulation of pregnant women, draw `MIX_NO_PREGNANCY_CLEARANCE_CHANGE
+  ~ Bernoulli(0.0904)` per subject; for nonpregnant women (`EGA = 0`, `TPP = 0`),
+  the gestational clearance increment is already zero regardless of class. Distinct
+  from `MIX_FAST_ELIM`, which separates bimodal baseline clearance rather than gestational
+  clearance induction.
+gloss: 'canonical for binary mixture-model class indicator: no gestational clearance
+  change vs high gestational clearance increase subpopulation'
+section: Occasion / period (IOV)

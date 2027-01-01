@@ -1,0 +1,32 @@
+names:
+- CONC_INHIBITOR_MEDIUM_UNBOUND_UM
+type: continuous
+scope: general
+units: umol/L
+description: 'Unbound (free) concentration of the co-incubated inhibitor in the medium
+  bathing an in-vitro cell preparation, supplied as a per-record exogenous covariate.
+  Drives competitive inhibition of transport processes located on the membrane facing
+  the medium -- in a hepatocyte assay, the sinusoidal uptake transporters -- through
+  a term of the form `cl_eff = cl / (1 + CONC_INHIBITOR_MEDIUM_UNBOUND_UM / ic50)`.
+  Polymorphic in inhibitor identity in the same way as `CONC_AGONIST_M`: one column
+  carries whichever inhibitor a given record was incubated with, and the matching
+  potency is selected inside `model()` by a companion `CONMED_<INN>` indicator. Set
+  to 0 for the no-inhibitor condition, which collapses the term to its uninhibited
+  form. Units: equivalent to uM.'
+example_models: Guo_2016_taurocholate_schh.R
+notes: 'Reference: enters as the numerator of a competitive-inhibition ratio; 0 is
+  the uninhibited reference. General scope because a medium unbound inhibitor concentration
+  means the same thing in any in-vitro inhibition experiment. The unbound rather than
+  the total medium concentration is named in the canonical because the free-drug hypothesis
+  makes the unbound concentration the mechanistically correct driver at a membrane
+  facing the medium, and because in-vitro systems containing physiologic albumin have
+  total and unbound concentrations that differ by one to two orders of magnitude;
+  a model must never silently supply one where the other is meant. A member of the
+  applied-concentration `CONC_<...>_<UNITS>` family, role-named rather than drug-named
+  after the `CONC_AGONIST_M` precedent, because the whole point of these designs is
+  to run several mechanistically distinct inhibitors through one experimental scaffold.
+  Pairs with `CONC_INHIBITOR_CELL_UM`, the intracellular counterpart. Distinct from
+  `CP_<drug>_<units>`, which is an in-vivo plasma perpetrator concentration.'
+gloss: canonical for the unbound concentration of a transporter or enzyme inhibitor
+  in an in-vitro incubation medium
+section: Drug exposure metrics

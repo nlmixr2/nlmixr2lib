@@ -18,6 +18,12 @@ Mian_2019_acetaminophen <- function() {
   # 'Population PK Analysis and Internal Validation'), so every metabolite
   # state holds acetaminophen-equivalent mass and the parent-to-metabolite
   # transfer is 1:1 on a mass basis.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "acetaminophen", units = "mg", specimen = "plasma", verified = TRUE),
     central_sulf = list(
@@ -180,17 +186,17 @@ Mian_2019_acetaminophen <- function() {
     # Parent acetaminophen disposition.
     lvc <- log(7.96); label("Acetaminophen central volume of distribution (L)") # Table 2: V_APAP = 7.96 L (RSE 10%); no covariate retained on V
     lcl <- log(1.50 - 0.54); label("Acetaminophen total elimination clearance at WT = 6.1 kg (L/h)") # Table 2: CLE_APAP = theta1 * (BW/6.1) + theta2 with theta1 = 1.50 (RSE 27%), theta2 = -0.54 (RSE 61%); 1.50 - 0.54 = 0.96 L/h, matching the paper's stated typical value
-    e_wt_cl <- 1.50; label("Linear slope of WT / 6.1 on acetaminophen elimination clearance (L/h)") # Table 2: theta1 = 1.50 L/h (RSE 27%)
+    cov_wt_cl <- 1.50; label("Linear slope of WT / 6.1 on acetaminophen elimination clearance (L/h)") # Table 2: theta1 = 1.50 L/h (RSE 27%)
 
     # Acetaminophen sulfate.
     lvc_sulf <- log(0.68); label("Acetaminophen sulfate volume of distribution (L)") # Table 2: V_sulf = 0.68 L (RSE 29%)
     lcle_sulf <- log(0.65 - 0.24); label("Acetaminophen sulfate elimination clearance at WT = 6.1 kg (L/h)") # Table 2: CLE_sulf = theta3 * (BW/6.1) + theta4 with theta3 = 0.65 (RSE 19%), theta4 = -0.24 (RSE 35%)
-    e_wt_cle_sulf <- 0.65; label("Linear slope of WT / 6.1 on acetaminophen sulfate elimination clearance (L/h)") # Table 2: theta3 = 0.65 L/h (RSE 19%)
+    cov_wt_cle_sulf <- 0.65; label("Linear slope of WT / 6.1 on acetaminophen sulfate elimination clearance (L/h)") # Table 2: theta3 = 0.65 L/h (RSE 19%)
 
     # Acetaminophen glucuronide.
     lvc_gluc <- log(1.69); label("Acetaminophen glucuronide volume of distribution (L)") # Table 2: V_gluc = 1.69 L (RSE 29%)
     lcle_gluc <- log(1.41 - 0.53); label("Acetaminophen glucuronide elimination clearance at WT = 6.1 kg (L/h)") # Table 2: CLE_gluc = theta5 * (BW/6.1) + theta6 with theta5 = 1.41 (RSE 21%), theta6 = -0.53 (RSE 50%)
-    e_wt_cle_gluc <- 1.41; label("Linear slope of WT / 6.1 on acetaminophen glucuronide elimination clearance (L/h)") # Table 2: theta5 = 1.41 L/h (RSE 21%)
+    cov_wt_cle_gluc <- 1.41; label("Linear slope of WT / 6.1 on acetaminophen glucuronide elimination clearance (L/h)") # Table 2: theta5 = 1.41 L/h (RSE 21%)
 
     # Combined oxidative metabolites (acetaminophen cysteine + acetaminophen
     # mercapturate), modelled in a single compartment on the assumption that
@@ -198,7 +204,7 @@ Mian_2019_acetaminophen <- function() {
     # 'Structural and Statistical Model').
     lvc_cysmer <- log(0.042); label("Combined oxidative (cysteine + mercapturate) volume of distribution (L)") # Table 2: V_ox = 0.042 L (RSE 18%)
     lcle_cysmer <- log(40.86 - 1.26); label("Combined oxidative (cysteine + mercapturate) elimination clearance at WT = 6.1 kg (L/h)") # Table 2: CLE_ox = theta7 * (BW/6.1) + theta8 with theta7 = 40.86 (RSE 25%), theta8 = -1.26 (RSE 28%)
-    e_wt_cle_cysmer <- 40.86; label("Linear slope of WT / 6.1 on combined oxidative elimination clearance (L/h)") # Table 2: theta7 = 40.86 L/h (RSE 25%)
+    cov_wt_cle_cysmer <- 40.86; label("Linear slope of WT / 6.1 on combined oxidative elimination clearance (L/h)") # Table 2: theta7 = 40.86 L/h (RSE 25%)
 
     # Fractions of the total acetaminophen elimination clearance routed to each
     # pathway. Not estimated: the metabolite sub-model is unidentifiable without
@@ -245,13 +251,13 @@ Mian_2019_acetaminophen <- function() {
     #    typical value and the log-normal IIV multiplies the covariate-adjusted
     #    typical value, matching NONMEM's TVCL * EXP(ETA) parameterisation.
     vc <- exp(lvc + etalvc)
-    cl <- (exp(lcl) + e_wt_cl * wt_cen) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * wt_cen) * exp(etalcl)
     vc_sulf <- exp(lvc_sulf + etalvc_sulf)
-    cle_sulf <- (exp(lcle_sulf) + e_wt_cle_sulf * wt_cen) * exp(etalcle_sulf)
+    cle_sulf <- (exp(lcle_sulf) + cov_wt_cle_sulf * wt_cen) * exp(etalcle_sulf)
     vc_gluc <- exp(lvc_gluc + etalvc_gluc)
-    cle_gluc <- (exp(lcle_gluc) + e_wt_cle_gluc * wt_cen) * exp(etalcle_gluc)
+    cle_gluc <- (exp(lcle_gluc) + cov_wt_cle_gluc * wt_cen) * exp(etalcle_gluc)
     vc_cysmer <- exp(lvc_cysmer + etalvc_cysmer)
-    cle_cysmer <- (exp(lcle_cysmer) + e_wt_cle_cysmer * wt_cen) * exp(etalcle_cysmer)
+    cle_cysmer <- (exp(lcle_cysmer) + cov_wt_cle_cysmer * wt_cen) * exp(etalcle_cysmer)
 
     # 3. Micro-constants. `kel` is the TOTAL acetaminophen elimination rate
     #    constant; each pathway takes its fixed share of it.

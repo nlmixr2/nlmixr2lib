@@ -1,0 +1,33 @@
+names:
+- CP_5FU_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Time-varying plasma concentration of 5-fluorouracil (5-FU) supplied directly
+  as a covariate column rather than computed from a coupled PK model. Used in mechanistic
+  / QSP models of 5-FU intestinal toxicity that take the plasma 5-FU exposure as an
+  external input, typically because the exposure was simulated with a whole-body PBPK
+  platform (e.g., Simcyp) that is not reproduced in nlmixr2.
+source_aliases:
+- alias: FUplasma
+  note: '`FUplasma` -- Gall 2023 supplement (deposited Simcyp human plasma 5-FU profiles,
+    `Pk_Mets_Hu.mat`).'
+  from: bullet
+example_models: Gall_2023_fluorouracil_human.R
+notes: 'Reference: drives an intracellular metabolite cascade (FUMP -> FUDP -> FUTP)
+  in the Gall 2023 human epithelial model, `dFUMP/dt = KFUMP * CP_5FU_NGML - KFUDP
+  * FUMP`. Set to 0 outside the drug-exposure window. Reference values observed: for
+  a 46-hour clinical infusion the Gall 2023 Simcyp profile holds plasma 5-FU near
+  390 ng/mL (AUC 18 mg.h/L) or 610 ng/mL (AUC 28 mg.h/L); a 450 mg intravenous bolus
+  peaks near 98,000 ng/mL. Specific scope; 5-FU-specific. The drug-specific naming
+  follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`, `CP_FBX_NGML`,
+  `CP_MORPH_NGML`, `CP_GLASDEGIB_NGML`, `CP_ORISMILAST_NGML`), whose Notes prescribe
+  registering a drug-specific sibling rather than overloading `CP_MGL`. Distinct from
+  the 5-FU plasma concentration computed internally by a coupled PK model (e.g., `Gall_2023_fluorouracil_mouse.R`,
+  where 5-FU plasma is an ODE state driven by dosing events): this column is for the
+  human model, whose 5-FU exposure is supplied externally from a Simcyp simulation.
+  No 5-FU population PK model producing this trajectory is in the nlmixr2lib registry;
+  users supply the deposited or their own simulated profile.'
+gloss: canonical for time-varying plasma 5-fluorouracil concentration as a PD / metabolism
+  driver
+section: Drug exposure metrics

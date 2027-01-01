@@ -40,6 +40,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
   )
 
   paper_specific_compartments <- c("gametocyte_sequestered", "gametocyte_circulating")
+  paper_specific_parameters <- c("ls3")
 
   compartmentData <- list(
     gametocyte_sequestered = list(

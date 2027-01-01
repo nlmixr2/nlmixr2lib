@@ -1,0 +1,9 @@
+names:
+- lvendosome
+type: paper-named-param
+role: Log-transformed endosomal compartment volume.
+example_models:
+- Jeon_2025_efineptakin_alfa.R
+- Kwak_2024_mdtcsFc_mouse.R
+gloss: canonical log-transformed endosomal compartment volume
+section: Paper-named mechanistic parameters

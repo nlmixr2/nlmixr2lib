@@ -1,0 +1,36 @@
+names:
+- FILT_SA_LARGE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the in-use extracorporeal renal-replacement-therapy
+  haemofilter is the manufacturer's LARGE membrane-surface-area size. 1 = large filter;
+  0 = the small (reference) filter, the medium filter, or no extracorporeal therapy.
+  The large-size partner of `FILT_SA_MED`; see that entry for the full rationale.
+reference_category: 0 for the COLUMN, meaning the smallest filter the source paper
+  stocked (0.2 m^2 in both registered sources). The MODEL's reference level is paper-specific
+  -- Butragueno-Laiseca 2022 makes the LARGE filter its reference (multiplier fixed
+  to 1) even though `FILT_SA_LARGE = 1` still denotes that filter. See the `FILT_SA_MED`
+  entry for both encodings.
+source_aliases:
+- alias: FILT
+  note: '`FILT`, `theta_FILT` -- Butragueno-Laiseca 2025 Table 2 notation.'
+  from: bullet
+example_models:
+- ButraguenoLaiseca_2025_teicoplanin.R
+- ButraguenoLaiseca_2024_meropenem.R
+- ButraguenoLaiseca_2022_piperacillin.R
+notes: 'Mutually exclusive with `FILT_SA_MED`. A source paper may reference any of
+  the three sizes: the sibling teicoplanin model references the small filter (so `FILT_SA_MED`
+  and `FILT_SA_LARGE` carry both non-reference multipliers), whereas `ButraguenoLaiseca_2024_meropenem.R`
+  references the medium filter (so the LOW level carries a multiplier and the model
+  derives its indicator as `1 - FILT_SA_MED - FILT_SA_LARGE`). The data columns are
+  identical either way -- each indicator always means "this filter is the medium /
+  large one" -- and only the model parameterisation''s reference level differs; encode
+  whichever reference the paper printed so its published thetas stay verbatim. See
+  the `FILT_SA_MED` entry for the reference-category encoding, the requirement to
+  record the paper-specific absolute surface areas in per-model notes, the distinction
+  from `BSA` and `FILT_AGE_HI`, and the collinearity with body weight and circuit
+  flows. Scope kept specific pending a second ratifying model.'
+gloss: canonical for large-haemofilter membrane-surface-area indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -197,7 +197,7 @@ Stott_2018_fluconazole <- function() {
     lk_csf_central <- log(28.63); label("Transfer rate constant CSF to central, paper's Ksc (1/h)")         # Stott 2018 Table 3: Ksc mean 28.63 /h (median 29.04, SD 10.03)
     lk12           <- log(12.20); label("Transfer rate constant central to peripheral1, paper's Kcp (1/h)") # Stott 2018 Table 3: Kcp mean 12.20 /h (median 8.36, SD 11.17)
     lk21           <- log(18.10); label("Transfer rate constant peripheral1 to central, paper's Kpc (1/h)") # Stott 2018 Table 3: Kpc mean 18.10 /h (median 18.34, SD 8.25)
-    lvcsf          <- log(32.07); label("Apparent CSF/CNS compartment volume Vcns/F (L)")                   # Stott 2018 Table 3: Vcns/F mean 32.07 L (median 30.49, SD 17.60)
+    lv_csf          <- log(32.07); label("Apparent CSF/CNS compartment volume Vcns/F (L)")                   # Stott 2018 Table 3: Vcns/F mean 32.07 L (median 30.49, SD 17.60)
 
     # IIV. The source is a non-parametric fit, so it publishes a support-point
     # distribution rather than an OMEGA matrix; Table 3 reports only a per-
@@ -217,7 +217,7 @@ Stott_2018_fluconazole <- function() {
     etalk_csf_central ~ 0.11577   # Stott 2018 Table 3: Ksc    SD 10.03 / mean 28.63 -> CV 0.35033 -> log(1 + CV^2)
     etalk12           ~ 0.60883   # Stott 2018 Table 3: Kcp    SD 11.17 / mean 12.20 -> CV 0.91557 -> log(1 + CV^2)
     etalk21           ~ 0.18876   # Stott 2018 Table 3: Kpc    SD  8.25 / mean 18.10 -> CV 0.45580 -> log(1 + CV^2)
-    etalvcsf          ~ 0.26327   # Stott 2018 Table 3: Vcns/F SD 17.60 / mean 32.07 -> CV 0.54880 -> log(1 + CV^2)
+    etalv_csf          ~ 0.26327   # Stott 2018 Table 3: Vcns/F SD 17.60 / mean 32.07 -> CV 0.54880 -> log(1 + CV^2)
 
     # Residual error. Stott 2018 Methods, "Population pharmacokinetic
     # modeling": "Model error was attributed separately to process noise
@@ -246,7 +246,7 @@ Stott_2018_fluconazole <- function() {
     ka            <- exp(lka + etalka)
     cl            <- exp(lcl + etalcl)
     vc            <- exp(lvc + etalvc)
-    vcsf          <- exp(lvcsf + etalvcsf)
+    v_csf          <- exp(lv_csf + etalv_csf)
     k_central_csf <- exp(lk_central_csf + etalk_central_csf)
     k_csf_central <- exp(lk_csf_central + etalk_csf_central)
     k12           <- exp(lk12 + etalk12)
@@ -269,7 +269,7 @@ Stott_2018_fluconazole <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1                          # Equation 4: dX(4)/dt = Kcp*X(2) - Kpc*X(4)
 
     Cc   <- central / vc                                                            # Equation 5: Y(1) = X(2)/V
-    Ccsf <- csf / vcsf                                                              # Equation 6: Y(2) = X(3)/Vcns
+    Ccsf <- csf / v_csf                                                              # Equation 6: Y(2) = X(3)/Vcns
 
     Cc ~ add(addSd) + prop(propSd)
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf)

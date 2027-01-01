@@ -66,11 +66,11 @@ The same information is available programmatically via
 | `lka` | log(0.01) 1/h | Table 1, 'Ka, h-1' = 0.01 (RSE 4.3%) |
 | `lcl` | log(3030 x 10^3) L/h | Table 1, 'CL/F, x10^3 L/h' = 3030 (RSE 39.4%) |
 | `lvc` | log(22,100 x 10^3) L | Table 1, 'Vc/F, x10^3 L' = 22,100 (RSE 21.3%) |
-| `e_wt_cl` | 0.75 (fixed) | Table 1, 'WT on CL/F' = 0.75 FIX; footnote CL = CLTV x (WT/60)^0.75 |
-| `e_wt_vc` | 1 (fixed) | Table 1, 'WT on Vc/F' = 1 FIX; footnote Vc = Vc,TV x (WT/60) |
+| `cov_wt_cl` | 0.75 (fixed) | Table 1, 'WT on CL/F' = 0.75 FIX; footnote CL = CLTV x (WT/60)^0.75 |
+| `cov_wt_vc` | 1 (fixed) | Table 1, 'WT on Vc/F' = 1 FIX; footnote Vc = Vc,TV x (WT/60) |
 | `lfdepot` | log(1) (fixed) | Table 1 footnote: F1 in healthy adults fixed to 1 |
-| `e_study_ctr20202613_fdepot` | 252 | Table 1, 'F1Ib/II' = 252 (RSE 29.4%) |
-| `e_study_ctr20221992_fdepot` | 202 | Table 1, 'F1III' = 202 (RSE 27.9%) |
+| `cov_study_ctr20202613_fdepot` | 252 | Table 1, 'F1Ib/II' = 252 (RSE 29.4%) |
+| `cov_study_ctr20221992_fdepot` | 202 | Table 1, 'F1III' = 202 (RSE 27.9%) |
 | `etalcl` | 1.396^2 = 1.949 | Table 1, 'omega (CL), %' = 139.6 (RSE 6.7%); see Assumptions |
 | `propSd` | 0.49 | Table 1, 'sigma (Prop), %' = 49.0 (RSE 6.0%) |
 | One compartment, first-order absorption and elimination | n/a | Results, Model Development |
@@ -308,7 +308,7 @@ numerical.
 ```{r infant-typical}
 p <- rxode2::rxode(mod)$theta
 cl_inf <- exp(p[["lcl"]]) * (6.2 / 60)^0.75
-cavg_per_mg <- 1000 * p[["e_study_ctr20221992_fdepot"]] * 1 / (8 * cl_inf)
+cavg_per_mg <- 1000 * p[["cov_study_ctr20221992_fdepot"]] * 1 / (8 * cl_inf)
 
 ev_check <- et(amt = 1, ii = 8, addl = 600, cmt = "depot") |>
   et(c(seq(0, 3984, by = 24), seq(4000, 4008, by = 0.05)), cmt = "central")

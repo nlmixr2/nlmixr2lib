@@ -1,0 +1,16 @@
+names:
+- lkt_ileocolic
+type: log-transformed-pk
+role: First-order rate constant for luminal transit across the ileocolic junction,
+  i.e. out of the small intestine into the large intestine (1 / time).
+source_aliases:
+- alias: Kint
+  note: '`Kint` -- Sun 2026 Table 2 ("ileocolic transit rate constant", 2.0 /h) and
+    the Supporting Information listing (`ROSI = Kdm * ADI - Ka2 * AOSI - Kint * AOSI`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Named for the anatomical junction it crosses rather than for the donating segment,
+  following the source paper's own term, so the name stays correct whether the donor
+  is a lumped `a_small_intestine` or a resolved `ileum`.
+gloss: canonical log-transformed ileocolic transit rate constant
+section: Log-transformed structural PK parameters

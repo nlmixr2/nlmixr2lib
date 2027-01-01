@@ -1,0 +1,17 @@
+names:
+- NAPROXEN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicator: 1 = the arm received naproxen,
+  0 = the arm received placebo. A property of the trial arm in a model-based meta-analysis
+  (MBMA), not of an individual patient.'
+reference_category: 0 (placebo arm).
+source_aliases:
+- alias: In
+  note: '`In` -- used in `Boucher_2018_naproxen_mbma.R` (Boucher 2018 Eqs 3-4).'
+  from: bullet
+example_models: Boucher_2018_naproxen_mbma.R
+notes: MBMA study-arm-level treatment indicator. Specific scope (a per-drug arm indicator).
+gloss: canonical for naproxen treatment-arm indicator
+section: Formulation / assay / study

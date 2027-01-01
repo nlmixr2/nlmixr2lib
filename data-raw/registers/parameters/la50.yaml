@@ -1,0 +1,25 @@
+names:
+- la50
+- a50
+type: paper-named-param
+role: 'Log-transformed AMOUNT of drug (or of a drug-elicited signal) in a K-PD virtual
+  or transit compartment that produces half the maximal effect, i.e. the amount-axis
+  sibling of `lec50` (concentration), `ledk50` (dose rate) and `led50` (administered
+  dose): with `A` the amount in the compartment, the effect is `emax * A / (a50 +
+  A)`. Carries the units of the dose (mg, MU, ...). Inside `model()` the bare name
+  is `a50`.'
+source_aliases:
+- alias: TR50
+  note: '`TR50`, `A50` -- Irurzun-Arana 2020 Eq. 15 and Table 3 ("TR50 (U x 10^6)");
+    Figure 2 caption ("A50, amount of drug producing 50% of the maximum elimination").'
+  from: bullet
+example_models:
+- IrurzunArana_2020_interferon_alfa_2b_ldh_os.R
+- IrurzunArana_2020_interferon_alfa_2b_mia.R
+- IrurzunArana_2020_interferon_alfa_2b_s100b.R
+notes: A K-PD model has no volume, so the half-maximal point is an amount, not a concentration;
+  reusing `lec50` would misstate its units. Distinct from `lvba50`, the central amount
+  at half the maximal saturable-binding volume reduction. A downstream user must read
+  the amount units off `label()`.
+gloss: canonical log-transformed K-PD compartment AMOUNT giving half-maximal effect
+section: Paper-named mechanistic parameters

@@ -1,0 +1,47 @@
+names: FORM_ODT
+type: binary
+scope: general
+units: (binary)
+description: 1 = the dose was administered as an orally disintegrating tablet (ODT),
+  a fast-dispersing solid oral dosage form placed sublingually or on the tongue that
+  disintegrates in saliva without water; 0 = the per-paper comparator formulation
+  (usually a conventional swallowed immediate-release tablet). Per-dose-record indicator.
+  Use this canonical when a source paper carries an ODT arm as a distinct level of
+  a formulation factor and estimates separate absorption parameters (ka, transit rate
+  constant, lag time, or relative bioavailability) for it. An ODT is pharmaceutically
+  distinct from a conventional tablet because disintegration is not gastric-transit-limited,
+  which typically manifests as a faster absorption rate rather than a change in extent
+  of absorption.
+reference_category: 0 (the per-paper comparator formulation; conventional immediate-release
+  tablet in `Comisar_2025a_rimegepant.R` and `Comisar_2025b_rimegepant.R`). Document
+  the comparator per-model in `covariateData[[FORM_ODT]]$notes`.
+source_aliases:
+- alias: TREATMENT
+  note: '`TREATMENT` (regressor; 1 = STROMECTOL tablet, otherwise CHILD-IVITAB ODT;
+    `FORM_ODT = 1 - (TREATMENT == 1)`) -- used in `Golhen_2024_ivermectin.R` (Golhen
+    2024 Supplementary S10 Monolix code).'
+  from: bullet
+- alias: FORM
+  note: '`FORM` (value 3) -- used in `Comisar_2025a_rimegepant.R` (Comisar 2025 Supplementary
+    Listing 1 three-level formulation factor `IF(FORM.EQ.1)...; Most common` = tablet
+    reference, `FORM.EQ.2` = capsule, `FORM.EQ.3` = ODT).'
+  from: bullet
+example_models:
+- Golhen_2024_ivermectin.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
+notes: 'Auto-approved member of the `FORM_*` family, registered as a general dosage-form
+  type alongside `FORM_TABLET`, `FORM_CAPSULE`, `FORM_SOLUTION`, `FORM_SUSPENSION`,
+  `FORM_SYRUP`, `FORM_GRANULE`, and `FORM_POWDER` rather than as a drug-specific `FORM_<drug>_<formulation>`
+  entry, because orally-disintegrating tablets are a generic presentation used across
+  many drugs (rimegepant, ondansetron, olanzapine, rizatriptan, donepezil,...). Distinct
+  from `FORM_TABLET` (which contrasts a conventional tablet against a non-tablet oral
+  liquid) -- an ODT arm compared against a conventional tablet needs its own indicator,
+  since both arms are tablets. Distinct from `FORM_SUBLINGUAL_FILM` or similar buccal
+  / transmucosal-absorption forms should one be needed later: an ODT disintegrates
+  in saliva but is then swallowed and absorbed enterally, so it does not bypass first-pass
+  metabolism, whereas a genuine sublingual / buccal product does. Where a paper administers
+  the ODT both sublingually and on top of the tongue and finds no difference (as Comisar
+  2025 study BHV3000-110 part 2 did), a single `FORM_ODT` indicator covers both placements.'
+gloss: canonical for orally disintegrating tablet formulation indicator
+section: Formulation / assay / study

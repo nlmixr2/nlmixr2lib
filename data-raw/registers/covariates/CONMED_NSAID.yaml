@@ -1,0 +1,18 @@
+names:
+- CONMED_NSAID
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant non-steroidal anti-inflammatory drug (NSAID) therapy
+  at baseline, 0 = not.
+reference_category: 0 (no concomitant NSAID use; typical patient).
+source_aliases:
+- alias: NSAID
+  note: '`NSAID` -- used in `Li_2019_abatacept.R`.'
+  from: bullet
+example_models: Li_2019_abatacept.R
+notes: Baseline-use-only in Li 2019; time-varying use is permitted, document per-model.
+  Follows the `CONMED_*` concomitant-medication pattern established for IBD models
+  (AZA / MP / MTX / AMINO).
+gloss: canonical for concomitant NSAID use
+section: Concomitant / prior medication

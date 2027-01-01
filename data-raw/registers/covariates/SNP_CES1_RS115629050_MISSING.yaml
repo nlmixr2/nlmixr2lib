@@ -1,0 +1,28 @@
+names:
+- SNP_CES1_RS115629050_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a subject's *CES1* rs115629050 genotype could not
+  be determined. 1 = genotype missing; 0 = genotype measured. Time-fixed per subject.
+reference_category: 0 (rs115629050 genotype successfully measured). Mutually exclusive
+  with `SNP_CES1_RS115629050 = 1`.
+source_aliases:
+- alias: X7A
+  note: '`X7A` sentinel value `999` -- used in `Lyauk_2016_methylphenidate.R` (`IF(X7A.EQ.999)
+    CLX7A = ( 1 + THETA(14))`). Convert on ingestion with `SNP_CES1_RS115629050_MISSING
+    = as.integer(X7A == 999)`.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: 'Member of the `<COV>_MISSING` family, used here for the EXTRA / EST missing-not-at-random
+  method (see `SNP_CES1_RS71647871_MISSING` Notes). This particular flag covers an
+  unusually large 42% of the founding cohort, for the structural assay reason recorded
+  under `SNP_CES1_RS115629050`, and its estimated coefficient is the only one in that
+  model whose bootstrap 95% CI spans zero (-0.0623 to 0.262) -- i.e. ungenotyped subjects
+  are statistically indistinguishable from wild-type. Do not read a large missing
+  fraction as a data-quality defect that could be cleaned away: here missingness is
+  a deterministic consequence of the subject''s *CES1A2* copy number, which is precisely
+  why the founding paper classified it as missing not at random rather than missing
+  at random.'
+gloss: canonical for CES1 rs115629050 genotype-missing indicator
+section: COPD FEV1 meta-analysis columns

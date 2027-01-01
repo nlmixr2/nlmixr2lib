@@ -41,20 +41,20 @@ Every `ini()` parameter in `inst/modeldb/specificDrugs/Bienczak_2016_nevirapine.
 | `lvc` (typical `Vc` at 14.5 kg) | `log(21.92)` | Table 3 row `VC (L) = 21.92 (20.24-26.23)` |
 | `lmtt` (typical mean transit time through the NTRANS chain) | `log(0.56)` | Table 3 row `MTT (h) = 0.56 (0.49-0.70)` |
 | `lka` (typical absorption rate from last transit into central) | `log(0.84)` | Table 3 row `Ka (1/h) = 0.84 (0.67-1.12)` |
-| `nn_fix` (number of transit compartments) | `3` (fixed) | Table 3 row `NTRANS (number) = 3 (fixed)` + Methods 'Structural model' paragraph 2 |
+| `ntr` (number of transit compartments) | `3` (fixed) | Table 3 row `NTRANS (number) = 3 (fixed)` + Methods 'Structural model' paragraph 2 |
 | `fu_fix` (nevirapine fraction unbound) | `0.40` (fixed) | Methods 'Structural model' paragraph 1 (ref 41) |
-| `lqh_70` (hepatic plasma flow at 70 kg) | `log(50)` (fixed) | Methods 'Structural model' paragraph 1 (ref 42) |
-| `lvh_70` (liver volume at 70 kg) | `log(1)` (fixed) | Methods 'Structural model' paragraph 1 (ref 40); not used in the algebraic well-stirred extraction |
-| `e_wt_cl` (allometric exponent on CLint and QH) | `0.75` (fixed) | Methods 'Covariate effects' paragraph 1 (Anderson and Holford, ref 43) |
-| `e_wt_vc` (allometric exponent on Vc and VH) | `1.0` (fixed) | Methods 'Covariate effects' paragraph 1 |
+| `lq_liver_70` (hepatic plasma flow at 70 kg) | `log(50)` (fixed) | Methods 'Structural model' paragraph 1 (ref 42) |
+| `lv_liver_70` (liver volume at 70 kg) | `log(1)` (fixed) | Methods 'Structural model' paragraph 1 (ref 40); not used in the algebraic well-stirred extraction |
+| `cov_wt_cl` (allometric exponent on CLint and QH) | `0.75` (fixed) | Methods 'Covariate effects' paragraph 1 (Anderson and Holford, ref 43) |
+| `cov_wt_vc` (allometric exponent on Vc and VH) | `1.0` (fixed) | Methods 'Covariate effects' paragraph 1 |
 | `lfpreh_old` (FpreH older-child reference) | `log(1)` (fixed) | Table 3 row `FpreH older children = 1 (fixed)` |
 | `fpreh_birth` (FpreH at birth as fraction of older-child) | `0.583` | Table 3 row `FpreH at birth (%) = 58.30 (50.48-68.24)` |
 | `t_half_fpreh` (half-life of FpreH approach) | `1.54` years | Table 3 row `t_1/2 (years) = 1.54 (1.47-2.58)` |
 | `amp_diurnal` (cosine amplitude on CLint) | `0.292` | Table 3 row `AMP (%) = 29.2 (27.7-45.2)` |
 | `shift_peak_diurnal` (offset of zenith from midnight, h) | `-12.30` | Table 3 row `SHIFT (h) = -12.30 (-13.32 to -10.38)`; modulo 24 h zenith ~ 11.70 h ~ noon |
-| `e_cyp2b6_im_cl` (log-additive CYP2B6 IM effect on CLint) | `-0.184` | Table 3 / Results 'Population pharmacokinetics' paragraph 3: IM 17% lower; `log(2.72/3.27) = -0.184` |
-| `e_cyp2b6_sm_cl` (log-additive CYP2B6 SM effect on CLint) | `-0.684` | Table 3 / Results 'Population pharmacokinetics' paragraph 3: SM 50% lower; `log(1.65/3.27) = -0.684` |
-| `e_cyp2b6_usm_cl` (log-additive CYP2B6 USM effect on CLint) | `-1.146` | Table 3 / Results 'Population pharmacokinetics' paragraph 3: USM 68% lower; `log(1.04/3.27) = -1.146` |
+| `cov_cyp2b6_im_cl` (log-additive CYP2B6 IM effect on CLint) | `-0.184` | Table 3 / Results 'Population pharmacokinetics' paragraph 3: IM 17% lower; `log(2.72/3.27) = -0.184` |
+| `cov_cyp2b6_sm_cl` (log-additive CYP2B6 SM effect on CLint) | `-0.684` | Table 3 / Results 'Population pharmacokinetics' paragraph 3: SM 50% lower; `log(1.65/3.27) = -0.684` |
+| `cov_cyp2b6_usm_cl` (log-additive CYP2B6 USM effect on CLint) | `-1.146` | Table 3 / Results 'Population pharmacokinetics' paragraph 3: USM 68% lower; `log(1.04/3.27) = -1.146` |
 | `etalcl_em` (BSV on CLint) | `var = 0.04478` | Table 3 BSV CLint = 21.40%; `log(1 + 0.214^2)` |
 | `etalfpreh_old` (BSV on FpreH) | `var = 0.03444` | Table 3 BSV FpreH = 18.72%; `log(1 + 0.1872^2)` (BOV FpreH = 17.02% dropped; see Assumptions and deviations) |
 | `etalmtt` (folded BOV on MTT as BSV-equivalent) | `var = 1.60728` | Table 3 BOV MTT = 199.73% folded in; no BSV reported |

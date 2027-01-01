@@ -1,0 +1,19 @@
+names:
+- milk_healthy
+role: Milk physiological compartment representing the healthy (uninfected) mammary
+  gland in a unilateral mastitis or split-udder lactation pharmacokinetic model, paired
+  with `milk_infected` for the mastitic gland. Extends the canonical `milk` compartment
+  when two mammary glands of the same animal are sampled and modelled simultaneously.
+  Holds the drug amount in the healthy mammary gland milk (converted to concentration
+  via `Cmilk_healthy <- milk_healthy / v_milk_healthy`). Matches the `milk` entry in
+  `conventions$specimenVocabulary`.
+source_aliases:
+- alias: Healthy mammary gland
+  note: 'Lorenzutti 2021 Figure 1 (`Healthy mammary gland`, `VHG`, `QHG`) and Table 2 (`QMH`, `VMH`).'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_goat_pk.R
+notes: Paired with `milk_infected`, `lq_milk_healthy`, and `lv_milk_healthy`. Use bare
+  `milk` when a model carries only a single pooled milk compartment.
+gloss: canonical healthy mammary gland milk compartment
+section: Lactation / mother-to-infant dyad namespace

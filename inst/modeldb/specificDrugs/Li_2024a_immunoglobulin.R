@@ -32,6 +32,8 @@ Li_2024a_immunoglobulin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bl_igg")
+
   compartmentData <- list(
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE)
   )
@@ -61,7 +63,7 @@ Li_2024a_immunoglobulin <- function() {
     lvc     <- log(6.59);    label("Volume of distribution at LBM 56.54 kg (L)")        # van der Zeeuw 2026 Table 4: Vc = 6.59 (LBM/56.54)^2.23
 
     # Allometric exponent on lean body mass -- estimated.
-    e_lbm_vc <- 2.23; label("Allometric exponent on Vc (unitless)")                     # van der Zeeuw 2026 Table 4 and section 3.2.2.3: (LBM/56.54)^2.23
+    cov_lbm_vc <- 2.23; label("Allometric exponent on Vc (unitless)")                     # van der Zeeuw 2026 Table 4 and section 3.2.2.3: (LBM/56.54)^2.23
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.2.5: 'Li et al. estimated
     # a typical endogenous IgG value (CBASE) with associated IIV [39].' The
@@ -82,7 +84,7 @@ Li_2024a_immunoglobulin <- function() {
   })
   model({
     kel <- exp(lkel)
-    vc  <- exp(lvc + etalvc) * (LBM / 56.54)^e_lbm_vc
+    vc  <- exp(lvc + etalvc) * (LBM / 56.54)^cov_lbm_vc
 
     # Intravenous administration only: doses go directly to `central`.
     # The state holds EXOGENOUS (therapeutic) IgG only.

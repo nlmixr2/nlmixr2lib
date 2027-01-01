@@ -102,11 +102,11 @@ naming its source location. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_met` (CLpm) | 51.8 L/h, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" (863 mL/min) |
-| `lcl_nonmet` (CLp) | 4.69 L/h, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" (78.1 mL/min) |
+| `lcl_renal` (CLp) | 4.69 L/h, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" (78.1 mL/min) |
 | `lvc` (Vp) | 73.4 L, FIXED | Table 2 and its footnote; Methods "Pharmacokinetic analysis" |
 | `lcl_gs441524` (CLm/Fm) | 11.0 L/h | Table 2 (RSE 6.6%; bootstrap 11.1, 9.5-12.5) |
 | `lvc_gs441524` (Vm/Fm) | 271 L | Table 2 (RSE 10.8%; bootstrap 268, 210-336) |
-| `e_crcl_cl_gs441524` | 0.745 | Table 2 "CLm/Fm on eGFR"; Abstract; Results "Covariate analysis" equation |
+| `cov_crcl_cl_gs441524` | 0.745 | Table 2 "CLm/Fm on eGFR"; Abstract; Results "Covariate analysis" equation |
 | eGFR reference | 68 mL/min/1.73 m^2 | Results "Covariate analysis" equation; Table 1 cohort median |
 | IIV variance, CLm/Fm | 0.185 | Table 2 `omega^2 CLm` (RSE 39.7%, shrinkage 3.9%) |
 | IIV variance, Vm/Fm | 0.338 | Table 2 `omega^2 Vm` (RSE 30.8%, shrinkage 6.1%) |
@@ -128,7 +128,7 @@ theta <- setNames(ui$theta, names(ui$theta))
 cl_gs  <- exp(theta[["lcl_gs441524"]])
 vc_gs  <- exp(theta[["lvc_gs441524"]])
 cl_met <- exp(theta[["lcl_met"]])
-cl_non <- exp(theta[["lcl_nonmet"]])
+cl_non <- exp(theta[["lcl_renal"]])
 vc_p   <- exp(theta[["lvc"]])
 
 t_half_gs  <- log(2) * vc_gs / cl_gs
@@ -139,8 +139,8 @@ identity_tab <- tibble::tribble(
   ~Quantity,                                     ~Model,                ~Published,
   "GS-441524 half-life (h)",                     t_half_gs,             17.1,
   "CLm/Fm at eGFR 68 (L/h)",                     cl_gs,                 11.0,
-  "CLm/Fm at eGFR 30 (L/h)",  cl_gs * (30 / 68)^theta[["e_crcl_cl_gs441524"]], NA_real_,
-  "CLm/Fm at eGFR 113 (L/h)", cl_gs * (113 / 68)^theta[["e_crcl_cl_gs441524"]], NA_real_,
+  "CLm/Fm at eGFR 30 (L/h)",  cl_gs * (30 / 68)^theta[["cov_crcl_cl_gs441524"]], NA_real_,
+  "CLm/Fm at eGFR 113 (L/h)", cl_gs * (113 / 68)^theta[["cov_crcl_cl_gs441524"]], NA_real_,
   "Vm/Fm (L)",                                   vc_gs,                 271,
   "Remdesivir half-life (h)",                    t_half_rdv,            NA_real_,
   "Fraction of remdesivir CL forming GS-441524", fraction_metabolised,  NA_real_

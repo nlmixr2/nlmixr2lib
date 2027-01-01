@@ -1,0 +1,33 @@
+names:
+- DIS_INFECT_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within an active clinical infection episode; 0 =
+  no active infection. Time-varying per record (an acute, transient episode), in contrast
+  to chronic disease-state indicators. The clinical criterion is paper-specific and
+  MUST be recorded in `covariateData[[DIS_INFECT_ACTIVE]]$notes` -- e.g. Kloos 2021
+  used "fever (>38 degrees Celsius) and hospital admission or prescription of antibiotics".
+  Used as a multiplicative or additive shift on clearance (and occasionally volume)
+  when acute infection / inflammation alters drug elimination, e.g. via activation
+  of the mononuclear phagocyte system.
+reference_category: 0 (no active infection).
+source_aliases:
+- alias: INFECTION
+  note: '`INFECTION` -- used in `Kloos_2021_pegasparaginase.R` (Kloos 2021 Table 2
+    / Table 3 covariate; same orientation as the canonical).'
+  from: bullet
+example_models:
+- Kloos_2021_pegasparaginase.R
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- Leeds_2013_tecovirimat_cyno.R
+- Staudt_2023_voriconazole_rat.R
+notes: Distinct from [[DIS_SEPSIS]], which denotes a specific septic syndrome -- `DIS_INFECT_ACTIVE`
+  is the broader "any active clinical infection episode" flag and is typically time-varying
+  where `DIS_SEPSIS` is often time-fixed at PK-sampling onset. Distinct from `DIS_INFECT_CSSSI_SEV`
+  (an infection-severity grade in a specific-scope cSSSI indication). Distinct from
+  its constituent measurements `BODYTEMP`, `CRP`, and the `CONMED_<INN>` antibiotic
+  columns, which are biomarker / comedication columns that may co-vary with a clinical
+  infection flag but are conceptually separate.
+gloss: canonical for active clinical infection episode indicator
+section: Disease state (cross-population indicators)

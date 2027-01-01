@@ -1,0 +1,25 @@
+names:
+- ADA_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ADA value is missing (subject did not have a measured ADA result,
+  distinct from a measured negative); 0 = ADA result is reported (positive or negative).
+reference_category: 0 (ADA result reported). Mutually exclusive with `ADA_POS` and
+  `ADA_POSOLD`.
+source_aliases:
+- alias: ATAMISSING
+  note: '`ATAMISSING` -- used in `Suri_2018_brentuximab.R`.'
+  from: bullet
+example_models: Suri_2018_brentuximab.R
+notes: 'Used when a substantial fraction of the pooled cohort has no ADA measurement
+  (Suri 2018: 205 of 380 patients) and the modeler retains ADA-missing as a separate
+  level rather than collapsing missingness onto the ADA-negative reference. The non-zero
+  positive estimate of `cov_adam_adc_cl` indicates ADA-missing patients are not exchangeable
+  with the ADA-negative reference -- interpret with caution given the missingness
+  mechanism is not random. Distinct from the continuous ADA quantities [[ADA_TITER]]
+  and [[CONC_ADA_NGML]]; a missing-result indicator has no continuous analogue, so
+  a model that carries a continuous ADA column and also has missing measurements needs
+  an explicit per-model imputation rule rather than this flag.'
+gloss: canonical for ADA-result-missing indicator
+section: Concomitant / prior medication

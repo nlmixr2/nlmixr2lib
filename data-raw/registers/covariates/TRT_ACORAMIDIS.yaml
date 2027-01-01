@@ -1,0 +1,21 @@
+names:
+- TRT_ACORAMIDIS
+- TRT_TAFAMIDIS
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicators of which transthyretin kinetic stabiliser is present:
+  `TRT_ACORAMIDIS` = 1 for acoramidis, `TRT_TAFAMIDIS` = 1 for tafamidis, both 0 for
+  no stabiliser. Mutually exclusive. A per-scenario (or per-subject) property of the
+  treatment.'
+reference_category: 0 for both (no stabiliser bound; the drug amount itself is dosed
+  into `central`).
+example_models:
+- MethvenJeknic_2026_attrcm_qsp.R
+- MethvenJeknic_2026_attrcm_fpe_invitro.R
+notes: 'Specific scope. Members of the `TRT_<INN>` family. In both founding models
+  the indicator does not itself carry an effect size: it switches which drug''s binding
+  constants apply to the stabiliser in `central`, so the model needs exactly one of
+  them set whenever drug is dosed.'
+gloss: canonical for TTR-stabiliser drug indicators
+section: Formulation / assay / study

@@ -1,0 +1,34 @@
+names:
+- SPECIES_DOG
+type: binary
+scope: general
+scope_qualifier: the dog is one of the two standard non-rodent toxicology species
+  and is ubiquitous in preclinical-to-clinical bridging, veterinary pharmacokinetics,
+  and allometric projection. This is the name named in the `SPECIES_RABBIT` Notes
+  as an expected sibling.
+units: (binary)
+description: 1 = the subject is a domestic dog (*Canis lupus familiaris*); 0 = the
+  subject belongs to another species in the same model. Time-fixed per subject. A
+  member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family
+  conventions.
+reference_category: 0 (not a dog; in a model whose reference species is human, all
+  `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "dog" / "beagle") -- decomposed into
+    a binary indicator. Used in `Cheng_2026_levamisole_2cm.R` / `Cheng_2026_levamisole_mpbpk.R`.'
+  from: bullet
+example_models:
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+- Jeong_2021_metformin_mpbpk.R
+notes: The indicator carries no breed information -- a model whose dog cohort is breed-specific
+  in a load-bearing way (for example an MDR1 / ABCB1 nt230(del4) collie cohort) should
+  add a separate genotype or breed covariate rather than splitting this indicator.
+  In the founding example the dog profile declined mono-exponentially, so the two-tissue
+  mPBPK distribution parameters were poorly identified for this species; that is a
+  property of the source data, not of the covariate, and is documented in the model
+  files' `covariateData` notes.
+gloss: canonical for domestic dog species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

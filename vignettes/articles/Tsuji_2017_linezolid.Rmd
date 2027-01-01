@@ -52,17 +52,17 @@ by `readModelDb()` and then inspect `$population`).
 | Equation / parameter | Value | Source |
 |----------------------|-------|--------|
 | Two-compartment PK with first-order absorption, ADVAN13 | structural | Methods, "Population pharmacokinetics" |
-| `lcl_nonren` (CL_nonrenal) | 1.86 L/h | Table 2 |
+| `lcl_nonrenal` (CL_nonrenal) | 1.86 L/h | Table 2 |
 | `lcl_renal` (CL_renal) | 1.44 L/h | Table 2 |
 | `lvc` (VC) | 22.9 L | Table 2 |
 | `lvp` (VP) | 24.7 L | Table 2 |
 | `lq` (Q) | 10.9 L/h | Table 2 |
-| `ltabs` (Tabs); ka = ln(2)/Tabs | 3.61 h | Table 2 + Methods ("Ka was calculated by dividing the natural logarithm of 2 by Tabs") |
+| `lthalf_abs` (Tabs); ka = ln(2)/Tabs | 3.61 h | Table 2 + Methods ("Ka was calculated by dividing the natural logarithm of 2 by Tabs") |
 | `logitfdepot` (F) | 0.922 | Table 2 |
 | `logitfu` (FU) | 0.823 | Table 2; Methods, "Determination of linezolid concentrations" |
-| `e_age_cl_nonren` (KAGECL) | -0.021 /year | Table 2; Methods Equation 4 |
-| `e_wt_cl_q` (fixed) | 0.75 | Methods Equation 3 ("PWR ... fixed to 0.75 for CL and Q") |
-| `e_wt_vc_vp` (fixed) | 1.00 | Methods Equation 3 ("PWR ... 1 for VC and VP") |
+| `cov_age_cl_nonren` (KAGECL) | -0.021 /year | Table 2; Methods Equation 4 |
+| `cov_wt_cl_q` (fixed) | 0.75 | Methods Equation 3 ("PWR ... fixed to 0.75 for CL and Q") |
+| `cov_wt_vc_vp` (fixed) | 1.00 | Methods Equation 3 ("PWR ... 1 for VC and VP") |
 | Renal-function ratio RF = (CrCl x (70/WT)^0.75) / 100 | derived | Methods Equation 5 ("CLcr standardized to TBW 70 kg ... normalized to CLcrSTD 6 L/h/70 kg") |
 | Composite CL = (CL_nonren + CL_renal x RF) x FAGE_CL x FSIZE_CL | derived | Methods Equations 6-7 |
 | Friberg-style myelosuppression: 1 proliferating + 3 transit + 1 circulating compartments | structural | Methods, "Population PKPD modelling" Equation 9 |
@@ -74,7 +74,7 @@ by `readModelDb()` and then inspect `$population`).
 | `lsmax` (SMAX; Emax PDS effect on Kcirc) | 2.55 | Table 2 |
 | `lsc50` (SC50; PDS) | 0.00364 mg/L | Table 2 |
 | Mixture fraction FPOP_inhibit | 0.969 | Table 2; Methods Equation 8 |
-| `etalcl_nonren` (BSV CL = sqrt(omega^2)) | 0.369 | Table 2, footnote a |
+| `etalcl_nonrenal` (BSV CL = sqrt(omega^2)) | 0.369 | Table 2, footnote a |
 | `etalvc` | 1.421 | Table 2 |
 | `etalvp` | 0.050 | Table 2 |
 | `etalq` | 1.822 | Table 2 |
@@ -321,12 +321,12 @@ paper.
   `MIX_PDI ~ Bernoulli(0.969)` per subject. The estimated class probability
   itself is recorded in the `covariateData[[MIX_PDI]]$notes` field and is not
   re-estimated here.
-- **One eta on composite CL, named to pair with `lcl_nonren`.** Tsuji 2017
+- **One eta on composite CL, named to pair with `lcl_nonrenal`.** Tsuji 2017
   reports a single inter-individual variability term on the composite total
   CL ((CL_nonren + CL_renal x RF) x FAGE_CL x FSIZE_CL) rather than separate
   IIV on the renal and non-renal arms. To preserve that single-eta structure,
-  the eta is applied as an outer multiplicative `exp(etalcl_nonren)` on the
-  composite CL but is given the name `etalcl_nonren` so that
+  the eta is applied as an outer multiplicative `exp(etalcl_nonrenal)` on the
+  composite CL but is given the name `etalcl_nonrenal` so that
   `checkModelConventions()` finds a matching fixed-effect parameter. The eta
   is **not** specific to the non-renal arm; it acts on total CL.
 - **Multiplicative log-normal IIV on negative-valued gamma.** The feedback

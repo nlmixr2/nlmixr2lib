@@ -1,0 +1,24 @@
+names:
+- SLCO1B1_PM_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has an SLCO1B1 (OATP1B1) intermediate or poor function phenotype;
+  0 = extensive (normal) function or phenotype not determined. Time-fixed per subject
+  (germline genotype-derived phenotype).
+reference_category: 0 (extensive function or not determined; each model documents
+  which strata the 0-level pools).
+source_aliases:
+- alias: SLCO1B1
+  note: '`SLCO1B1` -- Hughes 2025 Supplement Code S2 (0 not determined / wild type,
+    1-3 extensive, 4-7 intermediate, 8-10 poor); derive `SLCO1B1_PM_IM = as.integer(SLCO1B1
+    > 3)`.'
+  from: bullet
+example_models: Hughes_2025_clesacostat.R
+notes: Pooled-phenotype sibling of the SNP- and haplotype-level SLCO1B1 entries, on
+  the `CYP2C9_PM_IM` pattern. A paper that resolves intermediate from poor function
+  should register separate `SLCO1B1_IM` / `SLCO1B1_PM` indicators rather than reuse
+  this one.
+gloss: canonical for pooled SLCO1B1 intermediate-or-poor transporter-function phenotype
+  indicator
+section: Concomitant / prior medication

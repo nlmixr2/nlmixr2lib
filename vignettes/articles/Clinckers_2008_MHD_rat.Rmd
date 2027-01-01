@@ -383,7 +383,7 @@ quantitative claims are (Results, "Population PK model selection"):
 * **Covariate encoding (A / B -> SEIZURE_ACUTE / EFFLUX_INHIB).** The paper
   uses two flags `A` and `B` where `A = B = 1` is control, `A = 0` flags
   seizing animals, and `B = 0` flags verapamil animals. The canonical
-  covariates in `inst/references/covariate-columns.md` (`SEIZURE_ACUTE`,
+  covariates in `data-raw/registers/covariates/` (`SEIZURE_ACUTE`,
   `EFFLUX_INHIB`) flip this polarity so that `1` always means "the
   experimental condition is active." Data assemblers translating from the
   source dataset should set `SEIZURE_ACUTE = 1 - A` and

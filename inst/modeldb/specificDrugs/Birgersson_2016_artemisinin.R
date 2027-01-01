@@ -73,7 +73,7 @@ Birgersson_2016_artemisinin <- function() {
     lcl     <- log(417)                ; label("Apparent oral clearance CL/F (L/h)")                          # Birgersson 2016 Table 2: CL/F = 417 L/h (RSE 9.32 %, 95 % CI 350-501)
     lvc     <- log(1210)               ; label("Apparent central volume of distribution V/F (L)")            # Birgersson 2016 Table 2: V/F = 1210 L (RSE 9.02 %, 95 % CI 1030-1450)
     lmtt    <- log(0.787)              ; label("Mean transit time of the absorption chain MTT (h)")          # Birgersson 2016 Table 2: MTT = 0.787 h (RSE 5.97 %, 95 % CI 0.702-0.891)
-    nn_fix  <- fixed(7)                ; label("Number of transit compartments, integer-valued (unitless)")         # Birgersson 2016 Table 2: 'Nr. trans comp' = 7 fix; carried in model() as a structural constant
+    ntr  <- fixed(7)                ; label("Number of transit compartments, integer-valued (unitless)")         # Birgersson 2016 Table 2: 'Nr. trans comp' = 7 fix; carried in model() as a structural constant
     lfdepot <- fixed(log(1))           ; label("Reference relative oral bioavailability F (unitless)")        # Birgersson 2016 Table 2: F (%) = 100 (fixed); structural anchor of unity allowing IIV on F to be identified
 
     # Inter-individual and inter-occasion variability (Birgersson 2016 Table 2,
@@ -95,11 +95,9 @@ Birgersson_2016_artemisinin <- function() {
     # Residual variability. The paper modeled the residual as 'an additive
     # error model on the log-transformed drug concentrations, being
     # essentially equivalent to an exponential residual error on an
-    # arithmetic scale' and reports sigma = 51.6 % (CV) in Table 2, i.e.,
-    # the SD on the log scale is 0.516. Per the standing
-    # convention 'NONMEM additive-on-log-scale == proportional in nlmixr2
-    # linear space', propSd carries the SD on the log scale directly.
-    propSd <- 0.516 ; label("Proportional residual error SD; on log scale (fraction)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
+    # arithmetic scale'. Table 2 sigma = 51.6 % is used as the SD on the
+    # log scale (0.516).
+    expSd <- 0.516 ; label("Residual SD on the log scale (unitless)")                                  # Birgersson 2016 Table 2: sigma = 51.6 % (RSE 5.84 %, 95 % CI 44.9-58.1)
   })
 
   model({
@@ -116,7 +114,7 @@ Birgersson_2016_artemisinin <- function() {
     # to the convention used by Birgersson 2019 artesunate). With nn_fix = 7
     # transit compartments between depot and central, the chain has
     # nn_fix + 1 = 8 first-order steps and ktr = (nn_fix + 1) / MTT.
-    ktr <- (nn_fix + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     # Elimination micro-constant from the single (central) disposition
     # compartment.
@@ -146,9 +144,7 @@ Birgersson_2016_artemisinin <- function() {
     # subsection).
     Cc <- central / vc * 1000
 
-    # Residual error. NONMEM 'additive on log scale' maps to proportional
-    # error in nlmixr2's linear space (see Birgersson 2019 artesunate for the
-    # sibling convention).
-    Cc ~ prop(propSd)
+    # Residual error: additive on log-transformed concentrations (lognormal).
+    Cc ~ lnorm(expSd)
   })
 }

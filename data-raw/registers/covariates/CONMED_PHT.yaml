@@ -1,0 +1,36 @@
+names:
+- CONMED_PHT
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking phenytoin (PHT) as a concomitant antiepileptic
+  drug at the PK observation, 0 = no concomitant phenytoin. Phenytoin is a strong,
+  broad-spectrum CYP (2C9, 2C19, 3A4) and UGT inducer and is generally the most potent
+  enzyme-inducing antiseizure medication in routine use, so it typically carries the
+  largest induction coefficient when a paper decomposes the enzyme-inducing class
+  into individual drugs. Time-varying when phenytoin starts / stops within the observation
+  window; time-fixed when the source paper analyses chronic-maintenance cohorts whose
+  antiseizure therapy is stable across the analysis window.
+reference_category: 0 (no concomitant phenytoin).
+source_aliases:
+- alias: PHT
+  note: '`PHT` -- used in `Lee_2024_topiramate.R` (Lee 2024 Table S1 theta6, additive
+    enzyme-induction term on topiramate CL/F).'
+  from: bullet
+example_models:
+- Lee_2024_topiramate.R
+- Yip_2021_carbamazepine.R
+notes: Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes; used
+  when a paper estimates a separate phenytoin-induction effect distinct from the pooled
+  EIAED / AED class effect. Distinct from the broader [[CONMED_EIAED]] (any enzyme-inducing
+  AED) and [[CONMED_AED]] (any concomitant AED). When a paper distinguishes individual
+  AEDs separately, use the drug-specific canonicals [[CONMED_CBZ]], [[CONMED_PB]],
+  [[CONMED_OXC]], `CONMED_PHT` and [[CONMED_VPA]] rather than collapsing into the
+  class-level indicator. Distinct from [[DOSE_PHT_MGKGD]], which carries the phenytoin
+  *daily dose per kg* as a continuous covariate rather than a coadministration indicator
+  -- use this binary canonical when the source paper models only the presence of phenytoin,
+  and `DOSE_PHT_MGKGD` when it models the phenytoin dose level. Hashimoto 1994 (zonisamide)
+  tested phenytoin coadministration but found no significant effect and retained only
+  CBZ in the final model, so that model carries no `CONMED_PHT` column.
+gloss: canonical for concomitant phenytoin coadministration indicator
+section: Concomitant / prior medication

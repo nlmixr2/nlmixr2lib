@@ -66,8 +66,8 @@ The same information is available programmatically via
 | `imax` | 1 (fixed) | Table 2 |
 | `lic50` | log(0.52) ug/mL | Table 2 |
 | `lpmax` | log(0.429) | Table 2 (PLBmax) |
-| `kplb` | 0 (fixed) | Table 2; Discussion |
-| `e_bsa_affected_pct_kout` | -0.572 | Table 2 (thetaBSA) |
+| `kplacebo` | 0 (fixed) | Table 2; Discussion |
+| `cov_bsa_affected_pct_kout` | -0.572 | Table 2 (thetaBSA) |
 | IIV Ka, CL, V | 50.1%, 42.2%, 46.4% -> omega^2 = (IIV/100)^2 | Table 2 |
 | IIV Kin, Kout, IC50, PLBmax | 16.0%, 23.3%, 161.2%, 98.7% -> omega^2 = (IIV/100)^2 | Table 2 |
 | `propSd` | sqrt(0.0144) = 0.12 | Table 2 (sigma prop, a variance) |
@@ -125,7 +125,7 @@ typ_pbo <- solve_typ(mod, make_arm(1L, NA, "placebo", bsa = 31))
 base_typ <- typ_pbo$pasi[typ_pbo$time == 0][1]
 stopifnot(abs(base_typ - 0.474 / 0.024) < 1e-8)
 
-# Identity 2: with no drug, the constant placebo multiplier (kplb = 0) moves
+# Identity 2: with no drug, the constant placebo multiplier (kplacebo = 0) moves
 # PASI from B to B / (1 + PLBmax) at rate kout * (1 + PLBmax).
 kout <- exp(th[["lkout"]]); pmax <- exp(th[["lpmax"]])
 pd_pbo <- typ_pbo |> dplyr::filter(endpoint == "pasi")

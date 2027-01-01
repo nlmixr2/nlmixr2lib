@@ -1,0 +1,18 @@
+names:
+- AUC_CELECOXIB
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Per-subject (time-fixed) celecoxib plasma AUC over the 12 h twice-daily
+  dosing interval at steady state, AUC(0-12), supplied as a static exposure column
+  to an exposure-response model that carries no PK compartments.
+example_models: FDA_2006_celecoxib_er_auc.R
+notes: 'Reference: enters a linear slope on the logit of the JRA-30 DOI response probability,
+  `cov_auc_logit * AUC_CELECOXIB` (FDA 2006 celecoxib pharmacometrics review, E-R Model
+  7, slope 0.253 per ug*h/mL). Member of the `AUC_<DRUG>` family. The source model
+  used the TYPICAL-individual AUC (no eta); the Bayes-predicted AUC gave a non-significant
+  slope (Model 6, 0.106) and is a different column definition. Compute from `modellib(''FDA_2006_celecoxib_pk'')`
+  as `dose / cl` with the etas zeroed (dose in mg and CL/F in L/h give mg*h/L = ug*h/mL).
+  The review''s figures quote values in ng*h/mL; divide by 1000.'
+gloss: canonical for steady-state dosing-interval AUC of celecoxib
+section: Drug exposure metrics

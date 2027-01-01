@@ -13,6 +13,11 @@ Mulyukov_2018_ranibizumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "ldemax0",
+    "lgss"
+  )
+
   compartmentData <- list(
     central = list(analyte = "ranibizumab", units = "mg", specimen = "plasma", verified = FALSE),
     bcva = list(analyte = "SCORE_BCVA", units = "mg", specimen = "not applicable", verified = FALSE)
@@ -86,7 +91,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # Age / baseline-VA / sex effects on k_out, emax_ss, and demax_0 were tested.
     # Only age on emax_ss was significant and retained in the final model.
     # ------------------------------------------------------------------------
-    e_age_emaxss <- -1.4;           label("Power exponent of AGE/77 on emax_ss (unitless)")                           # Mulyukov 2018 Table 2: beta_emax_ss,AGE -1.4 (RSE 18%)
+    cov_age_emaxss <- -1.4;           label("Power exponent of AGE/77 on emax_ss (unitless)")                           # Mulyukov 2018 Table 2: beta_emax_ss,AGE -1.4 (RSE 18%)
 
     # ------------------------------------------------------------------------
     # Typical-value placeholder for the additive random effect on baseline SCORE_BCVA.
@@ -172,7 +177,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # ------------------------------------------------------------------
     gss    <- exp(lgss)
     kout   <- exp(lkout + etalkout)
-    emaxss <- exp(lemaxss + etalemaxss) * (AGE / 77)^e_age_emaxss
+    emaxss <- exp(lemaxss + etalemaxss) * (AGE / 77)^cov_age_emaxss
     demax0 <- exp(ldemax0 + etaldemax0)
     kemax  <- exp(lkemax)
     ec50   <- exp(lec50)

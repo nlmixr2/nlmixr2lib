@@ -118,6 +118,11 @@ Zhang_2025_obesity_renal_clearance <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "hr",
+    "ptcpgk"
+  )
+
   population <- list(
     species = "human",
     n_subjects = NA_integer_,

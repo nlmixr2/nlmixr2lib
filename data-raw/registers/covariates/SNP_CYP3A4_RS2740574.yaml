@@ -1,0 +1,22 @@
+names:
+- SNP_CYP3A4_RS2740574
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *CYP3A4\*1.001* allele (rs2740574;
+  c.-392A>G in the 5' promoter region; designated `*1B` before the PharmVar renaming
+  to `*1.001`). 1 = subject carries at least one *1.001 allele (heterozygous `*1/*1.001`
+  or homozygous `*1.001/*1.001`); 0 = homozygous `*1/*1`. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (CYP3A4 `*1/*1` non-carrier).
+example_models: Rotarescu_2025_tacrolimus.R
+notes: Distinct locus from `SNP_CYP3A4_RS35599367` (`*22`), `SNP_CYP3A4_RS2246709`
+  and `SNP_CYP3A4_RS2242480_VAR_COUNT` (`*1G`). The *1.001 allele is in strong linkage
+  disequilibrium with the functional *CYP3A5\*1* allele, so in cohorts of mixed ancestry
+  its apparent effect can partly reflect CYP3A5 expression; a model that retains it
+  without `CYP3A5_EXPR` (as Rotarescu 2025 does) should say so. The direction of its
+  effect on tacrolimus clearance differs between published cohorts (lower CL/F in
+  Rotarescu 2025; higher dose requirement in other reports cited in that paper's Discussion),
+  so the coefficient is not transferable without the source population.
+gloss: canonical for CYP3A4*1.001 (*1B, rs2740574) promoter-variant carrier indicator
+section: Pharmacogenomic SNPs

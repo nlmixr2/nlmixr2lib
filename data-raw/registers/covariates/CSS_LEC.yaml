@@ -1,0 +1,45 @@
+names:
+- CSS_LEC
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Subject-specific (and, in use, time-varying) average steady-state serum
+  concentration of the anti-amyloid monoclonal antibody lecanemab, generated externally
+  by the lecanemab population PK model (Hayato et al., cited as references 22 and
+  24 of Cao 2026) and fed into a downstream disease model as the drug-exposure driver.
+  In `Cao_2026_lecanemab.R` it drives two additive clearance-enhancement terms on
+  the amyloid aggregation cascade: `Eff_LECAF = 1 + DELECAF * CSS_LEC` on A-beta protofibril
+  clearance and `Eff_LECAP = 1 + DELECAP * CSS_LEC` on A-beta plaque clearance. Treated
+  as time-varying so treatment, washout and open-label-extension windows are expressed
+  by switching the column between 0 and the on-treatment Css,av -- algebraically identical
+  to the source paper''s `if (treatment window)... else Eff = 1` construction and
+  generalising to any number of windows. Units: micrograms per millilitre, equivalently
+  mg/L. The paired drug-effect parameters carry the reciprocal units mL/ug. Document
+  per-model via `covariateData[[CSS_LEC]]$units`.'
+source_aliases:
+- alias: CSSAV01
+  note: '`CSSAV01` / `CSSAV02` (Cao 2026 Methods pseudocode; one column per treatment
+    window, selected by the `TXSTR` / `TXEND` window bounds) -- collapse the per-window
+    columns into a single time-varying `CSS_LEC` column for nlmixr2lib.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: 'Reference: enters directly into the linear drug-effect expressions. Set to
+  0 to disable the drug effect (placebo arms, pre-treatment natural-history periods,
+  post-discontinuation washout). Reference value for the approved 10 mg/kg IV Q2W
+  regimen: the Cao 2026 Vpop301 Css,av distribution (Supplementary Figure E21) is
+  log-normal with a mode near 115-130 ug/mL and a median near 135 ug/mL, spanning
+  roughly 30-370 ug/mL. Member of the `CSS_<drug>` canonical family (siblings: `CSS_RBV`
+  ribavirin, `CSS_ALBIFN` albinterferon alfa-2b, `CSS_DFO` deferoxamine) for a steady-state
+  average concentration supplied by an upstream PK model rather than simulated in
+  the same model. The `LEC` drug abbreviation matches the existing `AUC_LEC` entry.
+  Distinct from `AUC_LEC`, which is the lecanemab AUC over a 4-week dosing interval:
+  the two are not interconvertible without the dosing interval, and a model must use
+  whichever quantity its own drug-effect parameter was estimated against. Cao 2026
+  additionally re-uses the same exposure channel for donanemab, aducanumab and gantenerumab
+  via drug-specific exposure multipliers scaled to lecanemab''s Css,av, but does not
+  tabulate those multipliers; a future extraction that needs them should register
+  sibling `CSS_<drug>` columns rather than overloading this one. Founding example:
+  `Cao_2026_lecanemab.R`.'
+gloss: canonical for lecanemab average steady-state serum concentration from an upstream
+  PK fit
+section: Drug exposure metrics

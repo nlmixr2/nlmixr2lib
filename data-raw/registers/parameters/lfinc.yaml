@@ -1,0 +1,13 @@
+names:
+- lfinc
+- lklb
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lfinc: log-transformed fraction of inoculated sporozoites invading hepatocytes.
+  lklb: log-transformed merozoite liver-to-blood erythrocyte invasion rate constant.
+example_models:
+- CherkaouiRbati_2023_dsm265.R
+- Courlet_2023_cabamiquine.R
+gloss: canonical parameters shared by the CherkaouiRbati 2023 and Courlet 2023 models
+section: Parameters shared within one model lineage

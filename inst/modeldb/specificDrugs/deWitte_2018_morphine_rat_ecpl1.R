@@ -63,6 +63,11 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lnstar_max"
+  )
+
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -132,7 +137,7 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     # ------------------------------------------------------------------
     lkdiff_bbb <- log(0.0025); label("Passive diffusion rate constant between plasma and brain ECF, kdiff (1/min)") # Table S2: kdiff = 0.0025 /min (CV 17%)
     lkefflux_bbb <- log(0.020); label("First-order efflux rate constant from brain ECF, keff (1/min)") # Table S2: keff = 0.020 /min (CV 11%)
-    lNstarMax <- log(2.6); label("Maximal saturable active influx rate into brain ECF, Nmax (nM/min)") # Table S2: Nmax = 2.6 nM/min (CV 21%)
+    lnstar_max <- log(2.6); label("Maximal saturable active influx rate into brain ECF, Nmax (nM/min)") # Table S2: Nmax = 2.6 nM/min (CV 21%)
     # NOT REPORTED in de Witte 2018 (no table, text, figure or supplement
     # value). Fixed to Groenendaal 2007 Table 3, C50 = 9.92 ng/mL (same rat
     # dataset, same ECF structure, which S1 calls 'the original one
@@ -148,13 +153,13 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     lke0 <- log(0.0382); label("Rate constant out of the effect compartment, keo (1/min)") # Table 4: keo = 0.0382 /min (CV 14%)
     # Table 4 estimates separate k1e-Pgp and keo-Pgp values for the GF120918
     # arm; the log-ratio below reproduces them exactly when CONMED_ELACRIDAR = 1.
-    e_conmed_elacridar_k1e <- log(0.0565 / 0.0393); label("Log-ratio of k1e with GF120918 to k1e without (unitless)") # Table 4: k1e-Pgp = 0.0565 /min (CV 44%)
-    e_conmed_elacridar_ke0 <- log(0.016 / 0.0382); label("Log-ratio of keo with GF120918 to keo without (unitless)") # Table 4: keo-Pgp = 0.016 /min (CV 46%)
+    cov_conmed_elacridar_k1e <- log(0.0565 / 0.0393); label("Log-ratio of k1e with GF120918 to k1e without (unitless)") # Table 4: k1e-Pgp = 0.0565 /min (CV 44%)
+    cov_conmed_elacridar_ke0 <- log(0.016 / 0.0382); label("Log-ratio of keo with GF120918 to keo without (unitless)") # Table 4: keo-Pgp = 0.016 /min (CV 46%)
     le0 <- log(45.1); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 4: E0 = 45.1 uV (CV 4%)
     lemax <- log(27.9); label("Maximal morphine-induced increase in EEG amplitude, Emax (uV)") # Table 4: Emax = 27.9 uV (CV 23%)
     lec50 <- log(1270); label("Effect-compartment concentration giving half-maximal effect, EC50 (nM)") # Table 4: EC50 = 1270 nM (CV 52%)
     lhill <- log(1.44); label("Hill coefficient, NH (unitless)") # Table 4: NH = 1.44 (CV 43%)
-    drift <- -0.024; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 4: slope = -0.024 uV/min (CV 22%)
+    slope_time <- -0.024; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 4: slope = -0.024 uV/min (CV 22%)
 
     # ------------------------------------------------------------------
     # Inter-animal variability, log-normal (paper eqs 1-2); the table rows
@@ -165,7 +170,7 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     etalq ~ 0.62 # Table S1: omega^2 Q1 = 0.62 (CV 33%)
     etalvp ~ 0.66 # Table S1: omega^2 V2 = 0.66 (CV 28%)
     etalkdiff_bbb ~ 0.36 # Table S2: omega^2 kdiff = 0.36 (CV 39%)
-    etalNstarMax ~ 0.42 # Table S2: omega^2 Nmax = 0.42 (CV 55%); omega^2 keff = 0 FIX, so keff has no eta
+    etalnstar_max ~ 0.42 # Table S2: omega^2 Nmax = 0.42 (CV 55%); omega^2 keff = 0 FIX, so keff has no eta
     etale0 ~ 0.111 # Table 4: omega^2 E0 = 0.111 (CV 20%)
 
     # ------------------------------------------------------------------
@@ -208,7 +213,7 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     # so nothing feeds back into d/dt(central).
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
-    NstarMax <- exp(lNstarMax + etalNstarMax)
+    NstarMax <- exp(lnstar_max + etalnstar_max)
     c50 <- exp(lc50)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
@@ -221,8 +226,8 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     #   dCtrans/dt = k1e * (Cp - Ctrans)
     #   dCeff/dt   = k1e * Ctrans - keo * Ceff
     # as printed: the effect compartment is fed at k1e and drained at keo.
-    k1e <- exp(lk1e + e_conmed_elacridar_k1e * CONMED_ELACRIDAR)
-    ke0 <- exp(lke0 + e_conmed_elacridar_ke0 * CONMED_ELACRIDAR)
+    k1e <- exp(lk1e + cov_conmed_elacridar_k1e * CONMED_ELACRIDAR)
+    ke0 <- exp(lke0 + cov_conmed_elacridar_ke0 * CONMED_ELACRIDAR)
 
     d/dt(effect1) <- k1e * (Cc - effect1)
     d/dt(effect2) <- k1e * effect1 - ke0 * effect2
@@ -233,7 +238,7 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     ceff <- max(effect2, 0)
-    eeg <- e0 + drift * t + emax * ceff^hill / (ec50^hill + ceff^hill)
+    eeg <- e0 + slope_time * t + emax * ceff^hill / (ec50^hill + ceff^hill)
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

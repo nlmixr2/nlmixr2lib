@@ -600,18 +600,18 @@ val <- function(nm) if (paste0("l", nm) %in% names(theta)) {
   theta[[nm]]
 }
 
-fb <- c(QCsink = val("QCsink"), QSin1 = val("QSin1"),
-        QSout = val("QSout"), residual = val("QCsink") - val("QSin1") - val("QSout"))
+fb <- c(QCsink = val("qcsink"), QSin1 = val("q_ventricle_cranial_subarachnoid_space"),
+        QSout = val("q_spinal_subarachnoid_space_cranial_subarachnoid_space"), residual = val("qcsink") - val("q_ventricle_cranial_subarachnoid_space") - val("q_spinal_subarachnoid_space_cranial_subarachnoid_space"))
 signif(fb, 4)
 stopifnot(abs(fb[["residual"]]) < 1e-9)
 
 # CSF production is split 60/40 between the cranial and spinal routes
 # (Table 1: Qsin1 = 60% and Qsin2 = 40% of the 0.021 L/h production rate).
-csf_prod <- val("QSin1") + val("QSin2")
+csf_prod <- val("q_ventricle_cranial_subarachnoid_space") + val("q_ventricle_spinal_subarachnoid_space")
 signif(c(`Qsin1 + Qsin2` = csf_prod,
-         `Qsin1 fraction` = val("QSin1") / csf_prod), 4)
+         `Qsin1 fraction` = val("q_ventricle_cranial_subarachnoid_space") / csf_prod), 4)
 stopifnot(abs(csf_prod - 0.021) < 1e-9,
-          abs(val("QSin1") / csf_prod - 0.6) < 1e-3)
+          abs(val("q_ventricle_cranial_subarachnoid_space") / csf_prod - 0.6) < 1e-3)
 ```
 
 The absorption split is the same 62% / 38% cranial-to-spinal division Table 1
@@ -620,14 +620,14 @@ their corresponding sink:
 
 ```{r fluid-balance-2}
 signif(c(
-  `QCsink / (QCsink + QSsink)` = val("QCsink") / (val("QCsink") + val("QSsink")),
-  `Qglyccsf / QCsink` = val("Qglyccsf") / val("QCsink"),
-  `Qglyscsf / QSsink` = val("Qglyscsf") / val("QSsink")
+  `QCsink / (QCsink + QSsink)` = val("qcsink") / (val("qcsink") + val("qssink")),
+  `Qglyccsf / QCsink` = val("qglyccsf") / val("qcsink"),
+  `Qglyscsf / QSsink` = val("qglyscsf") / val("qssink")
 ), 4)
 stopifnot(
-  abs(val("QCsink") / (val("QCsink") + val("QSsink")) - 0.619) < 0.005,
-  abs(val("Qglyccsf") / val("QCsink") - 0.5) < 0.01,
-  abs(val("Qglyscsf") / val("QSsink") - 0.5) < 0.01
+  abs(val("qcsink") / (val("qcsink") + val("qssink")) - 0.619) < 0.005,
+  abs(val("qglyccsf") / val("qcsink") - 0.5) < 0.01,
+  abs(val("qglyscsf") / val("qssink") - 0.5) < 0.01
 )
 ```
 

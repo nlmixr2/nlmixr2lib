@@ -1,0 +1,26 @@
+names:
+- APOA1
+type: continuous
+scope: general
+units: mg/dL
+description: 'Serum (or plasma) apolipoprotein A-I concentration (baseline or time-varying).
+  ApoA-I is the principal structural protein of HDL particles, so it tracks HDL particle
+  number and appears as a baseline lab covariate in lipid-modifying exposure-response
+  models. Units: document the unit used in each model via `covariateData[[APOA1]]$units`
+  (1 g/L = 100 mg/dL).'
+source_aliases:
+- alias: bApoA1
+  note: '`bApoA1` -- Friedrich 2014 Table 3 footnote d (baseline ApoA1); `H20b` in
+    that paper''s NONMEM $PRED.'
+  from: bullet
+- alias: ApoA1
+  note: '`ApoA1`, `Apo A-1`, `apoA-I` -- common prose spellings.'
+  from: bullet
+example_models: Friedrich_2014_evacetrapib_ldl.R
+notes: 'Reference: used with power scaling `(APOA1 / ref)^exponent`. Reference value
+  observed: 153 mg/dL (Friedrich 2014 median baseline ApoA1). Cardiometabolic lipid-panel
+  covariate, alongside `APOC3`, `TRIG`, `HDLC`, `LDLC` and `TCHOL`. Distinct from
+  `APOC3` (apolipoprotein C-III) and from apolipoprotein B, which no register entry
+  yet carries.'
+gloss: canonical for serum apolipoprotein A-I concentration
+section: Cardiometabolic / target biomarkers

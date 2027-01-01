@@ -1,0 +1,17 @@
+names:
+- dshape
+type: paper-named-param
+role: 'Shape parameter `d` of the unified Richards growth curve (unitless, `d >= 0`).
+  It sets the relative height of the inflection point: `d` = 0 gives the Monomolecular
+  curve, 2/3 the Von Bertalanffy, 3/4 the West, and `d` -> 1 the Gompertz. Bare and
+  linear-scale in `ini()`, since 0 is a valid value.'
+source_aliases:
+- alias: d
+  note: '`d` -- Inauen 2025 notation.'
+  from: bullet
+example_models: Inauen_2025_richardsGrowth_beefCattle.R
+notes: 'Distinct from `lhill` (sigmoid Emax exponent) and from `lgamma` (Friberg feedback
+  and TGI growth exponents): `d` is the exponent of the curve itself, not of a drug-effect
+  term. The `shape` suffix avoids the bare `d`, which would read as a duration.'
+gloss: canonical shape parameter of a unified-Richards growth curve
+section: Paper-named mechanistic parameters

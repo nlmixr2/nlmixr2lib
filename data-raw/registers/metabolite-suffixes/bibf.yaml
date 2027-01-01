@@ -1,0 +1,10 @@
+names:
+- bibf
+role: 'BIBF 1202, the main hydrolytic metabolite of nintedanib (BIBF 1120) formed
+  by cleavage of the methyl ester. Used as the metabolite suffix in parent + metabolite
+  simultaneous popPK models (compartments `depot_bibf`, `central_bibf`; parameters
+  `lka_bibf`, `lvc_bibf`, `lcl_bibf`, `lfdepot_bibf`, `ltlag_bibf`; residual `expSd_bibf`).
+  Founding example: `Schmid_2017_nintedanib.R`.'
+example_models: Schmid_2017_nintedanib.R
+gloss: canonical BIBF 1202 nintedanib-metabolite suffix
+section: Stereoisomer / enantiomer suffixes (Jansson 2008 eflornithine)

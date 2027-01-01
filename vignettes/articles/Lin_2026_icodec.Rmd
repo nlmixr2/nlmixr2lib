@@ -1,0 +1,285 @@
+---
+title: "Once-weekly insulin icodec PK/PD, ONWARDS 1 and 3 (Lin 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Once-weekly insulin icodec PK/PD, ONWARDS 1 and 3 (Lin 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Lin P, Desouza C, Fu A, Kristensen NR, Sogaard SB, Liebl A.
+  Modeling the Impact of Monthly Titration of Once-Weekly Insulin Icodec in
+  Insulin-Naive Type 2 Diabetes: Analysis Based on ONWARDS 1 and 3. Diabetes
+  Ther. 2026.
+* Article: <https://doi.org/10.1007/s13300-026-01928-7> (open access). The
+  equations and the re-estimated parameter medians are in Supplementary
+  Table S1.
+
+Insulin icodec is a once-weekly basal insulin analogue. Lin 2026 adapted a
+previously validated PK/PD simulation model of icodec (Lingvay et al., Endocr
+Pract. 2025;31:147-151, ONWARDS 2 and 4) by re-estimating its parameters on the
+insulin-naive type 2 diabetes populations of ONWARDS 1 and 3, then used it to
+simulate monthly versus weekly dose-titration scenarios. The model structure was
+estimated separately for each trial, so the library ships one model file per
+trial:
+
+* `Lin_2026_icodec_onwards1` -- re-estimated on ONWARDS 1 (NCT04460885).
+* `Lin_2026_icodec_onwards3` -- re-estimated on ONWARDS 3 (NCT04795531).
+
+The model has three sequentially developed sub-models (Supplementary "Additional
+Model Information"):
+
+1. **PK** -- a one-compartment model with first-order absorption (`kA`) and
+   first-order elimination (`CL/F`, `V/F`). In ONWARDS 1 no PK samples were
+   drawn, so the individual PK parameters were predicted from demographics
+   through the ONWARDS-programme population PK model; in ONWARDS 3 they were
+   estimated from measured icodec concentrations.
+2. **SMBG** -- an effect compartment carrying insulin action with a single
+   turnover parameter `p2`, feeding a saturating (hyperbolic) relationship
+   between insulin action and prebreakfast self-measured blood glucose:
+   `SMBG = INT - SLOPE * InsulinAction / (1 + alpha * InsulinAction)`.
+3. **HbA1c** -- an indirect-response (turnover) model driven by the SMBG level
+   plus an offset: `dHbA1c/dt = kin * (SMBG + OFFSET) - kout * HbA1c`.
+
+```{r load-models}
+onwards1 <- rxode2::rxode2(readModelDb("Lin_2026_icodec_onwards1"))
+onwards3 <- rxode2::rxode2(readModelDb("Lin_2026_icodec_onwards3"))
+onwards1
+```
+
+## Units and the unit conversion
+
+Supplementary Table S1 reports `CL` and `V` in L/h and `SLOPE`/`alpha` in terms
+of insulin-action concentration in nmol/L, while clinical icodec doses are in
+units (U). Insulin icodec is formulated at 700 U/mL, i.e. 4,200 nmol/mL
+(Philis-Tsimikas et al., Drugs. 2025;85:1253-1268; Eto et al., J Diabetes
+Investig. 2025), so 1 U = 6 nmol. The model files carry this `nmol_per_u <- 6`
+conversion so that a dose entered in U produces an effect-site insulin-action
+concentration in the nmol/L units of `SLOPE` and `alpha`.
+
+The paper reports the hyperbolic SMBG relationship with a parameter `alpha`
+(1/(nmol/L)) describing the deviation from linearity. In the canonical form the
+model files store `ec50 = 1 / alpha`, the insulin-action concentration at which
+the SMBG reduction reaches half of its maximal (asymptotic) value, so the
+printed term `SLOPE * IA / (1 + alpha * IA)` is written `slope_icodec * effect /
+(1 + effect / ec50)`.
+
+# Population
+
+```{r population}
+pop1 <- readModelDb("Lin_2026_icodec_onwards1")()$population
+pop1[c("n_subjects", "age_mean", "weight_mean", "disease_state")]
+```
+
+ONWARDS 1 and 3 enrolled insulin-naive adults with type 2 diabetes. The
+populations used in the simulation (Supplementary Table S2) were those for whom
+all individual-specific model parameters could be obtained: n = 455 (ONWARDS 1)
+and n = 271 (ONWARDS 3), of a pooled 786. Baseline HbA1c was 8.5% (ONWARDS 1)
+and 8.6% (ONWARDS 3); mean body weight ~85 kg; mean age ~58-59 years.
+
+# Source trace
+
+Every parameter is a published median of the individual-specific estimates
+(Supplementary Table S1). No variances (IIV) or residual-error terms were
+reported for the simulation model, so the library model is the deterministic
+typical-value structure.
+
+| Component | Quantity | ONWARDS 1 | ONWARDS 3 | Source |
+| --- | --- | --- | --- | --- |
+| PK | `kA` (1/h) | 0.175 | 0.175 | Table S1 |
+| PK | `CL/F` (L/h) | 0.0462 | 0.0443 | Table S1 |
+| PK | `V/F` (L) | 10.0 | 9.42 | Table S1 |
+| SMBG | `p2` (1/h) | 0.0254 | 0.0167 | Table S1 |
+| SMBG | `INT` (mmol/L) | 9.91 | 9.86 | Table S1 |
+| SMBG | `SLOPE` (mmol/L/(nmol/L)) | 0.0375 | 0.0372 | Table S1 |
+| SMBG | `alpha` (1/(nmol/L)) | 0.00394 | 0.00394 | Table S1 |
+| HbA1c | `kin` (%/(mmol/L)/week) | 0.0889 | 0.0891 | Table S1 |
+| HbA1c | `kout` (1/week) | 0.181 | 0.181 | Table S1 |
+| HbA1c | `OFFSET` (mmol/L) | 7.05 | 7.05 | Table S1 |
+| Equation | `SMBG = INT - SLOPE*IA/(1 + alpha*IA)` | | | Suppl. Additional Model Information |
+| Equation | `dHbA1c/dt = kin*(SMBG + OFFSET) - kout*HbA1c` | | | Suppl. Additional Model Information |
+| Unit | 1 U = 6 nmol (700 U/mL) | | | Philis-Tsimikas 2025; Eto 2025 |
+
+# Simulation: typical-value time course under a fixed maintenance dose
+
+The published analysis (Figs. 1-2 and Tables S3-S4) simulates the whole cohort
+under weekly or monthly SMBG-based dose titration, with individual-parameter
+distributions and a residual SMBG variability that the paper did not report.
+Those cohort-level outputs cannot be reproduced from the published medians
+alone. What the library model does reproduce is the deterministic typical-value
+structure: given a fixed weekly dose, how icodec PK, prebreakfast SMBG and HbA1c
+evolve. We simulate the typical patient held at several constant maintenance
+doses (there is no IIV, so one trajectory per dose).
+
+```{r solve-fixed}
+rxode2::rxSetSeed(2026)
+
+sim_fixed <- function(ui, dose_u, weeks = 60) {
+  ev <- rxode2::et(amt = dose_u, cmt = "depot", ii = 168, addl = weeks - 1) |>
+    rxode2::et(seq(0, 168 * weeks, by = 24))
+  s <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
+  s$week <- s$time / 168
+  s$dose_u <- dose_u
+  s
+}
+
+doses <- c(70, 140, 210, 280)
+traj1 <- dplyr::bind_rows(lapply(doses, function(d) sim_fixed(onwards1, d)))
+traj1$dose <- factor(paste0(traj1$dose_u, " U/week"), levels = paste0(doses, " U/week"))
+```
+
+```{r fig-timecourse, fig.cap = "Typical-value icodec plasma concentration, prebreakfast SMBG and HbA1c over 60 weeks of fixed weekly dosing (ONWARDS 1 parameters)."}
+long <- traj1 |>
+  dplyr::select(week, dose, Cc, fpg, Hba1c) |>
+  tidyr::pivot_longer(c(Cc, fpg, Hba1c), names_to = "output", values_to = "value") |>
+  dplyr::mutate(output = factor(
+    output,
+    levels = c("Cc", "fpg", "Hba1c"),
+    labels = c("icodec (nmol/L)", "prebreakfast SMBG (mmol/L)", "HbA1c (%)")
+  ))
+
+ggplot(long, aes(week, value, colour = dose)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y", ncol = 1) +
+  labs(x = "Week", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+icodec plasma concentration reaches weekly steady state within roughly 6-8 weeks,
+consistent with the model's half-life; higher maintenance doses lower the
+steady-state SMBG and HbA1c, and HbA1c settles over ~25-30 weeks, as expected
+from `kout` = 0.181/week (half-life ~3.8 weeks).
+
+# PK half-life and steady-state accumulation (PKNCA)
+
+The paper does not report an icodec NCA table, so PKNCA is used here to
+characterise the PK sub-model. We take the icodec concentration over one
+dosing interval at steady state (week 56-57) for the 140 U/week arm.
+
+```{r pknca}
+ss <- sim_fixed(onwards1, 140, weeks = 58) |>
+  dplyr::filter(time >= 168 * 55, time <= 168 * 56) |>
+  dplyr::mutate(id = 1L, time_h = time - 168 * 55)
+
+# dense grid over the interval so the AUC is well resolved
+ev_dense <- rxode2::et(amt = 140, cmt = "depot", ii = 168, addl = 57) |>
+  rxode2::et(seq(168 * 55, 168 * 56, by = 2))
+ss <- rxode2::rxSolve(onwards1, ev_dense, returnType = "data.frame") |>
+  dplyr::filter(time >= 168 * 55, time <= 168 * 56) |>
+  dplyr::mutate(id = 1L, time_h = time - 168 * 55) |>
+  dplyr::filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(ss, Cc ~ time_h | id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time_h = 0, dose = 140),
+  dose ~ time_h | id
+)
+intervals <- data.frame(
+  start = 0, end = 168,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucint.inf.obs = TRUE, half.life = TRUE
+)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca <- as.data.frame(res)
+nca[, c("PPTESTCD", "PPORRES")]
+```
+
+```{r pk-halflife}
+cl1 <- exp(onwards1$theta[["lcl"]]); vc1 <- exp(onwards1$theta[["lvc"]])
+cl3 <- exp(onwards3$theta[["lcl"]]); vc3 <- exp(onwards3$theta[["lvc"]])
+data.frame(
+  trial = c("ONWARDS 1", "ONWARDS 3"),
+  CL_L_per_h = c(cl1, cl3),
+  V_L = c(vc1, vc3),
+  t_half_days = round(log(2) * c(vc1, vc3) / c(cl1, cl3) / 24, 2)
+)
+```
+
+The analytic half-life (`ln2 * V / CL`) is ~6.2 days for both trials, in line
+with icodec's multi-day terminal half-life reported in the dedicated PK trials
+(~8 days), and the PKNCA-estimated half-life agrees with it. Weekly dosing with
+this half-life gives the moderate accumulation seen in the time course above.
+
+# Structural anchors versus the published validation tables
+
+The HbA1c turnover gives two closed-form anchors that can be checked against the
+paper directly. The insulin-free HbA1c baseline is `kin * (INT + OFFSET) / kout`
+(the steady state when insulin action is zero and SMBG equals its intercept
+`INT`), and the steady-state HbA1c under a fixed SMBG is `kin * (SMBG + OFFSET) /
+kout`.
+
+```{r anchors}
+anchor <- function(ui) {
+  th <- ui$theta
+  kin <- exp(th[["lkin_hba1c"]]); kout <- exp(th[["lkout_hba1c"]])
+  int <- exp(th[["lrbase_fpg"]]); off <- th[["beta_fpg"]]
+  c(baseline_hba1c = unname(kin * (int + off) / kout))
+}
+data.frame(
+  trial = c("ONWARDS 1", "ONWARDS 3"),
+  model_insulin_free_HbA1c = round(c(anchor(onwards1), anchor(onwards3)), 2),
+  observed_baseline_HbA1c = c(8.5, 8.6)
+)
+```
+
+The model's insulin-free HbA1c baseline (8.33% / 8.32%) reproduces the observed
+mean baseline HbA1c of ONWARDS 1 and 3 (8.5% / 8.6%) to within ~0.2%, which is
+the expected behaviour: before titration takes effect the typical patient sits
+near the trial baseline. The published end-of-trial HbA1c (6.9% for both trials,
+Tables S3-S4) is a titrated-cohort mean and is approached, but not exactly
+matched, by a single typical-value patient held at one dose.
+
+```{r anchor-check, include = FALSE}
+stopifnot(
+  abs(anchor(onwards1) - 8.5) < 0.4,
+  abs(anchor(onwards3) - 8.6) < 0.4,
+  # PK half-life in a plausible multi-day range for both trials
+  all(abs(log(2) * c(vc1, vc3) / c(cl1, cl3) / 24 - 6.2) < 1),
+  # steady-state SMBG falls monotonically with increasing maintenance dose
+  {
+    ss_smbg <- vapply(doses, function(d) {
+      s <- sim_fixed(onwards1, d, weeks = 80)
+      tail(s$fpg, 1)
+    }, numeric(1))
+    all(diff(ss_smbg) < 0)
+  }
+)
+```
+
+# Assumptions and deviations
+
+* **Typical-value only.** Supplementary Table S1 reports medians of the
+  individual-specific parameters; no IIV, no residual-error (SMBG day-to-day
+  variability) and no parameter uncertainty were reported. The library model is
+  therefore the deterministic typical-value structure, with no `eta` terms.
+* **Hypoglycaemia sub-model not encoded.** The paper estimates clinically
+  significant (level 2) hypoglycaemia by counting simulated daily prebreakfast
+  SMBG values below 3.0 mmol/L and scaling by a calibration factor. Both the
+  per-day SMBG residual variability (needed to generate the daily values) and the
+  calibration factor are unreported, so the hypoglycaemia endpoint cannot be
+  reproduced and is not part of the model file.
+* **Titration scenarios not reproduced.** Figures 1-2 (weekly and monthly
+  titration) and the cohort validation (Figs. S1-S2, Tables S3-S4) depend on the
+  SMBG-driven titration algorithm applied over the individual-parameter
+  population; the library model provides the underlying PK/PD structure, not the
+  titration engine.
+* **Unit conversion.** 1 U icodec = 6 nmol is taken from the 700 U/mL
+  (4,200 nmol/mL) formulation strength reported in the icodec literature, not
+  from this paper; it is carried as `nmol_per_u` so that doses entered in units
+  produce insulin-action concentrations in the nmol/L units of `SLOPE`/`alpha`.
+* **`alpha` reparameterised as `ec50 = 1/alpha`** for the canonical hyperbolic
+  form; the numeric SMBG relationship is unchanged.
+* **HbA1c time base.** `kin` and `kout` are reported per week; the model runs in
+  hours, so both are divided by 168 inside `model()`.
+```

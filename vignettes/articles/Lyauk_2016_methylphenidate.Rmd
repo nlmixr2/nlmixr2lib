@@ -83,16 +83,16 @@ here for review:
 | `lvc` (Vdcentral/F) | 97.6 L | Table 1 theta 5 (RSE 28.6%) |
 | `lq` (Q/F) | 70.1 L/h | Table 1 theta 6 (RSE 47.8%) |
 | `lvp` (Vdperipheral/F) | 252 L | Table 1 theta 7 (RSE 30.9%) |
-| `e_wt_cl_q` | 0.75, fixed | Table 1 'Weight exponent on CL/F (fixed)' and 'on Q/F (fixed)' |
-| `e_wt_vc_vp` | 1, fixed | Table 1 'Weight exponent on Vdcentral/F (fixed)' and 'on Vdperipheral/F (fixed)' |
-| `e_sexf_mtt` | 0.925 | Table 1 theta 8 |
-| `e_snp_ces1_rs71647871_cl` | -0.587 | Table 1 theta 9 |
-| `e_snp_ces1_rs71647871_missing_cl` | -0.157 | Table 1 theta 10 |
-| `e_ces1_hapa2_het_cl` | -0.182 | Table 1 theta 11 |
-| `e_ces1_hapa2_hom_cl` | -0.410 | Table 1 theta 12 |
-| `e_ces1_hapa2_missing_cl` | -0.535 | Table 1 theta 13 |
-| `e_snp_ces1_rs115629050_cl` | -0.403 | Table 1 theta 14 |
-| `e_snp_ces1_rs115629050_missing_cl` | 0.090 | Table 1 theta 15 |
+| `cov_wt_cl_q` | 0.75, fixed | Table 1 'Weight exponent on CL/F (fixed)' and 'on Q/F (fixed)' |
+| `cov_wt_vc_vp` | 1, fixed | Table 1 'Weight exponent on Vdcentral/F (fixed)' and 'on Vdperipheral/F (fixed)' |
+| `cov_sexf_mtt` | 0.925 | Table 1 theta 8 |
+| `cov_snp_ces1_rs71647871_cl` | -0.587 | Table 1 theta 9 |
+| `cov_snp_ces1_rs71647871_missing_cl` | -0.157 | Table 1 theta 10 |
+| `cov_ces1_hapa2_het_cl` | -0.182 | Table 1 theta 11 |
+| `cov_ces1_hapa2_hom_cl` | -0.410 | Table 1 theta 12 |
+| `cov_ces1_hapa2_missing_cl` | -0.535 | Table 1 theta 13 |
+| `cov_snp_ces1_rs115629050_cl` | -0.403 | Table 1 theta 14 |
+| `cov_snp_ces1_rs115629050_missing_cl` | 0.090 | Table 1 theta 15 |
 | IIV variances (CL/F, Vdcentral/F, MTT) | 0.216^2, 0.901^2, 0.621^2 | Table 1 'IIV (%CV)' rows, read as omega on the log scale (see below) |
 | IIV covariances | 0.0669, 0.0100, 0.0100 | `$OMEGA BLOCK(3)` **initial** estimates, Supplementary Material 1 (finals unpublished) |
 | `propSd` | 0.184 | Table 1 'Proportional error' (RSE 9.6%) |

@@ -120,12 +120,12 @@ McLaughlin_2026_axicabtagene_brexucabtagene <- function() {
     ltlag <- log(2.47); label("Lag time before CAR-T-cell expansion starts (day)") # Table 2 't lag before expansion' = 2.47 days (RSE 5.24%)
     lvc <- log(3.14e4); label("Scaling factor linking central CAR-T amount to blood concentration (L)") # Table 2 'Scaling factor' = 3.14 x 10^4 L (RSE 12.0%)
 
-    e_wt_kel <- 0.781; label("Exponent of log(WT/82.7) on kel (unitless)") # Table 2 'Baseline body weight on k el' = 0.781 (RSE 27.6%; footnote a log-transformed)
-    e_cart_effector_t_pct_kexp_max <- -0.00619; label("Exponential effect of product %TEFF on rho (1/%)") # Table 2 'Product % TEFF on rho' = -0.00619 (RSE 24.2%)
-    e_prior_bendamustine_kexp_max <- -0.241; label("Fractional change in rho with prior bendamustine (unitless)") # Table 2 'Prior bendamustine therapy on rho' = -0.241 (RSE 18.7%)
-    e_alb_kexp_max <- 0.0163; label("Exponential effect of baseline albumin on rho (1/(g/L))") # Table 2 'Baseline albumin on rho' = 0.0163 (RSE 26.3%)
-    e_tumtp_mcl_kkill <- -0.617; label("Fractional change in kkill for brexu-cel product type / MCL disease type (unitless)") # Table 2 'Brexu-cel product type/MCL disease type on k kill' = -0.617 (RSE 12.3%)
-    e_study_zuma7_expSd <- 0.719; label("Fractional change in the residual SD for study ZUMA-7 (unitless)") # Table 2 'Study ZUMA-7 on RUV' = 0.719 (RSE 18.1%)
+    cov_wt_kel <- 0.781; label("Exponent of log(WT/82.7) on kel (unitless)") # Table 2 'Baseline body weight on k el' = 0.781 (RSE 27.6%; footnote a log-transformed)
+    cov_cart_effector_t_pct_kexp_max <- -0.00619; label("Exponential effect of product %TEFF on rho (1/%)") # Table 2 'Product % TEFF on rho' = -0.00619 (RSE 24.2%)
+    cov_prior_bendamustine_kexp_max <- -0.241; label("Fractional change in rho with prior bendamustine (unitless)") # Table 2 'Prior bendamustine therapy on rho' = -0.241 (RSE 18.7%)
+    cov_alb_kexp_max <- 0.0163; label("Exponential effect of baseline albumin on rho (1/(g/L))") # Table 2 'Baseline albumin on rho' = 0.0163 (RSE 26.3%)
+    cov_tumtp_mcl_kkill <- -0.617; label("Fractional change in kkill for brexu-cel product type / MCL disease type (unitless)") # Table 2 'Brexu-cel product type/MCL disease type on k kill' = -0.617 (RSE 12.3%)
+    cov_study_zuma7_expSd <- 0.719; label("Fractional change in the residual SD for study ZUMA-7 (unitless)") # Table 2 'Study ZUMA-7 on RUV' = 0.719 (RSE 18.1%)
 
     # IIV reported as approximate CV = sqrt(omega^2) (PsN convention; the Table 2
     # footnote reports RSEs on the approximate SD scale), so omega^2 = CV^2.
@@ -143,13 +143,13 @@ McLaughlin_2026_axicabtagene_brexucabtagene <- function() {
     # overall medians (Methods 'Covariate analysis'); body weight entered on
     # the log scale; categorical effects are fractional changes.
     kexp_max <- exp(lkexp_max + etalkexp_max) *
-      exp(e_cart_effector_t_pct_kexp_max * (CART_EFFECTOR_T_PCT - 24.7)) *
-      exp(e_alb_kexp_max * (ALB - 40)) *
-      (1 + e_prior_bendamustine_kexp_max * PRIOR_BENDAMUSTINE)
-    kel <- exp(lkel + etalkel) * exp(e_wt_kel * (log(WT) - log(82.7)))
+      exp(cov_cart_effector_t_pct_kexp_max * (CART_EFFECTOR_T_PCT - 24.7)) *
+      exp(cov_alb_kexp_max * (ALB - 40)) *
+      (1 + cov_prior_bendamustine_kexp_max * PRIOR_BENDAMUSTINE)
+    kel <- exp(lkel + etalkel) * exp(cov_wt_kel * (log(WT) - log(82.7)))
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kkill <- exp(lkkill + etalkkill) * (1 + e_tumtp_mcl_kkill * TUMTP_MCL)
+    kkill <- exp(lkkill + etalkkill) * (1 + cov_tumtp_mcl_kkill * TUMTP_MCL)
     tlag <- exp(ltlag)
     vc <- exp(lvc)
 
@@ -169,7 +169,7 @@ McLaughlin_2026_axicabtagene_brexucabtagene <- function() {
     Cc <- central / vc
 
     # Additive error on log-transformed data with an eta on the residual SD
-    expSdi <- expSd * exp(etaexpSd) * (1 + e_study_zuma7_expSd * STUDY_ZUMA7)
+    expSdi <- expSd * exp(etaexpSd) * (1 + cov_study_zuma7_expSd * STUDY_ZUMA7)
     Cc ~ lnorm(expSdi)
   })
 }

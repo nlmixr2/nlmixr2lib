@@ -124,19 +124,19 @@ Zhong_2026_abatacept <- function() {
     # from the internal JIA PPK model; not stated explicitly in Zhong 2026
     # but the F1 piece is fixed to that internal model and Gandhi 2021's
     # published reference is 49 years).
-    e_wt_cl    <-  0.876;  label("Power exponent of (WT/67.9 kg) on CL (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on CL' = 0.876 (%RSE 3.08)
-    e_ast_cl   <- -0.115;  label("Power exponent of (AST/20 U/L) on CL (unitless)")                              # Zhong 2026 Table 2: 'Power of AST effect' = -0.115 (%RSE 24.2)
-    e_crcl_cl  <-  0.279;  label("Power exponent of (CRCL/103 mL/min/1.73 m^2) on CL (unitless)")                 # Zhong 2026 Table 2: 'Power of cGFR effect' = 0.279 (%RSE 9.12)
-    e_sexf_cl  <- -0.0572; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on CL = -0.0572 (%RSE 41.2)
-    e_co7_cl   <- -0.326;  label("Exponential coefficient on CL for HSCT_URD_7OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 7/8 effect' on CL = -0.326 (%RSE 16.8)
-    e_co8_cl   <- -0.0934; label("Exponential coefficient on CL for HSCT_URD_8OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 8/8 effect' on CL = -0.0934 (%RSE 36.8)
-    e_wt_vc    <-  0.712;  label("Power exponent of (WT/67.9 kg) on VC (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on VC' = 0.712 (%RSE 4.30)
-    e_sexf_vc  <- -0.0967; label("Exponential coefficient on VC for female sex; SEXF=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on VC = -0.0967 (%RSE 28.6)
-    e_co8_vc   <-  0.257;  label("Exponential coefficient on VC for HSCT_URD_8OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 8/8 effect' on VC = +0.257 (%RSE 14.5; paper labels this 'cohort 8' but Supplementary Table S2 confirms 8/8)
-    e_wt_vp    <-  0.839;  label("Power exponent of (WT/67.9 kg) on VP (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on VP' = 0.839 (%RSE 5.24)
-    e_wt_f     <- -0.506;  label("Slope of log(WT/67.9 kg) on logit-F (unitless)")                                # Zhong 2026 Table 2: 'Power of weight on F1' = -0.506 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Power of body weight on bioavailability' = -0.506)
-    e_age_f    <-  0.487;  label("Slope of log(AGE/49 yr) on logit-F (unitless)")                                 # Zhong 2026 Table 2: 'Power of age on F1' = 0.487 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Power of age on bioavailability' = 0.487)
-    e_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA; DIS_PJIA=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of JIA on F1' = 3.08 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Exponent of JIA on bioavailability' = 3.08)
+    cov_wt_cl    <-  0.876;  label("Power exponent of (WT/67.9 kg) on CL (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on CL' = 0.876 (%RSE 3.08)
+    cov_ast_cl   <- -0.115;  label("Power exponent of (AST/20 U/L) on CL (unitless)")                              # Zhong 2026 Table 2: 'Power of AST effect' = -0.115 (%RSE 24.2)
+    cov_crcl_cl  <-  0.279;  label("Power exponent of (CRCL/103 mL/min/1.73 m^2) on CL (unitless)")                 # Zhong 2026 Table 2: 'Power of cGFR effect' = 0.279 (%RSE 9.12)
+    cov_sexf_cl  <- -0.0572; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on CL = -0.0572 (%RSE 41.2)
+    cov_co7_cl   <- -0.326;  label("Exponential coefficient on CL for HSCT_URD_7OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 7/8 effect' on CL = -0.326 (%RSE 16.8)
+    cov_co8_cl   <- -0.0934; label("Exponential coefficient on CL for HSCT_URD_8OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 8/8 effect' on CL = -0.0934 (%RSE 36.8)
+    cov_wt_vc    <-  0.712;  label("Power exponent of (WT/67.9 kg) on VC (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on VC' = 0.712 (%RSE 4.30)
+    cov_sexf_vc  <- -0.0967; label("Exponential coefficient on VC for female sex; SEXF=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of sex effect in female' on VC = -0.0967 (%RSE 28.6)
+    cov_co8_vc   <-  0.257;  label("Exponential coefficient on VC for HSCT_URD_8OF8 cohort (unitless)")             # Zhong 2026 Table 2: 'Exponent of GVHD cohort 8/8 effect' on VC = +0.257 (%RSE 14.5; paper labels this 'cohort 8' but Supplementary Table S2 confirms 8/8)
+    cov_wt_vp    <-  0.839;  label("Power exponent of (WT/67.9 kg) on VP (unitless)")                              # Zhong 2026 Table 2: 'Power of weight on VP' = 0.839 (%RSE 5.24)
+    cov_wt_f     <- -0.506;  label("Slope of log(WT/67.9 kg) on logit-F (unitless)")                                # Zhong 2026 Table 2: 'Power of weight on F1' = -0.506 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Power of body weight on bioavailability' = -0.506)
+    cov_age_f    <-  0.487;  label("Slope of log(AGE/49 yr) on logit-F (unitless)")                                 # Zhong 2026 Table 2: 'Power of age on F1' = 0.487 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Power of age on bioavailability' = 0.487)
+    cov_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA; DIS_PJIA=1 (unitless)")               # Zhong 2026 Table 2: 'Exponent of JIA on F1' = 3.08 FIXED; transferred from internal JIA PPK model (matches Gandhi 2021 'Exponent of JIA on bioavailability' = 3.08)
 
     # Inter-individual variability - Zhong 2026 Supplementary Table S2
     # 'Final Model With Study IM101301' column reports IIV variances
@@ -164,15 +164,15 @@ Zhong_2026_abatacept <- function() {
     # cGFR 103 mL/min/1.73 m^2, not in HSCT cohort 7/8 or 8/8. F1 piece uses
     # AGE_ref = 49 yr (inherited from internal JIA PPK model).
     cl <- exp(lcl + etalcl) *
-          (WT / 67.9)^e_wt_cl *
-          (AST / 20)^e_ast_cl *
-          (CRCL / 103)^e_crcl_cl *
-          exp(SEXF * e_sexf_cl + HSCT_URD_7OF8 * e_co7_cl + HSCT_URD_8OF8 * e_co8_cl)
+          (WT / 67.9)^cov_wt_cl *
+          (AST / 20)^cov_ast_cl *
+          (CRCL / 103)^cov_crcl_cl *
+          exp(SEXF * cov_sexf_cl + HSCT_URD_7OF8 * cov_co7_cl + HSCT_URD_8OF8 * cov_co8_cl)
     vc <- exp(lvc + etalvc) *
-          (WT / 67.9)^e_wt_vc *
-          exp(SEXF * e_sexf_vc + HSCT_URD_8OF8 * e_co8_vc)
+          (WT / 67.9)^cov_wt_vc *
+          exp(SEXF * cov_sexf_vc + HSCT_URD_8OF8 * cov_co8_vc)
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 67.9)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 67.9)^cov_wt_vp
 
     # KA is parameterised per the BMS abatacept-author-group convention
     # (Li 2019, Gandhi 2021) to ensure KA > k_el (flip-flop prevention):
@@ -190,9 +190,9 @@ Zhong_2026_abatacept <- function() {
     # paper's 'multiplicative' equation form is interpreted as additive on
     # the logit). F_abs is bounded in (0, 1) via the inverse logit.
     logit_f <- logitfdepot + etalogitfdepot +
-               DIS_PJIA * e_jia_f +
-               e_wt_f  * log(WT  / 67.9) +
-               e_age_f * log(AGE / 49)
+               DIS_PJIA * cov_jia_f +
+               cov_wt_f  * log(WT  / 67.9) +
+               cov_age_f * log(AGE / 49)
     fdepot  <- expit(logit_f)
 
     # Two-compartment PK; IV doses go directly to central, SC doses to depot

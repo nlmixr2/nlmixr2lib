@@ -312,7 +312,7 @@ flat_auc_slope <- function(m) {
   unname(coef(lm(log(1 / cl) ~ log(BSA), data = s))[2])
 }
 slope_table3 <- flat_auc_slope(mod)
-slope_eq4 <- flat_auc_slope(mod |> rxode2::ini(e_bsa_cl = -0.23))
+slope_eq4 <- flat_auc_slope(mod |> rxode2::ini(cov_bsa_cl = -0.23))
 c(table3_sign = slope_table3, eq4_sign = slope_eq4)
 # Table 3 sign: about -0.31 on this cohort; Eq. 4 sign: about +0.15. Figure 1
 # needs a clearly negative slope. The bounds are deterministic (base-R cohort,

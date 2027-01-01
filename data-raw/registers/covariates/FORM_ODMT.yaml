@@ -1,0 +1,43 @@
+names:
+- FORM_ODMT
+type: binary
+scope: general
+units: (binary)
+description: 1 = the dose was administered as orodispersible minitablets (ODMTs),
+  i.e. a multiple-unit presentation in which the full dose is made up of several small
+  (typically 1-3 mm) fast-disintegrating tablets taken together; 0 = the per-paper
+  comparator formulation (usually a single conventional swallowed immediate-release
+  tablet of the same total strength). Per-dose-record indicator. Use this canonical
+  when a source paper carries an ODMT arm as a distinct level of a formulation factor
+  and estimates separate absorption parameters (ka, transit rate constant or mean
+  transit time, lag time, or relative bioavailability) for it. ODMTs are the standard
+  child-appropriate solid oral presentation in paediatric formulation development,
+  because the dose can be titrated by counting units and the small size is swallowable
+  from infancy.
+reference_category: 0 (the per-paper comparator formulation; the market-authorised
+  Renitec 2 x 5 mg conventional tablet in `Faisal_2019_enalapril.R`). Document the
+  comparator per-model in `covariateData[[FORM_ODMT]]$notes`.
+source_aliases:
+- alias: FORM
+  note: '`FORM` (value 1 = ODMT, 0 = reference tablet) -- used in `Faisal_2019_enalapril.R`
+    (Faisal 2019 Equation 7, `TV = theta_X * theta_12^FORM * exp(eta)`).'
+  from: bullet
+example_models: Faisal_2019_enalapril.R
+notes: 'Auto-approved member of the `FORM_*` family, registered as a general dosage-form
+  type alongside `FORM_TABLET`, `FORM_CAPSULE`, `FORM_ODT`, `FORM_SOLUTION`, `FORM_SUSPENSION`,
+  `FORM_SYRUP`, `FORM_GRANULE` and `FORM_POWDER` rather than as a drug-specific `FORM_<drug>_<formulation>`
+  entry, because orodispersible minitablets are a generic paediatric presentation
+  used across many drugs (enalapril, furosemide, lisinopril, spironolactone, and the
+  wider EU FP7 LENA and CloSed programmes). **Distinct from `FORM_ODT`**, which is
+  a SINGLE orally-disintegrating tablet placed on the tongue or sublingually and allowed
+  to disperse in saliva WITHOUT water: the defining feature of an ODMT arm is the
+  multiple-unit, small-particle presentation, and in the founding example the minitablets
+  were deliberately swallowed with 240 mL of water in both arms so that in-mouth disintegration
+  was NOT the contrast being estimated. The mechanism the founding paper invokes for
+  the faster absorption onset is accelerated gastric emptying of small units rather
+  than avoided disintegration time, which is a multiparticulate property and not an
+  ODT property. A paper that administers minitablets sublingually without water, or
+  that pools ODT and ODMT arms it did not separate, should carry `FORM_ODT` instead;
+  a paper resolving both needs both columns.'
+gloss: canonical for orodispersible-minitablet formulation indicator
+section: Formulation / assay / study

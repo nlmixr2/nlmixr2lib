@@ -1,0 +1,40 @@
+names: APACHE_II
+type: continuous
+scope: specific
+units: (score)
+description: 'Acute Physiology and Chronic Health Evaluation II (APACHE II) score
+  at intensive-care-unit admission. ICU severity-of-illness score (Knaus WA, Draper
+  EA, Wagner DP, Zimmerman JE. Crit Care Med 1985;13(10):818-829) computed from the
+  worst values of 12 acute-physiology variables during the first 24 hours after ICU
+  admission, plus points for age and chronic health status. Integer range 0-71; higher
+  scores indicate greater severity and higher predicted hospital mortality. Adult
+  ICU cohorts typically span 5-40 with means in the 15-30 range. Time-fixed per ICU
+  stay. Units: points.'
+source_aliases:
+- alias: APACHE
+  note: '`APACHE` -- shortened name in Swart 2004 Table 5 formula `Q = 40.8 - (APACHE
+    - 26) * 2.75`.'
+  from: bullet
+example_models:
+- Swart_2004_midazolam.R
+- Luo_2023_tigecycline.R
+- Huang_2026_colistinSulfate_clinical_success.R
+- Jaruratanasirikul_2020_imipenem.R
+notes: 'Reference: typically used with centred linear or power scaling. Reference
+  values observed: 26 points (Swart 2004 midazolam learning-group mean APACHE II,
+  used as the centring value in `Q = 40.8 - (APACHE - 26) * 2.75`); 22.5 points (Luo
+  2023 tigecycline cohort median, the centring value in `CL = 11.30 - (APACHE_II -
+  22.5) * 0.14`). Specific scope because the score''s clinical meaning is critical-care-population-bound
+  (adult ICU) and the Knaus 1985 derivation rules must apply. Distinct from `SAPS_II`
+  (Le Gall 1993, 17-item Simplified Acute Physiology Score II) -- APACHE II and SAPS
+  II are different scoring systems with different item weights and calibration; a
+  single ICU popPK paper may report one, the other, or both. Following the precedent
+  set by `SAPS_II` Notes ("Should not be confused with SAPS I or SAPS 3 ... register
+  those under separate canonicals if a future paper uses them"), APACHE II gets its
+  own canonical. Future ICU popPK papers using APACHE II can extend `Example models`
+  rather than registering a new canonical; scope may be promoted to general after
+  multiple corroborating papers. Ratified canonically on 2026-07-26 alongside the
+  Swart 2004 lorazepam / midazolam extraction.'
+gloss: canonical for Acute Physiology and Chronic Health Evaluation II score at ICU
+  admission
+section: Critical-illness severity

@@ -83,14 +83,14 @@ unbound concentrations.
 | `fu = 0.217 * (Alb/21.2)^-ex` | -- | Results, Population PK model development |
 | `CL = fr * CLcr` | -- | Results, Population PK model development |
 | V per 70 kg, linear in weight | -- | Table 2 units; Additional file 1, Base model |
-| `e_crcl_cl` (fr) | 19 | Table 2, final model |
+| `cov_crcl_cl` (fr) | 19 | Table 2, final model |
 | `lvc` (V) | 330 L/70 kg | Table 2, final model |
 | `lfu` (fu at 21.2 g/L albumin) | 0.217 | Results equation and text (Table 2 prints 25%; see Assumptions) |
-| `e_alb_fu` (-ex) | -0.67 | Table 2, final model; sign from the printed equation |
-| `etae_crcl_cl` | 71 %CV -> 0.408195 | Table 2, final model IIV fr |
+| `cov_alb_fu` (-ex) | -0.67 | Table 2, final model; sign from the printed equation |
+| `etacov_crcl_cl` | 71 %CV -> 0.408195 | Table 2, final model IIV fr |
 | `etalvc` | 84 %CV -> 0.533917 | Table 2, final model IIV V |
 | `etalfu` | 26 %CV -> 0.065413 | Table 2, final model IIV fu |
-| `etae_alb_fu` | 88 %CV -> 0.573462 | Table 2, final model IIV ex |
+| `etacov_alb_fu` | 88 %CV -> 0.573462 | Table 2, final model IIV ex |
 | `propSd` (total) | 0.42 | Table 2, final model proportional error, total |
 | `propSd_Cu` (unbound) | 0.35 | Table 2, final model proportional error, unbound |
 

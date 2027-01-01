@@ -143,14 +143,14 @@ Every `ini()` entry carries an in-file comment naming its source location.
 
 | Parameter | In vitro file | Joint file | Source location |
 |---|---|---|---|
-| `lkgrowth` | log(1.13) FIXED | log(1.10) FIXED | Table 1 `kgrowth`; footnote a (fixed from the growth-control fit) |
+| `lkgrow` | log(1.13) FIXED | log(1.10) FIXED | Table 1 `kgrowth`; footnote a (fixed from the growth-control fit) |
 | `lkdeath` | log(0.179) FIXED | log(0.179) FIXED | Table 1 `kdeath`; literature value, Nielsen 2007 |
 | `lbmax` | log(10^9.85) FIXED | log(10^9.86) FIXED | Table 1 `Bmax vitro`; footnote a |
 | `lbmax_thigh` | -- | log(10^9.08) FIXED | Table 1 `Bmax vivo`; footnote a |
 | `lemax` | log(4.10) | log(3.37) | Table 1 `Emax` |
 | `lec50` (beta in vitro) | log(1) FIXED | log(1) FIXED | Table 1 `beta vitro` |
 | `lec50_thigh` (beta in vivo) | -- | log(0.707) | Table 1 `beta vivo` |
-| `e_mic_ec50` (gamma) | 0.160 | 0.204 | Table 1 `gamma` |
+| `cov_mic_ec50` (gamma) | 0.160 | 0.204 | Table 1 `gamma` |
 | `lhill` | log(0.360) | log(0.324) | Table 1 `Hill` |
 | `lkon` | log(0.406) | log(0.386) | Table 1 `kon`, mL/(ug h) = L/(mg h) |
 | `lkoff` | log(0.0139) FIXED | log(0.0139) FIXED | Table 1 `koff`; 50 h half-life from Mohamed 2012 |
@@ -432,7 +432,7 @@ ev_thigh <- tidyr::expand_grid(
 # The in vitro drug-effect estimates (Table 1, first column) with the in vivo
 # growth parameters, as in the source "Prediction of in vivo efficacy" step.
 params_invitro_pred <- c(
-  lemax = log(4.10), lec50_thigh = log(1), e_mic_ec50 = 0.160,
+  lemax = log(4.10), lec50_thigh = log(1), cov_mic_ec50 = 0.160,
   lhill = log(0.360), lkon = log(0.406), lar50 = log(0.861)
 )
 
@@ -539,7 +539,7 @@ other articles.
   simulated strain, for example with a per-id `params` data frame as above.
 * **beta is carried as the EC50 at an MIC of 1 mg/L.** Eq 6 makes `beta` the
   EC50 when the MIC equals 1 mg/L, so it is stored as the canonical `lec50`.
-  `gamma` is the power of the MIC effect (`e_mic_ec50`).
+  `gamma` is the power of the MIC effect (`cov_mic_ec50`).
 * **`kgrowth` and `Bmax` are `fixed()`.** Table 1 footnote a states that they
   were fixed from a growth-control-only fit before the drug-effect parameters
   were estimated. Their RSEs come from that earlier fit.

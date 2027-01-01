@@ -1,0 +1,29 @@
+names:
+- AUC_MPA
+type: continuous
+scope: specific
+units: mg*h/L per g MMF
+description: 'Per-subject, dose-normalised area under the plasma concentration-time
+  curve of mycophenolic acid (MPA), the active moiety of mycophenolate mofetil (MMF).
+  Supplied as a measured per-subject historical-exposure covariate, not as a model
+  output. Serves as the denominator of the dose-normalised MPAG:MPA AUC ratio used
+  as a covariate on MPA apparent clearance. Units: dose-normalised to the administered
+  mycophenolate mofetil dose. Document per-model via `covariateData[[AUC_MPA]]$units`.'
+source_aliases:
+- alias: AUCMPA
+  note: '`AUCMPA` -- Maizaud 2025 S1 File mrgsolve `[PARAM] @annotated @covariates`
+    column name for the Rong 2019 model.'
+  from: bullet
+example_models: Rong_2019_mycophenolic_acid.R
+notes: 'Reference: enters as the denominator of the dose-normalised MPAG:MPA AUC ratio,
+  which is raised to a power exponent on CL/F. Reference value observed: 53 mg*h/L/g
+  (Rong 2019 as transcribed in the Maizaud 2025 S1 File mrgsolve `@covariates` defaults).
+  See the `AUC_MPAG` entry for the rationale behind registering the two component
+  AUCs rather than a single ratio canonical, and for the requirement that consuming
+  models form the ratio inside `model()`. Note the unusual role: `AUC_MPA` is the
+  exposure of the very analyte the model predicts, entering as a covariate on that
+  analyte''s own clearance. This is legitimate only because it is a *measured historical*
+  per-subject quantity in the Rong 2019 dataset, not a quantity the model computes
+  -- a model that tried to self-consistently derive it would be circular.'
+gloss: canonical for dose-normalised AUC of mycophenolic acid (MPA)
+section: Drug exposure metrics

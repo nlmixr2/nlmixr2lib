@@ -1,0 +1,57 @@
+names:
+- a_ctl
+- a_dc
+- a_fer
+- a_fer_c
+- a_gmcsf
+- a_gmcsf_m1
+- a_gmcsf_th1
+- a_gmcsf_th17
+- a_ifnb
+- a_ifnb_dc
+- a_ifnb_i
+- a_ifng
+- a_ifng_ctl
+- a_ifng_dc
+- a_ifng_th1
+- a_il10
+- a_il10_treg
+- a_il12
+- a_il12_dc
+- a_il12_m1
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  a_ctl: CTL activation rate constant in a viral lung-immunity model.
+  a_dc: dendritic cell activation and maturation rate in a viral lung-immunity model.
+  a_fer: ferritin release rate per damaged or killed alveolar cell in a lung-immunity
+    model.
+  a_fer_c: basal plasma ferritin production rate in a viral lung-immunity model.
+  a_gmcsf: overall GM-CSF production scaling factor in a viral lung-immunity model.
+  a_gmcsf_m1: GM-CSF production per activated M1 macrophage in a viral lung-immunity
+    model.
+  a_gmcsf_th1: GM-CSF production per activated Th1 cell in a viral lung-immunity model.
+  a_gmcsf_th17: GM-CSF production per activated Th17 cell in a viral lung-immunity
+    model.
+  a_ifnb: overall type I IFN production scaling factor in a viral lung-immunity model.
+  a_ifnb_dc: type I IFN production per mature dendritic cell in a viral lung-immunity
+    model.
+  a_ifnb_i: type I IFN production per infected AT2 cell in a viral lung-immunity model.
+  a_ifng: overall IFN-gamma production scaling factor in a viral lung-immunity model.
+  a_ifng_ctl: IFN-gamma production per activated CTL in a viral lung-immunity model.
+  a_ifng_dc: IFN-gamma production per mature dendritic cell in a viral lung-immunity
+    model.
+  a_ifng_th1: IFN-gamma production per activated Th1 cell in a viral lung-immunity
+    model.
+  a_il10: overall IL-10 production scaling factor in a viral lung-immunity model.
+  a_il10_treg: IL-10 production per activated Treg cell in a viral lung-immunity model.
+  a_il12: overall IL-12 production scaling factor in a viral lung-immunity model.
+  a_il12_dc: IL-12 production per mature dendritic cell in a viral lung-immunity model.
+  a_il12_m1: IL-12 production per activated M1 macrophage in a viral lung-immunity
+    model.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 1 of
+  8
+section: Parameters shared within one model lineage

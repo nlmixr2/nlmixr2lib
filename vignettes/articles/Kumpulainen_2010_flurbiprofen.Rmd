@@ -63,12 +63,12 @@ final-model column of Kumpulainen 2010 Table 2 unless noted.
 | `lq2` (Q deep peripheral)       | 0.18 L/h             | Table 2: Q (deep peripheral) = 0.18 (RSE 0.30) |
 | `lvp2` (V_deep)                 | 2.7 L / 70 kg        | Table 2: V (deep peripheral) = 2.7 (RSE 0.18) |
 | `lfdepot` (oral F)              | 0.81                 | Table 2: bioavailability = 0.81 (RSE 0.055; bootstrap 0.71-0.91) |
-| `lclin` (= QCSF * UPTK)         | 0.12 * 6.8 = 0.816 L/h | Table 2: QCSF = 0.12; UPTK = 6.8; see reparameterisation note below |
-| `lclef` (= QCSF)                | 0.12 L/h             | Table 2: QCSF = 0.12 (RSE 0.27) |
-| `lvcsf` (V_CSF, fixed)          | 0.15 L / 70 kg       | Results, popPK model: "The volume of the CSF compartment (0.15 l) was retrieved from the literature [13] and also scaled by weight" |
+| `lcl_csf_influx` (= QCSF * UPTK)         | 0.12 * 6.8 = 0.816 L/h | Table 2: QCSF = 0.12; UPTK = 6.8; see reparameterisation note below |
+| `lcl_csf_efflux` (= QCSF)                | 0.12 L/h             | Table 2: QCSF = 0.12 (RSE 0.27) |
+| `lv_csf` (V_CSF, fixed)          | 0.15 L / 70 kg       | Results, popPK model: "The volume of the CSF compartment (0.15 l) was retrieved from the literature [13] and also scaled by weight" |
 | `lfu` (fraction unbound)        | 0.00031              | Table 2: protein-free fraction = 0.00031 (RSE 0.043); = 0.031% per Results |
-| `e_wt_cl` (allometric CL)       | 0.75 (fixed)         | Table 2 footnote; Discussion: "the exponents were fixed to 1 and 0.75 in this study" |
-| `e_wt_vc_vp` (allometric volumes) | 1.0 (fixed)        | Table 2 footnote; applied to V_central, V_shallow, V_deep, V_CSF |
+| `cov_wt_cl` (allometric CL)       | 0.75 (fixed)         | Table 2 footnote; Discussion: "the exponents were fixed to 1 and 0.75 in this study" |
+| `cov_wt_vc_vp` (allometric volumes) | 1.0 (fixed)        | Table 2 footnote; applied to V_central, V_shallow, V_deep, V_CSF |
 | `etalcl` (IIV on CL)            | omega = 0.28 (SD)    | Table 2: omega_CL = 0.28 (RSE 0.20; bootstrap 0.22-0.34) |
 | `etalvc` (IIV on V_central)     | omega = 0.28 (SD)    | Table 2: omega_Vd = 0.28 (RSE 0.25; bootstrap 0.19-0.35) |
 | `etalka` (IIV on K12)           | omega = 0.81 (SD)    | Table 2: omega_K12 = 0.81 (RSE 0.40; bootstrap 0.42-1.4) |
@@ -412,7 +412,7 @@ pop_table |>
   document both the paper's UPTK = 6.8 and QCSF = 0.12 L/h values.
 - **CSF volume held fixed at 0.15 L / 70 kg.** Kumpulainen 2010 Results,
   popPK section: "The volume of the CSF compartment (0.15 l) was retrieved
-  from the literature [13] and also scaled by weight." `lvcsf` is wrapped in
+  from the literature [13] and also scaled by weight." `lv_csf` is wrapped in
   `fixed()` to preserve this provenance.
 - **Allometric exponents fixed at 0.75 (CL) and 1 (volumes).** The paper
   estimated both exponents (0.774 and 1.01) and noted close agreement with

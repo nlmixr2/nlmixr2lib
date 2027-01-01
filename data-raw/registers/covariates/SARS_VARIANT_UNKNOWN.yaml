@@ -1,0 +1,22 @@
+names:
+- SARS_VARIANT_UNKNOWN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the lineage of the infecting SARS-CoV-2 was not determined (no sequencing
+  or variant typing result), 0 = lineage known. Time-fixed per infection. Sibling
+  of [[SARS_VARIANT_OMICRON]]; at most one `SARS_VARIANT_<lineage>` indicator is 1.
+reference_category: 0 (lineage known and in the model's reference lineage group).
+source_aliases:
+- alias: cat_LineageBroad
+  note: '`cat_LineageBroad` (group `G_None`) -- Esmaeili 2024 deposited `populationParameters.txt`
+    (not printed in Supplementary Table S1).'
+  from: bullet
+example_models:
+- Owens_2024_covid19_treiv.R
+- Esmaeili_2024_nirmatrelvir_covid19.R
+notes: A missing-category indicator, kept as its own level because the founding model
+  estimated separate effects for it rather than imputing a lineage. In the founding
+  cohort most undetermined infections occurred in the Omicron period.
+gloss: canonical for undetermined infecting SARS-CoV-2 lineage indicator
+section: Infectious disease

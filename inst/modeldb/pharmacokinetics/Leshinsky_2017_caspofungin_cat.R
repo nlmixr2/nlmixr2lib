@@ -7,6 +7,8 @@ Leshinsky_2017_caspofungin_cat <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("scale_etalvc")
+
   compartmentData <- list(
     central = list(analyte = "caspofungin cat", units = "mg", specimen = "plasma", verified = FALSE)
   )
@@ -51,8 +53,8 @@ Leshinsky_2017_caspofungin_cat <- function() {
     # modeling strategy': 'exponent fixed of 0.75 for clearance parameters and 1
     # for volumes', and Table 1 row labels 'CL * (WT/4)^0.75', 'V1 * (WT/4)',
     # 'V2 * (WT/4)', 'Q * (WT/4)^0.75'). Reference weight 4 kg.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Leshinsky 2017 Methods / Table 1 footnote
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of WT on V1 and V2 (unitless)") # Leshinsky 2017 Methods / Table 1 footnote
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Leshinsky 2017 Methods / Table 1 footnote
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of WT on V1 and V2 (unitless)") # Leshinsky 2017 Methods / Table 1 footnote
 
     # IIV. Leshinsky 2017 Table 1 reports an exponential PPV model (eq 2,
     # Methods 'General modeling strategy'). Only CL had an independent eta;
@@ -78,10 +80,10 @@ Leshinsky_2017_caspofungin_cat <- function() {
     # scale_etalvc (preserves the high CL-V1 correlation reported in
     # Leshinsky 2017 Results 'Pharmacokinetic modeling' without estimating an
     # independent eta on V1).
-    cl <- exp(lcl + etalcl)                * (WT / 4)^e_wt_cl_q
-    vc <- exp(lvc + scale_etalvc * etalcl) * (WT / 4)^e_wt_vc_vp
-    q  <- exp(lq)                          * (WT / 4)^e_wt_cl_q
-    vp <- exp(lvp)                         * (WT / 4)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl)                * (WT / 4)^cov_wt_cl_q
+    vc <- exp(lvc + scale_etalvc * etalcl) * (WT / 4)^cov_wt_vc_vp
+    q  <- exp(lq)                          * (WT / 4)^cov_wt_cl_q
+    vp <- exp(lvp)                         * (WT / 4)^cov_wt_vc_vp
 
     # Two-compartment IV model with first-order linear elimination from the
     # central compartment (Leshinsky 2017 Results 'Pharmacokinetic modeling':

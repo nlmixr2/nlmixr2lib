@@ -1,0 +1,20 @@
+names:
+- DIS_AD_MILD
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline clinical diagnosis of mild dementia due to Alzheimer's disease;
+  0 = otherwise. Time-fixed per subject. See `DIS_AD_LMCI` for the family encoding.
+reference_category: 0; family reference level EMCI.
+source_aliases:
+- alias: bDIAG
+  note: '`bDIAG` / `DIAG` (Monolix categorical baseline-diagnosis covariate): derive
+    `DIS_AD_MILD = as.integer(bDIAG == "Mild_AD")`.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: 'See `DIS_AD_LMCI`. Kept distinct from `DIS_AD_DEMENTIA` because pooled analyses
+  that merge trial and observational cohorts estimate separate coefficients for the
+  two vocabularies'' dementia categories (Cao 2026 Supplementary Table S14: 0.18 for
+  `Mild_AD` vs 0.39 for `AD` on alpha_cdr).'
+gloss: canonical for baseline mild-dementia-due-to-AD stage indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,32 @@
+names:
+- PRISM_II
+type: continuous
+scope: specific
+units: (score)
+description: 'Paediatric Risk of Mortality (PRISM, conventionally "PRISM II" to separate
+  it from the later PRISM III) score at paediatric-intensive-care-unit admission:
+  a physiology-based paediatric ICU severity-of-illness score (Pollack MM, Ruttimann
+  UE, Getson PR. Crit Care Med 1988;16(11):1110-1116) computed from the most abnormal
+  values of its physiologic variables during the first 24 hours after PICU admission
+  and entered into a logistic model of mortality risk. Higher scores indicate greater
+  severity. Integer points; the Upadhyay 2021 PICU cohort spanned 0-44 (median 16,
+  IQR 12-22). Time-fixed per PICU stay. Units: points.'
+source_aliases:
+- alias: PRISMII
+  note: '`PRISMII` -- symbol in the Upadhyay 2021 Results final-model equation.'
+  from: bullet
+example_models: Upadhyay_2021_midazolam.R
+notes: 'Reference: typically used with a centred exponential or linear effect. Reference
+  value observed: 16 points (Upadhyay 2021 cohort median, the centring value in `exp(-0.0492
+  * (PRISM_II - 16))`). Named in the bare-acronym-plus-version style of the adult
+  ICU admission scores `APACHE_II` and `SAPS_II` so that the ICU severity scores sit
+  together; ratified on 2026-12-07 (Upadhyay 2021 sidecar). Distinct from PRISM III
+  (Pollack 1996; different item set, ranges and weights), which several models record
+  under the non-canonical name `PRISM3` in `covariatesDataExcluded` (`Goulooze_2021_iatrogenicWithdrawal.R`,
+  `MoralesJunior_2025_cefepime.R`) -- register a separate `PRISM_III` canonical when
+  a model retains it, and do not mix the two scales in this column. Also distinct
+  from the paediatric index of mortality (PIM, PIM 2), which is a predicted mortality
+  probability rather than a points score, and from the adult scores `APACHE_II`, `SAPS_II`
+  and `SOFA`. Scope `specific` until a second model ratifies it.'
+gloss: canonical for Paediatric Risk of Mortality II score at PICU admission
+section: Critical-illness severity

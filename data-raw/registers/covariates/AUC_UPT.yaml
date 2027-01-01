@@ -1,0 +1,29 @@
+names:
+- AUC_UPT
+type: continuous
+scope: specific
+units: mg*min/mL
+description: 'Cumulative area under the plasma concentration-time curve of ULTRAFILTERABLE
+  (free, ultracentrifugation-filterable) platinum over a defined platinum-chemotherapy
+  exposure window, used as the scalar exposure driver of a static exposure-response
+  model of platinum haematotoxicity. Ultrafilterable platinum is the fraction of total
+  plasma platinum that passes an ultrafiltration membrane (pores admitting species
+  up to about 30 kDa); during prolonged carboplatin infusion it comprises free platinum
+  plus platinum covalently bound to small protein catabolites (Groen 1995 Discussion),
+  so it is not identical to parent carboplatin. Units: the carboplatin-convention
+  mg*min/mL (equivalently g*min/L); document per-model via `covariateData[[AUC_UPT]]$units`.'
+example_models: Groen_1995_carboplatin.R
+notes: 'Reference: enters a sigmoid Emax / Hill term, zero at zero exposure (the drug
+  effect vanishes exactly at `AUC_UPT = 0`). Groen 1995 mean (s.d.) 6-week AUC at
+  15 / 20 / 25 mg/m2/day carboplatin was 4.6 (1.2) / 5.6 (0.9) / 6.9 (1.5) mg*min/mL.
+  Distinct from [[AUC_CARBO]], which is the per-cycle average AUC of PARENT carboplatin
+  driving cytotoxic tumour-death rates; AUC_UPT is a MEASURED free/ultrafilterable-platinum
+  exposure accumulated over a treatment window and feeds a haematotoxicity endpoint,
+  so the two are not interchangeable (the same reasoning by which AUC_CARBO''s own
+  note directs registering a sibling canonical for a different platinum species or
+  averaging convention). Member of the drug/analyte-suffixed `AUC_<...>` family. Supply
+  the integrated free-platinum exposure over the model''s stated window; set to 0
+  for a drug-free record. Ratified by the maintainers 2026-12-28 (Groen 1995, PMC2034056).'
+gloss: canonical for cumulative AUC of ultrafilterable (free) platinum during platinum
+  chemotherapy
+section: Drug exposure metrics

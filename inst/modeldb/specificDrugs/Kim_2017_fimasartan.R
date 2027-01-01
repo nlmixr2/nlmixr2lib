@@ -77,7 +77,7 @@ Kim_2017_fimasartan <- function() {
     lq    <- log(3.40);    label("Apparent inter-compartmental clearance Q/F (L/h)")                                   # Kim 2017 Table 2: Q = 3.40 L/h, RSE 12.4 %
     ld2   <- log(0.583);   label("Virtual duration of the zero-order absorption arm D2 (h)")                           # Kim 2017 Table 2: D2 = 0.583 h, RSE 9.8 %
     ltlag  <- log(2.0);     label("Absorption lag time of the first-order arm LAG (h)")                                 # Kim 2017 Table 2: LAG = 2.0 h, bootstrap median 2.0 (1.4-2.5); RSE 0.1 % in the table appears to be a typo given the bootstrap CI -- see vignette Errata
-    logitalpha <- qlogis(0.642); label("Logit of the proportionality constant alpha for the zero-order absorption fraction; F2 = alpha * F (unitless)")  # Kim 2017 Table 2: alpha = 0.642, RSE 7.4 % -- bounded to [0,1] via logit so the simulated zero-order fraction respects 0 <= F2/F <= 1
+    logitf_zero_order <- qlogis(0.642); label("Logit of the proportionality constant alpha for the zero-order absorption fraction; F2 = alpha * F (unitless)")  # Kim 2017 Table 2: alpha = 0.642, RSE 7.4 % -- bounded to [0,1] via logit so the simulated zero-order fraction respects 0 <= F2/F <= 1
 
     # Bioavailability anchor and hepatic-impairment increments. F (total)
     # = 0.18 (healthy, fixed) + IL1 * HEPIMP_MILD + IL2 * HEPIMP_MODSEV.
@@ -102,7 +102,7 @@ Kim_2017_fimasartan <- function() {
     etalcl       ~ log(1 + 0.399^2)    # Kim 2017 Table 2: omega_CL/F = 39.9 % CV, RSE 15.8 %
     etalvc       ~ log(1 + 1.214^2)    # Kim 2017 Table 2: omega_V2/F = 121.4 % CV, RSE 41.3 %
     etalka       ~ log(1 + 0.635^2)    # Kim 2017 Table 2: omega_Ka  = 63.5 % CV, RSE 18.0 %
-    etalogitalpha ~ log(1 + 0.695^2)   # Kim 2017 Table 2: omega_alpha = 69.5 % CV, RSE 43.8 %
+    etalogitf_zero_order ~ log(1 + 0.695^2)   # Kim 2017 Table 2: omega_alpha = 69.5 % CV, RSE 43.8 %
 
     # Residual error -- Kim 2017 Table 2 (proportional + small fixed
     # additive). The additive component is reported as 'fix' (held at
@@ -122,7 +122,7 @@ Kim_2017_fimasartan <- function() {
     logitemax_sbp <- qlogis(0.213); label("Logit of maximum fractional inhibition Emax for SBP; bounded to [0,1] (unitless)")   # Kim 2017 Table 4: Emax_SBP = 21.3 %, RSE 5.8 % -- logit transform enforces the paper-stated 0 <= Emax <= 1 constraint
     lbase_sbp   <- log(131.0); label("Predose typical SBP value Base (mmHg)")                                                  # Kim 2017 Table 4: Base_SBP = 131.0 mmHg, RSE 2.0 %
     lec50_sbp   <- log(2.28);  label("EC50 of fimasartan for SBP inhibition in healthy subjects (ng/mL)")                       # Kim 2017 Table 4: EC50_H_SBP = 2.28 ng/mL, RSE 20.7 %
-    e_hi_any_ec50_sbp <- log(9.19 / 2.28); label("Log-multiplicative effect of any hepatic impairment (mild or moderate, pooled) on EC50 for SBP (unitless)")  # Derived from Kim 2017 Table 4 EC50_A+B_SBP / EC50_H_SBP = 9.19 / 2.28 = 4.03; equivalent to a single coefficient applied jointly to mild and moderate per Kim 2017 'EC50,A+B'
+    cov_hi_any_ec50_sbp <- log(9.19 / 2.28); label("Log-multiplicative effect of any hepatic impairment (mild or moderate, pooled) on EC50 for SBP (unitless)")  # Derived from Kim 2017 Table 4 EC50_A+B_SBP / EC50_H_SBP = 9.19 / 2.28 = 4.03; equivalent to a single coefficient applied jointly to mild and moderate per Kim 2017 'EC50,A+B'
 
     etalbase_sbp ~ log(1 + 0.053^2)  # Kim 2017 Table 4: omega_Base_SBP = 5.3 % CV, RSE 36.3 % (bootstrap median 5.1 %, consistent with the point estimate)
     propSd_SBP   <- 0.063;     label("Proportional residual error on SBP (fraction)")                                         # Kim 2017 Table 4: sigma_prop_SBP = 0.063, RSE 6.2 %
@@ -134,13 +134,13 @@ Kim_2017_fimasartan <- function() {
     # Kim 2017 Table 4. Encoded as a base EC50 (healthy + mild reference)
     # plus a log-multiplicative covariate effect for the moderate-
     # impairment switch, so that exp(lec50_dbp) reproduces EC50_H+A and
-    # exp(lec50_dbp + e_hepmodsev_ec50_dbp) reproduces EC50_B.
+    # exp(lec50_dbp + cov_hepmodsev_ec50_dbp) reproduces EC50_B.
     # ====================================================================
     lkin_dbp     <- log(33.1); label("Zero-order synthesis rate Kin for DBP (mmHg/h)")                                          # Kim 2017 Table 4: Kin_DBP = 33.1 mmHg/h, RSE 19.7 %
     logitemax_dbp <- qlogis(0.338); label("Logit of maximum fractional inhibition Emax for DBP; bounded to [0,1] (unitless)")   # Kim 2017 Table 4: Emax_DBP = 33.8 %, RSE 8.7 %
     lbase_dbp    <- log(82.3); label("Predose typical DBP value Base (mmHg)")                                                  # Kim 2017 Table 4: Base_DBP = 82.3 mmHg, RSE 3.3 %
     lec50_dbp    <- log(4.82); label("EC50 of fimasartan for DBP inhibition in healthy + mild-impairment subjects (ng/mL)")     # Kim 2017 Table 4: EC50_H+A_DBP = 4.82 ng/mL, RSE 40.5 %
-    e_hepmodsev_ec50_dbp <- log(47.3 / 4.82); label("Log-multiplicative effect of moderate hepatic impairment on EC50 for DBP (unitless)")  # Derived from Kim 2017 Table 4 EC50_B_DBP / EC50_H+A_DBP = 47.3 / 4.82 = 9.81; reproduces the moderate-only group's EC50_B when HEPIMP_MODSEV = 1
+    cov_hepmodsev_ec50_dbp <- log(47.3 / 4.82); label("Log-multiplicative effect of moderate hepatic impairment on EC50 for DBP (unitless)")  # Derived from Kim 2017 Table 4 EC50_B_DBP / EC50_H+A_DBP = 47.3 / 4.82 = 9.81; reproduces the moderate-only group's EC50_B when HEPIMP_MODSEV = 1
 
     # IIV on the DBP PD parameters. The Table 4 point estimate for
     # omega_Base_DBP is reported as 1.25 % CV but the bootstrap median is
@@ -186,13 +186,13 @@ Kim_2017_fimasartan <- function() {
     q     <- exp(lq)
     d2    <- exp(ld2)
     lag_t <- exp(ltlag)
-    alpha <- expit(logitalpha + etalogitalpha)
+    f_zero_order <- expit(logitf_zero_order + etalogitf_zero_order)
 
     # Total relative bioavailability and the split into first-order
     # (depot) and zero-order (central infusion) fractions.
     f_total <- fhealthy + il1 * HEPIMP_MILD + il2 * HEPIMP_MODSEV
-    f1      <- (1 - alpha) * f_total
-    f2      <- alpha       * f_total
+    f1      <- (1 - f_zero_order) * f_total
+    f2      <- f_zero_order       * f_total
 
     # ====================================================================
     # PK ODE system -- 2-compartment with parallel mixed absorption
@@ -237,14 +237,14 @@ Kim_2017_fimasartan <- function() {
 
     # EC50 stratification by hepatic-impairment severity. SBP encodes the
     # mild + moderate pooled effect as a single log-multiplicative shift
-    # on the healthy-reference EC50 (e_hi_any_ec50_sbp). DBP encodes the
+    # on the healthy-reference EC50 (cov_hi_any_ec50_sbp). DBP encodes the
     # moderate-only shift relative to the healthy + mild reference
-    # (e_hepmodsev_ec50_dbp); the IIV eta on DBP EC50 is shared across
+    # (cov_hepmodsev_ec50_dbp); the IIV eta on DBP EC50 is shared across
     # both groups via the same multiplicative factor.
     hi_any   <- HEPIMP_MILD + HEPIMP_MODSEV
-    ec50_sbp <- exp(lec50_sbp + e_hi_any_ec50_sbp * hi_any)
+    ec50_sbp <- exp(lec50_sbp + cov_hi_any_ec50_sbp * hi_any)
     ec50_dbp <- exp(lec50_dbp + etalec50_dbp +
-                    e_hepmodsev_ec50_dbp * HEPIMP_MODSEV)
+                    cov_hepmodsev_ec50_dbp * HEPIMP_MODSEV)
 
     # Sigmoid-Imax drug effect on synthesis (Kim 2017 Methods 'Population
     # pharmacodynamic model'). E(C) approaches 1 - Emax at saturating Cc

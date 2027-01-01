@@ -1,0 +1,30 @@
+names:
+- TTD
+type: continuous
+scope: specific
+units: days
+description: Days remaining from the observation time to the patient's recorded time
+  of death (TTD >= 0; falls to 0 on the day of death). Time-varying per subject. Available
+  only retrospectively in observational palliative-care / end-of-life cohorts; not
+  usable as a prospective predictor.
+source_aliases:
+- alias: TTD
+  note: '`TTD` -- used in `Franken_2015_morphine.R` (Franken 2015 NONMEM column for
+    time-to-death in days; paper Eq. 3 and Table 2).'
+  from: bullet
+example_models: Franken_2015_morphine.R
+notes: 'Reference: used in a first-order exponential decay form on a structural PK
+  parameter. The Franken 2015 morphine model parameterises `CL(TTD) = CL_pop - theta_D
+  * exp(-theta_rate * TTD)`, so the decay term vanishes as TTD -> infinity (asymptotic
+  CL far from death) and reaches its peak drop `theta_D` as TTD -> 0 (day of death).
+  Specific scope because the covariate''s semantics depend on a palliative-care /
+  observational-cohort study design where time of death is known by retrospective
+  abstraction. The Franken 2015 model interprets the TTD-dependent CL change as a
+  composite of physiological end-of-life processes (e.g., reduced hepatic blood flow,
+  cachexia) that are not captured by standard blood-chemistry covariates. For prospective
+  simulation of a virtual cohort without a known time of death, set TTD to a large
+  value (e.g., > 50 days) to recover the asymptotic CL_pop. Distinct from the canonical
+  `POD` (post-operative day, monotonically increasing from a surgery date) -- TTD
+  counts down to death rather than up from a procedure.'
+gloss: canonical for time to death
+section: Surgical history / disease state

@@ -89,7 +89,7 @@ Landersdorfer_2007_flucloxacillin <- function() {
     # Structural clearance parameters -- Landersdorfer 2007 Table 2.
     # CL_T (8.10 L/h) is derived as CL_R + CL_NR, not estimated (footnote c).
     lcl_renal  <- log(5.37);  label("Renal clearance CL_R (L/h)")             # Landersdorfer 2007 Table 2 (CL_R)
-    lcl_nonren <- log(2.73);  label("Non-renal clearance CL_NR (L/h)")         # Landersdorfer 2007 Table 2 (CL_NR)
+    lcl_nonrenal <- log(2.73);  label("Non-renal clearance CL_NR (L/h)")         # Landersdorfer 2007 Table 2 (CL_NR)
 
     # Structural volume parameters -- Landersdorfer 2007 Table 2.
     # V_ss (9.57 L) is derived as V_1 + V_2 + V_3, not estimated (footnote c).
@@ -117,7 +117,7 @@ Landersdorfer_2007_flucloxacillin <- function() {
     #     V_1    sqrt(0.0282) = 0.168 -> 17%   (Table 2: 17%)
     #     V_2    sqrt(0.138)  = 0.371 -> 37%   (Table 2: 37%)
     #     V_3    sqrt(0.023)  = 0.152 -> 15%   (Table 2: 15%)
-    etalcl_renal + etalcl_nonren + etalvc + etalvp + etalvp2 ~
+    etalcl_renal + etalcl_nonrenal + etalvc + etalvp + etalvp2 ~
       c(0.0343,
         0.0124,  0.112,
         0.00488, 0.00551, 0.0282,
@@ -138,8 +138,8 @@ Landersdorfer_2007_flucloxacillin <- function() {
     # carried separately so the urine compartment can be driven by CL_R
     # alone (Landersdorfer 2007 Methods, Population PK analysis).
     cl_renal  <- exp(lcl_renal  + etalcl_renal)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl        <- cl_renal + cl_nonren                                          # Table 2 footnote c: CL_T derived
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl        <- cl_renal + cl_nonrenal                                          # Table 2 footnote c: CL_T derived
     vc        <- exp(lvc  + etalvc)
     vp        <- exp(lvp  + etalvp)
     vp2       <- exp(lvp2 + etalvp2)

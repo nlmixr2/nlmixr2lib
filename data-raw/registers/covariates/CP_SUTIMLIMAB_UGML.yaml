@@ -1,0 +1,32 @@
+names:
+- CP_SUTIMLIMAB_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous serum concentration of sutimlimab (BIVV009 / TNT009; humanized
+  monoclonal IgG4 antibody against complement factor C1s) supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response
+  models that take sutimlimab exposure as an external input to a concentration-effect
+  equation (e.g., sigmoidal Imax knockdown of classical complement pathway activity).
+example_models: Bartko_2018_sutimlimab.R
+notes: 'Reference: enters as the driving concentration of the sigmoidal Imax expression
+  `CPactivity = e0 - imax * CP_SUTIMLIMAB_UGML^hill / (ic50^hill + CP_SUTIMLIMAB_UGML^hill)`
+  (Bartko 2018). Set to 0 outside the drug-exposure window (the inhibition term then
+  collapses to 0 and CP activity returns to `e0`). Reference values observed (Bartko
+  2018 Table 2): mean Cmax rose from 40 ug/mL at 3 mg/kg to 2036 ug/mL at 100 mg/kg
+  after a single 60-minute i.v. infusion, against an IC50 of 6.2 ug/mL and an IC90
+  of 15.5 ug/mL; serum concentrations were below the limit of quantification at the
+  0.3 and 1 mg/kg dose levels. Specific scope; sutimlimab-specific. The drug-specific
+  naming follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`, `CP_FBX_NGML`,
+  `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_REM_NGML`, `CP_GLASDEGIB_NGML`, `CP_RITUXIMAB_UGML`);
+  ug/mL matches the monoclonal-antibody sibling `CP_RITUXIMAB_UGML` and is the unit
+  Bartko 2018 reports throughout. Bartko 2018 fit the PD model directly to observed
+  serum concentrations because no structural population PK model was estimated --
+  the paper characterised sutimlimab PK with model-independent NCA only (Table 2)
+  and explicitly reports nonlinear, apparently target-mediated elimination below about
+  100 ug/mL, which a linear compartmental model would not capture. No sutimlimab population
+  PK model exists in the nlmixr2lib registry, so users wishing to drive this PD model
+  from a simulated PK source must supply their own concentration trajectory.'
+gloss: canonical for instantaneous sutimlimab serum concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

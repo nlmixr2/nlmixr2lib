@@ -34,6 +34,22 @@ Pouzin_2023_tusamitamab <- function() {
   # What each ODE state holds. The PK states are those of
   # Pouzin_2022_tusamitamab (verified = FALSE there as here); the three hepatic
   # CYP pools are this paper's IVIVE layer.
+  paper_specific_parameters <- c(
+    "lcladc",
+    "lcldm4",
+    "lclmedm4",
+    "lclnab",
+    "lfrmedm4",
+    "lkdec1",
+    "lkdec2",
+    "lkdec3",
+    "lkdec4",
+    "lkdec5",
+    "lkdec6",
+    "lvdm4",
+    "lvmedm4"
+  )
+
   compartmentData <- list(
     dar8_central = list(
       analyte = "tusamitamab ravtansine DAR8",

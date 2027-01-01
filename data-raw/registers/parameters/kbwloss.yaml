@@ -1,0 +1,20 @@
+names:
+- kbwloss
+- khba1cred
+- knausea
+type: paper-named-param
+role: 'First-order rate constants (1 / time per unit exposure) with which a drug exposure
+  term drives the `bwloss`, `hba1cred` and `nausea` states: `d/dt(bwloss) = kbwloss
+  * E * (1 - bwloss / emax_bwloss)`, `d/dt(hba1cred) = khba1cred * E * (1 - hba1cred
+  / emax_hba1cred)`, `d/dt(nausea) = knausea * E * (1 - moderator1) - kout_nausea
+  * nausea`. Pattern `k<state>`: the rate constant that fills the named state.'
+source_aliases:
+- alias: k_W
+  note: '`k_W` / `k_weight`, `k_A` / `k_HbA1c`, `k_N` / `k_nausea` -- Goryanin 2026
+    Table 2 / SBML.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: The first-order loss of `nausea` is `kout_nausea`, a member of the `kin_<compartment>`
+  / `kout_<compartment>` family.
+gloss: canonical exposure-driven rate constants of semaglutide response states
+section: Paper-named mechanistic parameters

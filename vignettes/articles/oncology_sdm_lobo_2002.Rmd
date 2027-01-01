@@ -134,7 +134,7 @@ solve_typical <- function(model, events) {
 }
 
 mod_sarcoma <- mod |>
-  ini(lkng = log(0.035), ltau = log(30.0), kmax = 0.34, lec50 = log(0.32))
+  ini(lkng = log(0.035), ltau = log(30.0), kkill = 0.34, lec50 = log(0.32))
 
 sim <- bind_rows(
   solve_typical(mod, make_events(c0$c0[c0$cell_line == "Ehrlich ascites"], 420)) |>

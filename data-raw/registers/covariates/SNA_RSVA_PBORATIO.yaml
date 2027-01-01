@@ -1,0 +1,25 @@
+names:
+- SNA_RSVA_PBORATIO
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Study-arm-level ratio of the vaccine arm''s serum neutralizing activity
+  (SNA) titer against respiratory syncytial virus subtype A to the concurrent placebo
+  arm''s SNA titer, on the original (untransformed) scale, measured at the post-vaccination
+  timepoint the source nominates (about 28 days after a single dose in the founding
+  paper). Unit-free by construction. Not an individual-level measurement. Units: fold.'
+example_models:
+- Kashihara_2026_rsvVaccine_sna_mbma.R
+- Kashihara_2026_rsvVaccine_snaCmi_mbma.R
+notes: 'Reference: continuous. `1` is the null (equal titers in the vaccine and placebo
+  arms); must be strictly positive, since models take its logarithm. Subtype-qualified
+  because RSV-A and RSV-B neutralizing titers are separate assays whose values are
+  not interchangeable, even though the founding paper found them highly correlated
+  (Spearman 0.89) and used only one at a time to avoid multicollinearity. A `SNA_RSVB_RATIO`
+  sibling should be registered on the same terms when a model needs it; the founding
+  paper''s RSV-B fit is a sensitivity analysis and was not extracted. Observed range
+  across the seven founding trials is 1.6 to 13.9, so the calibrated span is roughly
+  1.5-14.'
+gloss: canonical for placebo-corrected serum neutralizing activity against RSV subtype
+  A
+section: Vaccine immunogenicity (placebo-corrected `_RATIO` family)

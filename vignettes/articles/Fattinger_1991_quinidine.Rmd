@@ -55,9 +55,9 @@ below collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `e_crcl_cl_renal` (log proportionality on CRCL) | log(0.0566) | Fattinger 1991 Table 1: `CL_renal` = 0.0566 L/h per mL/min |
-| `lcl_nonren` (non-renal CL, no severe HF/LF) | log(12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (no severe HF/LF) = 12.6 L/h |
-| `e_dis_hf_or_lf_sev_cl_nonren` (severe HF/LF multiplicative shift) | log(6.8 / 12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (severe HF/LF) = 6.8 L/h (50% reduction relative to non-severe) |
+| `cov_crcl_cl_renal` (log proportionality on CRCL) | log(0.0566) | Fattinger 1991 Table 1: `CL_renal` = 0.0566 L/h per mL/min |
+| `lcl_nonrenal` (non-renal CL, no severe HF/LF) | log(12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (no severe HF/LF) = 12.6 L/h |
+| `cov_dis_hf_or_lf_sev_cl_nonren` (severe HF/LF multiplicative shift) | log(6.8 / 12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (severe HF/LF) = 6.8 L/h (50% reduction relative to non-severe) |
 | `lvc` (apparent V1) | log(161 L) | Fattinger 1991 Table 1: `V1` = 161 L |
 | `lq` (Q, inter-compartmental CL) | log(12.6 L/h) | Fattinger 1991 Table 1: `Q` = 12.6 L/h (footnote e identifies Q as inter-compartmental clearance) |
 | `lvp` (apparent V2) | log(66.7 L) | Fattinger 1991 Table 1: `V2` = 66.7 L |
@@ -67,7 +67,7 @@ below collects them in one place for review.
 | `etalcl` (omega^2 on total CL) | log(1 + 0.402^2) | Fattinger 1991 Table 1: IIV on CL = 40.2% CV |
 | `etalvc` (omega^2 on V1) | log(1 + 0.756^2) | Fattinger 1991 Table 1: IIV on V1 = 75.6% CV |
 | `etaldur_qs` (omega^2 on QS duration) | log(1 + 0.494^2) | Fattinger 1991 Table 1: IIV on t_max,QS = 49.4% CV |
-| `propSd` (proportional residual error) | 0.22 | Fattinger 1991 Table 1: sigma = 22% CV |
+| `expSd` (residual SD on the log scale) | 0.22 | Fattinger 1991 Table 1: sigma = 22% CV |
 | Two-compartment zero-order absorption ODE | n/a | Fattinger 1991 Results, page 282: "A two compartment model with zero order absorption from the gastrointestinal tract was found to describe the data better than a one compartment model" |
 | Salt-to-base stoichiometric factors | 0.829 (QS), 0.663 (QBS) | Fattinger 1991 Methods, page 280, citing Windholz 1983 |
 | Modified Cockcroft-Gault for CRCL | CLcr = (150 - age) * WT / Scr (+10% males, -10% females) | Fattinger 1991 Methods, page 281, citing Cockcroft & Gault 1976 and Dettli 1983 |
@@ -82,13 +82,13 @@ Fattinger 1991.
 ```{r structural-check}
 tv_pars <- list(
   cl_renal = 0.0566,   # L/h per mL/min CRCL
-  cl_nonren = 12.6,    # L/h non-severe
+  cl_nonrenal = 12.6,  # L/h non-severe
   v1 = 161,            # L (apparent Vc)
   q  = 12.6,           # L/h
   v2 = 66.7            # L (apparent Vp)
 )
 crcl_ref <- 100        # mL/min
-cl_total <- tv_pars$cl_renal * crcl_ref + tv_pars$cl_nonren
+cl_total <- tv_pars$cl_renal * crcl_ref + tv_pars$cl_nonrenal
 ke  <- cl_total / tv_pars$v1
 k12 <- tv_pars$q   / tv_pars$v1
 k21 <- tv_pars$q   / tv_pars$v2
@@ -443,9 +443,8 @@ knitr::kable(
   encode this as `etalcl` acting multiplicatively on the covariate-driven
   typical-value total CL (renal + non-renal arms), matching the standard
   NONMEM-stepwise convention.
-* **Residual error mapping.** The paper's "log-additive error distribution"
-  (Methods page 281) is conventionally encoded as proportional residual
-  error in linear space (nlmixr2's `propSd`).
+* **Residual error.** The paper's "log-additive error distribution"
+  (Methods page 281) is encoded as `Cc ~ lnorm(expSd)`.
 * **Validation reproduction.** The Figure 5 VPCs are reproduced for panels
   a (CRCL >100, no severe HF/LF, BID), c (CRCL ~50, no severe HF/LF, BID),
   and e (CRCL ~60, severe HF or LF, BID) using the abstract item 5 regimen

@@ -190,7 +190,7 @@ Williamson_2026_tazobactam <- function() {
     lcl_renal <- log(4.9)
     label("Renal clearance at a Cockcroft-Gault CrCL of 120 mL/min (L/h)") # Table 1, CL_CrCL = 4.9 L/h/120 mL/min
 
-    lcl_nonren <- log(0.91)
+    lcl_nonrenal <- log(0.91)
     label("Non-renal clearance (L/h)") # Table 1, Non-renal CL = 0.91 L/h
 
     lcl_crrt <- log(4.0)
@@ -243,7 +243,7 @@ Williamson_2026_tazobactam <- function() {
     #    Eq. 3 places exp(eta) on each population parameter; Table 1 names the
     #    random effects per arm (omega_CLCrCL, omega_CLCRRT).
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 120)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     # FLOW is in mL/h and the reference is 2 L/h, hence 2000.
     cl_crrt <- exp(lcl_crrt + etalcl_crrt) *
       (RRT_CRRT_EFFLUENT_FLOW / 2000) * RRT_CRRT_ACTIVE
@@ -253,7 +253,7 @@ Williamson_2026_tazobactam <- function() {
     #    Eq. 5 gate switches off the whole renal-plus-non-renal bracket while
     #    either renal-replacement modality runs ('equal to CRRT or HD CL when on
     #    renal replacement', Base model development).
-    cl <- (cl_renal + cl_nonren) *
+    cl <- (cl_renal + cl_nonrenal) *
       (1 - RRT_CRRT_ACTIVE) * (1 - RRT_HEMODIAL_ACTIVE) +
       cl_crrt + cl_hemodialysis
 

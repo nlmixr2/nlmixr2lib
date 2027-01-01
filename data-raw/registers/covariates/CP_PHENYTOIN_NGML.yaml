@@ -1,0 +1,25 @@
+names:
+- CP_PHENYTOIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Phenytoin plasma concentration supplied per record as a covariate on
+  the clearance of a co-administered (victim) drug, capturing concentration-dependent
+  CYP3A4 / UGT enzyme induction by concomitant phenytoin. Set to 0 ng/mL for patients
+  not receiving concomitant phenytoin.
+source_aliases:
+- alias: FENC
+  note: '`FENC` -- used in `FDA_2012_perampanel.R` (FDA NDA 202834 Clinical Pharmacology
+    Review, Section 4.2, p. 67, Table 4, and Appendix 1 p. 85, which prints `With
+    phenytoin at concentration=16204 ng/mL`).'
+  from: bullet
+example_models: FDA_2012_perampanel.R
+notes: 'Reference: 0 ng/mL (no concomitant phenytoin); centred at 16204 ng/mL in the
+  founding model (`0.942 * (CP_PHENYTOIN_NGML / 16204)`). Member of the `CP_<DRUG>_<UNITS>`
+  pattern (siblings [[CP_PERAMPANEL_NGML]], [[CP_PHENYTOIN_UM]]). Kept separate from
+  [[CP_PHENYTOIN_UM]] (in-vitro hepatocyte medium concentration in umol/L) so the
+  founding clinical model uses its printed mass-concentration unit (`ng/mL`) without
+  introducing an unprinted molecular-weight conversion. Distinct from [[CONMED_PHT]]
+  (binary yes/no indicator) and [[DOSE_PHT_MGKGD]] (daily phenytoin dose per kg).'
+gloss: canonical for phenytoin plasma concentration as a perpetrator covariate
+section: Drug exposure metrics

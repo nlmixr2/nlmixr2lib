@@ -33,6 +33,7 @@ Jackson_2022_ixekizumab <- function() {
       description = "Antidrug-antibody titer/titre (continuous reciprocal dilution, British convention)",
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 1,
       reference_category = NULL,
       notes = "Log-linear multiplicative effect on CL per Jackson 2022 Table 2 footnote: CL_i = CL * (WT/58.6)^0.989 * (1 + 0.0292 * log_e[ADA titre]). ADA-negative samples (85.8% of the dataset) are encoded as ADA_TITER = 1 so that log_e(1) = 0 cancels the effect (NONMEM convention; reciprocal-dilution encoding). Source column 'ADA titre' (British spelling) maps to the canonical general-scope ADA_TITER covariate; the reciprocal-dilution zero-encoding convention is documented here. Units: titer, e.g. 10, 20, 40, ..., 2560.",
       source_name = "ADA titre"
@@ -74,11 +75,11 @@ Jackson_2022_ixekizumab <- function() {
     lfdepot <- fixed(log(0.72)); label("Subcutaneous bioavailability; adult model value (fraction)") # Table 2 footnote c: F1 fixed at 0.72 (adult model)
 
     # Allometric weight exponents (reference weight 58.6 kg)
-    e_wt_cl_q  <- 0.989;       label("Allometric exponent on CL and Q (unitless)")                                # Table 2: weight on CL and Q = 0.989
-    e_wt_vc_vp <- 0.998;       label("Allometric exponent on V2 and V3 (unitless)")                               # Table 2: weight on V2 and V3 = 0.998
+    cov_wt_cl_q  <- 0.989;       label("Allometric exponent on CL and Q (unitless)")                                # Table 2: weight on CL and Q = 0.989
+    cov_wt_vc_vp <- 0.998;       label("Allometric exponent on V2 and V3 (unitless)")                               # Table 2: weight on V2 and V3 = 0.998
 
     # ADA-titre effect on CL (log-linear multiplicative)
-    e_ada_cl <- 0.0292;        label("ADA-titre effect on CL, log-linear; slope on log_e titre (unitless)")        # Table 2: ADA titre on CL = 0.0292
+    cov_ada_cl <- 0.0292;        label("ADA-titre effect on CL, log-linear; slope on log_e titre (unitless)")        # Table 2: ADA titre on CL = 0.0292
 
     # IIV on CL only (omega^2 = log(CV^2 + 1); paper reports 28.4% using %IIV = 100*sqrt(e^OMEGA - 1))
     etalcl ~ log(1 + 0.284^2)  # Table 2: IIV on CL = 28.4%
@@ -88,14 +89,14 @@ Jackson_2022_ixekizumab <- function() {
   })
   model({
     # ADA-titer effect on CL: multiplicative, log-linear. ADA-negative samples use ADA_TITER = 1 so log_e(1) = 0.
-    ada_cl <- 1 + e_ada_cl * log(ADA_TITER)
+    ada_cl <- 1 + cov_ada_cl * log(ADA_TITER)
 
     # Individual PK parameters with allometric weight scaling (reference 58.6 kg)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 58.6)^e_wt_cl_q * ada_cl
-    vc <- exp(lvc)          * (WT / 58.6)^e_wt_vc_vp
-    vp <- exp(lvp)          * (WT / 58.6)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 58.6)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 58.6)^cov_wt_cl_q * ada_cl
+    vc <- exp(lvc)          * (WT / 58.6)^cov_wt_vc_vp
+    vp <- exp(lvp)          * (WT / 58.6)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 58.6)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc

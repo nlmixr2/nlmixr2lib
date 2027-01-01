@@ -1,0 +1,21 @@
+names:
+- thrombin
+role: Thrombin (activated factor II, FIIa), the product of prothrombin activation
+  and the measured output of a thrombin-generation assay. Used both as the ODE state
+  and, directly, as the observation variable (`thrombin ~ add(addSd) + prop(propSd)`).
+source_aliases:
+- alias: FIIa
+  note: '`FIIa` -- Ruiz 2025 Figure 2 and Table 2.'
+  from: bullet
+- alias: IIa
+  note: '`IIa` -- common shorthand in the coagulation literature.'
+  from: bullet
+example_models:
+- Ruiz_2025_thrombin_generation.R
+- Gulati_2014_brownSnakeVenom.R
+notes: Lowercase, following the biomarker-state convention, because it is a protein
+  concentration rather than a clotting-time read-out. Summary indices of the thrombin-generation
+  curve (lag time, peak height, time to peak, endogenous thrombin potential) are derived
+  from this state and are not separate compartments.
+gloss: canonical thrombin (factor IIa) concentration state and output
+section: Coagulation-cascade species (thrombin generation)

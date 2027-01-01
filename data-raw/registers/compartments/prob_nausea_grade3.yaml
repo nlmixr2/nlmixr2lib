@@ -1,0 +1,13 @@
+names:
+- prob_nausea_grade3
+role: Probability (0..1) that a patient's worst grade of nausea is grade 3 or worse.
+example_models:
+- Khosravan_2021_sunitinib_nausea.R
+- Gupta_2022b_mobocertinib_nausea.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds
+  are nested cumulative logits sharing one exposure slope (proportional odds), so
+  P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities
+  may be obtained by differencing. Grade >= 3 sibling of `prob_nausea`.
+gloss: canonical grade >= 3 nausea probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,23 @@
+names:
+- SAMPLE_PREDOSE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation is a plasma sample drawn before the dose at that
+  visit (a pre-dose / trough draw); 0 = a post-dose sample. Per-observation (record-level)
+  indicator used to switch the residual-error magnitude when a source paper estimates
+  a separate residual error for pre-dose samples, typically reflecting uncertainty
+  in the recorded time of the preceding out-patient dose.
+reference_category: 0 (post-dose sample).
+example_models:
+- Tomita_2022_imeglimin.R
+- Ooi_2023_bevurogant.R
+- Galileya_2023_pyrazinamide.R
+notes: 'Member of the `SAMPLE_*` family (`SAMPLE_INTENSIVE`, `SAMPLE_CAPILLARY`).
+  Distinct from `SAMPLE_INTENSIVE`, which partitions intensive vs sparse sampling
+  DESIGN: a sparse phase IIb / III sample can be post-dose, and an intensive phase
+  I profile includes day-N pre-dose draws, so the two partitions differ. Distinct
+  from the meal-timing `MEAL_PREDOSE_*` indicators and from the `CTROUGH` concentration
+  value.'
+gloss: canonical for per-observation pre-dose-sample indicator
+section: Formulation / assay / study

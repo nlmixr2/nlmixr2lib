@@ -1,0 +1,38 @@
+names:
+- AGE_DPF
+type: continuous
+scope: specific
+units: days
+description: 'Age of a zebrafish (Danio rerio) larva in days post-fertilization (dpf).
+  Time-fixed per subject in destructive-sampling designs (each larva is harvested
+  at exactly one observation, so its dpf is fixed at the value assigned at exposure-start).
+  Units: days post-fertilization (dpf).'
+source_aliases:
+- alias: AGE
+  note: '`AGE` -- van Wijk 2019 NONMEM column. Renamed to canonical `AGE_DPF` because
+    the human-PK canonical `AGE` denotes subject age in years; the zebrafish dpf semantic
+    is incompatible and would silently corrupt any future model that mixed them. Same
+    orientation, no value transformation.'
+  from: bullet
+example_models:
+- vanWijk_2019_paracetamol.R
+- FornCuni_2026_bedaquiline.R
+notes: 'Reference: used in van Wijk 2019 with a step-form effect on the absorption
+  rate (`IF (AGE_DPF > 3) k12 = k12_3 * (1 + cov_age_dpf_k12)`) and a per-day power-form
+  effect on the elimination rate (`k25 = k25_3 * (1 + cov_age_dpf_k25)^(AGE_DPF - 3)`).
+  Reference age is 3 dpf (the youngest cohort in the study). Specific scope because
+  the meaning is bounded to zebrafish-larval-development PK studies. `FornCuni_2026_bedaquiline.R`
+  reuses it as a time-varying covariate across a 3-5 dpf treatment window (a larva
+  ages during the experiment, unlike the destructive single-sample van Wijk design),
+  with step effects on the larval efflux rate at 5 dpf, on the maximum drug effect
+  from 4 dpf, and on the measured larval volume. Distinct from canonical `AGE` (human
+  age in years), `PNA` (postnatal age in months), `PAGE` (postmenstrual age in months),
+  and `GA` (gestational age in weeks) -- none of those are appropriate for a non-mammalian
+  organism whose developmental clock is anchored at fertilization rather than birth.
+  Integer values 3, 4, 5 in the van Wijk 2019 dataset, but treated as a continuous
+  covariate in the elimination-rate power form. Future zebrafish-PK or other non-mammalian-developmental-age
+  models should reuse this canonical only when the covariate is indeed dpf-anchored;
+  other developmental-time conventions (e.g., somite-stage, hpf, dph) would warrant
+  separate canonicals.'
+gloss: canonical for zebrafish-larval age in days post-fertilization
+section: Pediatric / maturation

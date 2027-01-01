@@ -1,0 +1,34 @@
+names:
+- herg_inh
+role: Fraction of the hERG (human ether-a-go-go related gene) potassium-channel tail
+  current blocked by a drug, a unitless quantity bounded in `[0, 1]`. Used as the
+  observation variable in in-vitro concentration-response models fitted to whole-cell
+  patch-clamp data, the standard nonclinical assay for proarrhythmic (QT-prolongation)
+  liability under ICH S7B. Typically observed from a sigmoidal Imax / Hill expression
+  `imax * C^hill / (ic50^hill + C^hill)` driven by the nominal bath concentration.
+source_aliases:
+- alias: herg_inh
+  note: '`hERG inhibition`, `% hERG block`, `tail-current inhibition` -- translate
+    to `herg_inh` and express as a FRACTION (0-1), not a percentage, so that `imax`
+    is comparable across models.'
+  from: header
+- alias: imax
+  note: '`hERG inhibition`, `% hERG block`, `tail-current inhibition` -- translate
+    to `herg_inh` and express as a FRACTION (0-1), not a percentage, so that `imax`
+    is comparable across models.'
+  from: header
+example_models: Mukker_2026_tuvusertib_hERG.R
+notes: 'Lower-camel `herg_inh` rather than `hERGInh` because the register''s mixed-case
+  clinical-abbreviation canonicals (`QTc`, `aPTT`, `P1NP`, `Hba1c`) capitalise only
+  where the abbreviation opens the name; here the name is a compound ending in a role
+  token, matching `uacrObs` and `tumor_size`. Conceptually a fractional-occupancy
+  / fractional-effect output in the same family as `RL_op` and `RL_antag` (mu-opioid
+  receptor-occupancy fractions) rather than a physical compartment. An in-vitro assay
+  output: models observing it carry no inter-individual variability and typically
+  no residual error, because the source is a single fitted concentration-response
+  curve rather than a population. Distinct from `QTc` / `QTcF`, which are the downstream
+  clinical electrophysiologic consequence -- a paper reporting both (as the founding
+  example does) yields two separate model files, and the quantitative link between
+  them is an exposure-margin comparison, not a shared equation.'
+gloss: canonical fractional hERG potassium-channel block
+section: Standard clinical PD-output biomarkers

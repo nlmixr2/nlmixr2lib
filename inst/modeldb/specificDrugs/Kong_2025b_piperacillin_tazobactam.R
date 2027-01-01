@@ -33,6 +33,8 @@ Kong_2025b_piperacillin_tazobactam <- function() {
   vignette <- "Kong_2025b_piperacillin_tazobactam"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("ltdec50")
+
   compartmentData <- list(
     central = list(analyte = "piperacillin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "piperacillin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -189,9 +191,9 @@ Kong_2025b_piperacillin_tazobactam <- function() {
 
     # Allometric exponents, fixed by theory (Methods, 'Weight-Based and
     # Compartmental Allometry'; Eqs. 1, 6-9, 11-14).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on elimination clearance (unitless)")        # Methods: exponent 0.75 for clearance terms; Eq. 7 FSIZE^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on volumes (unitless)")                          # Methods: exponent 1 for volume terms; Eq. 6 FSIZE
-    e_wt_q <- fixed(0.75); label("Compartmental-allometry exponent of peripheral volume on Q2 (unitless)")         # Eq. 1 and Eq. 9 (V2/theta_V2)^0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on elimination clearance (unitless)")        # Methods: exponent 0.75 for clearance terms; Eq. 7 FSIZE^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volumes (unitless)")                          # Methods: exponent 1 for volume terms; Eq. 6 FSIZE
+    cov_wt_q <- fixed(0.75); label("Compartmental-allometry exponent of peripheral volume on Q2 (unitless)")         # Eq. 1 and Eq. 9 (V2/theta_V2)^0.75
 
     # Maturation and decline of elimination clearance (shared shape
     # factors; drug-specific decline half-age).
@@ -202,7 +204,7 @@ Kong_2025b_piperacillin_tazobactam <- function() {
     ltdec50_taz <- log(61.6); label("Postmenstrual age at 50% decline of tazobactam clearance DEC50 (year)")  # Table 3 DEC50 TAZ = 61.6 years; ESM3 TH13 4.12
 
     # Serum creatinine effect, shared between the two drugs.
-    e_creat_cl <- 0.346; label("Exponential serum-creatinine coefficient on elimination clearance (dL/mg)")       # Table 3 theta_SCR = 0.346 dL/mg; ESM3 TH14 -1.06 (exp = 0.3465)
+    cov_creat_cl <- 0.346; label("Exponential serum-creatinine coefficient on elimination clearance (dL/mg)")       # Table 3 theta_SCR = 0.346 dL/mg; ESM3 TH14 -1.06 (exp = 0.3465)
 
     # Piperacillin fraction unbound and dried-blood-spot ratios.
     lfu <- log(0.645); label("Piperacillin fraction unbound in plasma (fraction)")                             # Table 3 fUNB = 0.645; ESM3 TH15 -0.439
@@ -211,8 +213,8 @@ Kong_2025b_piperacillin_tazobactam <- function() {
     lfdbs_taz <- log(0.448); label("Ratio of tazobactam dried-blood-spot to plasma concentration (fraction)")  # Table 3 fDBS TAZ = 0.448; ESM3 TH18 -0.802
 
     # Sime 2014 study effects on piperacillin (Eqs. 21-22).
-    e_sime2014_cl <- 1.73; label("Multiplicative piperacillin clearance factor in the Sime 2014 study (unitless)")  # Table 3 theta_CL_Sime = 1.73; ESM3 TH19 0.548
-    e_sime2014_vp <- 0.512; label("Multiplicative piperacillin peripheral volume factor in the Sime 2014 study (unitless)") # Table 3 theta_V2_Sime = 0.512; ESM3 TH20 -0.669
+    cov_sime2014_cl <- 1.73; label("Multiplicative piperacillin clearance factor in the Sime 2014 study (unitless)")  # Table 3 theta_CL_Sime = 1.73; ESM3 TH19 0.548
+    cov_sime2014_vp <- 0.512; label("Multiplicative piperacillin peripheral volume factor in the Sime 2014 study (unitless)") # Table 3 theta_V2_Sime = 0.512; ESM3 TH20 -0.669
 
     # IIV: log-scale variances from the ESM3 final OMEGA; Table 3 reports
     # CV% = sqrt(exp(omega) - 1). etalvc, etalvp and etalq are each shared
@@ -260,24 +262,24 @@ Kong_2025b_piperacillin_tazobactam <- function() {
     # Standardised serum creatinine (Eq. 20; ESM3 SCRstd), PMA in years;
     # 1.42, 1.17 and 0.203 are published constants, not fitted here.
     creat_std <- exp(1.42 - (1.17 + 0.203 * log(pma / 100)) / sqrt(pma / 100))
-    f_scr <- exp(-e_creat_cl * (CREAT - creat_std))
+    f_scr <- exp(-cov_creat_cl * (CREAT - creat_std))
 
-    f_sime_cl <- 1 + (e_sime2014_cl - 1) * STUDY_SIME2014
-    f_sime_vp <- 1 + (e_sime2014_vp - 1) * STUDY_SIME2014
+    f_sime_cl <- 1 + (cov_sime2014_cl - 1) * STUDY_SIME2014
+    f_sime_vp <- 1 + (cov_sime2014_vp - 1) * STUDY_SIME2014
 
     # Piperacillin (Eqs. 6-9)
-    vc <- exp(lvc + etalvc) * fsize^e_wt_vc
-    cl <- exp(lcl + etalcl) * fsize^e_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) *
+    vc <- exp(lvc + etalvc) * fsize^cov_wt_vc
+    cl <- exp(lcl + etalcl) * fsize^cov_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) *
       f_scr * f_sime_cl
-    vp <- exp(lvp + etalvp) * fsize^e_wt_vc * f_sime_vp
-    q <- exp(lq + etalq) * (vp / exp(lvp))^e_wt_q
+    vp <- exp(lvp + etalvp) * fsize^cov_wt_vc * f_sime_vp
+    q <- exp(lq + etalq) * (vp / exp(lvp))^cov_wt_q
 
     # Tazobactam (Eqs. 11-14)
-    vc_taz <- exp(lvc_taz + etalvc) * fsize^e_wt_vc
-    cl_taz <- exp(lcl_taz + etalcl_taz) * fsize^e_wt_cl * (fmat / fmat_ref) *
+    vc_taz <- exp(lvc_taz + etalvc) * fsize^cov_wt_vc
+    cl_taz <- exp(lcl_taz + etalcl_taz) * fsize^cov_wt_cl * (fmat / fmat_ref) *
       (fdec_taz / fdec_taz_ref) * f_scr
-    vp_taz <- exp(lvp_taz + etalvp) * fsize^e_wt_vc
-    q_taz <- exp(lq_taz + etalq) * (vp_taz / exp(lvp_taz))^e_wt_q
+    vp_taz <- exp(lvp_taz + etalvp) * fsize^cov_wt_vc
+    q_taz <- exp(lq_taz + etalq) * (vp_taz / exp(lvp_taz))^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

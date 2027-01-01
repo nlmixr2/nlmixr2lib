@@ -1,0 +1,259 @@
+---
+title: "PF-670462 brain distribution (Kim 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PF-670462 brain distribution (Kim 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r metadata}
+mod <- rxode2::rxode2(readModelDb("Kim_2019_pf670462_nhp"))
+```
+
+* Citation: `r mod$meta$reference`
+* Description: `r mod$meta$description`
+* Article: [Mol Syst Biol 2019;15(7):e8838](https://doi.org/10.15252/msb.20198838)
+
+This model packages **only the free-drug brain-distribution PK sub-model** of a
+much larger systems chronopharmacology (circadian clock) model. The circadian
+clock layer is deliberately **not** included; the reasons are given under
+*Assumptions and deviations* below, and a reader who wants the phase-shift
+predictions must use the authors' original Mathematica code.
+
+PF-670462 is a casein kinase 1 (CK1) delta/epsilon inhibitor studied as a
+circadian clock modulator. Kim et al (2019) characterised its free brain
+exposure in diurnal non-human primates (cynomolgus monkeys) to drive a
+molecular clock model; here we reproduce the brain-exposure limb of that model.
+
+# Population
+
+The pharmacokinetic disposition that informs this sub-model was characterised in
+`r mod$meta$population$n_subjects` male cynomolgus
+macaques (*Macaca fascicularis*) given a single 10 mg/kg (mpk) subcutaneous dose,
+with serial plasma sampling over 0-24 h (Materials and Methods, "Distribution
+profiles"). The free brain concentration was derived from free plasma by
+correcting for the plasma free fraction (fu = 0.15) and a free-brain / free-plasma
+ratio of 1 (Materials and Methods, "Estimation of free brain concentration").
+The reported free brain exposure after 10 mpk was AUC = 3.6 uM*h (Fig 1B).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode2(readModelDb("Kim_2019_pf670462_nhp"))$meta$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kim_2019_pf670462_nhp.R`. The equations are
+the "Kinetics and dynamics of PF-670462" block of Appendix Equation S1, with the
+CK1-binding terms (which couple the drug to the circadian-clock protein states)
+removed. Parameter values are from Dataset EV1 (MSB-19-8838).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(pInh)` plasma; `d/dt(bInh)` brain; `d/dt(Inh)` cytoplasm; `d/dt(nInh)` nucleus | n/a | Appendix Equation S1, "Kinetics and dynamics of PF-670462"; Table EV1 (states) |
+| `uinp` (plasma clearance rate constant) | 2 /h | Dataset EV1 |
+| `nlpin` (plasma -> brain) | 1 /h | Dataset EV1 |
+| `nepin` (brain -> plasma) | 1 /h | Dataset EV1 (assumed equal to `nlpin`; Fig EV1A) |
+| `nlbin` (brain -> cytoplasm) | 0.15 /h | Dataset EV1 |
+| `nebin` (cytoplasm -> brain) | 23 /h | Dataset EV1 |
+| `nlin` (cytoplasm -> nucleus) | 0.533 /h | Dataset EV1 |
+| `nein` (nucleus -> cytoplasm) | 0.192 /h | Dataset EV1 |
+| `prodi` (10 mpk free-plasma dose concentration) | 6562.5 nM | Dataset EV1 (scales linearly with dose; entered via the event table) |
+
+# Virtual cohort
+
+The sub-model is deterministic: the paper reports mean disposition for N = 2
+animals with no between-subject variability and no residual-error model, so a
+single typical-value profile per dose level is simulated. `prodi` = 6562.5 nM
+corresponds to 10 mpk and scales linearly with dose; three dose levels are shown
+to illustrate the (linear) disposition.
+
+```{r cohort}
+prodi_per_mpk <- 6562.5 / 10 # nM per mg/kg (Dataset EV1)
+doses_mpk <- c(3, 10, 32)
+
+make_dose <- function(mpk, id) {
+  ev <- rxode2::et(amt = mpk * prodi_per_mpk, cmt = "pInh")
+  ev <- rxode2::et(ev, seq(0, 24, by = 0.05))
+  ev <- as.data.frame(ev)
+  ev$id <- id
+  ev$treatment <- paste0(mpk, " mpk")
+  ev$dose_mpk <- mpk
+  ev
+}
+
+events <- dplyr::bind_rows(
+  Map(make_dose, doses_mpk, seq_along(doses_mpk))
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  keep = c("treatment", "dose_mpk"),
+  atol = 1e-10, rtol = 1e-10
+)
+# A subject rxode2 could not solve returns NA; fail here rather than hide it.
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+Figure 1B of Kim et al (2019) plots the measured free PF-670462 concentration in
+brain tissue after 10 mpk. The model reproduces the rapid rise (tmax < 0.75 h)
+and the subsequent decay.
+
+```{r figure-1B}
+# Replicates the 10 mpk free brain concentration profile of Figure 1B of Kim 2019.
+sim |>
+  dplyr::filter(treatment == "10 mpk") |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Free brain PF-670462 (nM)",
+    title = "Figure 1B -- free brain PF-670462 after 10 mpk SC",
+    caption = "Replicates the brain-exposure limb of Figure 1B of Kim et al 2019."
+  )
+```
+
+```{r figure-doses}
+# Linear disposition across dose levels (the model is dose-proportional).
+sim |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Free brain PF-670462 (nM)", colour = "Dose",
+    title = "Free brain PF-670462 by dose level"
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated free brain profiles. The 10 mpk
+AUC is compared against the published free brain exposure (3.6 uM*h = 3600 nM*h,
+Fig 1B).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Trim only the post-peak solver-noise tail so the half-life fit is not biased.
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time=0 row per profile (pre-dose brain concentration is 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+suppressMessages(nca_res <- PKNCA::pk.nca(nca_data))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  dplyr::rename(
+    "Dose" = treatment, "Cmax (nM)" = cmax, "Tmax (h)" = tmax,
+    "AUCinf (nM*h)" = aucinf.obs, "t-half (h)" = half.life
+  ) |>
+  knitr::kable(digits = c(0, 1, 2, 0, 2),
+    caption = "Simulated non-compartmental parameters of free brain PF-670462.")
+```
+
+```{r nca_compare}
+# The paper reports only the 10 mpk free brain AUC (3.6 uM*h) and tmax < 0.75 h.
+auc10 <- nca_wide$aucinf.obs[nca_wide$treatment == "10 mpk"]
+tmax10 <- nca_wide$tmax[nca_wide$treatment == "10 mpk"]
+cmp <- tibble::tibble(
+  Metric = c("AUCinf, free brain (nM*h)", "Tmax (h)"),
+  Simulated = c(round(auc10, 0), round(tmax10, 2)),
+  Published = c("3600 (3.6 uM*h, Fig 1B)", "< 0.75 (Fig 1B)"),
+  `Percent difference` = c(sprintf("%.1f%%", 100 * (auc10 - 3600) / 3600), "within range")
+)
+knitr::kable(cmp, caption = "Simulated vs published free brain exposure (10 mpk).")
+
+# Structural check: the model reproduces the reported brain exposure and tmax.
+stopifnot(
+  abs(auc10 - 3600) / 3600 < 0.15, # model fit reproduces the measured AUC to within ~9%
+  tmax10 < 0.75 # tmax < 0.75 h, Fig 1B
+)
+```
+
+The simulated 10 mpk free brain AUC is about 9% below the reported 3.6 uM*h;
+this is the residual of the authors' fit of the six PK transfer constants to the
+N = 2 disposition data, not a transcription error, and is left untuned.
+
+# Assumptions and deviations
+
+- **Only the PF-670462 brain-distribution PK sub-model is packaged.** The full
+  Kim et al (2019) model is a 274-variable, 86-parameter systems
+  chronopharmacology model: the Kim-Forger detailed mammalian circadian clock
+  (181 variables) extended with this drug module and a light module. The
+  maintainers packaged only the free-drug plasma -> brain -> cytoplasm ->
+  nucleus transfer chain (states `pInh`, `bInh`, `Inh`, `nInh`), which has a
+  concrete validation target (the Fig 1B brain exposure).
+- **Why the circadian-clock layer is not included.** Its ordinary differential
+  equations are written in Appendix Equation S1 as Mathematica generator
+  expressions over a five-dimensional indexed-state tensor `x[j][k][l][m][n]`
+  with `Sum[]` and `If[]` across the index ranges, a construct rxode2 cannot
+  represent. Its central light module (the gating function `g` and the
+  phase-estimation function `p`) is, in the authors' words, constructed with
+  Mathematica's `Interpolation` and "cannot be explicitly written"; the model
+  uses a Fourier-series approximation of `g.p` whose coefficients exist only
+  inside the deposited Mathematica notebooks. The journal's own FAIRDOM model
+  curation team additionally reported being unable to reproduce the deposited
+  ASPD-model results. A faithful re-implementation of the clock layer in rxode2
+  is therefore not feasible.
+- **CK1-binding terms dropped.** In the full model the cytoplasmic and nuclear
+  free-drug states (`Inh`, `nInh`) also exchange drug with CK1 via reversible
+  binding (the `inbin` / `inubin` terms coupling to the clock protein tensor).
+  Those terms are removed here, leaving the linear distribution chain. CK1 is a
+  low-capacity target relative to the free-drug concentrations, so the brain
+  exposure limb is governed by the linear transfers.
+- **Dosing as a free-plasma concentration increment.** Fast absorption into
+  brain tissue (tmax < 0.75 h; Fig 1B / EV1A) justifies treating the SC dose as
+  a bolus into the free-plasma compartment `pInh`. The 10 mpk dose corresponds
+  to `prodi` = 6562.5 nM and scales linearly with dose (Dataset EV1).
+- **No between-subject or residual variability.** The paper reports a
+  deterministic mean disposition (N = 2) with no IIV and no residual-error
+  model, so none is encoded.
+- **Deterministic fit residual.** The simulated 10 mpk free brain AUC
+  (~3.28 uM*h) is about 9% below the reported 3.6 uM*h; this reflects the
+  authors' fit and is left untuned.
+- No correction or erratum to Kim et al (2019) was found as of 2026-12-29.

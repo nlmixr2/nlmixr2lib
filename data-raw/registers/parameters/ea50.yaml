@@ -1,0 +1,16 @@
+names:
+- ea50
+type: paper-named-param
+role: Bare counterpart of `lea50`; the competitive-antagonist Schild EC50-shift concentration
+  on the linear scale, used in `model()` as `antag <- 1 + C_antagonist / ea50`. Bare
+  counterpart of `lea50`; the half-maximal-effect drug amount on the linear scale,
+  for use inside `model()`.
+source_aliases:
+- alias: A50
+  note: '`A50` -- Heming 2011 notation.'
+  from: bullet
+example_models:
+- Heming_2011_acetazolamide.R
+- Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R
+gloss: canonical bare competitive-antagonist potency concentration
+section: Paper-named mechanistic parameters

@@ -1,0 +1,25 @@
+names:
+- AGE_DIAGNOSIS
+type: continuous
+scope: general
+units: years
+description: Subject's age when the disease under study was diagnosed. Time-fixed.
+source_aliases:
+- alias: AGE
+  note: '`AGE` (age at diagnosis) -- Steffens 2023 Methods ''Covariate testing'' and
+    the final covariate equation for `kendoT4`; same quantity and units.'
+  from: bullet
+example_models:
+- Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+- Rachedi_2025_avalglucosidaseAlfa_qmft.R
+- Steffens_2023_carbimazole.R
+notes: 'Reference: continuous; Rachedi 2025 enters it as `log(AGE_DIAGNOSIS) - log(median)`
+  with medians 0.26 years (infantile-onset Pompe disease) and 46.63 years (late-onset
+  Pompe disease). Disease-agnostic: the disease is the one the model''s population
+  is defined by, so record it in `covariateData[["AGE_DIAGNOSIS"]]$notes`. Distinct
+  from `AGE` (age at the time of observation or first dose) and from the `T_DIAG_<disease>`
+  family (time elapsed SINCE diagnosis). Must be strictly positive where it enters
+  through `log()`; infantile cohorts have values well below one year, so keep years
+  with decimals rather than rounding.'
+gloss: canonical for age at diagnosis of the disease under study
+section: Disease / treatment history

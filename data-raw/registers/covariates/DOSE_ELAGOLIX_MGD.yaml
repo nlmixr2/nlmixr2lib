@@ -1,0 +1,28 @@
+names:
+- DOSE_ELAGOLIX_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: 'Total daily elagolix dose, in mg/day, summed across the day''s administrations
+  (150 mg once daily -> 150; 200 mg twice daily -> 400). Per-record, time-varying
+  covariate: set to 0 mg/day for placebo and for off-treatment follow-up, and updated
+  when a treatment sequence switches regimen (e.g. placebo followed by 150 mg once
+  daily in an extension study).'
+source_aliases:
+- alias: DailyDose
+  note: '`DailyDose` -- used in `Stodtmann_2021_elagolix.R` (Stodtmann 2021 equation
+    3: "DailyDose is the total daily dose for elagolix"; fitted range 0-600 mg/day,
+    Figure 1).'
+  from: bullet
+example_models: Stodtmann_2021_elagolix.R
+notes: 'Reference: enters the shifted/scaled-logit dose-estradiol model `e2 = exp(le2min)
+  + (exp(le2max) - exp(le2min)) / (1 + exp(e2slope * DOSE_ELAGOLIX_MGD))` of `Stodtmann_2021_elagolix.R`
+  (Stodtmann 2021 equation 3, Table 2; slope 0.00894 per mg/day), which returns the
+  average estradiol at the steady state of the current daily dose. A value of 0 gives
+  the untreated level (exp(5.20) + exp(2.14)) / 2 = 94.9 pg/mL. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings: [[DOSE_TPM_MGD]], [[DOSE_LOR_MGD]], [[DOSE_EMPA_MGD]]).
+  The model has no elagolix PK: estradiol is a direct steady-state function of the
+  daily dose, so the column is the only drug input and no dose event rows are needed.
+  Distinct from the rxode2 / nlmixr2 event column `amt`.'
+gloss: canonical for total daily elagolix dose
+section: Drug exposure metrics

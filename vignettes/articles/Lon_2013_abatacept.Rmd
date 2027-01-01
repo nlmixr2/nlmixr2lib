@@ -31,6 +31,13 @@ library(PKNCA)
 
 # Abatacept population PK simulation (Lon 2013)
 
+The packaged model holds both parts of the paper's combined PK / PD /
+disease-progression (DIS) model: the abatacept PK below, and the paw-edema
+disease-progression model driven by it (see "Disease progression: paw
+edema" further down). The authors fitted the PK first, fixed its estimates,
+and then fitted the paw-edema model on top of it, so the two parts share
+one ODE system here, as in their Figure 1.
+
 Simulate abatacept plasma concentration-time profiles in collagen-induced
 arthritic (CIA) Lewis rats using the final population PK model from
 Lon et al. 2013. Abatacept (CTLA-4Ig Fc-fusion protein; ~92 kDa) blocks
@@ -86,6 +93,16 @@ table below collects them in one place for review.
 | Dose regimens                   | Lon 2013 Experimental Design                    | IV 10 mg/kg; SC 20 mg/kg single; SC 20 + 10x4 mg/kg |
 | Body-weight scaling             | Lon 2013 (per-kg PK parameters)                 | CL/CLD (mL/day) = per-kg * WT; V1/V2 (mL) = per-kg * WT |
 | Molecular weight                | Lon 2013 Discussion: "IC50 0.731 umol/L, circa 67.3 ug/mL" implies ~92 kDa; matches Orencia label (~92,300 Da) | 92,000 g/mol (fixed, used only for mg/mL -> umol/L conversion) |
+| Disease model (Eqs. 4-5)        | Lon 2013 Methods, "Pharmacodynamics and Disease Progression Model"; Figure 1 | `dPaw/dt = kgrow` before `tonset`; `kgrow + (kin(t) + kin0) * (1 - Imax*CP/(IC50 + CP)) - kout*Paw` from `tonset`; `dkin/dt = -Rdeg*kin` from `tonset`, `kin(0) = kin0`, `Paw(0) = Paw0` |
+| tonset                          | Lon 2013 Table 2                                | 14.3 day (no IIV)                                   |
+| kout                            | Lon 2013 Table 2                                | 0.221 1/day; IIV 6.40% (omega^2 = 0.00408763)       |
+| Rdeg                            | Lon 2013 Table 2 (fixed from the etanercept study, ref. 13) | 0.128 1/day, fixed                      |
+| kgrow                           | Lon 2013 Table 2                                | 0.520 mm^2/day; IIV 63.1% (omega^2 = 0.335158)      |
+| Imax                            | Lon 2013 Table 2                                | 0.161 (no IIV)                                      |
+| IC50                            | Lon 2013 Table 2                                | 0.731 umol/L (no IIV)                               |
+| kin0                            | Lon 2013 Table 2                                | 18.6 mm^2/day; IIV 18.1% (omega^2 = 0.0322358)      |
+| Paw0                            | Lon 2013 Table 2                                | 55.4 mm^2; IIV 4.93% (omega^2 = 0.00242754)         |
+| Paw residual error              | Lon 2013 Table 2, epsilon                       | 5.69% proportional -> propSd_paw_area = 0.0569      |
 
 ## Virtual cohort
 
@@ -120,6 +137,13 @@ pop
 ## Dosing and event table
 
 Doses are delivered into `depot` for SC arms and into `central` for IV.
+The model's time is days since collagen induction, but none of the PK
+depends on that origin (the SC input runs on time since dose), so this PK
+section keeps the paper's Figure 2 axis and doses on day 0. The paw-area
+column of this simulation is therefore not meaningful and is not used;
+the disease section below uses the induction time axis. The model has two
+outputs (`Cc` and `paw_area`), so every observation row names one: here
+`cmt = "central"` with `dvid = 1` (the `Cc` endpoint).
 The packaged model uses `podo0(depot)` and `tad0(depot)` to drive a
 zero-order release of `F * Dose / tau` into `central` for the first
 `tau = 2.67` days after each SC dose; IV doses bypass this mechanism
@@ -145,6 +169,7 @@ dose_rows_iv <- pop |>
     amt  = 10 * WT,           # mg/kg * kg = mg
     evid = 1L,
     cmt  = "central",
+    dvid = NA_integer_,
     dv   = NA_real_
   )
 
@@ -156,6 +181,7 @@ dose_rows_sc_single <- pop |>
     amt  = 20 * WT,
     evid = 1L,
     cmt  = "depot",
+    dvid = NA_integer_,
     dv   = NA_real_
   )
 
@@ -170,6 +196,7 @@ dose_rows_sc_multi <- pop |>
     amt  = sc_multiple_amts[dose_idx] * WT,
     evid = 1L,
     cmt  = "depot",
+    dvid = NA_integer_,
     dv   = NA_real_
   )
 
@@ -181,7 +208,8 @@ obs_rows <- pop |>
   mutate(
     amt  = NA_real_,
     evid = 0L,
-    cmt  = NA_character_,
+    cmt  = "central",
+    dvid = 1L,
     dv   = NA_real_
   )
 
@@ -376,6 +404,235 @@ NCA CL (20.8) already differed by ~5% in the source paper, and the mean
 across 5 simulated IV rats (and 6 SC rats for F) has its own sampling
 variability under the 9.67% CV on CL.
 
+# Disease progression: paw edema
+
+Lon 2013 Eqs. 4-5 describe the hind-paw size `Paw` (the sum of the paw
+and ankle areas of one hind foot, mm^2; `paw_area` in the model) of CIA
+rats from the day of collagen induction. Before the onset time `tonset`
+the paw only grows at the zero-order natural rate `kgrow`. From `tonset`
+an edema production `(kin(t) + kin0)` is switched on; `kin(t)` starts at
+`kin0` and declines first-order at `Rdeg` (the natural remission), the
+whole production is inhibited by plasma abatacept
+(`Imax * CP / (IC50 + CP)`), and edema is lost first-order (`kout`).
+The model's time is days since collagen induction, so every event table
+in this section starts at day 0 and doses abatacept on day 21, as in the
+study.
+
+```{r disease-setup}
+WT_typ <- 0.16 # kg; the PK is per kg, so the dose in mg/kg sets Cc
+mod_typ <- rxode2::zeroRe(mod)
+
+# One subject's event table on the induction time axis. `doses` holds
+# time (day post-induction), amt (mg/kg) and cmt; observation rows sit on
+# the paw_area endpoint (Cc is computed on the same rows).
+paw_events <- function(doses = NULL, obs_times = seq(0, 47, by = 0.05)) {
+  obs <- data.frame(time = obs_times, amt = NA_real_, evid = 0L,
+                    cmt = "paw_area")
+  if (is.null(doses)) {
+    return(obs)
+  }
+  dose <- data.frame(time = doses$time, amt = doses$amt, evid = 1L,
+                     cmt = doses$cmt)
+  ev <- rbind(dose, obs)
+  ev[order(ev$time, -ev$evid), ]
+}
+
+sc_multiple <- function(start) {
+  data.frame(time = start + c(0, 2, 4, 6, 8),
+             amt = c(20, 10, 10, 10, 10), cmt = "depot")
+}
+
+arms <- list(
+  "Vehicle control"   = NULL,
+  "IV 10 mg/kg"        = data.frame(time = 21, amt = 10, cmt = "central"),
+  "SC 20 mg/kg single" = data.frame(time = 21, amt = 20, cmt = "depot"),
+  "SC multiple"        = sc_multiple(21)
+)
+
+solve_typ <- function(doses, obs_times = seq(0, 47, by = 0.05)) {
+  ev <- paw_events(doses, obs_times)
+  if (!is.null(doses)) ev$amt <- ev$amt * WT_typ
+  rxSolve(mod_typ, ev, params = data.frame(WT = WT_typ),
+          returnType = "data.frame")
+}
+```
+
+## Closed-form check (vehicle control)
+
+Without drug, Eqs. 4-5 have a closed form: `Paw = Paw0 + kgrow*t` before
+`tonset`, and from `tonset` (with `s = t - tonset`)
+`Paw = A + B*exp(-Rdeg*s) + C*exp(-kout*s)`, where
+`A = (kgrow + kin0)/kout`, `B = kin0/(kout - Rdeg)` and `C` makes the
+curve continuous at `tonset`. Both sides use the same typical parameters,
+so the difference is pure solver error. The sparse grid checks that the
+solver does not step over the switch at `tonset`.
+
+```{r closed-form}
+paw_closed_form <- function(t, kgrow = 0.520, kin0 = 18.6, kout = 0.221,
+                            rdeg = 0.128, paw0 = 55.4, tonset = 14.3) {
+  s <- pmax(t - tonset, 0)
+  a <- (kgrow + kin0) / kout
+  b <- kin0 / (kout - rdeg)
+  c0 <- (paw0 + kgrow * tonset) - a - b
+  ifelse(t < tonset, paw0 + kgrow * t,
+         a + b * exp(-rdeg * s) + c0 * exp(-kout * s))
+}
+
+cf_fine   <- solve_typ(NULL)
+cf_sparse <- solve_typ(NULL, obs_times = c(0, 21, 47))
+cf_err <- c(
+  fine   = max(abs(cf_fine$paw_area - paw_closed_form(cf_fine$time))),
+  sparse = max(abs(cf_sparse$paw_area - paw_closed_form(cf_sparse$time)))
+)
+cf_err
+# Measured 5e-5 (fine) and 2e-5 (sparse) mm^2 on a ~120 mm^2 curve.
+stopifnot(all(cf_err < 1e-3))
+```
+
+## Published anchors and Figure 6
+
+The Discussion gives two typical-value anchors read from Figure 6: the
+vehicle-control paw edema peaks at about 120 mm^2 (and "peaked around day
+21 after collagen induction"), and SC multiple dosing (20 mg/kg, then four
+10 mg/kg doses every 2 days) started on day 14 lowers the peak to around
+110 mm^2. Figure 6 also shows starts on days 16, 18 and 21.
+
+```{r figure-6, fig.width = 7, fig.height = 4.5}
+fig6_arms <- c(list("Vehicle control" = NULL),
+               setNames(lapply(c(14, 16, 18, 21), sc_multiple),
+                        paste("SC multiple from day", c(14, 16, 18, 21))))
+fig6 <- bind_rows(lapply(names(fig6_arms), function(nm) {
+  solve_typ(fig6_arms[[nm]]) |>
+    transmute(time, paw_area, scenario = nm)
+}))
+
+fig6_peaks <- fig6 |>
+  group_by(scenario) |>
+  summarise(peak_mm2 = max(paw_area), peak_day = time[which.max(paw_area)],
+            .groups = "drop")
+knitr::kable(fig6_peaks, digits = 1,
+             caption = "Typical paw-area peaks under the Figure 6 scenarios.")
+
+peak_ctl <- fig6_peaks |> filter(scenario == "Vehicle control")
+peak_d14 <- fig6_peaks |> filter(scenario == "SC multiple from day 14")
+# Measured: control 120.5 mm^2 on day 21.4; day-14 start 111.9 mm^2.
+stopifnot(
+  abs(peak_ctl$peak_mm2 / 120 - 1) < 0.05,
+  peak_ctl$peak_day > 19, peak_ctl$peak_day < 23,
+  abs(peak_d14$peak_mm2 / 110 - 1) < 0.05
+)
+
+ggplot(fig6, aes(time, paw_area, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time since collagen induction (days)",
+    y = "Paw area (mm^2)",
+    colour = NULL,
+    title = "Figure 6 replication - typical paw edema by dosing start day",
+    caption = "Replicates Figure 6 of Lon et al. 2013 (typical-value predictions)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: paw area by treatment arm
+
+Figure 4 shows the observed paw areas and the median and 90% interval of
+model predictions for each arm, with dosing on day 21. The virtual cohort
+below has 200 rats per arm with weights drawn across the published
+150-175 g range, and between-animal variability on both the PK (CL, V1)
+and the disease parameters (kgrow, kout, kin0, Paw0).
+
+```{r figure-4, fig.width = 8, fig.height = 5}
+n_arm <- 200L
+set.seed(2014)
+fig4_events <- bind_rows(lapply(seq_along(arms), function(i) {
+  ids <- (i - 1L) * n_arm + seq_len(n_arm)
+  wts <- runif(n_arm, 0.150, 0.175)
+  bind_rows(lapply(seq_len(n_arm), function(j) {
+    ev <- paw_events(arms[[i]], obs_times = seq(0, 47, by = 0.5))
+    ev$amt <- ev$amt * wts[j]
+    ev$id <- ids[j]
+    ev$WT <- wts[j]
+    ev$treatment <- names(arms)[i]
+    ev
+  }))
+}))
+stopifnot(!anyDuplicated(unique(fig4_events[, c("id", "time", "evid")])))
+
+fig4_sim <- rxSolve(mod, events = fig4_events, keep = "treatment",
+                    returnType = "data.frame")
+stopifnot(!anyNA(fig4_sim$paw_area), all(fig4_sim$paw_area > 0))
+
+fig4 <- fig4_sim |>
+  group_by(treatment, time) |>
+  summarise(
+    med = median(paw_area),
+    q05 = quantile(paw_area, 0.05),
+    q95 = quantile(paw_area, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = names(arms)))
+
+ggplot(fig4, aes(time, med)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 21, linetype = "dotted") +
+  facet_wrap(~treatment, nrow = 1) +
+  labs(
+    x = "Time since collagen induction (days)",
+    y = "Paw area (mm^2)",
+    title = "Figure 4 replication - simulated paw area by treatment arm",
+    caption = paste("Replicates Figure 4 of Lon et al. 2013 (median and 90%",
+                    "interval; dotted line = first dose on day 21).")
+  ) +
+  theme_bw()
+```
+
+## Area under the effect curve
+
+Lon 2013 compared arms by the area under the paw-edema curve from day 21
+to day 47 after normalising each paw to its own day-21 value, and reported
+group means of 21.2 (control), 20.8 (IV), 20.0 (SC single) and 19.9
+(SC multiple) fold x day. The same quantity for the typical rat is
+computed below. The published values are means of individual observed
+curves rather than a typical-value prediction, and the paper notes that
+the model over-predicts the IV arm slightly, so the comparison is a
+check on magnitude and direction rather than on exact values.
+
+```{r auec}
+auec_typ <- bind_rows(lapply(names(arms), function(nm) {
+  s <- solve_typ(arms[[nm]]) |> filter(time >= 21)
+  ratio <- s$paw_area / s$paw_area[1]
+  tibble(
+    treatment = nm,
+    auec = sum(diff(s$time) * (head(ratio, -1) + tail(ratio, -1)) / 2)
+  )
+})) |>
+  mutate(published = c(21.2, 20.8, 20.0, 19.9),
+         ratio = auec / published)
+
+auec_typ |>
+  rename(
+    "Arm" = treatment,
+    "Typical AUEC, day 21-47 (fold x day)" = auec,
+    "Lon 2013 mean (fold x day)" = published,
+    "Typical / published" = ratio
+  ) |>
+  knitr::kable(digits = 3,
+               caption = "Normalised AUEC from day 21 to day 47.")
+
+auec_ctl <- auec_typ$auec[auec_typ$treatment == "Vehicle control"]
+auec_scm <- auec_typ$auec[auec_typ$treatment == "SC multiple"]
+# Measured ratios 1.03-1.07: the typical curve sits a few percent above
+# the observed group means in every arm.
+stopifnot(
+  all(abs(auec_typ$ratio - 1) < 0.10),
+  auec_typ$auec[auec_typ$treatment != "Vehicle control"] < auec_ctl,
+  # The published control - SC multiple difference is 1.3 fold x day.
+  auec_ctl - auec_scm > 0.5
+)
+```
+
 ## Assumptions and deviations
 
 * **Body weight distribution.** Lon 2013 reports only that rats weighed
@@ -396,9 +653,39 @@ variability under the 9.67% CV on CL.
   variability; the Figure 2 replication plots the median and 90%
   interval across the virtual cohort to match the paper's prediction
   band.
-* **PD and disease progression.** Lon 2013 also reports a PD model for
-  paw edema (Table 2) built on top of these PK parameters. The PD arm
-  is not packaged in this model; `Lon_2013_abatacept()` is PK-only.
+* **Disease-model cohort.** The Figure 4 cohort uses 200 rats per arm
+  rather than the study's 5-6, so the interval is the model's prediction
+  band rather than a re-draw of the small study. Body weight only scales
+  the dose; concentrations, and so the paw response, do not depend on it.
+
+## Errata
+
+* **Eq. 4 production term read as printed.** Eq. 4 writes the production
+  as `(kin(t) + kin0)`, the sum of the declining `kin(t)` of Eq. 5 and
+  the constant `kin0`, and `kout` acts on the whole paw area. Read
+  literally, the typical control curve peaks at 120.5 mm^2 on day 21.4,
+  matching the Discussion's "120 mm^2 in the control group" and "peaked
+  around day 21", and the day-14 dosing start lowers the peak to 111.9
+  mm^2 against "around 110 mm^2". The form is kept as printed. It implies
+  incomplete remission: the typical paw settles towards
+  `(kgrow + kin0) / kout`, about 86.5 mm^2, rather than back to its day-0
+  size.
+* **IIV scale.** Table 2 reports IIV as percentages; as for the PK block,
+  they are read as the CV of a log-normal distribution
+  (`omega^2 = log(CV^2 + 1)`), since the Methods state that inter-animal
+  variability was exponential.
+* **PK variability in the disease fit.** The paper fixed the PK estimates
+  before fitting the disease model but does not say whether individual
+  PK random effects were carried into that fit. The packaged model keeps
+  the Table 1 IIV on CL and V1, so a simulation draws both PK and disease
+  random effects.
+* **Parameter names.** Paper symbols map to library names as follows:
+  `kgrow` -> `r_paw_area` (a zero-order input into `paw_area`),
+  `kin0` -> `kin`, `Paw0` -> `rbase`, `Rdeg` -> `kdeg`, `Imax` -> `imax`,
+  `IC50` -> `ic50`; the declining `kin(t)` state of Eq. 5 is `kprod`.
+* **Pre-dose AUEC.** The paper also reports pre-dose AUECs (24.0 for
+  control) without stating the interval or the normalisation; they are
+  not compared here.
 
 ## Notes
 

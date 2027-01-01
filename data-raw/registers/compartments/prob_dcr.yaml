@@ -1,0 +1,22 @@
+names:
+- prob_dcr
+role: Probability (0..1) that a patient achieves disease control -- a best overall
+  response of complete response, partial response or stable disease (RECIST) -- in
+  a static landmark exposure-efficacy model.
+source_aliases:
+- alias: DCR
+  note: '`DCR` (Chen 2025).'
+  from: header
+example_models:
+- Chen_2025_tarlatamab_dcr_cavg.R
+- Chen_2025_tarlatamab_dcr_ctrough.R
+- Chen_2025_tarlatamab_dcr_cmax.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Disease control contains objective response (`prob_orr`), so
+  the two are nested; they are fitted as separate models and are not constrained to
+  stay ordered at every exposure. The minimum duration of stable disease that counts,
+  and the assessor, are part of the endpoint definition and belong in the model's
+  `description` when the source states them. Distinct from the covariate `RESP_DCR`,
+  an observed per-patient indicator.
+gloss: canonical disease-control probability output
+section: Paper-specific PD-endpoint output states

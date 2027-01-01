@@ -1,0 +1,37 @@
+names:
+- MM_NIGG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with non-IgG-secreting multiple myeloma (e.g., IgA, IgD,
+  IgE, IgM, light-chain-only / Bence Jones, or non-secretory MM), 0 = patient with
+  IgG-secreting multiple myeloma.
+reference_category: 0 (IgG MM).
+source_aliases:
+- alias: Ig_type
+  note: '`Ig_type` -- used in `Fau_2020_isatuximab.R`. Values 0 / 1 with the same
+    orientation as the canonical (1 = non-IgG MM).'
+  from: bullet
+example_models:
+- Fau_2020_isatuximab.R
+- Xu_2018_daratumumab.R
+- Xu_2020_daratumumab.R
+- Miao_2023_teclistamab.R
+- Luo_2021_daratumumab.R
+- Gong_2025_talquetamab.R
+- Thai_2023_isatuximab.R
+- Pitoy_2024_isatuximab.R
+notes: 'Within-disease (multiple-myeloma) immunoglobulin-subtype stratifier. The mechanistic
+  rationale (Fau 2020) is that endogenous IgG monoclonal protein in IgG-MM patients
+  competes with the therapeutic IgG mAb for FcRn-mediated salvage, raising the therapeutic
+  mAb''s catabolic clearance; non-IgG-MM patients lack that competition and exhibit
+  lower therapeutic-mAb clearance. Distinct from the disease-state indicators (`DIS_SMM`
+  = smoldering MM); applies only after a multiple-myeloma diagnosis is established.
+  Scope: specific because the comparison is a within-MM stratifier rather than a cross-population
+  indicator. Reference category at the model level (which value of MM_NIGG corresponds
+  to TVCL = base) varies between papers: Fau 2020 anchors to 0 (IgG MM) and Xu 2020
+  anchors to 1 (non-IgG MM); the canonical column orientation (1 = non-IgG) is fixed
+  across papers and the per-model `covariateData[[MM_NIGG]]$reference_category` field
+  records which anchor each model uses.'
+gloss: canonical for non-IgG multiple myeloma immunoglobulin-type indicator
+section: Oncology

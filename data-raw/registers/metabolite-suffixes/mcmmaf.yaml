@@ -1,0 +1,11 @@
+names:
+- mcmmaf
+role: Cysteine-maleimidocaproyl monomethyl auristatin F (cys-mcMMAF), the circulating
+  payload catabolite of the MMAF ADC belantamab mafodotin, released by proteolytic
+  degradation and deconjugation of the conjugate.
+example_models: Rathi_2021_belantamab.R
+notes: 'Named for the measured catabolite, not bare `mmaf`: the assay measures the
+  cysteine adduct of the maleimidocaproyl-linked payload rather than free MMAF. A
+  model of free MMAF would take a separate `mmaf` suffix.'
+gloss: canonical cys-mcMMAF payload suffix
+section: Metabolite / sibling-drug / payload suffixes

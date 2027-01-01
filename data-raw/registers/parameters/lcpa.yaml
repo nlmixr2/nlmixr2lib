@@ -1,0 +1,30 @@
+names:
+- lcpa
+- cpa
+type: paper-named-param
+role: 'Unitless, strictly positive suppression factor by which a co-administered antiandrogen
+  divides the endogenous-agonist activity ratio: `agonist_kd_ratio / (1 + cpa * CONMED_CYPROTERONE)`.
+  The fractional reduction in endogenous agonist activity is therefore `cpa / (1 +
+  cpa)`. Carries no driver concentration -- it is a constant while the co-medication
+  effect is in force, gated on and off by a time-varying `CONMED_*` covariate column
+  rather than by a PK profile. The log-transformed `lcpa` carries the `ini()` typical
+  value and any exponential IIV.'
+source_aliases:
+- alias: CPA
+  note: '`CPA`, `CPA0` -- Snelder 2019 Table 3 and Supplement 4 control stream (`AGNN
+    = AGN / (1 + CPA)`).'
+  from: bullet
+example_models: Snelder_2019_leuprorelin.R
+notes: Registered 2026-09-02 alongside the Snelder 2019 leuprorelin extraction. Encoded
+  as a structural parameter rather than through the `cov_<cov>_<param>` covariate-effect
+  grammar because the source reports it in the fixed-effects parameter table with
+  its own IIV and a full covariance row set against the other mechanistic etas, and
+  the covariate-effect grammar has no slot for a random effect. Closest registered
+  sibling is `iplac`, likewise a driver-free constant fractional modifier of a rate;
+  the difference is that `iplac` is bounded in [0, 1] and subtracts, whereas `cpa`
+  is an unbounded positive divisor. Distinct from `imax`, which is the maximum of
+  a driver-dependent sigmoid inhibition. A future antiandrogen or flare-prophylaxis
+  model that reports a *dose*- or *concentration*-dependent effect should not reuse
+  this name.
+gloss: canonical constant antiandrogen suppression factor on endogenous agonist activity
+section: Paper-named mechanistic parameters

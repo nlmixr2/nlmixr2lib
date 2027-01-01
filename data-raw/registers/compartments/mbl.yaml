@@ -1,0 +1,6 @@
+names:
+- mbl
+role: Bare-case alias of the registered observation `MBL` (Svensson 2017 bedaquiline).
+example_models: Svensson_2017_bedaquiline.R
+gloss: canonical bare mean bacterial load
+section: Lab values and endogenous biomarker compartments

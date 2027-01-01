@@ -1,0 +1,325 @@
+---
+title: "Morphine placental cotyledon perfusion (Ho 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Morphine placental cotyledon perfusion (Ho 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("Ho_2022_morphine_placentaperfusion")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1002/jcph.2105>
+* Open-access full text: <https://europepmc.org/article/MED/36106779>
+
+# What this file is, and what it is not
+
+Ho and colleagues built an in silico model of an *ex vivo* placental cotyledon
+perfusion experiment for morphine. The conceptual circuit (their Figure 1) has
+seven well-stirred compartments: a maternal reservoir feeding a maternal artery
+and the intervillous (maternal) placental perfusate, a trophoblast layer, and a
+fetal capillary feeding a fetal vein and the fetal reservoir. Morphine crosses
+the microvillus membrane (maternal side) by passive diffusion plus
+P-glycoprotein (P-gp) active efflux from the trophoblast back to the maternal
+placenta, and the basal membrane (fetal side) by passive diffusion only. The
+seven ordinary differential equations are their Equations 1-7 and the parameter
+values are their Table 1.
+
+The model is adapted from the Kurosawa et al. (2020) metformin placental model;
+the authors dropped that model's maternal-to-fetal active transport term because
+passive diffusion dominates morphine transfer. This file packages the Table 1
+**nominal** parameter values -- the deterministic MATLAB (ODE45) model whose
+output is Figure 2, where it is compared against the *ex vivo* data of
+Kopecky et al. (1999).
+
+The paper additionally reports two sensitivity analyses that this file does
+**not** ship as separate models, because they are sweeps of the three transfer
+parameters rather than new fitted estimates:
+
+* a local sensitivity analysis of the efflux parameter `PS_MVM,act,eff`
+  (Figure 3), simulating reduced P-gp expression with later gestation; and
+* a global Latin-hypercube sensitivity analysis (Figure 4) varying
+  `PS_MVM,act,eff`, `PS_MVM,diff` and `PS_BM,diff` simultaneously within
+  `[1/3, 3]` of their nominal values.
+
+Both are described in the model file's `population$notes`. The first is
+reproduced qualitatively below from the shipped model.
+
+# Population
+
+The model describes an isolated human term placenta, not a patient population.
+The validation data are the maternal- and fetal-reservoir morphine
+concentrations of a closed (recirculating) dual-side cotyledon perfusion,
+reported by Kopecky et al. (*Life Sci* 1999) and shown as the symbols in
+Figure 2 of Ho 2022. A single cotyledon was perfused drug-free for 2 hours as a
+control period, then morphine was added to the 250 mL maternal reservoir to a
+nominal 50 ng/mL and the protein-free perfusate recirculated for 4 hours; the
+fetal reservoir held 150 mL. Flows were approximately 13-15 mL/min on the
+maternal side and 4-5 mL/min on the fetal side (nominal 13 and 4 mL/min).
+
+```{r population, echo = FALSE, results = "asis"}
+cat("* Species: ", ui$meta$population$species, "\n", sep = "")
+cat("* System: ", ui$meta$population$system, "\n", sep = "")
+cat("* Dose: ", ui$meta$population$dose_range, "\n", sep = "")
+```
+
+The observed maternal concentration at time 0 was 60 ng/mL while the nominal
+dose was 50 ng/mL; the authors used 55 ng/mL as the initial maternal-reservoir
+concentration to bridge the two. This file reproduces that choice.
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Maternal flow `Q_m` (`q_mat`) | 13 mL/min, fixed | Table 1 (Kopecky 1999) |
+| Fetal flow `Q_f` (`q_fet`) | 4 mL/min, fixed | Table 1 (Kopecky 1999) |
+| Maternal reservoir `V_mr` (`v_mr`) | 250 mL, fixed | Table 1 (Kopecky 1999) |
+| Maternal artery `V_ma` (`v_ma`) | 0.15 mL, fixed | Table 1 (Kurosawa 2020) |
+| Maternal placenta `V_mp` (`v_maternal_placenta`) | 74.7 mL, fixed | Table 1 (Kurosawa 2020) |
+| Trophoblast `V_t` (`v_t`) | 2.68 mL, fixed | Table 1 (Kurosawa 2020) |
+| Fetal capillary `V_fc` (`v_fc`) | 1.34 mL, fixed | Table 1 (Kurosawa 2020) |
+| Fetal vein `V_fv` (`v_fv`) | 0.15 mL, fixed | Table 1 (Kurosawa 2020) |
+| Fetal reservoir `V_fr` (`v_fr`) | 150 mL, fixed | Table 1 (Kopecky 1999) |
+| MVM passive diffusion `PS_MVM,diff` (`lps_mvm_diff`) | 5.92 mL/min | Table 1 "Value" (Fitted) |
+| MVM P-gp active efflux `PS_MVM,act,eff` (`lps_mvm_active_efflux`) | 1.25 mL/min | Table 1 "Value" (Fitted) |
+| BM passive diffusion `PS_BM,diff` (`lps_basal_membrane_diffusion`) | 2.3 mL/min | Table 1 "Value" (Fitted) |
+| Initial condition | 55 ng/mL in the maternal reservoir (13750 ng) | Results |
+| Maternal reservoir / artery / placenta balances | Equations 1-3 | Methods |
+| Trophoblast balance | Equation 4 | Methods |
+| Fetal capillary / vein / reservoir balances | Equations 5-7 | Methods |
+| Validation data (symbols, Figure 2) | Kopecky et al. (1999) | Figure 2 |
+
+The paper's equations are written in concentration (`dC_i/dt = flux / V_i`); the
+model file integrates amounts (`d/dt(amount_i) = flux`, with
+`amount_i = C_i * V_i`) so the initial morphine mass can be given into the
+maternal reservoir. The two forms are identical.
+
+# Simulation
+
+The sampling scheme was every 5 min for the first half hour, then progressively
+longer intervals, over a 4-hour (240 min) perfusion. We solve on a fine grid.
+
+```{r simulate}
+dose_ng <- 55 * 250 # 55 ng/mL initial maternal reservoir concentration x 250 mL
+tgrid <- sort(unique(c(
+  seq(0, 240, by = 1),
+  c(5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 150, 180, 210, 240)
+)))
+ev <- et(amt = dose_ng, cmt = "maternal_reservoir") |>
+  et(tgrid, cmt = "maternal_reservoir")
+sim <- as.data.frame(rxSolve(mod, ev))
+stopifnot(!anyNA(sim$Cmaternal), !anyNA(sim$Cfetal))
+head(sim[, c("time", "Cmaternal", "Cfetal")])
+```
+
+## Mass is conserved
+
+The circuit is closed and has no metabolism or loss, so the total morphine in
+the seven compartments must equal the 13,750 ng load at every time.
+
+```{r mass-balance}
+total_ng <- with(
+  sim,
+  maternal_reservoir + maternal_artery + maternal_placenta + trophoblast +
+    fetal_capillary + fetal_vein + fetal_reservoir
+)
+range(total_ng)
+stopifnot(all(abs(total_ng - dose_ng) < 1e-6))
+```
+
+## The long-time equilibrium is fixed by the parameters
+
+At equilibrium every net flux is zero. The maternal reservoir, artery and
+placenta equalise to a common concentration; the fetal capillary, vein and
+reservoir equalise to the trophoblast concentration; and the trophoblast sits
+below the maternal side by the ratio of microvillus passive diffusion to the
+total microvillus conductance, `PS_MVM,diff / (PS_MVM,diff + PS_MVM,act,eff)`.
+Because P-gp efflux (1.25) pumps morphine from the trophoblast back toward the
+maternal side, the fetal reservoir settles about 17% **below** the maternal
+reservoir -- the model's mechanistic basis for the paper's point that reduced
+P-gp with advancing gestation would raise fetal exposure. Mass conservation
+then pins the absolute concentrations.
+
+```{r equilibrium}
+est <- setNames(ui$iniDf$est, ui$iniDf$name)
+ps <- exp(est[c("lps_mvm_diff", "lps_mvm_active_efflux", "lps_basal_membrane_diffusion")])
+names(ps) <- c("mvm_diff", "mvm_eff", "bm_diff")
+ratio_fm <- ps[["mvm_diff"]] / (ps[["mvm_diff"]] + ps[["mvm_eff"]])
+vol_mat <- 250 + 0.15 + 74.7 # maternal reservoir + artery + placenta
+vol_tfet <- 2.68 + 1.34 + 0.15 + 150 # trophoblast + fetal capillary + vein + reservoir
+# maternal side holds C_m over vol_mat; trophoblast + fetal side hold ratio_fm*C_m
+X <- dose_ng / (vol_mat + ratio_fm * vol_tfet)
+eq <- c(maternal = X, fetal = ratio_fm * X, ratio = ratio_fm)
+eq
+
+# Solve far past the experiment and compare against the analytic equilibrium.
+late <- as.data.frame(rxSolve(mod, et(amt = dose_ng, cmt = "maternal_reservoir") |>
+  et(c(0, 8000), cmt = "maternal_reservoir")))
+late_mr <- late$Cmaternal[late$time == 8000]
+late_fr <- late$Cfetal[late$time == 8000]
+stopifnot(
+  abs(late_mr - eq[["maternal"]]) < 1e-2,
+  abs(late_fr - eq[["fetal"]]) < 1e-2,
+  abs(late_fr / late_mr - ratio_fm) < 1e-4
+)
+```
+
+## Qualitative behaviour
+
+```{r shape-checks}
+mr <- sim$Cmaternal
+fr <- sim$Cfetal
+stopifnot(
+  abs(mr[sim$time == 0] - 55) < 1e-6, # maternal starts at the bridged 55 ng/mL
+  fr[sim$time == 0] == 0, # fetal starts empty
+  all(diff(mr) <= 1e-8), # maternal reservoir falls monotonically
+  all(diff(fr) >= -1e-8) # fetal reservoir rises monotonically
+)
+# Throughout the 4-hour experiment the maternal reservoir stays above the fetal,
+# and the two approach the P-gp-set equilibrium (fetal ~17% below maternal).
+stopifnot(tail(mr, 1) > tail(fr, 1), eq[["maternal"]] > eq[["fetal"]])
+```
+
+## Local sensitivity to P-gp efflux (Figure 3)
+
+Figure 3 reduces `PS_MVM,act,eff` (denominators 1, 1.3, 2, 5), representing
+weaker P-gp efflux with advancing gestation. Weaker efflux lets more morphine
+reach -- and remain on -- the fetal side, lowering the maternal reservoir and
+raising the fetal reservoir, exactly as the paper reports.
+
+```{r fig3-sensitivity}
+eff0 <- ps[["mvm_eff"]]
+scen <- lapply(c(1, 1.3, 2, 5), function(d) {
+  m <- mod |> rxode2::ini(lps_mvm_active_efflux = log(eff0 / d))
+  s <- as.data.frame(rxSolve(m, ev))
+  data.frame(denom = d, time = s$time, Cmaternal = s$Cmaternal, Cfetal = s$Cfetal)
+})
+scen <- do.call(rbind, scen)
+# At 240 min, lower efflux -> lower maternal, higher fetal (monotone in 1/denom).
+at240 <- scen[scen$time == 240, ]
+at240 <- at240[order(at240$denom), ]
+at240[, c("denom", "Cmaternal", "Cfetal")]
+stopifnot(
+  all(diff(at240$Cmaternal) <= 0), # maternal 240-min falls as efflux weakens
+  all(diff(at240$Cfetal) >= 0) # fetal 240-min rises as efflux weakens
+)
+```
+
+# Comparison with the ex vivo data (Figure 2)
+
+The symbols in Figure 2 are the Kopecky 1999 maternal- and fetal-reservoir
+concentrations; the maintainers digitised them from that figure. Digitised
+points carry a few ng/mL of reading error, so the comparison below is on the
+centre of the series (median absolute difference), not on individual points.
+
+```{r figure2-data}
+# Maintainer digitisation of Figure 2 of Ho 2022 (symbols = Kopecky 1999).
+fig2 <- tibble::tribble(
+  ~time, ~maternal, ~fetal,
+  0, 60.0, 0.0,
+  5, 53.0, 0.0,
+  10, 49.0, 2.0,
+  15, 48.0, 3.0,
+  20, 45.0, 4.0,
+  25, 44.0, 6.0,
+  30, 42.0, 7.0,
+  45, 43.0, 9.0,
+  60, 44.0, 11.0,
+  90, 39.0, 14.0,
+  120, 37.0, 17.0,
+  150, 33.0, 16.0,
+  180, 34.0, 18.0,
+  210, 32.0, 21.0,
+  240, 31.0, 22.0
+)
+pred_at <- function(t, y) approx(sim$time, y, xout = t)$y
+cmp <- fig2 |>
+  mutate(
+    model_maternal = pred_at(time, sim$Cmaternal),
+    model_fetal = pred_at(time, sim$Cfetal)
+  )
+cmp |>
+  dplyr::rename(
+    "Time (min)" = time,
+    "Maternal, Fig 2 (ng/mL)" = maternal,
+    "Maternal, model" = model_maternal,
+    "Fetal, Fig 2 (ng/mL)" = fetal,
+    "Fetal, model" = model_fetal
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r figure2-robust}
+# Robust, digitisation-tolerant agreement: the model tracks the centre of both
+# series to within a few ng/mL. The time-0 maternal point (60) is deliberately
+# excluded because the model starts at the bridged 55 ng/mL initial condition.
+mat_cmp <- cmp[cmp$time > 0, ]
+med_abs_mat <- median(abs(mat_cmp$model_maternal - mat_cmp$maternal))
+med_abs_fet <- median(abs(cmp$model_fetal - cmp$fetal))
+c(maternal = med_abs_mat, fetal = med_abs_fet)
+stopifnot(med_abs_mat < 4, med_abs_fet < 4)
+```
+
+```{r figure2-plot, fig.width = 7, fig.height = 4.5}
+obs_long <- bind_rows(
+  tibble::tibble(time = fig2$time, conc = fig2$maternal, reservoir = "maternal"),
+  tibble::tibble(time = fig2$time, conc = fig2$fetal, reservoir = "fetal")
+)
+sim_long <- sim |>
+  select(time, maternal = Cmaternal, fetal = Cfetal) |>
+  pivot_longer(-time, names_to = "reservoir", values_to = "conc")
+ggplot() +
+  geom_line(data = sim_long, aes(time, conc, colour = reservoir)) +
+  geom_point(data = obs_long, aes(time, conc, colour = reservoir), shape = 1) +
+  labs(
+    x = "Time (min)", y = "Morphine (ng/mL)", colour = "Reservoir",
+    caption = "Lines: this model. Circles: Figure 2 of Ho 2022 (Kopecky 1999). Replicates Figure 2."
+  ) +
+  theme_bw()
+```
+
+Morphine crosses rapidly from the maternal to the fetal side; the maternal
+reservoir falls from 55 ng/mL toward the low-30s while the fetal reservoir rises
+from zero into the low-20s, and the two remain separated by the P-gp efflux,
+matching Figure 2.
+
+# Assumptions and deviations
+
+* **Nominal parameters only.** The file ships the Table 1 "Value" column (the
+  deterministic MATLAB model of Figure 2). The three permeability-surface
+  parameters were fitted; they are carried as log-scale typical values.
+* **No between-experiment variability or residual error.** None is reported for
+  the deterministic model, so the file carries typical values only and the
+  vignette uses deterministic solves.
+* **Bridged initial condition.** The experiment loaded a nominal 50 ng/mL
+  morphine dose but the observed time-0 maternal concentration was 60 ng/mL; the
+  authors used 55 ng/mL as the initial maternal-reservoir concentration, which
+  this file reproduces. The digitised time-0 maternal point (60 ng/mL) is
+  therefore excluded from the maternal median-difference check.
+* **Maternal-to-fetal active transport dropped.** The source model is adapted
+  from Kurosawa 2020 (metformin); the authors dropped the maternal-to-fetal
+  active transport term because passive diffusion dominates morphine transfer,
+  a simplification justified by their global sensitivity analysis (Figure 4).
+* **Sensitivity analyses not shipped as separate models.** The Figure 3 local
+  sweep and the Figure 4 Latin-hypercube global sweep vary the three shipped
+  transfer parameters rather than introducing new estimates; the Figure 3
+  direction is reproduced above from the shipped model.
+* **Validation data digitised.** The Figure 2 symbols (originally Kopecky 1999)
+  were digitised by the maintainers; the comparison is therefore made on the
+  centre of each series rather than on individual points.

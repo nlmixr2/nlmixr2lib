@@ -187,14 +187,14 @@ Reeder_2025_tazobactam <- function() {
     # 'CLT, nonCRRT' row; on CRRT it is 1.63 + 0.957 = 2.59 L/h, the 'CLT,
     # CRRT' row.
     lcl_renal <- log(2.38); label("Renal clearance at CLcr,LBW = 51 mL/min (L/h)") # Table 2 row CLR = 2.38 L/h (RSE 23%)
-    lcl_nonren <- log(1.63); label("Non-renal clearance (L/h)") # Table 2 row CLNR = 1.63 L/h (RSE 38%)
+    lcl_nonrenal <- log(1.63); label("Non-renal clearance (L/h)") # Table 2 row CLNR = 1.63 L/h (RSE 38%)
     lcl_crrt <- log(0.957); label("Clearance by CRRT, replacing renal clearance (L/h)") # Table 2 row CLCRRT = 0.957 L/h (RSE 70%)
     lvc <- log(25.3); label("Volume of distribution (L)") # Table 2 row V = 25.3 L (RSE 14%)
 
     # Covariate exponent. Table 2 prints it with no RSE and no bootstrap
     # interval (dashes in both columns), as a round theory value, so it is
     # encoded as held constant rather than estimated.
-    e_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
+    cov_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
 
     # Interindividual variability, exponential model (Methods 'IIV of CL and
     # V were estimated using an exponential model'), so the tabulated CV%
@@ -213,14 +213,14 @@ Reeder_2025_tazobactam <- function() {
 
   model({
     # 1. Clearance arms (Table 2 and footnote b).
-    cl_renal <- exp(lcl_renal) * (CRCL / 51)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl_nonren)
+    cl_renal <- exp(lcl_renal) * (CRCL / 51)^cov_crcl_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_crrt <- exp(lcl_crrt)
 
     # 2. Individual PK parameters. Footnote b: CL = CLR x (1 - CRRT) + CLNR +
     # CLCRRT x CRRT, so CRRT replaces only the renal arm. Footnote c: the
     # exponential IIV acts on this total clearance.
-    cl <- (cl_renal * (1 - RRT_CRRT_STATUS) + cl_nonren + cl_crrt * RRT_CRRT_STATUS) * exp(etalcl)
+    cl <- (cl_renal * (1 - RRT_CRRT_STATUS) + cl_nonrenal + cl_crrt * RRT_CRRT_STATUS) * exp(etalcl)
     vc <- exp(lvc + etalvc)
 
     # 3. Micro-constant.

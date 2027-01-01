@@ -87,7 +87,7 @@ mod <- rxode2::rxode2(readModelDb("HuttonSmith_2018_ranibizumab"))
 # Deterministic replication for patient 40: K_D = 19,000 pM (already fixed),
 # V_in = 18.5 fmol/day, t_1/2^(r) = 7.5 days (Figure 2 legend).
 mod_pt40 <- rxode2::zeroRe(mod)
-mod_pt40 <- rxode2::ini(mod_pt40, lthalfr = log(7.5), lVin = log(18.5))
+mod_pt40 <- rxode2::ini(mod_pt40, lthalfr = log(7.5), lvin = log(18.5))
 
 # Population simulation: 100 subjects with the published IIV, single 0.5 mg IVT.
 n_pop <- 100L

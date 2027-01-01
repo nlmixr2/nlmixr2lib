@@ -132,10 +132,10 @@ Bonner_2015_gastric_emptying <- function() {
     # percent scale (see Errata for the reporting-scale best-effort).
     # ---------------------------------------------------------------------
     llogit_pr <- log(0.26 / (100 - 0.26)); label("Logit of the fast-phase-completed remaining fraction PR/100; logit(0.0026) = -5.951 (unitless)")  # Table 3: PR (%) = 0.26 -- natural-percent scale (best-effort reading approved by the maintainers; see Errata)
-    lbeta1    <- log(0.816);              label("Log of the fast-phase Weibull shape beta1 (unitless)")                                              # Table 3: beta1 = 0.816
-    lbeta2    <- log(2.48);               label("Log of the slow-phase Weibull shape beta2 (unitless)")                                              # Table 3: beta2 = 2.48
-    lgamma1   <- log(37.6);               label("Log of the fast-phase Weibull scale gamma1 (min)")                                                  # Table 3: gamma1 = 37.6 min
-    lgamma2   <- log(63.7);               label("Log of the slow-phase Weibull scale gamma2 (min)")                                                  # Table 3: gamma2 = 63.7 min
+    lshape_weibull_fast    <- log(0.816);              label("Log of the fast-phase Weibull shape beta1 (unitless)")                                              # Table 3: beta1 = 0.816
+    lshape_weibull_slow    <- log(2.48);               label("Log of the slow-phase Weibull shape beta2 (unitless)")                                              # Table 3: beta2 = 2.48
+    lscale_weibull_fast   <- log(37.6);               label("Log of the fast-phase Weibull scale gamma1 (min)")                                                  # Table 3: gamma1 = 37.6 min
+    lscale_weibull_slow   <- log(63.7);               label("Log of the slow-phase Weibull scale gamma2 (min)")                                                  # Table 3: gamma2 = 63.7 min
 
     # ---------------------------------------------------------------------
     # Meal-type coefficients. Bonner 2015 Table 3 reports five theta_meal
@@ -169,10 +169,10 @@ Bonner_2015_gastric_emptying <- function() {
     # large BSV; or (CV%)^2 -- gives near-zero BSV).
     # ---------------------------------------------------------------------
     etallogit_pr ~ 0.833   # Table 3: omega^2 PR    = 114  -> CV = 114% -> log(1 + 1.14^2)   = 0.833
-    etalbeta1    ~ 0.139   # Table 3: omega^2 beta1 = 38.6 -> CV = 38.6% -> log(1 + 0.386^2) = 0.139
-    etalbeta2    ~ 0.0197  # Table 3: omega^2 beta2 = 14.1 -> CV = 14.1% -> log(1 + 0.141^2) = 0.0197
-    etalgamma1   ~ 0.296   # Table 3: omega^2 gamma1 = 58.7 -> CV = 58.7% -> log(1 + 0.587^2) = 0.296
-    etalgamma2   ~ 0.0362  # Table 3: omega^2 gamma2 = 19.2 -> CV = 19.2% -> log(1 + 0.192^2) = 0.0362
+    etalshape_weibull_fast    ~ 0.139   # Table 3: omega^2 beta1 = 38.6 -> CV = 38.6% -> log(1 + 0.386^2) = 0.139
+    etalshape_weibull_slow    ~ 0.0197  # Table 3: omega^2 beta2 = 14.1 -> CV = 14.1% -> log(1 + 0.141^2) = 0.0197
+    etalscale_weibull_fast   ~ 0.296   # Table 3: omega^2 gamma1 = 58.7 -> CV = 58.7% -> log(1 + 0.587^2) = 0.296
+    etalscale_weibull_slow   ~ 0.0362  # Table 3: omega^2 gamma2 = 19.2 -> CV = 19.2% -> log(1 + 0.192^2) = 0.0362
 
     # ---------------------------------------------------------------------
     # Residual error. Paper Eq. 3:
@@ -196,10 +196,10 @@ Bonner_2015_gastric_emptying <- function() {
     # and the Methods statement that PR is estimated on a logit-
     # transformed scale.
     # ---------------------------------------------------------------------
-    beta1_i    <- exp(lbeta1 + etalbeta1)
-    beta2_i    <- exp(lbeta2 + etalbeta2)
-    gamma1_i   <- exp(lgamma1 + etalgamma1)
-    gamma2_i   <- exp(lgamma2 + etalgamma2)
+    beta1_i    <- exp(lshape_weibull_fast + etalshape_weibull_fast)
+    beta2_i    <- exp(lshape_weibull_slow + etalshape_weibull_slow)
+    gamma1_i   <- exp(lscale_weibull_fast + etalscale_weibull_fast)
+    gamma2_i   <- exp(lscale_weibull_slow + etalscale_weibull_slow)
     logit_pr_i <- llogit_pr + etallogit_pr
     pr_frac_i  <- expit(logit_pr_i)
     pr_pct_i   <- 100 * pr_frac_i

@@ -125,8 +125,8 @@ collected here.
 | `SC1`, `SC2`, `SC3` per cell line (fitted) | `sc1`, `sc2`, `sc3` | Table 3 |
 | `Papp,A-B`, `Papp,B-A`, `fu,brain` per cell line (fixed) | `papp_ab`, `papp_ba`, `fu_brain` | Table 2 |
 | `fu,plasma` (fixed) | `fu` | Table 1 |
-| `Vb` = 1.28 cm^3, `VCSF` = 0.25 cm^3 | `lvbrain`, `lvcsf` | Methods 2.4 (Ball et al., ref 14) |
-| `Qbulk` = 0.012 cm^3/s, `Qsink` = 0.132 cm^3/s | `qbulk`, `qsink` | Methods 2.4 (Ball et al., ref 14) |
+| `Vb` = 1.28 cm^3, `VCSF` = 0.25 cm^3 | `lv_brain`, `lv_csf` | Methods 2.4 (Ball et al., ref 14) |
+| `Qbulk` = 0.012 cm^3/s, `Qsink` = 0.132 cm^3/s | `q_brain_interstitial_csf`, `q_csf_plasma` | Methods 2.4 (Ball et al., ref 14) |
 | `S_BBB` = 187.5 cm^2, `S_BCSFB` = 0.0375 cm^2 | `s_bbb`, `s_bcsfb` | Methods 2.4 (ref 14; Engelhard et al., ref 15) |
 | Doses `D`, infusion rates `k0`, rat weights | event tables below | Table 1 |
 | QSPR polynomials `lnSC = f(logP)` | vignette only | Figure 3 (printed equations) |

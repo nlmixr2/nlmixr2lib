@@ -1,0 +1,26 @@
+names:
+- T_NUT_SUPP
+type: continuous
+scope: specific
+units: days
+description: Time elapsed since the start of nutritional / refeeding supplementation,
+  in days. 0 at the start of supplementation; increases with time. Used by population
+  PK models that describe the time-varying recovery of PK parameters during nutritional
+  rehabilitation in malnourished cohorts.
+source_aliases:
+- alias: TNUTRI
+  note: '`TNUTRI` -- used in `Tikiso_2021_abacavir.R` (the dataset''s paper-defined
+    column for days since start of nutritional supplementation; same orientation as
+    the canonical, 0 = start of supplementation, increasing with time on supplementation).'
+  from: bullet
+example_models: Tikiso_2021_abacavir.R
+notes: 'Reference: enters as the argument of an exponential decay function `exp(-T_NUT_SUPP
+  * log(2) / T_half)` whose half-life `T_half` is an estimated parameter (12.2 days
+  in Tikiso 2021). Specific scope because the underlying recovery dynamics are tied
+  to the nutritional-rehabilitation protocol of the source study. For non-malnourished
+  subjects (`MAL_NOURISH == 0`) the value is irrelevant because the malnutrition effect
+  is gated by `MAL_NOURISH`; supply 0 as a default. For fully-recovered malnourished
+  subjects, supply a large value (e.g., `>= 100` days, well beyond the 12.2-day Tikiso
+  2021 half-life) so the decay function reaches near zero and the effect vanishes.'
+gloss: canonical for time on nutritional supplementation
+section: Nutritional status

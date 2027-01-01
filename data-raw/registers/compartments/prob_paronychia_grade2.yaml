@@ -1,0 +1,9 @@
+names:
+- prob_paronychia_grade2
+role: Probability (0..1) that a patient experiences paronychia of CTCAE grade 2 or
+  worse, in a static landmark exposure-safety model. The grade >= 2 sibling of `prob_paronychia`.
+example_models: Gupta_2022b_mobocertinib_paronychia.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` suffix means grade 2 or worse.
+gloss: canonical grade >= 2 paronychia probability output
+section: Paper-specific PD-endpoint output states

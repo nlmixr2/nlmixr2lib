@@ -105,10 +105,10 @@ emax_tbl <- tibble::tribble(
     model = exp(p[["lemax"]]) *
       c(
         1,
-        exp(p[["e_sexf_emax"]]),
-        exp(p[["e_dis_healthy_emax"]]),
-        exp(p[["e_dis_hefh_emax"]]),
-        exp(p[["e_dis_hofh_emax"]])
+        exp(p[["cov_sexf_emax"]]),
+        exp(p[["cov_dis_healthy_emax"]]),
+        exp(p[["cov_dis_hefh_emax"]]),
+        exp(p[["cov_dis_hofh_emax"]])
       )
   )
 knitr::kable(emax_tbl |> dplyr::rename("Group" = group, "Paper Emax" = paper, "Model Emax" = model), digits = 3)
@@ -118,7 +118,7 @@ kout_tbl <- tibble::tibble(
   BLDLC = c(76.6, 202.7),
   paper_pct = c(83.3, -61.7)
 ) |>
-  mutate(model_pct = 100 * ((BLDLC / 112.1285)^p[["e_ldlc_kout"]] - 1))
+  mutate(model_pct = 100 * ((BLDLC / 112.1285)^p[["cov_ldlc_kout"]] - 1))
 knitr::kable(kout_tbl |> dplyr::rename("Baseline LDL-C (mg/dL)" = BLDLC, "Paper change in kout (%)" = paper_pct, "Model change in kout (%)" = model_pct), digits = 1)
 
 # Typical terminal half-life of the linear part (two-compartment beta phase).

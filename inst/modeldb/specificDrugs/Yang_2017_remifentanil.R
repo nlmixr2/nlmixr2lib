@@ -31,7 +31,7 @@ Yang_2017_remifentanil <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) under the canonical SEXF convention",
-      notes = "Yang 2017 encodes sex as a male-indicator (SEX = 0 for female, SEX = 1 for male) with female as the structural reference category (the published equation CL = 366 x 0.502^SEX yields CL = 366 L/h for SEX = 0 / female). To store under the canonical SEXF (1 = female, 0 = male) while preserving Yang's female-reference CL of 366 L/h, the effect is applied in model() as exp(e_sex_cl * (1 - SEXF)), so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields the paper's male-vs-female log-coefficient log(0.502) (about -0.689). This mirrors the Bajaj 2017 nivolumab pattern. The published cohort had 10 male and 5 female patients (Table 1; 67% male).",
+      notes = "Yang 2017 encodes sex as a male-indicator (SEX = 0 for female, SEX = 1 for male) with female as the structural reference category (the published equation CL = 366 x 0.502^SEX yields CL = 366 L/h for SEX = 0 / female). To store under the canonical SEXF (1 = female, 0 = male) while preserving Yang's female-reference CL of 366 L/h, the effect is applied in model() as exp(cov_sex_cl * (1 - SEXF)), so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields the paper's male-vs-female log-coefficient log(0.502) (about -0.689). This mirrors the Bajaj 2017 nivolumab pattern. The published cohort had 10 male and 5 female patients (Table 1; 67% male).",
       source_name = "SEX"
     ),
     ECMO_PUMP_SPEED = list(
@@ -75,11 +75,11 @@ Yang_2017_remifentanil <- function() {
     # Covariate effects from Yang 2017 Results final-model equation:
     # CL (L/h) = 366 x 0.502^SEX x (ECMO pump speed / 2350)^2.04
     # where SEX = 0 (female) / SEX = 1 (male). Stored as a log
-    # coefficient applied via exp(e_sex_cl * (1 - SEXF)) so that
+    # coefficient applied via exp(cov_sex_cl * (1 - SEXF)) so that
     # SEXF = 1 (female) reproduces the paper's female-reference CL of
     # 366 L/h and SEXF = 0 (male) gives CL x 0.502.
-    e_sex_cl       <- log(0.502); label("Log multiplier of male sex on CL; applied as exp((1 - SEXF)*e_sex_cl), reproduces paper's 0.502^SEX (unitless)") # Table 2: theta_sex on CL = 0.502
-    e_pumpspeed_cl <- 2.04;       label("Power exponent of (ECMO_PUMP_SPEED / 2350) on CL (unitless)")                                                    # Table 2: theta_ECMOpumpspeed on CL = 2.04
+    cov_sex_cl       <- log(0.502); label("Log multiplier of male sex on CL; applied as exp((1 - SEXF)*cov_sex_cl), reproduces paper's 0.502^SEX (unitless)") # Table 2: theta_sex on CL = 0.502
+    cov_pumpspeed_cl <- 2.04;       label("Power exponent of (ECMO_PUMP_SPEED / 2350) on CL (unitless)")                                                    # Table 2: theta_ECMOpumpspeed on CL = 2.04
 
     # Inter-individual variability. Yang 2017 Methods: "an exponential
     # variance model was evaluated and assumed to follow a log-normal
@@ -114,8 +114,8 @@ Yang_2017_remifentanil <- function() {
     # Reference subject: female (sex_male = 0) at the cohort-median
     # ECMO pump speed of 2350 RPM.
     cl <- exp(lcl + etalcl) *
-      exp(e_sex_cl * sex_male) *
-      (ECMO_PUMP_SPEED / 2350)^e_pumpspeed_cl
+      exp(cov_sex_cl * sex_male) *
+      (ECMO_PUMP_SPEED / 2350)^cov_pumpspeed_cl
 
     # No IIV on volume (Yang 2017 Results: not estimated due to the
     # narrow weight range in the cohort).

@@ -1,0 +1,23 @@
+names:
+- CONMED_RILUZOLE_PCT
+type: continuous
+scope: general
+units: '%'
+description: Percentage (0-100) of a study arm's patients receiving riluzole as background
+  therapy. One value per trial arm; the arm-prevalence counterpart of a per-patient
+  riluzole co-medication indicator.
+source_aliases:
+- alias: RILUZOLE
+  note: '`RILUZOLE` -- Cai 2024 main-text Equation 1 (a proportion, 0-1; `CONMED_RILUZOLE_PCT
+    = 100 * RILUZOLE`).'
+  from: bullet
+example_models:
+- Cai_2024_als_os_placebo_mbma.R
+- Cai_2024_als_alsfrsr_placebo_mbma.R
+notes: 'Reference: continuous; the column carries percent and is divided by 100 inside
+  `model()` when the source fits a proportion. Composite of the auto-approved `CONMED_<INN>`
+  family and the arm-prevalence `<CONCEPT>_PCT` family (`SEXF_PCT`, `PRIOR_TNF_PCT`,
+  `BGTHER_*_PCT`). Riluzole is the standard background therapy in ALS trials, so the
+  proportion of an arm on it shapes placebo-arm survival.'
+gloss: canonical for the percentage of a study arm on background riluzole
+section: Formulation / assay / study

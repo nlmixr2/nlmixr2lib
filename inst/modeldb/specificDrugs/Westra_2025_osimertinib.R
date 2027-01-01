@@ -90,16 +90,16 @@ Westra_2025_osimertinib <- function() {
     # Allometric exponents. Applied a priori (Westra 2025 Methods:
     # 'Allometrically scaling was applied a priori ... with power
     # exponents of 1, 0.75, and -0.25'), therefore fixed, not estimated.
-    e_wt_cl        <- fixed(0.75);  label("Allometric exponent for body weight on osimertinib CL/F (unitless)")  # Methods 'PopPK Model Development'; Table 2 footnote b; Part SI $PK 'CL1 = THETA(3) * ((BW/70)**0.75)'
-    e_wt_vc        <- fixed(1);     label("Allometric exponent for body weight on osimertinib V/F (unitless)")   # Methods 'PopPK Model Development'; Table 2 footnote b; Part SI $PK 'V1 = THETA(5)*(BW/70)'
-    e_wt_ka        <- fixed(-0.25); label("Allometric exponent for body weight on ka (unitless)")                # Methods 'PopPK Model Development'; Table 2 footnote b; Part SI $PK 'KA = THETA(2)*((BW/70)**(-0.25))'
-    e_wt_cl_az5104 <- fixed(0.75);  label("Allometric exponent for body weight on AZ5104 CL/F (unitless)")       # Table 2 footnote b; Part SI $PK 'CL2 = THETA(4)*((BW/70)**0.75)'
-    e_wt_vc_az5104 <- fixed(1);     label("Allometric exponent for body weight on AZ5104 V/F (unitless)")        # Table 2 footnote b; Part SI $PK 'V2 = THETA(6)*(BW/70)'
+    cov_wt_cl        <- fixed(0.75);  label("Allometric exponent for body weight on osimertinib CL/F (unitless)")  # Methods 'PopPK Model Development'; Table 2 footnote b; Part SI $PK 'CL1 = THETA(3) * ((BW/70)**0.75)'
+    cov_wt_vc        <- fixed(1);     label("Allometric exponent for body weight on osimertinib V/F (unitless)")   # Methods 'PopPK Model Development'; Table 2 footnote b; Part SI $PK 'V1 = THETA(5)*(BW/70)'
+    cov_wt_ka        <- fixed(-0.25); label("Allometric exponent for body weight on ka (unitless)")                # Methods 'PopPK Model Development'; Table 2 footnote b; Part SI $PK 'KA = THETA(2)*((BW/70)**(-0.25))'
+    cov_wt_cl_az5104 <- fixed(0.75);  label("Allometric exponent for body weight on AZ5104 CL/F (unitless)")       # Table 2 footnote b; Part SI $PK 'CL2 = THETA(4)*((BW/70)**0.75)'
+    cov_wt_vc_az5104 <- fixed(1);     label("Allometric exponent for body weight on AZ5104 V/F (unitless)")        # Table 2 footnote b; Part SI $PK 'V2 = THETA(6)*(BW/70)'
 
     # Cobicistat drug-drug-interaction effect. Enters as a power form on
     # the binary indicator, so cl is multiplied by this factor when
     # cobicistat is coadministered and is unchanged otherwise.
-    e_cobi_cl <- 0.704; label("Multiplicative factor of concomitant cobicistat on osimertinib CL/F (unitless)")  # Table 2 row 'Effect of cobicistat on CL/F' = 0.704 (RSE 3.5%); Part SI $THETA 7
+    cov_cobi_cl <- 0.704; label("Multiplicative factor of concomitant cobicistat on osimertinib CL/F (unitless)")  # Table 2 row 'Effect of cobicistat on CL/F' = 0.704 (RSE 3.5%); Part SI $THETA 7
 
     # Between-subject variability. Westra 2025 Table 2 reports the
     # variances 0.0691 and 0.0598 with the covariance 0.0292 alongside
@@ -143,18 +143,18 @@ Westra_2025_osimertinib <- function() {
     ref_wt <- 70
 
     # Individual parameters.
-    ka <- exp(lka) * (WT / ref_wt)^e_wt_ka
+    ka <- exp(lka) * (WT / ref_wt)^cov_wt_ka
 
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          e_cobi_cl^CONMED_COBICISTAT
+          (WT / ref_wt)^cov_wt_cl *
+          cov_cobi_cl^CONMED_COBICISTAT
 
-    vc <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    vc <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
 
     cl_az5104 <- exp(lcl_az5104 + etalcl_az5104) *
-                 (WT / ref_wt)^e_wt_cl_az5104
+                 (WT / ref_wt)^cov_wt_cl_az5104
 
-    vc_az5104 <- exp(lvc_az5104) * (WT / ref_wt)^e_wt_vc_az5104
+    vc_az5104 <- exp(lvc_az5104) * (WT / ref_wt)^cov_wt_vc_az5104
 
     # Elimination / transfer micro-constants, named as in the Part SI $PK
     # block (K20 parent elimination, K30 metabolite elimination,

@@ -26,6 +26,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+
   compartmentData <- list(
     depot_rif = list(analyte = "Rifampicin", units = NA_character_, specimen = "administration site", verified = FALSE),
     central_rif = list(analyte = "Rifampicin", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -71,7 +72,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
         "Used to compute the dose-dependent isoniazid clearance:",
         "CL_inh = CL_inh_lowest * (1 - slope_inh * (CONMED_INH_DOSE - 12.5))",
         "(Chen 2017 Table 1 footnote b; lowest dose = 12.5 mg/kg).",
-        "Paper-specific covariate not in inst/references/covariate-columns.md",
+        "Paper-specific covariate not in data-raw/registers/covariates/",
         "because the canonical DOSE entry is single-drug and this model carries",
         "four parallel drugs in combination; only INH requires a per-subject",
         "dose-level covariate (the other three drugs have linear / fixed-dose",
@@ -203,7 +204,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     label("log(S0) -- initial slow-multiplying bacterial number; per lungs (CFU)")
     # Chen 2017 Table 2: S0 = 119000, RSE 31.0%.
 
-    lkg <- log(0.034)
+    lkgrow <- log(0.034)
     label("kG -- fast-multiplying bacterial growth rate (1/h)")
     # Chen 2017 Table 2: kG = 0.034 1/h, RSE 10.0% (exponential growth function).
 
@@ -228,7 +229,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Table 2 footnote a: kNS = 5.11e-5, FIXED to in vitro Clewe 2016.
 
     # ===== Rifampicin monotherapy drug effects =====
-    lkg_r <- log(0.0022)
+    lslope_growth_inhibition_rif <- log(0.0022)
     label("kG_R -- linear RIF inhibition of F growth (mL/(h*ug))")
     # Chen 2017 Table 2: kG_R = 0.0022, RSE 29.2%. FG_R = kG_R * Cc_rif.
 
@@ -283,7 +284,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Table 2: "Additive residual variability on log scale
     # (variance)" sigma^2 = 1.23, RSE 16.7%. NONMEM's "additive on log
     # scale" with SIGMA expressed on log10(CFU) variance translates to a
-    # natural-log SD of sqrt(1.23) * log(10). Per parameter-names.md
+    # natural-log SD of sqrt(1.23) * log(10). Per data-raw/registers/parameters/
     # "Residual error" section, encoded as addSd on the log-transformed
     # CFU observation. (If the paper variance is on natural log instead of
     # log10, the natural-log SD becomes sqrt(1.23); see vignette Errata.)
@@ -351,7 +352,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # 3. MTP natural-growth rates (back-out log scale)
     # ================================================================
-    kg      <- exp(lkg)
+    kgrow      <- exp(lkgrow)
     kfs_lin <- exp(lkfs_lin)
     ksf     <- exp(lksf)
     kfn     <- exp(lkfn)
@@ -362,7 +363,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # 4. Drug effect slopes / on-off rates
     # ================================================================
-    kg_r   <- exp(lkg_r)
+    slope_growth_inhibition_rif   <- exp(lslope_growth_inhibition_rif)
     oo_f_r <- exp(loo_f_r)
     ks_r   <- exp(lks_r)
     kn_r   <- exp(lkn_r)
@@ -400,7 +401,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # F-state: RIF inhibits growth (linear in Cc_rif) and adds an on/off
     # death term; INH adds a linear death term in Cc_inh.
-    fg_drug <- kg_r * Cc_rif
+    fg_drug <- slope_growth_inhibition_rif * Cc_rif
     fd_drug <- oo_f_r * rif_on + kf_h * Cc_inh
 
     # S-state: RIF and INH share the GPDI interaction (joint INT_S_RH).
@@ -421,7 +422,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Results: no inoculum of non-multiplying bacteria was
     # supported by the data, fixed to 0.
 
-    d/dt(fbugs) <- (kg - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
+    d/dt(fbugs) <- (kgrow - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
                    fd_drug * fbugs - kfn * fbugs
     d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs - ksn * sbugs -
                    sd_drug * sbugs

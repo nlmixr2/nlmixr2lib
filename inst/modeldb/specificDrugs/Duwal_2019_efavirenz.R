@@ -55,6 +55,7 @@ Duwal_2019_efavirenz <- function() {
     "tcell_early_g190s",
     "tcell_infected_g190s"
   )
+  paper_specific_parameters <- c("delta_t")
 
   covariateData <- list(
     WT = list(
@@ -282,8 +283,8 @@ Duwal_2019_efavirenz <- function() {
     lka <- fixed(log(0.6)); label("Absorption rate constant ka (1/h)") # Section 3.1.1, ka fixed to 0.6 h-1 (Arab-Alameddine 2009)
     lcl <- log(11.9); label("Steady-state (post-autoinduction) apparent clearance CLss/F (L/h)") # Table 1, CLss/Fbio = 11.9 L/h (RSE 2.4%)
     lvc <- log(282); label("Apparent volume of distribution V/F (L)") # Table 1, V/Fbio = 282 L (RSE 5.2%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Table 1 legend, (weight/70)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Table 1 legend, V(i)/Fbio = V/Fbio * (weight(i)/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Table 1 legend, (weight/70)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Table 1 legend, V(i)/Fbio = V/Fbio * (weight(i)/70)
 
     # ---- Metabolic autoinduction (Section 3.1.2, Eq. 4; Zhu 2009) ----------
     # alpha = E(CL day 1) / E(CL steady state) = 5.76 / 9.86; the deficit
@@ -296,22 +297,22 @@ Duwal_2019_efavirenz <- function() {
     # 1 GT, 2 TT); b = CYP2B6 983 C carrier (TC or CC); c = CYP2A6*9B
     # carrier (CA or AA); d = CYP2A6*17 carrier (CT or TT). The reference
     # (516GG / 983TT, any CYP2A6) is 1.
-    e_geno0100_cl <- 0.73; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.73 (RSE 18.4%)
-    e_geno0101_cl <- 0.30; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.30 (RSE 20.6%)
-    e_geno0110_cl <- 0.75; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 32.8%)
-    e_geno0111_cl <- 0.96; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.96 (RSE 2.4%)
-    e_geno1000_cl <- 0.75; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 3.7%)
-    e_geno1001_cl <- 0.68; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.68 (RSE 8.8%)
-    e_geno1010_cl <- 0.69; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.69 (RSE 5.7%)
-    e_geno1011_cl <- 0.71; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.71 (RSE 5.5%)
-    e_geno1100_cl <- 0.42; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.42 (RSE 24.5%)
-    e_geno1101_cl <- 0.39; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.39 (RSE 30.1%)
-    e_geno1110_cl <- 0.18; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.18 (RSE 18.1%)
-    e_geno2000_cl <- 0.33; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.33 (RSE 6.6%)
-    e_geno2001_cl <- 0.34; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.34 (RSE 19.6%)
-    e_geno2010_cl <- 0.44; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.44 (RSE 25.0%)
-    e_geno2011_cl <- 0.75; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.75 (RSE 74.1%)
-    e_genomiss_cl <- 0.73; label("CL/F multiplier, missing genotype (unitless)") # Supplementary Table 2, 'Missing genotype' 0.73 (RSE 8.3%)
+    cov_geno0100_cl <- 0.73; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.73 (RSE 18.4%)
+    cov_geno0101_cl <- 0.30; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.30 (RSE 20.6%)
+    cov_geno0110_cl <- 0.75; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 32.8%)
+    cov_geno0111_cl <- 0.96; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.96 (RSE 2.4%)
+    cov_geno1000_cl <- 0.75; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 3.7%)
+    cov_geno1001_cl <- 0.68; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.68 (RSE 8.8%)
+    cov_geno1010_cl <- 0.69; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.69 (RSE 5.7%)
+    cov_geno1011_cl <- 0.71; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.71 (RSE 5.5%)
+    cov_geno1100_cl <- 0.42; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.42 (RSE 24.5%)
+    cov_geno1101_cl <- 0.39; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.39 (RSE 30.1%)
+    cov_geno1110_cl <- 0.18; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.18 (RSE 18.1%)
+    cov_geno2000_cl <- 0.33; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.33 (RSE 6.6%)
+    cov_geno2001_cl <- 0.34; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.34 (RSE 19.6%)
+    cov_geno2010_cl <- 0.44; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.44 (RSE 25.0%)
+    cov_geno2011_cl <- 0.75; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.75 (RSE 74.1%)
+    cov_genomiss_cl <- 0.73; label("CL/F multiplier, missing genotype (unitless)") # Supplementary Table 2, 'Missing genotype' 0.73 (RSE 8.3%)
 
     # ---- Direct effect (Section 3.2, Eq. 5, Table 2, Text S1) --------------
     lic50 <- fixed(log(5.4)); label("Ex vivo IC50 of wild-type HIV-1 in 50% human serum, before protein-binding correction (nM)") # Table 2, IC50 wild type = 5.4 (sd 0.9) nmol/L (Shen 2008)
@@ -373,23 +374,23 @@ Duwal_2019_efavirenz <- function() {
     a10 <- c9b * (1 - c17)
     a11 <- c9b * c17
     geno_fac <- b0 +
-      b1 * (a00 * e_geno0100_cl + a01 * e_geno0101_cl + a10 * e_geno0110_cl + a11 * e_geno0111_cl) +
-      b2 * (a00 * e_geno1000_cl + a01 * e_geno1001_cl + a10 * e_geno1010_cl + a11 * e_geno1011_cl) +
-      b3 * (a00 * e_geno1100_cl + a01 * e_geno1101_cl + a10 * e_geno1110_cl) +
-      b4 * (a00 * e_geno2000_cl + a01 * e_geno2001_cl + a10 * e_geno2010_cl + a11 * e_geno2011_cl)
+      b1 * (a00 * cov_geno0100_cl + a01 * cov_geno0101_cl + a10 * cov_geno0110_cl + a11 * cov_geno0111_cl) +
+      b2 * (a00 * cov_geno1000_cl + a01 * cov_geno1001_cl + a10 * cov_geno1010_cl + a11 * cov_geno1011_cl) +
+      b3 * (a00 * cov_geno1100_cl + a01 * cov_geno1101_cl + a10 * cov_geno1110_cl) +
+      b4 * (a00 * cov_geno2000_cl + a01 * cov_geno2001_cl + a10 * cov_geno2010_cl + a11 * cov_geno2011_cl)
     # Combinations absent from Supplementary Table 2 (516TT with a 983 C
     # allele; 516GT / 983 C carrier / CYP2A6 *9B and *17 carrier) have no
     # estimate, so they return NA rather than borrowing another group's.
     geno_listed <- b0 + b1 + b2 + b4 + b3 * (1 - a11)
     if (geno_listed == 0) geno_fac <- NA
-    if (CYP2B6_MISSING == 1) geno_fac <- e_genomiss_cl
+    if (CYP2B6_MISSING == 1) geno_fac <- cov_genomiss_cl
 
     # ---- 2. Individual PK parameters ----------------------------------------
     iov_cl <- (OCC == 1) * etaiov_lcl_1 + (OCC == 2) * etaiov_lcl_2 +
       (OCC == 3) * etaiov_lcl_3
     ka <- exp(lka)
-    cl_ss <- exp(lcl + etalcl + iov_cl) * geno_fac * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl_ss <- exp(lcl + etalcl + iov_cl) * geno_fac * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Eq. 4: CL(t) = CL_t0 + (CL_ss - CL_t0) * t / (t + T50), with
     # CL_t0 = alpha * CL_ss and t the time since the first efavirenz dose;

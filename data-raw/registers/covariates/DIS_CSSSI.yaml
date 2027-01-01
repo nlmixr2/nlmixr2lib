@@ -1,0 +1,31 @@
+names:
+- DIS_CSSSI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's index infection is a complicated skin and skin-structure
+  infection (cSSSI, also published as acute bacterial skin and skin-structure infection,
+  ABSSSI), 0 = otherwise. Infection-TYPE indicator (which infection the subject has),
+  not a within-cSSSI severity indicator. Member of the mutually exclusive `DIS_<infection>`
+  cohort-indicator set used by antimicrobial popPK analyses that pool healthy volunteers
+  with several infected cohorts; see `DIS_HABP` for the shared-reference-category
+  discipline.
+reference_category: 0 (no cSSSI; in `VanWart_2025_telavancin.R` the shared all-zero
+  reference across `DIS_CSSSI` / `DIS_HABP` / `DIS_VABP` / `DIS_BACTEREMIA` is the
+  uninfected healthy subject).
+example_models:
+- VanWart_2025_telavancin.R
+- Bulitta_2024_contezolid.R
+- Li_2021_tedizolid.R
+notes: 'Sibling to `DIS_HABP`, `DIS_VABP`, `DIS_CUTI`, `DIS_BACTEREMIA` and `DIS_AP`;
+  adds the cSSSI member to that set using the `DIS_<infection>` pattern the maintainers
+  ratified with the Cammarata 2024 extraction (2026-07-27), where the alternative
+  `DIS_INFECT_<TYPE>` prefix was offered and not chosen. **Distinct from `DIS_INFECT_CSSSI_SEV`**,
+  which is a severity-WITHIN-cohort indicator (severe vs non-severe cSSSI, `Lodise_2018_iclaprim.R`)
+  rather than a type-of-infection cohort indicator: a model may legitimately carry
+  both, `DIS_CSSSI` selecting the cSSSI cohort against a non-cSSSI reference and `DIS_INFECT_CSSSI_SEV`
+  stratifying severity inside it. Covariate-effect naming drops the `DIS_` prefix:
+  `cov_csssi_<param>`. Scope `specific` until a second model ratifies it.'
+gloss: canonical for complicated skin and skin-structure infection infection-type
+  indicator
+section: Disease state (cross-population indicators)

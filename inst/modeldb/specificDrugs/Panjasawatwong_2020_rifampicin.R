@@ -78,7 +78,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 3 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(6.81); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 3 MAT50 = 6.81 months (RSE 25.0%)
+    ltmat50 <- log(6.81); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 3 MAT50 = 6.81 months (RSE 25.0%)
     lhill_cl <- log(1.38); label("Hill coefficient of the clearance maturation function (unitless)") # Table 3 HILL = 1.38 (RSE 33.0%)
 
     # Enzyme-turnover autoinduction (Methods Eqs 2-3), fixed to Smythe 2012
@@ -87,13 +87,13 @@ Panjasawatwong_2020_rifampicin <- function() {
     lec50 <- fixed(log(0.0705)); label("Plasma rifampicin concentration giving half of Emax (mg/L)") # Table 3 EC50 = 70.5 ug/L (fixed) = 0.0705 mg/L
 
     # CSF distribution
-    lqcsf <- log(0.00482); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 3 QCSF/F = 0.00482 L/h (RSE 11.6%)
+    lq_csf <- log(0.00482); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 3 QCSF/F = 0.00482 L/h (RSE 11.6%)
     fu <- fixed(0.2); label("Fraction unbound in plasma (unitless)") # Table 3 fu = 0.2 (fixed); Results cite refs 25-26
     lpc <- log(0.844); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux at CSF protein 0 g/L (unitless)") # Table 3 PC = 0.844 (RSE 7.84%)
-    e_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (1/(g/L))") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
+    cov_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (1/(g/L))") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
 
     # IIV: Table 3 reports %CV; omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.194^2)  # Table 3 IIV CL/F = 19.4% CV
@@ -112,7 +112,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     # Postmenstrual age in months (Methods: full-term gestation 9.33 months)
     pma <- AGE * 12 + 9.33
     hill_cl <- exp(lhill_cl)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mf <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
     # Typical patient of Table 3 footnote b is 3 years old (PMA 45.33 months)
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)
@@ -120,13 +120,13 @@ Panjasawatwong_2020_rifampicin <- function() {
     # 150-mL adult volume (the equation as typeset has misplaced brackets and
     # no /100; see the vignette)
     agep <- AGE^1.071
-    vcsf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
+    v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
-    cl_pre <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref)
-    vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc
-    qcsf <- exp(lqcsf) * (WT / 10.9)^e_wt_cl
-    pc <- exp(lpc + etalpc) * exp(e_csf_tpro_pc * CSF_TPRO)
+    cl_pre <- exp(lcl + etalcl) * (WT / 10.9)^cov_wt_cl * (mf / mf_ref)
+    vc <- exp(lvc + etalvc) * (WT / 10.9)^cov_wt_vc
+    q_csf <- exp(lq_csf) * (WT / 10.9)^cov_wt_cl
+    pc <- exp(lpc + etalpc) * exp(cov_csf_tpro_pc * CSF_TPRO)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus two transit compartments, ka = ktr (Fig 2)
     ktr <- 3 / mtt
@@ -138,13 +138,13 @@ Panjasawatwong_2020_rifampicin <- function() {
     # production rate equals kENZ, so it stays at 1 without drug (Eq 2);
     # clearance is CLpre times the relative enzyme amount (Eq 3).
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     cl <- cl_pre * enz_pool
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
-    d/dt(central) <- ktr * transit2 - cl * Cc - qcsf * fu * pc * Cc + qcsf * Ccsf
-    d/dt(csf) <- qcsf * fu * pc * Cc - qcsf * Ccsf
+    d/dt(central) <- ktr * transit2 - cl * Cc - q_csf * fu * pc * Cc + q_csf * Ccsf
+    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
     d/dt(enz_pool) <- kenz * (1 + emax * Cc / (ec50 + Cc)) - kenz * enz_pool
     enz_pool(0) <- 1
 

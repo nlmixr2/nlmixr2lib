@@ -65,6 +65,11 @@ Verner_2015_pfoa_pbpk <- function() {
     "auc_plasma_fet",
     "a_intake"
   )
+  paper_specific_parameters <- c(
+    "half_life_yr",
+    "shift_mammary_growth",
+    "tm_per_kg"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOA", units = "mg", specimen = "plasma", verified = TRUE),
@@ -193,16 +198,16 @@ Verner_2015_pfoa_pbpk <- function() {
     qc_fet_per_kg    <- fixed(24.0)   ; label("Fetal cardiac blood output; L/h/kg fetal weight (L/h/kg)")         # acslX QFetC = 24.0
 
     # --- Maternal physiology: tissue volumes ----------------------------
-    fv_liver         <- fixed(0.026)  ; label("Liver volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VLC = 0.026
-    fv_kidney        <- fixed(0.004)  ; label("Kidney volume, fraction of pre-pregnancy body weight (fraction)")     # acslX VKC = 0.004
-    fv_filtrate      <- fixed(0.0004) ; label("Filtrate volume, fraction of pre-pregnancy body weight (fraction)")   # acslX VfilC = 0.0004
-    fv_gut           <- fixed(0.0171) ; label("Gut volume, fraction of pre-pregnancy body weight (fraction)")        # acslX VGC = 0.0171
-    fv_mammary       <- fixed(0.0062) ; label("Initial mammary volume, fraction of pre-pregnancy body weight (fraction)")  # acslX VMamC = 0.0062
-    fv_fat           <- fixed(0.214)  ; label("Initial fat volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VFatC = 0.214
+    fvol_liver         <- fixed(0.026)  ; label("Liver volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VLC = 0.026
+    fvol_kidney        <- fixed(0.004)  ; label("Kidney volume, fraction of pre-pregnancy body weight (fraction)")     # acslX VKC = 0.004
+    fvol_filtrate      <- fixed(0.0004) ; label("Filtrate volume, fraction of pre-pregnancy body weight (fraction)")   # acslX VfilC = 0.0004
+    fvol_gut           <- fixed(0.0171) ; label("Gut volume, fraction of pre-pregnancy body weight (fraction)")        # acslX VGC = 0.0171
+    fvol_mammary       <- fixed(0.0062) ; label("Initial mammary volume, fraction of pre-pregnancy body weight (fraction)")  # acslX VMamC = 0.0062
+    fvol_fat           <- fixed(0.214)  ; label("Initial fat volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VFatC = 0.214
     v_skin           <- fixed(0.0972) ; label("Skin volume (L)")                                          # acslX VSk = 0.0972, commented 'Skin volume (L)' -- see vignette Errata
     f_perfused       <- fixed(0.84)   ; label("Fraction of pre-pregnancy body weight available as perfused tissue (unitless)")  # acslX VR = (0.84*BWINIT) - ...
-    fv_body_fet      <- fixed(0.92)   ; label("Fraction of fetal weight available as perfused fetal tissue (unitless)")         # acslX VRF = (0.92*VFet) - VPlasF
-    fv_plasma_fet    <- fixed(0.0428) ; label("Fetal plasma volume, fraction of fetal weight (fraction)")            # acslX VPlasFC = 0.0428
+    fvol_body_fet      <- fixed(0.92)   ; label("Fraction of fetal weight available as perfused fetal tissue (unitless)")         # acslX VRF = (0.92*VFet) - VPlasF
+    fvol_plasma_fet    <- fixed(0.0428) ; label("Fetal plasma volume, fraction of fetal weight (fraction)")            # acslX VPlasFC = 0.0428
     htc_fet          <- fixed(0.5)    ; label("Fetal haematocrit (unitless)")                             # acslX HtcF = 0.5
 
     # --- Gestational growth curves --------------------------------------
@@ -219,9 +224,9 @@ Verner_2015_pfoa_pbpk <- function() {
     v_pla_a          <- fixed(0.85)     ; label("Placenta growth curve, amplitude (L)")                            # acslX VPla_av, 0.85
     v_pla_b          <- fixed(9.434)    ; label("Placenta growth curve, displacement (unitless)")                             # acslX VPla_av, 9.434
     v_pla_c          <- fixed(5.23e-4)  ; label("Placenta growth curve, rate (1/h)")                               # acslX VPla_av, 5.23e-4
-    v_mam_a          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")  # acslX VMam, 0.0065
-    v_mam_b          <- fixed(7.444868477) ; label("Mammary growth curve, displacement (unitless)")                           # acslX VMam, 7.444868477
-    v_mam_c          <- fixed(0.000678) ; label("Mammary growth curve, rate (1/h)")                                # acslX VMam, 0.000678
+    amp_mammary_growth          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")  # acslX VMam, 0.0065
+    shift_mammary_growth          <- fixed(7.444868477) ; label("Mammary growth curve, displacement (unitless)")                           # acslX VMam, 7.444868477
+    kgrow_mammary          <- fixed(0.000678) ; label("Mammary growth curve, rate (1/h)")                                # acslX VMam, 0.000678
     v_fat_a          <- fixed(0.09)     ; label("Fat growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")      # acslX VFat, 0.09
     v_fat_b          <- fixed(12.90995862) ; label("Fat growth curve, displacement (unitless)")                               # acslX VFat, 12.90995862
     v_fat_c          <- fixed(0.000797) ; label("Fat growth curve, rate (1/h)")                                    # acslX VFat, 0.000797
@@ -245,7 +250,7 @@ Verner_2015_pfoa_pbpk <- function() {
     # --- Chemical-specific: renal reabsorption and urinary excretion ----
     tm_per_kg        <- fixed(10.0) ; label("Maximum renal reabsorption velocity (mg/h/kg^0.75)")  # acslX PFOA_TMC = 10.0; Table 1 Monte Carlo mean 10.0, SD 1.50
     km               <- fixed(0.055)        ; label("Renal transporter affinity constant (mg/L)")          # acslX PFOA_KT = 0.055; Table 1 Monte Carlo mean 0.055, SD 0.008
-    kurine_per_kg    <- fixed(0.005)       ; label("Urinary elimination rate constant (1/h/kg^-0.25)")  # acslX kurinec = 0.005
+    kurine_scaled    <- fixed(0.005)       ; label("Urinary elimination rate constant (1/h/kg^-0.25)")  # acslX kurinec = 0.005
 
     # --- Chemical-specific: placental and amniotic-fluid transfer -------
     ktrans1_per_kg   <- fixed(0.46) ; label("Placenta-to-fetal-plasma transfer constant (L/h/kg^0.75)")     # acslX PFOA_k1c = 0.46
@@ -469,26 +474,26 @@ Verner_2015_pfoa_pbpk <- function() {
     # =====================================================================
     # 4. Maternal volumes (L) and gestational body weight (kg).
     # =====================================================================
-    v_liver       <- fv_liver    * WT
-    v_kidney      <- fv_kidney   * WT
-    v_filtrate    <- fv_filtrate * WT
-    v_gut         <- fv_gut      * WT
-    v_mammary_0   <- fv_mammary  * WT
-    v_fat_0       <- fv_fat      * WT
+    v_liver       <- fvol_liver    * WT
+    v_kidney      <- fvol_kidney   * WT
+    v_filtrate    <- fvol_filtrate * WT
+    v_gut         <- fvol_gut      * WT
+    v_mammary_0   <- fvol_mammary  * WT
+    v_fat_0       <- fvol_fat      * WT
     v_plasma_0    <- fv_plasma_0 * WT
 
     v_rest <- f_perfused * WT - v_liver - v_kidney - v_filtrate - v_gut -
               v_plasma_0 - v_skin - v_mammary_0 - v_fat_0
 
-    v_mammary <- WT * (fv_mammary + v_mam_a * exp(-v_mam_b * exp(-v_mam_c * time)))
-    v_fat     <- WT * (fv_fat     + v_fat_a * exp(-v_fat_b * exp(-v_fat_c * time)))
+    v_mammary <- WT * (fvol_mammary + amp_mammary_growth * exp(-shift_mammary_growth * exp(-kgrow_mammary * time)))
+    v_fat     <- WT * (fvol_fat     + v_fat_a * exp(-v_fat_b * exp(-v_fat_c * time)))
 
     bw        <- WT + (v_fat - v_fat_0) + (v_mammary - v_mammary_0) +
                  v_pla + v_fet + v_amn
     v_plasma  <- fv_plasma * bw
 
-    v_plasma_fet <- fv_plasma_fet * v_fet
-    v_rest_fet   <- fv_body_fet * v_fet - v_plasma_fet
+    v_plasma_fet <- fvol_plasma_fet * v_fet
+    v_rest_fet   <- fvol_body_fet * v_fet - v_plasma_fet
 
     # =====================================================================
     # 5. Blood (plasma) flows, L/h.
@@ -523,7 +528,7 @@ Verner_2015_pfoa_pbpk <- function() {
     # =====================================================================
     # 6. Allometrically scaled kinetic parameters.
     # =====================================================================
-    kurine   <- kurine_per_kg * WT^(-0.25)      # acslX kurine = kurinec*(BWINIT**(-0.25))
+    kurine   <- kurine_scaled * WT^(-0.25)      # acslX kurine = kurinec*(BWINIT**(-0.25))
     tm       <- tm_per_kg * bw^0.75             # acslX Tm = Tmc*BW**0.75, on gestational BW
     ktrans1  <- ktrans1_per_kg * v_fet^0.75
     ktrans2  <- ktrans2_per_kg * v_fet^0.75

@@ -23,6 +23,8 @@ Heuberger_2018_salbutamol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("ratio_cl_renal_hepatic")
+
   compartmentData <- list(
     depot = list(analyte = "salbutamol", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "salbutamol", units = "ug", specimen = "plasma", verified = FALSE),
@@ -110,12 +112,12 @@ Heuberger_2018_salbutamol <- function() {
     fr_kid    <- fixed(0.21);   label("Fraction of cardiac output to kidneys (unitless)")          # Methods: 21 % of CO flows through the kidneys.
     fr_bow    <- fixed(0.19);   label("Fraction of plasma entering Bowman's capsule (unitless)")   # Methods: 19 % of plasma enters renal capsule.
     fr_elim   <- fixed(0.008);  label("Fraction of glomerular filtrate becoming urine (unitless)") # Methods: 99.2 % is reabsorbed, 0.8 % leaves as urine.
-    cl_hep_r  <- fixed(5.35);   label("Ratio CL_renal_salbutamol / CL_hepatic_salbutamol (unitless)") # Supplement: CL_HEP_SA = CL_REN_SA / 5.35, where 5.35 = 64.2 / 12 is the ratio of total exposure (SAL / S-SAL) after IV admin per Morgan 1986.
+    ratio_cl_renal_hepatic  <- fixed(5.35);   label("Ratio CL_renal_salbutamol / CL_hepatic_salbutamol (unitless)") # Supplement: CL_HEP_SA = CL_REN_SA / 5.35, where 5.35 = 64.2 / 12 is the ratio of total exposure (SAL / S-SAL) after IV admin per Morgan 1986.
 
     # --- Allometric exponents (canonical, fixed).
-    e_wt_cl  <- fixed(0.75);    label("Allometric exponent on CL and Q (unitless)")                # Supplement: (WT/70)^0.75 on CL_REN_SA, CL_REN_SM, Q3.
-    e_wt_vc  <- fixed(1.0);     label("Allometric exponent on Vc and Vp (unitless)")               # Supplement: VC = THETA * WT (linear).
-    e_wt_co  <- fixed(0.79);    label("Allometric exponent on cardiac output (unitless)")          # Holt 1968: CO scales as WT^0.79.
+    cov_wt_cl  <- fixed(0.75);    label("Allometric exponent on CL and Q (unitless)")                # Supplement: (WT/70)^0.75 on CL_REN_SA, CL_REN_SM, Q3.
+    cov_wt_vc  <- fixed(1.0);     label("Allometric exponent on Vc and Vp (unitless)")               # Supplement: VC = THETA * WT (linear).
+    cov_wt_co  <- fixed(0.79);    label("Allometric exponent on cardiac output (unitless)")          # Holt 1968: CO scales as WT^0.79.
 
     # --- IIV (log-normal). Heuberger 2018 reports the variability as the
     # %CV percent that the simulated parameter distribution exhibits;
@@ -152,23 +154,23 @@ Heuberger_2018_salbutamol <- function() {
     # the equation gives 0.054 L/h ~ 1.30 L/day; the paper reports 1.2
     # L/day, in agreement.
     co_coef <- exp(lco_coef + etalco_coef)
-    co      <- co_coef * WT^e_wt_co                                # L/min
+    co      <- co_coef * WT^cov_wt_co                                # L/min
     ht      <- hct * exp(etahct)
     ur_prod_h <- co * fr_kid * (1 - ht) * fr_bow * fr_elim * 60    # L/h
 
     # Individual PK parameters with allometric scaling (reference 70 kg).
     ka       <- exp(lka      + etalka)
     alag_t   <- exp(ltlag    + etaltlag)
-    cl       <- exp(lcl      + etalcl)      * (WT / 70)^e_wt_cl
-    cl_sulf  <- exp(lcl_sulf + etalcl_sulf) * (WT / 70)^e_wt_cl
-    vc       <- exp(lvc      + etalvc)      * (WT / 70)^e_wt_vc
-    vp       <- exp(lvp      + etalvp)      * (WT / 70)^e_wt_vc
-    q        <- exp(lq       + etalq)       * (WT / 70)^e_wt_cl
+    cl       <- exp(lcl      + etalcl)      * (WT / 70)^cov_wt_cl
+    cl_sulf  <- exp(lcl_sulf + etalcl_sulf) * (WT / 70)^cov_wt_cl
+    vc       <- exp(lvc      + etalvc)      * (WT / 70)^cov_wt_vc
+    vp       <- exp(lvp      + etalvp)      * (WT / 70)^cov_wt_vc
+    q        <- exp(lq       + etalq)       * (WT / 70)^cov_wt_cl
 
     # Hepatic clearance of salbutamol (parent -> S-SAL in circulation),
     # derived from the renal clearance by the AUC-ratio constant 5.35
     # (supplement Parameter definitions).
-    cl_hep   <- cl / cl_hep_r
+    cl_hep   <- cl / ratio_cl_renal_hepatic
 
     # Micro-constants.
     kel_sal       <- cl       / vc

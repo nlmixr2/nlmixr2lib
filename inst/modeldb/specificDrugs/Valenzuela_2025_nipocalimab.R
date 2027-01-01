@@ -8,6 +8,11 @@ Valenzuela_2025_nipocalimab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lfcrn0",
+    "ligg0"
+  )
+
   compartmentData <- list(
     central = list(analyte = "nipocalimab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "nipocalimab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -83,31 +88,31 @@ Valenzuela_2025_nipocalimab <- function() {
     lvc     <- log(3.23);   label("Central volume of distribution for a 75 kg adult (L)")                 # Table 3: Vc = 3.23 L
     lq      <- log(0.250);  label("Intercompartmental clearance for a 75 kg adult (L/day)")               # Table 3: Q = 0.250 L/d
     lvp     <- log(0.622);  label("Peripheral volume of distribution for a 75 kg adult (L)")              # Table 3: Vp = 0.622 L
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                         # Eq. 3; fixed per paper footnote
-    e_wt_vc_vp <- fixed(1);   label("Allometric exponent on Vc and Vp (unitless)")                        # Eq. 3; fixed per paper footnote
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                         # Eq. 3; fixed per paper footnote
+    cov_wt_vc_vp <- fixed(1);   label("Allometric exponent on Vc and Vp (unitless)")                        # Eq. 3; fixed per paper footnote
 
     # ---- FcRn target turnover (Table 3) ----
     # FcRn0 reported in nmol/L by the paper; converted to ug/mL inside model()
     # using nipocalimab MW 142 kDa so all drug-FcRn QSS arithmetic is carried
     # out in a single ug/mL scale consistent with dosing in mg and volumes in L.
-    lFcRn0  <- log(143);    label("Total FcRn concentration at baseline; converted to ug/mL inside model (nmol/L)") # Table 3: FcRn0 = 143 nmol/L (= 20.3 ug/mL)
-    FRmax   <- 0.947;       label("Maximal fraction of FcRn available for nipocalimab binding (fraction)") # Table 3: FRmax = 0.947
+    lfcrn0  <- log(143);    label("Total FcRn concentration at baseline; converted to ug/mL inside model (nmol/L)") # Table 3: FcRn0 = 143 nmol/L (= 20.3 ug/mL)
+    frmax   <- 0.947;       label("Maximal fraction of FcRn available for nipocalimab binding (fraction)") # Table 3: FRmax = 0.947
     lkss    <- log(6.05);   label("Quasi-steady-state dissociation constant (ug/mL)")                      # Table 3: Kss = 6.05 ug/mL
     lkint   <- log(62.4);   label("Internalization rate of nipocalimab-FcRn complex (1/day)")             # Table 3: kint = 62.4 1/d
     lkdeg   <- log(1.3);    label("Degradation rate of free FcRn (1/day)")                                # Table 3: kdeg = 1.3 1/d (fixed per paper)
 
     # ---- IgG indirect-response (Table 3) ----
-    lIgG0          <- log(11.4);   label("IgG baseline concentration in non-Vivacity-MG studies (g/L)")    # Table 3: IgG0 = 11.4 g/L
-    FRIgG0_M281_004 <- 0.777;      label("Fractional scaling of IgG baseline for study MOM-M281-004 (fraction)") # Table 3: FR_IgG0,M281-004 = 0.777
+    ligg0          <- log(11.4);   label("IgG baseline concentration in non-Vivacity-MG studies (g/L)")    # Table 3: IgG0 = 11.4 g/L
+    frigg0_m281_004 <- 0.777;      label("Fractional scaling of IgG baseline for study MOM-M281-004 (fraction)") # Table 3: FR_IgG0,M281-004 = 0.777
     lkdeg_IgG      <- log(0.217);  label("IgG degradation rate in absence of FcRn recycling (1/day)")     # Table 3: kdeg,IgG = 0.217 1/d
-    lIgK           <- log(5.08);   label("FcRn-mediated IgG recycling parameter IgK (unitless)")          # Table 3: IgK = 5.08 (treated on log scale for exponential IIV)
+    ligk           <- log(5.08);   label("FcRn-mediated IgG recycling parameter IgK (unitless)")          # Table 3: IgK = 5.08 (treated on log scale for exponential IIV)
 
     # ---- MG-ADL PD (Table 3) ----
     lke0        <- log(0.414); label("IgG effect-compartment rate constant for MG-ADL (1/day)")           # Table 3: ke0 = 0.414 1/d
     sigg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction; points per 10% IgG reduction (1/(10 %))") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
-    EIgG        <- 0.871;      label("Exponent of MG-ADL baseline effect on S_IgG (unitless)")            # Table 3: E_IgG = 0.871
+    eigg        <- 0.871;      label("Exponent of MG-ADL baseline effect on S_IgG (unitless)")            # Table 3: E_IgG = 0.871
     idecplacebo <- -1.08;      label("Typical initial placebo decrease in MG-ADL after treatment start (unitless)") # Table 3: IDec_placebo = -1.08 pts
-    EADL        <- 1.23;       label("Exponent of MG-ADL baseline effect on IDec_placebo (unitless)")      # Table 3: E_ADL = 1.23
+    eadl        <- 1.23;       label("Exponent of MG-ADL baseline effect on IDec_placebo (unitless)")      # Table 3: E_ADL = 1.23
     splacebo    <- -0.0594;    label("Slope of placebo effect over time on MG-ADL; points/week (1/week)")          # Table 3: S_placebo = -0.0594 pts/week
 
     # ---- IIV (exponential on PK / FcRn / IgG params; additive on MG-ADL params) ----
@@ -120,10 +125,10 @@ Valenzuela_2025_nipocalimab <- function() {
     #   CV 26.3% -> 0.06690   (IgK)
     etalcl       ~ 0.05644    # Table 3 IIV CV 24.1%
     etalvc       ~ 0.02225    # Table 3 IIV CV 15.0%
-    etalFcRn0    ~ 0.06062    # Table 3 IIV CV 25.0%
-    etalIgG0     ~ 0.04686    # Table 3 IIV CV 21.9%
+    etalfcrn0    ~ 0.06062    # Table 3 IIV CV 25.0%
+    etaligg0     ~ 0.04686    # Table 3 IIV CV 21.9%
     etalkdeg_IgG ~ 0.02816    # Table 3 IIV CV 16.9%
-    etalIgK      ~ 0.06690    # Table 3 IIV CV 26.3%
+    etaligk      ~ 0.06690    # Table 3 IIV CV 26.3%
 
     # MG-ADL additive IIV values reported in Table 3 (1.89 and 3.76 under "IIV, CV%" column
     # but MG-ADL model uses additive IIV per paper Methods; values are interpreted as NONMEM
@@ -155,30 +160,30 @@ Valenzuela_2025_nipocalimab <- function() {
     MW <- 142000             # Nipocalimab molecular weight, g/mol (derived from paper results section)
 
     # ---- Individual PK parameters with allometric weight scaling (reference 75 kg) ----
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 75)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 75)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 75)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 75)^cov_wt_vc_vp
 
     # ---- Individual FcRn target parameters ----
     # FcRn0 stored in nmol/L (paper reporting unit); converted to ug/mL here so
     # all drug-FcRn QSS arithmetic runs on one consistent mass-concentration
     # scale (drug Cc is in ug/mL with dosing in mg and volumes in L).
     # 143 nmol/L * MW[g/mol] / 1e6 = 143 * 142000 / 1e6 = 20.3 ug/mL.
-    FcRn0 <- exp(lFcRn0 + etalFcRn0) * MW / 1e6        # ug/mL (total FcRn at baseline)
+    FcRn0 <- exp(lfcrn0 + etalfcrn0) * MW / 1e6        # ug/mL (total FcRn at baseline)
     kint  <- exp(lkint)                                # 1/day
     kdeg  <- exp(lkdeg)                                # 1/day
     kss   <- exp(lkss)                                 # ug/mL (paper reports Kss in ug/mL directly)
 
     # Ksyn from steady-state constraint on the accessible FcRn pool:
     #   dtotal_target/dt|t=0 = 0 -> Ksyn = kdeg * total_target(0) = kdeg * FcRn0 * FRmax
-    ksyn <- kdeg * FcRn0 * FRmax
+    ksyn <- kdeg * FcRn0 * frmax
 
     # ---- Individual IgG parameters ----
     # IgG baseline: IgG0 for non-Vivacity-MG subjects; IgG0 * FRIgG0_M281_004 for MOM-M281-004 subjects.
-    IgG_BL <- exp(lIgG0 + etalIgG0) * (1 - (1 - FRIgG0_M281_004) * STUDY_M281_004)
+    IgG_BL <- exp(ligg0 + etaligg0) * (1 - (1 - frigg0_m281_004) * STUDY_M281_004)
     kdeg_IgG <- exp(lkdeg_IgG + etalkdeg_IgG)                 # 1/day
-    IgK_i <- exp(lIgK + etalIgK)                              # unitless
+    IgK_i <- exp(ligk + etaligk)                              # unitless
     # FcRn-mediated IgG recycling rate (Eq. 5): krec = kdeg * IgK / (1 + IgK).
     krec_IgG <- kdeg_IgG * IgK_i / (1 + IgK_i)
     # Steady-state IgG synthesis (Eq. 4): ksyn_IgG = (kdeg_IgG - krec_IgG) * IgG_baseline.
@@ -186,7 +191,7 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- Individual MG-ADL parameters ----
     ke0         <- exp(lke0)
-    idec_i      <- (idecplacebo + etaidecplacebo) * (SCORE_MGADL / 7)^EADL
+    idec_i      <- (idecplacebo + etaidecplacebo) * (SCORE_MGADL / 7)^eadl
     sigg_i      <- (sigg + etasigg)
     splacebo_i  <- (splacebo + etasplacebo)
 
@@ -195,7 +200,7 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- Initial conditions for endogenous states ----
     # Accessible FcRn pool at baseline (Eq. 2: Rtotal(time 0) = Rtotal,0 * FRmax):
-    total_target(0) <- FcRn0 * FRmax
+    total_target(0) <- FcRn0 * frmax
     # Total IgG at baseline:
     total_igg(0) <- IgG_BL
     # effect (IgG effect compartment for MG-ADL) starts at 0 (no IgG reduction yet).
@@ -216,7 +221,7 @@ Valenzuela_2025_nipocalimab <- function() {
     # Accessible FcRn pool (ug/mL). Eq. 1 rewritten with complex = total_target*cfree/(kss+cfree).
     d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * complex
     # Total serum IgG (g/L). Eq. 4; F_free is the fraction of accessible FcRn still free vs baseline.
-    f_free <- (total_target - complex) / (FcRn0 * FRmax)
+    f_free <- (total_target - complex) / (FcRn0 * frmax)
     d/dt(total_igg)    <-  ksyn_IgG - (kdeg_IgG - krec_IgG * f_free) * total_igg
     # IgG effect compartment (dimensionless fraction, 0 -> 1 at full blockade). Supplement Eq. 6.
     d/dt(effect)       <-  ke0 * ((1 - total_igg / IgG_BL) - effect)
@@ -228,7 +233,7 @@ Valenzuela_2025_nipocalimab <- function() {
     # Percent unoccupied FcRn (Eq. 2). Includes the inaccessible (1-FRmax) fraction in the
     # numerator so the observation matches the paper's "% unoccupied FcRn" scale (100% at baseline,
     # near 0% at full RO). Unit-agnostic ratio, so ug/mL vs nmol/L makes no difference here.
-    Rfree <- total_target - complex + FcRn0 * (1 - FRmax)
+    Rfree <- total_target - complex + FcRn0 * (1 - frmax)
     pctUnoccupiedFcRn <- Rfree / FcRn0 * 100
 
     # Total serum IgG (g/L).
@@ -238,7 +243,7 @@ Valenzuela_2025_nipocalimab <- function() {
     # (t > 0 gate). IgG-driven effect: S_IgG is reported per 10% IgG reduction; multiply by 10
     # to convert the fractional effect-compartment output to "number of 10% reductions".
     placebo_cfb <- (t > 0) * (idec_i + splacebo_i * t / 7)
-    igg_cfb     <- 10 * sigg_i * effect * (SCORE_MGADL / 7)^EIgG
+    igg_cfb     <- 10 * sigg_i * effect * (SCORE_MGADL / 7)^eigg
     dMGADL      <- placebo_cfb + igg_cfb
 
     # ---- Residual-error models (per-assay / per-phase switches on PK; single form on others) ----

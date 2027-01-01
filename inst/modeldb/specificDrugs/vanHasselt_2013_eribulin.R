@@ -138,15 +138,15 @@ vanHasselt_2013_eribulin <- function() {
     lvp2 <- fixed(log(121));  label("V3: peripheral2 volume of distribution (L)")                     # Majid 2014 (via Kawamura 2018 section 2.3): V3[L] = 121 * (WT/68.7)
 
     # PK covariate exponents -- all FIXED from Majid 2014.
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL (unitless)")
-    e_alb_cl   <- fixed(0.946);  label("Power exponent of ALB (g/dL scale) on CL (unitless)")
-    e_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of TBILI (mg/dL scale) on CL (unitless)")
-    e_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2 (unitless)")
-    e_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3 (unitless)")
-    e_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1 (unitless)")
-    e_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2 (unitless)")
-    e_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3 (unitless)")
+    cov_wt_cl    <- fixed(0.75);   label("Allometric exponent of WT on CL (unitless)")
+    cov_alb_cl   <- fixed(0.946);  label("Power exponent of ALB (g/dL scale) on CL (unitless)")
+    cov_alp_cl   <- fixed(-0.209); label("Power exponent of ALP on CL (unitless)")
+    cov_tbili_cl <- fixed(-0.180); label("Power exponent of TBILI (mg/dL scale) on CL (unitless)")
+    cov_wt_q     <- fixed(0.75);   label("Allometric exponent of WT on Q2 (unitless)")
+    cov_wt_q2    <- fixed(0.75);   label("Allometric exponent of WT on Q3 (unitless)")
+    cov_wt_vc    <- fixed(1);      label("Linear exponent of WT on V1 (unitless)")
+    cov_wt_vp    <- fixed(1);      label("Linear exponent of WT on V2 (unitless)")
+    cov_wt_vp2   <- fixed(1);      label("Linear exponent of WT on V3 (unitless)")
 
     # =========================================================================
     # PD layer -- van Hasselt 2013 semi-physiological Friberg-style myelosup-
@@ -162,30 +162,30 @@ vanHasselt_2013_eribulin <- function() {
     # -------------------------------------------------------------------------
     # Covariate effects on MTT -- van Hasselt 2013 Table 3 final covariate
     # model. Functional form per Eq. 10 of the paper:
-    #   MTT_ind = MTT_typ * (ALB_gdL/4)^e_alb_mtt * (TBILI_mgdL/2)^e_tbili_mtt
-    #           * (ALP/100)^e_alp_mtt * (LDH/238)^e_ldh_mtt
-    #           * e_gcsf_mtt^CONMED_GCSF
+    #   MTT_ind = MTT_typ * (ALB_gdL/4)^cov_alb_mtt * (TBILI_mgdL/2)^cov_tbili_mtt
+    #           * (ALP/100)^cov_alp_mtt * (LDH/238)^cov_ldh_mtt
+    #           * cov_gcsf_mtt^CONMED_GCSF
     # Scaling values (Table 2 footnote): ALB 4 g/dL, TBILI 2 mg/dL, ALP 100
     # U/L, LDH 238 U/L. G-CSF is dichotomous per Eq. 10 second product term.
     # -------------------------------------------------------------------------
-    e_alb_mtt   <-  0.374;  label("Power exponent of ALB on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: 0.374 (RSE 23.6%)
-    e_tbili_mtt <- -0.046;  label("Power exponent of TBILI on MTT (unitless)")                      # van Hasselt 2013 Table 3 final: -0.046 (RSE 25.7%)
-    e_alp_mtt   <- -0.0337; label("Power exponent of ALP on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0337 (RSE 30.3%)
-    e_ldh_mtt   <- -0.0561; label("Power exponent of LDH on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0561 (RSE 20.5%)
-    e_gcsf_mtt  <-  0.883;  label("Multiplicative effect of CONMED_GCSF on MTT; theta^cov form (unitless)")   # van Hasselt 2013 Table 3 final: 0.883 (RSE 2.2%)
+    cov_alb_mtt   <-  0.374;  label("Power exponent of ALB on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: 0.374 (RSE 23.6%)
+    cov_tbili_mtt <- -0.046;  label("Power exponent of TBILI on MTT (unitless)")                      # van Hasselt 2013 Table 3 final: -0.046 (RSE 25.7%)
+    cov_alp_mtt   <- -0.0337; label("Power exponent of ALP on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0337 (RSE 30.3%)
+    cov_ldh_mtt   <- -0.0561; label("Power exponent of LDH on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0561 (RSE 20.5%)
+    cov_gcsf_mtt  <-  0.883;  label("Multiplicative effect of CONMED_GCSF on MTT; theta^cov form (unitless)")   # van Hasselt 2013 Table 3 final: 0.883 (RSE 2.2%)
 
     # -------------------------------------------------------------------------
     # Covariate effects on SLOPE -- van Hasselt 2013 Table 3 final covariate
     # model. Functional form per Eq. 10 of the paper:
-    #   SLOPE_ind = SLOPE_typ * (ALB_gdL/4)^e_alb_slope * (AST/30)^e_ast_slope
-    #             * e_gcsf_slope^CONMED_GCSF
+    #   SLOPE_ind = SLOPE_typ * (ALB_gdL/4)^cov_alb_slope * (AST/30)^cov_ast_slope
+    #             * cov_gcsf_slope^CONMED_GCSF
     # AST scaling defaults to the cohort median 30 U/L per Table 2 (Table 2
     # footnote enumerates non-median scaling values only for WT/ALB/ALP/BILI/
     # LDH; AST is not asterisked, so scaling = median).
     # -------------------------------------------------------------------------
-    e_alb_slope  <- 0.763;  label("Power exponent of ALB on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.763 (RSE 18.6%)
-    e_ast_slope  <- 0.119;  label("Power exponent of AST on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.119 (RSE 24.4%)
-    e_gcsf_slope <- 1.3;    label("Multiplicative effect of CONMED_GCSF on SLOPE; theta^cov form (unitless)") # van Hasselt 2013 Table 3 final: 1.3 (RSE 8.2%)
+    cov_alb_slope  <- 0.763;  label("Power exponent of ALB on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.763 (RSE 18.6%)
+    cov_ast_slope  <- 0.119;  label("Power exponent of AST on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.119 (RSE 24.4%)
+    cov_gcsf_slope <- 1.3;    label("Multiplicative effect of CONMED_GCSF on SLOPE; theta^cov form (unitless)") # van Hasselt 2013 Table 3 final: 1.3 (RSE 8.2%)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability -- van Hasselt 2013 Table 3 final covariate
@@ -223,12 +223,12 @@ vanHasselt_2013_eribulin <- function() {
     tbili_mgdL <- TBILI / 17.1 # canonical umol/L -> paper mg/dL: 1 mg/dL = 17.1 umol/L
 
     # ---- PK individual parameters (typical-value only; all theta FIXED from Majid 2014) ----
-    cl   <- exp(lcl)  * (WT/68.7)^e_wt_cl * (alb_gdL/4.0)^e_alb_cl * (ALP/132)^e_alp_cl * (tbili_mgdL/0.5)^e_tbili_cl
-    vc   <- exp(lvc)  * (WT/68.7)^e_wt_vc
-    q    <- exp(lq)   * (WT/68.7)^e_wt_q
-    vp   <- exp(lvp)  * (WT/68.7)^e_wt_vp
-    q2   <- exp(lq2)  * (WT/68.7)^e_wt_q2
-    vp2  <- exp(lvp2) * (WT/68.7)^e_wt_vp2
+    cl   <- exp(lcl)  * (WT/68.7)^cov_wt_cl * (alb_gdL/4.0)^cov_alb_cl * (ALP/132)^cov_alp_cl * (tbili_mgdL/0.5)^cov_tbili_cl
+    vc   <- exp(lvc)  * (WT/68.7)^cov_wt_vc
+    q    <- exp(lq)   * (WT/68.7)^cov_wt_q
+    vp   <- exp(lvp)  * (WT/68.7)^cov_wt_vp
+    q2   <- exp(lq2)  * (WT/68.7)^cov_wt_q2
+    vp2  <- exp(lvp2) * (WT/68.7)^cov_wt_vp2
 
     kel <- cl  / vc
     k12 <- q   / vc
@@ -238,23 +238,23 @@ vanHasselt_2013_eribulin <- function() {
 
     # ---- PD individual parameters with covariate effects ----
     # van Hasselt 2013 Table 3 final covariate model (Eq. 10 of the paper):
-    #   MTT   = MTT_typ * (ALB_gdL/4)^e_alb_mtt * (TBILI_mgdL/2)^e_tbili_mtt
-    #         * (ALP/100)^e_alp_mtt * (LDH/238)^e_ldh_mtt
-    #         * e_gcsf_mtt^CONMED_GCSF
-    #   SLOPE = SLOPE_typ * (ALB_gdL/4)^e_alb_slope * (AST/30)^e_ast_slope
-    #         * e_gcsf_slope^CONMED_GCSF
+    #   MTT   = MTT_typ * (ALB_gdL/4)^cov_alb_mtt * (TBILI_mgdL/2)^cov_tbili_mtt
+    #         * (ALP/100)^cov_alp_mtt * (LDH/238)^cov_ldh_mtt
+    #         * cov_gcsf_mtt^CONMED_GCSF
+    #   SLOPE = SLOPE_typ * (ALB_gdL/4)^cov_alb_slope * (AST/30)^cov_ast_slope
+    #         * cov_gcsf_slope^CONMED_GCSF
     circ0 <- exp(lcirc0 + etalcirc0)
     mtt   <- exp(lmtt   + etalmtt) *
-      (alb_gdL/4)^e_alb_mtt *
-      (tbili_mgdL/2)^e_tbili_mtt *
-      (ALP/100)^e_alp_mtt *
-      (LDH/238)^e_ldh_mtt *
-      e_gcsf_mtt^CONMED_GCSF
+      (alb_gdL/4)^cov_alb_mtt *
+      (tbili_mgdL/2)^cov_tbili_mtt *
+      (ALP/100)^cov_alp_mtt *
+      (LDH/238)^cov_ldh_mtt *
+      cov_gcsf_mtt^CONMED_GCSF
     gamma <- exp(lgamma + etalgamma)
     slope <- exp(lslope + etalslope) *
-      (alb_gdL/4)^e_alb_slope *
-      (AST/30)^e_ast_slope *
-      e_gcsf_slope^CONMED_GCSF
+      (alb_gdL/4)^cov_alb_slope *
+      (AST/30)^cov_ast_slope *
+      cov_gcsf_slope^CONMED_GCSF
     ktr   <- 4 / mtt
 
     # ---- Eribulin plasma concentration ----

@@ -1,0 +1,14 @@
+names:
+- STUDY_242_09_213
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record comes from Otsuka phase III trial 242-09-213 (NCT01424670;
+  delamanid 100 mg BID for 8 weeks then 200 mg QD for 18 weeks plus an optimized background
+  regimen in MDR-TB); 0 = any other trial in the pooled analysis.
+reference_category: 0 (trials 242-07-204, 242-07-208 and 242-08-210).
+example_models: Wang_2020_delamanid.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, named with the
+  full Otsuka protocol number because the short form `213` is not unique across sponsors.
+gloss: canonical for delamanid phase III trial 242-09-213 indicator
+section: Formulation / assay / study

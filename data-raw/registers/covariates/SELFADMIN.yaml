@@ -1,0 +1,36 @@
+names:
+- SELFADMIN
+type: binary
+scope: general
+units: (binary)
+description: '1 = the dosing occasion was self-administered, i.e. taken by the patient
+  or a caregiver without direct supervision by study or clinic staff; 0 = the dosing
+  occasion was directly observed therapy (DOT). Per-DOSING-OCCASION and time-varying
+  within a subject -- a subject typically contributes both observed and unobserved
+  occasions. Acts as an adherence proxy on relative oral bioavailability: an apparent
+  reduction in F on unobserved occasions is the pharmacokinetic signature of missed
+  or partial doses and should be interpreted as such rather than as a true absorption
+  effect unless the source argues otherwise.'
+reference_category: 0 (directly observed therapy). Encoded multiplicatively as `cov_selfadmin_fdepot^SELFADMIN`
+  so the reference occasion is unmodified.
+example_models:
+- Wallender_2021_piperaquine.R
+- Kengo_2025_atazanavir.R
+- Kengo_2025_atazanavir_a5231.R
+- Burns_2015_tenofovir.R
+- Palmer_2025_moxifloxacin.R
+- Ndzamba_2025_ethambutol.R
+- vanDyk_2026_atazanavir.R
+- Naidoo_2025_dolutegravir.R
+notes: Distinct from a continuous adherence fraction (percentage of prescribed doses
+  taken), which would warrant a separate continuous canonical if a future paper reports
+  one. Distinct from `OCC`, the integer occasion index used to multiplex inter-occasion
+  variability -- the two are commonly carried together, as in Wallender 2021, where
+  each DP course is both an IOV occasion and either observed or unobserved. The polarity
+  is deliberately set to self-administered = 1 so that the coefficient is a bioavailability
+  PENALTY and maps 1:1 onto how sources report it (a fold change below 1 relative
+  to observed dosing), avoiding a reference-category inversion at transcription time.
+  Ratified 2026-09-02 alongside the Wallender 2021 piperaquine extraction (maintainers'
+  decision, PMC8602248).
+gloss: canonical for self-administered (not directly observed) dosing-occasion indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

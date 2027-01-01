@@ -1,0 +1,17 @@
+names:
+- prob_severe_pain
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex` rather than by enumeration; this entry documents the clinical
+  endpoint. The probability that an infant experiences severe pain -- defined as a
+  Neonatal Infant Pain Score (NIPS) greater than 4, versus low-to-moderate pain (NIPS
+  <= 4) -- during a painful diagnostic procedure (venous access, urinary catheterization,
+  or lumbar puncture), driven by the time-matched serum analgesic concentration.
+example_models: Pfiffner_2022_nalbuphine_pain.R
+notes: Unlike a pain-score state (which would be ordinal or continuous on the 0-7
+  NIPS scale), `prob_severe_pain` is the dichotomized binary-event probability `P(NIPS
+  > 4)`. Lower values indicate better analgesia (decreasing with exposure). Because
+  the source likelihood is Bernoulli, the packaged model attaches a small fixed placeholder
+  additive residual (`addSd_prob_severe_pain = 0.001`) so the typical-value and individual
+  probabilities can be simulated directly.
+gloss: probability of severe procedural pain, NIPS > 4
+section: Paper-specific PD-endpoint output states

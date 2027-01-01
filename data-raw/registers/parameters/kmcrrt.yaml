@@ -1,0 +1,20 @@
+names:
+- kmcrrt
+type: paper-named-param
+role: Concentration at which the saturable circuit drug-loss process runs at half
+  its maximum rate, in `vmaxcrrt * C / (C + kmcrrt)`. The low-concentration limit
+  `vmaxcrrt / kmcrrt` is the effective first-order circuit clearance and is the quantity
+  to compare against the flow-limited filter clearance `fu * qeff`.
+source_aliases:
+- alias: K_m
+  note: '`K_m` (McKnite 2026 Results 3.3 and MoBi reaction `MidazolamDegradation`)'
+  from: header
+- alias: MidazolamDegradation
+  note: '`K_m` (McKnite 2026 Results 3.3 and MoBi reaction `MidazolamDegradation`)'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Papers report this in molar units (pmol/mL, umol/L) even when the model is
+  built in mass units; convert with the molecular weight and record the arithmetic
+  in the parameter comment. Pairs with [[vmaxcrrt]].
+gloss: canonical circuit adsorption half-saturation concentration
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

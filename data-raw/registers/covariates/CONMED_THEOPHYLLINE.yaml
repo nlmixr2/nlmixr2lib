@@ -1,0 +1,32 @@
+names:
+- CONMED_THEOPHYLLINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject was taking theophylline or aminophylline as background co-medication,
+  0 = not taking either. Aminophylline is a theophylline-ethylenediamine salt that
+  dissociates to theophylline in vivo, so source papers that record the two together
+  are recording one exposure and a single indicator is correct. Time-fixed per subject
+  when the source captures baseline background therapy (the usual case in asthma /
+  COPD trials, where the drug is a maintenance controller).
+reference_category: 0 (no theophylline or aminophylline co-medication).
+source_aliases:
+- alias: CTHEO
+  note: '`CTHEO` -- used in `Jin_2025_benralizumab_fev1.R`; defined in Jin 2025 Resource
+    1 as ''CTHEO Theophylline/aminophylline use (0: no, 1: yes)'' and appearing in
+    Resource 4 as the row label `Beta_FEVB (CTHEO_1)`.'
+  from: bullet
+example_models:
+- Jin_2025_benralizumab_fev1.R
+- Jin_2025_benralizumab.R
+notes: 'Specific scope. In severe-asthma models this covariate usually behaves as
+  a **disease-severity marker rather than a pharmacological interaction**: theophylline
+  is a late-line controller, so its users have worse baseline lung function, and the
+  effect direction (lower baseline FEV1) reflects selection into the therapy rather
+  than any effect of theophylline on the modelled drug. Do not reinterpret a negative
+  coefficient as a drug-drug interaction without the source saying so. Distinct from
+  `FORM_THEO_APNECUT`, which is a formulation indicator for models in which theophylline
+  itself is the analyte, and from the `CONMED_<INN>` CYP-modulator entries (`CONMED_AZOLE`,
+  `CONMED_CBZ`, ...), which are registered for their metabolic-interaction role.'
+gloss: canonical for concomitant theophylline / aminophylline coadministration indicator
+section: Concomitant / prior medication

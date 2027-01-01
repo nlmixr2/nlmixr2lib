@@ -1,0 +1,17 @@
+names:
+- FORM_LUSUTROMBOPAG_MIX30
+type: binary
+scope: specific
+units: (binary)
+description: 3.0 mg dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet in the
+  fed state. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+reference_category: 0. 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*`
+  indicators are 0).
+example_models: Katsube_2019_lusutrombopag.R
+notes: Relative F1 0.813 (fixed, Table 2), the dose-weighted mean of the 0.25 mg and
+  2 mg tablet values. Used in study 1112M0625. Member of the auto-approved `FORM_<drug>_<formulation>`
+  family. Distinct from `FORM_LUSUTROMBOPAG_TAB3`, the single 3 mg tablet, which has
+  its own estimated F1.
+gloss: canonical for 3.0 mg dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet
+  in the fed state
+section: Formulation / assay / study

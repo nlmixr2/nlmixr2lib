@@ -25,8 +25,7 @@ Xu_2020_jnj54175446 <- function() {
       description = "JNJ-54175446 dose level of the regimen (mg per administration)",
       units = "mg",
       type = "continuous",
-      reference_category = "150 mg (Fr normalisation dose)",
-      notes = "Drives the empirical dose effect on relative bioavailability, Fr = exp(-0.178 * DOSE / 150) * EFOOD (Xu 2020 Eq. 1; File S1 $PK 'F1=EXP(-Beta*(DOSE/150))*(1-FK0)*FNURT'). Set it to the per-administration dose (single dose in SAD, the once-daily dose in MAD); it is constant within a regimen. The model reads the dose level from this column rather than from the dose record because the zero-order arm is an infusion record, on which podo() returns a rate.",
+      notes = "Drives the empirical dose effect on relative bioavailability, Fr = exp(-0.178 * DOSE / 150) * EFOOD (Xu 2020 Eq. 1; File S1 $PK 'F1=EXP(-Beta*(DOSE/150))*(1-FK0)*FNURT'). Set it to the per-administration dose (single dose in SAD, the once-daily dose in MAD); it is constant within a regimen. The model reads the dose level from this column rather than from the dose record because the zero-order arm is an infusion record, on which podo() returns a rate. Reference: 150 mg (Fr normalisation dose).",
       source_name = "DOSE"
     ),
     FED = list(
@@ -76,8 +75,8 @@ Xu_2020_jnj54175446 <- function() {
     lka <- log(0.428); label("First-order absorption rate constant (1/h)") # Table 1 'K a' = 0.428 (10.8)
     lcl <- log(5.10); label("Apparent clearance CL/F for 70 kg (L/h)") # Table 1 'CL/F' = 5.10 (4.77)
     lvc <- log(272); label("Apparent volume of distribution V/F for 70 kg (L)") # Table 1 'V/F' = 272 (3.56)
-    e_wt_cl <- 0.426; label("Power exponent of (WT / 70) on CL/F (unitless)") # Table 1 'BWT on CL/F' = 0.426 (47.6); footnote c
-    e_wt_vc <- 1.14; label("Power exponent of (WT / 70) on V/F (unitless)") # Table 1 'BWT on V/F' = 1.14 (12.5); footnote e
+    cov_wt_cl <- 0.426; label("Power exponent of (WT / 70) on CL/F (unitless)") # Table 1 'BWT on CL/F' = 0.426 (47.6); footnote c
+    cov_wt_vc <- 1.14; label("Power exponent of (WT / 70) on V/F (unitless)") # Table 1 'BWT on V/F' = 1.14 (12.5); footnote e
 
     # Parallel absorption. FK0 = 0.0760 of the absorbed dose enters by the
     # zero-order arm, so the first-order fraction is 1 - 0.0760 = 0.924
@@ -90,9 +89,9 @@ Xu_2020_jnj54175446 <- function() {
 
     # Relative bioavailability Fr (Eq. 1; File S1 $PK). Fr itself is the
     # reference 1 (Table 1 'F r' = 1, fixed); the factors below scale it.
-    e_dose_fdepot <- 0.178; label("Exponential rate of decline of Fr with DOSE / 150 mg (unitless)") # Table 1 'beta' = 0.178 (11.2); Eq. 1 Fr = exp(-beta * DOSE/150) * EFOOD
-    e_fed_fdepot <- 1.63; label("Multiplicative factor on Fr for a standard meal (unitless)") # Table 1 'E FOOD ... regular food' = 1.63 (4.70)
-    e_fed_highfat_fdepot <- 1.76; label("Multiplicative factor on Fr for a high-fat meal (unitless)") # Table 1 'E FOOD ... high-fat food' = 1.76 (6.10)
+    cov_dose_fdepot <- 0.178; label("Exponential rate of decline of Fr with DOSE / 150 mg (unitless)") # Table 1 'beta' = 0.178 (11.2); Eq. 1 Fr = exp(-beta * DOSE/150) * EFOOD
+    cov_fed_fdepot <- 1.63; label("Multiplicative factor on Fr for a standard meal (unitless)") # Table 1 'E FOOD ... regular food' = 1.63 (4.70)
+    cov_fed_highfat_fdepot <- 1.76; label("Multiplicative factor on Fr for a high-fat meal (unitless)") # Table 1 'E FOOD ... high-fat food' = 1.76 (6.10)
 
     # IIV: Table 1 reports CV% = sqrt(omega^2) x 100 (footnote), so omega^2 = (CV/100)^2.
     etalka ~ 1.0816 # Table 1 'IIV of K a' 104% -> 1.04^2
@@ -121,8 +120,8 @@ Xu_2020_jnj54175446 <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     ffo <- expit(logitffo)
@@ -134,8 +133,8 @@ Xu_2020_jnj54175446 <- function() {
     # standard-meal factor by the high-fat factor. As printed and as coded
     # in File S1, Fr = exp(-beta * DOSE / 150), which is exp(-0.178) = 0.837
     # (not 1) at the 150 mg reference dose.
-    f_food <- e_fed_fdepot^(FED * (1 - FED_HIGHFAT)) * e_fed_highfat_fdepot^FED_HIGHFAT
-    fr <- exp(-e_dose_fdepot * DOSE_JNJ54175446_MG / 150) * f_food
+    f_food <- cov_fed_fdepot^(FED * (1 - FED_HIGHFAT)) * cov_fed_highfat_fdepot^FED_HIGHFAT
+    fr <- exp(-cov_dose_fdepot * DOSE_JNJ54175446_MG / 150) * f_food
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

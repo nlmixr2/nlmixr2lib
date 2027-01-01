@@ -1,0 +1,19 @@
+names:
+- RACE_CN_KOREAN
+type: binary
+scope: specific
+units: (binary)
+description: PRC-internal Korean ethnic-minority indicator, 1 = Chinese-Korean (one
+  of the 56 officially recognised PRC ethnic groups; primarily resident in northeast
+  China), 0 = otherwise.
+reference_category: 0 (Han is the typical-value reference for V1; Han + Mongolian
+  for CL3)
+example_models: Wu_2012_modafinil.R
+notes: 'Wu 2012 Table 1 ''Ethnicity (male/female) [classification]'' column codes
+  Korean as 3. Korean shares the Vc/F composite multiplier (0.86 vs Han) with Hui
+  per Wu 2012 Table 2 (''theta_COV-V1: Korean or Hui = 0.86''); the model() block
+  forms the composite via OR-logic (RACE_CN_KOREAN + RACE_CN_HUI). Korean has its
+  own CL3/F1F2 multiplier (1.25 vs Han / Mongolian) per Wu 2012 Table 2 (''theta_COV-CL3:
+  Korean = 1.25'').'
+gloss: canonical for PRC-internal Korean ethnic-minority indicator
+section: Race / ethnicity

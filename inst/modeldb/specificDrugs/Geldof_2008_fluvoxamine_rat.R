@@ -39,6 +39,8 @@ Geldof_2008_fluvoxamine_rat <- function() {
   vignette <- "Geldof_2008_fluvoxamine_rat"
 
   paper_specific_compartments <- c("brain_total")
+  paper_specific_parameters <- c("lnstar_max")
+
   paper_specific_etas <- c("etalkin", "etalkout")
   paper_specific_residual_sds <- c("propSd_Cecf", "propSd_Cbrain")
 
@@ -154,7 +156,7 @@ Geldof_2008_fluvoxamine_rat <- function() {
     # ------------------------------------------------------------------
     lkin       <- log(0.16);    label("Brain influx rate constant kin; QB / VT (1/min)")            # Geldof 2008 Table II: kin = 0.16 /min (CV 13.6%)
     lkout      <- log(0.019);   label("Brain efflux rate constant kout; QB / (VT * P) (1/min)")     # Geldof 2008 Table II: kout = 0.019 /min (CV 8.1%)
-    lNstarMax  <- log(30700);   label("Lumped saturable active removal flux capacity N***max; Nmax * VSP / (kdiff * VT) (ng/mL)") # Geldof 2008 Table II: N***max = 30,700 (CV 92.5%); Table II prints units as ng.h^-1 but dimensional analysis of paper Eq 57 requires N***max to be a concentration -- this is treated as a paper typo for ng/mL (see vignette Errata)
+    lnstar_max  <- log(30700);   label("Lumped saturable active removal flux capacity N***max; Nmax * VSP / (kdiff * VT) (ng/mL)") # Geldof 2008 Table II: N***max = 30,700 (CV 92.5%); Table II prints units as ng.h^-1 but dimensional analysis of paper Eq 57 requires N***max to be a concentration -- this is treated as a paper typo for ng/mL (see vignette Errata)
     lc50       <- log(710);     label("Fluvoxamine concentration in deep brain at which the active removal flux is 50% saturated, C50 (ng/mL)") # Geldof 2008 Table II: C50 = 710 ng/mL (CV 96.8%)
 
     # ------------------------------------------------------------------
@@ -251,7 +253,7 @@ Geldof_2008_fluvoxamine_rat <- function() {
     # ------------------------------------------------------------------
     kin      <- exp(lkin + etalkin)
     kout     <- exp(lkout + etalkout)
-    NstarMax <- exp(lNstarMax)
+    NstarMax <- exp(lnstar_max)
     c50      <- exp(lc50)
 
     cp <- central / vc

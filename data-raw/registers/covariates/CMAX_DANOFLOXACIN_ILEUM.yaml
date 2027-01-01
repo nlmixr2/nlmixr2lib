@@ -1,0 +1,29 @@
+names:
+- CMAX_DANOFLOXACIN_ILEUM
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Danofloxacin peak concentration (Cmax) in ileum ultrafiltrate, the luminal
+  fluid drawn through an ultrafiltration probe implanted in the ileum, used as the
+  numerator of the Cmax/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-index
+  model with no PK ODE of its own; the model divides it by its own `mic` parameter.
+  Ultrafiltrate holds free (unbound) drug only. In the founding ex vivo design each
+  ultrafiltrate sample is incubated at its own constant concentration for 24 h, so
+  the value is the sample concentration. Units: equivalently `mg/L`. Document per-model
+  via `covariateData[[CMAX_DANOFLOXACIN_ILEUM]]$units` if a different unit is used.'
+source_aliases:
+- alias: C
+  note: '`C` / `Cmax` -- numerator of the `C/MIC` (Figure 4B) and `Cmax/MIC` (Tables
+    4 and 5) index in Yang 2021 (Sci Rep 11:681); the in vivo `Cmax` of Table 2 (Ultrafiltrate
+    column, 6.66 +/- 0.92 ug/mL at 6 h after 2.5 mg/kg intramuscularly).'
+  from: bullet
+example_models: Yang_2021_danofloxacin_pig_ileum_cmaxmic.R
+notes: 'Reference: set to 0 for the drug-free control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- danofloxacin-specific,
+  ileum-ultrafiltrate (free luminal drug) matrix. Member of the `CMAX_<DRUG>` family
+  (`CMAX_AMIKACIN`, `CMAX_APTM`, `CMAX_NEMONOXACIN`) with the matrix suffix of the
+  `AUC_DANOFLOXACIN_<MATRIX>` entries. Absolute form plus a model `mic` parameter
+  per the `AUCMIC_TYLO` rule: the strain MIC of 0.5 ug/mL splits the source''s own
+  index (6.66 / 0.5 = 13.32, Yang 2021 Table 4). AUC twin: `AUC_DANOFLOXACIN_ILEUM`.'
+gloss: canonical for peak danofloxacin concentration in ileum ultrafiltrate
+section: Drug exposure metrics

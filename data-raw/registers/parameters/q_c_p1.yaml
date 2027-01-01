@@ -1,0 +1,16 @@
+names:
+- q_c_p1
+- q_p1_c
+type: bare-pk
+role: 'Bare counterparts of `lq_c_p1` / `lq_p1_c`: forward (`central` to `peripheral1`)
+  and return (`peripheral1` to `central`) clearances of an asymmetric exchange (volume
+  / time).'
+source_aliases:
+- alias: k21
+  note: '`k21`, `k12` -- Baston 2016 Table 2 (L/min).'
+  from: bullet
+example_models: Baston_2016_levodopa_stable1.R
+notes: See `lq_c_p1`.
+gloss: canonical bare asymmetric central-to-peripheral1 and peripheral1-to-central
+  inter-compartmental clearances
+section: Bare structural PK parameters

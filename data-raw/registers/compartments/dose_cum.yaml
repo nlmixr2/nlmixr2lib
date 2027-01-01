@@ -1,0 +1,14 @@
+names:
+- dose_cum
+role: Bookkeeping state that accumulates the drug dose administered so far (dose units,
+  e.g. ug). Each dosing occasion is a bolus into it and it has no outflow (`d/dt(dose_cum)
+  <- 0`), so it holds the running total `sum(D_i * H(t - t_i))` and drives a PD effect
+  that depends on the dose history rather than on a concentration.
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7376292). Dose it with `cmt = "dose_cum"`
+  and list it in the model's `dosing` metadata. Same accumulate-and-never-decay pattern
+  as `rad_dose_cum` (an external radiation dose), but for the drug dose itself. Distinct
+  from `auc_central`, which integrates a concentration, and from the K-PD `depot_kpd`,
+  which eliminates.
+gloss: canonical accumulated administered-dose state
+section: Wound-healing states

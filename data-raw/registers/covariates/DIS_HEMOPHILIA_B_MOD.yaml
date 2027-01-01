@@ -1,0 +1,17 @@
+names:
+- DIS_HEMOPHILIA_B_MOD
+type: binary
+scope: general
+units: (binary)
+description: 1 = moderate hemophilia B (endogenous FIX activity 0.01-0.05 IU/mL, i.e.
+  1-5 IU/dL); 0 = severe hemophilia B (< 0.01 IU/mL). Time-fixed per subject.
+reference_category: 0 (severe hemophilia B).
+example_models: Preijers_2018_factorix.R
+notes: The `DIS_HEMOPHILIA_B_<stage>` sibling anticipated under `DIS_HEMOPHILIA_B`;
+  `_MOD` is the register's established "moderate" token (`RENALIMP_MOD`, `HEPIMP_MOD`,
+  `DIS_GRAVES_MOD`). Preijers 2018 enrolled only moderate and severe patients, so
+  mild hemophilia B (> 0.05-0.40 IU/mL) is outside the fitted range; a model that
+  also separates mild patients registers `DIS_HEMOPHILIA_B_MILD` with the same band
+  definitions as `DIS_HEMOPHILIA_A_MILD`.
+gloss: canonical for moderate (vs severe) hemophilia B severity indicator
+section: Coagulation / hemostasis biomarkers

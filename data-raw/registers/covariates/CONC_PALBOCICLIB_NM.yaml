@@ -1,0 +1,30 @@
+names:
+- CONC_PALBOCICLIB_NM
+type: continuous
+scope: specific
+units: nM
+description: Static palbociclib concentration in the culture medium (CDK4/6 inhibitor).
+  Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>`
+  plasma-PD-driver family.
+source_aliases:
+- alias: Palbociclib
+  note: '`Palbociclib` -- source spelling in `Gross_2023_cellcycle_21mt1.R`, `Gross_2023_cellcycle_au565.R`,
+    `Gross_2023_cellcycle_hcc1143.R`; no value transformation.'
+  from: bullet
+- alias: Palbociclib
+  note: '`Palbociclib`, `palbo` -- the drug label of the deposited Gross 2023 code
+    (meyer-lab/DrugResponseModel.jl); the paper writes `C` in Methods Eq 6.'
+  from: bullet
+example_models:
+- Gross_2023_cellcycle_21mt1.R
+- Gross_2023_cellcycle_au565.R
+- Gross_2023_cellcycle_hcc1143.R
+- Gross_2023_cellcycle_mdamb157.R
+notes: 'Reference: continuous; the reference is read from the model equations. Founding
+  values: AU565 grid 0, 5, 10, 25, 50, 100, 250, 500 nM. Time-invariant over the 96
+  h assay; 0 for a drug-free well. Enters a Hill function of every progression and
+  death rate (Gross 2023 Methods Eq 6). Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`,
+  `CONC_TRASTUZUMAB_NM`).'
+gloss: canonical for static palbociclib concentration in the culture medium
+section: Drug exposure metrics

@@ -96,7 +96,7 @@ Akbar_2025_voriconazole <- function() {
 
     # Covariate effects on CL.
     # CRCL: centered-linear, 0.0077 per (mL/min - 120).
-    e_crcl_cl  <-  0.0077;  label("Linear coefficient for centered CRCL on CL (1/(mL/min))")     # Akbar 2025 Table 2 (CRCL-CL) and Eq 7
+    cov_crcl_cl  <-  0.0077;  label("Linear coefficient for centered CRCL on CL (1/(mL/min))")     # Akbar 2025 Table 2 (CRCL-CL) and Eq 7
     # Cancer-type indicators: additive fractional change from leukemia.
     # Values come from the Eq 1-6 typed-out equations in Akbar 2025
     # Results section ("The Equations 1-6 describes the effect of type of
@@ -108,11 +108,11 @@ Akbar_2025_voriconazole <- function() {
     # consistent with itself and with Fig 1 (breast cancer has the lowest
     # observed CL in Fig 1, matching the -0.817 fractional change), so the
     # equation-text mapping is taken as authoritative here.
-    e_lymph_cl <-  0.0191;  label("Additive-fractional effect of lymphoma vs leukemia on CL (unitless)")        # Akbar 2025 Eq 2
-    e_sarc_cl  <-  0.185;   label("Additive-fractional effect of sarcoma vs leukemia on CL (unitless)")         # Akbar 2025 Eq 3
-    e_bc_cl    <- -0.817;   label("Additive-fractional effect of breast cancer vs leukemia on CL (unitless)")   # Akbar 2025 Eq 4
-    e_myelo_cl <- -0.0233;  label("Additive-fractional effect of myeloma vs leukemia on CL (unitless)")         # Akbar 2025 Eq 5
-    e_glio_cl  <-  0.0881;  label("Additive-fractional effect of glioma vs leukemia on CL (unitless)")          # Akbar 2025 Eq 6
+    cov_lymph_cl <-  0.0191;  label("Additive-fractional effect of lymphoma vs leukemia on CL (unitless)")        # Akbar 2025 Eq 2
+    cov_sarc_cl  <-  0.185;   label("Additive-fractional effect of sarcoma vs leukemia on CL (unitless)")         # Akbar 2025 Eq 3
+    cov_bc_cl    <- -0.817;   label("Additive-fractional effect of breast cancer vs leukemia on CL (unitless)")   # Akbar 2025 Eq 4
+    cov_myelo_cl <- -0.0233;  label("Additive-fractional effect of myeloma vs leukemia on CL (unitless)")         # Akbar 2025 Eq 5
+    cov_glio_cl  <-  0.0881;  label("Additive-fractional effect of glioma vs leukemia on CL (unitless)")          # Akbar 2025 Eq 6
 
     # IIV. Akbar 2025 reports IIV on CL only (no IIV on Vd). NONMEM
     # exponential IIV is `CL = TVCL * exp(eta)` with var(eta) = omega^2;
@@ -137,14 +137,14 @@ Akbar_2025_voriconazole <- function() {
     # given subject (or all are 0 when the subject is in the leukemia
     # reference category).
     disease_factor <- 1 +
-      e_lymph_cl * TUMTP_LYMPH +
-      e_sarc_cl  * TUMTP_SARC +
-      e_bc_cl    * TUMTP_BREAST +
-      e_myelo_cl * TUMTP_MYELO +
-      e_glio_cl  * TUMTP_GLIO
+      cov_lymph_cl * TUMTP_LYMPH +
+      cov_sarc_cl  * TUMTP_SARC +
+      cov_bc_cl    * TUMTP_BREAST +
+      cov_myelo_cl * TUMTP_MYELO +
+      cov_glio_cl  * TUMTP_GLIO
 
     # Centered-linear CRCL effect on CL (Akbar 2025 Eq 7).
-    crcl_factor <- 1 + e_crcl_cl * (CRCL - 120)
+    crcl_factor <- 1 + cov_crcl_cl * (CRCL - 120)
 
     # Individual CL combines disease_factor, crcl_factor, and exponential IIV.
     cl <- exp(lcl + etalcl) * disease_factor * crcl_factor

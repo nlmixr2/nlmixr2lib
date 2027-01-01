@@ -1,0 +1,38 @@
+names:
+- RENALIMP_MOD
+type: binary
+scope: general
+units: (binary)
+description: '1 = moderate renal impairment, 0 = normal renal function, mild renal
+  impairment, or any non-moderate category. Binary categorical indicator used by source
+  papers that test renal-impairment status as a discrete covariate rather than via
+  continuous creatinine clearance (`CRCL`). The classification scheme that defines
+  "moderate" is paper-specific and must be documented in per-model `covariateData[[RENALIMP_MOD]]$notes`.
+  Two schemes are commonly encountered:'
+reference_category: 0 (normal renal function or mild renal impairment; severe and
+  end-stage categories are typically pooled with the reference or excluded from the
+  source cohort).
+source_aliases:
+- alias: RENAL
+  note: '`RENAL` (binary 1 = moderate / 0 = healthy or mild) -- used in `Morris_2011_telapristone.R`
+    (Morris 2011 Methods "Covariate Analysis", paragraph after Equation for the proportional
+    covariate model).'
+  from: bullet
+example_models:
+- Morris_2011_telapristone.R
+- CarlssonPetri_2018_semaglutide.R
+notes: Use this column when a model dichotomizes moderate renal impairment as a separate
+  indicator (typically because severe / ESRD subjects are not in the source cohort
+  and the moderate group is the only renal-impairment stratum with non-trivial sample
+  size). The classification scheme (Cockcroft-Gault vs MDRD vs CKD-EPI; mL/min vs
+  mL/min/1.73 m^2) is paper-specific and must be documented per-model. Companion to
+  `CRCL` (continuous Cockcroft-Gault clearance), `RENALIMP_MILD` and `RENALIMP_SEV`
+  (parallel canonicals reserved for future extractions following the `HEPIMP_*` family
+  precedent). The Morris 2011 Discussion notes that the effect is "not directly attributed
+  to renal impairment (in terms of decrease glomerular filtration rate/changes in
+  creatinine clearance)" but "attributed to some other disease precluding/resulting
+  in renal impairment or other pathophysiologic states induced by renal impairment
+  (e.g., delayed gastric emptying as a result of diabetes)", so the binary indicator
+  captures the cohort allocation rather than a mechanistic GFR effect.
+gloss: canonical for moderate renal impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

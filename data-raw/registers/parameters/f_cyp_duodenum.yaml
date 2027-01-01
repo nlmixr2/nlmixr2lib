@@ -1,0 +1,21 @@
+names:
+- f_cyp_duodenum
+- f_cyp_ileum
+- f_cyp_jejunum
+- f_pgp_duodenum
+- f_pgp_ileum
+- f_pgp_jejunum
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_cyp_duodenum: duodenal fraction of intestinal CYP3A abundance.
+  f_cyp_ileum: ileal fraction of intestinal CYP3A abundance.
+  f_cyp_jejunum: jejunal fraction of intestinal CYP3A abundance.
+  f_pgp_duodenum: duodenal fraction of intestinal P-gp abundance.
+  f_pgp_ileum: ileal fraction of intestinal P-gp abundance.
+  f_pgp_jejunum: jejunal fraction of intestinal P-gp abundance.
+example_models:
+- Tsuchitani_2026_apixaban_pbpk.R
+- Yoshikado_2025_grazoprevir_pbpk.R
+gloss: canonical parameters shared by the Tsuchitani 2026 and Yoshikado 2025 models
+section: Parameters shared within one model lineage

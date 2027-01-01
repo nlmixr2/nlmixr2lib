@@ -1,0 +1,10 @@
+names:
+- lk_blood_isf
+type: paper-named-param
+role: Log-transformed vascular-blood-to-interstitial-fluid transfer rate constant.
+example_models:
+- Mi_2023_cefquinome_pbpk.R
+- Sun_2026_tilmicosin_pbpk.R
+gloss: canonical log-transformed vascular-blood-to-interstitial-fluid transfer rate
+  constant
+section: Paper-named mechanistic parameters

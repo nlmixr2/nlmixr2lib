@@ -14,6 +14,8 @@ Hong_2015_moxifloxacin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("pe")
+
   compartmentData <- list(
     depot = list(analyte = "moxifloxacin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "moxifloxacin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -56,7 +58,7 @@ Hong_2015_moxifloxacin <- function() {
     # in ng/mL via Cc = 1000 * central / vc with vc in L and dose in mg.
     # =========================================================================
     lka       <- log(16.7);  label("Absorption rate constant Ka1 at the reference 400 mg dose (1/h)")                                                   # Hong 2015 Table 3 Ka1 = 16.7 (%RSE 45.5)
-    e_dose_ka <- log(1.90 / 16.7); label("Log-scale shift on ka for the 800 mg dose vs the 400 mg reference; ka_800 = exp(lka + e_dose_ka) (unitless)") # Hong 2015 Table 3 Ka2 = 1.90 (%RSE 17.5); encoded relative to Ka1 so the source-paper Ka2 = exp(log(16.7) + log(1.90/16.7)) = 1.90 1/h
+    cov_dose_ka <- log(1.90 / 16.7); label("Log-scale shift on ka for the 800 mg dose vs the 400 mg reference; ka_800 = exp(lka + cov_dose_ka) (unitless)") # Hong 2015 Table 3 Ka2 = 1.90 (%RSE 17.5); encoded relative to Ka1 so the source-paper Ka2 = exp(log(16.7) + log(1.90/16.7)) = 1.90 1/h
     lcl       <- log(11.8);  label("Apparent clearance CL/F (L/h)")                                                                                     # Hong 2015 Table 3 CL/F = 11.8 (%RSE 6.29)
     lvc       <- log(173);   label("Apparent central volume of distribution V2/F (L)")                                                                  # Hong 2015 Table 3 V2 = 173 (%RSE 3.17)
     lq        <- log(5.62);  label("Apparent inter-compartmental clearance Q/F (L/h)")                                                                  # Hong 2015 Table 3 Q = 5.62 (%RSE 19.2)
@@ -83,7 +85,7 @@ Hong_2015_moxifloxacin <- function() {
     # cosines with periods 24 h and 6 h.
     # =========================================================================
     lqtcm   <- log(406);    label("Individual mesor (typical baseline) of corrected QT interval (ms)")              # Hong 2015 Table 4 QTcm = 406 (%RSE 0.69)
-    la      <- log(0.26);   label("Individual heart-rate correction factor a in QTcI = QT * RR^a (unitless)")        # Hong 2015 Table 4 a = 0.26 (%RSE 5.45); used for QT to QTcI correction in the source dataset and retained for source-trace completeness
+    lqt_rr_exponent      <- log(0.26);   label("Individual heart-rate correction factor a in QTcI = QT * RR^a (unitless)")        # Hong 2015 Table 4 a = 0.26 (%RSE 5.45); used for QT to QTcI correction in the source dataset and retained for source-trace completeness
     lam24   <- log(0.0090); label("Amplitude of the 24-h circadian cosine, as a fraction of the mesor (unitless)")  # Hong 2015 Table 4 aM24 = 0.0090 (%RSE 19.0)
     lam6    <- log(0.0045); label("Amplitude of the 6-h circadian cosine, as a fraction of the mesor (unitless)")    # Hong 2015 Table 4 aM6 = 0.0045 (%RSE 16.7)
     ac24    <- 1.11;        label("Acrophase (phase shift) of the 24-h circadian cosine (h)")                       # Hong 2015 Table 4 AC24 = 1.11 (%RSE 53.4); time = 0 is 08:00 local time
@@ -99,7 +101,7 @@ Hong_2015_moxifloxacin <- function() {
     # 'Individualized baseline and circadian rhythm model' paragraph 1).
     # =========================================================================
     pe      <- -5.31;       label("Maximal value of the placebo (water-intake) effect on QTc (ms)")  # Hong 2015 Table 5 placebo block PE = -5.31 (%RSE 24.5)
-    lkpl    <- log(0.06);   label("Elimination rate constant of the placebo effect (1/h)")            # Hong 2015 Table 5 placebo block k = 0.06 (%RSE 47.2)
+    lkplacebo    <- log(0.06);   label("Elimination rate constant of the placebo effect (1/h)")            # Hong 2015 Table 5 placebo block k = 0.06 (%RSE 47.2)
 
     # =========================================================================
     # PD model - drug effect (Hong 2015 Table 5 drug block). The drug effect
@@ -132,11 +134,11 @@ Hong_2015_moxifloxacin <- function() {
     # models; see vignette Assumptions and deviations.
     # =========================================================================
     etalqtcm  ~ log(1 + 0.0382^2)  # 3.82% CV
-    etala     ~ log(1 + 0.196^2)  # 19.6% CV
+    etalqt_rr_exponent     ~ log(1 + 0.196^2)  # 19.6% CV
     etalam24  ~ log(1 + 0.93^2)  # 93.0% CV
     etaac24   ~ 5.231836       # 206% (additive on hours); var = (2.06 * 1.11)^2 = 5.231836
     etape     ~ 26.453569      # 96.9% (additive on ms);  var = (0.969 * 5.31)^2 = 26.45357
-    etalkpl   ~ log(1 + 1.18^2)  # 118% CV
+    etalkplacebo   ~ log(1 + 1.18^2)  # 118% CV
     etalemax  ~ log(1 + 0.329^2)  # 32.9% CV
 
     propSd_QTc <- 0.0152; label("Proportional residual error on QTc (fraction)")  # Hong 2015 Table 5 drug-effect block sigma_prop = 1.52% (%RSE 39.4); the most-encompassing of the three reported residuals (baseline 1.35%, placebo 1.32%, drug 1.52%)
@@ -152,9 +154,9 @@ Hong_2015_moxifloxacin <- function() {
     # midpoint of the two studied dose levels; subjects with DOSE < 600 mg
     # use Ka1 (= 16.7 1/h at 400 mg), subjects with DOSE >= 600 mg use Ka2
     # (= 1.90 1/h at 800 mg). The shift is encoded on the log scale via
-    # e_dose_ka so that ka_400 = exp(lka) and ka_800 = exp(lka + e_dose_ka).
+    # cov_dose_ka so that ka_400 = exp(lka) and ka_800 = exp(lka + cov_dose_ka).
     is_dose_hi <- (DOSE >= 600)
-    ka <- exp(lka + e_dose_ka * is_dose_hi + etalka)
+    ka <- exp(lka + cov_dose_ka * is_dose_hi + etalka)
 
     # -----------------------------------------------------------------------
     # 2. Individual PK parameters (no retained covariates in the final model).
@@ -195,12 +197,12 @@ Hong_2015_moxifloxacin <- function() {
     #    QTcI (the modelled observation).
     # -----------------------------------------------------------------------
     qtcm   <- exp(lqtcm + etalqtcm)
-    a_hr   <- exp(la + etala)
+    a_hr   <- exp(lqt_rr_exponent + etalqt_rr_exponent)
     am24   <- exp(lam24 + etalam24)
     am6    <- exp(lam6)
     ac24_i <- ac24 + etaac24
     pe_i   <- pe + etape
-    kpl    <- exp(lkpl + etalkpl)
+    kplacebo    <- exp(lkplacebo + etalkplacebo)
     emax   <- exp(lemax + etalemax)
     ec50   <- exp(lec50)
 
@@ -224,7 +226,7 @@ Hong_2015_moxifloxacin <- function() {
     #    240 mL water intake that accompanies every dose event (active or
     #    placebo).
     # -----------------------------------------------------------------------
-    pe_t <- pe_i * exp(-kpl * tad())
+    pe_t <- pe_i * exp(-kplacebo * tad())
 
     # -----------------------------------------------------------------------
     # 8. Drug effect (Hong 2015 Methods 'Drug effect model'). Emax response

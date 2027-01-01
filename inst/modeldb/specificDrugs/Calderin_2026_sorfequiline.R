@@ -162,14 +162,14 @@ Calderin_2026_sorfequiline <- function() {
     logitfm_fed <- log(0.157 / (1 - 0.157)); label("Logit of FAM in fed individuals; FAM = 0.157 (unitless)") # Table 2 'FAM in fed individuals' 0.157; $THETA 24
 
     # ---- Allometric exponents on fat-free mass (Methods; Table 2 footnote b) ----
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on all clearances (unitless)") # Methods 'fixed to 0.75' for clearances
-    e_ffm_vc <- fixed(1); label("Allometric exponent on all volumes (unitless)") # Methods 'fixed to ... 1' for volumes
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent on all clearances (unitless)") # Methods 'fixed to 0.75' for clearances
+    cov_ffm_vc <- fixed(1); label("Allometric exponent on all volumes (unitless)") # Methods 'fixed to ... 1' for volumes
 
     # ---- Covariate effects (Table 2 'Covariates'; $THETA 21, 22, 25, 26) ----
-    e_fed_ka <- 0.136; label("Fractional change in ka when fed (unitless)") # Table 2 'Food effect on Ka' +13.6%; $THETA 21
-    e_fed_tablet_mtt <- 1.88; label("Fractional change in MTT for a tablet taken fed (unitless)") # Table 2 'Food effect on tablet MTT' +188%; $THETA 22
-    e_study_cl002_fdepot <- 0.472; label("Fractional change in F in study CL-002 (unitless)") # Table 2 'Change in F in Study CL-002' +47.2%; $THETA 25
-    e_dose_high_fdepot <- -0.467; label("Fractional change in F for 400 and 800 mg doses (unitless)") # Table 2 'Change in F at doses >= 400 mg' -46.7%; $THETA 26
+    cov_fed_ka <- 0.136; label("Fractional change in ka when fed (unitless)") # Table 2 'Food effect on Ka' +13.6%; $THETA 21
+    cov_fed_tablet_mtt <- 1.88; label("Fractional change in MTT for a tablet taken fed (unitless)") # Table 2 'Food effect on tablet MTT' +188%; $THETA 22
+    cov_study_cl002_fdepot <- 0.472; label("Fractional change in F in study CL-002 (unitless)") # Table 2 'Change in F in Study CL-002' +47.2%; $THETA 25
+    cov_dose_high_fdepot <- -0.467; label("Fractional change in F for 400 and 800 mg doses (unitless)") # Table 2 'Change in F at doses >= 400 mg' -46.7%; $THETA 26
 
     # ---- Between-subject variability ($OMEGA BLOCK(2) and $OMEGA 16) ----
     # Table 2 %CV = sqrt(omega^2): sqrt(0.289) = 53.8%, sqrt(0.147) = 38.3%;
@@ -218,8 +218,8 @@ Calderin_2026_sorfequiline <- function() {
     iov_mtt <- occ1 * etaiov_lmtt_1 + occ2 * etaiov_lmtt_2 + occ3 * etaiov_lmtt_3
 
     # Allometric scaling on fat-free mass, reference 53 kg.
-    ffm_factor_cl <- (FFM / 53)^e_ffm_cl
-    ffm_factor_v <- (FFM / 53)^e_ffm_vc
+    ffm_factor_cl <- (FFM / 53)^cov_ffm_cl
+    ffm_factor_v <- (FFM / 53)^cov_ffm_vc
 
     # Sorfequiline disposition.
     cl <- exp(lcl + etalcl) * ffm_factor_cl
@@ -239,8 +239,8 @@ Calderin_2026_sorfequiline <- function() {
 
     # Absorption. The food effect on MTT applies to tablets only
     # ('IF (SOLUTION.EQ.0.AND.FED.EQ.1)').
-    ka <- exp(lka + iov_ka) * (1 + e_fed_ka * FED)
-    mtt <- exp(lmtt + iov_mtt) * (1 + e_fed_tablet_mtt * FED * FORM_TABLET)
+    ka <- exp(lka + iov_ka) * (1 + cov_fed_ka * FED)
+    mtt <- exp(lmtt + iov_mtt) * (1 + cov_fed_tablet_mtt * FED * FORM_TABLET)
     # Three ktr transfers (depot -> transit1 -> transit2 -> transit3); the
     # control stream writes KTR = (NN + 1) / MTT with NN = 2 FIX.
     ktr <- 3 / mtt
@@ -276,8 +276,8 @@ Calderin_2026_sorfequiline <- function() {
     d / dt(peripheral1_m3) <- k12_m3 * central_m3 - k21_m3 * peripheral1_m3
     d / dt(peripheral2_m3) <- k13_m3 * central_m3 - k31_m3 * peripheral2_m3
 
-    f(depot) <- exp(lfdepot + iov_fdepot) * (1 + e_study_cl002_fdepot * STUDY_CL002) *
-      (1 + e_dose_high_fdepot * DOSE_HIGH)
+    f(depot) <- exp(lfdepot + iov_fdepot) * (1 + cov_study_cl002_fdepot * STUDY_CL002) *
+      (1 + cov_dose_high_fdepot * DOSE_HIGH)
 
     Cc <- central / vc
     Cc_m3 <- central_m3 / vc_m3

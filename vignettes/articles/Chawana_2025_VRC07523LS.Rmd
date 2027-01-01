@@ -1,0 +1,430 @@
+---
+title: "VRC07-523LS alone and with other HIV antibodies (Chawana 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VRC07-523LS alone and with other HIV antibodies (Chawana 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r metadata, echo = FALSE, results = "asis"}
+mod <- readModelDb("Chawana_2025_VRC07523LS")
+mod_meta <- rxode2::rxode(mod)
+cat("* **Description:**", mod_meta$description, "\n")
+cat("* **Citation:**", mod_meta$reference, "\n")
+cat("* **Article:** <https://doi.org/10.1186/s12865-025-00687-7>\n")
+```
+
+VRC07-523LS is a CD4-binding-site broadly neutralizing HIV-1 antibody with
+an LS (half-life extending) Fc mutation. Chawana et al. (2025) pooled three
+phase 1 HIV-prevention trials to ask whether giving VRC07-523LS after one or
+two other HIV antibodies changes its pharmacokinetics. They reported two
+population PK models, both two-compartment with first-order SC absorption and
+fitted with Monolix SAEM:
+
+* the **base model** (Table 2), with no covariates, whose empirical Bayes
+  estimates were compared between groups by targeted maximum likelihood
+  estimation (TMLE). The authors designate this "Approach 1" as their primary
+  analysis. It is packaged as `Chawana_2025_VRC07523LS`.
+* the **covariate-adjusted model** (Supplementary Table S2, "Approach 2",
+  supportive), with co-administration on Vc and Vp and body weight on CL, Q
+  and Vp. It is **not packaged**: its covariate equation is not printed, and
+  its weight slopes are printed to one significant figure, which distorts the
+  model by more than 25% (see "Supportive covariate-adjusted model" below).
+
+The TMLE comparison itself (Table 3, Figure 5) is a statistical analysis of
+the base model's individual estimates, not a model, and is used here only as a
+reference.
+
+# Population
+
+146 adults without HIV, aged 18-50 years (median 28), 58% female at birth,
+median weight 71 kg (combination) and 76 kg (single), from the United States
+(138) and Switzerland (8) (Table 1). 95 received VRC07-523LS IV and 51 SC.
+
+| Trial | Group | Regimens (n) |
+|---|---|---|
+| HVTN 127/HPTN 087 | single | 2.5 mg/kg IV (19), 5 mg/kg IV (19), 20 mg/kg IV (21), 2.5 mg/kg SC (21), 5 mg/kg SC (20); doses at months 0, 4, 8, 12, 16 |
+| HVTN 130/HPTN 089 | combination | 20 mg/kg IV after PGT121 (6), PGDM1400 (6) or 10-1074 (5) once; after PGT121 + PGDM1400 (9) at months 0 and 4 |
+| HVTN 136/HPTN 092 | combination | 20 mg/kg IV (10) or 5 mg/kg SC (10) after PGT121.414.LS at months 0, 4, 8 |
+
+Figure 1 and the legend of Figure 3 give the dosing days 0, 112, 224, 336
+and 448.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, first-order elimination from central, first-order SC absorption with F | Methods, popPK modeling |
+| Residual error | additive + proportional, variances summed | Methods, popPK modeling |
+| IIV | log-normal on CL, Vc, Q, Vp; none on ka, F | Methods, popPK modeling |
+| Base: F, ka | 0.47, 0.34 /day | Table 2 |
+| Base: CL, Vc, Q, Vp | 0.12 L/day, 3.88 L, 0.30 L/day, 3.60 L | Table 2 |
+| Base: omega (SD) CL, Vc, Q, Vp | 0.29, 0.40, 0.57, 0.24 | Table 2 |
+| Base: additive, proportional | 0.13 ug/mL, 0.14 | Table 2 |
+| Table S2 (not packaged): F, ka | 0.45, 0.32 /day | Table S2 |
+| Table S2 (not packaged): CL, Vc, Q, Vp | 0.06 L/day, 3.21 L, 0.09 L/day, 1.24 L | Table S2 |
+| Table S2 (not packaged): beta Vc, Vp (co-administration) | 0.23, 0.12 | Table S2 |
+| Table S2 (not packaged): beta CL, Q, Vp (weight) | 0.01, 0.02, 0.01 per kg | Table S2 |
+| Table S2 (not packaged): omega (SD) CL, Vc, Q, Vp; rho(CL, Vp) | 0.25, 0.33, 0.56, 0.22; 0.82 | Table S2 |
+| Table S2 (not packaged): additive, proportional | 0.16 ug/mL, 0.14 | Table S2 |
+| Validation targets | predicted concentrations after 1.4 g IV, half-lives, dose-normalised AUC | Table 3, Figures 3 and 4 |
+
+```{r models}
+mod_base <- readModelDb("Chawana_2025_VRC07523LS")
+```
+
+# Typical-value checks of the base model
+
+Table 3 gives the TMLE-adjusted mean predicted concentration after a 1.4 g IV
+dose (20 mg/kg for 70 kg), "as if" every participant received VRC07-523LS
+alone, together with the two half-lives and the dose-normalised AUC. Those are
+means over individual estimates, so the typical subject is expected to match
+them closely but not exactly.
+
+```{r typical-base}
+ev_14 <- rxode2::et(amt = 1400, cmt = "central") |>
+  rxode2::et(c(1, 28, 56, 112))
+typ_base <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_base), ev_14))
+tab3 <- data.frame(
+  day = c(1, 28, 56, 112),
+  single = c(332.68, 103.99, 66.73, 29.06),
+  combination = c(271.34, 94.28, 61.75, 28.86)
+)
+chk_conc <- tab3 |>
+  mutate(
+    base_typical = typ_base$Cc,
+    pct_diff = 100 * (base_typical - single) / single
+  )
+chk_conc |>
+  dplyr::rename(
+    "Day" = day,
+    "Table 3 single (ug/mL)" = single,
+    "Table 3 combination (ug/mL)" = combination,
+    "Base model, typical (ug/mL)" = base_typical,
+    "% diff vs single" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+# Half-lives from the typical micro-constants.
+p <- c(cl = 0.12, vc = 3.88, q = 0.30, vp = 3.60)
+ui_base <- rxode2::rxode(mod_base)
+k10 <- p[["cl"]] / p[["vc"]]
+k12 <- p[["q"]] / p[["vc"]]
+k21 <- p[["q"]] / p[["vp"]]
+s <- k10 + k12 + k21
+lam <- (s + c(1, -1) * sqrt(s^2 - 4 * k10 * k21)) / 2
+thalf <- log(2) / lam
+chk_hl <- data.frame(
+  quantity = c("Distribution half-life (day)", "Elimination half-life (day)", "Dose-normalised AUC (day/L)"),
+  table3_single = c(3.71, 47.67, 8.42),
+  base_typical = c(thalf[1], thalf[2], 1 / p[["cl"]])
+)
+chk_hl$pct_diff <- 100 * (chk_hl$base_typical - chk_hl$table3_single) / chk_hl$table3_single
+chk_hl |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Table 3 single" = table3_single,
+    "Base model, typical" = base_typical,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The packaged parameters are the ones derived above.
+  abs(exp(ui_base$theta[["lcl"]]) - p[["cl"]]) < 1e-12,
+  abs(exp(ui_base$theta[["lvc"]]) - p[["vc"]]) < 1e-12,
+  abs(exp(ui_base$theta[["lq"]]) - p[["q"]]) < 1e-12,
+  abs(exp(ui_base$theta[["lvp"]]) - p[["vp"]]) < 1e-12,
+  # A mis-transcribed CL, V or Q moves these by tens of percent.
+  all(abs(chk_conc$pct_diff) < 5),
+  abs(chk_hl$pct_diff[2]) < 2,
+  abs(chk_hl$pct_diff[3]) < 2,
+  abs(chk_hl$pct_diff[1]) < 10
+)
+```
+
+The typical-value profile reproduces every single-group concentration of
+Table 3 within `r round(max(abs(chk_conc$pct_diff)), 1)`% and the elimination
+half-life within `r round(abs(chk_hl$pct_diff[2]), 1)`%. The base model was fit
+to both groups pooled, so it has no combination arm: the combination-vs-single
+differences of Table 3 come from the TMLE comparison of individual estimates,
+not from a model parameter.
+
+# Supportive covariate-adjusted model (Table S2, not packaged)
+
+Table S2 reports the Approach 2 model: F = 0.45, ka = 0.32 /day,
+CL = 0.06 L/day, Vc = 3.21 L, Q = 0.09 L/day, Vp = 1.24 L; co-administration
+effects 0.23 on Vc and 0.12 on Vp; weight effects 0.01 on CL, 0.02 on Q and
+0.01 on Vp; omega (SD) 0.25, 0.33, 0.56, 0.22 on CL, Vc, Q, Vp with a CL-Vp
+correlation of 0.82; additive 0.16 ug/mL and proportional 0.14 residual error.
+
+**Assumed form.** The covariate equation is not printed and no model code is
+published. The only form compatible with these numbers is Monolix's default
+for an untransformed continuous covariate on a log-normal parameter,
+`param = typical * exp(beta * WT + beta_coadm * COADM + eta)`, with the
+typical values of CL, Q and Vp referring to a weight of 0 kg: a centred or
+log-transformed weight would leave CL near 0.06 L/day at every weight, half
+the base model's 0.12 L/day.
+
+**Rounding arithmetic.** Under that form the slopes are multiplied by the body
+weight, so the printed rounding of +-0.005 per kg becomes a factor of up to
+`exp(0.005 * 75)` = `r round(exp(0.375), 2)` on CL, Q and Vp at 75 kg. With
+the printed slopes:
+
+```{r s2-rounding}
+p_base <- c(cl = 0.12, vc = 3.88, q = 0.30, vp = 3.60)
+wt_ref <- 75
+p_s2 <- c(
+  cl = 0.06 * exp(0.01 * wt_ref),
+  vc = 3.21,
+  q = 0.09 * exp(0.02 * wt_ref),
+  vp = 1.24 * exp(0.01 * wt_ref)
+)
+half_lives <- function(pp) {
+  k10 <- pp[["cl"]] / pp[["vc"]]
+  k12 <- pp[["q"]] / pp[["vc"]]
+  k21 <- pp[["q"]] / pp[["vp"]]
+  s <- k10 + k12 + k21
+  log(2) / ((s + c(1, -1) * sqrt(s^2 - 4 * k10 * k21)) / 2)
+}
+# Slopes that would make the S2 typical values at 75 kg equal the base model.
+slope_base_consistent <- c(
+  cl = log(0.12 / 0.06) / wt_ref,
+  q = log(0.30 / 0.09) / wt_ref,
+  vp = log(3.60 / 1.24) / wt_ref
+)
+rounding_tbl <- data.frame(
+  quantity = c("CL (L/day)", "Vc (L)", "Q (L/day)", "Vp (L)", "Elimination half-life (day)"),
+  base = c(p_base, half_lives(p_base)[2]),
+  s2_75kg = c(p_s2, half_lives(p_s2)[2])
+)
+rounding_tbl$pct_diff <- 100 * (rounding_tbl$s2_75kg - rounding_tbl$base) / rounding_tbl$base
+rounding_tbl |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Base model (Table 2)" = base,
+    "Table S2 as printed, single, 75 kg" = s2_75kg,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+round(slope_base_consistent, 4)
+
+stopifnot(
+  # CL agrees between the two fits under the assumed form ...
+  abs(p_s2[["cl"]] / p_base[["cl"]] - 1) < 0.1,
+  # ... while the rounded Vp slope puts Vp more than 20% low and shortens the
+  # elimination half-life far below the 48 days of Table 3.
+  p_s2[["vp"]] / p_base[["vp"]] < 0.8,
+  half_lives(p_s2)[2] < 40,
+  # Every base-consistent slope rounds to the printed value.
+  all(round(slope_base_consistent, 2) == c(0.01, 0.02, 0.01))
+)
+```
+
+The printed slopes give a Vp about 27% low, a Q about 34% high and an
+elimination half-life near 34 days instead of 48, so late and repeated-dose
+concentrations would be far below the paper's own Figure S7. Slopes of about
+`r paste(round(slope_base_consistent, 4), collapse = ", ")` per kg (CL, Q, Vp)
+would reconcile the two fits and all round to the printed values, but they are
+not printed estimates; the model is therefore not packaged until full-precision
+values are available.
+
+# Virtual cohort
+
+The base model has no covariates; body weight is needed only to convert the
+mg/kg doses. Weights are drawn from a normal distribution with mean 76 kg and
+SD 15 kg, redrawing values outside the observed 46-114 kg range (Table 1).
+
+```{r cohort}
+rxode2::rxSetSeed(20250218)
+draw_wt <- function(n, mean = 76, sd = 15, lo = 46, hi = 114) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+```
+
+# Replicate Figure 3 (HVTN 127/HPTN 087 arms)
+
+Five doses every 112 days, 100 virtual subjects per arm, base model. IV doses
+are given as boluses into `central`.
+
+```{r fig3-sim}
+n_arm <- 100
+arms <- data.frame(
+  arm = c("2.5 mg/kg IV", "5 mg/kg IV", "20 mg/kg IV", "2.5 mg/kg SC", "5 mg/kg SC"),
+  mgkg = c(2.5, 5, 20, 2.5, 5),
+  cmt = c("central", "central", "central", "depot", "depot")
+)
+obs_times <- sort(unique(c(seq(0, 812, by = 4), c(1, 3, 6, 14) + rep(c(0, 112, 224, 336, 448), each = 4))))
+ev_fig3 <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  ids <- (i - 1) * n_arm + seq_len(n_arm)
+  wts <- draw_wt(n_arm)
+  dose <- expand.grid(id = ids, time = c(0, 112, 224, 336, 448)) |>
+    mutate(amt = arms$mgkg[i] * wts[id - (i - 1) * n_arm], evid = 1, cmt = arms$cmt[i])
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+  bind_rows(dose, obs) |> mutate(arm = arms$arm[i])
+})) |>
+  arrange(id, time, desc(evid))
+sim_fig3 <- as.data.frame(rxode2::rxSolve(mod_base, ev_fig3, keep = "arm", returnType = "data.frame")) |>
+  filter(time > 0)
+sum_fig3 <- sim_fig3 |>
+  group_by(arm, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r fig3-plot, fig.cap = "Replicates Figure 3 of Chawana 2025 for the HVTN 127/HPTN 087 arms: median and 90% prediction interval of the base model."}
+ggplot(sum_fig3, aes(time, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0.05), ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10(limits = c(0.05, 1000)) +
+  labs(x = "Days", y = "VRC07-523LS (ug/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+The 20 mg/kg IV median peaks near 300-400 ug/mL after each dose and falls to
+roughly 1-2 ug/mL by day 800, and the 2.5 mg/kg SC arm runs lowest, as in
+Figure 3.
+
+# Replicate Figure 4 (1.4 g IV)
+
+Figure 4 shows the median and 95% interval of concentrations after 1.4 g IV,
+simulated from each group's individual base-model estimates. Those estimates
+are not published, so the pooled base-model population is simulated instead,
+with the Table 3 TMLE-adjusted means of each group overlaid.
+
+```{r fig4}
+n4 <- 200
+ev4 <- bind_rows(
+  data.frame(id = seq_len(n4), time = 0, amt = 1400, evid = 1, cmt = "central"),
+  expand.grid(id = seq_len(n4), time = seq(0, 168, by = 2)) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+sim4 <- as.data.frame(rxode2::rxSolve(mod_base, ev4, returnType = "data.frame"))
+sum4 <- sim4 |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.025), hi = quantile(Cc, 0.975), .groups = "drop")
+tab3_long <- tab3 |>
+  pivot_longer(c(single, combination), names_to = "group", values_to = "Cc")
+ggplot(sum4, aes(time / 7, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_point(data = tab3_long, aes(day / 7, Cc, colour = group), size = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time since dose (weeks)", y = "VRC07-523LS (ug/mL)", colour = "Table 3 mean",
+    caption = "Replicates Figure 4 of Chawana 2025 (pooled population; points: Table 3)."
+  ) +
+  theme_bw()
+```
+
+The simulated median runs through the single-group means of Table 3 and
+slightly above the combination-group means in the first 4 weeks, as expected
+for a model fitted to both groups pooled.
+
+# PKNCA validation
+
+Single 1.4 g IV dose, 200 virtual subjects, base model. Table 3 gives the
+TMLE-adjusted means of the individual elimination half-life and
+dose-normalised AUC for the single group.
+
+```{r pknca}
+n_nca <- 200
+nca_times <- c(0, 1, 3, 7, 14, 28, 56, 84, 112, 168, 224, 280, 336, 448)
+ev_nca <- bind_rows(
+  data.frame(id = seq_len(n_nca), time = 0, amt = 1400, evid = 1, cmt = "central"),
+  expand.grid(id = seq_len(n_nca), time = nca_times) |> mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+sim_nca <- as.data.frame(rxode2::rxSolve(mod_base, ev_nca, returnType = "data.frame")) |>
+  mutate(treatment = "1.4 g IV")
+conc_df <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- conc_df |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = 1400)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs.dn = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+sim_long <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs.dn", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES)
+ref_tbl <- data.frame(treatment = "1.4 g IV", aucinf.obs.dn = 8.42, half.life = 47.67)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = ref_tbl,
+  by = "treatment",
+  units = c(aucinf.obs.dn = "day/L", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median NCA against the Table 3 TMLE-adjusted single-group means.")
+```
+
+```{r pknca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r pknca-gate}
+nca_med <- tapply(sim_long$PPORRES, sim_long$PPTESTCD, median, na.rm = TRUE)
+stopifnot(
+  # Centre of the simulated distribution, not its extremes.
+  abs(nca_med[["aucinf.obs.dn"]] / 8.42 - 1) < 0.1,
+  abs(nca_med[["half.life"]] / 47.67 - 1) < 0.15
+)
+```
+
+The base model matches the dose-normalised AUC and the elimination half-life
+of Table 3.
+
+# Assumptions and deviations
+
+* **Infusion duration.** The paper does not give the IV infusion duration.
+  IV doses are simulated as boluses into `central`; on a time scale of days
+  this makes no visible difference beyond the first hours.
+* **Base-model random effects.** Methods mention random-effect correlations,
+  but Table 2 lists none for the base model (Table S2 lists one for the
+  covariate model); the base model is packaged with a diagonal omega.
+* **Omega scale.** Tables 2 and S2 label the random effects "SD"; the
+  variances are the squares of the printed values.
+* **Residual error.** Methods describe the residual variance as the sum of an
+  additive and a proportional term, which is the nlmixr2 `add() + prop()`
+  form.
+* **Covariate-adjusted model not packaged.** Table S2 prints neither the
+  covariate equation nor full-precision weight slopes; with the printed slopes
+  the model misses the base model's Vp and half-life by about 27-29%. Its
+  estimates, the assumed form and the rounding arithmetic are given above; it
+  can be added once full-precision values are available.
+* **Table 2 footnote.** The footnote of Table 2 says 46 participants received
+  VRC07-523LS alone and 100 in combination; Table 1, Figure 1 and the text
+  give the reverse (100 alone, 46 combination), which is used here.
+* **Figure 4.** The paper's Figure 4 uses individual base-model estimates
+  of each group, which are not published; the pooled population is simulated
+  instead.
+* **Virtual weights.** Normal (mean 76 kg, SD 15 kg), redrawn outside
+  46-114 kg; the SD is not reported and was chosen to cover the observed range.
+* **Errata.** No erratum or correction was found for this article
+  (literature check, December 2026).

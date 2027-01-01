@@ -1,0 +1,24 @@
+names:
+- STRAIN_AB205
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species bacterial-strain indicator: 1 = the in-vitro experiment
+  used *A. baumannii* clinical isolate AB205 (colistin-resistant; Public Health England
+  collection), 0 = the experiment used another strain of the same species. Time-fixed
+  (per experiment).'
+reference_category: 0 (in Phee 2019 the reference group is AB14, ATCC 19606, AB16
+  and AB315, which share one parameter set; AB12 has its own indicator `STRAIN_AB12`).
+source_aliases:
+- alias: AB205
+  note: strain label `AB205` (Phee 2019 Table 2 and Figure 3).
+  from: header
+example_models: Phee_2019_colistin_fusidicAcid.R
+notes: 'Member of the `STRAIN_<GROUP>` family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`,
+  `STRAIN_SD`, `STRAIN_ABCB1A_KO`); the family is species-agnostic, and this is its
+  first bacterial member, used where one jointly fitted in-vitro model carries several
+  isolates as categorical covariates. Models fitted separately per isolate need no
+  such column. Isolate names are laboratory labels, not universal identifiers: reuse
+  this column for another paper only when the isolate is the same AB205.'
+gloss: canonical for *Acinetobacter baumannii* clinical isolate AB205 indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

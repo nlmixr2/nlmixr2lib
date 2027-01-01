@@ -91,13 +91,13 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL, wild-type + AA) | 7.12 L/h/m^2 | Table 2, final model, row "WT, AA" (RSE 10%) |
-| `e_snp_nt5e_rs2295890_cl` | log(5.03/7.12) = -0.3475 | Table 2, rows "HET/MUT, AA" and "WT, AA" (P = 3.8e-02) |
-| `e_fanconi_cl` | log(2.90/7.12) = -0.8982 | Table 2, rows "WT, FA" and "WT, AA" (P = 2.7e-07) |
+| `cov_snp_nt5e_rs2295890_cl` | log(5.03/7.12) = -0.3475 | Table 2, rows "HET/MUT, AA" and "WT, AA" (P = 3.8e-02) |
+| `cov_fanconi_cl` | log(2.90/7.12) = -0.8982 | Table 2, rows "WT, FA" and "WT, AA" (P = 2.7e-07) |
 | `lvc` (V intercept at age 0) | 21.25 L/m^2 | Table 2, row "Age on V" (RSE 11.8%) |
-| `e_age_vc` | +0.013 / year | Table 2, row "Age on V" prints **-0.013**; sign inverted -- see below |
+| `cov_age_vc` | +0.013 / year | Table 2, row "Age on V" prints **-0.013**; sign inverted -- see below |
 | `lk12` | 0.36 1/h | Table 2, row "k12" (RSE 7.6%) |
 | `lk21` (k21 intercept at age 0) | 0.14 1/h | Table 2, row "Age on k21" (RSE 10.1%) |
-| `e_age_k21` | +0.016 / year | Table 2, row "Age on k21" (RSE 26.5%, P = 1.6e-04) |
+| `cov_age_k21` | +0.016 / year | Table 2, row "Age on k21" (RSE 26.5%, P = 1.6e-04) |
 | `etalcl` / `etalvc` / `etalk12` / `etalk21` | 51 / 36 / 41 / 14 %CV | Table 2, "IIV, IDV" block, IIV column, final model |
 | `etaiov_*` | 22 / 22 / 19 / 20 %CV | Table 2, "IIV, IDV" block, IDV column, final model |
 | `propSd` | 0.19 | Table 2, row "sigma prop (CV%)" (RSE 3.6%) |
@@ -167,7 +167,7 @@ positive coefficient and -20.0 years -- a physically impossible mean age -- with
 the printed negative one. Two independent rows of the same table agree on a
 cohort mean age of about 19-20 years only when **both** coefficients are
 positive, which is also what the Results text says. This model file therefore
-uses `e_age_vc = +0.013` and records the printed minus sign as a typesetting
+uses `cov_age_vc = +0.013` and records the printed minus sign as a typesetting
 error in the source.
 
 ```{r age-sign-gate}
@@ -810,7 +810,7 @@ stopifnot(fa_pct > -45, fa_pct < -15)
   +20.0 years versus an impossible -20.0; see "Sign of the age effect on
   volume"). The model file uses `+0.013` and the discrepancy is flagged in
   `covariateData[[AGE]]$notes`. A reader who prefers the printed sign can
-  override `e_age_vc` when solving. This is the single most consequential
+  override `cov_age_vc` when solving. This is the single most consequential
   judgement in the extraction.
 - **This model must be solved with `useLinCmt = FALSE`.** rxode2's default
   ODE-to-`linCmt()` auto-conversion silently drops the peripheral compartment

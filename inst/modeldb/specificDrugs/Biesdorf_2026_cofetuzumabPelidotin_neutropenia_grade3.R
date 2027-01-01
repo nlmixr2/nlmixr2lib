@@ -68,7 +68,7 @@ Biesdorf_2026_cofetuzumabPelidotin_neutropenia_grade3 <- function() {
     # model 16.75 / 22.72 / 30.91 / 39.27% against printed 16.8 / 22.8 / 31.0 / 39.3%.
     # ==================================================================
     logit_ref <- -8.80; label("Logit of the grade 3 or worse neutropenia probability at zero conjugate Cavg, where log(Cavg + 1) = 0 (unitless)") # Table S5 Neutropenia 'Intercept' -8.80, RSE 16.7, p < 0.001
-    e_cav_logit <- 2.99; label("Log-odds of grade 3 or worse neutropenia per unit of log(conjugate Cavg in ug/mL + 1) (unitless)") # Table S5 Neutropenia 'Slope' 2.99, RSE 17.6, p < 0.001
+    cov_cav_logit <- 2.99; label("Log-odds of grade 3 or worse neutropenia per unit of log(conjugate Cavg in ug/mL + 1) (unitless)") # Table S5 Neutropenia 'Slope' 2.99, RSE 17.6, p < 0.001
 
     # The source likelihood is Bernoulli; rxode2 needs an observation
     # declaration, so the probability carries a placeholder residual.
@@ -76,7 +76,7 @@ Biesdorf_2026_cofetuzumabPelidotin_neutropenia_grade3 <- function() {
   })
 
   model({
-    logit_neutropenia_grade3 <- logit_ref + e_cav_logit * log(CAV + 1)
+    logit_neutropenia_grade3 <- logit_ref + cov_cav_logit * log(CAV + 1)
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)
 
     prob_neutropenia_grade3 ~ add(addSd_prob_neutropenia_grade3)

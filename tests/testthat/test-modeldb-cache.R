@@ -62,9 +62,9 @@ test_that(".modeldbCacheWrite leaves only the cache behind, whether or not it su
   writeLines("fake", file.path(pkgDir, "R/modeldb.R"))
   writeLines("checker", file.path(pkgDir, "R/checkModelConventions.R"))
   writeLines("conventions", file.path(pkgDir, "R/conventions.R"))
-  dir.create(file.path(pkgDir, "inst/references"), recursive = TRUE)
-  writeLines("b", file.path(pkgDir, "inst/references/b-register.md"))
-  writeLines("a", file.path(pkgDir, "inst/references/a-register.md"))
+  dir.create(file.path(pkgDir, "data"), recursive = TRUE)
+  writeLines("b", file.path(pkgDir, "data/bRegister.rda"))
+  writeLines("a", file.path(pkgDir, "data/aRegister.rda"))
   pkgDir
 }
 
@@ -98,7 +98,7 @@ test_that(".modeldbGlobalSig has expected structure and reacts to build edits", 
   # they change a verdict, not a row, so a register edit must not throw away
   # every cached row. They live in the per-entry convention signature instead.
   expect_false(any(c("checkerHash", "registerHash") %in% names(sig)))
-  for (f in c("R/checkModelConventions.R", "R/conventions.R", "inst/references/b-register.md")) {
+  for (f in c("R/checkModelConventions.R", "R/conventions.R", "data/bRegister.rda")) {
     before <- nlmixr2lib:::.modeldbGlobalSig(pkgDir)
     cat("edit\n", file = file.path(pkgDir, f), append = TRUE)
     expect_identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir), before, info = f)
@@ -114,23 +114,31 @@ test_that(".modeldbConventionSig covers every checker file and register", {
   expect_named(sig$checkerHash, c("checkModelConventions.R", "conventions.R"))
   expect_identical(nchar(unname(sig$checkerHash)), c(32L, 32L))
   # Registers in C-collation order, whatever order they were written in.
-  expect_named(sig$registerHash, c("a-register.md", "b-register.md"))
-  expect_identical(nchar(unname(sig$registerHash)), c(32L, 32L))
+  expect_named(
+    sig$registerHash,
+    c("aRegister.rda", "bRegister.rda", "unregistered-parameter-names.txt")
+  )
+  expect_identical(nchar(unname(sig$registerHash)), c(32L, 32L, NA_integer_))
 
   # Each checker file and each register is part of it.
-  for (f in c("R/checkModelConventions.R", "R/conventions.R", "inst/references/b-register.md")) {
+  for (f in c("R/checkModelConventions.R", "R/conventions.R", "data/bRegister.rda")) {
     before <- nlmixr2lib:::.modeldbConventionSig(pkgDir)
     cat("edit\n", file = file.path(pkgDir, f), append = TRUE)
     expect_false(identical(nlmixr2lib:::.modeldbConventionSig(pkgDir), before), label = f)
   }
   # A register added or removed changes it too.
   before <- nlmixr2lib:::.modeldbConventionSig(pkgDir)
-  writeLines("c", file.path(pkgDir, "inst/references/c-register.md"))
+  writeLines("c", file.path(pkgDir, "data/cRegister.rda"))
   expect_named(
     nlmixr2lib:::.modeldbConventionSig(pkgDir)$registerHash,
-    c("a-register.md", "b-register.md", "c-register.md")
+    c(
+      "aRegister.rda",
+      "bRegister.rda",
+      "cRegister.rda",
+      "unregistered-parameter-names.txt"
+    )
   )
-  unlink(file.path(pkgDir, "inst/references/c-register.md"))
+  unlink(file.path(pkgDir, "data/cRegister.rda"))
   expect_identical(nlmixr2lib:::.modeldbConventionSig(pkgDir), before)
 })
 
@@ -144,11 +152,23 @@ test_that(".modeldbCachePath prefers a shared directory and falls back to the tr
   expect_true(dir.exists(shared))
 
   # An unusable directory is skipped rather than used: the build must not stop
-  # because a cache location is not writable.
-  withr::local_envvar(NLMIXR2LIB_MODELDB_CACHE_DIR = "/proc/cannot/create/here")
-  path <- nlmixr2lib:::.modeldbCachePath("/tmp/pkgdir")
-  expect_false(startsWith(path, "/proc/"))
-  expect_true(endsWith(path, "modeldb-cache.rds"))
+  # because a cache location is not writable. A regular file cannot be the
+  # parent of a directory on any platform, so it blocks both candidates and the
+  # fall-back to the package tree is exact. `/proc` only blocks on Linux: on
+  # Windows "/proc/cannot/create/here" is a creatable path on the current
+  # drive, dir.create() succeeds, and the shared directory is used after all.
+  blocked <- tempfile("modeldb-blocked-")
+  writeLines("not a directory", blocked)
+  on.exit(unlink(blocked), add = TRUE)
+  withr::local_envvar(
+    NLMIXR2LIB_MODELDB_CACHE_DIR = file.path(blocked, "shared"),
+    # tools::R_user_dir() reads this on every platform.
+    R_USER_CACHE_DIR = file.path(blocked, "user")
+  )
+  expect_identical(
+    nlmixr2lib:::.modeldbCachePath("pkgdir"),
+    file.path("pkgdir", "data-raw/modeldb-cache.rds")
+  )
 })
 
 test_that(".modeldbRecheckAll is off by default and reads the option and the env var", {
@@ -273,7 +293,9 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
 
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA)
   cold <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir, entries = list(), conventionSig = sigA
+    fixtureDir,
+    entries = list(),
+    conventionSig = sigA
   )
   expect_equal(.cacheSpy$count, 1L)
   expect_identical(cold$entries[["PK_1cmt.R"]]$conventionSig, sigA)
@@ -283,7 +305,9 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   # instead of all of them. The entry keeps the signature it was checked
   # against, so the staleness stays visible rather than being papered over.
   warm <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir, entries = cold$entries, conventionSig = sigB
+    fixtureDir,
+    entries = cold$entries,
+    conventionSig = sigB
   )
   expect_equal(.cacheSpy$count, 1L)
   expect_identical(warm$entries[["PK_1cmt.R"]]$conventionSig, sigA)
@@ -292,7 +316,9 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   # The consolidation merge asks for the full re-check, and then it happens.
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
   recheck <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir, entries = cold$entries, conventionSig = sigB
+    fixtureDir,
+    entries = cold$entries,
+    conventionSig = sigB
   )
   expect_equal(.cacheSpy$count, 2L)
   expect_identical(recheck$entries[["PK_1cmt.R"]]$conventionSig, sigB)

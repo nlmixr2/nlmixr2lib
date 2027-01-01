@@ -1,0 +1,30 @@
+names:
+- GE_T10_BL
+type: continuous
+scope: specific
+units: min
+description: 'Per-subject time, in minutes, for 10% of a standardized test meal to
+  leave the stomach, measured before treatment (drug-free). In Kim 2021 it comes from
+  the 13C-Spirulina gastric emptying breath test (GEBT): the baseline kPCD values
+  are converted to gastric emptying fractions at fixed timepoints with the Szarka
+  2008 regressions (which also use sex and BMI), and t10 is interpolated from those
+  fractions. A short t10 means fast early gastric emptying.'
+source_aliases:
+- alias: HT10
+  note: '`HT10` -- used in `Kim_2021_YH12852.R` (supplementary NONMEM control stream,
+    `SLP = THETA(9) * EXP(ETA(8)) * (HT10/30)**THETA(11)`); same orientation and units,
+    no transformation.'
+  from: bullet
+example_models: Kim_2021_YH12852.R
+notes: 'Reference: enters as a power term normalised to a reference, `(GE_T10_BL /
+  30)^theta`; Kim 2021 uses 30 min. Record the per-model reference in `covariateData[[GE_T10_BL]]$notes`.
+  Member of the `<X>_BL` baseline family (`QTC_BL`, `MEAN_ARTERIAL_PRESSURE_BL`, `OFFTIME_BL`,
+  `HAERATE_BL`). Not `<X>_BASE`, which is reserved for a time-fixed baseline paired
+  with a time-varying column of the same quantity; no time-varying gastric emptying
+  column exists. A gastric emptying half-time (t50) covariate, screened but not retained
+  in Kim 2021, would be a sibling `GE_T50_BL`. Time-fixed per subject. Distinct from
+  the test-drink indicators `DRINK_OGTT` / `DRINK_FAT`, which describe the meal rather
+  than the subject. Specific scope until a second gastric emptying model ratifies
+  the name.'
+gloss: canonical for baseline (drug-free) gastric emptying t10
+section: Nutritional status

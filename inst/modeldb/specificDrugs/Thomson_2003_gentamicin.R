@@ -25,7 +25,7 @@ Thomson_2003_gentamicin <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Thomson 2003 reports postnatal age in DAYS (cohort median 10 days, range 0-99 days, Table 1). The canonical PNA column is in MONTHS, so the model `model()` block reparameterises the source expression: the paper's `CL = theta1 * WT * ((PNA_days + 1) / 11)^theta2` is encoded as `CL = exp(lcl + etalcl) * WT * ((PNA_months + 1/30.4375) / (11/30.4375))^e_pna_cl`. Numerically identical because the 30.4375 days/month factor cancels in the ratio. The +1 day shift (in months: 1/30.4375 = 0.03285) was added by Thomson 2003 to keep the expression defined for PNA = 0 day cohort members. Users should supply PNA in months in the dataset.",
+      notes = "Thomson 2003 reports postnatal age in DAYS (cohort median 10 days, range 0-99 days, Table 1). The canonical PNA column is in MONTHS, so the model `model()` block reparameterises the source expression: the paper's `CL = theta1 * WT * ((PNA_days + 1) / 11)^theta2` is encoded as `CL = exp(lcl + etalcl) * WT * ((PNA_months + 1/30.4375) / (11/30.4375))^cov_pna_cl`. Numerically identical because the 30.4375 days/month factor cancels in the ratio. The +1 day shift (in months: 1/30.4375 = 0.03285) was added by Thomson 2003 to keep the expression defined for PNA = 0 day cohort members. Users should supply PNA in months in the dataset.",
       source_name = "PNA"
     )
   )
@@ -76,9 +76,9 @@ Thomson_2003_gentamicin <- function() {
     # (0.32854 + 0.03285) / 0.36139 = 1.
 
     lcl      <- log(0.0913); label("Apparent clearance coefficient per kg body weight at reference postnatal age (cohort median 10 days + 1 day shift = 11 days) (L/h/kg)")  # Thomson 2003 Table 4: theta1 = 0.0913 L/h/kg (RSE 4.2%)
-    e_pna_cl <- 0.130;       label("Power exponent of (PNA + 1 day) / 11 days on apparent clearance (unitless)")                                                            # Thomson 2003 Table 4: theta2 = 0.130 (RSE 24%)
+    cov_pna_cl <- 0.130;       label("Power exponent of (PNA + 1 day) / 11 days on apparent clearance (unitless)")                                                            # Thomson 2003 Table 4: theta2 = 0.130 (RSE 24%)
     lvc      <- log(2.02);   label("Apparent volume of distribution intercept at WT = 3 kg (L)")                                                                            # Thomson 2003 Table 4: theta3 = 2.02 L (RSE 4.0%)
-    e_wt_vc  <- 0.277;       label("Linear-deviation slope of body weight on apparent volume per kg above 3 kg (1/kg)")                                                   # Thomson 2003 Table 4: theta4 = 0.277 (RSE 11%)
+    cov_wt_vc  <- 0.277;       label("Linear-deviation slope of body weight on apparent volume per kg above 3 kg (1/kg)")                                                   # Thomson 2003 Table 4: theta4 = 0.277 (RSE 11%)
 
     # Inter-individual variability (Thomson 2003 Table 4 IIV column,
     # covariance-model results). The source reports IIV as a percentage
@@ -117,7 +117,7 @@ Thomson_2003_gentamicin <- function() {
     # carry the same units factor, so the ratio is unchanged.
     pna_shift_months <- 1 / 30.4375
     pna_ref_months   <- 11 / 30.4375
-    f_pna_cl <- ((PNA + pna_shift_months) / pna_ref_months) ^ e_pna_cl
+    f_pna_cl <- ((PNA + pna_shift_months) / pna_ref_months) ^ cov_pna_cl
 
     # ----- Individual PK parameters -----
     # Apparent clearance: linear in WT, power in (PNA + shift) / ref.
@@ -125,7 +125,7 @@ Thomson_2003_gentamicin <- function() {
 
     # Apparent volume of distribution: linear-deviation in WT anchored at
     # the cohort median 3 kg. At WT = 3 kg, V = exp(lvc + etalvc).
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 3))
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 3))
 
     # Elimination microconstant.
     kel <- cl / vc

@@ -403,13 +403,13 @@ knitr::kable(
   3.57 %, Studies 6-10 = 3.99 %). The packaged model uses the Studies 6-10
   values (14.2 mmol / L and 3.99 %), which are the late-phase phase III
   values relevant to the registration cohort. For reproducing earlier-phase
-  studies, override the `libfpg` and `hba1climit` parameters with the
+  studies, override the `libfpg` and `hba1c_limit` parameters with the
   appropriate per-study value.
 - **Smoking covariate recoded.** Baron 2016 Table S1 uses never-smoker as the
   reference for the 3-level smoking categorical (CL multipliers theta_4 = 1.02
   for ex-smoker and theta_5 = 1.06 for current-smoker, both vs never).
   The packaged model uses the canonical SMOKE_NEVER + SMOKE_CURRENT pair with
-  former smoker as the reference (covariate-columns.md convention) and recodes
+  former smoker as the reference (data-raw/registers/covariates/ convention) and recodes
   the coefficients accordingly: cl_smoke_never = 1 / 1.02 = 0.9804 and
   cl_smoke_current = 1.06 / 1.02 = 1.0392. The model output is mathematically
   identical to the paper's encoding; only the reference category differs.

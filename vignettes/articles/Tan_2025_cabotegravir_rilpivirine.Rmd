@@ -105,7 +105,7 @@ ambiguity by arithmetic rather than by convention.
 | `lka` = `log(0.000972)` | ka 0.000972 1/h | Table 2, cabotegravir `k a (h-1)`; bootstrap 0.000978 [0.00069-0.00118] |
 | `lcl` = `log(0.136)` | CL/F 0.136 L/h/70 kg | Table 2, `CL/F (liters/h/70 kg)`; bootstrap 0.1361 [0.1167-0.1628] |
 | `lvc` = `log(9.28)` | V/F 9.28 L/70 kg | Table 2, `V/F (liters/70 kg)`; bootstrap 9.16 [5.95-17.77] |
-| `e_route_sc_ka` = `-0.563` | -56.3% on ka | Table 2, `Effect of subcutaneous location on k a (%)`; bootstrap -55.3 [-32.1 to -71.8] |
+| `cov_route_sc_ka` = `-0.563` | -56.3% on ka | Table 2, `Effect of subcutaneous location on k a (%)`; bootstrap -55.3 [-32.1 to -71.8] |
 | `etalka ~ 0.1089` | IIV ka 33% | Table 2, `IIV in k a  33 [35]`; `(33/100)^2` |
 | `etaiov_lka_1..3 ~ 0.0625` | IOV ka 25% | Table 2, `IOV in k a  25 [33]`; `(25/100)^2` |
 | `etalcl ~ 0.1089` | IIV CL/F 33% | Table 2, `IIV in CL/F 33 [16]`; `(33/100)^2` |
@@ -119,7 +119,7 @@ ambiguity by arithmetic rather than by convention.
 | `etaiov_lcl_1..3 ~ 0.0256` | IOV CL/F 16% | Table 2, `IOV in CL/F 16 [47]`; `(16/100)^2` |
 | `propSd` = `0.25` | RV 25% | Table 2, `RV 25 [20]` |
 | **Both** | | |
-| `e_wt_cl` = `fixed(0.75)`, `e_wt_vc` = `fixed(1)` | allometric exponents | **NOT in Tan 2025.** Reference weight 70 kg is from the Table 2 row headers themselves; the exponents are theory-based. See Assumptions and deviations. |
+| `cov_wt_cl` = `fixed(0.75)`, `cov_wt_vc` = `fixed(1)` | allometric exponents | **NOT in Tan 2025.** Reference weight 70 kg is from the Table 2 row headers themselves; the exponents are theory-based. See Assumptions and deviations. |
 | Occasion count = 3 | n/a | Tan 2025 Methods: "Participants were observed over 16 weeks, corresponding to 3 clinic appointments (8-week intervals) with corresponding injection administration" |
 | Residual error read as proportional | n/a | Inferred: Table 2 reports `RV` on the same `100 * sqrt(estimate)` percentage scale as the log-normal IIV rows, not in ng/mL. See Assumptions and deviations. |
 
@@ -142,10 +142,13 @@ ss_conc <- function(dose, ka, kel, vc, tau, t) {
     (exp(-kel * t) / (1 - exp(-kel * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
 }
 
+mod_cab_typ <- rxode2::zeroRe(mod_cab)
+mod_rpv_typ <- rxode2::zeroRe(mod_rpv)
+
 # One typical-value (zeroRe) solve of `nDose` injections, returning the profile
 # over the final interval together with the individual parameters rxode2
 # computed for it.
-solve_typical <- function(mod, dose, wt, route_sc, by = 12) {
+solve_typical <- function(mod_typ, dose, wt, route_sc, by = 12) {
   ev <-
     dplyr::bind_rows(
       data.frame(time = (seq_len(N_DOSE) - 1) * TAU, evid = 1L,
@@ -158,7 +161,7 @@ solve_typical <- function(mod, dose, wt, route_sc, by = 12) {
   ev$ROUTE_SC <- route_sc
   ev$OCC <- 1
   ev <- ev[order(ev$time, -ev$evid), ]
-  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev))
+  out <- as.data.frame(rxode2::rxSolve(mod_typ, ev))
   out[!is.na(out$Cc), ]
 }
 ```
@@ -174,7 +177,7 @@ grid <- tidyr::crossing(
 
 closed_form <- do.call(rbind, lapply(seq_len(nrow(grid)), function(i) {
   g <- grid[i, ]
-  mod <- if (g$drug == "Cabotegravir") mod_cab else mod_rpv
+  mod <- if (g$drug == "Cabotegravir") mod_cab_typ else mod_rpv_typ
   dose <- if (g$drug == "Cabotegravir") DOSE_CAB else DOSE_RPV
   s <- solve_typical(mod, dose, g$WT, g$ROUTE_SC)
   last <- s[nrow(s), ]
@@ -206,8 +209,8 @@ knitr::kable(
 ## The depot-location effect is exactly the published 56.3%
 
 ```{r gate-ka-ratio}
-ka_im <- solve_typical(mod_cab, DOSE_CAB, 70, 0)$ka[1]
-ka_sc <- solve_typical(mod_cab, DOSE_CAB, 70, 1)$ka[1]
+ka_im <- solve_typical(mod_cab_typ, DOSE_CAB, 70, 0)$ka[1]
+ka_sc <- solve_typical(mod_cab_typ, DOSE_CAB, 70, 1)$ka[1]
 stopifnot(abs((ka_sc / ka_im) - (1 - 0.563)) < 1e-9)
 c(ka_intramuscular = ka_im, ka_subcutaneous = ka_sc, ratio = ka_sc / ka_im)
 ```
@@ -219,9 +222,9 @@ by Thoueille et al, in fact, link slower absorption to higher trough
 concentrations."*
 
 ```{r gate-flipflop}
-p_cab_im <- solve_typical(mod_cab, DOSE_CAB, 70, 0)
-p_cab_sc <- solve_typical(mod_cab, DOSE_CAB, 70, 1)
-p_rpv    <- solve_typical(mod_rpv, DOSE_RPV, 70, 0)
+p_cab_im <- solve_typical(mod_cab_typ, DOSE_CAB, 70, 0)
+p_cab_sc <- solve_typical(mod_cab_typ, DOSE_CAB, 70, 1)
+p_rpv    <- solve_typical(mod_rpv_typ, DOSE_RPV, 70, 0)
 
 flip <- data.frame(
   Profile = c("Cabotegravir, intramuscular", "Cabotegravir, subcutaneous",
@@ -250,13 +253,13 @@ knitr::kable(flip, digits = 1,
 
 ```{r fig-profiles}
 prof <- dplyr::bind_rows(
-  dplyr::mutate(solve_typical(mod_cab, DOSE_CAB, 70, 0, by = 6),
+  dplyr::mutate(solve_typical(mod_cab_typ, DOSE_CAB, 70, 0, by = 6),
                 Drug = "Cabotegravir 600 mg", Depot = "Intramuscular"),
-  dplyr::mutate(solve_typical(mod_cab, DOSE_CAB, 70, 1, by = 6),
+  dplyr::mutate(solve_typical(mod_cab_typ, DOSE_CAB, 70, 1, by = 6),
                 Drug = "Cabotegravir 600 mg", Depot = "Subcutaneous"),
-  dplyr::mutate(solve_typical(mod_rpv, DOSE_RPV, 70, 0, by = 6),
+  dplyr::mutate(solve_typical(mod_rpv_typ, DOSE_RPV, 70, 0, by = 6),
                 Drug = "Rilpivirine 900 mg", Depot = "Intramuscular"),
-  dplyr::mutate(solve_typical(mod_rpv, DOSE_RPV, 70, 1, by = 6),
+  dplyr::mutate(solve_typical(mod_rpv_typ, DOSE_RPV, 70, 1, by = 6),
                 Drug = "Rilpivirine 900 mg", Depot = "Subcutaneous")
 ) |>
   dplyr::mutate(week = (time - (N_DOSE - 1) * TAU) / (24 * 7))
@@ -540,11 +543,11 @@ depot_mix <- function(mod, dose, wt, p_sc) {
   (1 - p_sc) * typ_trough(mod, dose, wt, 0) + p_sc * typ_trough(mod, dose, wt, 1)
 }
 
-cab_typ_m <- depot_mix(mod_cab, DOSE_CAB, WT_MALE,   P_SC[["Male"]])
-cab_typ_f <- depot_mix(mod_cab, DOSE_CAB, WT_FEMALE, P_SC[["Female"]])
+cab_typ_m <- depot_mix(mod_cab_typ, DOSE_CAB, WT_MALE,   P_SC[["Male"]])
+cab_typ_f <- depot_mix(mod_cab_typ, DOSE_CAB, WT_FEMALE, P_SC[["Female"]])
 # Rilpivirine has no depot-location effect, so only weight separates the sexes.
-rpv_typ_m <- typ_trough(mod_rpv, DOSE_RPV, WT_MALE,   0)
-rpv_typ_f <- typ_trough(mod_rpv, DOSE_RPV, WT_FEMALE, 0)
+rpv_typ_m <- typ_trough(mod_rpv_typ, DOSE_RPV, WT_MALE,   0)
+rpv_typ_f <- typ_trough(mod_rpv_typ, DOSE_RPV, WT_FEMALE, 0)
 
 c(cab_ratio = cab_typ_f / cab_typ_m, cab_observed_ratio = 1727 / 1292,
   rpv_ratio = rpv_typ_f / rpv_typ_m, rpv_observed_ratio = 62.5 / 53.0)
@@ -681,7 +684,7 @@ knitr::kable(claims, caption = "Published claims checked against the packaged mo
   encoding method. Three candidate mechanisms, none of which can be settled from
   the available sources: (i) the unstated dose -- a 17% overprediction is exactly what
   a 512 mg rather than 600 mg dose would give, and the model is linear in dose;
-  (ii) the unstated clearance exponent -- setting `e_wt_cl` to 1.0 instead of
+  (ii) the unstated clearance exponent -- setting `cov_wt_cl` to 1.0 instead of
   0.75 moves the typical male prediction from about 1498 to about 1404 ng/mL,
   but adopting it *because* it fits better would be tuning a parameter to a
   validation target and is not done; (iii) the paper's own fit sitting above its

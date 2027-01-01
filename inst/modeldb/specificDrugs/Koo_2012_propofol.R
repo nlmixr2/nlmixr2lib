@@ -146,7 +146,7 @@ Koo_2012_propofol <- function() {
     label("Log of effect-site propofol Ce50 at AGE = 43 years (ug/mL)")
     # Koo 2012 Table 2 'Final' Ce50 intercept at AGE = 43 = 1.15 ug/mL.
 
-    e_age_ec50 <- -0.0128
+    cov_age_ec50 <- -0.0128
     label("Additive linear AGE slope on Ce50; centred at AGE = 43 (ug/mL/year)")
     # Koo 2012 Table 2 'Final' Ce50 = 1.15 - 0.0128 * (AGE - 43).
 
@@ -154,7 +154,7 @@ Koo_2012_propofol <- function() {
     label("Log of Hill exponent lambda at AGE = 43 years (unitless)")
     # Koo 2012 Table 2 'Final' lambda intercept at AGE = 43 = 9.69.
 
-    e_age_hill <- -0.141
+    cov_age_hill <- -0.141
     label("Additive linear AGE slope on lambda; centred at AGE = 43 (1/year)")
     # Koo 2012 Table 2 'Final' lambda = 9.69 - 0.141 * (AGE - 43).
 
@@ -194,8 +194,8 @@ Koo_2012_propofol <- function() {
     #    additive-on-linear with log-normal IIV encoding is
     #    Chi_2018_propofol.R (additive WT on CL) and other PD-on-Ce
     #    models in the registry.
-    ec50 <- (exp(lec50) + e_age_ec50 * (AGE - 43)) * exp(etalec50)
-    hill <- exp(lhill) + e_age_hill * (AGE - 43)
+    ec50 <- (exp(lec50) + cov_age_ec50 * (AGE - 43)) * exp(etalec50)
+    hill <- exp(lhill) + cov_age_hill * (AGE - 43)
 
     # 3. Sigmoid Emax probability of recovery of consciousness (ROC). The
     #    source paper's formula is rendered as a non-decoded image in the

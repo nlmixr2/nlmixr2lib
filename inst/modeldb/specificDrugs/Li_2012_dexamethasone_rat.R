@@ -25,6 +25,8 @@ Li_2012_dexamethasone_rat <- function() {
     "prot_cyp3a1",
     "prot_cyp3a2"
   )
+  paper_specific_parameters <- c("ldur")
+
   paper_specific_residual_sds <- c(
     "propSd_mrna_cyp3a1",
     "propSd_mrna_cyp3a2",

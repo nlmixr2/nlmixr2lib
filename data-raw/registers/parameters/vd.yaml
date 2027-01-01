@@ -1,0 +1,10 @@
+names:
+- vd
+type: paper-named-param
+role: Apparent volume of distribution in 1-compartment K-PD parameterisations or paper-mechanistic
+  volume terms where the standard `vc` shape doesn't apply.
+example_models:
+- Bauer_2023_vwfFviii_humateP.R
+- Gomes_2017_gentamicin_standard.R
+gloss: canonical apparent volume of distribution
+section: Paper-named mechanistic parameters

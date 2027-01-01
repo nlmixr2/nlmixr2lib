@@ -1,0 +1,32 @@
+names:
+- lwdist
+type: log-transformed-pk
+role: 'Log-scale amplitude of an additive, dose-proportional elimination flux that
+  is active immediately after a dose and decays exponentially with time after dose,
+  standing in for a distribution phase in a model that carries no peripheral state:
+  `d/dt(central) <- -kel * central - D * wdist * exp(-kdist * tad())`. Units 1 / time,
+  since the flux is `dose * wdist`.'
+source_aliases:
+- alias: w
+  note: '`w` -- Braem 2026 Equation 21 and Table S2.'
+  from: bullet
+- alias: q
+  note: '`q` -- Braem 2026 Equation 20 (the same quantity; the paper switches symbol
+    between the ODE and its explicit solution).'
+  from: bullet
+example_models: Bram_2026_biexponential.R
+notes: 'Ratified 2026-09-02 with the Braem 2026 extraction (PMC13291805). Deliberately
+  **not** a member of the registered `cl_exp_` / `cl_time_` time-varying-clearance
+  families: those name a decaying component **of a clearance** that multiplies the
+  state, whereas this term is an additive, state-independent flux proportional to
+  the dose. Recording it as a clearance would be a category error visible to anyone
+  reading the register. The `dist` token names what the term means -- Braem 2026''s
+  own Discussion reads it as "an increased observed elimination from the central compartment
+  which corresponds to a distribution process until equilibration is reached" -- and
+  keeps it clear of the PD `hill` / `emax` namespace. Pairs 1:1 with `lkdist`. Because
+  the term carries no memory of previous doses, a model using it is valid for multiple
+  dosing only when each dose falls after the previous distribution phase completes;
+  the pseudo-compartment repair is in Braem 2026 Figure S2.'
+gloss: canonical log-transformed amplitude of a transient distribution-phase elimination
+  flux
+section: Bare structural PK parameters

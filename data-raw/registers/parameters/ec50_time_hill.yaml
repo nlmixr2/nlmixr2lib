@@ -1,0 +1,14 @@
+names:
+- ec50_time_hill
+type: paper-named-param
+role: Sigmoid steepness exponent of the same time-varying EC50 form. Log form
+source_aliases:
+- alias: g
+  note: '`g` / `gamma` -- used in `Zhang_2016_burosumab.R` (Zhang 2016 Table 3, glossed
+    "Hill'
+  from: bullet
+example_models: Zhang_2016_burosumab.R
+notes: Distinct from [[hill]], which is the sigmoidicity exponent on CONCENTRATION
+  in a
+gloss: canonical Hill coefficient of a sigmoidal-in-time EC50 change
+section: Paper-named mechanistic parameters

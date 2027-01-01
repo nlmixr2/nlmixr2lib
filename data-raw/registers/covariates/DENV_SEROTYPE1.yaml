@@ -1,0 +1,27 @@
+names:
+- DENV_SEROTYPE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the infecting dengue virus is serotype 1 (DENV-1), 0 = any other
+  serotype. Time-fixed per subject, typed by serotype-specific RT-qPCR or NS1 ELISA
+  at enrolment. One of a set of mutually exclusive `DENV_SEROTYPE<n>` indicators decomposed
+  from a single four-level serotype column, following the register's decomposed-binary
+  convention for multi-level categoricals; a model registers only the serotypes whose
+  effect it estimates, and the remaining serotypes form the reference group (all retained
+  indicators 0).
+reference_category: 0 (another serotype). In the founding model the reference group
+  is serotype 2 or 4 (`DENV_SEROTYPE1 = DENV_SEROTYPE3 = 0`).
+source_aliases:
+- alias: SERO
+  note: '`SERO` (four-level 1-4; `DENV_SEROTYPE1 = (SERO == 1)`) -- used in `Ding_2024_ivermectin.R`
+    (NONMEM `$INPUT` ''Serotype of dengue virus'').'
+  from: bullet
+example_models: Ding_2024_ivermectin.R
+notes: Dengue-specific. Register a `DENV_SEROTYPE2` / `DENV_SEROTYPE4` sibling when
+  a paper first estimates an effect for that serotype. Record which serotypes make
+  up the reference group in `covariateData[[DENV_SEROTYPE1]]$reference_category`,
+  because it differs between papers. Distinct from [[DENV_PRIMARY]], the primary-versus-secondary
+  infection indicator.
+gloss: canonical for infecting dengue virus serotype 1 indicator
+section: Infectious disease

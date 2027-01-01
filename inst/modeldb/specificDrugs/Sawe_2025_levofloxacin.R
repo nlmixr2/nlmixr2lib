@@ -79,7 +79,7 @@ Sawe_2025_levofloxacin <- function() {
         "deliberately avoided creatinine-clearance estimating equations",
         "because these are reported to inconsistently underestimate renal",
         "function in pregnancy (Sawe 2025 Methods). Power effect on CL,",
-        "CL_i = CL * (CREAT / 56.2)^e_creat_cl, where 56.2 umol/L is the",
+        "CL_i = CL * (CREAT / 56.2)^cov_creat_cl, where 56.2 umol/L is the",
         "cohort median (Table 1); the exponent is negative so higher serum",
         "creatinine gives lower clearance. Cohort range 25.3-110 umol/L",
         "(Table 1). Measured within +/- 2 weeks of the PK visit, not",
@@ -108,7 +108,7 @@ Sawe_2025_levofloxacin <- function() {
         "effect, and the authors note this as an advantage of the model,",
         "since the FFM and serum-creatinine covariates alone reproduce the",
         "intermediate postpartum exposures (Discussion). Multiplicative",
-        "fractional effect on CL, 1 + e_preg_cl * PREG, i.e. +38.1%",
+        "fractional effect on CL, 1 + cov_preg_cl * PREG, i.e. +38.1%",
         "(dOFV 58.4, 1 df, P < 0.001). Only third-trimester data were",
         "collected, so the model says nothing about earlier gestation.",
         "An alternative model that omits the serum-creatinine effect",
@@ -318,7 +318,7 @@ Sawe_2025_levofloxacin <- function() {
     # approaches 100% (Introduction) -- so CL and V are apparent oral
     # values and the BOV on F below is identifiable only as relative
     # dose-to-dose variability.
-    lnn     <- fixed(log(20)); label("Number of transit compartments N in the Savic chain (unitless)") # Sawe 2025 Table 2: NN = 20 (fixed); control stream $THETA 13 = 20 FIX
+    lntr     <- fixed(log(20)); label("Number of transit compartments N in the Savic chain (unitless)") # Sawe 2025 Table 2: NN = 20 (fixed); control stream $THETA 13 = 20 FIX
     lfdepot <- fixed(log(1));  label("Bioavailability F of the depot (unitless)")                      # Sawe 2025 Table 2: F = 1 (fixed); control stream $THETA 4 = 1 FIX
 
     # Allometric exponents on fat-free mass, both fixed to their
@@ -326,19 +326,19 @@ Sawe_2025_levofloxacin <- function() {
     # "Allometric scaling of clearance (with a fixed exponent of 0.75) and
     # volume of distribution (with a fixed exponent of 1)"). Reference
     # FFM 39.4 kg, the cohort median.
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on (FFM / 39.4) for CL (unitless)") # Sawe 2025 Methods; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75, TVFFM = 39.4
-    e_ffm_vc <- fixed(1);    label("Allometric exponent on (FFM / 39.4) for V (unitless)")  # Sawe 2025 Methods; control stream ALLMV_FFM  = (FFM/TVFFM)
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent on (FFM / 39.4) for CL (unitless)") # Sawe 2025 Methods; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75, TVFFM = 39.4
+    cov_ffm_vc <- fixed(1);    label("Allometric exponent on (FFM / 39.4) for V (unitless)")  # Sawe 2025 Methods; control stream ALLMV_FFM  = (FFM/TVFFM)
 
     # Covariate effects on clearance.
     # Pregnancy is a FRACTIONAL multiplier, not a log-scale effect: the
     # control stream reads "IF (PREGNANT.EQ.1) preg_CL = 1 + THETA(12)",
     # so +38.1% corresponds to a coefficient of 0.380866 applied as
-    # (1 + e_preg_cl * PREG), giving a CL multiplier of 1.381.
-    e_preg_cl  <-  0.380866; label("Fractional change in CL during third-trimester pregnancy (PREG = 1) relative to not pregnant (unitless)") # Sawe 2025 Table 2: effect of pregnancy on CL = +38.1% (95% CI +23.4% to +57.1%); control stream $THETA 12 = 0.380866
+    # (1 + cov_preg_cl * PREG), giving a CL multiplier of 1.381.
+    cov_preg_cl  <-  0.380866; label("Fractional change in CL during third-trimester pregnancy (PREG = 1) relative to not pregnant (unitless)") # Sawe 2025 Table 2: effect of pregnancy on CL = +38.1% (95% CI +23.4% to +57.1%); control stream $THETA 12 = 0.380866
     # Serum creatinine enters as a power exponent on the median-normalised
     # value, CL_i = CL * (sCr_i / sCr_median)^theta_sCr (Sawe 2025 Methods
     # equation, reproduced as supplementary inline equation m001).
-    e_creat_cl <- -0.366504; label("Power exponent on (CREAT / 56.2) for CL (unitless)")                                                      # Sawe 2025 Table 2: effect of serum creatinine on CL = -0.367 (95% CI -0.493 to -0.104); control stream $THETA 15 = -0.366504
+    cov_creat_cl <- -0.366504; label("Power exponent on (CREAT / 56.2) for CL (unitless)")                                                      # Sawe 2025 Table 2: effect of serum creatinine on CL = -0.367 (95% CI -0.493 to -0.104); control stream $THETA 15 = -0.366504
 
     # Between-subject variability. The final model retains BSV on CL only:
     # every other $OMEGA in the control stream (BSV on V, ka, F and on the
@@ -429,17 +429,17 @@ Sawe_2025_levofloxacin <- function() {
 
     # 3. Covariate effects on clearance.
     # Fractional pregnancy effect: multiplier 1.381 when PREG = 1.
-    preg_cl  <- 1 + e_preg_cl * PREG
+    preg_cl  <- 1 + cov_preg_cl * PREG
     # Power effect of serum creatinine, centred on the cohort median.
-    creat_cl <- (CREAT / 56.2)^e_creat_cl
+    creat_cl <- (CREAT / 56.2)^cov_creat_cl
 
     # 4. Individual structural PK parameters. Allometric scaling on
     # fat-free mass with reference 39.4 kg; BSV on CL only.
-    cl  <- exp(lcl + etalcl) * (FFM / 39.4)^e_ffm_cl * preg_cl * creat_cl
-    vc  <- exp(lvc)          * (FFM / 39.4)^e_ffm_vc
+    cl  <- exp(lcl + etalcl) * (FFM / 39.4)^cov_ffm_cl * preg_cl * creat_cl
+    vc  <- exp(lvc)          * (FFM / 39.4)^cov_ffm_vc
     ka  <- exp(lka  + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
     # Bioavailability is fixed at 1 as a typical value but still carries
     # the between-occasion variability described above.
     fbio <- exp(lfdepot + iov_fdepot)
@@ -471,7 +471,7 @@ Sawe_2025_levofloxacin <- function() {
     # gate, and it is what caught this.
     kel <- cl / vc
     f(depot)      <- 0
-    d/dt(depot)   <- transit(nn, mtt, fbio) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fbio) - ka * depot
     d/dt(central) <-                          ka * depot - kel * central
 
     # 6. Observation and error. Dose in mg and V in L give Cc in mg/L

@@ -102,7 +102,7 @@ str(readModelDb("Glerum_2018_gabapentin")()$population, give.attr = FALSE)
 | `etaiov_k21_*` | log(0.68^2 + 1) | Table 3, KPC BOV 68% |
 | `etaiov_kel_*` | log(0.34^2 + 1) | Table 3, Ke BOV 34% |
 | `addSd`, `propSd` | 0.02 mg/L, 0.0075 | Methods: assay SD = 0.02 + 0.0075 * concentration |
-| `lambdaSd` | 0.2990 mg/L | Discussion 'Model uncertainties': lambda fitted by NPAG |
+| `lambda_sd` | 0.2990 mg/L | Discussion 'Model uncertainties': lambda fitted by NPAG |
 | Error = sqrt(SD^2 + lambda^2) | -- | Methods, 'error = (SD2 + Lambda2)0.5' |
 | ODEs and `alag(depot)` | -- | Equation 3 |
 | `Cc = central / vc` | -- | Equation 3, `concentration_blood = ammnt_blood / vol_blood` |

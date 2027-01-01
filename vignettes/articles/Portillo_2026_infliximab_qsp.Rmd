@@ -1,0 +1,843 @@
+---
+title: "Infliximab and TNF-alpha QSP in IBD (Portillo 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab and TNF-alpha QSP in IBD (Portillo 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Portillo et al. (2026) developed a four-ODE quantitative systems pharmacology
+(QSP) model of infliximab binding to tumour necrosis factor-alpha (TNF-alpha)
+and competing with cell-surface TNF-alpha receptors in patients with active
+inflammatory bowel disease (IBD: Crohn's disease, CD, and ulcerative colitis,
+UC). Starting from the Jit et al. (2005) TNF-alpha receptor-binding model
+(System 2, without autocrine signalling), the authors replace constant
+TNF-alpha production `omega_1` with a steady-state-consistent dynamic
+production rate (Eq. 7) so that TNF-alpha suppression persists after infusion
+cessation. In the resulting four-ODE system (Eq. 8), direct free-TNF-alpha
+clearance `delta_1` cancels algebraically and the total TNF-alpha pool
+`L(t) + Rtot * r(t) + C(t)` is conserved exactly (Eq. 11). The authors also fit
+an inverted Hill function (Eq. 17) mapping pre-dose trough infliximab
+concentration `A_min` to infliximab clearance rate `delta_a`, and use it to
+update clearance discretely before each subsequent 4-week infusion.
+
+```{r model-load}
+mod <- readModelDb("Portillo_2026_infliximab_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Bull Math Biol (2026), doi:10.1007/s11538-026-01603-9](https://doi.org/10.1007/s11538-026-01603-9)
+* Open-access full text: [PMC12901222](https://pmc.ncbi.nlm.nih.gov/articles/PMC12901222/)
+
+# Population
+
+Portillo et al. (2026) is a deterministic mechanistic modeling study whose
+kinetic rate constants and baseline equilibria are assembled from published
+literature (Table 1 of the paper). No clinical subject-level dataset was fitted
+directly, so `population$n_subjects = 0`, and the model has neither
+inter-individual variability nor a residual-error structure; every parameter in
+`ini()` is wrapped in `fixed()`.
+
+Active disease states are anchored to serum TNF-alpha levels reported by
+Komatsu et al. (2001): untreated equilibrium `2.07e-11 M` in active Crohn's
+disease (`IBD_CD = 1`) and `1.40e-11 M` in active ulcerative colitis
+(`IBD_CD = 0`). The reference 350 mg dose corresponds to 5 mg/kg for a 70 kg
+adult (Fig. 4 caption), administered as a 2-hour continuous intravenous
+infusion (`omega_a* = 3.3713e-10 M/s`, from Klotz et al. 2007), with infliximab
+clearance rates spanning `[1.5, 5.0]e-6 1/s` (Klotz et al. 2007).
+
+The same information is available programmatically via
+`readModelDb("Portillo_2026_infliximab_qsp")()$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry carries an inline source comment in
+`inst/modeldb/specificDrugs/Portillo_2026_infliximab_qsp.R`. The table below
+collects all equations, parameters and initial conditions together with their
+exact source locations.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `d/dt(target)` (`dL/dt`) | n/a | M/s | Eq. (8); Appendix MATLAB `TNFmodel.m` |
+| `d/dt(occ_tnfr)` (`dr/dt`) | n/a | 1/s | Eq. (8); Appendix MATLAB `TNFmodel.m` |
+| `d/dt(central)` (`dA/dt`) | n/a | M/s | Eq. (8); Appendix MATLAB `TNFmodel.m` |
+| `d/dt(complex)` (`dC/dt`) | n/a | M/s | Eq. (8); Appendix MATLAB `TNFmodel.m` |
+| Conservation law `L + Rtot * r + C = P0` | n/a | M | Eqs. (10)-(12) |
+| `kel_hill = kel_max / (1 + (A_min / ic50_kel)^hill)` | n/a | 1/s | Eq. (17); Figs. 8-9 |
+| `lkel` (`log(delta_a)`) | `log(3.5e-6)` (`3.5e-6`) | 1/s | Table 1 `[1.5, 5]e-6 s^-1` (Klotz 2007); Appendix MATLAB `da = 3.5e-6` |
+| `kon` (`k_a`) | `1e6` | 1/(M*s) | Table 1 `10^6 M^-1 s^-1` (Northrup & Erickson 1992); MATLAB `ka = 1e6` |
+| `koff` (`k_-a`) | `1e-4` | 1/s | Table 1 `10^-4 s^-1` (Foote & Eisen 1995); MATLAB `kb = 1e-4` |
+| `kint` (`delta_c`) | `8.5e-7` | 1/s | Table 1 `8.5e-7 s^-1` (Wagner 1998); MATLAB `dc = 8.5e-7` |
+| `k1` (`k_1`) | `1.7e7` | 1/(M*s) | Table 1 `1.7e7 M^-1 s^-1` (Grell 1998); MATLAB `k1 = 1.7e7` |
+| `k2` (`k_-1`) | `5.5e-4` | 1/s | Table 1 `5.5e-4 s^-1` (Grell 1998); MATLAB `k2 = 5.5e-4` |
+| `rtot_tnfr` (`R_tot`) | `1.5e-10` | M | Table 1 `1.5e-10 M` (Imamura 1987); MATLAB `Rtot = 1.5e-10` |
+| `kint_tnfr` (`epsilon`) | `6e-4` | 1/s | Table 1 `6e-4 s^-1` (Mosselmans 1988); MATLAB `dr = 6e-4` |
+| `rbase_target_cd` (`L_0`, CD) | `4.35e-11` | M | Numerical experiments; Appendix MATLAB `L0 = 4.35e-11` |
+| `rbase_target_uc` (`L_0`, UC) | `2.75e-11` | M | Numerical experiments (`L0 = 2.75e-11 M` in UC) |
+| `rbase_occ_tnfr` (`r_0`) | `0.0827` | fraction | Numerical experiments; Appendix MATLAB `r0 = 0.0827` |
+| `kel_max` (`V`) | `6.8939e-6` | 1/s | Eq. (17); Figs. 8-9 captions (`V = 6.8939e-6`) |
+| `ic50_kel` (`K`) | `0.5809e-9` | M | Eq. (17); Figs. 8-9 captions (`K = 0.5809e-9`) |
+| `hill` (`n`) | `0.2590` | unitless | Eq. (17); Figs. 8-9 captions (`n = 0.2590`) |
+| 350 mg 2-h infusion (`omega_a*`) | `3.3713e-10` (`2.427336e-6` M over 7200 s) | M/s | Table 1 (Klotz 2007); Appendix MATLAB `dose = 3.3713e-10`, `T1 = 7200` |
+
+## Dimensional analysis
+
+Every state in Eq. (8) is either a molar concentration (`central`, `target`,
+`complex` in `M = mol/L`) or a dimensionless receptor-bound fraction
+(`occ_tnfr`), and time is in seconds (`s`). No volume of distribution appears
+in the ODEs; infusions enter `central` directly as concentration rate `M/s`
+(i.e. `amt` in `M` infused over `dur = 7200 s`).
+
+| ODE / derived term | Expression | Term units | Target units |
+|---|---|---|---|
+| `d/dt(target)` production from endocytosis | `kint_tnfr * occ_tnfr * rtot_tnfr` | `(1/s) * (fraction) * M = M/s` | `M/s` |
+| `d/dt(target)` production from complex loss | `kint * complex` | `(1/s) * M = M/s` | `M/s` |
+| `d/dt(target)` receptor binding / release | `-k1 * rtot_tnfr * (1 - occ_tnfr) * target + k2 * rtot_tnfr * occ_tnfr` | `(1/(M*s)) * M * 1 * M + (1/s) * M * 1 = M/s` | `M/s` |
+| `d/dt(target)` drug binding / release | `-kon * target * central + koff * complex` | `(1/(M*s)) * M * M + (1/s) * M = M/s` | `M/s` |
+| `d/dt(occ_tnfr)` binding, release, endocytosis | `k1 * (1 - occ_tnfr) * target - k2 * occ_tnfr - kint_tnfr * occ_tnfr` | `(1/(M*s)) * 1 * M + (1/s) * 1 = 1/s` | `1/s` |
+| `d/dt(central)` infusion, binding, clearance | `omega_a(t) - kon * target * central + koff * complex - kel * central` | `M/s + (1/(M*s)) * M * M + (1/s) * M = M/s` | `M/s` |
+| `d/dt(complex)` binding, release, clearance | `kon * target * central - koff * complex - kint * complex` | `(1/(M*s)) * M * M + (1/s) * M = M/s` | `M/s` |
+| `totalTnfPool` (Eq. 11 invariant) | `target + rtot_tnfr * occ_tnfr + complex` | `M + M * 1 + M = M` | `M` |
+| `kel_hill` (Eq. 17) | `kel_max / (1 + (central / ic50_kel)^hill)` | `(1/s) / (1 + (M / M)^1) = 1/s` | `1/s` |
+
+Symbolically, summing `d/dt(target) + rtot_tnfr * d/dt(occ_tnfr) + d/dt(complex)`
+cancels every term identically (endocytosis `+kint_tnfr * occ_tnfr * rtot_tnfr`
+against `-rtot_tnfr * kint_tnfr * occ_tnfr`, receptor binding/unbinding,
+drug-ligand binding/unbinding, and complex clearance `+kint * complex` against
+`-kint * complex`), proving `d/dt(totalTnfPool) == 0` for all `t >= 0`.
+
+# Mechanistic validation: untreated equilibrium, conservation and perturbation
+
+## Untreated equilibria and steady-state hold (Eq. 14 and Table 1)
+
+With no infliximab (`A = C = 0`), the reduced system (Eq. 14) has a unique
+biologically meaningful positive equilibrium `(L_2*, r_2*)` determined by the
+conserved pool `P_0 = L_0 + R_tot * r_0`:
+
+$$a = k_1 R_{tot}, \quad b = -k_1 (P_0 + R_{tot}) - k_{-1} - \varepsilon, \quad c = k_1 P_0,$$
+$$r_2^* = \frac{-b - \sqrt{b^2 - 4ac}}{2a}, \quad L_2^* = L_0 + R_{tot}(r_0 - r_2^*).$$
+
+We verify both the closed-form equilibrium and numerical convergence from
+`(L_0, r_0)`, plus steady-state hold when initialized directly at `(L_2*, r_2*)`
+and perturbation recovery from `0.5 * L_2*` and `2 * L_2*` at constant `P_0`.
+
+```{r equilibrium-and-conservation}
+th <- ui$theta
+Rtot <- th[["rtot_tnfr"]]
+k1_v <- th[["k1"]]
+k2_v <- th[["k2"]]
+eps_v <- th[["kint_tnfr"]]
+r0_v <- th[["rbase_occ_tnfr"]]
+
+calc_eq <- function(L0, r0 = r0_v) {
+  P0 <- L0 + Rtot * r0
+  a <- k1_v * Rtot
+  b <- -k1_v * (P0 + Rtot) - k2_v - eps_v
+  c_coef <- k1_v * P0
+  r2 <- (-b - sqrt(b^2 - 4 * a * c_coef)) / (2 * a)
+  L2 <- L0 + Rtot * (r0 - r2)
+  c(P0 = P0, r_eq = r2, L_eq = L2)
+}
+
+eq_cd <- calc_eq(th[["rbase_target_cd"]])
+eq_uc <- calc_eq(th[["rbase_target_uc"]])
+
+# Undosed simulation from (L0, r0) for CD and UC
+ev_undosed <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = c(0, 60, 600, 3600, 36000, 1e5),
+                 amt = NA_real_, evid = 0L, cmt = "target", IBD_CD = 1L),
+  tibble::tibble(id = 2L, time = c(0, 60, 600, 3600, 36000, 1e5),
+                 amt = NA_real_, evid = 0L, cmt = "target", IBD_CD = 0L)
+)
+sim_undosed <- rxode2::rxSolve(mod, ev_undosed, keep = "IBD_CD",
+                               rtol = 1e-10, atol = 1e-15,
+                               returnType = "data.frame")
+
+end_cd <- sim_undosed[sim_undosed$id == 1L & sim_undosed$time == 1e5, ]
+end_uc <- sim_undosed[sim_undosed$id == 2L & sim_undosed$time == 1e5, ]
+
+# Steady-state hold starting directly at (L_eq, r_eq) for CD
+ev_hold <- tibble::tibble(id = 1L, time = seq(0, 1e5, by = 5000),
+                          amt = NA_real_, evid = 0L, cmt = "target", IBD_CD = 1L)
+sim_hold <- rxode2::rxSolve(
+  mod, ev_hold,
+  params = c(rbase_target_cd = eq_cd[["L_eq"]], rbase_occ_tnfr = eq_cd[["r_eq"]]),
+  rtol = 1e-10, atol = 1e-15, returnType = "data.frame"
+)
+
+# Perturbation recovery at constant P0 (CD): displace L to 0.5*L_eq and 1.5*L_eq
+# while adjusting r0 = (P0 - L)/Rtot so the invariant P0 is preserved.
+perturb_L <- c(0.5 * eq_cd[["L_eq"]], 1.5 * eq_cd[["L_eq"]])
+perturb_r <- (eq_cd[["P0"]] - perturb_L) / Rtot
+ev_pert <- tibble::tibble(id = 1L, time = c(0, 60, 300, 1000, 5000, 20000),
+                          amt = NA_real_, evid = 0L, cmt = "target", IBD_CD = 1L)
+sim_p_low <- rxode2::rxSolve(
+  mod, ev_pert,
+  params = c(rbase_target_cd = perturb_L[1], rbase_occ_tnfr = perturb_r[1]),
+  rtol = 1e-10, atol = 1e-15, returnType = "data.frame"
+)
+sim_p_high <- rxode2::rxSolve(
+  mod, ev_pert,
+  params = c(rbase_target_cd = perturb_L[2], rbase_occ_tnfr = perturb_r[2]),
+  rtol = 1e-10, atol = 1e-15, returnType = "data.frame"
+)
+
+eq_tab <- tibble::tibble(
+  Disease = c("Active Crohn's disease (IBD_CD = 1)",
+              "Active ulcerative colitis (IBD_CD = 0)"),
+  `Published L_eq (M)` = c(2.07e-11, 1.40e-11),
+  `Analytic L2* (M)` = c(eq_cd[["L_eq"]], eq_uc[["L_eq"]]),
+  `Simulated L(1e5 s) (M)` = c(end_cd$freeTnf, end_uc$freeTnf),
+  `Analytic r2* (fraction)` = c(eq_cd[["r_eq"]], eq_uc[["r_eq"]]),
+  `Max |P(t) - P0| / P0` = c(
+    max(abs(sim_undosed$totalTnfPool[sim_undosed$id == 1L] / eq_cd[["P0"]] - 1)),
+    max(abs(sim_undosed$totalTnfPool[sim_undosed$id == 2L] / eq_uc[["P0"]] - 1))
+  )
+)
+knitr::kable(eq_tab, digits = 14,
+             caption = "Untreated TNF-alpha equilibria and Eq. (11) mass-conservation check.")
+
+# Deterministic gates: analytic vs simulated agreement, published Table 1 /
+# Appendix MATLAB anchors, steady-state hold, and perturbation recovery.
+stopifnot(
+  # Appendix MATLAB Leq = 2.0725e-11 M; Table 1 Leq^C = 2.07e-11 M
+  abs(eq_cd[["L_eq"]] / 2.0725e-11 - 1) < 1e-3,
+  # Table 1 Leq^UC = 1.40e-11 M (analytic is 1.4073e-11 M, <0.6% difference)
+  abs(eq_uc[["L_eq"]] / 1.40e-11 - 1) < 0.01,
+  # Numerical convergence matches analytic L2* to <1e-7 relative
+  abs(end_cd$freeTnf / eq_cd[["L_eq"]] - 1) < 1e-7,
+  abs(end_uc$freeTnf / eq_uc[["L_eq"]] - 1) < 1e-7,
+  # Steady-state hold: drift < 1e-8 relative over 100,000 s
+  max(abs(sim_hold$freeTnf / eq_cd[["L_eq"]] - 1)) < 1e-8,
+  max(abs(sim_hold$boundReceptorFrac / eq_cd[["r_eq"]] - 1)) < 1e-8,
+  # Mass-balance conservation L + Rtot*r + C = P0 holds to <1e-8 relative
+  max(eq_tab[["Max |P(t) - P0| / P0"]]) < 1e-8,
+  # Perturbation recovery from both sides returns to L2*
+  abs(tail(sim_p_low$freeTnf, 1) / eq_cd[["L_eq"]] - 1) < 1e-6,
+  abs(tail(sim_p_high$freeTnf, 1) / eq_cd[["L_eq"]] - 1) < 1e-6
+)
+```
+
+## Figure 3 -- Untreated equilibria versus initial conditions
+
+Figure 3 of Portillo et al. (2026) shows how the biologically meaningful
+untreated equilibrium `(L_2*, r_2*)` varies with `r_0` (at
+`L_0 = 4.35e-11 M`, panel a) and with `L_0` (at `r_0 = 0.0827`, panel b).
+
+```{r figure-3, fig.height = 3.8}
+# Replicates Figure 3 of Portillo et al. (2026).
+r0_grid <- seq(0, 0.15, length.out = 61)
+f3a <- dplyr::bind_rows(lapply(r0_grid, function(rv) {
+  e <- calc_eq(th[["rbase_target_cd"]], rv)
+  tibble::tibble(x = rv, L_eq = e[["L_eq"]], r_eq = e[["r_eq"]],
+                 panel = "(a) L0 = 4.35e-11 M vs r0")
+}))
+
+L0_grid <- 10^seq(-12, log10(5e-11), length.out = 61)
+f3b <- dplyr::bind_rows(lapply(L0_grid, function(lv) {
+  e <- calc_eq(lv, r0_v)
+  tibble::tibble(x = lv, L_eq = e[["L_eq"]], r_eq = e[["r_eq"]],
+                 panel = "(b) r0 = 0.0827 vs L0")
+}))
+
+p3a <- ggplot(f3a, aes(x, L_eq * 1e11)) +
+  geom_line(colour = "#1f77b4", linewidth = 0.9) +
+  labs(x = "r0 (fraction)", y = "TNF-alpha equilibrium (10^-11 M)",
+       title = "Figure 3(a) - Equilibrium TNF-alpha vs r0 (L0 = 4.35e-11 M)",
+       caption = "Replicates Figure 3(a) of Portillo et al. (2026).")
+
+p3b <- ggplot(f3b, aes(x, L_eq * 1e11)) +
+  geom_line(colour = "#1f77b4", linewidth = 0.9) +
+  scale_x_log10() +
+  labs(x = "L0 (M)", y = "TNF-alpha equilibrium (10^-11 M)",
+       title = "Figure 3(b) - Equilibrium TNF-alpha vs L0 (r0 = 0.0827)",
+       caption = "Replicates Figure 3(b) of Portillo et al. (2026).")
+
+print(p3a)
+print(p3b)
+```
+
+# Replicate published figures
+
+All dosing simulations below follow the Appendix MATLAB script: a 350 mg dose
+infused over 2 hours (`T1 = 7200 s`) delivers `omega_a* = 3.3713e-10 M/s`, i.e.
+`amt = 3.3713e-10 * 7200 = 2.427336e-6 M` with `dur = 7200 s` into `central`.
+Doses of 500 mg and 700 mg scale proportionally (`amt_350 * dose_mg / 350`).
+As in the Appendix script, the 4-week periodic cycle is
+`Tperiodo = T1 + T2 = 7200 + 28 * 24 * 3600 = 2,426,400 s` (4 weeks + 2 hours).
+
+```{r dosing-helpers}
+T1 <- 7200                     # 2-hour infusion duration (s)
+T2 <- 28 * 24 * 3600           # 4 weeks (s)
+Tper <- T1 + T2                # Appendix MATLAB Tperiodo = T1 + T2 (s)
+SEC_PER_WEEK <- 7 * 24 * 3600
+amt_350 <- 3.3713e-10 * T1     # 2.427336e-6 M per 350 mg 2-h infusion
+Leq_cd <- eq_cd[["L_eq"]]
+
+# Helper to build a dosing + observation event table for constant-clearance runs
+make_ev <- function(dose_times_s, t_end_s, dose_mg = 350, ibd_cd = 1L,
+                    step_s = 6 * 3600) {
+  amt <- amt_350 * (dose_mg / 350)
+  doses <- tibble::tibble(
+    id = 1L, time = dose_times_s, amt = amt, dur = T1,
+    evid = 1L, cmt = "central", IBD_CD = ibd_cd
+  )
+  # Include exact pre-dose troughs and end-of-infusion peaks alongside the grid
+  obs_times <- sort(unique(c(
+    0,
+    seq(0, t_end_s, by = step_s),
+    dose_times_s,
+    dose_times_s + T1,
+    pmax(dose_times_s - 1, 0),
+    t_end_s
+  )))
+  obs_times <- obs_times[obs_times >= 0 & obs_times <= t_end_s]
+  obs <- tibble::tibble(
+    id = 1L, time = obs_times, amt = NA_real_, dur = NA_real_,
+    evid = 0L, cmt = "central", IBD_CD = ibd_cd
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+```
+
+## Figure 4 -- Induction and maintenance regimen (weeks 0, 2, 6, 10)
+
+Figure 4 simulates 5 mg/kg (350 mg for a 70 kg patient) administered as a
+2-hour infusion at weeks 0, 2, 6, and 10 in active Crohn's disease with
+`delta_a = 3.5e-6 1/s`.
+
+```{r figure-4}
+# Replicates Figure 4 of Portillo et al. (2026).
+dose_w02610 <- c(0, 2, 6, 10) * SEC_PER_WEEK
+ev_f4 <- make_ev(dose_w02610, t_end_s = 10 * SEC_PER_WEEK, dose_mg = 350)
+sim_f4 <- rxode2::rxSolve(mod, ev_f4, rtol = 1e-10, atol = 1e-15,
+                          maxsteps = 1e5, returnType = "data.frame")
+
+# Conservation law holds under active dosing as well
+stopifnot(
+  max(abs(sim_f4$totalTnfPool / eq_cd[["P0"]] - 1)) < 1e-7,
+  all(sim_f4$Cc >= -1e-12),
+  all(sim_f4$freeTnf > 0)
+)
+
+# Shorter interval (week 0->2) gives lower pre-dose TNF-alpha than week 2->6
+tnf_w2 <- max(sim_f4$freeTnf[sim_f4$time > T1 & sim_f4$time < 2 * SEC_PER_WEEK])
+tnf_w6 <- max(sim_f4$freeTnf[sim_f4$time > 2 * SEC_PER_WEEK + T1 &
+                               sim_f4$time < 6 * SEC_PER_WEEK])
+stopifnot(tnf_w2 < tnf_w6, tnf_w2 < 5e-13, tnf_w6 > 1e-12)
+
+sim_f4 |>
+  dplyr::mutate(week = time / SEC_PER_WEEK) |>
+  dplyr::select(week, Cc, freeTnf) |>
+  tidyr::pivot_longer(c(Cc, freeTnf), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species,
+                                        Cc = "Infliximab",
+                                        freeTnf = "TNF-alpha")) |>
+  dplyr::filter(conc > 0) |>
+  ggplot(aes(week, conc, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = Leq_cd, colour = "black", linewidth = 0.6) +
+  scale_colour_manual(values = c("Infliximab" = "red", "TNF-alpha" = "blue")) +
+  scale_y_log10(limits = c(1e-15, 1e-5)) +
+  labs(x = "Time (weeks)", y = "Concentration (M)", colour = NULL,
+       title = "Figure 4 - 350 mg infliximab at weeks 0, 2, 6, 10 (delta_a = 3.5e-6 1/s)",
+       caption = "Replicates Figure 4 of Portillo et al. (2026). Black line: untreated CD TNF-alpha equilibrium.") +
+  theme(legend.position = "bottom")
+```
+
+## Figures 5 and 6 -- High versus low infliximab clearance (350 mg q4w)
+
+Figures 5 and 6 simulate 350 mg every 4 weeks (three cycles, weeks 0, 4, 8)
+across four constant clearance rates: high clearance (`3.5e-6` and `4.5e-6 1/s`,
+Fig. 5) and low clearance (`1.5e-6` and `2.5e-6 1/s`, Fig. 6).
+
+```{r figures-5-6, fig.height = 5.5}
+# Replicates Figures 5 and 6 of Portillo et al. (2026).
+ev_q4w <- make_ev(c(0, Tper, 2 * Tper), t_end_s = 3 * Tper, dose_mg = 350)
+da_panel <- c(1.5e-6, 2.5e-6, 3.5e-6, 4.5e-6)
+panel_labels <- c(
+  "Fig. 6(a): delta_a = 1.5e-6 1/s (low)",
+  "Fig. 6(b): delta_a = 2.5e-6 1/s (low)",
+  "Fig. 5(a): delta_a = 3.5e-6 1/s (high)",
+  "Fig. 5(b): delta_a = 4.5e-6 1/s (high)"
+)
+
+sim_f56 <- dplyr::bind_rows(lapply(seq_along(da_panel), function(i) {
+  s <- rxode2::rxSolve(mod, ev_q4w, params = c(lkel = log(da_panel[i])),
+                       rtol = 1e-10, atol = 1e-15, maxsteps = 1e5,
+                       returnType = "data.frame")
+  s$da <- da_panel[i]
+  s$panel <- panel_labels[i]
+  s
+})) |>
+  dplyr::mutate(panel = factor(panel, levels = panel_labels))
+
+# Quantitative checks matching Figure 5 and Figure 6 captions
+post_init <- sim_f56[sim_f56$time >= T1, ]
+peak_tnf <- post_init |>
+  dplyr::group_by(da, panel) |>
+  dplyr::summarise(
+    inflix_max_M = max(Cc),
+    inflix_min_M = min(Cc),
+    tnf_min_M = min(freeTnf),
+    tnf_max_M = max(freeTnf),
+    .groups = "drop"
+  )
+
+peak_tnf |>
+  dplyr::rename(
+    "Clearance delta_a (1/s)" = da,
+    "Panel" = panel,
+    "Max infliximab (M)" = inflix_max_M,
+    "Min infliximab (M)" = inflix_min_M,
+    "Min TNF-alpha (M)" = tnf_min_M,
+    "Max TNF-alpha (M)" = tnf_max_M
+  ) |>
+  knitr::kable(digits = 15,
+               caption = "Peak and trough concentrations across clearance rates (Figs. 5-6).")
+
+stopifnot(
+  # Fig. 6(a) caption: "TNF-alpha values are always less than 10^-13 M"
+  peak_tnf$tnf_max_M[peak_tnf$da == 1.5e-6] < 1e-13,
+  # Fig. 6(b) caption: "TNF-alpha values are always less than 10^-12 M"
+  peak_tnf$tnf_max_M[peak_tnf$da == 2.5e-6] < 1e-12,
+  # Fig. 5(a)-(b): TNF-alpha peak rises monotonically toward untreated Leq (2.07e-11 M)
+  all(diff(peak_tnf$tnf_max_M) > 0),
+  peak_tnf$tnf_max_M[peak_tnf$da == 4.5e-6] > 1e-11,
+  peak_tnf$tnf_max_M[peak_tnf$da == 4.5e-6] < Leq_cd
+)
+
+sim_f56 |>
+  dplyr::mutate(week = time / SEC_PER_WEEK) |>
+  dplyr::select(panel, week, Cc, freeTnf) |>
+  tidyr::pivot_longer(c(Cc, freeTnf), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species,
+                                        Cc = "Infliximab",
+                                        freeTnf = "TNF-alpha")) |>
+  dplyr::filter(conc > 0) |>
+  ggplot(aes(week, conc, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = Leq_cd, colour = "black", linewidth = 0.5) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_colour_manual(values = c("Infliximab" = "red", "TNF-alpha" = "blue")) +
+  scale_y_log10(limits = c(1e-15, 1e-5)) +
+  labs(x = "Time (weeks)", y = "Concentration (M)", colour = NULL,
+       title = "Figures 5 and 6 - 350 mg infliximab q4w across clearance rates",
+       caption = "Replicates Figures 5 and 6 of Portillo et al. (2026).") +
+  theme(legend.position = "bottom")
+```
+
+## Figures 7 and 8 -- Clearance sweep and inverted Hill fit (Eq. 17)
+
+Figure 7 sweeps `delta_a` from `1.5e-6` to `5.0e-6 1/s` for 350 mg q4w and
+records the peak and trough envelope of infliximab and TNF-alpha. Figure 8
+plots `delta_a` against the resulting trough infliximab concentration `A_min`
+and overlays the inverted Hill curve (Eq. 17, evaluated directly by `kel_hill`).
+
+```{r figures-7-8, fig.height = 4}
+# Replicates Figures 7 and 8 of Portillo et al. (2026).
+da_grid <- seq(1.5e-6, 5.0e-6, by = 0.25e-6)
+ev_sweep <- make_ev(c(0, Tper, 2 * Tper), t_end_s = 3 * Tper,
+                    dose_mg = 350, step_s = 12 * 3600)
+
+sweep_f7 <- dplyr::bind_rows(lapply(da_grid, function(da_v) {
+  s <- rxode2::rxSolve(mod, ev_sweep, params = c(lkel = log(da_v)),
+                       rtol = 1e-10, atol = 1e-15, maxsteps = 1e5,
+                       returnType = "data.frame")
+  # Evaluate over the third dosing cycle (post-infusion to pre-dose trough)
+  cyc <- s[s$time >= 2 * Tper + T1 & s$time <= 3 * Tper, ]
+  trough_row <- cyc[which.min(cyc$Cc), ]
+  tibble::tibble(
+    da = da_v,
+    inflix_max = max(cyc$Cc),
+    inflix_min = trough_row$Cc,
+    tnf_max = max(cyc$freeTnf),
+    tnf_min = min(cyc$freeTnf),
+    kel_hill_pred = trough_row$kel_hill
+  )
+}))
+
+# Check Figure 7 alignment: at da = 2.0e-6 1/s, trough infliximab sits near
+# the 3 mg/L therapeutic threshold (~2.0e-8 M) and peak TNF-alpha sits near
+# 2.6e-13 M (Fig. 7 caption).
+row_da2 <- sweep_f7[abs(sweep_f7$da - 2.0e-6) < 1e-12, ]
+stopifnot(
+  nrow(row_da2) == 1L,
+  row_da2$inflix_min > 1.5e-8, row_da2$inflix_min < 2.5e-8,
+  row_da2$tnf_max > 2.0e-13, row_da2$tnf_max < 3.5e-13,
+  # Check Figure 8 inverted Hill fit agrees with the model curve within 6%
+  max(abs(sweep_f7$kel_hill_pred / sweep_f7$da - 1)) < 0.06
+)
+
+# Figure 7
+p7 <- ggplot(sweep_f7, aes(x = da * 1e6)) +
+  geom_ribbon(aes(ymin = inflix_min, ymax = inflix_max),
+              fill = "red", alpha = 0.2) +
+  geom_line(aes(y = inflix_max), colour = "red", linewidth = 0.8) +
+  geom_line(aes(y = inflix_min), colour = "red", linewidth = 0.8) +
+  geom_ribbon(aes(ymin = tnf_min, ymax = tnf_max),
+              fill = "cyan3", alpha = 0.35) +
+  geom_line(aes(y = tnf_max), colour = "blue", linewidth = 0.8) +
+  geom_line(aes(y = tnf_min), colour = "blue", linewidth = 0.8) +
+  geom_hline(yintercept = Leq_cd, colour = "black", linewidth = 0.7) +
+  geom_hline(yintercept = 2.0e-8, colour = "green3", linetype = "dashed", linewidth = 0.7) +
+  geom_hline(yintercept = 2.6e-13, colour = "cyan4", linetype = "dashed", linewidth = 0.7) +
+  scale_y_log10(limits = c(1e-15, 1e-5)) +
+  labs(x = "Infliximab clearance rate delta_a (10^-6 1/s)",
+       y = "TNF-alpha and infliximab variation (M)",
+       title = "Figure 7 - Concentration envelopes vs clearance rate (350 mg q4w)",
+       caption = "Replicates Figure 7 of Portillo et al. (2026). Green dashed: 3 mg/L (~2.0e-8 M); cyan dashed: 2.6e-13 M TNF-alpha.")
+
+# Figure 8
+p8 <- ggplot(sweep_f7, aes(x = inflix_min * 1e8)) +
+  geom_line(aes(y = da * 1e6, colour = "Model (Fig. 7)"), linewidth = 1.0) +
+  geom_line(aes(y = kel_hill_pred * 1e6, colour = "Inverse Hill fit (Eq. 17)"),
+            linetype = "dashed", linewidth = 1.0) +
+  scale_colour_manual(values = c("Model (Fig. 7)" = "red",
+                                 "Inverse Hill fit (Eq. 17)" = "black")) +
+  labs(x = "Minimum infliximab concentration A_min (10^-8 M)",
+       y = "Clearance rate delta_a (10^-6 1/s)", colour = NULL,
+       title = "Figure 8 - Clearance rate vs trough infliximab concentration",
+       caption = "Replicates Figure 8 of Portillo et al. (2026).") +
+  theme(legend.position = "bottom")
+
+print(p7)
+print(p8)
+```
+
+## Figure 9 and Table 2 -- One-year variable clearance (Eq. 17)
+
+In the adaptive variable-clearance simulations of Figure 9 and Table 2,
+`delta_a` starts at `delta_a^0` and is held constant across each 4-week cycle;
+immediately before each subsequent dose it is updated from the pre-dose trough
+concentration using the packaged Eq. (17) output `kel_hill`.
+
+```{r figure-9-and-table-2, fig.height = 6.2}
+# Replicates Figure 9 and Table 2 of Portillo et al. (2026).
+run_adaptive <- function(da0, dose_mg, n_doses = 12L, ibd_cd = 1L,
+                         return_traj = FALSE, step_s = 12 * 3600) {
+  da_cur <- da0
+  L_cur <- if (ibd_cd == 1L) th[["rbase_target_cd"]] else th[["rbase_target_uc"]]
+  r_cur <- th[["rbase_occ_tnfr"]]
+  A_cur <- 0
+  C_cur <- 0
+  amt <- amt_350 * (dose_mg / 350)
+
+  obs_grid <- if (return_traj) {
+    sort(unique(c(0, T1, seq(0, Tper, by = step_s), Tper)))
+  } else {
+    c(0, T1, Tper)
+  }
+  ev1 <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = 0, amt = amt, dur = T1,
+                   evid = 1L, cmt = "central", IBD_CD = ibd_cd),
+    tibble::tibble(id = 1L, time = obs_grid, amt = NA_real_, dur = NA_real_,
+                   evid = 0L, cmt = "central", IBD_CD = ibd_cd)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+
+  trajs <- vector("list", n_doses)
+  troughs <- numeric(n_doses)
+  for (k in seq_len(n_doses)) {
+    s1 <- rxode2::rxSolve(
+      mod, ev1,
+      params = c(
+        lkel = log(da_cur),
+        rbase_target_cd = L_cur,
+        rbase_target_uc = L_cur,
+        rbase_occ_tnfr = r_cur
+      ),
+      inits = c(central = A_cur, complex = C_cur),
+      rtol = 1e-10, atol = 1e-15, maxsteps = 1e5,
+      returnType = "data.frame"
+    )
+    last <- s1[nrow(s1), ]
+    troughs[k] <- last$Cc
+    if (return_traj) {
+      s1$time_total <- s1$time + (k - 1L) * Tper
+      trajs[[k]] <- s1
+    }
+    L_cur <- last$target
+    r_cur <- last$occ_tnfr
+    A_cur <- last$central
+    C_cur <- last$complex
+    da_cur <- last$kel_hill
+  }
+
+  list(
+    troughs = troughs,
+    traj = if (return_traj) dplyr::bind_rows(trajs) else NULL
+  )
+}
+
+# Figure 9: active CD, da0 = 3.5e-6 1/s, 350 / 500 / 700 mg q4w for 1 year
+doses_f9 <- c(350, 500, 700)
+f9_runs <- lapply(doses_f9, function(d) run_adaptive(3.5e-6, d, 12L, 1L, TRUE))
+names(f9_runs) <- paste0(doses_f9, " mg")
+
+# Threshold 3 mg/L -> 2.0806e-8 M (using paper's implied 144.19 kDa scale)
+thresh_M <- 3e-3 / (350e-3 / amt_350)
+
+# Verify Figure 9 outcomes
+w_350 <- which(f9_runs[["350 mg"]]$troughs >= thresh_M)
+w_500 <- which(f9_runs[["500 mg"]]$troughs >= thresh_M)
+w_700 <- which(f9_runs[["700 mg"]]$troughs >= thresh_M)
+stopifnot(
+  # Fig. 9(a): 350 mg does not reach therapeutic level in 1 year (12 doses)
+  length(w_350) == 0L,
+  # Fig. 9(b) caption: "nine doses were required to reach the therapeutic level"
+  length(w_500) > 0L, w_500[1] == 9L,
+  # Fig. 9(c): 700 mg crosses therapeutic threshold at week 20-24 (5-6 doses)
+  length(w_700) > 0L, w_700[1] %in% c(5L, 6L)
+)
+
+# Also verify UC behaves closely to CD (paper narrative after Fig. 9)
+uc_500 <- run_adaptive(3.5e-6, 500, 12L, ibd_cd = 0L, return_traj = FALSE)
+w_uc_500 <- which(uc_500$troughs >= thresh_M)
+stopifnot(length(w_uc_500) > 0L, abs(w_uc_500[1] - w_500[1]) <= 1L)
+
+sim_f9 <- dplyr::bind_rows(lapply(names(f9_runs), function(nm) {
+  f9_runs[[nm]]$traj |>
+    dplyr::mutate(regimen = nm, week = time_total / SEC_PER_WEEK)
+})) |>
+  dplyr::mutate(regimen = factor(regimen, levels = c("350 mg", "500 mg", "700 mg")))
+
+sim_f9 |>
+  dplyr::select(regimen, week, Cc, freeTnf) |>
+  tidyr::pivot_longer(c(Cc, freeTnf), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = dplyr::recode(species,
+                                        Cc = "Infliximab",
+                                        freeTnf = "TNF-alpha")) |>
+  dplyr::filter(conc > 0) |>
+  ggplot(aes(week, conc, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = thresh_M, colour = "green3", linewidth = 0.6) +
+  geom_hline(yintercept = 2.6e-13, colour = "cyan3", linewidth = 0.6) +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_colour_manual(values = c("Infliximab" = "red", "TNF-alpha" = "blue")) +
+  scale_y_log10(limits = c(1e-15, 1e-5)) +
+  labs(x = "Time (weeks)", y = "Concentration (M)", colour = NULL,
+       title = "Figure 9 - One-year adaptive variable clearance in CD (delta_a^0 = 3.5e-6 1/s)",
+       caption = "Replicates Figure 9 of Portillo et al. (2026). Green: 3 mg/L threshold; cyan: 2.6e-13 M TNF-alpha.") +
+  theme(legend.position = "bottom")
+```
+
+```{r table-2}
+# Reproduce Table 2 across initial clearance rates (12 q4w doses = 1 year)
+da0_vec <- c(2.0e-6, 2.5e-6, 3.0e-6, 3.5e-6, 4.0e-6, 4.5e-6, 5.0e-6)
+first_dose <- function(da0, dmg) {
+  tr <- run_adaptive(da0, dmg, n_doses = 12L, ibd_cd = 1L, return_traj = FALSE)$troughs
+  w <- which(tr >= thresh_M)
+  if (length(w) == 0L) "-" else as.character(w[1])
+}
+
+tab2 <- tibble::tibble(
+  da0_1e6 = da0_vec * 1e6,
+  sim_350 = vapply(da0_vec, first_dose, character(1), dmg = 350),
+  sim_500 = vapply(da0_vec, first_dose, character(1), dmg = 500),
+  sim_700 = vapply(da0_vec, first_dose, character(1), dmg = 700),
+  pub_350 = c("2", "12", "-", "(not in Table 2)", "-", "-", "-"),
+  pub_500 = c("1", "3", "9", "9 (Fig. 9b)", "12", "-", "-"),
+  pub_700 = c("1", "2", "6", "6 (Fig. 9c)", "8", "10", "11")
+)
+
+tab2 |>
+  dplyr::rename(
+    "Initial delta_a^0 (10^-6 1/s)" = da0_1e6,
+    "Sim 350 mg" = sim_350,
+    "Sim 500 mg" = sim_500,
+    "Sim 700 mg" = sim_700,
+    "Paper 350 mg" = pub_350,
+    "Paper 500 mg" = pub_500,
+    "Paper 700 mg" = pub_700
+  ) |>
+  knitr::kable(caption = "Doses (q4w, up to 12 doses) required to reach the 3 mg/L therapeutic trough under Eq. (17) adaptive clearance, compared with Table 2 and Figure 9 of Portillo et al. (2026).")
+```
+
+# PKNCA validation
+
+Portillo et al. (2026) do not report an NCA table, so there is no published NCA
+reference for `ncaComparisonTable()`. Instead, we compute a descriptive PKNCA
+summary over the first 4-week dosing interval (`0` to `Tper = 2,426,400 s`) for
+a 350 mg 2-hour infusion across the four clearance rates of Figures 5-6 and
+confirm that the PKNCA apparent terminal half-life matches the analytic linear
+expectation `log(2) / delta_a` (because free infliximab concentration vastly
+exceeds TNF-alpha concentration, target-mediated clearance is negligible
+compared with linear clearance `delta_a`).
+
+```{r pknca}
+# Simulate a single 350 mg 2-h infusion over one 4-week interval across 4
+# clearance strata (four deterministic virtual subjects with disjoint IDs).
+da_nca <- c(1.5e-6, 2.5e-6, 3.5e-6, 4.5e-6)
+trt_labels <- sprintf("da = %.1fe-6 1/s", da_nca * 1e6)
+
+obs_nca_t <- sort(unique(c(
+  0,
+  seq(0, T1, by = 900),
+  seq(T1, 7 * 86400, by = 6 * 3600),
+  seq(7 * 86400, Tper, by = 12 * 3600),
+  Tper
+)))
+
+sim_nca_all <- dplyr::bind_rows(lapply(seq_along(da_nca), function(i) {
+  ev_i <- dplyr::bind_rows(
+    tibble::tibble(id = i, time = 0, amt = amt_350, dur = T1,
+                   evid = 1L, cmt = "central", IBD_CD = 1L),
+    tibble::tibble(id = i, time = obs_nca_t, amt = NA_real_, dur = NA_real_,
+                   evid = 0L, cmt = "central", IBD_CD = 1L)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  s <- rxode2::rxSolve(mod, ev_i, params = c(lkel = log(da_nca[i])),
+                       rtol = 1e-10, atol = 1e-15, maxsteps = 1e5,
+                       returnType = "data.frame")
+  s$id <- i
+  s$treatment <- trt_labels[i]
+  s
+}))
+
+stopifnot(all(sim_nca_all$Cc >= -1e-12, na.rm = TRUE))
+
+sim_nca <- sim_nca_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (keeps the solved t = 0 row if already present)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- tibble::tibble(
+  id = seq_along(da_nca),
+  time = 0,
+  amt = amt_350,
+  duration = T1,
+  treatment = trt_labels
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             duration = "duration")
+
+intervals <- data.frame(
+  start = 0,
+  end = Tper,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    da = da_nca[match(treatment, trt_labels)],
+    expected_thalf_day = log(2) / da / 86400,
+    sim_thalf_day = half.life / 86400,
+    cmax_uM = cmax * 1e6,
+    tmax_h = tmax / 3600,
+    auclast_uM_day = auclast * 1e6 / 86400,
+    aucinf_uM_day = aucinf.obs * 1e6 / 86400
+  )
+
+nca_wide |>
+  dplyr::select(treatment, cmax_uM, tmax_h, auclast_uM_day, aucinf_uM_day,
+                sim_thalf_day, expected_thalf_day) |>
+  dplyr::rename(
+    "Clearance stratum" = treatment,
+    "Cmax (uM)" = cmax_uM,
+    "Tmax (h)" = tmax_h,
+    "AUC0-tau (uM*day)" = auclast_uM_day,
+    "AUCinf (uM*day)" = aucinf_uM_day,
+    "PKNCA t1/2 (day)" = sim_thalf_day,
+    "log(2)/delta_a (day)" = expected_thalf_day
+  ) |>
+  knitr::kable(digits = 3,
+               caption = "PKNCA summary of the first 350 mg 2-h infusion across clearance strata.")
+
+# Verify Tmax = 2 h, Cmax agrees with infusion analytic expectation, and
+# terminal half-life matches log(2)/delta_a within 1%.
+cmax_analytic <- (amt_350 / T1) * (1 - exp(-da_nca * T1)) / da_nca
+stopifnot(
+  all(abs(nca_wide$tmax_h - 2) < 1e-6),
+  all(abs(nca_wide$cmax / cmax_analytic - 1) < 0.01),
+  all(abs(nca_wide$sim_thalf_day / nca_wide$expected_thalf_day - 1) < 0.01)
+)
+```
+
+# Assumptions, deviations and errata
+
+* **Concentration-unit dosing (`M = mol/L`).** Eq. (8) of Portillo et al.
+  (2026) tracks free infliximab directly as a molar concentration `A(t)` with
+  no explicit volume of distribution; Table 1 and the Appendix MATLAB script
+  specify a 350 mg 2-hour infusion as `omega_a* = 3.3713e-10 M/s` for
+  `T1 = 7200 s` (`2.427336e-6 M` total molar input, implying an effective
+  scaling of `350 mg / 2.427336e-6 M = 1.4419e8 mg/M`, i.e., infliximab's
+  ~144.2 kDa amino-acid molecular weight in a 1 L reference volume). Rather
+  than introducing an unprinted volume or molecular weight into the ODEs, the
+  packaged model sets `units$dosing = "M"` and documents the linear conversion
+  (`amt = 2.427336e-6 * dose_mg / 350`, `dur = 7200`).
+* **Free TNF-alpha clearance `delta_1` cancels out of Eq. (8).** Table 1 lists
+  `delta_1 = 1e-5 1/s` (Smith et al. 1990), which appears in the baseline Jit
+  (2005) system (Eq. 2). Substituting Eq. (7) into Eq. (2) cancels `-delta_1 L`
+  identically, and the Appendix MATLAB script comments it out (`%d1 = 1e-5`).
+  Consequently `delta_1` is not an active parameter of `Portillo_2026_infliximab_qsp`.
+* **Dosing period in the Appendix MATLAB script.** The Appendix code defines
+  `T1 = 7200` (2 hours), `T2 = 28*24*3600` (4 weeks) and `Tperiodo = T1 + T2`
+  (4 weeks + 2 hours = `2,426,400 s`), so the infusion occurs during the first
+  2 hours of each `Tperiodo` cycle. The vignette uses this exact period to
+  match Figures 5-9.
+* **Prose versus figure/table dose label ("750 mg" vs "700 mg").** Two
+  sentences in the body text introducing Figure 9 and the UC comparison mention
+  a "750 mg" dose, whereas Figure 9(c)'s panel title, Figure 9(c)'s caption,
+  and Table 2 all state "700 mg". The simulations above use 700 mg, matching
+  Figure 9(c) and Table 2.
+* **Minor sensitivity in Table 2 dose counts.** Under the exact Appendix ODE
+  and Eq. (17) constants, the Figure 9(a)-(c) trajectories at
+  `delta_a^0 = 3.5e-6 1/s` match the published panels closely (350 mg does not
+  reach 3 mg/L in 12 doses; 500 mg crosses 3 mg/L on dose 9; 700 mg crosses at
+  dose 5-6). Across the broader Table 2 grid, our simulated counts for
+  `delta_a^0 = 3.5e-6` match the paper's Figure 9 caption (9 and 5-6 doses),
+  while at `delta_a^0 = 2.0e-6` and `2.5e-6` for 350 mg our exact trough sits
+  just below the `2.08e-8 M` threshold where Table 2 reports 2 and 12 doses
+  (and Table 2's row labelled `3e-6` reports the same 9 and 6 dose counts that
+  Figure 9 reports for `3.5e-6`, with no `3.5e-6` row present in Table 2). Both
+  simulated and published counts are reported side by side in the Table 2
+  comparison above.
+* **Discrete interval update for Eq. (17).** In the paper, `delta_a` is held
+  constant over each 4-week dosing interval and updated discretely before each
+  subsequent dose using `delta_a(A_min)` from Eq. (17). The packaged model
+  exposes `kel_hill` as an algebraic output of `model()` so users can either
+  run constant-clearance simulations directly via `rxSolve()` or update `lkel`
+  between intervals using `kel_hill` (as shown in the Figure 9 chunk).
+* **No inter-individual variability or residual error.** Consistent with the
+  deterministic QSP formulation of Portillo et al. (2026), no random effects or
+  residual-error terms are fabricated.
+* **Errata check.** No correction notice or erratum was present in the PMC JATS
+  XML record (PMC12901222.1) as of 2026-12-09.

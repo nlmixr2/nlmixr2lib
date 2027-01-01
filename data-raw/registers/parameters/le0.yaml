@@ -1,0 +1,23 @@
+names:
+- le0
+type: paper-named-param
+role: Log-transformed baseline (drug-free) value of a PD response, e.g., baseline
+  T4/T1 twitch ratio in neuromuscular blockade PK-PD models (`E0 = exp(le0)`). Distinct
+  from `lrbase`, which is the log-transformed steady-state baseline for indirect-response
+  / turnover models with explicit `kin` / `kout`. Use `le0` when the source paper
+  reports a non-turnover PD baseline (a typical T4/T1 ratio, a typical pre-treatment
+  biomarker level) that enters the sigmoid Emax expression as an additive baseline
+  plus the maximum-effect-bounded modulation. Inside `model` the bare name is `e0`.
+source_aliases:
+- alias: lE0
+  note: '`lE0`, `lTOF0` -- equivalent paper notation.'
+  from: bullet
+example_models:
+- Kleijn_2011_sugammadex_rocuronium.R
+- Wijk_2026_rifampicin.R
+- Guan_2020_oxitriptan.R
+notes: Distinct from `lrbase` (turnover-state steady-state baseline). When `Emax =
+  E0` is forced in the sigmoid (the standard NMB parameterisation), the readout decreases
+  monotonically from `E0` toward 0 as the effect-compartment concentration rises.
+gloss: canonical log-transformed PD baseline parameter
+section: Paper-named mechanistic parameters

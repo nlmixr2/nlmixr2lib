@@ -611,7 +611,7 @@ that would require the individual NONMEM EBEs.
 
 - **`CRCL` stored under the canonical name despite NOT being
   BSA-normalized.** The canonical `CRCL` entry in
-  `inst/references/covariate-columns.md` accepts either MDRD- or
+  `data-raw/registers/covariates/` accepts either MDRD- or
   CKD-EPI-estimated GFR or BSA-normalized measured creatinine
   clearance (mL/min/1.73 m^2). Hanberg 2018 instead uses the raw
   Cockcroft-Gault formula in mL/min (NOT BSA-normalized). Following
@@ -619,7 +619,7 @@ that would require the individual NONMEM EBEs.
   `Shekar_2014_meropenem.R` (also raw Cockcroft-Gault), the model
   stores the source `eCLCr` column under `CRCL`, with the raw
   status documented in `covariateData[[CRCL]]$notes`. The published
-  slope `e_crcl_cl = 0.0460` is dimensioned in L/h per (mL/min),
+  slope `cov_crcl_cl = 0.0460` is dimensioned in L/h per (mL/min),
   not unitless, and absorbs the units conversion internally; no
   in-model conversion of CRCL to L/h is performed (unlike Shekar
   2014, which uses a dimensionless slope and applies the unit

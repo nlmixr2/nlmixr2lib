@@ -1,0 +1,13 @@
+names:
+- amt_fo
+type: bare-pk
+role: 'Bare counterpart of `lamt_fo`: the maximum amount of a dose absorbed by the
+  first-order arm of a parallel zero-/first-order absorption model, giving `ffo =
+  min(1, amt_fo / dose)`.'
+source_aliases:
+- alias: AK1
+  note: '`AK1` -- Wojciechowski 2022 notation.'
+  from: bullet
+example_models: Wojciechowski_2022_abrocitinib.R
+gloss: canonical bare first-order absorbed-amount cap
+section: Bare structural PK parameters

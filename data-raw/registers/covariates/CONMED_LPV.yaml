@@ -1,0 +1,36 @@
+names:
+- CONMED_LPV
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is receiving concomitant lopinavir as part of an antiretroviral
+  regimen at the observation, 0 = not on lopinavir. Captures the LPV-ritonavir DDI
+  on ritonavir apparent oral clearance: when LPV/r is co-administered, ritonavir CL/F
+  is roughly 2.7-fold higher than when ritonavir is given without lopinavir (Kappelhoff
+  2005 attributes the increase to lopinavir-driven enzyme induction superimposed on
+  ritonavir''s own CYP3A4 inhibition). Distinct from the joint rifampicin + super-boosted-LPV/r
+  4:4 indicator `CONMED_RIF_LPVR4` and from the cholesterol-surrogate use in `Archary_2018_lopinavir.R`;
+  this canonical is the binary "is the subject on lopinavir at all" flag, not a regimen-specific
+  contrast.'
+reference_category: 0 (no concomitant lopinavir).
+source_aliases:
+- alias: LPV
+  note: '`LPV` -- used in `Kappelhoff_2005_ritonavir.R` (paper Results equation following
+    Table 2: `CL/F = 10.5 * 2.72^LPV`).'
+  from: bullet
+example_models:
+- Kappelhoff_2005_ritonavir.R
+- Hoglund_2015_lumefantrine.R
+- Hoglund_2015_artemether.R
+- Kay_2020_lumefantrine.R
+- Francis_2020_lumefantrine.R
+notes: Follows the `CONMED_*` concomitant-medication pattern (`CONMED_AZA`, `CONMED_RIF`,
+  `CONMED_EFV`, `CONMED_CBZ`, `CONMED_AMIO`, etc.). The Kappelhoff 2005 cohort tested
+  concomitant saquinavir and indinavir on the same parameter via the same univariate
+  procedure; neither was retained, so this canonical captures the only co-PI covariate
+  kept in that paper's final model. Time-fixed within an evaluated regimen in the
+  source cohort (the dataset records baseline LPV/r vs non-LPV/r assignment); a time-varying
+  form is permitted for cohorts with on / off regimen transitions and should be documented
+  in `covariateData[[CONMED_LPV]]$notes`.
+gloss: canonical for concomitant lopinavir co-administration indicator
+section: Concomitant / prior medication

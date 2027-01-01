@@ -34,7 +34,7 @@ Schoemaker_2018_levetiracetam <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (baseline / off-treatment)",
-      notes = "Source column Q2 (renamed to canonical TRT_PHASE; new entry registered alongside this model in inst/references/covariate-columns.md). The .ctl computes LE = LS0 + Q2 * LTRTE, so TRT_PHASE multiplies the entire treatment effect (placebo + drug). New canonical because Q2 the column name collides with the canonical PK parameter q2 (inter-compartmental clearance to peripheral2).",
+      notes = "Source column Q2 (renamed to canonical TRT_PHASE; new entry registered alongside this model in data-raw/registers/covariates/). The .ctl computes LE = LS0 + Q2 * LTRTE, so TRT_PHASE multiplies the entire treatment effect (placebo + drug). New canonical because Q2 the column name collides with the canonical PK parameter q2 (inter-compartmental clearance to peripheral2).",
       source_name = "Q2"
     ),
     PDV = list(
@@ -111,7 +111,7 @@ Schoemaker_2018_levetiracetam <- function() {
     lemax   <- -3.13;        label("Typical log Emax; Emax drug effect on log rate; negative because increased exposure suppresses count (unitless)") # Output_real_P241.res TH 5
     lec50   <- 3.45;         label("Typical log EC50 of LEV; exp(lec50) approximately 31.5 mg/L (mg/L)") # Output_real_P241.res TH 6
     lovdp   <- -2.24;        label("Typical log overdispersion alpha (log of NB dispersion) for the negative-binomial likelihood (unitless)")  # Output_real_P241.res TH 7
-    bc_shape <- 0.442;       label("Box-Cox shape parameter for the IIV transform on the baseline-rate eta (unitless)") # Output_real_P241.res TH 8
+    boxcox_baseline_rate <- 0.442;       label("Box-Cox shape parameter for the IIV transform on the baseline-rate eta (unitless)") # Output_real_P241.res TH 8
     p_responder <- 0.335;    label("Mixture probability of 'responder' subpopulation; 1 - p_responder is the 'placebo-like' subpopulation (fraction)") # Output_real_P241.res TH 9
 
     # FIXED pediatric offsets -- the .ctl declares four 'Peds on ...' THETAs
@@ -153,7 +153,7 @@ Schoemaker_2018_levetiracetam <- function() {
     # would degenerate to ETA1 itself (log-normal), at bc_shape = 1 it
     # would be exp(ETA1) - 1. nlmixr2 evaluates the expression element-
     # wise, so the same form transfers verbatim.
-    bc_eta_rbase <- (exp(etalrbase)^bc_shape - 1) / bc_shape
+    bc_eta_rbase <- (exp(etalrbase)^boxcox_baseline_rate - 1) / boxcox_baseline_rate
 
     # Subject-level log baseline seizure rate, with the pediatric offset.
     ls0_subject <- lrbase + bc_eta_rbase + CHILD * lbase_ped

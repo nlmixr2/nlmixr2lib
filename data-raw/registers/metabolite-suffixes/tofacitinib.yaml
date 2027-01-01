@@ -1,0 +1,13 @@
+names:
+- tofacitinib
+role: 'Tofacitinib as the comparator drug inside a model named for another JAK inhibitor,
+  with its own PK subsystem and potency: `depot_tofacitinib`, `central_tofacitinib`,
+  `lka_tofacitinib`, `lcl_tofacitinib`, `lvc_tofacitinib`, `lec50_tofacitinib`, `Cc_tofacitinib`.'
+example_models:
+- Mohamed_2020_upadacitinib_pstat3.R
+- Mohamed_2020_upadacitinib_pstat5.R
+notes: Full INN rather than an abbreviation (`tofa`), matching the recent sibling-drug
+  entries. The drug a model is named for keeps the bare names. A model of tofacitinib
+  alone uses the bare names, never this suffix.
+gloss: canonical tofacitinib sibling-drug suffix
+section: JAK-inhibitor comparator sibling-drug suffixes

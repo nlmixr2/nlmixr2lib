@@ -76,19 +76,19 @@ White **female** receiving a 400 mg **capsule**, no CYP3A4 inhibitor, CrCL
 | `lvp` (Vp/F) | 12.1 L | Table 2 "V p / F (L)", RSE 10.5% |
 | `lka` (Ka, capsule) | 0.740 /h | Table 2 "K a (1/h)", RSE 6.9% |
 | `ltlag` (Tlag, capsule) | 0.32 h | Table 2 "T lag (h)", RSE 4.0% |
-| `e_dose_fdepot` (dose on Frel) | -0.495 | Table 2 "Dose on F rel", RSE 5.1%; Table 2 note; Table S3 |
+| `cov_dose_fdepot` (dose on Frel) | -0.495 | Table 2 "Dose on F rel", RSE 5.1%; Table 2 note; Table S3 |
 | `Frel = (max(DOSE,200)/400)^-0.495` | n/a | Table 2 note; Table S3 |
-| `e_alp_cl` | -0.208 | Table 2 "Effect on CL / ALKP", RSE 27.5%; Table S3 `(ALKP/68)^-0.208` |
-| `e_crcl_cl` | 0.222 | Table 2 "Effect on CL / CrCL", RSE 26.5%; Table S3 `(CrCL/112)^0.222` |
-| `e_sexf_cl` (male effect) | 0.139 | Table 2 "Effect on CL / Male", RSE 32.8%; Table S3 `x exp[0.139] if Male` |
-| `e_conmed_cyp3a4_inh_mod_cl` | -0.273 | Table 2 "Effect on CL / Moderate CYP3A4", RSE 18.8% |
-| `e_conmed_cyp3a4_inh_strong_cl` | -1.069 | Table 2 "Effect on CL / Strong CYP3A4", RSE 10.0% |
-| `e_race_black_vc` | 0.309 | Table 2 "Effect on Vc / Black or African American", RSE 18.4% |
-| `e_race_asian_vc` | 0.265 | Table 2 "Effect on Vc / Asian", RSE 48.4% |
-| `e_form_tablet_ka` | -0.306 | Table 2 "Effect on K a / Tablet", RSE 34.8% |
-| `e_form_crushed_tablet_ka` | 0.080 | Table 2 "Effect on K a / Crushed tablet", RSE 159.1% |
-| `e_form_tablet_tlag` | -0.269 | Table 2 "Effect on T lag / Tablet", RSE 29.1% |
-| `e_form_crushed_tablet_tlag` | -1.175 | Table 2 "Effect on T lag / Crushed tablet", RSE 28.7% |
+| `cov_alp_cl` | -0.208 | Table 2 "Effect on CL / ALKP", RSE 27.5%; Table S3 `(ALKP/68)^-0.208` |
+| `cov_crcl_cl` | 0.222 | Table 2 "Effect on CL / CrCL", RSE 26.5%; Table S3 `(CrCL/112)^0.222` |
+| `cov_sexf_cl` (male effect) | 0.139 | Table 2 "Effect on CL / Male", RSE 32.8%; Table S3 `x exp[0.139] if Male` |
+| `cov_conmed_cyp3a4_inh_mod_cl` | -0.273 | Table 2 "Effect on CL / Moderate CYP3A4", RSE 18.8% |
+| `cov_conmed_cyp3a4_inh_strong_cl` | -1.069 | Table 2 "Effect on CL / Strong CYP3A4", RSE 10.0% |
+| `cov_race_black_vc` | 0.309 | Table 2 "Effect on Vc / Black or African American", RSE 18.4% |
+| `cov_race_asian_vc` | 0.265 | Table 2 "Effect on Vc / Asian", RSE 48.4% |
+| `cov_form_tablet_ka` | -0.306 | Table 2 "Effect on K a / Tablet", RSE 34.8% |
+| `cov_form_crushed_tablet_ka` | 0.080 | Table 2 "Effect on K a / Crushed tablet", RSE 159.1% |
+| `cov_form_tablet_tlag` | -0.269 | Table 2 "Effect on T lag / Tablet", RSE 29.1% |
+| `cov_form_crushed_tablet_tlag` | -1.175 | Table 2 "Effect on T lag / Crushed tablet", RSE 28.7% |
 | `etalcl` (variance) | 0.156 | Table 2 "Variance CL", RSE 8.7% (IIV 39.5% = `sqrt(0.156)`) |
 | `etalvc` (variance) | 0.234 | Table 2 "Variance V c", RSE 11.3% (IIV 48.4% = `sqrt(0.234)`) |
 | `etalka` (variance) | 0.474 | Table 2 "Variance K a", RSE 10.2% (IIV 68.9% = `sqrt(0.474)`) |

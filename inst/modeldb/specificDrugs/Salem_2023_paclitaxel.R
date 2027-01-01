@@ -113,16 +113,16 @@ Salem_2023_paclitaxel <- function() {
     lkmtr <- fixed(log(0.83)); label("Paclitaxel Michaelis-Menten constant of distribution KMTR in women (umol/L)") # Appendix S1: KMTR = 0.83 * 2.11^SEX
     lk21 <- fixed(log(1.15)); label("Paclitaxel first-order return rate K21, first peripheral -> central, in women (1/h)") # Appendix S1: K21 = 1.15 * 0.893^SEX
 
-    e_bsa_vp2 <- fixed(1.17); label("Power exponent of (BSA / 1.8) on Vp (unitless)") # Appendix S1: (BSA/1.8)^1.17
-    e_bsa_q2 <- fixed(0.724); label("Power exponent of (BSA / 1.8) on Q (unitless)") # Appendix S1: (BSA/1.8)^0.724
-    e_sexm_vmax <- fixed(1.2); label("Multiplicative male effect on VMEL, applied as e_sexm_vmax^(1 - SEXF) (unitless)") # Appendix S1: 1.2^SEX
-    e_bsa_vmax <- fixed(0.842); label("Power exponent of (BSA / 1.8) on VMEL (unitless)") # Appendix S1: (BSA/1.8)^0.842
-    e_tbili_vmax <- fixed(-0.167); label("Power exponent of (TBILI / 7 umol/L) on VMEL (unitless)") # Appendix S1: (BILIRUBIN/7)^(-0.167)
-    e_age_vmax <- fixed(-0.352); label("Power exponent of (AGE / 56 years) on VMEL (unitless)") # Appendix S1: (AGE/56)^(-0.352)
-    e_sexm_vmtr <- fixed(1.2); label("Multiplicative male effect on VMTR, applied as e_sexm_vmtr^(1 - SEXF) (unitless)") # Appendix S1: 1.2^SEX
-    e_bsa_vmtr <- fixed(0.911); label("Power exponent of (BSA / 1.8) on VMTR (unitless)") # Appendix S1: (BSA/1.8)^0.911
-    e_sexm_kmtr <- fixed(2.11); label("Multiplicative male effect on KMTR, applied as e_sexm_kmtr^(1 - SEXF) (unitless)") # Appendix S1: 2.11^SEX
-    e_sexm_k21 <- fixed(0.893); label("Multiplicative male effect on K21, applied as e_sexm_k21^(1 - SEXF) (unitless)") # Appendix S1: 0.893^SEX
+    cov_bsa_vp2 <- fixed(1.17); label("Power exponent of (BSA / 1.8) on Vp (unitless)") # Appendix S1: (BSA/1.8)^1.17
+    cov_bsa_q2 <- fixed(0.724); label("Power exponent of (BSA / 1.8) on Q (unitless)") # Appendix S1: (BSA/1.8)^0.724
+    cov_sexm_vmax <- fixed(1.2); label("Multiplicative male effect on VMEL, applied as cov_sexm_vmax^(1 - SEXF) (unitless)") # Appendix S1: 1.2^SEX
+    cov_bsa_vmax <- fixed(0.842); label("Power exponent of (BSA / 1.8) on VMEL (unitless)") # Appendix S1: (BSA/1.8)^0.842
+    cov_tbili_vmax <- fixed(-0.167); label("Power exponent of (TBILI / 7 umol/L) on VMEL (unitless)") # Appendix S1: (BILIRUBIN/7)^(-0.167)
+    cov_age_vmax <- fixed(-0.352); label("Power exponent of (AGE / 56 years) on VMEL (unitless)") # Appendix S1: (AGE/56)^(-0.352)
+    cov_sexm_vmtr <- fixed(1.2); label("Multiplicative male effect on VMTR, applied as cov_sexm_vmtr^(1 - SEXF) (unitless)") # Appendix S1: 1.2^SEX
+    cov_bsa_vmtr <- fixed(0.911); label("Power exponent of (BSA / 1.8) on VMTR (unitless)") # Appendix S1: (BSA/1.8)^0.911
+    cov_sexm_kmtr <- fixed(2.11); label("Multiplicative male effect on KMTR, applied as cov_sexm_kmtr^(1 - SEXF) (unitless)") # Appendix S1: 2.11^SEX
+    cov_sexm_k21 <- fixed(0.893); label("Multiplicative male effect on K21, applied as cov_sexm_k21^(1 - SEXF) (unitless)") # Appendix S1: 0.893^SEX
 
     # ---- Carboplatin PK (fixed; Appendix S1 @pre block, Figure S2A) ----
     lcl_carboplatin <- fixed(log(7.38)); label("Carboplatin clearance CL (L/h)") # Appendix S1: cl = 7.38
@@ -155,14 +155,14 @@ Salem_2023_paclitaxel <- function() {
     # bilirubin 7 umol/L, age 56 years; SEX = 1 - SEXF) ----
     sexm <- 1 - SEXF
     vc <- exp(lvc)
-    vp2 <- exp(lvp2) * (BSA / 1.8)^e_bsa_vp2
-    q2 <- exp(lq2) * (BSA / 1.8)^e_bsa_q2
-    vmax <- exp(lvmax) * e_sexm_vmax^sexm * (BSA / 1.8)^e_bsa_vmax *
-      (TBILI / 7)^e_tbili_vmax * (AGE / 56)^e_age_vmax
+    vp2 <- exp(lvp2) * (BSA / 1.8)^cov_bsa_vp2
+    q2 <- exp(lq2) * (BSA / 1.8)^cov_bsa_q2
+    vmax <- exp(lvmax) * cov_sexm_vmax^sexm * (BSA / 1.8)^cov_bsa_vmax *
+      (TBILI / 7)^cov_tbili_vmax * (AGE / 56)^cov_age_vmax
     km <- exp(lkm)
-    vmtr <- exp(lvmtr) * e_sexm_vmtr^sexm * (BSA / 1.8)^e_bsa_vmtr
-    kmtr <- exp(lkmtr) * e_sexm_kmtr^sexm
-    k21 <- exp(lk21) * e_sexm_k21^sexm
+    vmtr <- exp(lvmtr) * cov_sexm_vmtr^sexm * (BSA / 1.8)^cov_bsa_vmtr
+    kmtr <- exp(lkmtr) * cov_sexm_kmtr^sexm
+    k21 <- exp(lk21) * cov_sexm_k21^sexm
 
     # ---- Carboplatin PK ----
     cl_carboplatin <- exp(lcl_carboplatin)

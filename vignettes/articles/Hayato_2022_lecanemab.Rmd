@@ -47,6 +47,12 @@ mods <- lapply(mod_names, function(nm) rxode2::rxode(readModelDb(nm)))
 * Citation: `r mods$pk$reference`
 * Article: <https://doi.org/10.1002/psp4.12862> (open access; supplementary
   Texts S1-S4 hold the four NONMEM control streams)
+* Conference abstract: Hayato S, Takenaka O, Sreerama Reddy SH, Reyderman L,
+  Koyama A, Swanson C, Yasuda S, Hussein Z. Population pharmacokinetics and
+  exposure-response analyses of amyloid PET SUVr and plasma biomarkers
+  Abeta42/40 ratio and p-tau181 for lecanemab in subjects with early Alzheimer's
+  disease. PAGE 30 (2022) Abstr 9960.
+  <https://www.page-meeting.org/?abstract=9960>
 
 # Population
 

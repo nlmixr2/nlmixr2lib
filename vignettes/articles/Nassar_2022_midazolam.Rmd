@@ -22,6 +22,11 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Nassar_2022_midazolam"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Nassar_2022_midazolam"))$description`
 * Article: <https://doi.org/10.1007/s40262-022-01175-6> (open access, CC BY-NC 4.0)
+* Conference abstract: Nassar Y, Mikus G, Huisinga W, Michelet R, Kloft C.
+  Quantifying the dynamics of the modulatory effect of CYP3A perpetrators on
+  hepatic CYP3A activity using a nonlinear mixed-effects model of microdosed
+  midazolam and its metabolite 1-hydroxymidazolam. PAGE 29 (2021) Abstr 9619.
+  <https://www.page-meeting.org/?abstract=9619>
 
 Nassar et al. gave 24 healthy adults an intravenous microdose of midazolam as a
 bolus followed by a constant-rate infusion, and 2 h later a single CYP3A
@@ -71,10 +76,10 @@ The same information is available programmatically via
 | `lcl_1ohm` | log(264) L/h | Table 1 'CL 1'-OH-MDZ' |
 | `lvc_1ohm` | log(300) L | Table 1 'V 1'-OH-MDZ' |
 | `fm` | 0.92 (fixed) | Table 1 'Fm', footnote b; Methods 2.3.1 |
-| `e_conmed_voriconazole_oral_cl_t0to1` ... `_t7to8` | -0.399, -0.290, -0.238, -0.319, -0.639, -0.540, -0.706, -0.694 | Table 1 'Oral voriconazole' |
-| `e_conmed_voriconazole_iv_cl_t0to1` ... `_t7to8` | -0.166, -0.111, -0.152, -0.364, -0.393, -0.611, -0.583 | Table 1 'Intravenous voriconazole' |
-| `e_conmed_efv_cl_t0to2` ... `_t5to6` | 0.150, 0.591, 0.560, 0.285, 0.333 | Table 1 'Efavirenz' |
-| `e_conmed_rifampicin_cl_t22to24` ... `_t30to34` | 0.279, 0.176, 0.237, 0.467, 0.102 | Table 1 'Rifampicin' |
+| `cov_conmed_voriconazole_oral_cl_t0to1` ... `_t7to8` | -0.399, -0.290, -0.238, -0.319, -0.639, -0.540, -0.706, -0.694 | Table 1 'Oral voriconazole' |
+| `cov_conmed_voriconazole_iv_cl_t0to1` ... `_t7to8` | -0.166, -0.111, -0.152, -0.364, -0.393, -0.611, -0.583 | Table 1 'Intravenous voriconazole' |
+| `cov_conmed_efv_cl_t0to2` ... `_t5to6` | 0.150, 0.591, 0.560, 0.285, 0.333 | Table 1 'Efavirenz' |
+| `cov_conmed_rifampicin_cl_t22to24` ... `_t30to34` | 0.279, 0.176, 0.237, 0.467, 0.102 | Table 1 'Rifampicin' |
 | `etalcl`, `etalvc`, `etalcl_1ohm`, `etalvc_1ohm` | 0.04685, 0.08563, 0.16246, 0.14773 | Table 1 IIV 21.9, 29.9, 42.0, 39.9 %CV, as log(CV^2 + 1) |
 | `propSd`, `propSd_1ohm` | 0.126, 0.226 | Table 1 residual variability 12.6 and 22.6 %CV |
 

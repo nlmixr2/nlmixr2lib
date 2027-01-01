@@ -94,11 +94,11 @@ CohenWolkowiez_2014_piperacillin <- function() {
     lvc <- log(0.42);  label("Typical V per kg body weight (L/kg)")                       # Cohen-Wolkowiez 2014 Table 3: typical V  value 0.42  L/kg (RSE 9.6%)
 
     # Allometric exponents (Cohen-Wolkowiez 2014 Table 2 base model and Population PK model building paragraph)
-    e_wt_cl <- fixed(1.0); label("Linear WT exponent on CL (unitless)")  # Population PK model building paragraph: WT exponent fixed at 1
-    e_wt_vc <- fixed(1.0); label("Linear WT exponent on V (unitless)")   # Population PK model building paragraph: WT exponent fixed at 1
+    cov_wt_cl <- fixed(1.0); label("Linear WT exponent on CL (unitless)")  # Population PK model building paragraph: WT exponent fixed at 1
+    cov_wt_vc <- fixed(1.0); label("Linear WT exponent on V (unitless)")   # Population PK model building paragraph: WT exponent fixed at 1
 
     # PMA maturation exponent on CL (Cohen-Wolkowiez 2014 Table 3 final piperacillin model)
-    e_page_cl <- 1.76; label("Power exponent on (PMA / 33 weeks) for CL (unitless)")  # Cohen-Wolkowiez 2014 Table 3: PMA covariate 1.76 (RSE 33.6%)
+    cov_page_cl <- 1.76; label("Power exponent on (PMA / 33 weeks) for CL (unitless)")  # Cohen-Wolkowiez 2014 Table 3: PMA covariate 1.76 (RSE 33.6%)
 
     # ===== IIV (Cohen-Wolkowiez 2014 Table 3 final piperacillin model) =====
     # Exponential (log-normal) IIV; CV%-to-variance: omega^2 = log(1 + CV^2)
@@ -123,11 +123,11 @@ CohenWolkowiez_2014_piperacillin <- function() {
 
     # Cohen-Wolkowiez 2014 Table 2 / Table 3 final piperacillin CL covariate equation:
     #   CL = theta_CL * WT^1 * (PMA / 33)^COVPMA
-    fpma <- (pma_wk / 33)^e_page_cl
+    fpma <- (pma_wk / 33)^cov_page_cl
 
     # ----- Individual PK parameters (Cohen-Wolkowiez 2014 Table 3 final piperacillin model) -----
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * fpma
-    vc <- exp(lvc)          * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * fpma
+    vc <- exp(lvc)          * WT^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

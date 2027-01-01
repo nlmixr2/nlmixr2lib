@@ -1,0 +1,433 @@
+---
+title: "Marbofloxacin PK/PD against Pasteurella multocida in piglets (Zeng 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Marbofloxacin PK/PD against Pasteurella multocida in piglets (Zeng 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zeng 2017 evaluates the in vivo antimicrobial activity of **marbofloxacin**, a
+veterinary third-generation fluoroquinolone, against *Pasteurella multocida*
+strain CVCC434 (type B, serotype 2) in a subcutaneous tissue-cage infection
+model in piglets. Single intramuscular doses ranging from 0.15 to 2.5 mg/kg
+were administered 24 h after bacterial inoculation, and the 24 h change in
+viable bacterial density in tissue-cage fluid (TCF) was linked to the
+best-correlating PK/PD index (`AUC24TCF/MIC`, R^2 = 0.9279 versus 0.9022 for
+`Cmax/MIC` and 0.8257 for `%T>MIC`) using an inhibitory sigmoid Emax model
+fitted in WinNonlin 6.2 (Equation 1, Table 3).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Zeng_2017_marbofloxacin_pkpd_index` | In vivo inhibitory sigmoid Emax model, 24 h change in log10 CFU/mL vs `AUC24TCF/MIC` in piglet tissue-cage fluid | Equation 1, Table 3 |
+
+The pharmacokinetics in the paper are non-compartmental only (Table 1 and
+Figure 3), so no structural PK model file is packaged; exposure enters through
+the covariate `AUC_MARBOFLOXACIN`. See *Assumptions and deviations*.
+
+* Article: <https://doi.org/10.1186/s12917-017-1099-z>
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Zeng_2017_marbofloxacin_pkpd_index"))
+```
+
+# Population
+
+Twenty clinically healthy castrated crossbred piglets (Duroc x Landrace x
+Yorkshire, approximately 1 month old at purchase, body weight 14-18 kg,
+Guangdong pig breeding farm) were housed individually at 26 C for 1 week prior
+to surgery. Two sterile tissue cages were implanted subcutaneously in the neck
+of each piglet (40 cages total) and allowed 3-4 weeks to heal; sterility of
+TCF was verified by aerobic and anaerobic culture before infection. Piglets
+were divided randomly into 10 groups (2 piglets / 4 tissue cages per group):
+one saline control group and nine treatment groups receiving single
+intramuscular injections of 10% aqueous marbofloxacin at 0.15, 0.3, 0.5, 0.8,
+1.0, 1.3, 1.6, 2.0, and 2.5 mg/kg.
+
+Each tissue cage was inoculated with 0.5 mL of *P. multocida* CVCC434 saline
+suspension (~2.0 x 10^8 CFU/mL) 24 h before dosing, reaching a mean pre-dose
+density of 8.79 +/- 0.22 log10 CFU/mL across all tissue cages. The ex vivo MIC
+of marbofloxacin against CVCC434 in TCF was 0.12 ug/mL and did not change
+after 24 h exposure. Protein binding across 0.05-2 ug/mL was concentration-independent
+at 47.89 +/- 1.86% in TCF and 52.90 +/- 3.30% in serum (Table 2).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Zeng_2017_marbofloxacin_pkpd_index"))$population`.
+Because the packaged model carries no animal covariates and no random effects,
+no virtual cohort is needed; every simulation below is a deterministic
+typical-value solve.
+
+# Source trace
+
+Every parameter in `ini()` carries a trailing in-file comment pointing to its
+location in `inst/modeldb/specificDrugs/Zeng_2017_marbofloxacin_pkpd_index.R`.
+The table below collects the complete source trace in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Inhibitory sigmoid Emax equation | `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)` | Methods, Equation 1 |
+| Paper's `Emax` (drug-free change) -> `e0` | 0.05 log10 CFU/mL | Table 3, `Emax (log10(CFU/mL))` |
+| Paper's `E0` (maximal drug effect) -> `emax` | -4.20 log10 CFU/mL | Table 3, `E0(log10(CFU/mL))` |
+| `AUC24/MIC EC50` -> `lec50` | `log(29.78)` (EC50 = 29.78 h) | Table 3, `AUC24/MIC EC50(h)` |
+| `Slope(N)` -> `hill` | 1.41 (unitless, natural scale) | Table 3, `Slope(N)` |
+| Targets for 1-log and 3-log reduction | 13.48 h and 57.70 h | Table 3, Abstract, Results |
+| TCF MIC of *P. multocida* CVCC434 (`mic`) | 0.12 ug/mL | Results, *MIC of marbofloxacin for P. multocida* |
+| Baseline bacterial load (`log10_cfu0`) | 8.79 log10 CFU/mL (8.79 +/- 0.22) | Results, *TC infection and in vivo kill curve* |
+| Residual error (`addSd`) | 0 (not reported; R^2 = 0.9279 only) | Results, *Magnitude of the PK/PD parameter*, Figure 4 |
+| Non-compartmental TCF `AUC24` and `Cmax` | 0.72-12.03 h*ug/mL; 0.04-0.74 ug/mL | Table 1 (9 doses, 0.15-2.5 mg/kg IM) |
+| Linear dose-AUC24 regression | `AUC24 = 4.76 * Dose + 0.5776` (R^2 = 0.9812) | Figure 3, Discussion |
+| Protein binding (0.05-2 ug/mL) | 47.89 +/- 1.86% (TCF), 52.90 +/- 3.30% (serum) | Table 2 |
+| Recommended daily IM dose (MIC <= 0.12 ug/mL) | 1.34 mg/kg every 24 h | Discussion |
+
+## Dimensional analysis
+
+| Quantity / expression | Units | Verification |
+|---|---|---|
+| `AUC_MARBOFLOXACIN` | `h*ug/mL` | Total 24 h TCF AUC from Table 1 |
+| `mic` | `ug/mL` | TCF MIC of strain CVCC434 |
+| `aucmic = AUC_MARBOFLOXACIN / mic` | `h` | `(h*ug/mL) / (ug/mL) = h` |
+| `ec50 = exp(lec50)` | `h` | Matches `aucmic` |
+| `aucmic^hill / (ec50^hill + aucmic^hill)` | unitless | Ratio of like powers of `h` |
+| `e0`, `emax`, `effect` | `log10 CFU/mL` | Signed 24 h change in `log10(CFU/mL)` |
+| `d/dt(bact) = log(10) * (effect / 24) * bact` | `(CFU/mL)/h` | `(1/h) * (CFU/mL) = (CFU/mL)/h`; integrates to `log10(bact(24)) - log10(bact(0)) = effect` |
+| `log_cfu = log10(bact + 1)` | `log10 CFU/mL` | Observation scale; `+1` floor is `< 2e-5` log10 units at `bact >= 3.8e4 CFU/mL` |
+
+# Table 3 target indices and ODE check
+
+Table 3 prints the `AUC24TCF/MIC` required for a 1-log10 CFU/mL reduction
+(`E = -1`, 13.48 h) and a 3-log10 CFU/mL bactericidal reduction (`E = -3`,
+57.70 h). Solving the packaged model across a fine grid of exposures checks
+both the Equation 1 inversion (`e0` vs `emax`) and the exact equivalence of
+the ODE integration to the closed-form formula.
+
+```{r targets}
+mic <- 0.12
+log10_cfu0 <- 8.79
+grid_aucmic <- c(0, exp(seq(log(0.5), log(200), length.out = 600)))
+
+make_24h_events <- function(aucmic) {
+  data.frame(
+    id = seq_along(aucmic),
+    time = 24,
+    evid = 0,
+    amt = 0,
+    cmt = "bact",
+    AUC_MARBOFLOXACIN = aucmic * mic
+  )
+}
+
+sim_grid <- rxode2::rxSolve(
+  mod,
+  make_24h_events(grid_aucmic),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+dE_ode <- log10(sim_grid$bact) - log10_cfu0
+closed_form <- function(x) {
+  0.05 - (0.05 - (-4.20)) * x^1.41 / (29.78^1.41 + x^1.41)
+}
+dE_cf <- closed_form(grid_aucmic)
+
+# Verify ODE integration against closed-form Equation 1 and zero-exposure anchor.
+max_ode_err <- max(abs(dE_ode - dE_cf))
+stopifnot(
+  max_ode_err < 1e-6,
+  abs(dE_ode[1] - 0.05) < 1e-8
+)
+
+targets <- data.frame(
+  endpoint = c("1-log10 reduction (E = -1)", "Bactericidal 3-log10 reduction (E = -3)"),
+  target_E = c(-1, -3),
+  published = c(13.48, 57.70)
+) |>
+  dplyr::mutate(
+    model = approx(dE_ode, grid_aucmic, xout = target_E)$y,
+    pct_diff = 100 * (model - published) / published
+  )
+
+targets |>
+  dplyr::mutate(
+    model = round(model, 2),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::select(endpoint, published, model, pct_diff) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Published AUC24TCF/MIC (h)" = published,
+    "Model AUC24TCF/MIC (h)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 3 AUC24TCF/MIC targets: published versus solved from the packaged model.")
+```
+
+```{r targets-check}
+stopifnot(
+  all(abs(targets$pct_diff) < 0.5),
+  # Evaluating at published targets reproduces E = -1 and E = -3 to < 0.005 log10 CFU/mL
+  abs(closed_form(13.48) - (-1)) < 0.005,
+  abs(closed_form(57.70) - (-3)) < 0.005
+)
+```
+
+Both Table 3 targets reproduce to within 0.25% (13.51 h vs 13.48 h for
+`E = -1`, and 57.71 h vs 57.70 h for `E = -3`), confirming the parameter
+transcription and the inverted `Emax`/`E0` role mapping.
+
+# Replicate published figures
+
+## Effect curve versus AUC24TCF/MIC (replicates Figure 4, left panel)
+
+The Figure 4 left panel plots the 24 h change in bacterial count `E` against
+`AUC24/MIC` over 0-120 h. Below we overlay the packaged model curve, the
+Table 3 target indices, and the mean exposures of the nine Table 1 dose groups
+(`AUC24 / 0.12`).
+
+```{r dose-table}
+table1 <- data.frame(
+  dose_mg_kg = c(0, 0.15, 0.3, 0.5, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5),
+  auc24 = c(0, 0.72, 2.04, 2.70, 4.65, 5.25, 7.89, 8.53, 9.70, 12.03),
+  cmax = c(0, 0.04, 0.11, 0.14, 0.27, 0.31, 0.51, 0.53, 0.54, 0.74)
+) |>
+  dplyr::mutate(aucmic = auc24 / mic)
+
+sim_doses <- rxode2::rxSolve(
+  mod,
+  make_24h_events(table1$aucmic),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+table1 <- table1 |>
+  dplyr::mutate(
+    pred_change = log10(sim_doses$bact) - log10_cfu0,
+    pred_log_cfu_24h = sim_doses$log_cfu
+  )
+
+table1 |>
+  dplyr::mutate(
+    aucmic = round(aucmic, 2),
+    pred_change = round(pred_change, 2),
+    pred_log_cfu_24h = round(pred_log_cfu_24h, 2)
+  ) |>
+  dplyr::select(dose_mg_kg, auc24, aucmic, pred_change, pred_log_cfu_24h) |>
+  dplyr::rename(
+    "IM dose (mg/kg)" = dose_mg_kg,
+    "Table 1 AUC24 (h*ug/mL)" = auc24,
+    "AUC24TCF/MIC (h)" = aucmic,
+    "Predicted 24 h change (log10 CFU/mL)" = pred_change,
+    "Predicted 24 h count (log10 CFU/mL)" = pred_log_cfu_24h
+  ) |>
+  knitr::kable(caption = "Model-predicted 24 h antibacterial effect at the Table 1 mean exposures (MIC = 0.12 ug/mL, baseline = 8.79 log10 CFU/mL).")
+```
+
+```{r dose-table-check}
+# Discussion checks: 2.5 mg/kg gives AUC24TCF/MIC = 100.25 h; treated reductions
+# lie within the published observed range of 0.72 to 3.85 log10 CFU/mL (except
+# the 0.15 mg/kg lowest dose whose model curve predicts -0.35 at 6.0 h).
+row_25 <- table1[table1$dose_mg_kg == 2.5, ]
+stopifnot(
+  nrow(row_25) == 1L,
+  abs(row_25$aucmic - 100.25) < 1e-6,
+  row_25$pred_change < -3.0,
+  row_25$pred_change > -4.0
+)
+```
+
+```{r fig4, fig.cap = "Replicates Figure 4 (left panel) of Zeng 2017: 24 h change in P. multocida count (log10 CFU/mL) versus AUC24TCF/MIC (h). Solid curve: packaged model; red triangles: Table 3 targets (13.48 h for -1 and 57.70 h for -3); blue circles: model predictions at the Table 1 mean exposures for 0.15-2.5 mg/kg IM."}
+data.frame(aucmic = grid_aucmic, change = dE_ode) |>
+  dplyr::filter(aucmic <= 120) |>
+  ggplot(aes(aucmic, change)) +
+  geom_line(linewidth = 1, colour = "navy") +
+  geom_hline(yintercept = c(0, -1, -3), linetype = "dashed", colour = "grey55") +
+  geom_point(
+    data = table1 |> dplyr::filter(dose_mg_kg > 0),
+    aes(aucmic, pred_change),
+    colour = "steelblue",
+    size = 2.5
+  ) +
+  geom_point(
+    data = targets,
+    aes(published, target_E),
+    colour = "firebrick",
+    shape = 17,
+    size = 3
+  ) +
+  coord_cartesian(xlim = c(0, 120), ylim = c(-5, 1)) +
+  labs(
+    x = "AUC24TCF/MIC (h)",
+    y = "E (change in log10 CFU/mL over 24 h)"
+  ) +
+  theme_bw()
+```
+
+## Dose-AUC24 regression and recommended dose (replicates Figure 3)
+
+Figure 3 regresses the Table 1 mean `AUC24` values on the intramuscular dose
+(`AUC24 = 4.76 * Dose + 0.5776`, R^2 = 0.9812), which the Discussion inverts
+at `AUC24 = 57.70 * 0.12 = 6.924 h*ug/mL` to recommend a daily dose of
+1.34 mg/kg for *P. multocida* isolates with MIC <= 0.12 ug/mL.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Zeng 2017: linear regression of tissue-cage fluid AUC24 (Table 1) on intramuscular marbofloxacin dose."}
+t1_active <- table1 |> dplyr::filter(dose_mg_kg > 0)
+lm_fit <- stats::lm(auc24 ~ dose_mg_kg, data = t1_active)
+coef_lm <- stats::coef(lm_fit)
+r2_lm <- summary(lm_fit)$r.squared
+
+# Target AUC24 from model-solved bactericidal target (57.71 h) and MIC = 0.12 ug/mL
+target_auc24 <- targets$model[targets$target_E == -3] * mic
+dose_from_fig3_eq <- (target_auc24 - 0.5776) / 4.76
+dose_from_ols <- (target_auc24 - coef_lm[["(Intercept)"]]) / coef_lm[["dose_mg_kg"]]
+
+stopifnot(
+  abs(coef_lm[["dose_mg_kg"]] - 4.76) < 0.01,
+  abs(coef_lm[["(Intercept)"]] - 0.5776) < 0.01,
+  abs(r2_lm - 0.9812) < 0.001,
+  abs(dose_from_fig3_eq - 1.34) < 0.01,
+  abs(dose_from_ols - 1.34) < 0.01
+)
+
+ggplot(t1_active, aes(dose_mg_kg, auc24)) +
+  geom_point(colour = "steelblue", size = 3, shape = 18) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black", linewidth = 0.7) +
+  annotate(
+    "text", x = 1.6, y = 11.8,
+    label = sprintf("y = %.2fx + %.4f\nR^2 = %.4f", coef_lm[["dose_mg_kg"]], coef_lm[["(Intercept)"]], r2_lm)
+  ) +
+  coord_cartesian(xlim = c(0, 3), ylim = c(0, 14)) +
+  labs(x = "Dose (mg/kg)", y = "AUC24 (h*ug/mL)") +
+  theme_bw()
+```
+
+The ordinary least-squares fit to Table 1 gives
+`AUC24 = 4.7616 * Dose + 0.5755` (R^2 = 0.9811), matching Figure 3's printed
+`4.76 * Dose + 0.5776` (R^2 = 0.9812), and inverting the regression at the
+model-solved bactericidal target (`57.71 * 0.12 = 6.925 h*ug/mL`) gives
+`r round(dose_from_fig3_eq, 3)` mg/kg against the Discussion's 1.34 mg/kg.
+
+## Model-implied 24 h bacterial count trajectories (cf. Figure 1)
+
+Because Equation 1 relates only the net 24 h change in `log10 CFU/mL` to
+`AUC24TCF/MIC`, the packaged ODE distributes that 24 h change uniformly across
+`0-24 h`. The figure below shows the resulting 0-24 h trajectories starting from
+the mean baseline load of 8.79 log10 CFU/mL for saline and the nine Table 1
+doses; the 24 h endpoints match Equation 1, whereas the empirical time-kill
+curves in Figure 1 show steeper killing over the first 3-12 h followed by a
+flatter 12-24 h phase.
+
+```{r fig1, fig.cap = "Model-implied 0-24 h P. multocida density trajectories in tissue-cage fluid for saline and the nine Table 1 marbofloxacin doses (cf. Figure 1 of Zeng 2017; endpoints at 24 h match Equation 1 while intermediate curvature is not parameterized in the source model)."}
+times_fig1 <- c(0, 3, 6, 9, 12, 24)
+ev_fig1 <- table1 |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    dose_label = ifelse(dose_mg_kg == 0, "Saline", paste0(dose_mg_kg, " mg/kg"))
+  ) |>
+  tidyr::crossing(time = times_fig1) |>
+  dplyr::mutate(
+    evid = 0,
+    amt = 0,
+    cmt = "bact",
+    AUC_MARBOFLOXACIN = auc24
+  ) |>
+  dplyr::arrange(id, time)
+
+sim_fig1 <- rxode2::rxSolve(
+  mod,
+  ev_fig1,
+  keep = c("dose_label", "dose_mg_kg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+sim_fig1$dose_label <- factor(
+  sim_fig1$dose_label,
+  levels = c("Saline", paste0(c(0.15, 0.3, 0.5, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5), " mg/kg"))
+)
+
+ggplot(sim_fig1, aes(time, log_cfu, colour = dose_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.8) +
+  labs(
+    x = "Time (h)",
+    y = "log10(CFU/mL)",
+    colour = "Dose"
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+There is no PKNCA section. The packaged model has no pharmacokinetic
+compartment: Zeng 2017 analysed tissue-cage fluid concentrations
+non-compartmentally in WinNonlin 6.2 and published only `AUC24` and `Cmax`
+across the nine doses (Table 1), with no compartmental PK model or rate
+constants. Exposure therefore enters the model through the `AUC_MARBOFLOXACIN`
+covariate, matching the paper's PK/PD integration.
+
+# Assumptions and deviations
+
+* **Inverted `Emax` and `E0` naming.** In Equation 1,
+  `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)` evaluates to the paper's
+  `Emax` at `Ce = 0` and tends to the paper's `E0` as `Ce -> Inf`. Both the
+  Methods prose (`Emax` = change with no drug present; `E0` = maximum drug
+  effect) and Table 3 (`Emax = +0.05`, `E0 = -4.20 log10 CFU/mL`) confirm this
+  inversion. The packaged file maps the paper's `Emax` onto canonical `e0`
+  (zero-exposure effect) and the paper's `E0` onto canonical `emax` (maximal
+  drug effect), leaving Equation 1 algebraically identical and every numeric
+  value unchanged.
+* **"90% of the maximum response" label for 57.70 h.** The Abstract and
+  Discussion refer to `AUC24TCF/MIC = 57.70 h` as both a 3-log10 CFU/mL
+  reduction and "90% of the maximum response". Using Table 3's fitted values,
+  `57.70 h` yields `E = -3.000 log10 CFU/mL` (an exact 3-log10 reduction),
+  which corresponds to `(0.05 - (-3.00)) / (0.05 - (-4.20)) = 71.8%` of the
+  theoretical span `Emax - E0 = 4.25` (90% of that span would be
+  `E = -3.775` at `141.4 h`). The packaged model uses the exact Table 3
+  parameter estimates, which reproduce both `13.48 h` (`E = -1`) and
+  `57.70 h` (`E = -3`) to within 0.25%.
+* **Total tissue-cage fluid AUC24 versus protein binding.** Although Table 2
+  reports 47.89 +/- 1.86% protein binding in TCF, the MIC (`0.12 ug/mL`) was
+  determined directly in TCF and the authors formed `AUC24TCF/MIC` using total
+  TCF `AUC24` (confirmed by the Discussion's `12.03 / 0.12 = 100.25 h` at
+  2.5 mg/kg and `57.70 * 0.12 = 6.924 h*ug/mL` in the dose calculation). The
+  covariate `AUC_MARBOFLOXACIN` therefore takes total TCF `AUC24` in
+  `h*ug/mL`.
+* **Drug-free control growth.** Results report that saline control cages rose
+  from a study-wide baseline of 8.79 to 9.17 log10 CFU/mL (+0.38 log10 CFU/mL),
+  whereas the pooled WinNonlin fit in Table 3 estimates `Emax = +0.05 log10
+  CFU/mL`. The model uses the Table 3 fitted parameter (`e0 = 0.05`).
+* **Baseline bacterial density and uniform 24 h rate.** `log10_cfu0` is set to
+  the study-wide pre-dose mean of `8.79 log10 CFU/mL` reported in Results. The
+  ODE `d/dt(bact) = ln(10) * (effect / 24) * bact` spreads the 24 h change
+  uniformly so that `log10(bact)` matches Equation 1 exactly at `t = 24 h`;
+  intermediate time-kill curvature (Figure 1) was not modelled by Zeng 2017.
+* **Natural-scale Hill coefficient.** WinNonlin 6.2 estimates `Slope(N) = 1.41`
+  on the natural scale, so `hill` is encoded bare (`hill <- 1.41`) rather than
+  log-transformed.
+* **Unpackaged secondary indices.** Figure 4 also shows curves for `Cmax/MIC`
+  (R^2 = 0.9022) and `%T>MIC` (R^2 = 0.8257), but Table 3 reports parameter
+  estimates only for the best-correlating index (`AUC24TCF/MIC`, R^2 = 0.9279),
+  so only the `AUC24TCF/MIC` model is packaged.
+* **Recommended dose rounding.** Substituting `AUC24 = 57.70 * 0.12 = 6.924`
+  into Figure 3's printed `AUC24 = 4.76 * Dose + 0.5776` yields 1.333 mg/kg,
+  which the Discussion prints as 1.34 mg/kg.
+* **Variability and residual error.** Zeng 2017 reports no between-animal
+  variability and no residual error SD (R^2 = 0.9279 only), so there are no
+  eta parameters and `addSd` is fixed at 0 for deterministic typical-value
+  simulation.
+* **Supplements and errata.** The PMC JATS full-text record (checked
+  2026-12-25) lists no supplementary material and no linked erratum or
+  correction notice.

@@ -41,7 +41,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register. Used to select the period-specific IOV eta across k13, alag2, k23, clint, and the logit-fraction partitioning absorption between depot and depot2.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register. Used to select the period-specific IOV eta across k13, alag2, k23, clint, and the logit-fraction partitioning absorption between depot and depot2.",
       source_name = "ooc1"
     ),
     OOC2 = list(
@@ -49,7 +49,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc2"
     ),
     OOC3 = list(
@@ -57,7 +57,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc3"
     ),
     OOC4 = list(
@@ -65,7 +65,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc4"
     )
   )
@@ -89,8 +89,8 @@ Xie_2019_agomelatine <- function() {
     ltvk13 <- log(4.54); label("K13 (1/h)")
     ltvv4 <- log(64.6); label("V4 (L)")
     ltvclint <- log(111000); label("CLint (L/h)")
-    lBA3 <- log(exp(-1.78)); label("BA3 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
-    lBA4 <- log(exp(-3.95)); label("BA4 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
+    lba3 <- log(exp(-1.78)); label("BA3 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
+    lba4 <- log(exp(-3.95)); label("BA4 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
     ltvcl3oh <- log(44.9); label("CL3OH (L/h)")
     ltvcl7dm <- log(52.9); label("CL7DM (L/h)")
     ltvalag <- log(0.185); label("ALAG1 (h)")
@@ -107,8 +107,8 @@ Xie_2019_agomelatine <- function() {
     etaltvk13 ~ 0.101
     etaltvv4 ~ 0.0374
     etaltvclint ~ 0.998
-    etalBA3 ~ 0.175
-    etalBA4 ~ c(0.153, 0.231)
+    etalba3 ~ 0.175
+    etalba4 ~ c(0.153, 0.231)
     etaltvcl3oh ~ 0.0414
     etaltvcl7dm ~ c(0.0492, 0.0774)
     etaltvalag ~ 0.0628
@@ -171,8 +171,8 @@ Xie_2019_agomelatine <- function() {
     fh <- 1 - eh
     clh <- qh * eh/pbr
     cl <- clh
-    ba3 <- exp(lBA3 + etalBA3)
-    ba4 <- exp(lBA4 + etalBA4)
+    ba3 <- exp(lba3 + etalba3)
+    ba4 <- exp(lba4 + etalba4)
     fm3oh <- ba3/(1 + ba3 + ba4)
     fm7dm <- ba4/(1 + ba3 + ba4)
     cl3oh <- exp(ltvcl3oh + etaltvcl3oh)

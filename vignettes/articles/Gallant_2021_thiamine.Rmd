@@ -1,0 +1,216 @@
+---
+title: "Thiamine in human milk (Gallant 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thiamine in human milk (Gallant 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gallant 2021 ran a four-arm, double-blind, randomized dose-response trial of
+daily oral thiamine (0, 1.2, 2.4 or 10 mg/day, from 2 to 24 weeks postpartum)
+in lactating Cambodian mothers. The primary analysis fitted a three-parameter
+Emax model, with the Hill coefficient fixed at 1, to the human-milk total
+thiamine concentration at 24 weeks postpartum against the daily supplemental
+dose, by non-linear least squares (R `nlme` package; the dose giving 90% of the
+maximum average concentration was then estimated with `investr`):
+
+`concentration = E0 + Emax * dose / (ED50 + dose)` (Figure 2 legend).
+
+The model is packaged as `Gallant_2021_thiamine`. There is no PK layer: the
+daily dose enters as the covariate `DOSE` (mg/day) and the output `Cmilk` is
+an algebraic function of it.
+
+```{r model}
+mod <- readModelDb("Gallant_2021_thiamine")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1093/ajcn/nqab052>
+
+# Population
+
+Three hundred and thirty-five healthy lactating women in Kampong Thom
+province, Cambodia, were randomized at 2 weeks postpartum (placebo n = 83,
+1.2 mg n = 86, 2.4 mg n = 81, 10 mg n = 85; Gallant 2021 Results and Table 1).
+Eligible mothers were 18-45 years old (mean 28 years), had a normal singleton
+pregnancy, intended to breastfeed exclusively for 6 months and had taken no
+thiamine-containing supplement in the preceding 4 months. All were Khmer. Mean
+BMI at 2 weeks postpartum was about 22.5 kg/m2 (Supplementary Table 1).
+Compliance was high: 89% took at least 80% of their capsules. Milk samples at
+24 weeks were available from 295 mothers; the Emax model was fitted to these
+raw, non-imputed data by intention to treat. Total thiamine was measured by
+HPLC as free thiamine + 0.871 x thiamine monophosphate + 0.707 x thiamine
+diphosphate.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structural equation `Cmilk = E0 + Emax * DOSE / (ED50 + DOSE)` | -- | Figure 2 legend; Methods, Statistical analysis (Hill factor fixed at 1) |
+| `le0` (E0) | log(149.242) ug/L | Figure 2, parameter box: E0 = 149.242 |
+| `lemax` (Emax) | log(63.027) ug/L | Figure 2, parameter box: Emax = 63.027 |
+| `led50` (ED50) | log(1.196) mg/day | Figure 2, parameter box: ED50 = 1.196 |
+| `addSd` | fixed(0) ug/L | Not reported (see Assumptions and deviations) |
+| `DOSE` levels | 0, 1.2, 2.4, 10 mg/day | Methods, Randomization and masking |
+| Dose at 90% of the maximum average concentration | 2.35 (95% CI 0.58, 7.01) mg/day at 191.04 ug/L | Figure 2 header box; Results |
+| 24-week arm means | 152.5, 183.2, 190.1, 205.6 ug/L | Table 2, 24 wk postpartum row |
+
+# Typical-value dose-response curve
+
+The model has no random effects, so a single solve over a grid of daily doses
+reproduces the fitted curve of Figure 2. Each record is an observation at
+24 weeks with that record's dose in the `DOSE` column.
+
+```{r curve}
+dose_grid <- data.frame(
+  id = seq_len(101),
+  time = 24,
+  amt = 0,
+  evid = 0,
+  DOSE = seq(0, 10, by = 0.1)
+)
+curve <- as.data.frame(rxode2::rxSolve(mod, dose_grid, returnType = "data.frame"))
+curve$DOSE <- dose_grid$DOSE[match(curve$id, dose_grid$id)]
+```
+
+```{r figure2, fig.cap = "Replicates the fitted curve of Figure 2 of Gallant 2021: milk total thiamine at 24 weeks postpartum against the daily supplemental thiamine dose. The dashed line is 90% of the maximum average concentration (191.04 ug/L) and the vertical line the dose reaching it (2.35 mg/day). Points are the Table 2 arm means at 24 weeks."}
+obs_means <- data.frame(
+  DOSE = c(0, 1.2, 2.4, 10),
+  mean = c(152.5, 183.2, 190.1, 205.6),
+  sd = c(84.8, 90.6, 105.1, 89.4)
+)
+ggplot(curve, aes(DOSE, Cmilk)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = obs_means, aes(DOSE, mean), size = 2.5, colour = "grey40") +
+  geom_hline(yintercept = 191.04, linetype = "dashed") +
+  geom_vline(xintercept = 2.35, colour = "grey50") +
+  coord_cartesian(ylim = c(0, 300)) +
+  labs(
+    x = "Thiamine dose (mg/day)",
+    y = "Human milk total thiamine (ug/L)"
+  ) +
+  theme_bw()
+```
+
+# Checks against the published results
+
+## Dose at 90% of the maximum average concentration
+
+The paper's headline result is derived from the fitted curve: the maximum
+average concentration is `E0 + Emax`, 90% of it is 191.04 ug/L, and the dose
+reaching it is 2.35 mg/day. Inverting the packaged model reproduces both
+numbers from the three printed parameters.
+
+```{r ed90}
+th <- ui$theta
+p <- exp(th[c("le0", "lemax", "led50")])
+names(p) <- c("e0", "emax", "ed50")
+c_max <- unname(p["e0"] + p["emax"])
+c_90 <- 0.9 * c_max
+# Solve e0 + emax * d / (ed50 + d) = c_90 for d.
+frac <- (c_90 - p["e0"]) / p["emax"]
+dose_90 <- unname(frac * p["ed50"] / (1 - frac))
+
+check_90 <- data.frame(
+  quantity = c(
+    "90% of maximum average concentration (ug/L)",
+    "Dose reaching it (mg/day)"
+  ),
+  model = c(c_90, dose_90),
+  published = c(191.04, 2.35)
+)
+knitr::kable(check_90, digits = 3)
+
+# The published values are printed to 2 decimals; the curve reproduces them
+# to that rounding.
+stopifnot(
+  abs(c_90 - 191.04) < 0.01,
+  abs(dose_90 - 2.35) < 0.01
+)
+
+# The packaged model gives the same concentration at that dose.
+at_90 <- as.data.frame(rxode2::rxSolve(
+  mod,
+  data.frame(id = 1, time = 24, amt = 0, evid = 0, DOSE = dose_90),
+  returnType = "data.frame"
+))
+stopifnot(abs(at_90$Cmilk - c_90) < 1e-6)
+```
+
+## Arm means at 24 weeks
+
+The fitted curve passes close to every arm mean at 24 weeks in Table 2. The
+Table 2 means are from the multiply imputed data set while the curve was fitted
+to the raw data, so exact agreement is not expected.
+
+```{r arm-means}
+arms <- data.frame(id = 1:4, time = 24, amt = 0, evid = 0, DOSE = obs_means$DOSE)
+pred <- as.data.frame(rxode2::rxSolve(mod, arms, returnType = "data.frame"))
+arm_check <- obs_means |>
+  mutate(
+    predicted = pred$Cmilk,
+    pct_diff = 100 * (predicted - mean) / mean
+  ) |>
+  dplyr::rename(
+    "Dose (mg/day)" = DOSE,
+    "Table 2 mean (ug/L)" = mean,
+    "Table 2 SD (ug/L)" = sd,
+    "Model (ug/L)" = predicted,
+    "Difference (%)" = pct_diff
+  )
+knitr::kable(arm_check, digits = 1)
+
+# A transcription error in E0, Emax or ED50 would move at least one arm by far
+# more than the few percent separating an imputed-data mean from a raw-data fit.
+stopifnot(all(abs(arm_check[["Difference (%)"]]) < 5))
+```
+
+# PKNCA
+
+Not applicable. The model has no PK layer and no concentration-time course: the
+driver is the randomized daily dose and the endpoint is a single 24-week milk
+concentration that is an algebraic function of it. The deterministic checks
+above take the place of an NCA comparison.
+
+# Assumptions and deviations
+
+* **Residual error not reported.** The paper prints only the three fitted
+  parameters, not the residual standard error of the non-linear least squares
+  fit. `addSd` is therefore `fixed(0)`, and simulations from this model give the
+  typical (mean) milk concentration. For context, the between-woman SDs of milk
+  thiamine at 24 weeks were 85-105 ug/L across arms (Table 2), and the authors
+  note this large inter-individual variability makes the confidence interval
+  on the 90% dose wide (0.58-7.01 mg/day). A user who wants stochastic
+  predictions must supply a residual SD of their own.
+* **No random effects.** The fit was a population-mean non-linear least squares
+  regression, not a mixed-effects model, so no IIV is encoded.
+* **Single time point.** The curve describes the 24-week milk concentration
+  after 22 weeks of supplementation only. The 2-, 4- and 12-week milk data
+  (Table 2, Figure 3) and the blood biomarkers (whole-blood thiamine
+  diphosphate, erythrocyte transketolase activity coefficient) were analysed
+  with linear mixed-effects models of group differences, not with a
+  dose-response or time-course model, and are not encoded.
+* **Dose is supplemental.** `DOSE` is the capsule dose on top of the usual diet;
+  dietary thiamine intake was not measured, so E0 represents the milk
+  concentration on the background Cambodian diet of this cohort.
+* **Parameter values read from the figure.** E0, ED50 and Emax are printed in a
+  text box inside Figure 2, not in a table; they are transcribed as printed
+  (three decimals). The 90%-dose check above confirms the transcription.

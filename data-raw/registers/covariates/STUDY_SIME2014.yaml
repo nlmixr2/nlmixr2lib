@@ -1,0 +1,19 @@
+names:
+- STUDY_SIME2014
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to the Sime 2014 study of piperacillin in febrile
+  neutropenic patients with haematological malignancy (Antimicrob Agents Chemother
+  2014;58:3533-3537); 0 = any other study of the pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (all other pooled studies).
+example_models: Kong_2025b_piperacillin_tazobactam.R
+notes: Auto-approved member of the `STUDY_<id>` family. Kong 2025 interprets the effect
+  as a property of the haematological-malignancy population of that study (an additional
+  clearance increase beyond the serum-creatinine effect), but implements it as a study
+  indicator, so it is registered as one rather than as a disease covariate. The shipped
+  `Sime_2019_tazobactam.R` is a different Sime study. Sibling of `STUDY_SUKARNJANASET2019`
+  in the same model.
+gloss: canonical for the Sime 2014 febrile-neutropenia haematological-malignancy piperacillin
+  study indicator
+section: In-vitro signaling-network perturbation inputs

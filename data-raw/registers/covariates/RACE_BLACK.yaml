@@ -1,0 +1,19 @@
+names:
+- RACE_BLACK
+type: binary
+scope: general
+units: (binary)
+description: 1 = Black / African American, 0 = other.
+reference_category: 0 (document the actual reference groups used).
+source_aliases:
+- alias: BLACK
+  note: '`BLACK` -- used in `Hu_2026_clesrovimab.R`, `Robbie_2012_palivizumab.R`.'
+  from: bullet
+example_models:
+- Zhu_2017_lebrikizumab.R
+- Robbie_2012_palivizumab.R
+- Zhou_2021_remimazolam.R
+- Wada_2023_sparsentan.R
+- AbbasSuleiman_2020_elagolix.R
+gloss: canonical for Black / African American race indicator
+section: Race / ethnicity

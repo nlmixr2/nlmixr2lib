@@ -20,7 +20,7 @@ Sridharan_2019_primaquine <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline. Methods, 'Population pharmacokinetic modeling': 'Volume of distribution was modeled, which was normalized to 70-kg person ... in all models tested.' The paper states a normalization to 70 kg but never prints an exponent, so the scaling is the linear one that phrase denotes and e_wt_vc is held at 1 rather than estimated. No weight scaling is applied to CL/F: body weight was among the covariates screened by stepwise forward inclusion and backward elimination and was not retained anywhere except as this a priori volume normalization. Group median (range) weights, Table 1: healthy 66 kg (62-95), mild hepatic dysfunction 65.5 kg (49-75), moderate hepatic dysfunction 56 kg (47-67), renal dysfunction 55 kg (40-74).",
+      notes = "Baseline. Methods, 'Population pharmacokinetic modeling': 'Volume of distribution was modeled, which was normalized to 70-kg person ... in all models tested.' The paper states a normalization to 70 kg but never prints an exponent, so the scaling is the linear one that phrase denotes and cov_wt_vc is held at 1 rather than estimated. No weight scaling is applied to CL/F: body weight was among the covariates screened by stepwise forward inclusion and backward elimination and was not retained anywhere except as this a priori volume normalization. Group median (range) weights, Table 1: healthy 66 kg (62-95), mild hepatic dysfunction 65.5 kg (49-75), moderate hepatic dysfunction 56 kg (47-67), renal dysfunction 55 kg (40-74).",
       source_name = "WT"
     ),
     HEPIMP_MOD = list(
@@ -109,7 +109,7 @@ Sridharan_2019_primaquine <- function() {
     # tested." The exponent is never printed; a plain normalization to a
     # reference weight is the linear one, so it is held at 1 rather than
     # estimated. See covariateData$WT$notes.
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight exponent on the apparent central volume of distribution (unitless)") # Methods, 'Population pharmacokinetic modeling'; implied by 'normalized to 70-kg person', not separately tabulated
 
     # Moderate hepatic dysfunction on V/F. The Methods covariate function
@@ -122,7 +122,7 @@ Sridharan_2019_primaquine <- function() {
     # (93.7 and 28.3 ng/mL) and a bare 2.859-fold volume does not
     # (93.7 and 37.3 ng/mL). theta_mild has no published estimate because
     # mild dysfunction was not retained; see covariatesDataExcluded.
-    e_hepimp_mod_vc <- 2.859
+    cov_hepimp_mod_vc <- 2.859
     label("Fractional increase in the apparent central volume of distribution in moderate hepatic dysfunction (unitless)") # Table 2 'Moderate HD on V theta 2.859', RSE 30.17%; bootstrap median 2.8589, 95% CI 1.26-5.08
 
     # ------------------------------------------------------------------
@@ -160,7 +160,7 @@ Sridharan_2019_primaquine <- function() {
     cl <- exp(lcl + etalcl)
     # Weight normalization to 70 kg, then the proportional moderate-
     # hepatic-dysfunction factor from the Methods covariate equation.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_hepimp_mod_vc * HEPIMP_MOD)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_hepimp_mod_vc * HEPIMP_MOD)
 
     kel <- cl / vc
 

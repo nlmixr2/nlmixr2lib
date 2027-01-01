@@ -1,0 +1,6 @@
+names:
+- ca_unobs
+role: Unobserved calcium pool used in calcium homeostasis models.
+example_models: Ahn_2014_parathyroidHormone.R
+gloss: canonical unobserved calcium pool
+section: Lab values and endogenous biomarker compartments

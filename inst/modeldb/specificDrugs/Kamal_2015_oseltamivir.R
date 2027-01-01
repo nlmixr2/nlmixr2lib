@@ -22,7 +22,7 @@ Kamal_2015_oseltamivir <- function() {
     "virus(0) = 10^0.25 TCID50/mL (the viral-titer lower limit of",
     "quantification, used as the inoculation viral titer). The viral",
     "load viral_load (TCID50/mL of nasal wash, canonical PD-output name)",
-    "is the single observed output with proportional residual error,",
+    "is the single observed output with log-normal residual error,",
     "equivalent to the paper's log10-transformed additive-error model.",
     "The three viral-dynamics compartments are declared paper-specific",
     "(see paper_specific_compartments)."
@@ -101,7 +101,7 @@ Kamal_2015_oseltamivir <- function() {
     # entries are the back-transformed linear-scale estimates.
     lbeta_inf  <- log(7.41e-4); label("Target-cell infection rate beta ((TCID50/mL)^-1*day^-1)")        # Table 2: beta = 7.41E-4, %SEM 10
     lp_prod    <- log(2.0e-4);  label("Viral production rate per infected cell p (TCID50/mL*day^-1)")   # Table 2: p = 2.0E-4, %SEM 9
-    lc_clr     <- log(3.33);    label("Free-virus clearance rate c (1/day)")                              # Table 2: c = 3.33, %SEM 22
+    lkel_virus     <- log(3.33);    label("Free-virus clearance rate c (1/day)")                              # Table 2: c = 3.33, %SEM 22
     ldelta_clr <- log(2.49);    label("Infected-cell clearance rate delta (1/day)")                       # Table 2: delta = 2.49, %SEM 28
 
     # Oseltamivir-effect Hill function on log10(p) (Kamal 2015 Equation
@@ -124,11 +124,12 @@ Kamal_2015_oseltamivir <- function() {
     etalemax   ~ log(0.82^2 + 1)  # Table 2: IIV Emax = 82% CV -> omega^2 = log(1.6724) = 0.5142
 
     # Residual error. The paper fit viral titer on the log10 scale with
-    # additive error, which corresponds to a proportional error model
-    # on untransformed viral_load (Kamal 2015 Materials and Methods,
+    # additive error, which is lnorm() on viral_load (Kamal 2015 Materials and Methods,
     # last paragraph of the "Influenza model and oseltamivir
-    # pharmacodynamics" section). Reported sigma_error = 14% CV.
-    propSd <- 0.14; label("Proportional residual error on viral load viral_load (fraction)")  # Table 2: sigma_error = 14% CV
+    # pharmacodynamics" section). Reported sigma_error = 14% CV, read as the
+    # CV of the titer, so the natural-log SD is 0.14. Read as 0.14 log10
+    # units it would be 0.14 * log(10) = 0.32.
+    expSd <- 0.14; label("Residual SD of viral load on the natural-log scale (unitless)")  # Table 2: sigma_error = 14% CV
   })
 
   model({
@@ -137,7 +138,7 @@ Kamal_2015_oseltamivir <- function() {
     # typical-value-only.
     beta_inf  <- exp(lbeta_inf)
     p_prod    <- exp(lp_prod + etalp_prod)
-    c_clr     <- exp(lc_clr)
+    kel_virus     <- exp(lkel_virus)
     delta_clr <- exp(ldelta_clr)
     emax      <- exp(lemax + etalemax)
     ed50      <- exp(led50)
@@ -165,7 +166,7 @@ Kamal_2015_oseltamivir <- function() {
     # (V) are declared as paper_specific_compartments above.
     d/dt(target_cells)   <- -beta_inf * target_cells * virus
     d/dt(infected_cells) <-  beta_inf * target_cells * virus - delta_clr * infected_cells
-    d/dt(virus)          <-  p_eff * infected_cells - c_clr * virus
+    d/dt(virus)          <-  p_eff * infected_cells - kel_virus * virus
 
     # Initial conditions per Kamal 2015 Methods (Influenza model and
     # oseltamivir pharmacodynamics section), inherited from Baccam et
@@ -180,9 +181,8 @@ Kamal_2015_oseltamivir <- function() {
 
     # Observation: free viral load (TCID50/mL of nasal wash; canonical
     # PD-output name viral_load). The source paper fit log10(V) with
-    # additive error which corresponds to a proportional error model
-    # on the untransformed viral_load in nlmixr2.
+    # additive error.
     viral_load <- virus
-    viral_load ~ prop(propSd)
+    viral_load ~ lnorm(expSd)
   })
 }

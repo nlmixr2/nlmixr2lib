@@ -1,0 +1,21 @@
+names:
+- CONC_TIGECYCLINE_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) tigecycline concentration in the growth medium
+  of an in-vitro concentration-effect experiment, supplied as an exogenous covariate.
+  Applied experimental concentration in the in-vitro matrix (Middlebrook 7H9 broth
+  for extracellular MAC or RPMI-1640 for intracellular THP-1 monocyte infection);
+  distinct from `Cc` and from the hollow-fiber exposure index `AUC_TIGECYCLINE`.
+example_models:
+- Deshpande_2025_tigecycline_static_extracellular.R
+- Deshpande_2025_tigecycline_static_intracellular.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family (siblings `CONC_AMIKACIN_MGL`, `CONC_CEFAZOLIN_MGL`,
+  `CONC_ERAVACYCLINE_MGL`). Like `CONC_ERAVACYCLINE_MGL`, the founding models use
+  the absolute concentration directly, because Deshpande 2025 Table 2 fitted and printed
+  EC50 and EC80 in mg/L rather than as a multiple of the MIC.'
+gloss: canonical for static in-vitro tigecycline concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

@@ -1,0 +1,13 @@
+names:
+- brain_cerebellum
+role: Cerebellum extracellular drug compartment in mAb brain-distribution PK and brain-PBPK
+  extractions.
+source_aliases:
+- alias: cerebellum
+  note: '`cerebellum` -- deprecated bare form.'
+  from: bullet
+example_models:
+- Grimm_2023_gantenerumab.R
+- Grimm_2023_trontinemab.R
+gloss: canonical cerebellum compartment
+section: Brain-region namespace

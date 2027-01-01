@@ -66,8 +66,8 @@ Wilkins_2011_isoniazid <- function() {
       reference_category = "0 (male)",
       notes = paste(
         "Linear multiplicative effect on apparent central volume of",
-        "distribution: Vc/F = Vc_typ * (1 + e_sexf_vc * SEXF) with",
-        "e_sexf_vc = -0.103 (Wilkins 2011 Table 2 row 'Linear effect",
+        "distribution: Vc/F = Vc_typ * (1 + cov_sexf_vc * SEXF) with",
+        "cov_sexf_vc = -0.103 (Wilkins 2011 Table 2 row 'Linear effect",
         "of being female on Vc/F (theta_Vc,gender,F)' = -0.103, RSE",
         "25.7 %). Female patients have Vc/F 10.3 % lower than male",
         "patients of the same body weight. Female proportion in the",
@@ -85,8 +85,8 @@ Wilkins_2011_isoniazid <- function() {
       reference_category = "0 (HIV-negative)",
       notes = paste(
         "Linear multiplicative effect on apparent oral clearance:",
-        "CL/F = CL_typ * (1 + e_hiv_pos_cl * HIV_POS) with",
-        "e_hiv_pos_cl = -0.174 (Wilkins 2011 Table 2 row 'Linear",
+        "CL/F = CL_typ * (1 + cov_hiv_pos_cl * HIV_POS) with",
+        "cov_hiv_pos_cl = -0.174 (Wilkins 2011 Table 2 row 'Linear",
         "effect of positive HIV status on CL/F (theta_CL,HIV)' =",
         "-0.174, RSE 22.2 %). HIV-positive patients have CL/F 17.4 %",
         "lower than HIV-negative patients regardless of eliminator",
@@ -125,9 +125,9 @@ Wilkins_2011_isoniazid <- function() {
         "MIX_FAST_ELIM = 0 (dominant slow-eliminator phenotype). For",
         "population simulation, draw MIX_FAST_ELIM ~ Bernoulli(0.132)",
         "per subject. The mixture is gated structurally in model()",
-        "via the power-form covariate effect e_mix_fast_elim_cl on",
-        "CL/F, so CL/F = exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM",
-        "+ etalcl) with e_mix_fast_elim_cl = log(21.6/9.70) recovers",
+        "via the power-form covariate effect cov_mix_fast_elim_cl on",
+        "CL/F, so CL/F = exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM",
+        "+ etalcl) with cov_mix_fast_elim_cl = log(21.6/9.70) recovers",
         "9.70 L/h at MIX_FAST_ELIM = 0 and 21.6 L/h at MIX_FAST_ELIM",
         "= 1 (both at the 70 kg reference weight)."
       ),
@@ -190,7 +190,7 @@ Wilkins_2011_isoniazid <- function() {
     # final model). All apparent clearance and volume terms are
     # typical values at the 70 kg reference weight; the typical CL/F
     # entered here is the slow-eliminator value, and the fast-vs-slow
-    # ratio is encoded as the e_mix_fast_elim_cl power-form effect
+    # ratio is encoded as the cov_mix_fast_elim_cl power-form effect
     # below so that the MIX_FAST_ELIM = 0 reference matches Table 2.
     # ============================================================
     lcl   <- log(9.70);  label("Apparent oral clearance, slow eliminator at 70 kg (L/h)")  # Wilkins 2011 Table 2 row "Typical apparent clearance, slow eliminators (CL_slow/F)" = 9.70 L/h (RSE 3.05 %)
@@ -220,8 +220,8 @@ Wilkins_2011_isoniazid <- function() {
     # Wilkins 2011 reports the exponents 0.75 and 1 without
     # uncertainty (canonical Anderson-Holford values).
     # ============================================================
-    e_wt_cl_q  <- fixed(0.75); label("Shared body-weight allometric exponent on CL/F and Q/F (unitless)")  # Wilkins 2011 Methods equations 1-2 and Table 2 footnote (Anderson & Holford 2008 canonical)
-    e_wt_vc_vp <- fixed(1.0);  label("Shared body-weight allometric exponent on Vc/F and Vp/F (unitless)")  # Wilkins 2011 Methods equations 1-2 and Table 2 footnote (Anderson & Holford 2008 canonical)
+    cov_wt_cl_q  <- fixed(0.75); label("Shared body-weight allometric exponent on CL/F and Q/F (unitless)")  # Wilkins 2011 Methods equations 1-2 and Table 2 footnote (Anderson & Holford 2008 canonical)
+    cov_wt_vc_vp <- fixed(1.0);  label("Shared body-weight allometric exponent on Vc/F and Vp/F (unitless)")  # Wilkins 2011 Methods equations 1-2 and Table 2 footnote (Anderson & Holford 2008 canonical)
 
     # ============================================================
     # Covariate effects on CL/F. Wilkins 2011 Table 2 footnote:
@@ -231,15 +231,15 @@ Wilkins_2011_isoniazid <- function() {
     # the power form below so the reference category MIX_FAST_ELIM
     # = 0 matches the slow-eliminator typical value entered as lcl.
     # ============================================================
-    e_mix_fast_elim_cl <- log(21.6 / 9.70); label("Power-form effect of MIX_FAST_ELIM on CL/F; log fast/slow ratio (unitless)")  # Wilkins 2011 Table 2 rows "Typical apparent clearance, fast eliminators" (21.6) and "Typical apparent clearance, slow eliminators" (9.70)
-    e_hiv_pos_cl       <- -0.174;            label("Linear fractional effect of HIV_POS on CL/F (unitless)")                       # Wilkins 2011 Table 2 row "Linear effect of positive HIV status on CL/F (theta_CL,HIV)" = -0.174 (RSE 22.2 %)
+    cov_mix_fast_elim_cl <- log(21.6 / 9.70); label("Power-form effect of MIX_FAST_ELIM on CL/F; log fast/slow ratio (unitless)")  # Wilkins 2011 Table 2 rows "Typical apparent clearance, fast eliminators" (21.6) and "Typical apparent clearance, slow eliminators" (9.70)
+    cov_hiv_pos_cl       <- -0.174;            label("Linear fractional effect of HIV_POS on CL/F (unitless)")                       # Wilkins 2011 Table 2 row "Linear effect of positive HIV status on CL/F (theta_CL,HIV)" = -0.174 (RSE 22.2 %)
 
     # ============================================================
     # Covariate effects on Vc/F. Wilkins 2011 Table 2 footnote:
     #   Vc/F = 57.7 * (WT/70) * (1 - 0.103 * SEX),
     # where SEX = 1 for females and 0 for males (canonical SEXF).
     # ============================================================
-    e_sexf_vc <- -0.103; label("Linear fractional effect of SEXF on Vc/F (unitless)")  # Wilkins 2011 Table 2 row "Linear effect of being female on Vc/F (theta_Vc,gender,F)" = -0.103 (RSE 25.7 %)
+    cov_sexf_vc <- -0.103; label("Linear fractional effect of SEXF on Vc/F (unitless)")  # Wilkins 2011 Table 2 row "Linear effect of being female on Vc/F (theta_Vc,gender,F)" = -0.103 (RSE 25.7 %)
 
     # ============================================================
     # Population probability of MIX_FAST_ELIM = 1 (the fast-
@@ -298,25 +298,25 @@ Wilkins_2011_isoniazid <- function() {
   model({
     # Mixture-gated typical clearance. The MIX_FAST_ELIM = 0 case
     # collapses to exp(lcl) = 9.70 L/h (slow eliminator typical
-    # value); MIX_FAST_ELIM = 1 multiplies by exp(e_mix_fast_elim_cl)
+    # value); MIX_FAST_ELIM = 1 multiplies by exp(cov_mix_fast_elim_cl)
     # = 21.6 / 9.70 = 2.227 to yield 21.6 L/h (fast eliminator
     # typical value). HIV co-infection applies the linear -17.4 %
     # multiplicative shift to both mixture classes per the Table 2
     # footnote.
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) *
-          (WT / 70) ^ e_wt_cl_q *
-          (1 + e_hiv_pos_cl * HIV_POS)
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) *
+          (WT / 70) ^ cov_wt_cl_q *
+          (1 + cov_hiv_pos_cl * HIV_POS)
 
     # Central volume: linear -10.3 % shift in female subjects.
     vc <- exp(lvc + etalvc) *
-          (WT / 70) ^ e_wt_vc_vp *
-          (1 + e_sexf_vc * SEXF)
+          (WT / 70) ^ cov_wt_vc_vp *
+          (1 + cov_sexf_vc * SEXF)
 
     # Peripheral volume: allometric only.
-    vp <- exp(lvp) * (WT / 70) ^ e_wt_vc_vp
+    vp <- exp(lvp) * (WT / 70) ^ cov_wt_vc_vp
 
     # Inter-compartmental clearance: allometric only.
-    q  <- exp(lq + etalq) * (WT / 70) ^ e_wt_cl_q
+    q  <- exp(lq + etalq) * (WT / 70) ^ cov_wt_cl_q
 
     # First-order absorption rate constant.
     ka <- exp(lka + etalka)

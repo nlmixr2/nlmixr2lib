@@ -1,0 +1,31 @@
+names:
+- TUMTP_MEL
+type: binary
+scope: general
+units: (binary)
+description: 1 = melanoma (any anatomic site; in advanced-solid-tumor cohorts typically
+  unresectable stage III or IV cutaneous melanoma), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Aoyama 2012 the
+  implicit reference is NSCLC when paired with TUMTP_HRPC = 0).
+source_aliases:
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels including `MM`, `NSCLC`, `HRPC`)
+    -- decompose into `TUMTP_MEL = as.integer(TUMTP == "MM")`. NOTE: in Aoyama 2012
+    the abbreviation `MM` denotes malignant (unresectable) melanoma, NOT multiple
+    myeloma; do not confuse with the canonical `MM` register entry (which is specifically
+    active multiple myeloma).'
+  from: bullet
+- alias: STUDY
+  note: '`STUDY` / `CANCER_TYPE` factor columns where one level is `melanoma` or `MM`
+    (melanoma sense) -- decompose identically.'
+  from: bullet
+example_models:
+- Aoyama_2012_sepantronium.R
+- Hu_2024_ipilimumab.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  decomposition pattern. The canonical name uses `MEL` (not `MM`) to disambiguate
+  from the existing `MM` register entry for multiple myeloma. Scope: general because
+  melanoma cohorts recur across PD-1 / PD-L1 / BRAF-inhibitor / small-molecule popPK
+  analyses.'
+gloss: canonical for melanoma tumor-type indicator
+section: Oncology

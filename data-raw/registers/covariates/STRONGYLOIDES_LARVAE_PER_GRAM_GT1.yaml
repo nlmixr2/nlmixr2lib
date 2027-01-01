@@ -1,0 +1,27 @@
+names:
+- STRONGYLOIDES_LARVAE_PER_GRAM_GT1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baseline Strongyloides stercoralis infection intensity above 1 larva
+  per gram (LPG) of stool, i.e. the moderate (> 1-10 LPG) or heavy (> 10 LPG) stratum;
+  0 = light infection (0.4-1 LPG). Larvae counted by the quantitative Baermann method
+  on sextuplicate stool samples. Baseline, time-fixed per subject.
+reference_category: 0 (light infection, 0.4-1 larvae per gram of stool).
+source_aliases:
+- alias: INT
+  note: '`INT` -- ''infection intensity factor (apply if infection intensity is moderate-to-high)'',
+    Hofmann 2022 Table 1 and Table S4.'
+  from: bullet
+example_models:
+- Hofmann_2022_moxidectin.R
+- Hofmann_2022_moxidectin_cmax.R
+notes: Specific to Strongyloides stercoralis, whose diagnostic stage in stool is the
+  larva; the light / moderate / heavy cut-offs at 1 and 10 LPG are those of the moxidectin
+  dose-finding trial the founding models were fitted to (Hofmann 2022 Methods). Helminths
+  diagnosed by egg counts in stool (eggs per gram) need their own canonical rather
+  than this one. A model that keeps moderate and heavy separate needs a second indicator
+  for the > 10 LPG stratum.
+gloss: canonical for moderate-to-high baseline Strongyloides stercoralis infection
+  intensity indicator
+section: Disease state (cross-population indicators)

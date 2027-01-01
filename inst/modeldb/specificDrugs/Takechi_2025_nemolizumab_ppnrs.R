@@ -160,6 +160,8 @@ Takechi_2025_nemolizumab_ppnrs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdrug")
+
   population <- list(
     species = "human",
     n_subjects = 229L,

@@ -1,0 +1,20 @@
+names:
+- FORM_OXYBUTYNIN_IR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject randomised to immediate-release oxybutynin chloride tablets
+  taken two to four times daily; 0 = subject randomised to the once-daily osmotic
+  controlled-release oxybutynin XL (Ditropan XL, OROS) or, in a placebo-controlled
+  trial, to placebo. Time-fixed per subject.
+reference_category: 0 (oxybutynin XL; also placebo where the trial had a placebo arm,
+  whose membership is then carried by `PLACEBO`).
+example_models:
+- Gupta_1999_oxybutynin_uui.R
+- Gupta_1999_oxybutynin_drymouth_study2.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. In Gupta 1999
+  study 1 the IR baseline effect reflects the higher entry episode count of the patients
+  randomised to IR, not a formulation effect on the disease. Distinct from `PLACEBO`.
+gloss: canonical for immediate-release oxybutynin vs controlled-release oxybutynin
+  XL indicator
+section: Envenomation / venom source

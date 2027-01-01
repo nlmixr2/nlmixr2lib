@@ -1,0 +1,21 @@
+names:
+- docetaxel
+role: Docetaxel drug-name suffix for combination K-PD compartments and rate constants
+  (`depot_kpd_docetaxel`, `lkel_docetaxel`, `kel_docetaxel`) and for the paired drug-effect
+  parameters (`lkkill_docetaxel`, `lres_docetaxel`).
+source_aliases:
+- alias: DOCE
+  note: '`DOCE` / `KD1` / `DM1` / `KP1` -- Bruno 2012 NONMEM `$MODEL` compartment
+    label and `$PK` parameter names.'
+  from: bullet
+example_models:
+- Bruno_2012_capecitabine_docetaxel_tgi.R
+- Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `ethinylestradiol`. Docetaxel already appears in the library as a
+  parent analyte with bare canonical names (`Koolen_2010_docetaxel.R`, `Ozawa_2007_docetaxel.R`,
+  `Puisset_2007_docetaxel.R`, `Janssen_2023_docetaxel.R`, `Rietveld_2025_docetaxel.R`,
+  `Netterberg_2017_docetaxel.R`); this suffix is for combination models in which neither
+  drug can claim the bare names.
+gloss: canonical docetaxel K-PD drug-name suffix
+section: K-PD virtual drug compartments

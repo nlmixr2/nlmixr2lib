@@ -1,0 +1,9 @@
+names:
+- complex_shbg_venous
+role: Ligand bound to SHBG in venous plasma (nM). Total venous ligand is the free
+  `venous` state plus `complex_shbg_venous` plus `complex_albumin_venous`.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical ligand-SHBG complex in venous plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

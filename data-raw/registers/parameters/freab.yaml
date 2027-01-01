@@ -1,0 +1,18 @@
+names:
+- freab
+type: paper-named-param
+role: Dimensionless fraction (in [0, 1]) of glomerularly filtered drug (`fu * GFR`)
+  diverted into renal tubular reabsorption rather than irreversible urinary excretion
+  (`1 - freab`).
+source_aliases:
+- alias: FR
+  note: '`FR` -- Chu 2024 Eqs. 3-4 and Table 4 (`Fraction tubular reabsorption (FR)`
+    = 0.30).'
+  from: bullet
+example_models: Chu_2024_paromomycin.R
+notes: Distinct from `fr`, which is registered as the fraction of mean absorption
+  time allocated to the transit-delay component (`Svensson_2016_bedaquiline.R`). Joins
+  the bare `f<process>` fraction family (`fu`, `fe`, `fa`, `fm`, `frel`, `fbal`) and
+  pairs with the `_reab` renal-tubular stem (`lvmax_reab`, `lkm_reab`, `lkreab`).
+gloss: canonical fraction of filtered drug undergoing renal tubular reabsorption
+section: Paper-named mechanistic parameters

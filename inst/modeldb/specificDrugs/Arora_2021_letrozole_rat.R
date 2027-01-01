@@ -123,7 +123,7 @@ Arora_2021_letrozole_rat <- function() {
     # Absorption. Table 1 'Ka (1/h) 0.29 (males); 0.49 (females)' (from
     # reference 16, first-order absorption model).
     lka <- fixed(log(0.29)); label("First-order absorption rate, males (1/h)") # Table 1 Ka 0.29 (males)
-    e_sexf_ka <- fixed(log(0.49) - log(0.29)); label("Log-scale effect of female sex on ka (unitless)") # Table 1 Ka 0.49 (females) vs 0.29 (males)
+    cov_sexf_ka <- fixed(log(0.49) - log(0.29)); label("Log-scale effect of female sex on ka (unitless)") # Table 1 Ka 0.49 (females) vs 0.29 (males)
 
     # Fraction absorbed. Table 1 'Fa 0.99'. Gut and hepatic first-pass
     # fractions are Simcyp-internal and unprinted; the reduction takes
@@ -135,7 +135,7 @@ Arora_2021_letrozole_rat <- function() {
     # on CL = 0.185 (males) and 0.051 (females) L/h/kg assuming a 250 g rat.
     # Stored per kg: 0.77 mL/min * 0.06 / 0.25 kg = 0.1848 L/h/kg.
     lcl <- fixed(log(0.77 * 0.06 / 0.25)); label("Apparent oral clearance CL/F per kg body weight, males (L/h/kg)") # Table 1 CLpo 0.77 mL/min at 250 g (footnote a)
-    e_sexf_cl <- fixed(log(0.21) - log(0.77)); label("Log-scale effect of female sex on CL/F (unitless)") # Table 1 CLpo 0.21 (females) vs 0.77 (males) mL/min
+    cov_sexf_cl <- fixed(log(0.21) - log(0.77)); label("Log-scale effect of female sex on CL/F (unitless)") # Table 1 CLpo 0.21 (females) vs 0.77 (males) mL/min
 
     # Volume. Table 1 'Vss (L/kg) 3.29', predicted by Rodgers and Rowland
     # (Method 2), Kp scalar 1. Used as the single volume of the reduction.
@@ -145,7 +145,7 @@ Arora_2021_letrozole_rat <- function() {
     # PSB 0.84 mL/min = 0.469 mL/min/g (Eq 3: Fpf 0.036 mL/s/g, Kin 0.422
     # mL/min/g) times an assumed 1800 mg brain weight (footnote b).
     lps_bbb <- fixed(log(0.84 * 0.06)); label("Passive permeability-surface area product across the blood-brain barrier PSB (L/h)") # Table 1 PSB 0.84 mL/min
-    lvbrain <- fixed(log(1.8 / 1000)); label("Brain volume (L)") # Table 1 footnote b, 1800 mg brain weight
+    lv_brain <- fixed(log(1.8 / 1000)); label("Brain volume (L)") # Table 1 footnote b, 1800 mg brain weight
     fu_plasma <- fixed(0.4); label("Unbound fraction in plasma (fraction)") # Table 1 fraction unbound in plasma 0.4
     fu_brain <- fixed(0.58); label("Unbound fraction in brain (fraction)") # Table 1 fraction unbound in brain 0.58
 
@@ -159,8 +159,8 @@ Arora_2021_letrozole_rat <- function() {
 
   model({
     # Sex-specific absorption and clearance (Table 1).
-    ka <- exp(lka + e_sexf_ka * SEXF)
-    clpo <- exp(lcl + e_sexf_cl * SEXF) * WT
+    ka <- exp(lka + cov_sexf_ka * SEXF)
+    clpo <- exp(lcl + cov_sexf_cl * SEXF) * WT
     vc <- exp(lvc) * WT
     fdepot <- exp(lfdepot)
 
@@ -169,7 +169,7 @@ Arora_2021_letrozole_rat <- function() {
     kel <- clpo * fdepot / vc
 
     ps_bbb <- exp(lps_bbb)
-    vbrain <- exp(lvbrain)
+    vbrain <- exp(lv_brain)
 
     # Unbound plasma and brain concentrations (mg/L); passive exchange
     # across the blood-brain barrier is driven by their difference.

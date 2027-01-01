@@ -1,0 +1,49 @@
+names:
+- CONMED_FLUVOXAMINE
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject coadministered fluvoxamine during the observation interval
+  (typically 50-100 mg once daily oral), 0 = no concomitant fluvoxamine. Fluvoxamine
+  is a selective serotonin reuptake inhibitor and a broad-spectrum CYP inhibitor:
+  a **strong** CYP1A2 and CYP2C19 inhibitor, and additionally a **weak** inhibitor
+  of CYP3A4 and CYP2C9. It is therefore the usual index *weak dual CYP3A4/CYP2C9*
+  probe in drug-interaction simulations, and per-model `notes` must record which isoform
+  the source attributes the effect to -- a fluvoxamine arm in a CYP1A2-substrate paper
+  is a completely different effect size from one in a CYP2C9-substrate paper. Distinct
+  from any class-level pooled SSRI indicator and from the reserved `CONMED_CYP3A4_INH_WEAK`.'
+reference_category: 0 (no concomitant fluvoxamine).
+source_aliases:
+- alias: FLV
+  note: '`FLV` -- used in `Yan_2026_mirtazapine.R` (Yan 2026 CL/F equation; 1 = co-administered).'
+  from: bullet
+- alias: FLU
+  note: '`FLU` -- used in `Chen_2024_quetiapine.R` (Chen 2024 Eq. 6; Table 2 ''Fluvoxamine
+    maleate tablets'', 1 = co-administered).'
+  from: bullet
+- alias: fluvoxamine
+  note: '`fluvoxamine` -- used in `Huth_2019_siponimod.R` (Huth 2019 Table 3 column
+    header ''Weak 3A4/2C9 inhibitor''; Simcyp V16 compound-file perpetrator, no Ki
+    printed).'
+  from: bullet
+- alias: FLU
+  note: '`FLU` -- used in `Jiang_2025_clozapine.R` (Jiang 2025 Results Equation (ix),
+    ''FLU 1 represents patients receiving fluvoxamine maleate''; real-world TDM co-prescription,
+    fluvoxamine dose not reported).'
+  from: bullet
+example_models:
+- Jiang_2025_clozapine.R
+- Huth_2019_siponimod.R
+- Yan_2026_mirtazapine.R
+- Chen_2024_quetiapine.R
+- Huth_2022_remibrutinib.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = fluvoxamine). Sibling
+  of [[CONMED_ITRACONAZOLE]], [[CONMED_KETOCONAZOLE]], [[CONMED_ERYTHROMYCIN]], [[CONMED_FLUCONAZOLE]],
+  [[CONMED_CIMETIDINE]] and [[CONMED_RIFAMPICIN]], the per-drug index-perpetrator
+  indicators that DDI-prediction papers simulate one arm at a time. Registered as
+  its own canonical rather than under [[CONMED_CYP3A4_INH]] because fluvoxamine's
+  dual CYP3A4 + CYP2C9 action is precisely why a paper picks it, and a CYP3A4-only
+  class indicator cannot express the second mechanism.
+gloss: canonical for concomitant fluvoxamine (weak CYP3A4 and CYP2C9 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

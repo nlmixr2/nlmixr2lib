@@ -1,0 +1,17 @@
+names:
+- noroxycod
+role: Noroxycodone (N-desmethyloxycodone), the major CYP3A4-formed metabolite of oxycodone
+  and the precursor of noroxymorphone. A weak mu-opioid agonist that crosses the blood-brain
+  barrier poorly, measured at plasma concentrations of the same order as the parent.
+  Used on `central_noroxycod`, `lkmet_noroxycod` / `lkel_noroxycod` / `lvc_noroxycod`,
+  `Cc_noroxycod` and `propSd_noroxycod` / `addSd_noroxycod`.
+source_aliases:
+- alias: METAB1
+  note: '`METAB1`, `NOROXY` -- the compartment and data-column names of the Agema
+    2021 control stream (Document S2).'
+  from: bullet
+example_models: Agema_2021_oxycodone.R
+notes: Follows the `norcloz` / `norfluox` construction (`nor` + truncated parent stem).
+  Truncated to `noroxycod` rather than `norox` so that it stays distinct from `noroxymor`.
+gloss: canonical noroxycodone (N-desmethyloxycodone) suffix
+section: Metabolite / sibling-drug / payload suffixes

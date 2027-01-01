@@ -75,11 +75,11 @@ more digits, the code value is used.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `ltabs` (absorption half-life) | 0.543 h | Code 1 `POP_TABS_IP`; Table 2 t1/2abs 0.54 h |
+| `lthalf_abs` (absorption half-life) | 0.543 h | Code 1 `POP_TABS_IP`; Table 2 t1/2abs 0.54 h |
 | `lfdepot` (fraction of IP dose reaching plasma) | 0.664 | Code 1 `POP_FFPM`; Table 2 F 0.66 |
 | `lcl`, `lvc`, `lq`, `lvp` | 121 L/h, 103 L, 195 L/h, 555 L (per 70 kg) | Table 2 CLU, V1, Q, V2 |
-| `lvip` | 0.1 L/70 kg, held constant | Table 2 VIP; Methods |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_tabs` | 0.75, 1, 0.25 | Supplementary Methods 1 Eq. 11; code 1 `FSZCL`, `FSZV`, `FSZT` |
+| `lv_intraperitoneal` | 0.1 L/70 kg, held constant | Table 2 VIP; Methods |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_tabs` | 0.75, 1, 0.25 | Supplementary Methods 1 Eq. 11; code 1 `FSZCL`, `FSZV`, `FSZT` |
 | `lkin_aag` | 0.0579 umol/h/70 kg | Code 1 `POP_RATEIN`; Table 2 RATEIN_AAG 0.058 |
 | `lcl_aag` | 0.00627 L/h/70 kg | Table 2 CL_AAG |
 | `lvc_aag` | 3.5 L/70 kg, held constant | Table 2 V_AAG |
@@ -175,6 +175,14 @@ sim <- rxode2::rxSolve(
   useLinCmt = FALSE,
   returnType = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cunbound)),
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$score))
+)
 ```
 
 # Typical-value checks
@@ -191,11 +199,19 @@ typ_solve <- function(rate_mgkgh, route = "depot_ip", wt = 70, t_end = 72) {
   ev <- rxode2::et(amt = 100, cmt = route, time = 0) |>
     rxode2::et(amt = rate_mgkgh * wt * t_end, rate = rate_mgkgh * wt, cmt = route, time = 0) |>
     rxode2::et(typ_times, cmt = "aag")
-  rxode2::rxSolve(
+  s <- rxode2::rxSolve(
     mod, ev,
     params = c(WT = wt, PAGE = 52.18 * 50 + 40, T_SURG = 0),
     omega = NA, sigma = NA, useLinCmt = FALSE, returnType = "data.frame"
-  ) |>
+  )
+  # Simulated columns used below are finite.
+  stopifnot(
+    all(is.finite(s$Cunbound)),
+    all(is.finite(s$Cc)),
+    all(is.finite(s$aag)),
+    all(is.finite(s$score))
+  )
+  s |>
     mutate(rate_mgkgh = rate_mgkgh)
 }
 
@@ -352,7 +368,6 @@ run_nca <- function(conc_col) {
     filter(time %in% c(0, pk_times)) |>
     # The trial took no time-0 sample; the pre-dose concentration is 0.
     mutate(conc = if_else(time == 0, 0, .data[[conc_col]])) |>
-    filter(!is.na(conc)) |>
     select(id, arm, time, conc)
   doses <- events |>
     filter(evid == 1, rate == 0) |>

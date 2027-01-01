@@ -1,0 +1,50 @@
+names:
+- STUDY_UPA_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record belongs to one of the four phase I studies of the Klunder
+  2019 pooled upadacitinib analysis (healthy volunteers plus 14 subjects with mild
+  to moderate rheumatoid arthritis, dense serial sampling); 0 = the record belongs
+  to one of the eight phase II, phase IIb/III or phase III rheumatoid-arthritis studies,
+  which are the reference stratum. Switches BOTH the interindividual-variability magnitudes
+  on CL/F and Vc/F AND the proportional residual-error magnitude between the two strata.
+  It does not change any typical value.
+reference_category: 0 (the pooled phase II / IIb-III / III patient studies, which
+  supply 3982 of the 4170 subjects and are therefore the bulk stratum).
+source_aliases:
+- alias: Ph23flag
+  note: '`Ph23flag` -- the NONMEM control-stream variable, built as a chain of `IF(STDY.EQ.<n>)
+    Ph23flag=1` tests over the nine phase II/III study numbers (13537, 13550, 13542,
+    13549, 14663, 15555, 14465, 13545, 16098). The canonical is the COMPLEMENT of
+    this flag: `STUDY_UPA_PHASE1 = 1 - Ph23flag`. The control stream is published
+    as Appendix S1 of the successor analysis Bhatnagar 2024 (Clin Transl Sci 17:e13733),
+    which inherits the Klunder 2019 model.'
+  from: bullet
+- alias: STDY
+  note: '`STDY` -- the raw study-number column the flag is derived from.'
+  from: bullet
+example_models:
+- Klunder_2019_upadacitinib.R
+- PonceBobadilla_2023_upadacitinib.R
+- Mohamed_2020_upadacitinib.R
+- FDA_2022_upadacitinib.R
+- Muensterman_2022_upadacitinib.R
+notes: 'Specific scope because the stratum boundary is tied to the Klunder 2019 pooled
+  upadacitinib analysis. Member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_SIPO_PHASE2`
+  (Stringer 2013), `STUDY_AZTAVI_PHASE2` / `STUDY_AZTAVI_PHASE3` (Xie 2025), `STUDY_SULDUR_PHASE2`
+  / `STUDY_SULDUR_PHASE3` (Cammarata 2024), `STUDY_LEFAMULIN_PHASE1` / `STUDY_LEFAMULIN_PHASE2`
+  (Bian 2024) and `STUDY_NIPOCALIMAB_PHASE1` (Valenzuela 2025). Like `STUDY_SIPO_PHASE2`
+  it needs only one indicator because the analysis has exactly two strata, and like
+  it the indicator drives both a variance and a residual magnitude; unlike it, the
+  phase I level rather than the patient level is the flagged one, so the polarity
+  is reversed relative to that entry. Klunder 2019 Results quantifies both splits:
+  separating the ISV cut the objective function by 152 points and separating the proportional
+  residual error cut it by a further 1108 points. The paper attributes the larger
+  phase II/III variability to the wider inclusion criteria and the sparse, less-controlled
+  sampling of the later trials. **Distinct from a disease-state covariate:** phase
+  I is overwhelmingly but not exclusively healthy (14 of the 188 phase I subjects
+  had RA), and the RA-vs-healthy contrast is carried separately by `DIS_RA` on CL/F,
+  so the two columns are not interchangeable and a model needs both.'
+gloss: canonical for Klunder 2019 upadacitinib phase I study-stratum indicator
+section: Formulation / assay / study

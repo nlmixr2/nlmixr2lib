@@ -1,0 +1,23 @@
+names:
+- METASTATIC_SITE_COUNT
+type: count
+scope: specific
+units: (count)
+description: Count of documented metastatic sites (organs or anatomical sites with
+  metastases) at baseline, supplied as a per-subject integer. Time-fixed per subject.
+  A tumor-burden prognostic factor.
+source_aliases:
+- alias: MetaNO
+  note: '`MetaNO`, `MetaNo` -- Sheng 2024 Methods, Table 3 (''Number of metastatic
+    sites'') and Supplementary Tables S1/S2 (''Number of metastatic sites as continuous'').'
+  from: bullet
+example_models: Sheng_2024_sugemalimab_os.R
+notes: 'Reference: enters linearly per site, uncentred, `beta * METASTATIC_SITE_COUNT`.
+  Use this count when the source enters the number of metastatic sites as a raw number
+  inside a continuous term, which binary bands cannot rebuild without truncation.
+  When a paper dichotomises the count, use the binary siblings `MET_GE1`, `MET_GE2`,
+  `MET_GE3` and `MET_GE4`, which derive from this column as `as.integer(METASTATIC_SITE_COUNT
+  >= k)`. Distinct from `LMET` (liver metastasis present), which marks a site rather
+  than counting them. Scope: specific until a second model uses the count.'
+gloss: canonical for number of metastatic sites at baseline
+section: Oncology

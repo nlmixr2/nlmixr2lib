@@ -1,0 +1,22 @@
+names:
+- prob_dysgeusia
+role: Probability (0..1) that a patient reports dysgeusia (taste disturbance) as a
+  treatment-emergent adverse event, in a static landmark exposure-safety logistic
+  model. Dysgeusia is the characteristic and dose-limiting tolerability signal of
+  maribavir.
+example_models:
+- Sun_2025_maribavir_dysgeusia.R
+- Song_2024_maribavir_dysgeusia.R
+- RuizGarcia_2021_glasdegib_dysgeusia.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. Sibling of `prob_nausea`, `prob_dizziness` and the rest of the single-preferred-term
+  family. In the founding model the observed event proportion rises monotonically
+  across day-of-event AUC quartiles from 3.3% to 50.0%, the steepest observed gradient
+  of the fourteen endpoints in that paper.
+gloss: canonical dysgeusia adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,24 @@
+names:
+- lka_brain
+- ka_brain
+type: log-transformed-pk
+role: First-order absorption rate constant (1 / time) out of the canonical intranasal
+  direct-to-brain depot `depot_brain` into the `brain` compartment. A site-resolved
+  member of the constant-`ka` shape, named by the compartment it drains in the way
+  `lka_gluteal` / `lka_thigh` are; the bare form `ka_brain` is used inside `model()`.
+source_aliases:
+- alias: ka
+  note: '`ka` ("brain absorption constant") -- Kaikousidis 2023 Tables 3 and 4, the
+    rate out of the ''Abs'' compartment at the end of the delayed nose-to-brain transit
+    chain (Figure 4).'
+  from: bullet
+example_models:
+- Kaikousidis_2023_donepezil_intranasal_meandata_mouse.R
+- Kaikousidis_2023_donepezil_intranasal_rawdata_mouse.R
+- Kaikousidis_2023_donepezil_combined_mouse.R
+notes: Distinct from `lka`, the systemic (gut-to-blood) absorption rate, which a model
+  with both routes carries alongside it. `Stevens_2012_remoxipride.R` encodes the
+  same depot-to-brain step as the paper-named `lk24`.
+gloss: canonical log-transformed absorption rate constant out of the nose-to-brain
+  depot
+section: Log-transformed structural PK parameters

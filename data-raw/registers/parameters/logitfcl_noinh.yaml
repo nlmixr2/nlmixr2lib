@@ -1,0 +1,20 @@
+names:
+- logitfcl_noinh
+type: paper-named-param
+role: Logit-transformed counterpart of `fcl_noinh` for use in `ini`, with the bare
+  form recovered inside `model` as `fcl_noinh <- expit(logitfcl_noinh)`. Used when
+  the source paper's estimation bounded the fraction in (0, 1), so that covariates
+  and etas cannot push it outside the feasible range.
+source_aliases:
+- alias: FCLp
+  note: '`FCLp` -- Abduljalil 2009 notation; see `fcl_noinh`.'
+  from: header
+- alias: fcl_noinh
+  note: '`FCLp` -- Abduljalil 2009 notation; see `fcl_noinh`.'
+  from: header
+example_models: Abduljalil_2009_clarithromycin.R
+notes: Follows the `logit` transform-prefix family (`logitfm`, `logitfrel`, `logitffo`,
+  `logitfdepot`) applied to the `fcl_noinh` root. See `fcl_noinh` for the full role
+  description and for when to prefer the `l` form instead.
+gloss: canonical logit-transformed fraction of clearance not subject to inhibition
+section: Paper-named mechanistic parameters

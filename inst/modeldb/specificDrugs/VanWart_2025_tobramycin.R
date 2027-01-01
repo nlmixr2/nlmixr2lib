@@ -242,7 +242,7 @@ VanWart_2025_tobramycin <- function() {
     # ---------------------------------------------------------------------
     # Covariate effect.
     # ---------------------------------------------------------------------
-    e_crcl_cl <- 0.685
+    cov_crcl_cl <- 0.685
     label("Power exponent of CRCL on clearance (unitless)")                      # Table 1: CL-CLcr exponent = 0.685 (%RSE 31.0); control stream THETA(6) in MU_1 = LOG(THETA(1)) + THETA(6)*LOG(CLCR/90.0)
 
     # ---------------------------------------------------------------------
@@ -293,7 +293,7 @@ VanWart_2025_tobramycin <- function() {
       ((1 - SEXF) * (1.73 / bsa) + SEXF * 0.85)
 
     # 2. Individual parameters.
-    cl <- exp(lcl + etalcl) * (crcl / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (crcl / 90)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     # VP = TVVC in the control stream: the peripheral volume equals the

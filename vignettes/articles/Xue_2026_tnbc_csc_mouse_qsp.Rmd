@@ -1,0 +1,588 @@
+---
+title: "Cancer stem cells and immune checkpoint inhibitors in triple-negative breast cancer, mouse QSP (Xue 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cancer stem cells and immune checkpoint inhibitors in triple-negative breast cancer, mouse QSP (Xue 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xue_2026_tnbc_csc_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Xue_2026_tnbc_csc_mouse_qsp"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2026;15(4):e70245](https://doi.org/10.1002/psp4.70245) (PMID: 41943505; [PMCID: PMC13274746](https://pmc.ncbi.nlm.nih.gov/articles/PMC13274746/))
+* Supporting information: Model code (`Data S1: Model XJSV1`), supplementary figures (`Fig. S1-S13`), supplementary tables (`Table S1-S6`), experimental methods (`Data S2`), and SimBiology project archive (`Data S3`) are published alongside the open-access article.
+
+# Population and experimental design
+
+The QSP model was calibrated and validated against unified longitudinal
+datasets collected in 6-week-old female specific-pathogen-free BALB/c mice
+(reference body weight 0.02 kg for allometric scaling of human lifespan and
+trafficking rates from a 70 kg reference with exponent -0.25; Data S2 Sections
+1.4 and 1.7). Mice were orthotopically inoculated into the fourth mammary gland
+with wild-type 4T1 or CRISPR-Cas9 `Cd274`-knockout (`4T1-PDL1KO`) murine
+triple-negative breast cancer cells (5e4, 5e5, or 1.5e6 cells) or with enriched
+cancer stem cell (CSC) spheres (CD45- CD44+ CD24-) derived from 4T1 or
+4T1-PDL1KO suspension cultures. Longitudinal flow cytometry quantified
+intratumoral NK cells, DCs, TAMs, CTLs, Th1 cells, Tregs (among CD45+ cells),
+and CSCs (among CD45- cells).
+
+For immune checkpoint inhibitor (ICI) calibration (Figure 6A; n = 4-5 mice per
+group), BALB/c mice inoculated with 5e4 4T1 cells received murine anti-CTLA-4
+(UC10-4F10-11) or anti-PD-1 (RMP1-14) at 10 mg/kg (0.2 mg = 1.3333 nmol at MW
+150 kDa) intraperitoneally every 3 days (Q3D) starting on day 5 (four doses on
+days 5, 8, 11, and 14 for experimental calibration; continuous Q3D through day
+50 in Figures 6B-D and S3).
+
+The same metadata is available programmatically from the packaged model:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Xue_2026_tnbc_csc_mouse_qsp"))
+ui$population
+```
+
+# Source trace
+
+All 131 ODE states, 150 repeated-assignment rules, 19 initial assignments, 223
+reactions, and 323 fixed parameters in
+`inst/modeldb/therapeuticArea/oncology/Xue_2026_tnbc_csc_mouse_qsp.R` are
+traced inline to the authors' published SimBiology model (`Data S1: Model XJSV1`
+and `Data S3`) and Supplementary Tables S1-S5.
+
+## Key CSC vs. DTC parameter differences (Table S1)
+
+| Model parameter (`ini()`) | Paper symbol | CSC / DTC value | Units | Source location |
+|---|---|---|---|---|
+| `cellarea_csc` / `cellarea_dtc` | `A_CSC` / `A_DTC` | `254` / `409` | `um^2` | Table S1; Data S1 (`A_CSC`, `A_DTC`) |
+| `kng_csc` / `kng_dtc` | `kng_CSC` / `kng_DTC` | `0.05` / `0.1` | `1/day` | Table S1; Table S2; Data S1 |
+| `keff_ctl_csc` / `keff_ctl_dtc` | `keffCTL_CSC` / `keffCTL_DTC` | `1.25` / `5` | `1/day` | Table S1; Table S2; Data S1 |
+| `keff_nk_csc` / `keff_nk_dtc` | `keffNK_CSC` / `keffNK_DTC` | `0.1` / `0.4` | `1/day` | Table S1; Table S2; Data S1 |
+| `kout_mhc_csc` / `kout_mhc_dtc` | `koutMHC_CSC` / `koutMHC_DTC` | `40000` / `160000` | `molecules/day` | Table S1; Table S2; Data S1 |
+| `kifng_cscmhc` / `kifng_dtcmhc` | `kIFNgMHC_CSC` / `kIFNgMHC_DTC` | `2` / `3` | `unitless` | Table S1; Table S2; Data S1 |
+| `ifng_50_cscmhc` / `ifng_50_dtcmhc` | `IFNg50,MHC_CSC` / `IFNg50,MHC_DTC` | `0.0029` / `0.002` | `nM` | Data S1 (`IFNg_50_CSCMHC`); Table S1/S2 (see Errata) |
+| `pdl1_csc` / `pdl1_dtc` | `PDL1_CSC` / `PDL1_DTC` | `47217` / `40584` | `molecules` | Table S1; Table S2; Data S1 |
+| `ksec_tgfb_csc` / `ksec_tgfb_dtc` | `ksecTGFb_CSC` / `ksecTGFb_DTC` | `1.1e-11` / `2e-12` | `nmol/(cell*day)` | Table S1; Table S2; Data S1 |
+| `ksec_vegfa_csc` / `ksec_vegfa_dtc` | `ksecVEGF_CSC` / `ksecVEGF_DTC` | `1.4e-4` / `3e-5` | `pg/(cell*day)` | Table S1; Table S2; Data S1 |
+| `abund_ag_csc` / `abund_ag_dtc` | `Abund_CSC` / `Abund_DTC` | `6.02e10` / `3.25e11` | `molecules/cell` | Table S1; Table S2; Data S1 |
+| `pd1_ctl50_csc` / `pd1_ctl50_dtc` | `PD1_50,CTL_CSC` / `PD1_50,CTL_DTC` | `400` / `500` | `molecules/um^2` | Table S1; Table S2; Data S1 |
+| `pd1_nk50_csc` / `pd1_nk50_dtc` | `PD1_50,NK_CSC` / `PD1_50,NK_DTC` | `8` / `40` | `molecules/um^2` | Table S1; Table S2; Data S1 |
+
+## Structural components and model equations (Data S1 and Table S2)
+
+| Component | Summary | Source location |
+|---|---|---|
+| Scenario switches (4 parameters) | `tc_inoculation_init = 50000`, `csc_ratio_init = 0.05`, `pdl1_ko_flag = 0`, `scid_flag = 0` | Data S1 (`Species in GROUP`) |
+| Compartment capacities (17 constants + dynamic `V_T`) | `V_LN = 5 mm^3`, `V_LTS = 0.0006 L`, `V_BV = 0.001 L`, `V_P = 20 mL`, `V_a = 0.2 mL`, `V_DCe = 2 mm^3`, cellular/synapse areas (`10-409 um^2`), and dynamic `V_T` computed from live cells and debris divided by `frac_cellular_tumor = 0.37` | Data S1 (`Compartments`, `Repeated Assignments`); Table S2 |
+| Non-zero initial conditions (18 parameters + 19 initial assignments) | Naive LN T cells (`nCD4 = 112`, `nCD8 = 70`), LN/blood/peripheral immune pools (`DC`, `NK`, `M1`), baseline cytokines/MHC/antigen, tumour carrying capacity (`Max = 1e7 cells`), and initial synapse receptor densities | Data S1 (`Species`, `Initial Assignments`); Tables S2-S3 |
+| Tumour and immune kinetics (284 parameters) | Proliferation, differentiation (`R_cd = 0.766 /day`), de-differentiation (`R_dc = 0.01 /day`), frequency feedback (`FACT = 1.2`), CTL/NK killing, DC maturation/antigen processing, M1/M2 polarization, cytokine turnover, checkpoint synapse binding, and ICI PK (`F_ICI = 0.497`, `ka_ICI = 0.2034 /h`, `Tcl_ICI = 3.2549 day`) | Data S1 (`Parameters`, `Repeated Assignments`, `Reactions`); Table S2 |
+| Governing ODE system (131 states, 223 reactions) | Mass-balanced amount/concentration ODEs across all 18 active compartments, matching SimBiology's internal SUNDIALS amount integration | Data S1 (`Reactions`, `ODEs`); Data S3 (`XJSV1`) |
+
+## Dimensional analysis
+
+Internally, `model()` converts every parameter from its published paper unit
+into a single coherent base unit system (`dm` with `1 dm^3 = 1 L`, `day`, `nmol`,
+`pg`, `cell`) and scales each ODE state to a numerically well-conditioned
+physical unit. Every initial assignment (19/19), repeated assignment (150/150),
+and reaction flux (223/223) is dimensionally exact.
+
+| ODE family | State units | Base-unit flux dimensions | Scaled RHS units | Consistent? |
+|---|---|---|---|---|
+| Cellular populations (`q_V_LN_*`, `q_V_LTS_*`, `q_V_BV_*`, `q_V_P_*`, `q_V_T_CSC/DTC/CTL/...`) | `cells` | `cells / day` | `cells / day` | Yes |
+| IP antibody depots (`q_V_a_aCTLA4`, `q_V_a_aPD1`, `q_V_a_aPDL1`) | `nmol` | `nmol / day` | `nmol / day` | Yes |
+| Constant-volume soluble cytokines and antibodies (`q_V_LN_IL2/IL12/a*`, `q_V_BV_a*`, `q_V_P_a*`, `q_V_DCe_Ag/pep`) | `nmol/L` | `(nmol / day) / L` | `nmol / (L * day)` | Yes |
+| Time-varying tumour soluble cytokines, antigen, and antibodies (`q_V_T_IL2/IFNg/IL10/TGFb/CCL2/CCL5/Ag_Total/a*`) | `fmol` (`1e-6 nmol`) | `(nmol / day) / 1e-6` | `fmol / day` (with `conc = q * 1e-6 / vol_V_T`) | Yes |
+| Time-varying tumour VEGF-A (`q_V_T_VEGFA`) | `pg` | `pg / day` | `pg / day` (with `conc = q / vol_V_T * 1e-3 pg/mL`) | Yes |
+| Surface and immunological-synapse molecules (`q_A_*`, `q_LNsyn_*`, `q_Tsyn_*`) | `molecules/um^2` | `(nmol / day) / (u_molec_to_nmol * 1e10 * A_dm2)` | `molecules / (um^2 * day)` | Yes |
+
+# Simulation setup and mechanistic checks
+
+The model is deterministic (no random effects or residual error) and integrates
+rapidly with `method = "lsoda"`, `rtol = 1e-6`, and `atol = 1e-9` (matching the
+authors' SUNDIALS tolerances in Materials and Methods).
+
+```{r solver-helper}
+mod <- readModelDb("Xue_2026_tnbc_csc_mouse_qsp")
+
+# 10 mg/kg i.p. in a 0.02 kg mouse = 0.2 mg = 1.3333333 nmol at MW 150 kDa
+dose_ici_nmol <- 0.2e-3 / 150000 * 1e9
+
+make_ici_events <- function(drugs = character(), start_day = 5, n_doses = 15L,
+                            ii = 3, t_end = 50, by = 0.5) {
+  ev <- rxode2::et(seq(0, t_end, by = by))
+  for (dr in drugs) {
+    cmt_nm <- paste0("q_V_a_", dr)
+    ev <- ev |>
+      rxode2::et(
+        amt = dose_ici_nmol,
+        time = start_day,
+        ii = ii,
+        addl = n_doses - 1L,
+        cmt = cmt_nm
+      )
+  }
+  ev
+}
+
+solve_xue <- function(params = NULL, ev = rxode2::et(seq(0, 50, by = 0.5))) {
+  s <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    params = params,
+    method = "lsoda",
+    rtol = 1e-6,
+    atol = 1e-9,
+    maxsteps = 50000
+  ) |>
+    as.data.frame()
+  s[!duplicated(s$time), , drop = FALSE]
+}
+```
+
+## Numerical stability, grid invariance, and mechanistic checks
+
+We verify: (1) zero `NA` / non-finite outputs and relative non-negativity across
+all primary states and observables; (2) output-grid invariance (`by = 1 day` vs
+`by = 0.5 day`); (3) PD-L1 knockout (`pdl1_ko_flag = 1`) decreases tumour growth
+and elevates intratumoral CTLs; (4) increasing initial 4T1 inoculum (`5e4 < 5e5
+< 1.5e6`) monotonically increases day-25 tumour volume; and (5) `StemHigh`
+tumours resist combination ICI therapy compared with `StemLow` tumours.
+
+```{r mechanistic-checks}
+sim_wt_1d <- solve_xue(ev = rxode2::et(seq(0, 50, by = 1)))
+sim_wt    <- solve_xue(ev = rxode2::et(seq(0, 50, by = 0.5)))
+sim_ko    <- solve_xue(params = c(pdl1_ko_flag = 1))
+sim_5e5   <- solve_xue(params = c(tc_inoculation_init = 5e5), ev = rxode2::et(seq(0, 30, by = 0.5)))
+sim_15e5  <- solve_xue(params = c(tc_inoculation_init = 1.5e6), ev = rxode2::et(seq(0, 30, by = 0.5)))
+
+# Table S3 parameter overrides for StemLow and StemHigh under ImmuneLow host
+params_stem_low <- c(
+  init_v_ln_ncd4 = 56, ncd4_base = 56,
+  init_v_ln_ncd8 = 35, ncd8_base = 35,
+  kng_csc = 0.025, rate_dtc_to_csc = 0.005,
+  ksec_tgfb_csc = 5.5e-12, ksec_vegfa_csc = 7.5e-5,
+  pd1_nk50_csc = 12, pd1_ctl50_csc = 600
+)
+params_stem_high <- c(
+  init_v_ln_ncd4 = 56, ncd4_base = 56,
+  init_v_ln_ncd8 = 35, ncd8_base = 35,
+  kng_csc = 0.075, rate_dtc_to_csc = 0.015,
+  ksec_tgfb_csc = 1.65e-11, ksec_vegfa_csc = 2.1e-4,
+  pd1_nk50_csc = 4, pd1_ctl50_csc = 200
+)
+
+ev_combo_q3d <- make_ici_events(c("aCTLA4", "aPD1"), start_day = 5, n_doses = 15L)
+sim_sl_ctrl  <- solve_xue(params = params_stem_low)
+sim_sl_combo <- solve_xue(params = params_stem_low, ev = ev_combo_q3d)
+sim_sh_ctrl  <- solve_xue(params = params_stem_high)
+sim_sh_combo <- solve_xue(params = params_stem_high, ev = ev_combo_q3d)
+
+# Assert no NA / non-finite values and relative non-negativity
+stopifnot(
+  !anyNA(sim_wt$tumor_vol_mm3),
+  !anyNA(sim_ko$tumor_vol_mm3),
+  !anyNA(sim_sl_combo$tumor_vol_mm3),
+  !anyNA(sim_sh_combo$tumor_vol_mm3),
+  all(sim_wt$tumor_vol_mm3 >= -1e-6 * max(sim_wt$tumor_vol_mm3)),
+  all(sim_wt$ctl_dens >= -1e-6 * max(sim_wt$ctl_dens)),
+  all(sim_sl_combo$Cc_aPD1_BV >= -1e-6 * max(sim_sl_combo$Cc_aPD1_BV))
+)
+
+common_days <- c(10, 20, 30, 40, 50)
+grid_rel_diff <- max(abs(
+  sim_wt_1d$tumor_vol_mm3[sim_wt_1d$time %in% common_days] -
+    sim_wt$tumor_vol_mm3[sim_wt$time %in% common_days]
+) / sim_wt$tumor_vol_mm3[sim_wt$time %in% common_days])
+
+wt_d30 <- sim_wt[sim_wt$time == 30, ]
+ko_d30 <- sim_ko[sim_ko$time == 30, ]
+tv_5e4_d25  <- sim_wt$tumor_vol_mm3[sim_wt$time == 25]
+tv_5e5_d25  <- sim_5e5$tumor_vol_mm3[sim_5e5$time == 25]
+tv_15e5_d25 <- sim_15e5$tumor_vol_mm3[sim_15e5$time == 25]
+
+tgi_sl_combo <- 100 * (1 - sim_sl_combo$tumor_vol_mm3[sim_sl_combo$time == 50] /
+                         sim_sl_ctrl$tumor_vol_mm3[sim_sl_ctrl$time == 50])
+tgi_sh_combo <- 100 * (1 - sim_sh_combo$tumor_vol_mm3[sim_sh_combo$time == 50] /
+                         sim_sh_ctrl$tumor_vol_mm3[sim_sh_ctrl$time == 50])
+
+checks_tbl <- tibble::tibble(
+  Check = c(
+    "Grid invariance (1 day vs 0.5 day) max relative difference",
+    "Day-30 PD-L1 KO tumour suppression (4T1-PDL1KO < 4T1 WT, mm^3)",
+    "Day-30 PD-L1 KO CTL activation (4T1-PDL1KO > 4T1 WT, % of CD45+)",
+    "Day-25 inoculum ordering (5e4 < 5e5 < 1.5e6 4T1 cells, mm^3)",
+    "Day-50 StemLow combination ICI TGI (> 90%)",
+    "Day-50 StemHigh combination ICI resistance (TGI < 20%)"
+  ),
+  Observed = c(
+    sprintf("%.2e", grid_rel_diff),
+    sprintf("%.1f vs %.1f", ko_d30$tumor_vol_mm3, wt_d30$tumor_vol_mm3),
+    sprintf("%.1f%% vs %.1f%%", ko_d30$ctl_pct_cd45, wt_d30$ctl_pct_cd45),
+    sprintf("%.1f < %.1f < %.1f", tv_5e4_d25, tv_5e5_d25, tv_15e5_d25),
+    sprintf("%.1f%%", tgi_sl_combo),
+    sprintf("%.1f%%", tgi_sh_combo)
+  ),
+  Pass = c(
+    grid_rel_diff < 1e-4,
+    ko_d30$tumor_vol_mm3 < wt_d30$tumor_vol_mm3,
+    ko_d30$ctl_pct_cd45 > wt_d30$ctl_pct_cd45,
+    (tv_5e4_d25 < tv_5e5_d25) && (tv_5e5_d25 < tv_15e5_d25),
+    tgi_sl_combo > 90,
+    tgi_sh_combo < 20
+  )
+)
+
+knitr::kable(checks_tbl, caption = "Mechanistic verification and numerical stability checks.")
+stopifnot(all(checks_tbl$Pass))
+```
+
+# PKNCA validation of ICI pharmacokinetics (Figure S3)
+
+Xue 2026 integrates systemic and tumour PK for intraperitoneal anti-CTLA-4 and
+anti-PD-1 (`F_ICI = 0.497`, `ka_ICI = 0.2034 /h`, `Tcl_ICI = 3.2549 day`,
+`Pdist_ICI_P = 0.3383`, `Pdist_ICI_T = 4`, `Q_LD = 0.000148 /min`). The source
+does not tabulate numeric NCA metrics, but plots the blood-vessel and tumour
+concentration-time profiles for 10 mg/kg (`1.3333 nmol`) i.p. Q3D starting on
+day 5 in Figure S3 (first-dose blood peak `~1.03e3 nM`, maximum accumulation
+peak `~2.21e3 nM` around day 20, and late-stage decline as tumour volume
+expands). Below we run `PKNCA` on single-dose (days 0-20 post-dose from day 5)
+and first-interval (`tau = 3 days`) profiles in both blood vessel and tumour.
+
+```{r pknca-ici}
+# Single 10 mg/kg (1.3333 nmol) i.p. dose at day 5, sampled finely over 20 days
+t_post <- sort(unique(c(0, seq(0.05, 1, by = 0.05), seq(1, 3, by = 0.2), seq(3, 20, by = 0.5))))
+ev_sd_ctla <- rxode2::et(amt = dose_ici_nmol, time = 5, cmt = "q_V_a_aCTLA4") |>
+  rxode2::et(c(0, 5 + t_post))
+ev_sd_pd1  <- rxode2::et(amt = dose_ici_nmol, time = 5, cmt = "q_V_a_aPD1") |>
+  rxode2::et(c(0, 5 + t_post))
+
+s_sd_ctla <- solve_xue(ev = ev_sd_ctla) |> dplyr::filter(time >= 5)
+s_sd_pd1  <- solve_xue(ev = ev_sd_pd1)  |> dplyr::filter(time >= 5)
+
+sim_nca <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, treatment = "aCTLA-4 (Blood Vessel)", time = s_sd_ctla$time - 5, Cc = s_sd_ctla$Cc_aCTLA4_BV),
+  tibble::tibble(id = 2L, treatment = "aCTLA-4 (Tumor)",        time = s_sd_ctla$time - 5, Cc = s_sd_ctla$Cc_aCTLA4_T),
+  tibble::tibble(id = 3L, treatment = "aPD-1 (Blood Vessel)",   time = s_sd_pd1$time - 5,  Cc = s_sd_pd1$Cc_aPD1_BV),
+  tibble::tibble(id = 4L, treatment = "aPD-1 (Tumor)",          time = s_sd_pd1$time - 5,  Cc = s_sd_pd1$Cc_aPD1_T)
+) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+stopifnot(
+  !anyNA(sim_nca$Cc),
+  all(sim_nca$Cc >= 0)
+)
+
+dose_df <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_ici_nmol)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start      = 0,
+  end        = 20,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment and matrix" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-20d (nM*day)" = auclast,
+    "AUC0-inf (nM*day)" = aucinf.obs,
+    "Terminal t1/2 (day)" = half.life
+  )
+
+knitr::kable(
+  nca_wide,
+  digits = 2,
+  caption = "Single-dose (10 mg/kg = 1.3333 nmol i.p. on day 5) PKNCA summary for anti-CTLA-4 and anti-PD-1."
+)
+
+# Verify blood-vessel first-dose Cmax (~1028 nM) matches Figure S3 (~1.03e3 nM)
+bv_cmax <- nca_wide$`Cmax (nM)`[grepl("Blood Vessel", nca_wide$`Treatment and matrix`)]
+stopifnot(length(bv_cmax) == 2L, all(bv_cmax > 950 & bv_cmax < 1100))
+```
+
+# Replicate published figures
+
+## Figure 2C and 2D -- Calibration in 4T1 vs. 4T1-PDL1KO and inoculum dose-response
+
+Figure 2C compares wild-type 4T1 and `4T1-PDL1KO` (`pdl1_ko_flag = 1`) allografts
+after inoculation of 5e4 cells (tumour volume, CSC frequency, and intratumoral
+CTL, Th1, and Treg frequencies among CD45+ cells through day 35). Figure 2D
+evaluates 4T1 tumour growth across three inocula (`5e4`, `5e5`, and `1.5e6`
+cells).
+
+```{r figure-2cd, fig.height = 6}
+fig2c_df <- dplyr::bind_rows(
+  sim_wt |> dplyr::filter(time <= 35) |> dplyr::mutate(cell_line = "4T1 (WT)"),
+  sim_ko |> dplyr::filter(time <= 35) |> dplyr::mutate(cell_line = "4T1-PDL1KO")
+) |>
+  dplyr::select(
+    time, cell_line,
+    `Tumor volume (mm^3)` = tumor_vol_mm3,
+    `CSC frequency (%)` = csc_freq_pct,
+    `CTL (% of CD45+)` = ctl_pct_cd45,
+    `Th1 (% of CD45+)` = th1_pct_cd45,
+    `Treg (% of CD45+)` = treg_pct_cd45
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(time, cell_line),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = factor(metric, levels = c(
+      "Tumor volume (mm^3)", "CSC frequency (%)",
+      "CTL (% of CD45+)", "Th1 (% of CD45+)", "Treg (% of CD45+)"
+    ))
+  )
+
+ggplot(fig2c_df, aes(x = time, y = value, color = cell_line)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~ metric, scales = "free_y", ncol = 3) +
+  scale_color_manual(values = c("4T1 (WT)" = "#1f77b4", "4T1-PDL1KO" = "#d95f02")) +
+  labs(
+    x = "Time (day)",
+    y = NULL,
+    color = "Allograft",
+    title = "Figure 2C -- 4T1 vs. 4T1-PDL1KO tumour growth, CSC frequency, and T-cell dynamics",
+    caption = "Replicates Figure 2C of Xue 2026 (5e4 cells inoculated on day 0)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-2d, fig.height = 3.8}
+fig2d_df <- dplyr::bind_rows(
+  sim_wt |> dplyr::filter(time <= 30) |> dplyr::mutate(inoculum = "5e4 4T1"),
+  sim_5e5 |> dplyr::filter(time <= 30) |> dplyr::mutate(inoculum = "5e5 4T1"),
+  sim_15e5 |> dplyr::filter(time <= 30) |> dplyr::mutate(inoculum = "1.5e6 4T1")
+) |>
+  dplyr::mutate(inoculum = factor(inoculum, levels = c("5e4 4T1", "5e5 4T1", "1.5e6 4T1")))
+
+ggplot(fig2d_df, aes(x = time, y = tumor_vol_mm3)) +
+  geom_line(linewidth = 0.9, color = "#1f77b4") +
+  facet_wrap(~ inoculum, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Tumor volume (mm^3)",
+    title = "Figure 2D -- Tumour volume across 4T1 inoculation sizes",
+    caption = "Replicates Figure 2D of Xue 2026."
+  ) +
+  theme_bw()
+```
+
+## Figure 3A-L -- Impact of initial CSC frequency (5%, 50%, 95%)
+
+Keeping total inoculated 4T1 cells fixed at 5e4, we vary `csc_ratio_init`
+across `0.05`, `0.50`, and `0.95` over 50 days. As in Figure 3 of Xue 2026,
+higher initial CSC frequency suppresses early innate/adaptive anti-tumour
+immune densities (NK, M1, CTL) and immunostimulatory cytokines (IL-2, IFN-gamma)
+while elevating immunosuppressive TGF-beta and VEGF-A; all three groups converge
+in CSC frequency by day 30 (`~18-20%`) before rising to `~34-37%` by day 50.
+
+```{r figure-3, fig.height = 9}
+sim_csc50 <- solve_xue(params = c(csc_ratio_init = 0.50))
+sim_csc95 <- solve_xue(params = c(csc_ratio_init = 0.95))
+
+fig3_df <- dplyr::bind_rows(
+  sim_wt    |> dplyr::mutate(csc_init = "5%"),
+  sim_csc50 |> dplyr::mutate(csc_init = "50%"),
+  sim_csc95 |> dplyr::mutate(csc_init = "95%")
+) |>
+  dplyr::mutate(csc_init = factor(csc_init, levels = c("5%", "50%", "95%"))) |>
+  dplyr::select(
+    time, csc_init,
+    `A. Tumor volume (mm^3)` = tumor_vol_mm3,
+    `B. M1 density (cell/mm^3)` = m1_dens,
+    `C. M2 density (cell/mm^3)` = m2_dens,
+    `D. M1/M2 ratio` = m1_m2_ratio,
+    `E. NK density (cell/mm^3)` = nk_dens,
+    `F. CTL density (cell/mm^3)` = ctl_dens,
+    `G. Treg density (cell/mm^3)` = treg_dens,
+    `H. IL-2 in tumor (nM)` = il2_tumor_nM,
+    `I. IFN-gamma in tumor (nM)` = ifng_tumor_nM,
+    `J. TGF-beta in tumor (nM)` = tgfb_tumor_nM,
+    `K. VEGF in tumor (pg/mL)` = vegf_tumor_pgmL,
+    `L. CSC frequency (%)` = csc_freq_pct
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(time, csc_init),
+    names_to = "panel",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(panel = factor(panel, levels = unique(panel)))
+
+ggplot(fig3_df, aes(x = time, y = value, color = csc_init)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ panel, scales = "free_y", ncol = 3) +
+  scale_color_manual(values = c("5%" = "#1f77b4", "50%" = "#d95f02", "95%" = "#e6ab02")) +
+  labs(
+    x = "Time (day)",
+    y = NULL,
+    color = "Initial CSC %",
+    title = "Figure 3 -- Tumour volume, immune cells, cytokines, and CSC frequency by initial CSC fraction",
+    caption = "Replicates Figure 3A-L of Xue 2026 (5e4 total tumour cells inoculated on day 0)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S3 and Figure 6A-D -- ICI PK profiles and CSC-driven resistance
+
+Below we replicate the multi-dose blood-vessel and tumour PK curves for
+10 mg/kg i.p. Q3D anti-CTLA-4 and anti-PD-1 (Figure S3), followed by the
+`ImmuneLow` `StemLow` vs. `StemHigh` virtual-individual efficacy comparisons
+under anti-CTLA-4, anti-PD-1, and combination therapy (Figure 6B-D).
+
+```{r figure-s3, fig.height = 4}
+ev_ctla_q3d <- make_ici_events("aCTLA4", start_day = 5, n_doses = 15L, by = 0.25)
+ev_pd1_q3d  <- make_ici_events("aPD1",   start_day = 5, n_doses = 15L, by = 0.25)
+s_pk_ctla   <- solve_xue(ev = ev_ctla_q3d)
+s_pk_pd1    <- solve_xue(ev = ev_pd1_q3d)
+
+figS3_df <- dplyr::bind_rows(
+  tibble::tibble(drug = "aCTLA-4", time = s_pk_ctla$time, `Blood Vessel` = s_pk_ctla$Cc_aCTLA4_BV, Tumor = s_pk_ctla$Cc_aCTLA4_T),
+  tibble::tibble(drug = "aPD-1",   time = s_pk_pd1$time,  `Blood Vessel` = s_pk_pd1$Cc_aPD1_BV,    Tumor = s_pk_pd1$Cc_aPD1_T)
+) |>
+  tidyr::pivot_longer(cols = c(`Blood Vessel`, Tumor), names_to = "compartment", values_to = "conc_nM")
+
+ggplot(figS3_df, aes(x = time, y = conc_nM, color = compartment)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~ drug) +
+  scale_color_manual(values = c("Blood Vessel" = "#1f77b4", "Tumor" = "#d95f02")) +
+  labs(
+    x = "Time (day)",
+    y = "Concentration (nM)",
+    color = "Compartment",
+    title = "Figure S3 -- Multi-dose blood vessel and tumour PK of anti-CTLA-4 and anti-PD-1",
+    caption = "Replicates Figure S3 of Xue 2026 (10 mg/kg = 1.3333 nmol i.p. Q3D starting day 5)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-6bd, fig.height = 7.5}
+ev_ctla_50 <- make_ici_events("aCTLA4", start_day = 5, n_doses = 15L, by = 0.5)
+ev_pd1_50  <- make_ici_events("aPD1",   start_day = 5, n_doses = 15L, by = 0.5)
+
+sim_sl_ctla <- solve_xue(params = params_stem_low,  ev = ev_ctla_50)
+sim_sl_pd1  <- solve_xue(params = params_stem_low,  ev = ev_pd1_50)
+sim_sh_ctla <- solve_xue(params = params_stem_high, ev = ev_ctla_50)
+sim_sh_pd1  <- solve_xue(params = params_stem_high, ev = ev_pd1_50)
+
+fig6_df <- dplyr::bind_rows(
+  sim_sl_ctrl  |> dplyr::mutate(regimen = "aCTLA-4",       arm = "StemLow CTRL"),
+  sim_sl_ctla  |> dplyr::mutate(regimen = "aCTLA-4",       arm = "StemLow Treated"),
+  sim_sh_ctrl  |> dplyr::mutate(regimen = "aCTLA-4",       arm = "StemHigh CTRL"),
+  sim_sh_ctla  |> dplyr::mutate(regimen = "aCTLA-4",       arm = "StemHigh Treated"),
+  sim_sl_ctrl  |> dplyr::mutate(regimen = "aPD-1",         arm = "StemLow CTRL"),
+  sim_sl_pd1   |> dplyr::mutate(regimen = "aPD-1",         arm = "StemLow Treated"),
+  sim_sh_ctrl  |> dplyr::mutate(regimen = "aPD-1",         arm = "StemHigh CTRL"),
+  sim_sh_pd1   |> dplyr::mutate(regimen = "aPD-1",         arm = "StemHigh Treated"),
+  sim_sl_ctrl  |> dplyr::mutate(regimen = "aPD-1+aCTLA-4", arm = "StemLow CTRL"),
+  sim_sl_combo |> dplyr::mutate(regimen = "aPD-1+aCTLA-4", arm = "StemLow Treated"),
+  sim_sh_ctrl  |> dplyr::mutate(regimen = "aPD-1+aCTLA-4", arm = "StemHigh CTRL"),
+  sim_sh_combo |> dplyr::mutate(regimen = "aPD-1+aCTLA-4", arm = "StemHigh Treated")
+) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("aCTLA-4", "aPD-1", "aPD-1+aCTLA-4")),
+    arm = factor(arm, levels = c("StemLow CTRL", "StemLow Treated", "StemHigh CTRL", "StemHigh Treated"))
+  ) |>
+  dplyr::select(
+    time, regimen, arm,
+    `Tumor volume (mm^3)` = tumor_vol_mm3,
+    `CSC frequency (%)` = csc_freq_pct,
+    `CTL density (cell/mm^3)` = ctl_dens
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(time, regimen, arm),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(metric = factor(metric, levels = c(
+    "Tumor volume (mm^3)", "CSC frequency (%)", "CTL density (cell/mm^3)"
+  )))
+
+ggplot(fig6_df, aes(x = time, y = value, color = arm)) +
+  geom_line(linewidth = 0.85) +
+  facet_grid(regimen ~ metric, scales = "free_y") +
+  scale_color_manual(values = c(
+    "StemLow CTRL" = "#1f77b4",
+    "StemLow Treated" = "#d95f02",
+    "StemHigh CTRL" = "#e6ab02",
+    "StemHigh Treated" = "#2ca02c"
+  )) +
+  labs(
+    x = "Time (day)",
+    y = NULL,
+    color = "Virtual individual",
+    title = "Figure 6B-D -- ICI efficacy in ImmuneLow virtual individuals by CSC stemness",
+    caption = "Replicates Figure 6B-D of Xue 2026 (Table S3 parameter sets; 10 mg/kg i.p. Q3D starting day 5)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Errata check**: No erratum, corrigendum, or retraction notice is present in
+  the PMC13274746 JATS XML record for DOI `10.1002/psp4.70245` (published April
+  2026; checked 2026-12-29).
+- **Differences between Supplementary Tables S1-S2 and the authors' published
+  SimBiology model (`Data S1: XJSV1` and `Data S3`)**: Where printed tables
+  disagree with the executable SimBiology model that produced the published
+  figures, the SimBiology code values and equations are used:
+  1. `A_CSC`: Table S2 prints `204.5 um^2`, whereas Table S1 and Data S1 use
+     `254 um^2` (and compartment `A_CSCs` has capacity `257.23 um^2` in Data
+     S1).
+  2. `IFNg_50_CSCMHC`: Tables S1 and S2 print `0.00296 nM`, whereas Data S1
+     uses `0.0029 nM`.
+  3. `ksyn_CTLA4_aT`: Table S2 prints `28.0556 molecules/s`, whereas Data S1
+     uses `15.7966 molecules/s`.
+  4. `Reaction_192` (`Tsyn_Treg_CTL.PDL1 <-> Tsyn_Treg_CTL.PDL1_aPDL1`): Data
+     S1 and Data S3 write `kon_PDL1_aPDL1 * Tsyn_Treg_CTL.PD1 * V_T.aPDL1 /
+     VF_T`, referencing `PD1` rather than `PDL1` in the association term.
+     Because anti-PD-L1 (`aPDL1`) is not dosed in any scenario in the paper,
+     this flux is identically zero across all published simulations; the
+     authors' equation is preserved verbatim.
+  5. Unused symbols in Data S1 (`kIFNg_keffCTL = 1`, `kdeg_PDL1_mDC = 1 1/day`,
+     and compartment `GROUP = 0.5 L`) are not referenced by any rule or
+     reaction in `XJSV1` and are omitted from `ini()`.
+  6. SimBiology unit-1 dimensional-consistency placeholders (`cell = 1`,
+     `molecule = 1`, `micrometer3 = 1`, `Trans = 1 molecule/um^2`,
+     `Trans_TW = 1 mg/mm^3`) are encoded as local constants inside `model()`
+     rather than `ini()` parameters.
+- **State-variable scaling and volume conservation**: SimBiology integrates
+  species amounts internally so that time-varying compartment volume `V_T`
+  automatically conserves mass (`C = A / V_T`). To keep all 131 ODE states well
+  conditioned for `lsoda` at `rtol = 1e-6, atol = 1e-9` without altering the
+  mathematical ODEs, constant-area surface/synapse species are integrated in
+  `molecules/um^2`, constant-volume soluble species in `nmol/L`, time-varying
+  tumour soluble species in `fmol` (and `V_T.VEGFA` in `pg`), and cell / IP
+  depot states in `cells` / `nmol`.
+- **Deterministic parameterization**: Virtual cohorts in Xue 2026 were
+  generated by Latin hypercube sampling over Table S5 parameter ranges rather
+  than fitting inter-individual random effects or residual error; accordingly,
+  all `ini()` parameters are `fixed()` with no `eta` or error model.

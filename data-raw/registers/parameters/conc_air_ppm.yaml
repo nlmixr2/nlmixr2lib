@@ -1,0 +1,10 @@
+names:
+- conc_air_ppm
+type: paper-named-param
+role: Inhaled air concentration during an exposure window.
+example_models:
+- Boone_2025_vinylchloride_pbpk.R
+- Campbell_2023_chloroprene_mouse_pbpk.R
+- McNally_2011_mxylene_pbpk.R
+gloss: canonical inhaled air concentration during an exposure window
+section: Paper-named mechanistic parameters

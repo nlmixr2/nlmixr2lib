@@ -1,0 +1,29 @@
+names:
+- TUMTP_BCL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = B-cell lymphoma (BCL), 0 = other tumor types. Time-fixed per subject.
+  In Gibiansky 2014 the BCL category is a pooled residual indolent-B-cell-lymphoma
+  group that includes follicular lymphoma (FL was the primary indication in GAUDI;
+  the four-level DIS column in the NONMEM control stream splits B-cell histologies
+  into CLL = 1, BCL = 2 (residual indolent B-cell-lymphoma pool including FL), DLBCL
+  = 3, MCL = 4).
+reference_category: 0 = all other tumor types (in Gibiansky 2014 the implicit reference
+  is CLL when paired with `TUMTP_DLBCL` and `TUMTP_MCL` all = 0; the residual indolent-B-cell-lymphoma
+  pool in this paper is dominated by follicular lymphoma).
+source_aliases:
+- alias: DIS
+  note: '`DIS` (Gibiansky 2014; integer code with `DIS == 2` flagging BCL) -- decompose
+    into `TUMTP_BCL = as.integer(DIS == 2)`.'
+  from: bullet
+example_models: Gibiansky_2014_obinutuzumab.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from `TUMTP_LYMPH` (a broader heterogeneous lymphoma pool that
+  lumps cHL with NHL histologies) -- `TUMTP_BCL` is specifically B-cell lymphoma and
+  pairs with sibling `TUMTP_DLBCL` and `TUMTP_MCL` for histology-specific contrasts
+  within the NHL family. When a future paper studies follicular lymphoma in isolation
+  (rather than pooled into BCL), register a more specific canonical (e.g., `TUMTP_FL`)
+  rather than overloading this one.
+gloss: canonical for B-cell lymphoma (pooled residual) tumor-type indicator
+section: Oncology

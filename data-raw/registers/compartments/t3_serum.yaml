@@ -1,0 +1,14 @@
+names:
+- t3_serum
+role: Circulating triiodothyronine (T3) in serum, as an **amount** distributed in
+  a T3-specific volume of distribution. Fed by transfer out of the thyroid and by
+  systemic deiodination of serum T4; drains by first-order systemic loss.
+source_aliases:
+- alias: AT3srm
+  note: '`AT3srm` -- Decrane 2023 (paper p. 4).'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+gloss: canonical triiodothyronine pool in serum
+section: Lab values and endogenous biomarker compartments

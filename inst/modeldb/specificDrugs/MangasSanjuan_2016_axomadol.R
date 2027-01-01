@@ -45,6 +45,10 @@ MangasSanjuan_2016_axomadol <- function() {
     "central_odm_s",
     "effect_odm_r"
   )
+  paper_specific_parameters <- c(
+    "lslp2",
+    "lslp3"
+  )
 
   # Paper-mechanistic etas whose typical-value parameter is shared
   # with another fixed effect (etalkm0_* share the lkp0_* typical

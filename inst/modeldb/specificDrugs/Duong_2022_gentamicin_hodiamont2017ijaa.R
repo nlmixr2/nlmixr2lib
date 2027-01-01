@@ -82,11 +82,11 @@ Duong_2022_gentamicin_hodiamont2017ijaa <- function() {
     label("Intercompartmental clearance (L/h)") # Table S2: thetaQ = 1.95
     lvp <- log(18.1)
     label("Peripheral volume (L)") # Table S2: thetaV2 = 18.1
-    e_ibw_cl <- fixed(0.75)
+    cov_ibw_cl <- fixed(0.75)
     label("Allometric exponent of IBW on CL (unitless)") # Table S2 equation CL = thetaCL x (IBW/70)^0.75
-    e_ibw_vc <- fixed(1)
+    cov_ibw_vc <- fixed(1)
     label("Exponent of IBW on V1 (unitless)") # Table S2 equation V1 = thetaV1 x (IBW/70)
-    e_alb_vc <- fixed(-0.833)
+    cov_alb_vc <- fixed(-0.833)
     label("Power exponent of albumin on V1 (unitless)") # Table S2 equation (ALBM/22)^-0.833, unchanged from the original model in Table S1
 
     # IIV, Duong 2022 Table S2 as CV%; omega^2 = log(1 + CV^2).
@@ -100,8 +100,8 @@ Duong_2022_gentamicin_hodiamont2017ijaa <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (IBW / 70)^e_ibw_cl
-    vc <- exp(lvc + etalvc) * (IBW / 70)^e_ibw_vc * (ALB / 22)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (IBW / 70)^cov_ibw_cl
+    vc <- exp(lvc + etalvc) * (IBW / 70)^cov_ibw_vc * (ALB / 22)^cov_alb_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

@@ -44,6 +44,8 @@ VanWart_2025_telavancin <- function() {
     "propSd_Cc_phase3"
   )
 
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -174,7 +176,7 @@ VanWart_2025_telavancin <- function() {
         "for females', so females have 5.84% LOWER central volume than males;",
         "the 90% CI (-0.0898 to -0.0293) excludes zero on the negative side,",
         "confirming the sign is not a typesetting artifact. Encoded as",
-        "(1 + e_sexf_vc * SEXF)."
+        "(1 + cov_sexf_vc * SEXF)."
       ),
       source_name = "SEX"
     ),
@@ -369,17 +371,17 @@ VanWart_2025_telavancin <- function() {
     # fit and allowed the relationship between CL_R and CLcr to be relatively
     # flat across the range of normal renal function."
     # =====================================================================
-    lcl_nonren <- log(0.407); label("Non-renal clearance CL_NR (L/h)")         # Table 2 CL, CL_NR = 0.407 L/h (%SEM 2.50; bootstrap median 0.402, 90% CI 0.374-0.414)
+    lcl_nonrenal <- log(0.407); label("Non-renal clearance CL_NR (L/h)")         # Table 2 CL, CL_NR = 0.407 L/h (%SEM 2.50; bootstrap median 0.402, 90% CI 0.374-0.414)
     lcl_renal  <- log(1.04);  label("Maximum renal clearance CL_R,max (L/h)")  # Table 2 CL, CL_R,max = 1.04 L/h (%SEM 2.59; bootstrap median 1.04, 90% CI 0.982-1.08)
 
     crcl50_cl_renal <- 68.3; label("Creatinine clearance giving half-maximal renal clearance (mL/min/1.73 m^2)") # Table 2 CL, Baseline CLcr50 = 68.3 (%SEM 3.00; bootstrap median 67.8, 90% CI 61.9-69.5)
     hill_cl_renal   <- 1.88; label("Hill coefficient of the CLcr - CL_R relationship (unitless)")                # Table 2 CL, Hill coefficient = 1.88 (%SEM 3.02; bootstrap median 1.87, 90% CI 1.76-1.98)
 
-    e_wt_cl  <- 0.532;  label("Power exponent: total body weight on CL (unitless)") # Table 2 CL, CL-TBW power = 0.532 (%SEM 6.21; bootstrap median 0.516, 90% CI 0.422-0.598)
-    e_age_cl <- 0.0921; label("Power exponent: age on CL (unitless)")               # Table 2 CL, CL-age power = 0.0921 (%SEM 16.3; bootstrap median 0.0912, 90% CI 0.0509-0.133)
+    cov_wt_cl  <- 0.532;  label("Power exponent: total body weight on CL (unitless)") # Table 2 CL, CL-TBW power = 0.532 (%SEM 6.21; bootstrap median 0.516, 90% CI 0.422-0.598)
+    cov_age_cl <- 0.0921; label("Power exponent: age on CL (unitless)")               # Table 2 CL, CL-age power = 0.0921 (%SEM 16.3; bootstrap median 0.0912, 90% CI 0.0509-0.133)
 
-    e_bacteremia_habp_vabp_cl <- 0.418; label("Proportional change in CL for bacteremia / HABP / VABP patients (unitless)") # Table 2 CL, CL-proportional increase for bacteremia/HABP/VABP patients = 0.418 (%SEM 5.80; bootstrap median 0.403, 90% CI 0.319-0.500)
-    e_csssi_cl                <- 0.228; label("Proportional change in CL for cSSSI patients (unitless)")                   # Table 2 CL, CL-proportional increase for cSSSI patients = 0.228 (%SEM 6.92; bootstrap median 0.226, 90% CI 0.183-0.266)
+    cov_bacteremia_habp_vabp_cl <- 0.418; label("Proportional change in CL for bacteremia / HABP / VABP patients (unitless)") # Table 2 CL, CL-proportional increase for bacteremia/HABP/VABP patients = 0.418 (%SEM 5.80; bootstrap median 0.403, 90% CI 0.319-0.500)
+    cov_csssi_cl                <- 0.228; label("Proportional change in CL for cSSSI patients (unitless)")                   # Table 2 CL, CL-proportional increase for cSSSI patients = 0.228 (%SEM 6.92; bootstrap median 0.226, 90% CI 0.183-0.266)
 
     # =====================================================================
     # Dialysis clearance (Van Wart 2025 Table 2). An ADDITIVE arm on total
@@ -401,17 +403,17 @@ VanWart_2025_telavancin <- function() {
     # =====================================================================
     lvc <- log(5.75); label("Central volume of distribution Vc (L)") # Table 2 Vc, Coefficient = 5.75 L (%SEM 1.24; bootstrap median 5.71, 90% CI 5.54-5.85)
 
-    e_wt_vc   <- 0.469;   label("Power exponent: total body weight on Vc (unitless)")     # Table 2 Vc, Vc-TBW power = 0.469 (%SEM 11.2; bootstrap median 0.442, 90% CI 0.303-0.584)
-    e_age_vc  <- 0.188;   label("Power exponent: age on Vc (unitless)")                   # Table 2 Vc, Vc-age power = 0.188 (%SEM 9.09; bootstrap median 0.183, 90% CI 0.133-0.236)
-    e_sexf_vc <- -0.0584; label("Proportional change in Vc for female sex (unitless)")    # Table 2 Vc, Vc-proportional increase for females = -0.0584 (%SEM 19.5; bootstrap median -0.0577, 90% CI -0.0898 to -0.0293). The value is negative: females have LOWER Vc despite the row label saying 'increase'
+    cov_wt_vc   <- 0.469;   label("Power exponent: total body weight on Vc (unitless)")     # Table 2 Vc, Vc-TBW power = 0.469 (%SEM 11.2; bootstrap median 0.442, 90% CI 0.303-0.584)
+    cov_age_vc  <- 0.188;   label("Power exponent: age on Vc (unitless)")                   # Table 2 Vc, Vc-age power = 0.188 (%SEM 9.09; bootstrap median 0.183, 90% CI 0.133-0.236)
+    cov_sexf_vc <- -0.0584; label("Proportional change in Vc for female sex (unitless)")    # Table 2 Vc, Vc-proportional increase for females = -0.0584 (%SEM 19.5; bootstrap median -0.0577, 90% CI -0.0898 to -0.0293). The value is negative: females have LOWER Vc despite the row label saying 'increase'
 
-    e_bacteremia_habp_vabp_vc <- 0.578; label("Proportional change in Vc for bacteremia / HABP / VABP patients (unitless)") # Table 2 Vc, Vc-proportional increase for bacteremia/HABP/VABP patients = 0.578 (%SEM 7.39; bootstrap median 0.599, 90% CI 0.494-0.731)
-    e_csssi_vc                <- 0.313; label("Proportional change in Vc for cSSSI patients (unitless)")                   # Table 2 Vc, Vc-proportional increase for cSSSI patients = 0.313 (%SEM 7.20; bootstrap median 0.300, 90% CI 0.236-0.354)
+    cov_bacteremia_habp_vabp_vc <- 0.578; label("Proportional change in Vc for bacteremia / HABP / VABP patients (unitless)") # Table 2 Vc, Vc-proportional increase for bacteremia/HABP/VABP patients = 0.578 (%SEM 7.39; bootstrap median 0.599, 90% CI 0.494-0.731)
+    cov_csssi_vc                <- 0.313; label("Proportional change in Vc for cSSSI patients (unitless)")                   # Table 2 Vc, Vc-proportional increase for cSSSI patients = 0.313 (%SEM 7.20; bootstrap median 0.300, 90% CI 0.236-0.354)
 
     # Held constant by the authors: "this parameter was later fixed in the
     # model to the final estimate in order to achieve successful minimization"
     # (Results, plasma model development).
-    e_t_post_hemodial_vc <- fixed(1.55); label("Additive increase in Vc for dialysis-dependent subjects more than 48 h after their last IHD session (L)") # Table 2 Vc, Vc-increase for CKD5 subjects after >48 hours has elapsed between IHD sessions = 1.55 L (%SEM 25.8; bootstrap median 1.56, 90% CI 0.514-2.54)
+    cov_t_post_hemodial_vc <- fixed(1.55); label("Additive increase in Vc for dialysis-dependent subjects more than 48 h after their last IHD session (L)") # Table 2 Vc, Vc-increase for CKD5 subjects after >48 hours has elapsed between IHD sessions = 1.55 L (%SEM 25.8; bootstrap median 1.56, 90% CI 0.514-2.54)
 
     # =====================================================================
     # Distributional clearance CLd -> canonical lq (Van Wart 2025 Table 2,
@@ -428,7 +430,7 @@ VanWart_2025_telavancin <- function() {
     # =====================================================================
     lq <- log(3.73); label("Distributional clearance CLd (L/h)") # Table 2 CLd, Coefficient = 3.73 L/h (%SEM 1.76; bootstrap median 3.75, 90% CI 3.64-3.96)
 
-    e_wt_q <- 0.772; label("Power exponent: total body weight on CLd (unitless)") # Table 2 CLd, "Vc-CLd-TBW power" = 0.772 (%SEM 14.2; bootstrap median 0.764, 90% CI 0.444-1.05)
+    cov_wt_q <- 0.772; label("Power exponent: total body weight on CLd (unitless)") # Table 2 CLd, "Vc-CLd-TBW power" = 0.772 (%SEM 14.2; bootstrap median 0.764, 90% CI 0.444-1.05)
 
     # =====================================================================
     # Peripheral volume (Van Wart 2025 Table 2, "Vp" block).
@@ -439,12 +441,12 @@ VanWart_2025_telavancin <- function() {
     # =====================================================================
     lvp <- log(5.52); label("Peripheral volume of distribution Vp (L)") # Table 2 Vp, Coefficient = 5.52 L (%SEM 1.30; bootstrap median 5.55, 90% CI 5.43-5.74)
 
-    e_wt_vp  <- 0.976;  label("Power exponent: total body weight on Vp (unitless)") # Table 2 Vp, Vp-TBW power = 0.976 (%SEM 7.15; bootstrap median 0.969, 90% CI 0.824-1.14)
-    e_age_vp <- 0.272;  label("Power exponent: age on Vp (unitless)")               # Table 2 Vp, Vp-age power = 0.272 (%SEM 8.28; bootstrap median 0.289, 90% CI 0.240-0.346)
-    e_bmi_vp <- -0.308; label("Power exponent: body mass index on Vp (unitless)")   # Table 2 Vp, Vp-BMI power = -0.308 (%SEM 24.0; bootstrap median -0.317, 90% CI -0.468 to -0.212)
+    cov_wt_vp  <- 0.976;  label("Power exponent: total body weight on Vp (unitless)") # Table 2 Vp, Vp-TBW power = 0.976 (%SEM 7.15; bootstrap median 0.969, 90% CI 0.824-1.14)
+    cov_age_vp <- 0.272;  label("Power exponent: age on Vp (unitless)")               # Table 2 Vp, Vp-age power = 0.272 (%SEM 8.28; bootstrap median 0.289, 90% CI 0.240-0.346)
+    cov_bmi_vp <- -0.308; label("Power exponent: body mass index on Vp (unitless)")   # Table 2 Vp, Vp-BMI power = -0.308 (%SEM 24.0; bootstrap median -0.317, 90% CI -0.468 to -0.212)
 
-    e_bacteremia_habp_vabp_vp <- 0.329; label("Proportional change in Vp for bacteremia / HABP / VABP patients (unitless)") # Table 2 Vp, Vp-proportional increase for bacteremia/HABP/VABP patients = 0.329 (%SEM 14.6; bootstrap median 0.295, 90% CI 0.129-0.423)
-    e_csssi_vp                <- 0.118; label("Proportional change in Vp for cSSSI patients (unitless)")                   # Table 2 Vp, Vp-proportional increase for cSSSI patients = 0.118 (%SEM 23.1; bootstrap median 0.125, 90% CI 0.0781-0.181)
+    cov_bacteremia_habp_vabp_vp <- 0.329; label("Proportional change in Vp for bacteremia / HABP / VABP patients (unitless)") # Table 2 Vp, Vp-proportional increase for bacteremia/HABP/VABP patients = 0.329 (%SEM 14.6; bootstrap median 0.295, 90% CI 0.129-0.423)
+    cov_csssi_vp                <- 0.118; label("Proportional change in Vp for cSSSI patients (unitless)")                   # Table 2 Vp, Vp-proportional increase for cSSSI patients = 0.118 (%SEM 23.1; bootstrap median 0.125, 90% CI 0.0781-0.181)
 
     # =====================================================================
     # Infusion duration D1. Van Wart 2025 reports IIV on D1 (Table 2) but no
@@ -575,9 +577,9 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     infect     <- DIS_BACTEREMIA + DIS_HABP + DIS_VABP
 
-    infect_cl  <- 1 + e_bacteremia_habp_vabp_cl * infect + e_csssi_cl * DIS_CSSSI
-    infect_vc  <- 1 + e_bacteremia_habp_vabp_vc * infect + e_csssi_vc * DIS_CSSSI
-    infect_vp  <- 1 + e_bacteremia_habp_vabp_vp * infect + e_csssi_vp * DIS_CSSSI
+    infect_cl  <- 1 + cov_bacteremia_habp_vabp_cl * infect + cov_csssi_cl * DIS_CSSSI
+    infect_vc  <- 1 + cov_bacteremia_habp_vabp_vc * infect + cov_csssi_vc * DIS_CSSSI
+    infect_vp  <- 1 + cov_bacteremia_habp_vabp_vp * infect + cov_csssi_vp * DIS_CSSSI
 
     wtn  <- WT  / 79.7
     agen <- AGE / 47.1
@@ -591,13 +593,13 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     # 2. Individual PK parameters.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal) *
       CRCL^hill_cl_renal / (crcl50_cl_renal^hill_cl_renal + CRCL^hill_cl_renal)
 
-    cl <- (cl_nonren + cl_renal) *
-      wtn^e_wt_cl *
-      agen^e_age_cl *
+    cl <- (cl_nonrenal + cl_renal) *
+      wtn^cov_wt_cl *
+      agen^cov_age_cl *
       infect_cl *
       exp(etalcl)
 
@@ -607,18 +609,18 @@ VanWart_2025_telavancin <- function() {
     cl_total <- cl + cl_hemodialysis
 
     vc <- exp(lvc + etalvc) *
-      wtn^e_wt_vc *
-      agen^e_age_vc *
-      (1 + e_sexf_vc * SEXF) *
+      wtn^cov_wt_vc *
+      agen^cov_age_vc *
+      (1 + cov_sexf_vc * SEXF) *
       infect_vc +
-      e_t_post_hemodial_vc * post48_ihd
+      cov_t_post_hemodial_vc * post48_ihd
 
-    q <- exp(lq + etalq) * wtn^e_wt_q
+    q <- exp(lq + etalq) * wtn^cov_wt_q
 
     vp <- exp(lvp + etalvp) *
-      wtn^e_wt_vp *
-      agen^e_age_vp *
-      bmin^e_bmi_vp *
+      wtn^cov_wt_vp *
+      agen^cov_age_vp *
+      bmin^cov_bmi_vp *
       infect_vp
 
     dur_inf <- exp(ldur + etaldur)

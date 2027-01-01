@@ -1,0 +1,22 @@
+names:
+- log10_auc_cfu
+role: Log10 of the area under the LINEAR total-bacteria concentration-versus-time
+  curve over a stated window, units log10(CFU*h/mL). Used as the observation of a
+  PK/PD-index model whose endpoint is that log-transformed area, a single value per
+  simulated or observed experiment, so the output is algebraic rather than an ODE
+  state.
+source_aliases:
+- alias: Log10AUCtotbact
+  note: '`Log10AUCtotbact` -- Ronaghinia 2021 (Vet Res 52:34) Methods ''Prediction
+    of the TYL PKPD index'' and Table 3, the log10 cumulative AUC of the total bacterial
+    concentration over 24 h.'
+  from: bullet
+example_models:
+- Ronaghinia_2021_tylosin_faucmic.R
+- Ronaghinia_2021_tylosin_ftmic.R
+notes: 'Not interchangeable with `auc_log_cfu`, which is the area under the log10
+  CFU curve (log10 CFU/mL*h): the log of an integral is dominated by the highest counts,
+  the integral of a log is not. A drug-free *S. delphini* growth from 5 x 10^5 CFU/mL
+  gives about 10.5 log10 CFU*h/mL over 24 h. Document the integration window per model.'
+gloss: canonical log10 area under the linear CFU curve output
+section: Standard clinical PD-output biomarkers

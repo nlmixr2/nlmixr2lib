@@ -1,0 +1,586 @@
+---
+title: "Ivermectin (Ajayi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ivermectin (Ajayi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ajayi_2024_ivermectin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ajayi_2024_ivermectin"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=11002>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/11002-abstract.pdf>
+
+**Source notes.** This model was extracted from the PAGE 32 (2024) conference
+abstract (Abstr 11002) and its accompanying poster, which together supply the
+structural model, allometric scaling exponents, population parameter estimates,
+inter-individual variability (IIV), residual error parameters, baseline
+demographics, and diagnostic plots. A subsequent full journal article reporting
+this work appeared in Ajayi DT et al., *J Clin Pharmacol* 2025;65(4):433-440
+(<https://doi.org/10.1002/jcph.6158>); that later publication was not used for
+this extraction.
+
+# Population
+
+The population pharmacokinetic (popPK) model was developed in Monolix 2023R1
+using 110 microsamples collected from 24 adolescents infected with *Trichuris
+trichiura* (whipworm) enrolled in a randomized controlled trial across two
+study sites: Cote d'Ivoire (n = 8) and Tanzania, Pemba Island (n = 16).
+Participants received a single oral dose of ivermectin 200 ug/kg co-administered
+with albendazole.
+
+Baseline demographics are reported stratified by cure status in Poster Table 2:
+
+* Sex: 16 male (66.7%) and 8 female (33.3%).
+* Study site: 8 participants in Cote d'Ivoire (0 cured, 8 non-cured) and 16 in
+  Tanzania (10 cured, 6 non-cured).
+* Age: mean 15.21 +/- 2.04 years among non-cured participants (n = 14) and
+  15.90 +/- 1.60 years among cured participants (n = 10), corresponding to a
+  pooled mean of 15.50 years (pooled SD approximately 1.86 years).
+* Body weight: mean 46.41 +/- 10.61 kg among non-cured participants (n = 14)
+  and 51.37 +/- 8.29 kg among cured participants (n = 10), corresponding to a
+  pooled mean of 48.48 kg (pooled SD approximately 9.82 kg).
+
+No statistically significant difference in ivermectin PK parameters was found
+between Cote d'Ivoire and Tanzania, so study site was not retained as a
+covariate in the final popPK model. The same population summary is available
+programmatically via `rxode2::rxode(readModelDb("Ajayi_2024_ivermectin"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment on each `ini()`
+line in `inst/modeldb/specificDrugs/Ajayi_2024_ivermectin.R`. The table below
+collects every parameter and model equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `log(0.26)` (0.26 1/h, 11.7% RSE) | Poster Table 1 (`Ka (h-1)`); Abstract Results |
+| `lvc` | `log(162.43)` (162.43 L at 50 kg, 9.7% RSE) | Poster Table 1 (`V/F (L)`); Abstract Results |
+| `lcl` | `log(7.82)` (7.82 L/h at 50 kg, 4.9% RSE) | Poster Table 1 (`Cl/F (Lh-1)`); Abstract Results |
+| `cov_wt_vc` | `fixed(1)` | Poster Table 1 (`162.43 (9.7) x (WT/50)`, theory-based exponent without RSE) |
+| `cov_wt_cl` | `fixed(0.75)` | Poster Table 1 (`7.82 (4.9) x (WT/50)^0.75`, theory-based exponent without RSE) |
+| `etalka` | `fixed(0.009950)` (10.0% CV, fixed) | Poster Table 1 (`IIV ka = 10.0 (fixed)`); `log(0.10^2 + 1)` |
+| `etalvc` | `0.08075` (29.0% CV, 23.7% RSE) | Poster Table 1 (`IIV V/F = 29.0 (23.7)`); `log(0.29^2 + 1)` |
+| `etalcl` | `0.02783` (16.8% CV, 42.0% RSE) | Poster Table 1 (`IIV Cl/F = 16.8 (42.0)`); `log(0.168^2 + 1)` |
+| `addSd` | `3.21` ug/L (42.6% RSE) | Poster Table 1 (`Additive error = 3.21 (42.6)`); units inferred from Figures 1-3 |
+| `propSd` | `0.18` (fraction, 32.2% RSE) | Poster Table 1 (`Proportional error = 0.18 (32.2)`) |
+| `ka <- exp(lka + etalka)` | n/a | Poster Table 1; Monolix log-normal IIV |
+| `vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc` | n/a | Poster Table 1 (`V/F ... x (WT/50)`); Abstract Results (weight centered at 50 kg) |
+| `cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl` | n/a | Poster Table 1 (`Cl/F ... x (WT/50)^0.75`); Abstract Results (weight centered at 50 kg) |
+| `d/dt(depot) <- -ka * depot` | n/a | Abstract Results & Conclusions (1-cmt, first-order absorption, no lag) |
+| `d/dt(central) <- ka * depot - kel * central` | n/a | Abstract Results & Conclusions (1-cmt, first-order elimination) |
+| `Cc <- central / vc` | n/a | Dose in ug divided by volume in L gives ug/L (= ng/mL), matching Figures 1-3 |
+| `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | Poster Table 1 (Monolix 2023R1 default combined1 residual error) |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. Below we construct a
+virtual adolescent cohort of 150 participants per dose arm across the three
+single oral ivermectin regimens evaluated in the poster (200, 400, and 600
+ug/kg). Body weights are drawn from a normal distribution matching the pooled
+mean (48.5 kg) and SD (9.8 kg) from Poster Table 2, truncated to a plausible
+adolescent range (28 to 75 kg).
+
+```{r cohort}
+set.seed(202411002)
+
+obs_times <- c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12,
+  16, 20, 24, 30, 36, 48, 60, 72, 96, 120
+)
+
+make_cohort <- function(n, dose_ug_per_kg, treatment_label, id_offset = 0L) {
+  wt_raw <- stats::rnorm(n, mean = 48.5, sd = 9.8)
+  wt <- pmin(pmax(wt_raw, 28), 75)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    treatment = treatment_label,
+    dose_ug = dose_ug_per_kg * wt
+  )
+
+  doses <- subj |>
+    dplyr::transmute(
+      id = id,
+      time = 0,
+      amt = dose_ug,
+      evid = 1L,
+      cmt = "depot",
+      WT = WT,
+      treatment = treatment
+    )
+
+  obs <- subj |>
+    dplyr::select(id, WT, treatment) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 200, "200 ug/kg", id_offset = 0L),
+  make_cohort(n_per_arm, 400, "400 ug/kg", id_offset = n_per_arm),
+  make_cohort(n_per_arm, 600, "600 ug/kg", id_offset = 2L * n_per_arm)
+)
+
+# Guard against duplicate subject-time-event collisions across cohorts
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We first run the stochastic population simulation across all three dose arms,
+then run a deterministic typical-value simulation (`rxode2::zeroRe()`) for a
+reference 50 kg adolescent to verify the ODE solution against closed-form
+one-compartment analytical expectations.
+
+```{r simulate}
+mod <- readModelDb("Ajayi_2024_ivermectin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+```{r simulate-typical}
+# Typical 50 kg adolescent across 200, 400, and 600 ug/kg single oral doses
+typ_arms <- tibble::tibble(
+  id = 1:3,
+  dose_ug_per_kg = c(200, 400, 600),
+  treatment = c("200 ug/kg", "400 ug/kg", "600 ug/kg"),
+  WT = 50
+)
+
+typ_doses <- typ_arms |>
+  dplyr::transmute(
+    id = id,
+    time = 0,
+    amt = dose_ug_per_kg * WT,
+    evid = 1L,
+    cmt = "depot",
+    WT = WT,
+    treatment = treatment
+  )
+
+typ_obs_times <- sort(unique(c(
+  seq(0, 12, by = 0.25),
+  seq(14, 48, by = 1),
+  seq(54, 168, by = 6)
+)))
+
+typ_obs <- typ_arms |>
+  dplyr::select(id, WT, treatment) |>
+  tidyr::crossing(time = typ_obs_times) |>
+  dplyr::mutate(
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central"
+  )
+
+events_typ <- dplyr::bind_rows(typ_doses, typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Closed-form check for 1-compartment oral PK at WT = 50 kg
+ka_typ <- 0.26
+vc_typ <- 162.43
+cl_typ <- 7.82
+kel_typ <- cl_typ / vc_typ
+
+typ_check <- sim_typ |>
+  dplyr::left_join(
+    typ_arms |> dplyr::mutate(dose_ug = dose_ug_per_kg * WT) |>
+      dplyr::select(treatment, dose_ug),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    Cc_exact = (dose_ug / vc_typ) *
+      (ka_typ / (ka_typ - kel_typ)) *
+      (exp(-kel_typ * time) - exp(-ka_typ * time)),
+    rel_err = ifelse(Cc_exact > 1e-6, abs(Cc - Cc_exact) / Cc_exact, abs(Cc - Cc_exact))
+  )
+
+# Numeric LSODA with rtol = 1e-10, atol = 1e-12 matches closed form to ~1e-8
+stopifnot(max(typ_check$rel_err) < 1e-5)
+```
+
+# Replicate published figures
+
+## Figure 2: Visual predictive check (200 ug/kg)
+
+Poster Figure 2 shows the visual predictive check of plasma ivermectin
+concentrations over 0 to 48 h following a single oral 200 ug/kg dose. The plot
+below reproduces the simulated 5th, 50th (median), and 95th percentiles of
+individual predicted concentrations (with IIV) over the same 0 to 48 h window,
+alongside the 50 kg typical profile.
+
+```{r figure-2, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 2 of Ajayi 2024: VPC of plasma ivermectin concentrations (200 ug/kg).
+vpc_200 <- sim |>
+  dplyr::filter(treatment == "200 ug/kg", time <= 48) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+typ_200 <- sim_typ |>
+  dplyr::filter(treatment == "200 ug/kg", time <= 48)
+
+ggplot(vpc_200, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "steelblue4", linewidth = 0.9) +
+  geom_line(
+    data = typ_200,
+    aes(x = time, y = Cc),
+    color = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.7
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Ivermectin concentration (ug/L)",
+    title = "Figure 2 -- Simulated plasma ivermectin VPC (200 ug/kg single oral dose)",
+    subtitle = "Solid line and ribbon: median and 5th-95th percentile (n = 150); dashed line: typical 50 kg subject",
+    caption = "Replicates Figure 2 of Ajayi 2024 (PAGE 32 Abstr 11002 poster)."
+  ) +
+  theme_bw()
+```
+
+Consistent with Poster Figure 2, the simulated median peaks near 40 ug/L around
+7 to 8 h post-dose (Poster Figure 2 observed median approximately 40 ug/L near
+7 h), falls to roughly 23 to 24 ug/L at 24 h (Poster Figure 2 approximately 24
+ug/L), and declines to roughly 7 ug/L by 48 h (Poster Figure 2 approximately 6
+to 7 ug/L).
+
+## Figure 3A: Simulated peak concentration across 200, 400, and 600 ug/kg
+
+Poster Figure 3A compares simulated peak plasma ivermectin concentrations
+(`Cpeak`, ug/L) across single oral doses of 200, 400, and 600 ug/kg.
+
+```{r figure-3a, fig.width = 6.0, fig.height = 4.0}
+# Replicates Figure 3A of Ajayi 2024: Simulated Cpeak across 200, 400, and 600 ug/kg.
+cpeak_df <- sim |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    Cpeak = max(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("200 ug/kg", "400 ug/kg", "600 ug/kg"))
+  )
+
+ggplot(cpeak_df, aes(x = treatment, y = Cpeak)) +
+  geom_boxplot(fill = "grey90", outlier.alpha = 0.5, width = 0.5) +
+  labs(
+    x = "Dose",
+    y = "Cpeak (ug/L)",
+    title = "Figure 3A -- Simulated peak ivermectin concentration by dose",
+    caption = "Replicates Figure 3A of Ajayi 2024 (PAGE 32 Abstr 11002 poster)."
+  ) +
+  theme_bw()
+```
+
+Simulated median `Cpeak` scales linearly with dose (approximately 42, 84, and
+126 ug/L for 200, 400, and 600 ug/kg). Poster Figure 3A shows slightly lower
+medians (approximately 38, 73, and 109 ug/L, roughly 10% lower across all three
+arms), which is consistent with 3 mg tablet-increment dose rounding or discrete
+trial sampling times rather than continuous exact weight-based dosing. Poster
+Figure 3B (simulated relative egg counts) relies on the exploratory
+exposure-response regression in Poster Table 3, whose equation and covariate
+mapping are not published and is therefore not replicated here.
+
+# PKNCA validation
+
+We run non-compartmental analysis via `PKNCA` on both the stochastic virtual
+cohort (150 adolescents per dose arm) and the deterministic 50 kg reference
+profiles.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row (pre-dose Cc = 0) per subject and treatment
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_pop_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    q05 = stats::quantile(PPORRES, 0.05),
+    q95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_pop_summary |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/L)" = auclast,
+    "AUC0-inf (ug*h/L)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated population NCA summary across dose arms: median (5th-95th percentile), n = 150 per arm."
+  )
+```
+
+## Comparison against analytical expectations
+
+The PAGE 32 abstract and poster do not tabulate published NCA summary
+statistics. To provide a quantitative verification gate, we run PKNCA on the
+deterministic typical 50 kg subject across all three dose arms and compare
+against exact closed-form one-compartment analytical values derived from Poster
+Table 1 (`ka = 0.26 1/h`, `V/F = 162.43 L`, `CL/F = 7.82 L/h`).
+
+```{r nca-compare}
+sim_typ_nca <- sim_typ |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  typ_doses |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    conc_typ,
+    dose_typ,
+    intervals = data.frame(
+      start = 0,
+      end = Inf,
+      cmax = TRUE,
+      tmax = TRUE,
+      aucinf.obs = TRUE,
+      half.life = TRUE
+    )
+  )
+)
+
+tmax_exact <- log(ka_typ / kel_typ) / (ka_typ - kel_typ)
+thalf_exact <- log(2) / kel_typ
+cmax_200_exact <- (10000 / vc_typ) * exp(-kel_typ * tmax_exact)
+auc_200_exact <- 10000 / cl_typ
+
+analytical_ref <- tibble::tibble(
+  treatment = c("200 ug/kg", "400 ug/kg", "600 ug/kg"),
+  cmax = c(1, 2, 3) * cmax_200_exact,
+  tmax = rep(tmax_exact, 3),
+  aucinf.obs = c(1, 2, 3) * auc_200_exact,
+  half.life = rep(thalf_exact, 3)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = analytical_ref,
+  by = "treatment",
+  units = c(
+    cmax = "ug/L",
+    tmax = "h",
+    aucinf.obs = "ug*h/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp,
+  caption = "Typical 50 kg subject: PKNCA vs. exact analytical one-compartment expectations (* differs by >5%).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert typical-value PKNCA matches exact analytical values within 2%
+typ_res_df <- as.data.frame(nca_typ_res$result)
+cmax_sim <- typ_res_df$PPORRES[typ_res_df$PPTESTCD == "cmax" & typ_res_df$treatment == "200 ug/kg"]
+auc_sim <- typ_res_df$PPORRES[typ_res_df$PPTESTCD == "aucinf.obs" & typ_res_df$treatment == "200 ug/kg"]
+thalf_sim <- typ_res_df$PPORRES[typ_res_df$PPTESTCD == "half.life" & typ_res_df$treatment == "200 ug/kg"]
+stopifnot(
+  length(cmax_sim) == 1L,
+  length(auc_sim) == 1L,
+  length(thalf_sim) == 1L,
+  abs(cmax_sim / cmax_200_exact - 1) < 0.02,
+  abs(auc_sim / auc_200_exact - 1) < 0.02,
+  abs(thalf_sim / thalf_exact - 1) < 0.02
+)
+
+# Cohort-level sanity check across dose arms (wide tolerance for thread-count independence;
+# deterministic analytical medians are ~42, ~84, ~126 ug/L and ~14.4 h half-life)
+pop_med_cmax <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop")
+cmax_200_pop <- pop_med_cmax$med[pop_med_cmax$treatment == "200 ug/kg"]
+cmax_600_pop <- pop_med_cmax$med[pop_med_cmax$treatment == "600 ug/kg"]
+stopifnot(
+  length(cmax_200_pop) == 1L,
+  length(cmax_600_pop) == 1L,
+  cmax_200_pop > 25 && cmax_200_pop < 60,
+  cmax_600_pop > 2.2 * cmax_200_pop && cmax_600_pop < 3.8 * cmax_200_pop
+)
+```
+
+# Assumptions and deviations
+
+* **Conference abstract and poster source.** This model was extracted from
+  PAGE 32 (2024) Abstr 11002 and its accompanying poster. No erratum or
+  correction notice for the PAGE abstract was identified as of 2026-12-29. A
+  subsequent full journal article describing this study appeared in Ajayi DT et
+  al., *J Clin Pharmacol* 2025;65(4):433-440
+  (<https://doi.org/10.1002/jcph.6158>) and was not used for this extraction.
+* **Allometric exponents from poster.** The abstract text states that weight was
+  allometrically scaled on volume and clearance centered at 50 kg without
+  printing the exponents. Poster Table 1 explicitly prints
+  `162.43 (9.7) x (WT/50)` for `V/F` and `7.82 (4.9) x (WT/50)^0.75` for `Cl/F`
+  with no %RSE on either exponent; both exponents are therefore encoded as
+  `fixed(1)` and `fixed(0.75)`.
+* **Additive residual error units and combined error form.** Poster Table 1
+  prints `Additive error 3.21 (42.6)` and `Proportional error 0.18 (32.2)`
+  without explicitly stating units for the additive error or specifying whether
+  Monolix's `combined1` or `combined2` formulation was used. Concentration axes
+  in Poster Figures 1, 2, and 3A are all in `ug/L` (= `ng/mL`, peak ~40 ug/L
+  after 200 ug/kg), and an additive SD of 3.21 ug/L matches the lower VPC
+  prediction interval in Figure 2; additive error units are therefore encoded as
+  `ug/L`. Monolix 2023R1's default `combined1()` form
+  (`Cc ~ add(addSd) + prop(propSd) + combined1()`) is used.
+* **IIV variance conversion.** Poster Table 1 lists
+  `Inter-individual variability (IIV, %)`: `10.0 (fixed)` for `ka`,
+  `29.0 (23.7)` for `V/F`, and `16.8 (42.0)` for `CL/F`. Values are converted to
+  log-normal variances using `omega^2 = log((CV/100)^2 + 1)` (`0.009950`,
+  `0.08075`, and `0.02783`), with `etalka` wrapped in `fixed()`. If the poster's
+  percentage column instead reported `100 * omega` directly from Monolix
+  (`0.0100`, `0.0841`, `0.0282`), the resulting random-effect SDs would differ
+  by at most 2% (0.284 vs. 0.290 for `V/F`). All PK IIV and residual error terms
+  are reported in Poster Table 1, so no `fixed(0)` placeholder terms are required.
+* **Exposure-response regression not packaged.** Poster Table 3 reports six
+  non-significant regression coefficients (`beta0` through `beta2`, p = 0.20 to
+  0.48) for ivermectin and albendazole exposure versus relative egg count,
+  without stating the regression equation, link function, or predictor mapping.
+  Only the population PK model is packaged.
+* **Virtual cohort and dose rounding.** Individual-level baseline weights and
+  exact tablet-rounding rules were not reported in the poster. Virtual body
+  weights were simulated from a truncated normal distribution matching the
+  pooled mean (48.5 kg) and SD (9.8 kg) from Poster Table 2, with continuous
+  weight-based dosing (200, 400, 600 ug/kg). Tablet-increment rounding (3 mg
+  tablets) or discrete trial sampling times may explain why Poster Figure 3A
+  medians (~38, ~73, and ~109 ug/L) sit roughly 10% below the continuous
+  model's exact peak (~42, ~84, and ~126 ug/L).
+* **ASCII metadata.** Author surname `Bram D` and country name `Cote d'Ivoire`
+  are transliterated to ASCII in the packaged model metadata and vignette.

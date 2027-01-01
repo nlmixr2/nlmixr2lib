@@ -1,0 +1,22 @@
+names:
+- CONC_TFV_FRT_NGG
+type: continuous
+scope: specific
+units: ng/g
+description: Female reproductive tract (FRT; uterus + cervix + vagina) tissue tenofovir
+  (TFV) concentration, on the BLT-humanized-mouse scale, supplied externally as an
+  exogenous covariate driving the landmark protection exposure-response model. No
+  PK compartment in the consuming model.
+example_models: Wahl_2017_tenofovir_frt.R
+notes: 'Reference: enters `prob_protection = E0 + (Emax - E0) * C^H / (EC50^H + C^H)`;
+  0 gives `prob_protection = E0`. Member of the `CONC_<DRUG>_<UNITS>` family; the
+  matrix (FRT tissue) is carried in the name to distinguish it from the plasma and
+  CVL TFV drivers of the same paper, and the per-gram-of-tissue unit token `NGG` distinguishes
+  it from the per-volume plasma/CVL `NGML`. **The model was fitted on BLT-equivalent
+  concentrations**: Wahl 2017 multiplied the parallel BALB/c FRT TFV by the BLT:BALB/c
+  median ratio 0.78 before relating it to BLT protection, so the covariate carries
+  the BLT-scale concentration and a user reproducing a dose cohort from the BALB/c
+  measurements in Table S4 must apply the 0.78 factor first.'
+gloss: canonical for female-reproductive-tract tissue tenofovir concentration driving
+  an HIV-PrEP protection landmark model
+section: Drug exposure metrics

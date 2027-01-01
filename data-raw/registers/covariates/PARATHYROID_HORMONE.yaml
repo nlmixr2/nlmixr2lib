@@ -1,0 +1,30 @@
+names:
+- PARATHYROID_HORMONE
+type: continuous
+scope: general
+units: pg/mL
+description: 'Serum parathyroid hormone (PTH) concentration (baseline or time-varying).
+  A mineral-bone-metabolism hormone that rises with secondary hyperparathyroidism
+  in chronic kidney disease; in CKD it is also a candidate mediator of hepatic CYP3A
+  down-regulation, which is how it enters as a covariate on the clearance of CYP3A
+  substrates. Units: equivalently ng/L. Some laboratories report pmol/L; for PTH(1-84)
+  1 pmol/L = 9.43 pg/mL. Document the unit per-model via `covariateData[[PARATHYROID_HORMONE]]$units`.'
+source_aliases:
+- alias: PTH
+  note: '`PTH` -- Fu 2022 Table 1 and the final CL/F equation; also the screened-but-not-retained
+    name in `Tuey_2024_cholecalciferol.R`.'
+  from: bullet
+- alias: iPTH
+  note: '`iPTH` (intact PTH) -- common laboratory reporting name; map here and record
+    the assay in the per-model notes.'
+  from: bullet
+example_models: Fu_2022_nifedipine.R
+notes: 'Reference: used with power scaling `(PARATHYROID_HORMONE / ref)^exponent`.
+  Reference values observed: 156.84 pg/mL (Fu 2022 cohort median, range 9.34-687.27,
+  Chinese CKD stages 2-5 not on dialysis). Spelled out rather than the bare abbreviation
+  `PTH`. The entry does not split intact from whole/bio-intact PTH assays, because
+  the founding paper does not state its assay; record the assay in the per-model notes
+  when the source gives it. Distinct from `PHOS` (serum phosphate) and from vitamin
+  D metabolites, which are commonly tested in the same CKD mineral-bone panel.'
+gloss: canonical for serum parathyroid hormone
+section: Renal-replacement-therapy (RRT) family -- section-header policy

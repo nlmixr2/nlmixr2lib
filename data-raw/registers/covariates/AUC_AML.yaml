@@ -1,0 +1,31 @@
+names:
+- AUC_AML
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject steady-state area under the amlodipine plasma concentration-time
+  curve over the 24 h dosing interval, AUCss, computed as Dose / (CL/F) from the individual
+  post hoc Bayesian clearance estimate of an amlodipine population PK model. Units:
+  document per-model via `covariateData[[AUC_AML]]$units` if a different exposure
+  unit is reported.'
+source_aliases:
+- alias: AUCAML
+  note: '`AUCAML` -- Song 2013 Results notation for the amlodipine steady-state exposure
+    entering the exposure-response models.'
+  from: bullet
+example_models:
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp.R
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp.R
+notes: 'Reference: enters via a saturable Emax form `emax_aml * AUC_AML / (AUC_AML
+  + eauc50_aml)` on the blood-pressure drug-effect term. Set `AUC_AML = 0` to drop
+  amlodipine from the combination. Reference values observed: EAUC50 = 453 ng*h/mL
+  (diastolic) and 309 ng*h/mL (systolic) in Song 2013 Table 3. Specific scope because
+  the column meaning is tied to amlodipine and to the q24h steady-state AUC convention.
+  Member of the `AUC_<DRUG>` family. The upstream model that generates this column
+  is `modellib(''Song_2013_amlodipine'')`. Song 2013 found a *saturable* amlodipine
+  exposure-response relationship where the same group''s earlier work had used a linear
+  one, attributing the change to the enrichment of the dataset with the CS8635-A-U301
+  (TRINITY) study -- so a model that reuses this column with a linear slope is describing
+  a different, earlier analysis and should say so in its notes.'
+gloss: canonical for per-subject steady-state AUC of amlodipine
+section: Receptor-binding ligand selection and pharmacological-chain inputs

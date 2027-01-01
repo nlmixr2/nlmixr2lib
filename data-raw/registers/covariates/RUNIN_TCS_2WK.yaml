@@ -1,0 +1,19 @@
+names:
+- RUNIN_TCS_2WK
+type: binary
+scope: specific
+units: (binary)
+description: Indicator (1 = yes, 0 = no) that the subject had a run-in of about 2 weeks
+  (2 to under 4 weeks) on potent topical corticosteroids before randomisation. Time-fixed
+  per subject.
+source_aliases:
+- alias: RUN
+  note: '`RUN` -- Schmith 2015 Figure S3 run-in category (''separate slope for run
+    in period of 2 week (theta(16))'').'
+  from: bullet
+example_models: Schmith_2015_alitretinoin_pga.R
+notes: 'Reference: 0 = no run-in or a run-in longer than 8 weeks (combined reference
+  group in the founding model). Mutually exclusive with `RUNIN_TCS_4TO8WK`; the two
+  indicators together encode a three-level run-in category.'
+gloss: canonical for 2-week potent-topical-corticosteroid run-in indicator
+section: Concomitant / prior medication

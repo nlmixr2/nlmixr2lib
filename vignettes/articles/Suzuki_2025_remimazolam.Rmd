@@ -1,0 +1,304 @@
+---
+title: "Remimazolam 24-h ICU infusion (Suzuki 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam 24-h ICU infusion (Suzuki 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Suzuki_2025_remimazolam")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1186/s40560-025-00840-9>
+* Model: `Suzuki_2025_remimazolam`
+
+> `r ui$description`
+
+Suzuki and colleagues gave remimazolam at a fixed 0.1 mg/kg/h to 10
+mechanically ventilated adults after major surgery (about 24 h of infusion)
+and to 10 medical-ICU patients (median 102 h). The primary analysis is
+noncompartmental (Tables 4 and 7). For comparison with an earlier ICU study
+(Hu 2025), the authors also fitted a one-compartment model to each
+surgical-group patient's concentrations up to 6 h after the end of the
+infusion and summarised the ten sets of individual estimates in
+Supplementary Table S3. That one-compartment model is the only compartmental
+model in the paper, and it is the model packaged here.
+
+# Population
+
+Surgical group (Table 1): 10 adults (8 male, 2 female), age 69.6 (SD 9.0)
+years, weight 64.5 (SD 8.4) kg, BMI 25.5 (SD 5.1) kg/m^2, after esophageal
+cancer resection (4) or oral or laryngeal surgery (6), at a single Japanese
+university hospital. Hepatic dysfunction was an exclusion criterion. Propofol
+was given to all patients in the ICU and dexmedetomidine to eight
+(Supplementary Table S1). The infusion lasted a median 24.0 h (range
+24.0-25.0). Arterial samples were taken at 6, 12, 18 and 24 h during the
+infusion, immediately before its end and at 5, 10, 30 and 60 min and 2, 6,
+12 and 24 h after it.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: one compartment, zero-order IV input, first-order elimination | -- | Results, Supplemental analysis; Table S3 heading 'One-compartment model analysis' |
+| Estimation: individual fits, summarised over 10 subjects | geometric mean, GCV% | Table S3 and its footnote; Methods, PK analysis (Phoenix WinNonlin 8.4) |
+| `lcl` | log(0.9288) L/h/kg | Table S3, CL geometric mean 15.48 mL/min/kg (x 60 / 1000) |
+| `lvc` | log(1.1699) L/kg | Table S3, Vd geometric mean 1169.9 mL/kg |
+| `etalcl` | 0.02750 | Table S3, CL GCV 16.7%; log(0.167^2 + 1) |
+| `etalvc` | 0.16426 | Table S3, Vd GCV 42.3%; log(0.423^2 + 1) |
+| `propSd` | fixed 0 | not reported |
+| `cl`, `vc` linear in `WT` | per-kg units | Table S3 units (mL/min/kg, mL/kg) |
+| `Cc <- central / vc * 1000` | mg/L to ng/mL | Tables 2-4 report ng/mL |
+| Dosing regimen | 0.1 mg/kg/h x 24 h, actual body weight | Methods, Study procedures; Table 1 infusion duration |
+| Gates: t1/2, k10, AUC0-inf | 52.39 min, 0.0132 1/min, 156.55 min*ug/mL (geometric means) | Table S3 |
+
+# Typical-value simulation
+
+A typical patient of 64.6 kg (Table S3 mean weight) receives 0.1 mg/kg/h for
+24 h. Because both the dose and the clearance are per kilogram, the
+concentration does not depend on body weight.
+
+```{r sim-typical}
+wt_typ <- 64.6
+rate_mgh <- 0.1 * wt_typ
+obs_times <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  24 + c(5, 10, 30, 60, 120, 360, 720, 1440) / 60,
+  seq(24, 48, by = 0.1)
+)))
+ev_typ <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = rate_mgh * 24, rate = rate_mgh, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(WT = wt_typ) |>
+  arrange(time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+) |>
+  mutate(id = 1L, treatment = "0.1 mg/kg/h x 24 h")
+```
+
+The one-compartment solution is checked against its closed form, built from
+the same parameter values; the two differ only by numerical error.
+
+```{r closed-form}
+cl_typ <- 0.9288 * wt_typ
+v_typ <- 1.1699 * wt_typ
+k_typ <- cl_typ / v_typ
+closed_form <- function(t) {
+  tin <- pmin(t, 24)
+  rate_mgh / cl_typ * (1 - exp(-k_typ * tin)) * exp(-k_typ * (t - tin)) * 1000
+}
+chk <- sim_typ |> mutate(cf = closed_form(time), rel = ifelse(cf > 0, Cc / cf - 1, 0))
+max(abs(chk$rel))
+stopifnot(max(abs(chk$rel)) < 1e-5)
+```
+
+# Supplementary Table S3 parameters (PKNCA)
+
+PKNCA is run on the typical-value profile. The infused dose is 2.4 mg/kg; the
+PKNCA results are converted to the per-kilogram, minute-based units of Table
+S3.
+
+```{r pknca}
+conc_df <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- data.frame(id = 1L, time = 0, dose = rate_mgh * 24, treatment = unique(conc_df$treatment))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+nca_res |>
+  select(PPTESTCD, PPORRES) |>
+  knitr::kable(digits = 4, caption = "PKNCA on the typical-value profile, native units (h, ng/mL, mg).")
+```
+
+```{r nca-compare}
+sim_nca <- nca_res |>
+  filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(
+    # h*ng/mL -> min*ug/mL
+    aucinf.obs = aucinf.obs * 60 / 1000,
+    # mg / (h*ng/mL) = 1e6 mL/h -> mL/min/kg
+    cl.obs = cl.obs * 1e6 / 60 / wt_typ,
+    # h -> min
+    half.life = half.life * 60
+  )
+
+ref_nca <- data.frame(
+  treatment = unique(sim_nca$treatment),
+  aucinf.obs = 156.55,
+  cl.obs = 15.48,
+  half.life = 52.39
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_nca,
+  by = "treatment",
+  units = c(aucinf.obs = "min*ug/mL", cl.obs = "mL/min/kg", half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the typical-value profile vs the Supplementary Table S3 geometric means. * marks rows differing by >20%.")
+
+stopifnot(
+  abs(sim_nca$aucinf.obs / 156.55 - 1) < 0.02,
+  abs(sim_nca$cl.obs / 15.48 - 1) < 0.01,
+  abs(sim_nca$half.life / 52.39 - 1) < 0.02
+)
+```
+
+The typical-value AUC0-inf is 2.4 mg/kg / 15.48 mL/min/kg = 155.0
+min*ug/mL, 1.0% below the geometric mean of 156.55 and 0.2% below the median
+of 155.34 min*ug/mL; the half-life, log(2) / (CL / Vd) = 52.4 min, matches the
+geometric mean of 52.39 min (median 46.33). The rate constant CL / Vd = 0.0132
+1/min equals the printed k10 geometric mean. These identities confirm that
+Table S3's volume is per kilogram. The comparison helper labels clearance
+"CL/F"; for this intravenous infusion it is systemic clearance.
+
+# Comparison with the observed concentrations
+
+A cohort of 200 virtual patients is drawn with the model's between-subject
+variability and weights from a normal distribution with the surgical group's
+mean and SD (64.5, SD 8.4 kg; weight does not change the concentration).
+
+```{r sim-cohort}
+rxode2::rxSetSeed(20251211)
+n_sub <- 200
+wts <- rnorm(n_sub, 64.5, 8.4)
+ev_cohort <- lapply(seq_len(n_sub), function(i) {
+  r <- 0.1 * wts[i]
+  bind_rows(
+    data.frame(id = i, time = 0, amt = r * 24, rate = r, evid = 1L, cmt = "central"),
+    data.frame(id = i, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(WT = wts[i])
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+sim_cohort <- rxode2::rxSolve(mod, ev_cohort, returnType = "data.frame")
+if (!"id" %in% names(sim_cohort)) sim_cohort$id <- 1L
+
+pi_df <- sim_cohort |>
+  group_by(time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+obs_tab3 <- data.frame(
+  time = c(6, 12, 18, 24),
+  mean = c(114.98, 109.40, 126.68, 129.98),
+  sd = c(27.31, 27.82, 20.89, 21.38)
+)
+```
+
+```{r fig-cohort, fig.cap = "Simulated median and 90% prediction interval for 0.1 mg/kg/h over 24 h, with the observed mean (SD) concentrations of Table 3 (points) and the end-of-infusion arithmetic mean of Table 4 (triangle). Compare Figure 2a and 2b of Suzuki 2025."}
+ggplot(pi_df, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_pointrange(
+    data = obs_tab3,
+    aes(time, mean, ymin = mean - sd, ymax = mean + sd), inherit.aes = FALSE
+  ) +
+  geom_point(data = data.frame(time = 24, y = 130.7), aes(time, y), shape = 17, size = 3, inherit.aes = FALSE) +
+  labs(x = "Time after start of infusion (h)", y = "Plasma remimazolam (ng/mL)")
+```
+
+```{r plateau-check}
+css_typ <- 0.1 / 0.9288 * 1000
+c24 <- sim_cohort |> filter(time == 24)
+plateau <- data.frame(
+  quantity = c(
+    "Typical-value plateau R / CL (ng/mL)",
+    "Simulated median at 24 h (ng/mL)",
+    "Simulated CV at 24 h (%)"
+  ),
+  model = c(css_typ, median(c24$Cc), 100 * sd(c24$Cc) / mean(c24$Cc)),
+  observed = c(129.1, 129.98, 16.45),
+  source = c(
+    "Table 4 Ceoi geometric mean",
+    "Table 3 24-h mean",
+    "Table 3 24-h CVinter"
+  )
+)
+knitr::kable(plateau, digits = 1, caption = "End-of-infusion concentration and its between-subject spread: model vs observed.")
+
+stopifnot(
+  # The typical-value plateau sits about 17% below the observed
+  # end-of-infusion geometric mean (see text); a mis-transcribed clearance
+  # or unit would move it far outside this band.
+  css_typ / 129.1 > 0.75, css_typ / 129.1 < 0.95,
+  abs(median(c24$Cc) / css_typ - 1) < 0.05
+)
+```
+
+The one-compartment typical value predicts a plateau of
+`r round(css_typ, 1)` ng/mL, about 17% below the observed end-of-infusion
+concentration (geometric mean 129.1 ng/mL, Table 4), and the predicted
+between-subject CV at 24 h (about 17%, driven by the CL variability) is close
+to the observed CVinter of 16.5-25.4% (Table 3). The one-compartment model
+also falls faster after the infusion stops than the observed data in Figure
+2b, which still show concentrations of roughly 5-25 ng/mL at 6 h. Both
+differences are expected: the paper's noncompartmental analysis of the full
+24-h washout (Table 4) gives a terminal half-life of 12.9 h and a steady-state
+volume of 284 L, so remimazolam has a slow distribution phase that a single
+compartment cannot capture, and the NCA clearance (54.3 L/h, about 0.84 L/h/kg)
+is lower than the one-compartment value (0.93 L/h/kg). The authors present the
+one-compartment fit for comparison with a previous study, not as a
+description of the full profile; use it for the infusion and early recovery
+period it was fitted to.
+
+# Assumptions and deviations
+
+* **Two-stage, not a population model.** Each patient was fitted separately.
+  The typical values are the Table S3 geometric means of the ten individual
+  estimates; the GCV% of the individual estimates is encoded as
+  between-subject variability (`omega^2 = log(GCV^2 + 1)`). The printed 95% CI
+  of CL (13.75-17.43 mL/min/kg, n = 10) reproduces its GCV of 16.7% with this
+  definition. Two-stage variances include each fit's estimation error, so they
+  overstate the true between-subject variance somewhat.
+* **Primary parameters.** Table S3 lists k10, Vd and CL. The model is
+  parameterised by CL and Vd, the two quantities with reported variability;
+  the implied k10 (0.01323 1/min) matches the printed 0.0132. The implied
+  GCV of k10 from two independent etas is 46%, against the printed 48.8%; no
+  correlation between CL and Vd was reported, so none is included.
+* **Volume units.** The Results text gives the volume median as "1011.94 mL";
+  Table S3 gives it, and its geometric mean, in mL/kg. Only mL/kg is
+  consistent with CL = k10 x Vd and with AUC0-inf = dose / CL (checked above),
+  so Table S3 is followed.
+* **Data window.** The paper says the fit used concentrations "measured up to
+  6 h after the end of remimazolam infusion", presumably together with the
+  infusion-phase samples, as in the study it was compared with; the 12- and
+  24-h post-infusion samples were not used.
+* **Residual error.** The weighting and residual error of the individual fits
+  were not reported; `propSd` is fixed to 0.
+* **Not packaged.** The medical-ICU group and the CNS 7054 metabolite were
+  analysed only by noncompartmental analysis (Tables 4 and 7), and the
+  esophageal versus oral/laryngeal subgroup comparison (Supplementary Table
+  S6) is noncompartmental as well; there is no compartmental model for them.
+* **Errata.** A search of Europe PMC on 2026-12-22 found no erratum or
+  correction for this article.

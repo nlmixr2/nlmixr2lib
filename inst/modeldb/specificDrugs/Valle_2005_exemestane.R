@@ -76,10 +76,10 @@ Valle_2005_exemestane <- function() {
     # the log scale). Reference treatment is SCT under fasting (FORM_SUSPENSION
     # = 0, FED_HIGHFAT = 0); the other two treatments shift ka and F as
     # reported in Table 2 / Results.
-    e_form_suspension_ka     <- log(7.6 / 2.35);   label("Effect of suspension formulation on ka (log scale) (unitless)")           # Valle 2005 Table 2: ka1 suspension/fasting = 7.6 (RSE 21%) vs SCT/fasting reference 2.35 -> log(7.6/2.35) = log(3.234)
-    e_fed_highfat_ka         <- log(1.13 / 2.35);  label("Effect of high-fat meal on ka (log scale) (unitless)")                    # Valle 2005 Table 2: ka1 SCT/food = 1.13 (RSE 35%) vs SCT/fasting reference 2.35 -> log(1.13/2.35) = log(0.481)
-    e_form_suspension_fdepot <- log(1.2);          label("Effect of suspension formulation on apparent F (log scale) (unitless)")  # Valle 2005 Results: suspension formulation showed a 1.2x higher F than the SCT after fasting -> log(1.2)
-    e_fed_highfat_fdepot     <- log(1.6);          label("Effect of high-fat meal on apparent F (log scale) (unitless)")            # Valle 2005 Results: food intake increased F by a factor of 1.6 -> log(1.6)
+    cov_form_suspension_ka     <- log(7.6 / 2.35);   label("Effect of suspension formulation on ka (log scale) (unitless)")           # Valle 2005 Table 2: ka1 suspension/fasting = 7.6 (RSE 21%) vs SCT/fasting reference 2.35 -> log(7.6/2.35) = log(3.234)
+    cov_fed_highfat_ka         <- log(1.13 / 2.35);  label("Effect of high-fat meal on ka (log scale) (unitless)")                    # Valle 2005 Table 2: ka1 SCT/food = 1.13 (RSE 35%) vs SCT/fasting reference 2.35 -> log(1.13/2.35) = log(0.481)
+    cov_form_suspension_fdepot <- log(1.2);          label("Effect of suspension formulation on apparent F (log scale) (unitless)")  # Valle 2005 Results: suspension formulation showed a 1.2x higher F than the SCT after fasting -> log(1.2)
+    cov_fed_highfat_fdepot     <- log(1.6);          label("Effect of high-fat meal on apparent F (log scale) (unitless)")            # Valle 2005 Results: food intake increased F by a factor of 1.6 -> log(1.6)
 
     # ------------------ PD structural parameters (indirect-response on E1S) ------
     # The PD model is an indirect-response model in which E1S plasma
@@ -126,7 +126,7 @@ Valle_2005_exemestane <- function() {
     # 1. Individual PK parameters (rate-constant parameterisation).
     # Formulation and food effects are log-additive on ka and on the F factor
     # applied to the depot dose; V is intrinsic (no covariate effects).
-    ka     <- exp(lka  + etalka  + e_form_suspension_ka * FORM_SUSPENSION + e_fed_highfat_ka * FED_HIGHFAT)
+    ka     <- exp(lka  + etalka  + cov_form_suspension_ka * FORM_SUSPENSION + cov_fed_highfat_ka * FED_HIGHFAT)
     vc     <- exp(lvc  + etalvc)
     kel    <- exp(lkel + etalkel)
     k12    <- exp(lk12)
@@ -134,7 +134,7 @@ Valle_2005_exemestane <- function() {
     k13    <- exp(lk13)
     k31    <- exp(lk31)
     tlag   <- exp(ltlag)
-    fdepot <- exp(e_form_suspension_fdepot * FORM_SUSPENSION + e_fed_highfat_fdepot * FED_HIGHFAT)
+    fdepot <- exp(cov_form_suspension_fdepot * FORM_SUSPENSION + cov_fed_highfat_fdepot * FED_HIGHFAT)
 
     # 2. Individual PD parameters and derived synthesis rate.
     rbase <- exp(lrbase + etalrbase)

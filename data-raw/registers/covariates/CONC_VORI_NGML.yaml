@@ -1,0 +1,33 @@
+names:
+- CONC_VORI_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Voriconazole whole-blood concentration supplied externally as a (time-varying)
+  covariate that drives a reversible CYP3A-inhibition term inside a victim-drug PBPK
+  model. Distinct from the victim drug''s own `Cc`: this is the perpetrator''s concentration,
+  provided as data rather than simulated, for models whose perpetrator sub-model is
+  not reproducible from the source. Set to 0 for a victim-drug-alone arm, which collapses
+  the inhibition ratio to 1 (no inhibition).'
+example_models:
+- Pei_2023_tacrolimus_pbpk.R
+- Zhao_2024_tacrolimus.R
+- Sun_2024_tacrolimus.R
+notes: 'Reference: enters the reversible-inhibition ratio `DDIRE = 1 / (1 + CONC_VORI_NGML
+  * fub_vori / KI)`; 0 gives DDIRE = 1. Member of the applied-drug-concentration `CONC_<DRUG>_<UNITS>`
+  family (siblings `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`, `CONC_TOB_MGL`,...),
+  extended here from the in-vitro applied-concentration case to an in-vivo perpetrator
+  concentration; the unit token is `NGML` rather than `MGL` because the founding source
+  reports voriconazole in ng/mL and the inhibition constant KI is tabulated on the
+  same scale. The column exists because Pei 2023 generated Cb,vor from a companion
+  voriconazole PBPK model whose tissue-to-plasma partition coefficients, absorption
+  rate and absorbed fraction are not tabulated anywhere in the paper or supplement
+  (Table S6 gives only MW, pKa, LogP, fup, BPR, KI and CLint); exposing the perpetrator
+  concentration as data encodes the published inhibition equation faithfully without
+  substituting distribution parameters from another paper, which the PBPK / QSP sourcing
+  rule forbids. Distinct from the binary [[CONMED_VORICONAZOLE]], which is the right
+  column when a popPK model estimates an on/off coefficient rather than a concentration-driven
+  inhibition term.'
+gloss: canonical for in-vivo voriconazole whole-blood concentration driving a CYP3A
+  drug-drug-interaction term
+section: Drug exposure metrics

@@ -75,10 +75,10 @@ The reference subject is therefore 1,000 g and 30 weeks postmenstrual age.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at 1 kg, PMA 30 wk) | `log(0.0487)` L/h | Results, "Population PK analysis", final model equation 1 |
-| `e_wt_cl` | 0.919 | Results, final model equation 1 |
-| `e_page_cl` | 1.53 | Results, final model equation 1 |
+| `cov_wt_cl` | 0.919 | Results, final model equation 1 |
+| `cov_page_cl` | 1.53 | Results, final model equation 1 |
 | `lvc` (V at 1 kg) | `log(0.497)` L | Results, "Population PK analysis", final model equation 2 |
-| `e_wt_vc` | 0.851 | Results, final model equation 2 |
+| `cov_wt_vc` | 0.851 | Results, final model equation 2 |
 | `etalcl` (BSV on CL) | 0.0188 (log-scale variance) | Results, final model equation 1, `exp[eta ~ N(0, sigma^2 = 0.0188)]` |
 | BSV on V | absent | Results, final model equation 2 carries no `exp[eta]` term |
 | `propSd`, `addSd` | `fixed(0)` | Methods / Results state a combined proportional-additive RUV structure; **no values are published anywhere in the paper** |
@@ -134,7 +134,7 @@ tibble(
 ```
 
 The litres reading lands on the observed peaks; the L/kg reading is roughly 25%
-low. The model file therefore encodes `vc <- exp(lvc) * (WT / 1)^e_wt_vc` in
+low. The model file therefore encodes `vc <- exp(lvc) * (WT / 1)^cov_wt_vc` in
 litres, and records the unit discrepancy in its `ini()` comments.
 
 ## Table 1's postmenstrual-age column carries a unit error

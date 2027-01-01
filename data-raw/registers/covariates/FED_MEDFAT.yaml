@@ -1,0 +1,37 @@
+names:
+- FED_MEDFAT
+type: binary
+scope: general
+units: (binary)
+description: 1 = oral dose administered after a medium-fat (moderate-fat) meal, 0
+  = oral dose administered under any other meal condition. Completes the fat-content
+  axis of the `FED_*` family between `FED_LOWFAT` and `FED_HIGHFAT`, for papers that
+  estimate a separate effect for each of three standardised test meals rather than
+  using the moderate-fat meal as the fed reference.
+reference_category: 0 (not a medium-fat meal; usually the fasted state, as in the
+  founding model). Mutually exclusive with `FED_LOWFAT`, `FED_HIGHFAT`, `FED_PATIENTSELECTED`,
+  `FED_LIQUIDSUPP` and `FED_MISSING` per dose record. Document the operational reference
+  per model.
+source_aliases:
+- alias: MED
+  note: '`MED`, `BFAT2`, `FAT = 2` -- used in `Kuchimanchi_2022_diroximelFumarate.R`
+    (Kuchimanchi 2022 Table 2 ''MED administration with medium-fat meal''; the ESM
+    control stream decodes the four-level `FAT` column into `BFAT1` to `BFAT4`, and
+    ESM Table S2 labels the level ''Moderate'').'
+  from: bullet
+- alias: FED_MODERATE
+  note: '`FED_MODERATE` -- the placeholder name that the `FED_LOWFAT` notes used for
+    this sibling before it was ratified.'
+  from: bullet
+example_models:
+- Kuchimanchi_2022_diroximelFumarate.R
+- Samineni_2022_venetoclax.R
+notes: 'General scope for the same reason as its low- and high-fat siblings: the medium-fat
+  test meal is a standard food-effect protocol level (FDA guidance describes a moderate-fat
+  meal of roughly 500-600 kcal with about 30% of calories from fat) rather than a
+  single protocol''s construct. Record the per-protocol meal definition in `covariateData[[FED_MEDFAT]]$notes`.
+  When a paper treats the moderate-fat meal as its fed reference and estimates only
+  low- and high-fat deviations, this indicator is not used; the moderate-fat records
+  then take all meal indicators 0 and `FED = 1`.'
+gloss: canonical for medium-fat-meal-at-dosing indicator
+section: Formulation / assay / study

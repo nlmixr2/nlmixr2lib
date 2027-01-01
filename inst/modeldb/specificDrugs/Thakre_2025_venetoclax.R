@@ -390,18 +390,18 @@ Thakre_2025_venetoclax <- function() {
     ltlag <- log(0.0533); label("Absorption lag time (day)") # Table S1 'Lag time in absorption' = 0.0533
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 at the reference condition: low-fat meal, 400 mg (unitless)") # reference level; control stream 'F1 = 1'
 
-    e_fasted_fdepot <- 0.334; label("Multiplicative factor on F1 when fasting vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Fasting vs Low Fat Meal)' = 0.334
-    e_medfat_fdepot <- 1.32; label("Multiplicative factor on F1 with a moderate-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Moderate Fat Meal vs Low Fat Meal)' = 1.32
-    e_highfat_fdepot <- 1.43; label("Multiplicative factor on F1 with a high-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (High Fat Meal vs Low Fat Meal)' = 1.43
-    e_fed_fdepot <- 1.22; label("Multiplicative factor on F1 with any meal (type unrecorded) vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Any Meal vs Low Fat Meal)' = 1.22
-    e_dose_fdepot <- -0.183; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table S1 'Nonlinearity with Dose' = -0.183
+    cov_fasted_fdepot <- 0.334; label("Multiplicative factor on F1 when fasting vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Fasting vs Low Fat Meal)' = 0.334
+    cov_medfat_fdepot <- 1.32; label("Multiplicative factor on F1 with a moderate-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Moderate Fat Meal vs Low Fat Meal)' = 1.32
+    cov_highfat_fdepot <- 1.43; label("Multiplicative factor on F1 with a high-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (High Fat Meal vs Low Fat Meal)' = 1.43
+    cov_fed_fdepot <- 1.22; label("Multiplicative factor on F1 with any meal (type unrecorded) vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Any Meal vs Low Fat Meal)' = 1.22
+    cov_dose_fdepot <- -0.183; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table S1 'Nonlinearity with Dose' = -0.183
 
-    e_conmed_cyp3a4_inh_mod_cl <- 0.819; label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table S1 'Moderate CYP3A Inhibitors on CL/F' = 0.819
-    e_conmed_cyp3a4_inh_strong_cl <- 0.175; label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table S1 'Strong CYP3A Inhibitors on CL/F' = 0.175
-    e_conmed_oatp1b_inh_cl <- 0.853; label("Multiplicative factor on CL/F with an OATP1B3 inhibitor (unitless)") # supplementary control stream 'IF(OATP_HIB.GE.1) CL = CL*0.853'; not in Table S1
-    e_conmed_ritux_cl <- 1.22; label("Multiplicative factor on CL/F with rituximab coadministration (unitless)") # Table S1 'Rituximab Coadministration on CL/F' = 1.22
-    e_sexf_vc <- 0.689; label("Multiplicative factor on V2/F for women (unitless)") # Table S1 'Sex on V2/F' = 0.689
-    e_dis_patient_vc <- 1.70; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table S1 'Healthy vs Diseased on V2/F' = 1.70
+    cov_conmed_cyp3a4_inh_mod_cl <- 0.819; label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table S1 'Moderate CYP3A Inhibitors on CL/F' = 0.819
+    cov_conmed_cyp3a4_inh_strong_cl <- 0.175; label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table S1 'Strong CYP3A Inhibitors on CL/F' = 0.175
+    cov_conmed_oatp1b_inh_cl <- 0.853; label("Multiplicative factor on CL/F with an OATP1B3 inhibitor (unitless)") # supplementary control stream 'IF(OATP_HIB.GE.1) CL = CL*0.853'; not in Table S1
+    cov_conmed_ritux_cl <- 1.22; label("Multiplicative factor on CL/F with rituximab coadministration (unitless)") # Table S1 'Rituximab Coadministration on CL/F' = 1.22
+    cov_sexf_vc <- 0.689; label("Multiplicative factor on V2/F for women (unitless)") # Table S1 'Sex on V2/F' = 0.689
+    cov_dis_patient_vc <- 1.70; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table S1 'Healthy vs Diseased on V2/F' = 1.70
 
     # ---- Hematopoiesis PD (Table 2; final estimates) ----
     # The source parameterises every PD parameter as 10^(THETA + ETA). The
@@ -435,7 +435,7 @@ Thakre_2025_venetoclax <- function() {
     fdiff <- fixed(0.01); label("Impaired-differentiation factor of MDS stem cells fdiff (unitless)") # control stream 'IMPDIFF = 0.01 ; impaired differentiation of MDS stem cells (fixed)'
     fnorm <- fixed(0.1); label("Initial normal stem cells as a fraction of initial MDS stem cells (unitless)") # control stream 'FNORM = 0.1'; 'A04 = FNORM*A05'
     n_bm <- fixed(1000); label("Mononuclear cells in the bone marrow (10^9 cells)") # control stream 'A05 = (PERBLA/100)*1E12/1E9 ; ... assuming 10^12 mononuclear cells in BM'
-    vblood <- fixed(5); label("Blood volume (L)") # control stream 'VPB = 5 ;blood volume'
+    v_blood <- fixed(5); label("Blood volume (L)") # control stream 'VPB = 5 ;blood volume'
     hb_plt <- fixed(300); label("Healthy reference platelet count HBP (10^9/L)") # control stream 'HBP = 300*VPB'
     hb_anc <- fixed(5.15); label("Healthy reference neutrophil count HBN (10^9/L)") # control stream 'HBN = 5.15*VPB'
     hb_rbc <- fixed(5400); label("Healthy reference red blood cell count HBR (10^9/L)") # control stream 'HBR = 5400*VPB'
@@ -486,11 +486,11 @@ Thakre_2025_venetoclax <- function() {
   model({
     # ---- Venetoclax PK ----
     cl <- exp(lcl + etalcl) *
-      e_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
-      e_conmed_ritux_cl^CONMED_RITUX
-    vc <- exp(lvc + etalvc) * e_dis_patient_vc^(1 - DIS_HEALTHY) * e_sexf_vc^SEXF
+      cov_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
+      cov_conmed_ritux_cl^CONMED_RITUX
+    vc <- exp(lvc + etalvc) * cov_dis_patient_vc^(1 - DIS_HEALTHY) * cov_sexf_vc^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
@@ -498,10 +498,10 @@ Thakre_2025_venetoclax <- function() {
 
     # Food factor on F1: fasting 0.334; low fat 1 (reference); moderate fat
     # 1.32; high fat 1.43; fed with no meal type recorded ('any meal') 1.22.
-    f_meal <- FED_LOWFAT + FED_MEDFAT * e_medfat_fdepot + FED_HIGHFAT * e_highfat_fdepot +
-      (1 - FED_LOWFAT - FED_MEDFAT - FED_HIGHFAT) * e_fed_fdepot
-    f_food <- (1 - FED) * e_fasted_fdepot + FED * f_meal
-    fdepot <- exp(lfdepot + etalfdepot) * f_food * (DOSE / 400)^e_dose_fdepot
+    f_meal <- FED_LOWFAT + FED_MEDFAT * cov_medfat_fdepot + FED_HIGHFAT * cov_highfat_fdepot +
+      (1 - FED_LOWFAT - FED_MEDFAT - FED_HIGHFAT) * cov_fed_fdepot
+    f_food <- (1 - FED) * cov_fasted_fdepot + FED * f_meal
+    fdepot <- exp(lfdepot + etalfdepot) * f_food * (DOSE / 400)^cov_dose_fdepot
 
     kel <- cl / vc
     k12 <- q / vc
@@ -543,9 +543,9 @@ Thakre_2025_venetoclax <- function() {
     # ---- Pre-treatment (diseased) steady state, 10^9 cells ----
     a0_hsc_mds <- BMBLAST_PCT / 100 * n_bm
     a0_hsc <- fnorm * a0_hsc_mds
-    a0_circ_anc <- NEUT * vblood
-    a0_circ_plt <- PLT_BASE * vblood
-    a0_circ_rbc <- RBC_BASE * 1000 * vblood
+    a0_circ_anc <- NEUT * v_blood
+    a0_circ_plt <- PLT_BASE * v_blood
+    a0_circ_rbc <- RBC_BASE * 1000 * v_blood
     fb0_anc <- (hb_anc / NEUT)^gamma_anc
     fb0_plt <- (hb_plt / PLT_BASE)^gamma
     fb0_rbc <- (hb_rbc / (RBC_BASE * 1000))^gamma
@@ -603,9 +603,9 @@ Thakre_2025_venetoclax <- function() {
     crowd <- ((hsc + hsc_mds + prol_anc + prol_plt + prol_rbc) /
       (a0_hsc + a0_hsc_mds + a0_prol_anc + a0_prol_plt + a0_prol_rbc))^gamma
     # Feedback of low circulating counts relative to the healthy reference.
-    fb_anc <- (hb_anc * vblood / circ_anc + 1e-6)^gamma_anc
-    fb_plt <- (hb_plt * vblood / circ_plt + 1e-6)^gamma
-    fb_rbc <- (hb_rbc * vblood / circ_rbc + 1e-6)^gamma
+    fb_anc <- (hb_anc * v_blood / circ_anc + 1e-6)^gamma_anc
+    fb_plt <- (hb_plt * v_blood / circ_plt + 1e-6)^gamma
+    fb_rbc <- (hb_rbc * v_blood / circ_rbc + 1e-6)^gamma
     kmat_tot <- kmat_plt * fb_plt + kmat_anc * fb_anc + kmat_rbc * fb_rbc
 
     d/dt(hsc) <- faza_stem^CONMED_AZACITIDINE * kprol_stem * hsc - kmat_tot * hsc -
@@ -639,9 +639,9 @@ Thakre_2025_venetoclax <- function() {
 
     # ---- Observations ----
     bmblast <- 100 * hsc_mds / n_bm # percent blasts in the bone marrow
-    ANC <- circ_anc / vblood # 10^9 cells/L
-    PLT <- circ_plt / vblood # 10^9 cells/L
-    RBC <- circ_rbc / 1000 / vblood # 10^12 cells/L
+    ANC <- circ_anc / v_blood # 10^9 cells/L
+    PLT <- circ_plt / v_blood # 10^9 cells/L
+    RBC <- circ_rbc / 1000 / v_blood # 10^12 cells/L
 
     Cc ~ add(addSd) + prop(propSd)
     # Source: LOGIT = LOG((PBLA+0.1)/(100.1-PBLA)), additive on that scale,

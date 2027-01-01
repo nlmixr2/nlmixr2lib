@@ -22,7 +22,11 @@ Kim_2026_zolpidem <- function() {
     "Pharmacokinetic-Pharmacodynamic Analysis of Zolpidem in Healthy",
     "Volunteers: Covariate Contributions to Variability in CNS Responses.",
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
-    "doi:10.1002/psp4.70208"
+    "doi:10.1002/psp4.70208.",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -234,7 +238,7 @@ Kim_2026_zolpidem <- function() {
     lmtt <- log(0.25)
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h (RSE 8.4%; SIR median 0.25, 95% CI 0.21-0.29). Data S1 $THETA(4).
 
-    lnn <- log(19.4)
+    lntr <- log(19.4)
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4 (RSE 18.8%; SIR median 19.4, 95% CI 13.6-28.9). Data S1 $THETA(5). Estimated as a continuous quantity, so the absorption input is the closed-form Erlang density rather than an integer chain of ODE states.
 
     lfdepot <- fixed(log(1))
@@ -288,7 +292,7 @@ Kim_2026_zolpidem <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     # --- 2. Micro-constants ----------------------------------------------
@@ -310,7 +314,7 @@ Kim_2026_zolpidem <- function() {
     # approximation LNFAC (the two differ by ~0.4% of the input rate at
     # NN = 19.4). f(depot) <- 0 below suppresses the ordinary dose bolus so
     # the transit density is the only input pathway.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 4. Bioavailability ----------------------------------------------

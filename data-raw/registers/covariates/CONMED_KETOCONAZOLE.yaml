@@ -1,0 +1,33 @@
+names:
+- CONMED_KETOCONAZOLE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered ketoconazole during the observation interval
+  (typically 400 mg once-daily oral, the standard index-inhibitor regimen), 0 = no
+  concomitant ketoconazole. Ketoconazole is the classical probe *combined* strong
+  CYP3A4 + P-glycoprotein inhibitor and is the perpetrator arm of many dedicated DDI
+  studies and DDI-prediction PBPK analyses. Per-subject time-varying when a DDI study
+  spans on / off ketoconazole periods; time-fixed on the on-treatment day of a fixed-sequence
+  DDI arm.
+reference_category: 0 (no concomitant ketoconazole).
+example_models:
+- Choules_2024_enfortumab.R
+- Choules_2024_brentuximab.R
+- Huth_2019_siponimod.R
+- Huth_2022_remibrutinib.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = ketoconazole). Distinct
+  from the class-level [[CONMED_AZOLE]] (which pools ketoconazole with the other systemic
+  azoles as a common inhibitor class effect) and from [[CONMED_CYP3A4_INH_STRONG]]:
+  register the drug-specific indicator when a paper singles ketoconazole out with
+  its own coefficient, which is the usual case because ketoconazole is chosen precisely
+  for the *combined* CYP3A4 + P-gp mechanism rather than for CYP3A4 inhibition alone,
+  so its effect size is not interchangeable with a CYP3A4-only strong inhibitor. Sibling
+  to [[CONMED_ITRACONAZOLE]] and [[CONMED_VORICONAZOLE]]. When a model lumps the CYP3A4
+  and P-gp components of the interaction into a single clearance multiplier (as the
+  Choules 2024 reductions do), say so in `covariateData[[CONMED_KETOCONAZOLE]]$notes`
+  so a downstream user does not attribute the whole effect to CYP3A4. Frequently paired
+  with a [[CONMED_RIF]] inducer arm in the same model.'
+gloss: canonical for concomitant ketoconazole (combined strong CYP3A4 and P-glycoprotein
+  inhibitor) coadministration indicator
+section: Concomitant / prior medication

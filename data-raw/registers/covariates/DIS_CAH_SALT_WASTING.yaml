@@ -1,0 +1,31 @@
+names:
+- DIS_CAH_SALT_WASTING
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject has the salt-wasting form of classic congenital adrenal
+  hyperplasia (CAH, 21-hydroxylase deficiency with aldosterone deficiency); 0 = simple-virilizing
+  classic CAH. Time-fixed per subject.
+reference_category: 0 (simple-virilizing CAH).
+source_aliases:
+- alias: DX
+  note: '`DX` == 1 -- Jaber 2021 supplementary control stream (''IF(DX==1) TVCORT
+    = LOG(THETA(8))'', THETA labels ''CORT SW'' / ''CORT SV''; `DIS_CAH_SALT_WASTING
+    = as.integer(DX == 1)`).'
+  from: bullet
+- alias: DX
+  note: '`DX` == 1 -- Al-Kofahi 2021 control streams (salt-wasting is the `TVCORT_RIN
+    = THETA(4)` / `IF(DX.EQ.1) TVOHP_Rin = THETA(1)` default; `IF(DX.EQ.2)` selects
+    simple-virilizing).'
+  from: bullet
+example_models:
+- Jaber_2021_hydrocortisone.R
+- AlKofahi_2021_hydrocortisone.R
+notes: 'Defined only within a CAH cohort: the reference category is the other classic
+  CAH subtype, not a non-CAH subject, and CAH itself is recorded in `population$disease_state`.
+  Scope: general, promoted from specific once a second CAH model (Al-Kofahi 2021,
+  the integrated cortisol/17OHP/androstenedione model that Jaber 2021 extends)
+  contrasted the subtypes.'
+gloss: canonical for salt-wasting (vs simple-virilizing) congenital adrenal hyperplasia
+  subtype indicator
+section: Critical-illness severity

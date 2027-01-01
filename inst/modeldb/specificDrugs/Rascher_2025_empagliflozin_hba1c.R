@@ -24,6 +24,8 @@ Rascher_2025_empagliflozin_hba1c <- function() {
     concentration = "HbA1c in % (NGSP)"
   )
 
+  paper_specific_parameters <- c("ldp_slope")
+
   compartmentData <- list(
     Hba1c = list(analyte = "HbA1c", units = "%", specimen = "blood cell", verified = TRUE)
   )
@@ -107,8 +109,8 @@ Rascher_2025_empagliflozin_hba1c <- function() {
     lauc50 <- fixed(log(703)); label("Steady-state AUC at 50% of Imax (nmol*h/L)") # Table 4 AUC50 = 703 nmol*h/L, fixed to the adult Baron 2016 value
 
     rbase_insulin <- 1.15; label("Multiplicative effect of insulin co-therapy on baseline HbA1c (unitless)") # Table 4 INS BASE = exp(theta 6) = 1.15
-    e_crcl_imax <- 1.03; label("Power exponent of (min(eGFR, 120)/90) on Imax (unitless)") # Table 4 EGFR IMAX = 1.03 (95% CDI 0.917, 1.15)
-    e_hba1c_imax <- 2.04; label("Power exponent of (baseline HbA1c/7.9) on Imax (unitless)") # Table 4 HbA1c IMAX = 2.04 (95% CDI 1.86, 2.21)
+    cov_crcl_imax <- 1.03; label("Power exponent of (min(eGFR, 120)/90) on Imax (unitless)") # Table 4 EGFR IMAX = 1.03 (95% CDI 0.917, 1.15)
+    cov_hba1c_imax <- 2.04; label("Power exponent of (baseline HbA1c/7.9) on Imax (unitless)") # Table 4 HbA1c IMAX = 2.04 (95% CDI 1.86, 2.21)
 
     # IIV block (Table 4). Diagonals printed as CV% = sqrt(exp(omega^2) - 1);
     # the off-diagonal 0.00112 is the printed covariance (correlation 0.095).
@@ -132,8 +134,8 @@ Rascher_2025_empagliflozin_hba1c <- function() {
     egfr_imax <- CRCL
     if (CRCL > 120) egfr_imax <- 120
     imax <- expit(logitimax) *
-      (egfr_imax / 90)^e_crcl_imax *
-      (HBA1C / 7.9)^e_hba1c_imax
+      (egfr_imax / 90)^cov_crcl_imax *
+      (HBA1C / 7.9)^cov_hba1c_imax
     auc50 <- exp(lauc50)
     inh <- imax * AUC_EMPA / (auc50 + AUC_EMPA)
 

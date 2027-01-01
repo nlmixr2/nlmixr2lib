@@ -39,6 +39,11 @@ Stachanow_2023_hydrocortisone <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkcbg",
+    "nsalb"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "hydrocortisone", units = "nmol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "cortisol", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -70,8 +75,8 @@ Stachanow_2023_hydrocortisone <- function() {
     ltmax_abs <- log(21388); label("Maximum saturable absorption rate (nmol/h)") # Stachanow 2022 Table 1 'Vmax [nmol/h]' = 21,388
     lkt_abs <- fixed(log(4810)); label("Depot amount giving half-maximal absorption rate (nmol)") # Stachanow 2022 Table 1 'Km [nmol]' = 4,810 (held at the Michelet 2020 estimate)
     lfdepot <- fixed(log(1)); label("Oral bioavailability (fraction)") # Stachanow 2022 Table 1 'F [-]' = 1
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)**0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)**0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)'
 
     # Plasma protein binding (Melin 2017 binding model, carried into Stachanow 2022)
     lkcbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG (nmol/L)") # Stachanow 2022 Table 1 'Kd [nM]' = 9.71
@@ -105,10 +110,10 @@ Stachanow_2023_hydrocortisone <- function() {
 
   model({
     # ---- Cortisol PK (Stachanow 2022 Supplementary equations and control stream) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     tmax_abs <- exp(ltmax_abs + etaltmax_abs)
     kt_abs <- exp(lkt_abs + etalkt_abs)
     fdepot <- exp(lfdepot + etalfdepot)

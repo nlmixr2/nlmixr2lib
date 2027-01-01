@@ -144,11 +144,11 @@ of each reference [8-12] of the paper.
 | Element | Value | Source |
 |---|---|---|
 | Model structure | mPBPK + IDR I with circadian baseline | Fig. 1; Eqs. 1-14; NONMEM DEXPKC3 / DEXPDC8 |
-| Per-kg physiology `lvblood`, `lvliver`, `lvremainder`, `lqco`, `lqliver`, `lqremainder`, `lqurine` | 70.72, 13.045, 916.28 mL/kg; 3570, 1184.63, 2395.44, 1.24 mL/h/kg | NONMEM `$PK`; Table S1 (550 kg) |
-| `lvbladder` | 4 L | NONMEM `$PK` `Vbc = 4000`; Table S1 |
+| Per-kg physiology `lv_blood`, `lv_liver`, `lv_remainder`, `lqc`, `lq_liver`, `lq_remainder`, `lq_urine` | 70.72, 13.045, 916.28 mL/kg; 3570, 1184.63, 2395.44, 1.24 mL/h/kg | NONMEM `$PK`; Table S1 (550 kg) |
+| `lv_bladder` | 4 L | NONMEM `$PK` `Vbc = 4000`; Table S1 |
 | `lclint`, `lclint_female` | 242.8, 297 L/h at 500 kg | Table 2 |
-| `lclr` | 3.430 L/h at 500 kg | Table 2 |
-| `e_wt_cl` | 0.75 (fixed) | Table 2; Results |
+| `lcl_renal` | 3.430 L/h at 500 kg | Table 2 |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2; Results |
 | `lbmax_liver`, `lkd_liver` | 121, 0.387 ng/mL | Table 2 |
 | `lkp_remainder`, `bpr` | 1.04, 0.852 | Table 2 |
 | `lkf_iso`, `lfconv_iso` | 22.8 1/h, 81.2% | Table 2 |

@@ -1,0 +1,20 @@
+names:
+- prob_acute_rejection
+role: Probability (0..1) that a kidney transplant recipient is diagnosed with acute
+  rejection between the current study visit and the next one, in a per-visit landmark
+  logistic model. The founding paper counted biopsy-proven (Banff 2011) cellular rejection,
+  and attributed each event to the visit BEFORE it occurred so that the predictor
+  is measured ahead of the event.
+example_models: Quintairos_2021_kidneyTransplantRejection.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. The window
+  is the interval to the next scheduled visit, so it is not a fixed duration: in the
+  founding study it runs from about 3 weeks (week 1 to month 1) to 3 months (month
+  3 to month 6). A probability over a fixed landmark (for example "rejection by month
+  12") or a time-to-rejection hazard is a different quantity and needs its own name.
+  The founding model has no drug-exposure term: tacrolimus and mycophenolic acid exposures
+  were tested and not retained, which the authors attribute to concentration-guided
+  dosing. Antibody-mediated rejection, or a rejection diagnosed clinically without
+  biopsy, is a different endpoint (append a qualifier such as `_abmr` or `_clinical`).'
+gloss: canonical probability of acute allograft rejection before the next visit
+section: MBMA placebo / drug arm output compartments

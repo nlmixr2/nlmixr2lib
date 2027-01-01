@@ -1,0 +1,10 @@
+names:
+- lambda_sd
+type: paper-named-param
+role: Additive process-noise standard deviation of a Pmetrics error model.
+example_models:
+- Glerum_2018_gabapentin.R
+- Karvaly_2021_atorvastatin_acidLactone.R
+- NgougniPokem_2022_temocillin.R
+gloss: canonical additive process-noise standard deviation of a Pmetrics error model
+section: Paper-named mechanistic parameters

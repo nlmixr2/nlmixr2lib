@@ -1,0 +1,36 @@
+names:
+- k_treg_il2
+- k_treg_il6
+- k_treg_tgfb
+- kbasal_crp
+- kbasal_dc
+- kbasal_fer
+- kbasal_m1
+- kbasal_n
+- kbasal_spd
+- kcrpsecretion
+- kmax_mhc1
+- mu_at1
+- mu_at2
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_treg_il2: maximal IL-2 induction of Treg activation.
+  k_treg_il6: half-maximal inhibitory level of IL-6 on Treg activation.
+  k_treg_tgfb: maximal TGF-beta induction of Treg activation.
+  kbasal_crp: basal production rate of CRP in blood.
+  kbasal_dc: basal activation of dendritic cells.
+  kbasal_fer: basal alveolar ferritin production rate.
+  kbasal_m1: basal activation of M1 macrophages.
+  kbasal_n: basal activation or recruitment of neutrophils.
+  kbasal_spd: basal alveolar SP-D production rate.
+  kcrpsecretion: secretion rate constant of hepatic CRP.
+  kmax_mhc1: maximal type I IFN MHC-I potentiation of CTL activation.
+  mu_at1: regeneration rate constant of alveolar type 1 cells.
+  mu_at2: basal regeneration rate constant of alveolar type 2 cells.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 8 of
+  8
+section: Parameters shared within one model lineage

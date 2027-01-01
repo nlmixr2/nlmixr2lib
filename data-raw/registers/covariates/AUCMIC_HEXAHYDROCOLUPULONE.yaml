@@ -1,0 +1,32 @@
+names:
+- AUCMIC_HEXAHYDROCOLUPULONE
+type: continuous
+scope: specific
+units: h
+description: 'Hexahydrocolupulone PK/PD index formed as the area under the concentration-time
+  curve over 0-24 h in broiler chicken ileal content divided by the ileal-content
+  MIC of the test *Clostridium perfringens* isolate (`AUC0-24h/MIC`), supplied to
+  an antibacterial inhibitory sigmoid Imax PK/PD-index model as an ALREADY-FORMED
+  RATIO. Member of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`,
+  `AUCMIC_CEFQ`, `AUCMIC_FLOR`); see the `AUCMIC_TYLO` entry for the family definition
+  and the ratio-versus-split rule, with the full generic drug name spelled out per
+  canonical naming policy. Units: `h` (equivalently `ug*h/g` divided by `ug/g`, or
+  `mg*h/L` divided by `mg/L`, treating ileal-content density as ~1 g/mL as in Zhang
+  2024). Document per-model via `covariateData[[AUCMIC_HEXAHYDROCOLUPULONE]]$units`
+  if a different exposure or susceptibility unit is reported.'
+example_models: Zhang_2024_hexahydrocolupulone.R
+notes: 'Reference: set to 0 for drug-free control samples so the inhibitory sigmoid
+  term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the control
+  growth value `e0`. Specific scope -- hexahydrocolupulone-specific, and tied to a
+  24 h ileal-content AUC convention. The ratio-carrying form is required under the
+  `AUCMIC_TYLO` ratio-versus-split rule because Zhang 2024 Figure 6 pools ex vivo
+  time-kill data across three *C. perfringens* strains (ATCC 13124, GDZ21C61W, and
+  GDZ21C222W): the individual ileal-content MICs of GDZ21C61W and GDZ21C222W are never
+  reported, and ATCC 13124''s ileal-content MIC is internally contradictory (16 mg/L
+  in Table 1 and Results 3.1 versus 32 mg/L in Discussion). No single sourceable strain
+  MIC exists to split the ratio into an absolute AUC covariate and a fixed `mic` parameter.
+  Distinct from the `CONC_<DRUG>_<UNITS>` family, which carries an instantaneous concentration
+  time course into a mechanism-based kill-rate model.'
+gloss: canonical for the hexahydrocolupulone AUC0-24h/MIC PK/PD index, carried as
+  a ratio
+section: Drug exposure metrics

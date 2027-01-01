@@ -1,0 +1,15 @@
+names:
+- kel_exp_kdes
+type: bare-pk
+role: 'Bare (natural-scale) form of `lkel_exp_kdes`: the rate constant at which a
+  time-varying elimination rate constant relaxes toward its asymptote (1 / time).'
+source_aliases:
+- alias: kappa_k
+  note: '`kappa_k` -- used in `Schreib_2024_busulfan.R`.'
+  from: bullet
+example_models: Schreib_2024_busulfan.R
+notes: Bare counterpart of `lkel_exp_kdes`; see that entry for the functional form.
+  The sibling `kel_exp_famp` is registered under "Paper-named mechanistic parameters"
+  instead of here, because it is signed and must never be log-transformed.
+gloss: canonical bare decay-rate constant of a time-varying elimination rate constant
+section: Bare structural PK parameters

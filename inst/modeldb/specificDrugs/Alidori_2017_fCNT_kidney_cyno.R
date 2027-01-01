@@ -22,6 +22,10 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
   # C1 is the canonical renal `kidney` compartment; C2 (the proximal-tubule-cell hold-up
   # volume) is a genuinely paper-mechanistic state with no canonical role.
   paper_specific_compartments <- c("kidney_ptc")
+  paper_specific_parameters <- c(
+    "kelim",
+    "kup"
+  )
 
   units <- list(
     time = "min",
@@ -103,7 +107,7 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
 
     # Renal blood-volume fraction, fixed at 15% in the fit. Alidori 2017 Compartmental modeling
     # analysis and S1 Table caption: 'Assume a constant 15% blood volume.'
-    fvb <- fixed(0.15)
+    fvasc_kidney <- fixed(0.15)
     label("Renal blood-volume fraction (unitless)") # S1 Table caption: constant 15% renal blood volume
 
     # Deterministic model: the paper reports no residual-error model for the compartmental fit
@@ -134,7 +138,7 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
     # compartments. The 15% blood fraction was held fixed during the fit. The observed activity
     # (SUV) is the model's single concentration-like output, so it carries the canonical name Cc
     # (units$concentration = "SUV"); there is no plasma central compartment in this tissue model.
-    Cc <- fvb * SUV_BLOOD + kidney + kidney_ptc
+    Cc <- fvasc_kidney * SUV_BLOOD + kidney + kidney_ptc
     Cc ~ prop(propSd)
   })
 }

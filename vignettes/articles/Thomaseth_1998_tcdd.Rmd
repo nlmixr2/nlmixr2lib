@@ -57,14 +57,14 @@ values are cited to their tables/figures within it.
 | `tkf` (kf)           | 0.02199 /day | Table 4, "NCME and log transformation" row (95% CI 0.020-0.024) |
 | `input` (background) | 0.1251 pg/kg/day | Table 4, same row (95% CI 0.071-0.179); NIOSH scenario re-fit to 0.293 (Table 6) |
 | `exposure` (occupational) | 0 (default) | Table 6 NIOSH estimate 232.7 pg/kg/day (95% CI 192-273); off by default |
-| `alphaBMI`           | -3.755e-3 kg/m^2/year^2 | Figure 3 text (+/- 0.9e-3 SE) |
-| `betaBMI`            | 0.26907 kg/m^2/year | Figure 3 text (+/- 0.04 SE) |
+| `alpha_bmi`           | -3.755e-3 kg/m^2/year^2 | Figure 3 text (+/- 0.9e-3 SE) |
+| `beta_bmi`            | 0.26907 kg/m^2/year | Figure 3 text (+/- 0.04 SE) |
 | `kadipose1`, `kadipose0` | 0.01264, 0.13305 | page 746, v_adipose = 1000*(0.01264*BMI - 0.13305); Knapik 1983 |
 | `fliverlean`         | 0.0311 | page 745, liver = 3.11% of lean body mass (ICRP) |
 | `flipadipose`, `flipliver`, `flipother` | 0.8, 0.069, 0.022 | page 745, lipid fractions of adipose / liver / other |
 | `ladj0`              | 7 ppt | page 745/749, initial serum level fixed to 7 ppt |
 | `etakf` (BSV on kf)  | 2.9e-5 (variance) | Table 4 footnote, additive on kf (Eq 18) |
-| `propSd`             | 0.259 | Table 4 footnote, sigma2_eps = 0.0671 on log scale; sqrt = 0.259 (25.9% CV) |
+| `expSd`              | 0.259 | Table 4 footnote, sigma2_eps = 0.0671 on log scale; sqrt = 0.259 (25.9% CV) |
 | `d/dt(tcdd)`         | n/a | Equation 1 |
 | `tcdd(0)`            | n/a | Equation 2 |
 | `ladj = tcdd/TLV`    | n/a | Equation 3 |
@@ -113,7 +113,7 @@ apparent_halflife <- function(bw_kg, ht_cm = 170) {
   s <- rxode2::rxSolve(
     mod, ev,
     # constant body weight (no BMI drift) and no intake -> pure decay
-    params = c(alphaBMI = 0, betaBMI = 0, input = 0, exposure = 0,
+    params = c(alpha_bmi = 0, beta_bmi = 0, input = 0, exposure = 0,
                BMI = bmi, HT = ht_cm, AGE_BASE = 40)
   )
   idx <- (nrow(s) %/% 2):nrow(s)
@@ -172,7 +172,7 @@ stopifnot(max(abs(dist70 - c(87.7, 1.1, 11.2))) < 0.15)
 Figure 6 shows TCDD serum decay (intake off) from an initial level, for a
 subject whose body weight stays constant or changes linearly over 20 years. A
 linear body-weight change is produced here by a linear BMI drift
-(`alphaBMI = 0`, `betaBMI` = the required slope).
+(`alpha_bmi = 0`, `beta_bmi` = the required slope).
 
 ```{r figure-6}
 decay_scenario <- function(bw0, bw_final, ht_cm = 170, years = 20, ladj_start = 100) {
@@ -182,7 +182,7 @@ decay_scenario <- function(bw0, bw_final, ht_cm = 170, years = 20, ladj_start = 
   ev <- rxode2::et(seq(0, years * 365.25, length.out = 200))
   s <- rxode2::rxSolve(
     mod, ev,
-    params = c(alphaBMI = 0, betaBMI = beta, input = 0, exposure = 0,
+    params = c(alpha_bmi = 0, beta_bmi = beta, input = 0, exposure = 0,
                ladj0 = ladj_start, BMI = bmi0, HT = ht_cm, AGE_BASE = 40)
   )
   dplyr::tibble(year = s$time / 365.25, ladj = s$ladj,
@@ -276,8 +276,8 @@ hundreds-of-ppt range reported for exposed NIOSH workers.
   positive well beyond the plausible range; the model does not enforce
   positivity, matching the source.
 - The residual error is additive on the log-transformed concentration
-  (Equation 19, `sigma2_eps = 0.0671`), encoded as proportional error
-  (`propSd = sqrt(0.0671) = 0.259`) in linear space.
+  (Equation 19, `sigma2_eps = 0.0671`), encoded as `lnorm(expSd)` with
+  `expSd = sqrt(0.0671) = 0.259`.
 - `exposure` (occupational intake) defaults to 0 so the shipped model is a
   background individual. The fitted NIOSH occupational value (232.7 pg/kg/day,
   Table 6) and its paired background (0.293 pg/kg/day, re-fit to hold a 7 ppt
@@ -285,7 +285,7 @@ hundreds-of-ppt range reported for exposed NIOSH workers.
   a time-limited work history can be reproduced by solving the exposed and
   unexposed periods piecewise.
 - The population BMI age-drift sub-model (Equations 20-21) is the authors'
-  NIOSH-subcohort fit; it is switched off (`alphaBMI = betaBMI = 0`) for the
+  NIOSH-subcohort fit; it is switched off (`alpha_bmi = beta_bmi = 0`) for the
   constant-body-weight checks that reproduce Table 3 and Table 7.
 - Body height is held constant over the adult follow-up, the explicit
   simplifying assumption of the reformulated model (page 746).

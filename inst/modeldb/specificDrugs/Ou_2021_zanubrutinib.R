@@ -185,8 +185,8 @@ Ou_2021_zanubrutinib <- function() {
     ld1 <- log(1.128); label("Duration of zero-order input into the depot D1 (h)")            # Table 2, 'exp(theta6) D1 (hour)' = 1.128
 
     # Covariate effects on CL/F (Eq. 5).
-    e_dis_healthy_cl <- log(118 / 170); label("Log-ratio of CL/F in healthy volunteers vs patients (unitless)") # Table 2, 'exp(theta10) CL/F (L/hour, HV)' = 118 vs 170; Eq. 5 4.77 vs 5.13
-    e_alt_cl <- -0.189; label("Power exponent on (ALT/18) for CL/F (unitless)")                # Table 2, 'theta11 Influence of ALT on CL/F' = -0.189
+    cov_dis_healthy_cl <- log(118 / 170); label("Log-ratio of CL/F in healthy volunteers vs patients (unitless)") # Table 2, 'exp(theta10) CL/F (L/hour, HV)' = 118 vs 170; Eq. 5 4.77 vs 5.13
+    cov_alt_cl <- -0.189; label("Power exponent on (ALT/18) for CL/F (unitless)")                # Table 2, 'theta11 Influence of ALT on CL/F' = -0.189
 
     # IIV. Table 2 reports IIV and IOV as percent CV with the variance
     # recovered as (CV/100)^2. The (CL/F, Vc/F) covariance 0.129 settles
@@ -230,7 +230,7 @@ Ou_2021_zanubrutinib <- function() {
     # Checked against the Figure 4 sensitivity analysis: (10/18)^-0.189 =
     # 1.118 (AUCss -10.5%), (37/18)^-0.189 = 0.873 (AUCss +14.6%), and
     # 170/118 = 1.44 (AUCss +43.7% in healthy volunteers).
-    cl <- exp(lcl + e_dis_healthy_cl * DIS_HEALTHY + e_alt_cl * log(ALT / 18) + etalcl + iov_cl)
+    cl <- exp(lcl + cov_dis_healthy_cl * DIS_HEALTHY + cov_alt_cl * log(ALT / 18) + etalcl + iov_cl)
     vc <- exp(lvc + etalvc + iov_vc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

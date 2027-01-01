@@ -136,6 +136,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     "Xurine",
     "Xfeces"
   )
+  paper_specific_parameters <- c("ar")
 
   compartmentData <- list(
     Aehc = list(analyte = "linagliptin", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -499,162 +500,162 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   )
 
   ini({
-    lVBlood <- fixed(log(0.0178571428571429)); label("Blood volume (L)")  # Table S1 rat physiological parameter VBlood = 0.01785714
-    lVeh <- fixed(log(0.00328)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S1 rat physiological parameter Veh = 0.00328
-    lVenterocyte <- fixed(log(0.0002083325)); label("Enterocyte volume (L)")  # Table S1 rat physiological parameter Venterocyte = 0.0002083325
-    lVh <- fixed(log(0.0118)); label("Liver volume (L)")  # Table S1 rat physiological parameter Vh = 0.0118
-    lVintestinal_lumen <- fixed(log(0.00138889)); label("Intestinal Lumen volume (L)")  # Table S1 rat physiological parameter Vintestinal_lumen = 0.00138889
-    lVktubule <- fixed(log(0.000907142857142857)); label("Kidney Tubule (Duct) volume (L)")  # Table S1 rat physiological parameter Vktubule = 0.0009071429
-    lVkves <- fixed(log(0.00109285714285714)); label("Kidney Vessel+cell volume (L)")  # Table S1 rat physiological parameter Vkves = 0.001092857
-    lVl <- fixed(log(0.00155)); label("Lung volume (L)")  # Table S1 rat physiological parameter Vl = 0.00155
-    lVmucosal_blood <- fixed(log(0.0001125)); label("Mucosal Blood volume (L)")  # Table S1 rat physiological parameter Vmucosal_blood = 0.0001125
-    lVpan <- fixed(log(0.00125)); label("Pancreas volume (L)")  # Table S1 rat physiological parameter Vpan = 0.00125
-    lVplasma <- fixed(log(0.01)); label("Plasma volume (L)")  # Table S1 rat physiological parameter Vplasma = 0.01
-    lVrem <- fixed(log(0.17908)); label("Remainder volume (L)")  # Table S1 rat physiological parameter Vrem = 0.17908
-    lVrep <- fixed(log(0.00288)); label("Reproductive Organs volume (L)")  # Table S1 rat physiological parameter Vrep = 0.00288
-    lVs <- fixed(log(0.04)); label("Skin volume (L)")  # Table S1 rat physiological parameter Vs = 0.04
-    lVsal <- fixed(log(0.00043)); label("Salivary Gland volume (L)")  # Table S1 rat physiological parameter Vsal = 0.00043
-    lVserosa <- fixed(log(0.0028875)); label("Serosa volume (L)")  # Table S1 rat physiological parameter Vserosa = 0.0028875
-    lVspl <- fixed(log(0.00075)); label("Spleen volume (L)")  # Table S1 rat physiological parameter Vspl = 0.00075
-    lVthy <- fixed(log(0.00025)); label("Thymus volume (L)")  # Table S1 rat physiological parameter Vthy = 0.00025
-    fVkvesv <- fixed(0.105); label("Kidney fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVkvesv = 0.105
-    fVlv <- fixed(0.262); label("Lung fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVlv = 0.262
-    fVpanv <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVpanv = 0.1
-    fVremv <- fixed(0.1); label("Remainder fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVremv = 0.1
-    fVrepv <- fixed(0.02); label("Reproductive Organs fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVrepv = 0.02
-    fVsalv <- fixed(0.1); label("Salivary Gland fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVsalv = 0.1
-    fVserosav <- fixed(0.1); label("Serosa fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVserosav = 0.1
-    fVsplv <- fixed(0.282); label("Spleen fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVsplv = 0.282
-    fVsv <- fixed(0.019); label("Skin fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVsv = 0.019
-    fVthyv <- fixed(0.03); label("Thymus fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVthyv = 0.03
-    lGFR <- fixed(log(0.0785)); label("Glomerular filtration rate (L/h)")  # Table S1 rat physiological parameter GFR = 0.0785
-    lQh <- fixed(log(0.612)); label("Liver blood flow (L/h)")  # Table S1 rat physiological parameter Qh = 0.612
-    lQha_proper <- fixed(log(0.2125)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S1 rat physiological parameter Qha_proper = 0.2125
-    lQk <- fixed(log(0.398)); label("Kidney blood flow (L/h)")  # Table S1 rat physiological parameter Qk = 0.398
-    lQl <- fixed(log(3.06)); label("Lung blood flow (L/h)")  # Table S1 rat physiological parameter Ql = 3.06
-    lQmucosal <- fixed(log(0.03325)); label("Mucosal blood flow (L/h)")  # Table S1 rat physiological parameter Qmucosal = 0.03325
-    lQpan <- fixed(log(0.0428)); label("Pancreas blood flow (L/h)")  # Table S1 rat physiological parameter Qpan = 0.0428
-    lQrem <- fixed(log(1.63573)); label("Remainder blood flow (L/h)")  # Table S1 rat physiological parameter Qrem = 1.63573
-    lQrep <- fixed(log(0.026)); label("Reproductive Organs blood flow (L/h)")  # Table S1 rat physiological parameter Qrep = 0.026
-    lQs <- fixed(log(0.315)); label("Skin blood flow (L/h)")  # Table S1 rat physiological parameter Qs = 0.315
-    lQsal <- fixed(log(0.052)); label("Salivary Gland blood flow (L/h)")  # Table S1 rat physiological parameter Qsal = 0.052
-    lQserosa <- fixed(log(0.3)); label("Serosa blood flow (L/h)")  # Table S1 rat physiological parameter Qserosa = 0.3
-    lQspl <- fixed(log(0.0245)); label("Spleen blood flow (L/h)")  # Table S1 rat physiological parameter Qspl = 0.0245
-    lQthy <- fixed(log(0.0214)); label("Thymus blood flow (L/h)")  # Table S1 rat physiological parameter Qthy = 0.0214
-    lQu <- fixed(log(0.00208333)); label("Urine blood flow (L/h)")  # Table S1 rat physiological parameter Qu = 0.00208333
-    lKpa_calc <- fixed(log(0.201)); label("Adipose tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpa_calc = 0.201
-    lKpgut_calc <- fixed(log(1.181)); label("Gut tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpgut_calc = 1.181
-    lKph_calc <- fixed(log(1.915)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kph_calc = 1.915
-    lKphrt_calc <- fixed(log(1.00752594533395)); label("Heart tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kphrt_calc = 1.007526
-    lKpk_calc <- fixed(log(2.058)); label("Kidney tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpk_calc = 2.058
-    lKpl_calc <- fixed(log(1.59)); label("Lung tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpl_calc = 1.59
-    lKpm_calc <- fixed(log(0.913)); label("Muscle tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpm_calc = 0.913
-    lKppan_calc <- fixed(log(0.92286251315842)); label("Pancreas tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kppan_calc = 0.9228625
-    lKps_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kps_calc = 0.726
-    lKpspl_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpspl_calc = 1.366512
-    lKpthy_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpthy_calc = 1.188825
+    lv_blood <- fixed(log(0.0178571428571429)); label("Blood volume (L)")  # Table S1 rat physiological parameter VBlood = 0.01785714
+    lv_extrahepatic <- fixed(log(0.00328)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S1 rat physiological parameter Veh = 0.00328
+    lv_enterocyte <- fixed(log(0.0002083325)); label("Enterocyte volume (L)")  # Table S1 rat physiological parameter Venterocyte = 0.0002083325
+    lv_liver <- fixed(log(0.0118)); label("Liver volume (L)")  # Table S1 rat physiological parameter Vh = 0.0118
+    lv_intestine_lumen <- fixed(log(0.00138889)); label("Intestinal Lumen volume (L)")  # Table S1 rat physiological parameter Vintestinal_lumen = 0.00138889
+    lv_kidney_tubule <- fixed(log(0.000907142857142857)); label("Kidney Tubule (Duct) volume (L)")  # Table S1 rat physiological parameter Vktubule = 0.0009071429
+    lv_kidney_vessel_cell <- fixed(log(0.00109285714285714)); label("Kidney Vessel+cell volume (L)")  # Table S1 rat physiological parameter Vkves = 0.001092857
+    lv_lung <- fixed(log(0.00155)); label("Lung volume (L)")  # Table S1 rat physiological parameter Vl = 0.00155
+    lv_mucosal_blood <- fixed(log(0.0001125)); label("Mucosal Blood volume (L)")  # Table S1 rat physiological parameter Vmucosal_blood = 0.0001125
+    lv_pancreas <- fixed(log(0.00125)); label("Pancreas volume (L)")  # Table S1 rat physiological parameter Vpan = 0.00125
+    lv_plasma <- fixed(log(0.01)); label("Plasma volume (L)")  # Table S1 rat physiological parameter Vplasma = 0.01
+    lv_remainder <- fixed(log(0.17908)); label("Remainder volume (L)")  # Table S1 rat physiological parameter Vrem = 0.17908
+    lv_reproductive_organ <- fixed(log(0.00288)); label("Reproductive Organs volume (L)")  # Table S1 rat physiological parameter Vrep = 0.00288
+    lv_skin <- fixed(log(0.04)); label("Skin volume (L)")  # Table S1 rat physiological parameter Vs = 0.04
+    lv_saliva <- fixed(log(0.00043)); label("Salivary Gland volume (L)")  # Table S1 rat physiological parameter Vsal = 0.00043
+    lv_serosa <- fixed(log(0.0028875)); label("Serosa volume (L)")  # Table S1 rat physiological parameter Vserosa = 0.0028875
+    lv_spleen <- fixed(log(0.00075)); label("Spleen volume (L)")  # Table S1 rat physiological parameter Vspl = 0.00075
+    lv_thymus <- fixed(log(0.00025)); label("Thymus volume (L)")  # Table S1 rat physiological parameter Vthy = 0.00025
+    fvasc_kidney <- fixed(0.105); label("Kidney fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVkvesv = 0.105
+    fvasc_lung <- fixed(0.262); label("Lung fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVlv = 0.262
+    fvasc_pancreas <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVpanv = 0.1
+    fvasc_remainder <- fixed(0.1); label("Remainder fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVremv = 0.1
+    fvasc_reproductive_organ <- fixed(0.02); label("Reproductive Organs fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVrepv = 0.02
+    f_vsalv <- fixed(0.1); label("Salivary Gland fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVsalv = 0.1
+    fvasc_serosa <- fixed(0.1); label("Serosa fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVserosav = 0.1
+    fvasc_spleen <- fixed(0.282); label("Spleen fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVsplv = 0.282
+    fvasc_skin <- fixed(0.019); label("Skin fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVsv = 0.019
+    fvasc_thymus <- fixed(0.03); label("Thymus fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVthyv = 0.03
+    lgfr <- fixed(log(0.0785)); label("Glomerular filtration rate (L/h)")  # Table S1 rat physiological parameter GFR = 0.0785
+    lq_liver <- fixed(log(0.612)); label("Liver blood flow (L/h)")  # Table S1 rat physiological parameter Qh = 0.612
+    lq_hepatic_artery <- fixed(log(0.2125)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S1 rat physiological parameter Qha_proper = 0.2125
+    lq_kidney <- fixed(log(0.398)); label("Kidney blood flow (L/h)")  # Table S1 rat physiological parameter Qk = 0.398
+    lq_lung <- fixed(log(3.06)); label("Lung blood flow (L/h)")  # Table S1 rat physiological parameter Ql = 3.06
+    lq_mucosa <- fixed(log(0.03325)); label("Mucosal blood flow (L/h)")  # Table S1 rat physiological parameter Qmucosal = 0.03325
+    lq_pancreas <- fixed(log(0.0428)); label("Pancreas blood flow (L/h)")  # Table S1 rat physiological parameter Qpan = 0.0428
+    lq_remainder <- fixed(log(1.63573)); label("Remainder blood flow (L/h)")  # Table S1 rat physiological parameter Qrem = 1.63573
+    lq_reproductive_organ <- fixed(log(0.026)); label("Reproductive Organs blood flow (L/h)")  # Table S1 rat physiological parameter Qrep = 0.026
+    lq_skin <- fixed(log(0.315)); label("Skin blood flow (L/h)")  # Table S1 rat physiological parameter Qs = 0.315
+    lq_saliva <- fixed(log(0.052)); label("Salivary Gland blood flow (L/h)")  # Table S1 rat physiological parameter Qsal = 0.052
+    lq_serosa <- fixed(log(0.3)); label("Serosa blood flow (L/h)")  # Table S1 rat physiological parameter Qserosa = 0.3
+    lq_spleen <- fixed(log(0.0245)); label("Spleen blood flow (L/h)")  # Table S1 rat physiological parameter Qspl = 0.0245
+    lq_thymus <- fixed(log(0.0214)); label("Thymus blood flow (L/h)")  # Table S1 rat physiological parameter Qthy = 0.0214
+    lq_urine <- fixed(log(0.00208333)); label("Urine blood flow (L/h)")  # Table S1 rat physiological parameter Qu = 0.00208333
+    lkp_adipose_calc <- fixed(log(0.201)); label("Adipose tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpa_calc = 0.201
+    lkp_gut_calc <- fixed(log(1.181)); label("Gut tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpgut_calc = 1.181
+    lkp_liver_calc <- fixed(log(1.915)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kph_calc = 1.915
+    lkp_heart_calc <- fixed(log(1.00752594533395)); label("Heart tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kphrt_calc = 1.007526
+    lkp_kidney_calc <- fixed(log(2.058)); label("Kidney tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpk_calc = 2.058
+    lkp_lung_calc <- fixed(log(1.59)); label("Lung tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpl_calc = 1.59
+    lkp_muscle_calc <- fixed(log(0.913)); label("Muscle tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpm_calc = 0.913
+    lkp_pancreas_calc <- fixed(log(0.92286251315842)); label("Pancreas tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kppan_calc = 0.9228625
+    lkp_skin_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kps_calc = 0.726
+    lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpspl_calc = 1.366512
+    lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpthy_calc = 1.188825
     fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S1 rat physiological parameter fgut = 0.232
-    fupAlb <- fixed(0.225); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S1 rat physiological parameter fupAlb = 0.225
-    lKmPgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S1 rat physiological parameter KmPgp = 187000
-    RB <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S1 rat physiological parameter RB = 0.691
-    Alpha <- fixed(1); label("Gastrointestinal-motility transit factor (unitless)")  # Data S2 rat Alpha=1 (gastrointestinal-motility factor; not used in rat model)
-    AR <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
-    Gammaent <- fixed(1); label("Enterocyte basolateral:apical diffusion ratio (unitless)")  # Data S2 Gammaent=1
-    lrGL <- fixed(log(0.291)); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Supplementary Text: rGL 0.291, DPP-4 gut:liver amount ratio from the Darmoul 1994 activity ratio
+    fu_alb <- fixed(0.225); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S1 rat physiological parameter fupAlb = 0.225
+    lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S1 rat physiological parameter KmPgp = 187000
+    bpr <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S1 rat physiological parameter RB = 0.691
+    gi_motility_factor <- fixed(1); label("Gastrointestinal-motility transit factor (unitless)")  # Data S2 rat Alpha=1 (gastrointestinal-motility factor; not used in rat model)
+    ar <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
+    gammaent <- fixed(1); label("Enterocyte basolateral:apical diffusion ratio (unitless)")  # Data S2 Gammaent=1
+    lrgl <- fixed(log(0.291)); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Supplementary Text: rGL 0.291, DPP-4 gut:liver amount ratio from the Darmoul 1994 activity ratio
     lkfeces <- fixed(log(0.637)); label("Intestinal luminal transit rate constant (1/h)")  # Data S2 rat; intestinal luminal transit rate constant (1/h)
-    fsDPP4 <- fixed(0.001975627); label("Fraction of total DPP-4 that is soluble (unitless)")  # Data S2 rat plasma; fraction of total DPP-4 that is soluble (from autoradiography analysis)
-    ftDPP4 <- fixed(0.998024373); label("Fraction of total DPP-4 that is transmembrane (unitless)")  # Data S2 rat plasma; fraction of total DPP-4 that is transmembrane (1 - fsDPP4)
-    fDPP4_skin <- fixed(0.04019386); label("Skin fraction of transmembrane DPP-4 (unitless)")  # Data S2; skin fraction of transmembrane DPP-4 (autoradiography analysis, Figure 1e)
-    fDPP4_lung <- fixed(0.016447626); label("Lung fraction of transmembrane DPP-4 (unitless)")  # Data S2; lung fraction of transmembrane DPP-4 (Figure 1e)
-    fDPP4_liver <- fixed(0.183671181); label("Liver fraction of transmembrane DPP-4 (unitless)")  # Data S2; liver fraction of transmembrane DPP-4 (Figure 1e)
-    fDPP4_kidney <- fixed(0.682043533); label("Kidney fraction of transmembrane DPP-4 (unitless)")  # Data S2; kidney fraction of transmembrane DPP-4 (Figure 1e)
-    fDPP4_spleen <- fixed(0.004560798); label("Spleen fraction of transmembrane DPP-4 (unitless)")  # Data S2; spleen fraction of transmembrane DPP-4 (Figure 1e)
-    fDPP4_saliva <- fixed(0.001410761); label("Salivary Gland fraction of transmembrane DPP-4 (unitless)")  # Data S2; salivary-gland fraction of transmembrane DPP-4 (Figure 1e)
-    fDPP4_thymus <- fixed(0.001276369); label("Thymus fraction of transmembrane DPP-4 (unitless)")  # Data S2; thymus fraction of transmembrane DPP-4 (Figure 1e)
-    fDPP4_reprod <- fixed(0.01497193); label("Reproductive Organs fraction of transmembrane DPP-4 (unitless)")  # Data S2; reproductive-organ fraction of transmembrane DPP-4 (Figure 1e)
-    lKph_vivo <- fixed(log(12.9439)); label("Liver tissue:plasma partition coefficient (unitless)")  # Data S2 rat plasma; Kp liver 12.94390 carried from rat autoradiography analysis
-    lCLinth <- log(5.16); label("Hepatic intrinsic clearance (L/h)")  # Table 1 (plasma) CLint,h median 5.16 L/h
-    lCLsecint <- log(0.695); label("Renal tubular secretion clearance (L/h)")  # Table 1 (plasma) CLsec,int median 0.695 L/h
-    lCLreabDPP4 <- log(0.00000716); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 1 (plasma) CLreab,DPP4 median 7.16e-6 L/h
-    lADPP4 <- log(15.79); label("Total amount of DPP-4, soluble + transmembrane (nmol)")  # Table 1 (plasma) AsDPP4 0.0312 nmol / fsDPP4 0.001975627 = 15.79 nmol total DPP-4
-    fbile <- 0.395; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 1 (plasma) f bile median 0.395
+    fsdpp4 <- fixed(0.001975627); label("Fraction of total DPP-4 that is soluble (unitless)")  # Data S2 rat plasma; fraction of total DPP-4 that is soluble (from autoradiography analysis)
+    ftdpp4 <- fixed(0.998024373); label("Fraction of total DPP-4 that is transmembrane (unitless)")  # Data S2 rat plasma; fraction of total DPP-4 that is transmembrane (1 - fsDPP4)
+    fdpp4_skin <- fixed(0.04019386); label("Skin fraction of transmembrane DPP-4 (unitless)")  # Data S2; skin fraction of transmembrane DPP-4 (autoradiography analysis, Figure 1e)
+    fdpp4_lung <- fixed(0.016447626); label("Lung fraction of transmembrane DPP-4 (unitless)")  # Data S2; lung fraction of transmembrane DPP-4 (Figure 1e)
+    fdpp4_liver <- fixed(0.183671181); label("Liver fraction of transmembrane DPP-4 (unitless)")  # Data S2; liver fraction of transmembrane DPP-4 (Figure 1e)
+    fdpp4_kidney <- fixed(0.682043533); label("Kidney fraction of transmembrane DPP-4 (unitless)")  # Data S2; kidney fraction of transmembrane DPP-4 (Figure 1e)
+    fdpp4_spleen <- fixed(0.004560798); label("Spleen fraction of transmembrane DPP-4 (unitless)")  # Data S2; spleen fraction of transmembrane DPP-4 (Figure 1e)
+    fdpp4_saliva <- fixed(0.001410761); label("Salivary Gland fraction of transmembrane DPP-4 (unitless)")  # Data S2; salivary-gland fraction of transmembrane DPP-4 (Figure 1e)
+    fdpp4_thymus <- fixed(0.001276369); label("Thymus fraction of transmembrane DPP-4 (unitless)")  # Data S2; thymus fraction of transmembrane DPP-4 (Figure 1e)
+    fdpp4_reprod <- fixed(0.01497193); label("Reproductive Organs fraction of transmembrane DPP-4 (unitless)")  # Data S2; reproductive-organ fraction of transmembrane DPP-4 (Figure 1e)
+    lkp_liver_vivo <- fixed(log(12.9439)); label("Liver tissue:plasma partition coefficient (unitless)")  # Data S2 rat plasma; Kp liver 12.94390 carried from rat autoradiography analysis
+    lclint_hepatic <- log(5.16); label("Hepatic intrinsic clearance (L/h)")  # Table 1 (plasma) CLint,h median 5.16 L/h
+    lcl_renal_secretion <- log(0.695); label("Renal tubular secretion clearance (L/h)")  # Table 1 (plasma) CLsec,int median 0.695 L/h
+    lcl_renal_reabsorption_dpp4 <- log(0.00000716); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 1 (plasma) CLreab,DPP4 median 7.16e-6 L/h
+    ladpp4 <- log(15.79); label("Total amount of DPP-4, soluble + transmembrane (nmol)")  # Table 1 (plasma) AsDPP4 0.0312 nmol / fsDPP4 0.001975627 = 15.79 nmol total DPP-4
+    f_bile <- 0.395; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 1 (plasma) f bile median 0.395
     lkoff <- log(0.165); label("LNG-DPP-4 dissociation rate constant (1/h)")  # Table 1 (plasma) k off median 0.165 1/h
-    lKd <- log(0.0238); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 1 (plasma) K d median 0.0238 nM
+    lkd <- log(0.0238); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 1 (plasma) K d median 0.0238 nM
     flumen_kidney <- 0.0419; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,kidney median 0.0419
     flumen_gut <- 0.605; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,gut median 0.605
-    lKprep_vivo <- log(2.31); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rep.vivo median 2.31
-    lKpsal_vivo <- log(1.76); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,sal.vivo median 1.76
-    lKprem_vivo <- log(3.13); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rem.vivo median 3.13
+    lkp_reproductive_organ_vivo <- log(2.31); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rep.vivo median 2.31
+    lkp_saliva_vivo <- log(1.76); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,sal.vivo median 1.76
+    lkp_remainder_vivo <- log(3.13); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rem.vivo median 3.13
     lkbile <- log(0.0623); label("Biliary transit rate constant (1/h)")  # Table 1 (plasma) k bile median 0.0623 1/h
-    lVmaxPgp <- log(4170); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 1 (plasma) V max,Pgp median 4.17e3 nmol/h
-    lLR <- log(4.29); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 1 (plasma) LR median 4.29
-    lPSdifentBE <- log(0.00141); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 1 (plasma) PS dif,ent,BE median 0.00141 L/h
+    lvmax_pgp <- log(4170); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 1 (plasma) V max,Pgp median 4.17e3 nmol/h
+    llr <- log(4.29); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 1 (plasma) LR median 4.29
+    lps_dif_ent_be <- log(0.00141); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 1 (plasma) PS dif,ent,BE median 0.00141 L/h
     propSd <- fixed(0.1); label("Proportional residual error; placeholder; not estimated (fraction)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
   })
 
   model({
     # Back-transform the log-scale parameters.
-    VBlood <- exp(lVBlood)
-    Veh <- exp(lVeh)
-    Venterocyte <- exp(lVenterocyte)
-    Vh <- exp(lVh)
-    Vintestinal_lumen <- exp(lVintestinal_lumen)
-    Vktubule <- exp(lVktubule)
-    Vkves <- exp(lVkves)
-    Vl <- exp(lVl)
-    Vmucosal_blood <- exp(lVmucosal_blood)
-    Vpan <- exp(lVpan)
-    Vplasma <- exp(lVplasma)
-    Vrem <- exp(lVrem)
-    Vrep <- exp(lVrep)
-    Vs <- exp(lVs)
-    Vsal <- exp(lVsal)
-    Vserosa <- exp(lVserosa)
-    Vspl <- exp(lVspl)
-    Vthy <- exp(lVthy)
-    GFR <- exp(lGFR)
-    Qh <- exp(lQh)
-    Qha_proper <- exp(lQha_proper)
-    Qk <- exp(lQk)
-    Ql <- exp(lQl)
-    Qmucosal <- exp(lQmucosal)
-    Qpan <- exp(lQpan)
-    Qrem <- exp(lQrem)
-    Qrep <- exp(lQrep)
-    Qs <- exp(lQs)
-    Qsal <- exp(lQsal)
-    Qserosa <- exp(lQserosa)
-    Qspl <- exp(lQspl)
-    Qthy <- exp(lQthy)
-    Qu <- exp(lQu)
-    Kpa_calc <- exp(lKpa_calc)
-    Kpgut_calc <- exp(lKpgut_calc)
-    Kph_calc <- exp(lKph_calc)
-    Kphrt_calc <- exp(lKphrt_calc)
-    Kpk_calc <- exp(lKpk_calc)
-    Kpl_calc <- exp(lKpl_calc)
-    Kpm_calc <- exp(lKpm_calc)
-    Kppan_calc <- exp(lKppan_calc)
-    Kps_calc <- exp(lKps_calc)
-    Kpspl_calc <- exp(lKpspl_calc)
-    Kpthy_calc <- exp(lKpthy_calc)
-    KmPgp <- exp(lKmPgp)
-    rGL <- exp(lrGL)
+    VBlood <- exp(lv_blood)
+    Veh <- exp(lv_extrahepatic)
+    Venterocyte <- exp(lv_enterocyte)
+    Vh <- exp(lv_liver)
+    Vintestinal_lumen <- exp(lv_intestine_lumen)
+    Vktubule <- exp(lv_kidney_tubule)
+    Vkves <- exp(lv_kidney_vessel_cell)
+    Vl <- exp(lv_lung)
+    Vmucosal_blood <- exp(lv_mucosal_blood)
+    Vpan <- exp(lv_pancreas)
+    Vplasma <- exp(lv_plasma)
+    Vrem <- exp(lv_remainder)
+    Vrep <- exp(lv_reproductive_organ)
+    Vs <- exp(lv_skin)
+    Vsal <- exp(lv_saliva)
+    Vserosa <- exp(lv_serosa)
+    Vspl <- exp(lv_spleen)
+    Vthy <- exp(lv_thymus)
+    GFR <- exp(lgfr)
+    Qh <- exp(lq_liver)
+    Qha_proper <- exp(lq_hepatic_artery)
+    Qk <- exp(lq_kidney)
+    Ql <- exp(lq_lung)
+    Qmucosal <- exp(lq_mucosa)
+    Qpan <- exp(lq_pancreas)
+    Qrem <- exp(lq_remainder)
+    Qrep <- exp(lq_reproductive_organ)
+    Qs <- exp(lq_skin)
+    Qsal <- exp(lq_saliva)
+    Qserosa <- exp(lq_serosa)
+    Qspl <- exp(lq_spleen)
+    Qthy <- exp(lq_thymus)
+    Qu <- exp(lq_urine)
+    Kpa_calc <- exp(lkp_adipose_calc)
+    Kpgut_calc <- exp(lkp_gut_calc)
+    Kph_calc <- exp(lkp_liver_calc)
+    Kphrt_calc <- exp(lkp_heart_calc)
+    Kpk_calc <- exp(lkp_kidney_calc)
+    Kpl_calc <- exp(lkp_lung_calc)
+    Kpm_calc <- exp(lkp_muscle_calc)
+    Kppan_calc <- exp(lkp_pancreas_calc)
+    Kps_calc <- exp(lkp_skin_calc)
+    Kpspl_calc <- exp(lkp_spleen_calc)
+    Kpthy_calc <- exp(lkp_thymus_calc)
+    KmPgp <- exp(lkmpgp)
+    rGL <- exp(lrgl)
     kfeces <- exp(lkfeces)
-    Kph_vivo <- exp(lKph_vivo)
-    CLinth <- exp(lCLinth)
-    CLsecint <- exp(lCLsecint)
-    CLreabDPP4 <- exp(lCLreabDPP4)
-    ADPP4 <- exp(lADPP4)
+    Kph_vivo <- exp(lkp_liver_vivo)
+    CLinth <- exp(lclint_hepatic)
+    CLsecint <- exp(lcl_renal_secretion)
+    CLreabDPP4 <- exp(lcl_renal_reabsorption_dpp4)
+    ADPP4 <- exp(ladpp4)
     koff <- exp(lkoff)
-    Kd <- exp(lKd)
-    Kprep_vivo <- exp(lKprep_vivo)
-    Kpsal_vivo <- exp(lKpsal_vivo)
-    Kprem_vivo <- exp(lKprem_vivo)
+    kd <- exp(lkd)
+    Kprep_vivo <- exp(lkp_reproductive_organ_vivo)
+    Kpsal_vivo <- exp(lkp_saliva_vivo)
+    Kprem_vivo <- exp(lkp_remainder_vivo)
     kbile <- exp(lkbile)
-    VmaxPgp <- exp(lVmaxPgp)
-    LR <- exp(lLR)
-    PSdifentBE <- exp(lPSdifentBE)
+    VmaxPgp <- exp(lvmax_pgp)
+    LR <- exp(llr)
+    PSdifentBE <- exp(lps_dif_ent_be)
 
   
   # For Simulation
@@ -664,19 +665,19 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   CLinth_i <- CLinth/5  # CLinth : Hepatic intrinsic clearance
   
   # Capillary Vessel Volume
-  Vkvesv <- Vkves*fVkvesv       # Kidney
-  Vsv <- Vs*fVsv                # Skin
-  Vlv <- Vl*fVlv                # Lung
-  Vpanv <- Vpan*fVpanv          # pancreas
-  Vsplv <- Vspl*fVsplv          # spleen
-  Vrepv <- Vrep*fVrepv          # reproductiveorgans
-  Vthyv <- Vthy*fVthyv          # thymus
-  Vsalv <- Vsal*fVsalv          # salivarygland
-  Vremv <- Vrem*fVremv          # remainder
-  Vserosav <- Vserosa*fVserosav # serosa
+  Vkvesv <- Vkves*fvasc_kidney       # Kidney
+  Vsv <- Vs*fvasc_skin                # Skin
+  Vlv <- Vl*fvasc_lung                # Lung
+  Vpanv <- Vpan*fvasc_pancreas          # pancreas
+  Vsplv <- Vspl*fvasc_spleen          # spleen
+  Vrepv <- Vrep*fvasc_reproductive_organ          # reproductiveorgans
+  Vthyv <- Vthy*fvasc_thymus          # thymus
+  Vsalv <- Vsal*f_vsalv          # salivarygland
+  Vremv <- Vrem*fvasc_remainder          # remainder
+  Vserosav <- Vserosa*fvasc_serosa # serosa
   
   # DPP-4 binding
-  kon <- koff/Kd
+  kon <- koff/kd
   
   # Tissue to Plasma concentration ratio (Kp)
   SFKp <- 1
@@ -698,7 +699,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   
   # Concentration for each organ
   Blood <- (ABlood+AsDPP4c_blood)/VBlood
-  Plasma <- (ABlood/VBlood/RB)+(AsDPP4c_blood/Vplasma)
+  Plasma <- (ABlood/VBlood/bpr)+(AsDPP4c_blood/Vplasma)
   Liver <- (Aliver_1+Aliver_2+Aliver_3+Aliver_4+Aliver_5+
              AsDPP4c_hepat_1+AsDPP4c_hepat_2+AsDPP4c_hepat_3+AsDPP4c_hepat_4+AsDPP4c_hepat_5+
              AtDPP4c_hepat_1+AtDPP4c_hepat_2+AtDPP4c_hepat_3+AtDPP4c_hepat_4+AtDPP4c_hepat_5
@@ -717,75 +718,75 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   #########################
   
   # EHC
-  d/dt(Aehc) <- +CLinth_i*fbile*Aliver_1/Vh_i/Kph*fupAlb +
-  CLinth_i*fbile*Aliver_2/Vh_i/Kph*fupAlb +
-  CLinth_i*fbile*Aliver_3/Vh_i/Kph*fupAlb +
-  CLinth_i*fbile*Aliver_4/Vh_i/Kph*fupAlb +
-  CLinth_i*fbile*Aliver_5/Vh_i/Kph*fupAlb -
+  d/dt(Aehc) <- +CLinth_i*f_bile*Aliver_1/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_2/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_3/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_4/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_5/Vh_i/Kph*fu_alb -
   kbile*Aehc
   
   # Serosa
-  d/dt(Aserosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupAlb +
+  d/dt(Aserosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fu_alb +
   koff*AsDPP4c_serosa -
   
-  kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupAlb +
+  kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fu_alb +
   koff*AtDPP4c_serosa +
   
-  Qserosa*Alung/Vl/Kpl*RB -
-  Qserosa*Aserosa/Vserosa/Kpgut*RB
+  Qserosa*Alung/Vl/Kpl*bpr -
+  Qserosa*Aserosa/Vserosa/Kpgut*bpr
   
-  d/dt(AsDPP4c_serosa) <- +kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupAlb -
+  d/dt(AsDPP4c_serosa) <- +kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fu_alb -
   koff*AsDPP4c_serosa
   
-  d/dt(AsDPP4f_serosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupAlb +
+  d/dt(AsDPP4f_serosa) <- -kon*AsDPP4f_serosa*Aserosa/Vserosa/Kpgut*fu_alb +
   koff*AsDPP4c_serosa
   
-  d/dt(AtDPP4c_serosa) <- +kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupAlb -
+  d/dt(AtDPP4c_serosa) <- +kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fu_alb -
   koff*AtDPP4c_serosa
   
-  d/dt(AtDPP4f_serosa) <- -kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fupAlb +
+  d/dt(AtDPP4f_serosa) <- -kon*AtDPP4f_serosa*Aserosa/Vserosa/Kpgut*fu_alb +
   koff*AtDPP4c_serosa
   
   # Mucosal Blood
-  d/dt(Amucosal_blood) <- -kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/RB*fupAlb +
+  d/dt(Amucosal_blood) <- -kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb +
   koff*AsDPP4c_mucosal_blood -
   
-  kon*AtDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/RB*fupAlb +
+  kon*AtDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb +
   koff*AtDPP4c_mucosal_blood +
   
-  Qmucosal*Alung/Vl/Kpl*RB -
+  Qmucosal*Alung/Vl/Kpl*bpr -
   Qmucosal*Amucosal_blood/Vmucosal_blood +
-  fgut*(PSdifentBE/Gammaent)*Aenterocyte/Venterocyte -
-  (fupAlb/RB)*PSdifentBE*Amucosal_blood/Vmucosal_blood
+  fgut*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte -
+  (fu_alb/bpr)*PSdifentBE*Amucosal_blood/Vmucosal_blood
   
-  d/dt(AsDPP4c_mucosal_blood) <- +kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/RB*fupAlb -
+  d/dt(AsDPP4c_mucosal_blood) <- +kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb -
   koff*AsDPP4c_mucosal_blood
   
-  d/dt(AsDPP4f_mucosal_blood) <- -kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/RB*fupAlb +
+  d/dt(AsDPP4f_mucosal_blood) <- -kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb +
   koff*AsDPP4c_mucosal_blood
   
-  d/dt(AtDPP4c_mucosal_blood) <- +kon*AtDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/RB*fupAlb -
+  d/dt(AtDPP4c_mucosal_blood) <- +kon*AtDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb -
   koff*AtDPP4c_mucosal_blood
   
-  d/dt(AtDPP4f_mucosal_blood) <- -kon*AtDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/RB*fupAlb +
+  d/dt(AtDPP4f_mucosal_blood) <- -kon*AtDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb +
   koff*AtDPP4c_mucosal_blood
   
   # Enterocyte
-  d/dt(Aenterocyte) <- -fgut*(PSdifentBE/Gammaent)*Aenterocyte/Venterocyte +
-  (fupAlb/RB)*PSdifentBE*Amucosal_blood/Vmucosal_blood +
+  d/dt(Aenterocyte) <- -fgut*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte +
+  (fu_alb/bpr)*PSdifentBE*Amucosal_blood/Vmucosal_blood +
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen -
   fgut*VmaxPgp/(KmPgp+fgut*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte -
-  fgut*AR*(PSdifentBE/Gammaent)*Aenterocyte/Venterocyte
+  fgut*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
   
   # Intestinal Lumen
   d/dt(Aintestinal_lumen) <- -kon*AtDPP4f_intestinal_lumen*Aintestinal_lumen/Vintestinal_lumen +
   koff*AtDPP4c_intestinal_lumen +
   
   kbile*Aehc -
-  Alpha*kfeces*Aintestinal_lumen -
+  gi_motility_factor*kfeces*Aintestinal_lumen -
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen +
   fgut*VmaxPgp/(KmPgp+fgut*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte +
-  fgut*AR*(PSdifentBE/Gammaent)*Aenterocyte/Venterocyte
+  fgut*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
   
   d/dt(AtDPP4c_intestinal_lumen) <- +kon*AtDPP4f_intestinal_lumen*Aintestinal_lumen/Vintestinal_lumen -
   koff*AtDPP4c_intestinal_lumen
@@ -794,353 +795,353 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   koff*AtDPP4c_intestinal_lumen
   
   # Systemic Blood
-  d/dt(ABlood) <- -kon*AsDPP4f_blood*ABlood/VBlood/RB*fupAlb +
+  d/dt(ABlood) <- -kon*AsDPP4f_blood*ABlood/VBlood/bpr*fu_alb +
   koff*AsDPP4c_blood -
   
-  kon*AtDPP4f_blood*ABlood/VBlood/RB*fupAlb +
+  kon*AtDPP4f_blood*ABlood/VBlood/bpr*fu_alb +
   koff*AtDPP4c_blood +
   
-  Qh*Aliver_5/Vh_i/Kph*RB +
-  Qrep*Areproductiveorgans/Vrep/Kprep*RB +
-  Qthy*Athymus/Vthy/Kpthy*RB +
-  Qsal*Asalivarygland/Vsal/Kpsal_vivo*RB +
-  Qs*Askin/Vs/Kps*RB +
-  Qrem*Aremainder/Vrem/Kprem*RB +
-  (Qk-Qu)*Akves/Vkves/Kpk*RB -
+  Qh*Aliver_5/Vh_i/Kph*bpr +
+  Qrep*Areproductiveorgans/Vrep/Kprep*bpr +
+  Qthy*Athymus/Vthy/Kpthy*bpr +
+  Qsal*Asalivarygland/Vsal/Kpsal_vivo*bpr +
+  Qs*Askin/Vs/Kps*bpr +
+  Qrem*Aremainder/Vrem/Kprem*bpr +
+  (Qk-Qu)*Akves/Vkves/Kpk*bpr -
   Ql*ABlood/VBlood
   
-  d/dt(AsDPP4c_blood) <- +kon*AsDPP4f_blood*ABlood/VBlood/RB*fupAlb -
+  d/dt(AsDPP4c_blood) <- +kon*AsDPP4f_blood*ABlood/VBlood/bpr*fu_alb -
   koff*AsDPP4c_blood
   
-  d/dt(AsDPP4f_blood) <- -kon*AsDPP4f_blood*ABlood/VBlood/RB*fupAlb +
+  d/dt(AsDPP4f_blood) <- -kon*AsDPP4f_blood*ABlood/VBlood/bpr*fu_alb +
   koff*AsDPP4c_blood
   
-  d/dt(AtDPP4c_blood) <- +kon*AtDPP4f_blood*ABlood/VBlood/RB*fupAlb -
+  d/dt(AtDPP4c_blood) <- +kon*AtDPP4f_blood*ABlood/VBlood/bpr*fu_alb -
   koff*AtDPP4c_blood
   
-  d/dt(AtDPP4f_blood) <- -kon*AtDPP4f_blood*ABlood/VBlood/RB*fupAlb +
+  d/dt(AtDPP4f_blood) <- -kon*AtDPP4f_blood*ABlood/VBlood/bpr*fu_alb +
   koff*AtDPP4c_blood
   
   # Lung
-  d/dt(Alung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fupAlb +
+  d/dt(Alung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fu_alb +
   koff*AsDPP4c_lung -
   
-  kon*AtDPP4f_lung*Alung/Vl/Kpl*fupAlb +
+  kon*AtDPP4f_lung*Alung/Vl/Kpl*fu_alb +
   koff*AtDPP4c_lung +
   
   Ql*ABlood/VBlood -
-  Qserosa*Alung/Vl/Kpl*RB -
-  Qmucosal*Alung/Vl/Kpl*RB -
-  Qha_proper*Alung/Vl/Kpl*RB -
-  Qpan*Alung/Vl/Kpl*RB -
-  Qspl*Alung/Vl/Kpl*RB -
-  Qrep*Alung/Vl/Kpl*RB -
-  Qthy*Alung/Vl/Kpl*RB -
-  Qsal*Alung/Vl/Kpl*RB -
-  Qs*Alung/Vl/Kpl*RB -
-  Qrem*Alung/Vl/Kpl*RB -
-  (Qk-GFR)*Alung/Vl/Kpl*RB -
-  GFR*Alung/Vl/Kpl*fupAlb
+  Qserosa*Alung/Vl/Kpl*bpr -
+  Qmucosal*Alung/Vl/Kpl*bpr -
+  Qha_proper*Alung/Vl/Kpl*bpr -
+  Qpan*Alung/Vl/Kpl*bpr -
+  Qspl*Alung/Vl/Kpl*bpr -
+  Qrep*Alung/Vl/Kpl*bpr -
+  Qthy*Alung/Vl/Kpl*bpr -
+  Qsal*Alung/Vl/Kpl*bpr -
+  Qs*Alung/Vl/Kpl*bpr -
+  Qrem*Alung/Vl/Kpl*bpr -
+  (Qk-GFR)*Alung/Vl/Kpl*bpr -
+  GFR*Alung/Vl/Kpl*fu_alb
   
-  d/dt(AsDPP4c_lung) <- +kon*AsDPP4f_lung*Alung/Vl/Kpl*fupAlb -
+  d/dt(AsDPP4c_lung) <- +kon*AsDPP4f_lung*Alung/Vl/Kpl*fu_alb -
   koff*AsDPP4c_lung
   
-  d/dt(AsDPP4f_lung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fupAlb +
+  d/dt(AsDPP4f_lung) <- -kon*AsDPP4f_lung*Alung/Vl/Kpl*fu_alb +
   koff*AsDPP4c_lung
   
-  d/dt(AtDPP4c_lung) <- +kon*AtDPP4f_lung*Alung/Vl/Kpl*fupAlb -
+  d/dt(AtDPP4c_lung) <- +kon*AtDPP4f_lung*Alung/Vl/Kpl*fu_alb -
   koff*AtDPP4c_lung
   
-  d/dt(AtDPP4f_lung) <- -kon*AtDPP4f_lung*Alung/Vl/Kpl*fupAlb +
+  d/dt(AtDPP4f_lung) <- -kon*AtDPP4f_lung*Alung/Vl/Kpl*fu_alb +
   koff*AtDPP4c_lung
   
   # Liver 1
-  d/dt(Aliver_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupAlb +
+  d/dt(Aliver_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_1 -
   
-  kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupAlb +
+  kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_1 +
   
-  Qha_proper*Alung/Vl/Kpl*RB +
-  Qpan*Apancreas/Vpan/Kppan*RB +
-  Qspl*Aspleen/Vspl/Kpspl*RB +
-  Qserosa*Aserosa/Vserosa/Kpgut*RB +
+  Qha_proper*Alung/Vl/Kpl*bpr +
+  Qpan*Apancreas/Vpan/Kppan*bpr +
+  Qspl*Aspleen/Vspl/Kpspl*bpr +
+  Qserosa*Aserosa/Vserosa/Kpgut*bpr +
   Qmucosal*Amucosal_blood/Vmucosal_blood -
-  Qh*Aliver_1/Vh_i/Kph*RB -
-  CLinth_i*Aliver_1/Vh_i/Kph*fupAlb
+  Qh*Aliver_1/Vh_i/Kph*bpr -
+  CLinth_i*Aliver_1/Vh_i/Kph*fu_alb
   
-  d/dt(AsDPP4c_hepat_1) <- +kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupAlb -
+  d/dt(AsDPP4c_hepat_1) <- +kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fu_alb -
   koff*AsDPP4c_hepat_1
   
-  d/dt(AsDPP4f_hepat_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupAlb +
+  d/dt(AsDPP4f_hepat_1) <- -kon*AsDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_1
   
-  d/dt(AtDPP4c_hepat_1) <- +kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupAlb -
+  d/dt(AtDPP4c_hepat_1) <- +kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fu_alb -
   koff*AtDPP4c_hepat_1
   
-  d/dt(AtDPP4f_hepat_1) <- -kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fupAlb +
+  d/dt(AtDPP4f_hepat_1) <- -kon*AtDPP4f_hepat_1*Aliver_1/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_1
   
   # Liver 2
-  d/dt(Aliver_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupAlb +
+  d/dt(Aliver_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_2 -
   
-  kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupAlb +
+  kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_2 +
   
-  Qh*Aliver_1/Vh_i/Kph*RB -
-  Qh*Aliver_2/Vh_i/Kph*RB -
-  CLinth_i*Aliver_2/Vh_i/Kph*fupAlb
+  Qh*Aliver_1/Vh_i/Kph*bpr -
+  Qh*Aliver_2/Vh_i/Kph*bpr -
+  CLinth_i*Aliver_2/Vh_i/Kph*fu_alb
   
   
-  d/dt(AsDPP4c_hepat_2) <- +kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupAlb -
+  d/dt(AsDPP4c_hepat_2) <- +kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fu_alb -
   koff*AsDPP4c_hepat_2
   
-  d/dt(AsDPP4f_hepat_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupAlb +
+  d/dt(AsDPP4f_hepat_2) <- -kon*AsDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_2
   
-  d/dt(AtDPP4c_hepat_2) <- +kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupAlb -
+  d/dt(AtDPP4c_hepat_2) <- +kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fu_alb -
   koff*AtDPP4c_hepat_2
   
-  d/dt(AtDPP4f_hepat_2) <- -kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fupAlb +
+  d/dt(AtDPP4f_hepat_2) <- -kon*AtDPP4f_hepat_2*Aliver_2/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_2
   
   # Liver 3
-  d/dt(Aliver_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupAlb +
+  d/dt(Aliver_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_3 -
   
-  kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupAlb +
+  kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_3 +
   
-  Qh*Aliver_2/Vh_i/Kph*RB -
-  Qh*Aliver_3/Vh_i/Kph*RB -
-  CLinth_i*Aliver_3/Vh_i/Kph*fupAlb
+  Qh*Aliver_2/Vh_i/Kph*bpr -
+  Qh*Aliver_3/Vh_i/Kph*bpr -
+  CLinth_i*Aliver_3/Vh_i/Kph*fu_alb
   
-  d/dt(AsDPP4c_hepat_3) <- +kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupAlb -
+  d/dt(AsDPP4c_hepat_3) <- +kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fu_alb -
   koff*AsDPP4c_hepat_3
   
-  d/dt(AsDPP4f_hepat_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupAlb +
+  d/dt(AsDPP4f_hepat_3) <- -kon*AsDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_3
   
-  d/dt(AtDPP4c_hepat_3) <- +kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupAlb -
+  d/dt(AtDPP4c_hepat_3) <- +kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fu_alb -
   koff*AtDPP4c_hepat_3
   
-  d/dt(AtDPP4f_hepat_3) <- -kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fupAlb +
+  d/dt(AtDPP4f_hepat_3) <- -kon*AtDPP4f_hepat_3*Aliver_3/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_3
   
   # Liver 4
-  d/dt(Aliver_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupAlb +
+  d/dt(Aliver_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_4 -
   
-  kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupAlb +
+  kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_4 +
   
-  Qh*Aliver_3/Vh_i/Kph*RB -
-  Qh*Aliver_4/Vh_i/Kph*RB -
-  CLinth_i*Aliver_4/Vh_i/Kph*fupAlb
+  Qh*Aliver_3/Vh_i/Kph*bpr -
+  Qh*Aliver_4/Vh_i/Kph*bpr -
+  CLinth_i*Aliver_4/Vh_i/Kph*fu_alb
   
-  d/dt(AsDPP4c_hepat_4) <- +kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupAlb -
+  d/dt(AsDPP4c_hepat_4) <- +kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fu_alb -
   koff*AsDPP4c_hepat_4
   
-  d/dt(AsDPP4f_hepat_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupAlb +
+  d/dt(AsDPP4f_hepat_4) <- -kon*AsDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_4
   
-  d/dt(AtDPP4c_hepat_4) <- +kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupAlb -
+  d/dt(AtDPP4c_hepat_4) <- +kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fu_alb -
   koff*AtDPP4c_hepat_4
   
-  d/dt(AtDPP4f_hepat_4) <- -kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fupAlb +
+  d/dt(AtDPP4f_hepat_4) <- -kon*AtDPP4f_hepat_4*Aliver_4/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_4
   
   # Liver 5
-  d/dt(Aliver_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupAlb +
+  d/dt(Aliver_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_5 -
   
-  kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupAlb +
+  kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_5 +
   
-  Qh*Aliver_4/Vh_i/Kph*RB -
-  Qh*Aliver_5/Vh_i/Kph*RB -
-  CLinth_i*Aliver_5/Vh_i/Kph*fupAlb
+  Qh*Aliver_4/Vh_i/Kph*bpr -
+  Qh*Aliver_5/Vh_i/Kph*bpr -
+  CLinth_i*Aliver_5/Vh_i/Kph*fu_alb
   
-  d/dt(AsDPP4c_hepat_5) <- +kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupAlb -
+  d/dt(AsDPP4c_hepat_5) <- +kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fu_alb -
   koff*AsDPP4c_hepat_5
   
-  d/dt(AsDPP4f_hepat_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupAlb +
+  d/dt(AsDPP4f_hepat_5) <- -kon*AsDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fu_alb +
   koff*AsDPP4c_hepat_5
   
-  d/dt(AtDPP4c_hepat_5) <- +kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupAlb -
+  d/dt(AtDPP4c_hepat_5) <- +kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fu_alb -
   koff*AtDPP4c_hepat_5
   
-  d/dt(AtDPP4f_hepat_5) <- -kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fupAlb +
+  d/dt(AtDPP4f_hepat_5) <- -kon*AtDPP4f_hepat_5*Aliver_5/Vh_i/Kph*fu_alb +
   koff*AtDPP4c_hepat_5
   
   # Reproductive organs
-  d/dt(Areproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupAlb +
+  d/dt(Areproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fu_alb +
   koff*AsDPP4c_reproductiveorgans -
   
-  kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupAlb +
+  kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fu_alb +
   koff*AtDPP4c_reproductiveorgans +
   
-  Qrep*Alung/Vl/Kpl*RB -
-  Qrep*Areproductiveorgans/Vrep/Kprep*RB
+  Qrep*Alung/Vl/Kpl*bpr -
+  Qrep*Areproductiveorgans/Vrep/Kprep*bpr
   
-  d/dt(AsDPP4c_reproductiveorgans) <- +kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupAlb -
+  d/dt(AsDPP4c_reproductiveorgans) <- +kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fu_alb -
   koff*AsDPP4c_reproductiveorgans
   
-  d/dt(AsDPP4f_reproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupAlb +
+  d/dt(AsDPP4f_reproductiveorgans) <- -kon*AsDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fu_alb +
   koff*AsDPP4c_reproductiveorgans
   
-  d/dt(AtDPP4c_reproductiveorgans) <- +kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupAlb -
+  d/dt(AtDPP4c_reproductiveorgans) <- +kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fu_alb -
   koff*AtDPP4c_reproductiveorgans
   
-  d/dt(AtDPP4f_reproductiveorgans) <- -kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fupAlb +
+  d/dt(AtDPP4f_reproductiveorgans) <- -kon*AtDPP4f_reproductiveorgans*Areproductiveorgans/Vrep/Kprep*fu_alb +
   koff*AtDPP4c_reproductiveorgans
   
   # Thymus
-  d/dt(Athymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fupAlb +
+  d/dt(Athymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fu_alb +
   koff*AsDPP4c_thymus -
   
-  kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fupAlb +
+  kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fu_alb +
   koff*AtDPP4c_thymus +
   
-  Qthy*Alung/Vl/Kpl*RB -
-  Qthy*Athymus/Vthy/Kpthy*RB
+  Qthy*Alung/Vl/Kpl*bpr -
+  Qthy*Athymus/Vthy/Kpthy*bpr
   
-  d/dt(AsDPP4c_thymus) <- +kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fupAlb -
+  d/dt(AsDPP4c_thymus) <- +kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fu_alb -
   koff*AsDPP4c_thymus
   
-  d/dt(AsDPP4f_thymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fupAlb +
+  d/dt(AsDPP4f_thymus) <- -kon*AsDPP4f_thymus*Athymus/Vthy/Kpthy*fu_alb +
   koff*AsDPP4c_thymus
   
-  d/dt(AtDPP4c_thymus) <- +kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fupAlb -
+  d/dt(AtDPP4c_thymus) <- +kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fu_alb -
   koff*AtDPP4c_thymus
   
-  d/dt(AtDPP4f_thymus) <- -kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fupAlb +
+  d/dt(AtDPP4f_thymus) <- -kon*AtDPP4f_thymus*Athymus/Vthy/Kpthy*fu_alb +
   koff*AtDPP4c_thymus
   
   # Salivary gland
-  d/dt(Asalivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupAlb +
+  d/dt(Asalivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fu_alb +
   koff*AsDPP4c_salivarygland -
   
-  kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupAlb +
+  kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fu_alb +
   koff*AtDPP4c_salivarygland +
   
-  Qsal*Alung/Vl/Kpl*RB -
-  Qsal*Asalivarygland/Vsal/Kpsal_vivo*RB
+  Qsal*Alung/Vl/Kpl*bpr -
+  Qsal*Asalivarygland/Vsal/Kpsal_vivo*bpr
   
-  d/dt(AsDPP4c_salivarygland) <- +kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupAlb -
+  d/dt(AsDPP4c_salivarygland) <- +kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fu_alb -
   koff*AsDPP4c_salivarygland
   
-  d/dt(AsDPP4f_salivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupAlb +
+  d/dt(AsDPP4f_salivarygland) <- -kon*AsDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fu_alb +
   koff*AsDPP4c_salivarygland
   
-  d/dt(AtDPP4c_salivarygland) <- +kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupAlb -
+  d/dt(AtDPP4c_salivarygland) <- +kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fu_alb -
   koff*AtDPP4c_salivarygland
   
-  d/dt(AtDPP4f_salivarygland) <- -kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fupAlb +
+  d/dt(AtDPP4f_salivarygland) <- -kon*AtDPP4f_salivarygland*Asalivarygland/Vsal/Kpsal_vivo*fu_alb +
   koff*AtDPP4c_salivarygland
   
   # Pancreas
-  d/dt(Apancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fupAlb +
+  d/dt(Apancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fu_alb +
   koff*AsDPP4c_pancreas +
   
-  Qpan*Alung/Vl/Kpl*RB -
-  Qpan*Apancreas/Vpan/Kppan*RB
+  Qpan*Alung/Vl/Kpl*bpr -
+  Qpan*Apancreas/Vpan/Kppan*bpr
   
-  d/dt(AsDPP4c_pancreas) <- +kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fupAlb -
+  d/dt(AsDPP4c_pancreas) <- +kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fu_alb -
   koff*AsDPP4c_pancreas
   
-  d/dt(AsDPP4f_pancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fupAlb +
+  d/dt(AsDPP4f_pancreas) <- -kon*AsDPP4f_pancreas*Apancreas/Vpan/Kppan*fu_alb +
   koff*AsDPP4c_pancreas
   
   
-  d/dt(Aspleen) <- -kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fupAlb +
+  d/dt(Aspleen) <- -kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fu_alb +
   koff*AsDPP4c_spleen -
   
-  kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fupAlb +
+  kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fu_alb +
   koff*AtDPP4c_spleen +
   
-  Qspl*Alung/Vl/Kpl*RB -
-  Qspl*Aspleen/Vspl/Kpspl*RB
+  Qspl*Alung/Vl/Kpl*bpr -
+  Qspl*Aspleen/Vspl/Kpspl*bpr
   
-  d/dt(AsDPP4c_spleen) <- +kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fupAlb -
+  d/dt(AsDPP4c_spleen) <- +kon*AsDPP4f_spleen*Aspleen/Vspl/Kpspl*fu_alb -
   koff*AsDPP4c_spleen
   
-  d/dt(AsDPP4f_spleen) <- -kon*AsDPP4f_spleen *Aspleen/Vspl/Kpspl*fupAlb +
+  d/dt(AsDPP4f_spleen) <- -kon*AsDPP4f_spleen *Aspleen/Vspl/Kpspl*fu_alb +
   koff*AsDPP4c_spleen
   
-  d/dt(AtDPP4c_spleen) <- +kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fupAlb -
+  d/dt(AtDPP4c_spleen) <- +kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fu_alb -
   koff*AtDPP4c_spleen
   
-  d/dt(AtDPP4f_spleen) <- -kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fupAlb +
+  d/dt(AtDPP4f_spleen) <- -kon*AtDPP4f_spleen*Aspleen/Vspl/Kpspl*fu_alb +
   koff*AtDPP4c_spleen
   
   # Skin
-  d/dt(Askin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fupAlb +
+  d/dt(Askin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fu_alb +
   koff*AsDPP4c_skin -
   
-  kon*AtDPP4f_skin*Askin/Vs/Kps*fupAlb +
+  kon*AtDPP4f_skin*Askin/Vs/Kps*fu_alb +
   koff*AtDPP4c_skin +
   
-  Qs*Alung/Vl/Kpl*RB -
-  Qs*Askin/Vs/Kps*RB
+  Qs*Alung/Vl/Kpl*bpr -
+  Qs*Askin/Vs/Kps*bpr
   
-  d/dt(AsDPP4c_skin) <- +kon*AsDPP4f_skin*Askin/Vs/Kps*fupAlb -
+  d/dt(AsDPP4c_skin) <- +kon*AsDPP4f_skin*Askin/Vs/Kps*fu_alb -
   koff*AsDPP4c_skin
   
-  d/dt(AsDPP4f_skin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fupAlb +
+  d/dt(AsDPP4f_skin) <- -kon*AsDPP4f_skin*Askin/Vs/Kps*fu_alb +
   koff*AsDPP4c_skin
   
-  d/dt(AtDPP4c_skin) <- +kon*AtDPP4f_skin*Askin/Vs/Kps*fupAlb -
+  d/dt(AtDPP4c_skin) <- +kon*AtDPP4f_skin*Askin/Vs/Kps*fu_alb -
   koff*AtDPP4c_skin
   
-  d/dt(AtDPP4f_skin) <- -kon*AtDPP4f_skin*Askin/Vs/Kps*fupAlb +
+  d/dt(AtDPP4f_skin) <- -kon*AtDPP4f_skin*Askin/Vs/Kps*fu_alb +
   koff*AtDPP4c_skin
   
   # Remainder
-  d/dt(Aremainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fupAlb +
+  d/dt(Aremainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fu_alb +
   koff*AsDPP4c_remainder +
   
-  Qrem*Alung/Vl/Kpl*RB -
-  Qrem*Aremainder/Vrem/Kprem*RB
+  Qrem*Alung/Vl/Kpl*bpr -
+  Qrem*Aremainder/Vrem/Kprem*bpr
   
-  d/dt(AsDPP4c_remainder) <- +kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fupAlb -
+  d/dt(AsDPP4c_remainder) <- +kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fu_alb -
   koff*AsDPP4c_remainder
   
-  d/dt(AsDPP4f_remainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fupAlb +
+  d/dt(AsDPP4f_remainder) <- -kon*AsDPP4f_remainder*Aremainder/Vrem/Kprem*fu_alb +
   koff*AsDPP4c_remainder
   
   # Kidney (Cell + Vessel)
-  d/dt(Akves) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupAlb +
+  d/dt(Akves) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fu_alb +
   koff*AsDPP4c_kidneyVessel -
   
-  kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupAlb +
+  kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fu_alb +
   koff*AtDPP4c_kidneyVessel +
   
-  (Qk-GFR)*Alung/Vl/Kpl*RB -
-  (Qk-Qu)*Akves/Vkves/Kpk*RB -
+  (Qk-GFR)*Alung/Vl/Kpl*bpr -
+  (Qk-Qu)*Akves/Vkves/Kpk*bpr -
   
-  CLsecint*Akves/Vkves/Kpk*fupAlb +
+  CLsecint*Akves/Vkves/Kpk*fu_alb +
   CLreabDPP4*AtDPP4c_kidneytubule/Vktubule
   
-  d/dt(AsDPP4c_kidneyVessel) <- +kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupAlb -
+  d/dt(AsDPP4c_kidneyVessel) <- +kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fu_alb -
   koff*AsDPP4c_kidneyVessel
   
-  d/dt(AsDPP4f_kidneyVessel) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupAlb +
+  d/dt(AsDPP4f_kidneyVessel) <- -kon*AsDPP4f_kidneyVessel*Akves/Vkves/Kpk*fu_alb +
   koff*AsDPP4c_kidneyVessel
   
-  d/dt(AtDPP4c_kidneyVessel) <- +kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupAlb -
+  d/dt(AtDPP4c_kidneyVessel) <- +kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fu_alb -
   koff*AtDPP4c_kidneyVessel
   
-  d/dt(AtDPP4f_kidneyVessel) <- -kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fupAlb +
+  d/dt(AtDPP4f_kidneyVessel) <- -kon*AtDPP4f_kidneyVessel*Akves/Vkves/Kpk*fu_alb +
   koff*AtDPP4c_kidneyVessel
   
   # Kidney (Tubule)
   d/dt(Aktubule) <- -kon*AtDPP4f_kidneytubule*Aktubule/Vktubule +
   koff*AtDPP4c_kidneytubule +
   
-  GFR*Alung/Vl/Kpl*fupAlb + # GFR is intentional, not a typo
-  CLsecint*Akves/Vkves/Kpk*fupAlb -
+  GFR*Alung/Vl/Kpl*fu_alb + # GFR is intentional, not a typo
+  CLsecint*Akves/Vkves/Kpk*fu_alb -
   Qu*Aktubule/Vktubule
   
   
@@ -1155,20 +1156,20 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   CLreabDPP4*AtDPP4c_kidneytubule/Vktubule
   
   
-  d/dt(Xmetab) <- +CLinth_i*(1-fbile)*Aliver_1/Vh_i/Kph*fupAlb +
-  CLinth_i*(1-fbile)*Aliver_2/Vh_i/Kph*fupAlb +
-  CLinth_i*(1-fbile)*Aliver_3/Vh_i/Kph*fupAlb +
-  CLinth_i*(1-fbile)*Aliver_4/Vh_i/Kph*fupAlb +
-  CLinth_i*(1-fbile)*Aliver_5/Vh_i/Kph*fupAlb
+  d/dt(Xmetab) <- +CLinth_i*(1-f_bile)*Aliver_1/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_2/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_3/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_4/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_5/Vh_i/Kph*fu_alb
   
   d/dt(Xurine) <- +Qu*Aktubule/Vktubule
   
-  d/dt(Xfeces) <- +Alpha*kfeces*Aintestinal_lumen
+  d/dt(Xfeces) <- +gi_motility_factor*kfeces*Aintestinal_lumen
   
   ######################################
   # Allocating Amount of Soluble DPP-4 #
   ######################################
-  AsDPP4 <- ADPP4*fsDPP4
+  AsDPP4 <- ADPP4*fsdpp4
   Vtotal <- +VBlood+Veh+Vsv+Vlv+Vkvesv+Vsplv +
   Vsalv+Vthyv+Vrepv+Vpanv+Vremv +
   Vmucosal_blood+Vserosav
@@ -1194,24 +1195,24 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   ############################################
   # Allocating Amount of Transmembrane DPP-4 #
   ############################################
-  AtDPP4 <- ADPP4*ftDPP4
+  AtDPP4 <- ADPP4*ftdpp4
   
-  AtDPP4f_skin(0) <- AtDPP4*fDPP4_skin
-  AtDPP4f_lung(0) <- AtDPP4*fDPP4_lung
+  AtDPP4f_skin(0) <- AtDPP4*fdpp4_skin
+  AtDPP4f_lung(0) <- AtDPP4*fdpp4_lung
   AtDPP4f_blood(0) <- 0
-  AtDPP4f_hepat_1(0) <- AtDPP4*fDPP4_liver/5
-  AtDPP4f_hepat_2(0) <- AtDPP4*fDPP4_liver/5
-  AtDPP4f_hepat_3(0) <- AtDPP4*fDPP4_liver/5
-  AtDPP4f_hepat_4(0) <- AtDPP4*fDPP4_liver/5
-  AtDPP4f_hepat_5(0) <- AtDPP4*fDPP4_liver/5
-  AtDPP4f_kidneyVessel(0) <- AtDPP4*fDPP4_kidney*(1-flumen_kidney)
-  AtDPP4f_kidneytubule(0) <- AtDPP4*fDPP4_kidney*(flumen_kidney)
-  AtDPP4f_spleen(0) <- AtDPP4*fDPP4_spleen
-  AtDPP4f_salivarygland(0) <- AtDPP4*fDPP4_saliva
-  AtDPP4f_thymus(0) <- AtDPP4*fDPP4_thymus
-  AtDPP4f_reproductiveorgans(0) <- AtDPP4*fDPP4_reprod
+  AtDPP4f_hepat_1(0) <- AtDPP4*fdpp4_liver/5
+  AtDPP4f_hepat_2(0) <- AtDPP4*fdpp4_liver/5
+  AtDPP4f_hepat_3(0) <- AtDPP4*fdpp4_liver/5
+  AtDPP4f_hepat_4(0) <- AtDPP4*fdpp4_liver/5
+  AtDPP4f_hepat_5(0) <- AtDPP4*fdpp4_liver/5
+  AtDPP4f_kidneyVessel(0) <- AtDPP4*fdpp4_kidney*(1-flumen_kidney)
+  AtDPP4f_kidneytubule(0) <- AtDPP4*fdpp4_kidney*(flumen_kidney)
+  AtDPP4f_spleen(0) <- AtDPP4*fdpp4_spleen
+  AtDPP4f_salivarygland(0) <- AtDPP4*fdpp4_saliva
+  AtDPP4f_thymus(0) <- AtDPP4*fdpp4_thymus
+  AtDPP4f_reproductiveorgans(0) <- AtDPP4*fdpp4_reprod
   
-  AtDPP4_intestine <- AtDPP4*fDPP4_liver*rGL
+  AtDPP4_intestine <- AtDPP4*fdpp4_liver*rGL
   AtDPP4f_intestinal_lumen(0) <- AtDPP4_intestine*(flumen_gut)
   AtDPP4f_mucosal_blood(0) <- AtDPP4_intestine*(1-flumen_gut)*Vmucosal_blood/(Vmucosal_blood+Vserosa)
   AtDPP4f_serosa(0) <- AtDPP4_intestine*(1-flumen_gut)*Vserosa/(Vmucosal_blood+Vserosa)

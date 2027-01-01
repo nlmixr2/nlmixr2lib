@@ -1,0 +1,21 @@
+names:
+- CP_SMEPHENYTOIN_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of S-mephenytoin, the recommended CYP2C19 probe substrate,
+  in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate
+  concentration `S` of the 4-hydroxylation velocity `vmax / (1 + km / CP_SMEPHENYTOIN_UM
+  * ...)` used to measure CYP2C19 activity and its inhibition. Nominal (added, total)
+  concentration. Units: equivalent to uM.'
+example_models:
+- Schulz_2022_voriconazole_cypinhibition.R
+- Schulz_2022_voriconazoleNoxide_cypinhibition.R
+- Schulz_2022_hydroxyvoriconazole_cypinhibition.R
+notes: 'Reference: the velocity is 0 at 0. Studied at 9.16-458 uM in the inhibition
+  fits (Schulz 2022). Specific scope; S-mephenytoin-specific. Distinct from `CYP2C19`-phenotype
+  covariates that carry a urinary S/R-mephenytoin ratio: this is an incubation concentration,
+  not a phenotyping metric.'
+gloss: canonical for the S-mephenytoin concentration in an in-vitro CYP2C19 marker-reaction
+  incubation
+section: Receptor-binding ligand selection and pharmacological-chain inputs

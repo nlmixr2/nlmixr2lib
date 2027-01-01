@@ -47,7 +47,7 @@ one at the end of treatment.
 | `lcl` | log(15.7) L/h at 80 kg | Table 2 |
 | `lvc` | log(860.8) L | Table 2 |
 | `lfdepot` | fixed(log(0.746)) | Table 2 (fixed, from Carmichael 2003) |
-| `e_wt_cl` | 1.38 | Table 2 'WT effect on CL' |
+| `cov_wt_cl` | 1.38 | Table 2 'WT effect on CL' |
 | WT form | `CL * (WT/COV_POP)^theta2 * exp(eta)` | Eq. 1 |
 | COV_POP | 80 kg (not printed) | Table 1 median; checked against Table S1 below |
 | `etalcl` | 0.15 | Table 2 omega^2 |

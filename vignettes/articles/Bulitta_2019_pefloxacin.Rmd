@@ -50,7 +50,7 @@ lumen by a saturable clearance, and *all* of it is subsequently reabsorbed
 (the reabsorbed fraction was estimated at >0.99 and then fixed to 1.0). The
 `gut_lumen` state therefore returns everything it receives. This is why the
 model has three disposition compartments but a total clearance that is still
-exactly `cl_renal + cl_nonren`.
+exactly `cl_renal + cl_nonrenal`.
 
 **Absorption and reabsorption are estimated as half-lives in minutes.** The
 model file carries them as log-scale first-order rate constants per hour,
@@ -93,15 +93,15 @@ estimates), Table 4 FFM-allometric row (disease factors), the Methods
 | `lkr` / `lkr_cf` | Table 3, Reabsorption half-life from intestine | 20.8 min (HV), 65.4 min (CF) |
 | `lvc` | Table 3, V1 | 40.8 L (HV, FFM 53 kg) |
 | `lvp` | Table 3, V2 | 65.4 L (HV, FFM 53 kg) |
-| `lcl_nonren` | Table 3, Non-renal clearance | 8.56 L/h (HV, FFM 53 kg) |
+| `lcl_nonrenal` | Table 3, Non-renal clearance | 8.56 L/h (HV, FFM 53 kg) |
 | `lcl_renal` | Table 3, Renal clearance | 0.705 L/h (HV, FFM 53 kg) |
 | `lq` | Table 3, Distribution clearance | 406 L/h, both groups |
-| `lclgut` | Table 3, Gut clearance for EHC | 66 L/h (fixed to gut blood flow) |
+| `lcl_gut_exsorption` | Table 3, Gut clearance for EHC | 66 L/h (fixed to gut blood flow) |
 | `lkm` | Table 3, Km_EX | 1.44 mg/L |
 | `logitfm_norflox(_cf)` | Table 3, Norfloxacin formation fraction | 0.174 (HV), 0.201 (CF) |
 | `logitfm_noxpeflox(_cf)` | Table 3, Pefloxacin N-oxide formation fraction | 0.178 (HV), 0.244 (CF) |
 | `fcyf_clr` / `fcyf_clnr` / `fcyf_vss` | Table 4, FFM allometric row | 1.53 / 0.861 / 0.916 |
-| `e_ffm_cl`, `e_ffm_vc`, `e_ffm_vp`, `ffm_std` | Methods, eqs. 9-10 | 0.75, 1.0, 1.0, 53 kg |
+| `cov_ffm_cl`, `cov_ffm_vc`, `cov_ffm_vp`, `ffm_std` | Methods, eqs. 9-10 | 0.75, 1.0, 1.0, 53 kg |
 | all `eta*` | Table 3 BSV columns, squared | see below |
 | `addSd`, `propSd` | Table 3 footnote | 0.00984 mg/L, 15.1% |
 | `addSd_Aurine*` | Methods, residual error model | 1% of the 400 mg dose = 4 mg |
@@ -141,13 +141,13 @@ p <- setNames(ini_tbl$est, ini_tbl$name)
 # Typical values in each group, at any fat-free mass (the size factor cancels
 # from every ratio below).
 cl_renal <- c(HV = exp(p[["lcl_renal"]]), CF = exp(p[["lcl_renal"]]) * p[["fcyf_clr"]])
-cl_nonren <- c(HV = exp(p[["lcl_nonren"]]), CF = exp(p[["lcl_nonren"]]) * p[["fcyf_clnr"]])
-cl_total <- cl_renal + cl_nonren
+cl_nonrenal <- c(HV = exp(p[["lcl_nonrenal"]]), CF = exp(p[["lcl_nonrenal"]]) * p[["fcyf_clnr"]])
+cl_total <- cl_renal + cl_nonrenal
 
 fm_nor <- c(HV = plogis(p[["logitfm_norflox"]]), CF = plogis(p[["logitfm_norflox_cf"]]))
 fm_nox <- c(HV = plogis(p[["logitfm_noxpeflox"]]), CF = plogis(p[["logitfm_noxpeflox_cf"]]))
 
-round(rbind(cl_renal, cl_nonren, cl_total, fm_nor, fm_nox), 4)
+round(rbind(cl_renal, cl_nonrenal, cl_total, fm_nor, fm_nox), 4)
 ```
 
 The clearance values reproduce the "Patients with CF" column of Table 3
@@ -156,12 +156,12 @@ disease factor were read correctly.
 
 ```{r table3-cf-column}
 stopifnot(
-  abs(cl_nonren[["CF"]] - 7.37) < 0.005, # Table 3, CL_NR, CF column
+  abs(cl_nonrenal[["CF"]] - 7.37) < 0.005, # Table 3, CL_NR, CF column
   abs(cl_renal[["CF"]] - 1.07) < 0.01, # Table 3, CL_R, CF column
   abs(cl_total[["CF"]] - 8.44) < 0.01, # Table 3, CL_TOT, CF column
   abs(cl_total[["HV"]] - 9.26) < 0.01, # Table 3, CL_TOT, healthy column
-  abs(exp(p[["lvc"]]) * p[["fcyf_vss"]] - 37.4) < 0.05, # Table 3, V1, CF column
-  abs(exp(p[["lvp"]]) * p[["fcyf_vss"]] - 59.9) < 0.05 # Table 3, V2, CF column
+  abs(exp(p[["lvc"]]) * p[["f_cystic_fibrosis_vss"]] - 37.4) < 0.05, # Table 3, V1, CF column
+  abs(exp(p[["lvp"]]) * p[["f_cystic_fibrosis_vss"]] - 59.9) < 0.05 # Table 3, V2, CF column
 )
 ```
 
@@ -172,8 +172,8 @@ than on total clearance.
 
 ```{r formation-clearances}
 clf <- rbind(
-  norfloxacin = cl_nonren * fm_nor,
-  `pefloxacin N-oxide` = cl_nonren * fm_nox
+  norfloxacin = cl_nonrenal * fm_nor,
+  `pefloxacin N-oxide` = cl_nonrenal * fm_nox
 )
 round(clf, 3)
 stopifnot(
@@ -192,8 +192,8 @@ exsorbed comes back.
 ```{r fe-closed-form}
 fe_closed <- rbind(
   pefloxacin = 100 * cl_renal / cl_total,
-  norfloxacin = 100 * fm_nor * cl_nonren / cl_total,
-  `pefloxacin N-oxide` = 100 * fm_nox * cl_nonren / cl_total
+  norfloxacin = 100 * fm_nor * cl_nonrenal / cl_total,
+  `pefloxacin N-oxide` = 100 * fm_nox * cl_nonrenal / cl_total
 )
 round(fe_closed, 2)
 ```
@@ -640,7 +640,7 @@ genuinely elevated. The model file encodes the bottom row.
 ```{r size-model}
 size_at <- function(ffm) (ffm / 53)^0.75
 unadjusted <- c(
-  CLNR = cl_nonren[["CF"]] * size_at(33.3) / (cl_nonren[["HV"]] * size_at(52.1)),
+  CLNR = cl_nonrenal[["CF"]] * size_at(33.3) / (cl_nonrenal[["HV"]] * size_at(52.1)),
   CLR = cl_renal[["CF"]] * size_at(33.3) / (cl_renal[["HV"]] * size_at(52.1))
 )
 rbind(

@@ -15,6 +15,8 @@ Sathe_2025_sacituzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("max_red_tab")
+
   compartmentData <- list(
     central = list(analyte = "SG", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "SG", units = "mg", specimen = "plasma", verified = FALSE),
@@ -46,7 +48,7 @@ Sathe_2025_sacituzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Sathe 2025 dataset uses SEXF directly. Effect applies on tAB V1 only: V1 is +15.3% in males (SEXF = 0) relative to females (the reference) in Sathe 2025 Table 4 (was +12.1% in Sathe 2024). Effect coded as `1 + e_sex_vc_tab * (1 - SEXF)` to match the source's male-deviation parameterization.",
+      notes = "Sathe 2025 dataset uses SEXF directly. Effect applies on tAB V1 only: V1 is +15.3% in males (SEXF = 0) relative to females (the reference) in Sathe 2025 Table 4 (was +12.1% in Sathe 2024). Effect coded as `1 + cov_sex_vc_tab * (1 - SEXF)` to match the source's male-deviation parameterization.",
       source_name = "SEXF"
     ),
     TUMTP_OTHER = list(
@@ -120,9 +122,9 @@ Sathe_2025_sacituzumab <- function() {
     lvc    <- log(2.65);    label("SG central volume (L)")                                # Sathe 2025 Table 2 / Table S2 (V1_SG = 2.65)
     lq     <- log(0.00513); label("SG intercompartmental clearance (L/h)")                # Sathe 2025 Table 2 / Table S2 (Q_SG = 0.00513)
     lvp    <- log(0.929);   label("SG peripheral volume (L)")                             # Sathe 2025 Table 2 / Table S2 (V2_SG = 0.929)
-    e_wt_cl_q <-  0.523; label("Body-weight allometric exponent on SG CL and Q (unitless)")   # Sathe 2025 Table 2 / Table S2 (0.523)
-    e_wt_vc_vp <-  0.540; label("Body-weight allometric exponent on SG V1 and V2 (unitless)") # Sathe 2025 Table 2 / Table S2 (0.540)
-    e_alb_cl <- -0.395; label("Baseline-albumin power exponent on SG CL (unitless)")          # Sathe 2025 Table 2 / Table S2 (-0.395)
+    cov_wt_cl_q <-  0.523; label("Body-weight allometric exponent on SG CL and Q (unitless)")   # Sathe 2025 Table 2 / Table S2 (0.523)
+    cov_wt_vc_vp <-  0.540; label("Body-weight allometric exponent on SG V1 and V2 (unitless)") # Sathe 2025 Table 2 / Table S2 (0.540)
+    cov_alb_cl <- -0.395; label("Baseline-albumin power exponent on SG CL (unitless)")          # Sathe 2025 Table 2 / Table S2 (-0.395)
 
     # ============================================================
     # Free SN-38 (released payload, sequential to SG) - Sathe 2025 Table 3
@@ -134,7 +136,7 @@ Sathe_2025_sacituzumab <- function() {
     lq_sn38   <-  5.49; label("Apparent SN-38 intercompartmental clearance; QSN38/F = 243 L/h (L/h)")           # Sathe 2025 Table 3 / Table S3
     lvc_sn38  <- fixed(log(49));   label("Apparent SN-38 central volume V1SN38/F; Sathe 2024 [ref 10] literature value (L)")     # Sathe 2025 Table 3; value carried from Sathe 2024 [ref 10] (originally Klein et al. Clin Pharmacol Ther 2002;72:638-647)
     lvp_sn38  <- fixed(log(2177)); label("Apparent SN-38 peripheral volume V2SN38/F; Sathe 2024 [ref 10] literature value (L)")  # Sathe 2025 Table 3; value carried from Sathe 2024 [ref 10] (originally Klein et al. Clin Pharmacol Ther 2002;72:638-647)
-    e_wt_cl_q_sn38 <- 0.519; label("Body-weight allometric exponent on free-SN-38 CL and Q (unitless)")             # Sathe 2025 Table 3 / Table S3
+    cov_wt_cl_q_sn38 <- 0.519; label("Body-weight allometric exponent on free-SN-38 CL and Q (unitless)")             # Sathe 2025 Table 3 / Table S3
 
     # ============================================================
     # Total antibody (tAB) - Sathe 2025 Table 4
@@ -147,12 +149,12 @@ Sathe_2025_sacituzumab <- function() {
     lvc_tab    <- log(2.97);   label("tAB central volume (L)")                                                          # Sathe 2025 Table 4
     lq_tab     <- log(0.0105); label("tAB intercompartmental clearance (L/h)")                                          # Sathe 2025 Table 4
     lvp_tab    <- log(1.32);   label("tAB peripheral volume (L)")                                                       # Sathe 2025 Table 4
-    e_wt_cl_q_tab  <- 0.422; label("Body-weight allometric exponent on tAB CL and Q (unitless)")                        # Sathe 2025 Table 4
-    e_wt_vc_vp_tab <- 0.458; label("Body-weight allometric exponent on tAB V1 and V2 (unitless)")                       # Sathe 2025 Table 4
-    e_alb_cl_tab   <- -0.734; label("Baseline-albumin power exponent on tAB CL (unitless)")                             # Sathe 2025 Table 4
-    e_tumor_cl_tab <- -0.112; label("Tumor-type 'Other' fractional change on tAB CL; unitless (unitless)")        # Sathe 2025 Table 4
-    e_sex_vc_tab   <-  0.153; label("Male-sex fractional change on tAB V1; applied when SEXF = 0; unitless (unitless)") # Sathe 2025 Table 4
-    maxRed_tab <- 16.8;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2025 Table 4 (16.8%; half-time ~74 days)
+    cov_wt_cl_q_tab  <- 0.422; label("Body-weight allometric exponent on tAB CL and Q (unitless)")                        # Sathe 2025 Table 4
+    cov_wt_vc_vp_tab <- 0.458; label("Body-weight allometric exponent on tAB V1 and V2 (unitless)")                       # Sathe 2025 Table 4
+    cov_alb_cl_tab   <- -0.734; label("Baseline-albumin power exponent on tAB CL (unitless)")                             # Sathe 2025 Table 4
+    cov_tumor_cl_tab <- -0.112; label("Tumor-type 'Other' fractional change on tAB CL; unitless (unitless)")        # Sathe 2025 Table 4
+    cov_sex_vc_tab   <-  0.153; label("Male-sex fractional change on tAB V1; applied when SEXF = 0; unitless (unitless)") # Sathe 2025 Table 4
+    max_red_tab <- 16.8;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2025 Table 4 (16.8%; half-time ~74 days)
     keff_tab   <- 3.91e-4; label("tAB CL time-decline rate constant; half-time ~74 days (1/h)")                         # Sathe 2025 Table 4 (log rate constant = -7.85 -> exp(-7.85) = 3.91e-4; log(2)/3.91e-4 h = 74 days)
 
     # ============================================================
@@ -167,13 +169,13 @@ Sathe_2025_sacituzumab <- function() {
     # ============================================================
     # Residual error
     # In NONMEM: SG and free SN-38 are additive on log(DV)
-    # (= proportional in linear space); tAB is linear additive +
+    # (lognormal residual); tAB is linear additive +
     # proportional. Time-after-last-dose and study-indicator
     # effects on residual variance are reported but omitted from
     # the simulation model (see vignette Assumptions and deviations).
     # ============================================================
-    propSd        <- 0.198; label("SG proportional residual SD on the log scale; Sathe 2025 Table 2 (fraction)")
-    propSd_sn38   <- 0.344; label("Free SN-38 proportional residual SD on the log scale; Sathe 2025 Table 3 (fraction)")
+    expSd        <- 0.198; label("Residual SD on the log scale, SG; Sathe 2025 Table 2 (unitless)")
+    expSd_sn38   <- 0.344; label("Residual SD on the log scale, free SN-38; Sathe 2025 Table 3 (unitless)")
     addSd_tab     <- 21.8;  label("tAB additive residual SD; Sathe 2025 Table 4 (ug/mL)")
     propSd_tab    <- 0.191; label("tAB proportional residual SD; Sathe 2025 Table 4 (fraction)")
   })
@@ -181,9 +183,9 @@ Sathe_2025_sacituzumab <- function() {
     # ------------------------------------------------------------
     # SG (sacituzumab govitecan, the ADC)
     # ------------------------------------------------------------
-    bwt_cl_factor <- (WT / 70) ^ e_wt_cl_q
-    bwt_v_factor  <- (WT / 70) ^ e_wt_vc_vp
-    alb_cl_factor <- (ALB / 38) ^ e_alb_cl
+    bwt_cl_factor <- (WT / 70) ^ cov_wt_cl_q
+    bwt_v_factor  <- (WT / 70) ^ cov_wt_vc_vp
+    alb_cl_factor <- (ALB / 38) ^ cov_alb_cl
 
     cl <- exp(lcl + etalcl) * bwt_cl_factor * alb_cl_factor
     vc <- exp(lvc)           * bwt_v_factor
@@ -197,7 +199,7 @@ Sathe_2025_sacituzumab <- function() {
     # ------------------------------------------------------------
     # Free SN-38 (sequential to SG via first-order release KREL)
     # ------------------------------------------------------------
-    bwt_cl_sn38_factor <- (WT / 70) ^ e_wt_cl_q_sn38
+    bwt_cl_sn38_factor <- (WT / 70) ^ cov_wt_cl_q_sn38
 
     krel     <- exp(lkrel + etalkrel)
     cl_sn38  <- exp(lcl_sn38 + etalcl_sn38) * bwt_cl_sn38_factor
@@ -214,12 +216,12 @@ Sathe_2025_sacituzumab <- function() {
     # td_factor goes from 1 at t = 0 to (1 - maxRed_tab/100) at
     # t -> infinity with rate constant keff_tab.
     # ------------------------------------------------------------
-    bwt_cl_tab_factor <- (WT / 70) ^ e_wt_cl_q_tab
-    bwt_v_tab_factor  <- (WT / 70) ^ e_wt_vc_vp_tab
-    alb_cl_tab_factor <- (ALB / 38) ^ e_alb_cl_tab
-    tumor_cl_tab_factor <- 1 + e_tumor_cl_tab * TUMTP_OTHER
-    sex_vc_tab_factor   <- 1 + e_sex_vc_tab   * (1 - SEXF)
-    td_cl_tab_factor    <- 1 - (maxRed_tab / 100) * (1 - exp(-keff_tab * t))
+    bwt_cl_tab_factor <- (WT / 70) ^ cov_wt_cl_q_tab
+    bwt_v_tab_factor  <- (WT / 70) ^ cov_wt_vc_vp_tab
+    alb_cl_tab_factor <- (ALB / 38) ^ cov_alb_cl_tab
+    tumor_cl_tab_factor <- 1 + cov_tumor_cl_tab * TUMTP_OTHER
+    sex_vc_tab_factor   <- 1 + cov_sex_vc_tab   * (1 - SEXF)
+    td_cl_tab_factor    <- 1 - (max_red_tab / 100) * (1 - exp(-keff_tab * t))
 
     cl_tab <- exp(lcl_tab + etalcl_tab) * bwt_cl_tab_factor * alb_cl_tab_factor *
              tumor_cl_tab_factor * td_cl_tab_factor
@@ -259,8 +261,8 @@ Sathe_2025_sacituzumab <- function() {
     Cc_sn38 <- central_sn38  / vc_sn38
     Cc_tab  <- central_tab   / vc_tab
 
-    Cc      ~ prop(propSd)
-    Cc_sn38 ~ prop(propSd_sn38)
+    Cc      ~ lnorm(expSd)
+    Cc_sn38 ~ lnorm(expSd_sn38)
     Cc_tab  ~ add(addSd_tab) + prop(propSd_tab)
   })
 }

@@ -1,0 +1,27 @@
+names:
+- FTMBC_CEFQ
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the observation period during which the cefquinome concentration
+  exceeds the MINIMUM BACTERICIDAL CONCENTRATION (MBC) of the challenge isolate (%T
+  > MBC), supplied to an antibacterial sigmoid Emax PK/PD-index model. The MBC-threshold
+  counterpart of `FTMIC_CEFQ`: same duration statistic, same F prefix (kept for the
+  whole `FTMIC_<DRUG>` family, in vitro members included, even where the medium is
+  protein-free), but the threshold is the MBC rather than the MIC, so the two are
+  not interchangeable -- for the same exposure %T > MBC is never larger than %T >
+  MIC, and for an isolate whose MBC is 8 x its MIC the two differ widely. Like `FTMIC_CEFQ`
+  it has no ratio to split and is always carried whole. On the PERCENT scale (0-100),
+  not the 0-1 fraction scale. Units: 0-100. Document per-model via `covariateData[[FTMBC_CEFQ]]$units`
+  and `$notes` the observation window over which the percentage is taken.'
+example_models: Li_2025_cefquinome_tmbc.R
+notes: 'Reference: set to 0 for regimens whose concentration never exceeds the MBC;
+  the sigmoid term then vanishes and the predicted effect reduces to the zero-index
+  value `e0`. Specific scope -- cefquinome-specific. Li 2025 computed the index from
+  measured HPLC concentration curves, not from a fitted PK model: the measured 1,
+  1.13 and 1.5 mg/L curves stay at about 0.16-0.2 ug/mL (above the MBC) through 72
+  h, giving about 100%, where a mono-exponential reconstruction from the mean half-life
+  would fall below the MBC near 54 h. Supply the index from the concentration course
+  actually achieved. See `AUCMBC_CEFQ` for the paired AUC index.'
+gloss: canonical for the cefquinome percentage-of-time-above-MBC PK/PD index
+section: Drug exposure metrics

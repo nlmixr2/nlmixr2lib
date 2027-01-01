@@ -1,0 +1,13 @@
+names:
+- eyebrow_assessment
+role: 'Eyebrow assessment score 0-3: 0 no eyebrows, 1 minimal, 2 moderate, 3 normal
+  eyebrows (Wang 2025 Section 2.2). Ordinal PD output.'
+source_aliases:
+- alias: EBA
+  note: '`EBA` -- Wang 2025.'
+  from: header
+example_models: Wang_2025_ritlecitinib_eyebrow.R
+notes: Spelled out rather than the clinical acronym `EBA`, following the spelled-out
+  form for new output names.
+gloss: canonical eyebrow assessment (EBA) score output
+section: Alopecia areata hair-regrowth ordinal scores

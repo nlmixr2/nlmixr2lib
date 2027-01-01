@@ -1,0 +1,37 @@
+names:
+- CP_KETAMINE_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Measured plasma ketamine concentration supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in the PD-only
+  direct-effect model of Barter 2025, which relates plasma ketamine to the minimum
+  alveolar concentration (MAC) of isoflurane in rabbits. The ketamine PK itself was
+  characterised in a separate study (Barter 2024) and is not part of the Barter 2025
+  PD model, so the concentration enters as an external input. Units: equivalent to
+  mg/L.'
+source_aliases:
+- alias: C
+  note: '`C` (Barter 2025 Methods ''Pharmacodynamic modeling'' and the Abstract /
+    Figure 3 equation `MACC = MAC0 - Imax * C / (IC50 + C)`; the plasma ketamine concentration,
+    maintained at pseudo-steady state by a target-controlled infusion and measured
+    by LC-MS/MS) -- used in `Barter_2025_ketamine_rabbit.R`.'
+  from: bullet
+example_models: Barter_2025_ketamine_rabbit.R
+notes: 'Reference: enters as the concentration argument of an inhibitory Emax term,
+  `MAC = MAC0 - Imax * CP_KETAMINE_UGML / (IC50 + CP_KETAMINE_UGML)`. Set to 0 for
+  the drug-free baseline MAC. Reference values observed: six targeted plasma ketamine
+  concentrations of 0.5, 1, 2, 4, 8 and 12 ug/mL with measured means of 0.53, 1.25,
+  2.64, 5.11, 8.96 and 18.07 ug/mL, against a fitted IC50 of 2.96 ug/mL (Barter 2025
+  Results). Specific scope; ketamine-specific. Follows the `CP_<drug>_<units>` precedent
+  and the standing instruction on `CP_MGL` to register a drug-specific canonical rather
+  than overload the generic name; the `UGML` token matches the `ug/mL` precedent of
+  `CP_PROPOFOL_UGML`, `CP_MILTEFOSINE_UGML` and `CP_RACSOTALOL_UGML`. Unlike the predicted-TCI-concentration
+  members `CP_PROPOFOL_UGML` / `CP_REMIFENTANIL_NGML`, this column is a *measured*
+  (assayed) concentration. Distinct from `CONMED_KETAMINE` (a binary ketamine co-medication
+  flag) and from the `Cc` output of the registry''s ketamine PK models (`Abuhelwa_2022_ketamine.R`,
+  `Flint_2017_s_ketamine.R`, and others), which predict a ketamine plasma concentration
+  rather than consume one as a PD driver.'
+gloss: canonical for instantaneous plasma ketamine concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

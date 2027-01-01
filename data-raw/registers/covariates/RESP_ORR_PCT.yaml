@@ -1,0 +1,39 @@
+names:
+- RESP_ORR_PCT
+type: continuous
+scope: general
+units: '%'
+description: 'Study-arm-level overall response rate: the percentage (0-100) of the
+  arm''s evaluable patients whose best overall response was a partial response or
+  better under the disease''s response criteria (in multiple myeloma, CR + VGPR +
+  PR). One value per trial arm, used as a predictor of an arm-level outcome in a model-based
+  meta-analysis. Continuous and scaled in percent, not as a fraction.'
+source_aliases:
+- alias: ORR
+  note: '`ORR` / `ORR (%)` / `overall response rate` -- Teng 2018 Table 1 column header
+    and Results regression `PFS (months) = -23.46 + 0.56*ORR`; maps directly, percent
+    scale.'
+  from: bullet
+- alias: ORRc
+  note: '`ORRc` -- Teng 2018 Bayesian section, the mean-centred form `ORR - mean(ORR)`;
+    the centring is done inside `model()`, never in the column.'
+  from: bullet
+example_models:
+- Teng_2018_rrmm_pfs_orr_mbma.R
+- Turner_2023_nsclc_os_mbma.R
+notes: 'Reference: continuous. Consuming models usually quote their intercept at 0%
+  (an extrapolation far outside any observed arm), so the value at a central ORR is
+  the meaningful anchor; record the source''s supported ORR range in the model''s
+  `covariateData` notes. The aggregate counterpart of the per-patient binary `RESP_RESPONDER`
+  (a CR-or-PR flag), named by crossing the `RESP_` family with the arm-prevalence
+  `<CONCEPT>_PCT` family (`TUMTP_SQUAM_PCT`, `PS_ECOG_0_PCT`, `RACE_ASIAN_PCT`). The
+  `_PCT` suffix is what separates it from the per-patient `RESP_*` indicators: a row
+  carrying `RESP_ORR_PCT` is a trial arm, not a patient. **The percent-versus-fraction
+  scale is load-bearing**: the founding coefficient is per percentage point, so supplying
+  0.66 where 66 is expected moves the prediction by about 37 months. The response
+  criteria differ between diseases and can differ between trials of one disease (Teng
+  2018 pools IMWG and the older EBMT myeloma criteria), so the column inherits each
+  source trial''s definition. Distinct from a model''s internally predicted ORR (`Franzese_2026_pdl1_nsclc_mbma.R`
+  predicts ORR as an output and consumes no ORR column). Sibling: `RESP_VGPR_PCT`.'
+gloss: canonical for study-arm overall response rate as a percentage
+section: Oncology

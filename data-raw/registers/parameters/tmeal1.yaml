@@ -1,0 +1,41 @@
+names:
+- tmeal1
+- tmeal2
+- tmeal3
+type: paper-named-param
+role: 'Clock times, in hours since midnight, of the daily meals that trigger gallbladder
+  emptying in an enterohepatic-circulation model. One member per meal the source paper
+  models (`tmeal1` = breakfast, `tmeal2` = lunch, `tmeal3` = dinner); extend the numbering
+  if a paper models more. Carried on the LINEAR scale, so a held-constant value is
+  written `tmeal1 <- fixed(8)`. Combined with `dge` inside `model()` to build the
+  gate that multiplies `kehc`, reading a *time of day* derived from absolute time:
+  `tod <- t - 24 * floor(t / 24)`, then `meal <- (tod >= tmeal1) * (tod < tmeal1 +
+  dge) +...`.'
+source_aliases:
+- alias: Breakfast
+  note: '`Breakfast`, `Lunch`, `Dinner` -- Keunecke 2020 Table 1 / 2 / 3 row labels,
+    reported as clock times (08:00, 12:00, 18:00).'
+  from: bullet
+example_models:
+- Keunecke_2020_regorafenib_phase1.R
+- Keunecke_2020_regorafenib_phase3.R
+- An_2025_rosuvastatin_ezetimibe.R
+notes: The **time origin is whichever one the source paper defines, and the model
+  must say which**. Keunecke 2020 reports clock times, so its gate is built from a
+  time of day and **any event table used with that model must take midnight as its
+  origin**, placing doses at the intended clock time. An 2025 instead standardises
+  its meals as 4, 10 and 24 h *after an administration*, so `An_2025_rosuvastatin_ezetimibe.R`
+  reads the same three names against `tad()`; that form needs no midnight anchoring,
+  and under once-daily dosing it reproduces the paper's literal `{4, 10, 24}` h indicator
+  for a single-dose event table while recurring correctly after every dose in a multiple-dose
+  one (`tad()` never reaches `tmeal3` = 24 h inside a 24 h interval, so the third
+  window opens only after the final dose). Either way the requirement belongs in the
+  model's `description` and the validation vignette. This is the distinguishing feature
+  against `Kim_2018_tacrolimus.R`, whose `lmtime1` / `lmtime2` carry a single NONMEM-`MTIME`-style
+  emptying window measured *post-dose* for a single-dose study; a multiple-dose model
+  with three meals a day cannot be expressed that way, which is why a time-of-day
+  family is registered separately rather than reusing that name. Do not use `mtime`,
+  which would collide with rxode2's `mtime()` model-event-time function -- the same
+  collision recorded under `tkacut`.
+gloss: canonical meal clock times gating gallbladder emptying
+section: Paper-named mechanistic parameters

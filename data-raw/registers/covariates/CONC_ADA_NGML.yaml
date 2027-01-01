@@ -1,0 +1,58 @@
+names:
+- CONC_ADA_NGML
+type: continuous
+scope: general
+units: ng/mL
+description: 'Calibrated total (free plus drug-bound) anti-drug-antibody concentration
+  on a mass-concentration scale, measured by a drug-tolerant immunoassay -- typically
+  a precipitation / acid-dissociation format, which dissociates ADA from circulating
+  drug so the readout is not confounded by drug interference. Measured in every subject
+  regardless of positivity status, so the column is **strictly positive and carries
+  no special encoding for ADA-negative subjects**: ADA-negatives hold a real, non-zero
+  measured concentration. Where a source paper also reports positivity, that positivity
+  is a *derived* dichotomy obtained by applying an assay-specific cutoff to this column,
+  not a property of the column itself. Time-varying, matched in time to the PK sample.
+  Units: baked into the canonical name per the `CONC_<ANALYTE>_<UNIT>` family convention;
+  document per-model via `covariateData[[CONC_ADA_NGML]]$units`.'
+source_aliases:
+- alias: ADA
+  note: '`ADA` -- printed name in Song 2025 Table 2 (`theta ADA-CL`, `theta ADA-F`)
+    and in the p. 380 final-model equations, where it enters as `(ADA/10)^theta`.
+    A bare `ADA` column name is ambiguous across the ADA family; check the source''s
+    Methods for whether the modelled quantity is a concentration, a titer, or a positivity
+    flag before mapping it here.'
+  from: bullet
+example_models:
+- Song_2025_infliximab.R
+- Xiong_2021_infliximab.R
+- Samuels_2025_infliximab.R
+- Bauman_2020_infliximab.R
+notes: 'Reference: used with power scaling `(CONC_ADA_NGML / ref)^exponent`. Reference
+  values observed: 10 ng/mL (Song 2025, cohort mean, which coincides with that assay''s
+  positivity cutoff); 22 ng/mL (Xiong 2021 and Samuels 2025, the Esoterix ECLIA detection
+  limit, with the effect set to 1 at or below it). Member of the analyte-concentration
+  `CONC_<ANALYTE>_<UNIT>` family (siblings `CONC_VORI_NGML`, `CONC_RIFAMPICIN_MGL`,
+  `CONC_TOB_MGL`, `CONC_BAI_UM`, `CONC_AGONIST_M`,...), which bakes the unit token
+  into the canonical name in every member. The unit token is load-bearing here beyond
+  the family convention: `ADA_TITER` is already registered as a dimensionless dilution
+  factor, and the whole risk this canonical exists to manage is a user conflating
+  the two ADA quantities -- an unqualified `ADA_CONC` would invite exactly that, `CONC_ADA_NGML`
+  forecloses it. The analyte token is `ADA` rather than a specific antibody because
+  the assay is defined by its target (the therapeutic protein) rather than by a single
+  molecular species; the drug the ADA is directed against is identified per-model,
+  not in the column name. **Distinct from [[ADA_TITER]]**, whose defining, load-bearing
+  semantic is a `0` (American linear-titer convention) or `1` (British reciprocal-dilution
+  convention) encoding for ADA-negative subjects -- a semantic that is actively false
+  for this column, and whose `0` would make the `(ADA/ref)^theta` power form undefined;
+  reusing `ADA_TITER` for a ng/mL quantity would also be a unit lie. **Distinct from
+  [[ADA_POS]]**, the binary positivity indicator, which is what this column *reduces
+  to* once a cutoff is applied and is the right choice when a paper estimates an on/off
+  coefficient rather than a continuous exposure-response. **Distinct from [[ADA_MISSING]]**
+  and [[ADA_POSOLD]], the missing-result and older-assay-generation companions of
+  `ADA_POS`. Prefer this canonical over dichotomising when the source paper estimates
+  a continuous ADA effect: Song 2025''s Discussion argues the continuous encoding
+  is the point ("while binary classification is intuitive, it can lead to information
+  loss"), and collapsing it to `ADA_POS` would discard an estimated parameter with
+  nothing to replace it.'
+gloss: canonical for calibrated total anti-drug-antibody mass concentration
+section: Drug exposure metrics

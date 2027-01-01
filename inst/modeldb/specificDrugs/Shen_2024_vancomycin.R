@@ -160,15 +160,15 @@ Shen_2024_vancomycin <- function() {
     # separately in each age stratum; the CLcr exponent is shared.
     # ---------------------------------------------------------------------
 
-    e_wt_cl_agegt2 <- 0.38;  label("Power exponent on (WT/12) for CL, age > 2 years (unitless)")   # Shen 2024 Table 3: theta(BW age>2)  = 0.38  (RSE 29.8%, bootstrap 95% CI 0.193-0.571); Eq. (7)
-    e_wt_cl_agele2 <- 0.739; label("Power exponent on (WT/12) for CL, age <= 2 years (unitless)")  # Shen 2024 Table 3: theta(BW age<=2) = 0.739 (RSE 16.7%, bootstrap 95% CI 0.542-0.948); Eq. (8)
-    e_crcl_cl      <- 0.517; label("Power exponent on (CRCL/75) for CL, both age strata (unitless)")  # Shen 2024 Table 3: theta(CLcr) = 0.517 (RSE 15.1%, bootstrap 95% CI 0.385-0.635); Eq. (7) and Eq. (8)
+    cov_wt_cl_agegt2 <- 0.38;  label("Power exponent on (WT/12) for CL, age > 2 years (unitless)")   # Shen 2024 Table 3: theta(BW age>2)  = 0.38  (RSE 29.8%, bootstrap 95% CI 0.193-0.571); Eq. (7)
+    cov_wt_cl_agele2 <- 0.739; label("Power exponent on (WT/12) for CL, age <= 2 years (unitless)")  # Shen 2024 Table 3: theta(BW age<=2) = 0.739 (RSE 16.7%, bootstrap 95% CI 0.542-0.948); Eq. (8)
+    cov_crcl_cl      <- 0.517; label("Power exponent on (CRCL/75) for CL, both age strata (unitless)")  # Shen 2024 Table 3: theta(CLcr) = 0.517 (RSE 15.1%, bootstrap 95% CI 0.385-0.635); Eq. (7) and Eq. (8)
 
     # The weight exponent on V is structurally 1 (Eq. 9 writes V = 22.4 *
     # (BW/12), i.e. simple linear proportionality following the Holford size
     # model of Eq. 1). Table 3 reports no exponent for V, so it was not
     # estimated.
-    e_wt_vc <- fixed(1.0); label("Power exponent on (WT/12) for V (unitless)")  # Shen 2024 Eq. (9): V = 22.4 * (BW/12), exponent 1 by construction; no theta in Table 3
+    cov_wt_vc <- fixed(1.0); label("Power exponent on (WT/12) for V (unitless)")  # Shen 2024 Eq. (9): V = 22.4 * (BW/12), exponent 1 by construction; no theta in Table 3
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Exponential model on CL only (Methods:
@@ -194,8 +194,8 @@ Shen_2024_vancomycin <- function() {
     # each of the two study centers').
     # ---------------------------------------------------------------------
 
-    addSdCenter1 <- 4.64; label("Additive residual error at study center 1 (mg/L)")  # Shen 2024 Table 3: sigma(additive1) = 4.64 mg/L (RSE 9.4%, bootstrap 95% CI 3.80-5.22); epsilon-shrinkage 13.3%
-    addSdCenter2 <- 4.53; label("Additive residual error at study center 2 (mg/L)")  # Shen 2024 Table 3: sigma(additive2) = 4.53 mg/L (RSE 9.0%, bootstrap 95% CI 3.81-5.22); epsilon-shrinkage 12.4%
+    addSd_center1 <- 4.64; label("Additive residual error at study center 1 (mg/L)")  # Shen 2024 Table 3: sigma(additive1) = 4.64 mg/L (RSE 9.4%, bootstrap 95% CI 3.80-5.22); epsilon-shrinkage 13.3%
+    addSd_center2 <- 4.53; label("Additive residual error at study center 2 (mg/L)")  # Shen 2024 Table 3: sigma(additive2) = 4.53 mg/L (RSE 9.0%, bootstrap 95% CI 3.81-5.22); epsilon-shrinkage 12.4%
   })
 
   model({
@@ -205,11 +205,11 @@ Shen_2024_vancomycin <- function() {
     # ---- 2. Individual PK parameters ----
     # Typical CL and the body-weight exponent are stratum-specific; the CLcr
     # power effect and the exponential IIV are shared across strata.
-    cl_wt <- exp(lcl_agele2) * (WT / 12.0)^e_wt_cl_agele2 * is_agele2 +
-      exp(lcl_agegt2) * (WT / 12.0)^e_wt_cl_agegt2 * (1.0 - is_agele2)
-    cl <- cl_wt * (CRCL / 75.0)^e_crcl_cl * exp(etalcl)
+    cl_wt <- exp(lcl_agele2) * (WT / 12.0)^cov_wt_cl_agele2 * is_agele2 +
+      exp(lcl_agegt2) * (WT / 12.0)^cov_wt_cl_agegt2 * (1.0 - is_agele2)
+    cl <- cl_wt * (CRCL / 75.0)^cov_crcl_cl * exp(etalcl)
 
-    vc <- exp(lvc) * (WT / 12.0)^e_wt_vc
+    vc <- exp(lvc) * (WT / 12.0)^cov_wt_vc
 
     kel <- cl / vc
 
@@ -222,8 +222,8 @@ Shen_2024_vancomycin <- function() {
     # Dose in mg, vc in L -> central/vc has units mg/L.
     Cc <- central / vc
 
-    addSd_i <- addSdCenter1 * (1.0 - STUDY_VANCO_CENTER2) +
-      addSdCenter2 * STUDY_VANCO_CENTER2
+    addSd_i <- addSd_center1 * (1.0 - STUDY_VANCO_CENTER2) +
+      addSd_center2 * STUDY_VANCO_CENTER2
     Cc ~ add(addSd_i)
   })
 }

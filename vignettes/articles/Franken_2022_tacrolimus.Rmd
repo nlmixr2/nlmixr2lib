@@ -71,15 +71,15 @@ intracellular parameters and the residual errors.
 | `lvc` | log(692) L, fixed | Table 2 'V 1 /F' |
 | `lq` | log(11.6) L/h, fixed | Table 2 'Q 1 /F' |
 | `lvp` | log(5340) L, fixed | Table 2 'V 2 /F' |
-| `e_cyp3a5_expr_cl`, `e_cyp3a4_22_cl` | 1.63, 0.80, fixed | Table 2 'Covariate effect on CL' |
-| `e_hct_cl`, `e_creat_cl`, `e_alb_cl`, `e_age_cl`, `e_bsa_cl` | -0.76, -0.14, 0.43, -0.43, 0.88, fixed | Table 2 'Covariate effect on CL' |
-| `e_lbm_vc` | 1.52, fixed | Table 2 'Covariate effect on V 1' |
+| `cov_cyp3a5_expr_cl`, `cov_cyp3a4_22_cl` | 1.63, 0.80, fixed | Table 2 'Covariate effect on CL' |
+| `cov_hct_cl`, `cov_creat_cl`, `cov_alb_cl`, `cov_age_cl`, `cov_bsa_cl` | -0.76, -0.14, 0.43, -0.43, 0.88, fixed | Table 2 'Covariate effect on CL' |
+| `cov_lbm_vc` | 1.52, fixed | Table 2 'Covariate effect on V 1' |
 | CL/F and V1/F centring values (55.72 y, 42 g/L, 1.93 m^2, 134.98 umol/L, 34 %, 58.94 kg) | n/a | Andrews 2019 Data S1, as in `Andrews_2019_tacrolimus` |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | 38.6, 49.2, 53.0, 78.7 %CV, fixed | Table 2 'IIV' |
 | `lke0` | log(0.9) 1/h, fixed | Table 2 'K WB-IC'; Results 3.2; Data S1 `THETA(4)` |
 | `lppc` | log(14100 / 1000) | Table 2 'R WB:IC' final model; Equation 4; Data S1 `THETA(5)` |
-| `e_lbm_ppc` | 1.01 | Table 2 'Covariate effect on R WB:IC'; Equation 4 |
-| `e_hct_ppc` | -1.22 | Table 2; Equation 4 |
+| `cov_lbm_ppc` | 1.01 | Table 2 'Covariate effect on R WB:IC'; Equation 4 |
+| `cov_hct_ppc` | -1.22 | Table 2; Equation 4 |
 | `etalppc` | 38.9 %CV -> 0.140910 | Table 2 'IIV R WB-IC' |
 | `propSd` | 0.611 | Table 2 'Proportional WB'; Data S1 `THETA(1)` |
 | `propSd_Cpbmc`, `addSd_Cpbmc` | 0.184, 36.8 ng/mL | Table 2 'Proportional IC', 'Additive IC'; Data S1 `THETA(2)`, `THETA(3)` |

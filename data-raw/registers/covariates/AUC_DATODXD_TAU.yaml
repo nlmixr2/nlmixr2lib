@@ -1,0 +1,32 @@
+names:
+- AUC_DATODXD_TAU
+type: continuous
+scope: specific
+units: ug*day/mL
+description: 'Per-subject, TIME-VARYING model-predicted area under the plasma concentration-time
+  curve of INTACT datopotamab deruxtecan (Dato-DXd, the antibody-drug conjugate, not
+  the released DXd payload) over each treatment cycle''s dosing interval, so that
+  it follows the individual dosing history (interruptions, reductions) and exposure
+  changes during treatment. Derived from the individual empirical-Bayes parameters
+  of the Hong 2025 population PK model (`Hong_2025_datopotamab.R`), not observed.
+  Supply one value per cycle, carried forward within the cycle. Units: Document per-model
+  via `covariateData[[AUC_DATODXD_TAU]]$units`; Hong 2026 prints mg/mL*h (1 mg*h/mL
+  = 41.67 ug*day/mL).'
+source_aliases:
+- alias: AUCtau
+  note: '`AUCtau`, `Dato-DXd AUCtau`, `Mean Dato-DXd AUCtau` -- Hong 2026 Methods,
+    Table S4 and Figure S2.'
+  from: bullet
+example_models: Hong_2026_datopotamab_pfs.R
+notes: 'Reference: enters a saturable Emax term on the log hazard in the founding
+  model, zero at zero exposure. Reference distribution (Hong 2026 Figure S2, individual
+  mean AUCtau): median 13.9 mg*h/mL (579 ug*day/mL) at 6 mg/kg; 5th / 25th / 75th
+  / 95th percentiles 2.52 / 9.89 / 18.3 / 26.9 mg*h/mL; medians 10.2 and 18.0 mg*h/mL
+  at 4 and 8 mg/kg. Time-varying sibling of the time-fixed Cycle-1 `AUC_DATODXD`;
+  the two are not interchangeable, because cycle-wise AUC drifts with accumulation,
+  dose reductions and missed doses, which is why Hong 2026 reserved the time-fixed
+  AUC1 for overall survival (to avoid post-discontinuation bias) and used AUCtau only
+  inside the time-to-event framework that can carry a time-varying exposure.'
+gloss: canonical for cycle-wise intact datopotamab deruxtecan plasma AUC over the
+  current dosing interval
+section: Drug exposure metrics

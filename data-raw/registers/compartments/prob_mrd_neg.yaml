@@ -1,0 +1,15 @@
+names:
+- prob_mrd_neg
+role: Probability (0..1) that a patient is minimal residual disease (MRD) negative,
+  in a static landmark exposure-response logistic model. In the founding model the
+  event is MRD negativity in a patient who also has a complete response or better,
+  and every other patient, including one who is MRD-negative without CR, counts as
+  a non-event.
+example_models: Hanafin_2025_belantamab_mrd_neg.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. The MRD assay and threshold (for example next-generation sequencing
+  at 10^-5) and whether a CR is required are part of the endpoint; record them in
+  the model's `description`. Nested within `prob_cr` when the definition requires
+  CR.
+gloss: canonical minimal-residual-disease-negativity probability output
+section: MBMA placebo / drug arm output compartments

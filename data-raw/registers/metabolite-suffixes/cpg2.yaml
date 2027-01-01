@@ -1,0 +1,7 @@
+names:
+- cpg2
+role: Glucarpidase (CPG2), bacterial carboxypeptidase G2 enzyme given as rescue therapy
+  after high-dose methotrexate. Co-administered perpetrator, not a metabolite of MTX.
+example_models: Kimura_2023_glucarpidase.R
+gloss: canonical glucarpidase (CPG2) suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -114,27 +114,27 @@ Urien_2004_cisplatin <- function() {
     lvp <- log(12.0); label("Unbound peripheral volume V2 (L)")                                           # Urien 2004 Table 4: V2 = 12.0 L
 
     # Unbound-layer covariate exponents - Urien 2004 Table 4.
-    e_bsa_vc  <- 1.60; label("Power exponent of BSA/1.62 on Vc (unitless)")                               # Urien 2004 Table 4: theta_BSA on V1 = +1.60
-    e_bsa_cl  <- 0.83; label("Power exponent of BSA/1.62 on CL (unitless)")                               # Urien 2004 Table 4: theta_BSA on CL = +0.83
-    e_crcl_cl <- 0.36; label("Power exponent of CRCL/81 on CL (unitless)")                                # Urien 2004 Table 4: theta_CLCr on CL = +0.36
+    cov_bsa_vc  <- 1.60; label("Power exponent of BSA/1.62 on Vc (unitless)")                               # Urien 2004 Table 4: theta_BSA on V1 = +1.60
+    cov_bsa_cl  <- 0.83; label("Power exponent of BSA/1.62 on CL (unitless)")                               # Urien 2004 Table 4: theta_BSA on CL = +0.83
+    cov_crcl_cl <- 0.36; label("Power exponent of CRCL/81 on CL (unitless)")                                # Urien 2004 Table 4: theta_CLCr on CL = +0.36
 
     # Bound-layer composite parameters - Urien 2004 Table 5. The metabolite
     # volume Vm is structurally not identifiable, so fm/Vm and CLm0/Vm
     # absorb Vm and parameterise the bound formation and elimination
     # respectively. The bound state is therefore carried in concentration
     # units (ug/L) directly.
-    lfmVm   <- log(0.017); label("Bound-formation composite parameter fm/Vm (1/L)")                       # Urien 2004 Table 5: fm/Vm = 0.017 1/L
-    lclm0Vm <- log(0.014); label("Bound-elimination rate constant CLm0/Vm (1/h)")                         # Urien 2004 Table 5: CLm0/Vm = 0.014 1/h
+    lfm_vm   <- log(0.017); label("Bound-formation composite parameter fm/Vm (1/L)")                       # Urien 2004 Table 5: fm/Vm = 0.017 1/L
+    lclm0_vm <- log(0.014); label("Bound-elimination rate constant CLm0/Vm (1/h)")                         # Urien 2004 Table 5: CLm0/Vm = 0.014 1/h
 
     # Bound-layer covariate effects - Urien 2004 Table 5. The BSA and CLCr
     # exponents on fm/Vm are FIXED at the negatives of their CL counterparts
     # (Table 5: "(fixed)") so the bound-formation flux (fm/Vm)*CL*Cc is net
     # BSA- and CLCr-neutral; only the dose-per-area and total-protein
     # exponents are estimated.
-    e_dose_fmVm <- -0.48;        label("Power exponent of (DOSE/BSA)/25 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_DOSEm-2 on fm/Vm = -0.48
-    e_tpro_fmVm <-  1.33;        label("Power exponent of TPRO/70 on fm/Vm (unitless)")                   # Urien 2004 Table 5: theta_PROT  on fm/Vm = +1.33
-    e_bsa_fmVm  <- fixed(-0.83); label("Power exponent of BSA/1.62 on fm/Vm (unitless)")            # Urien 2004 Table 5: theta_BSA   on fm/Vm = -0.83 (fixed)
-    e_crcl_fmVm <- fixed(-0.36); label("Power exponent of CRCL/81 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_CLCr on fm/Vm = -0.36 (fixed)
+    cov_dose_fmVm <- -0.48;        label("Power exponent of (DOSE/BSA)/25 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_DOSEm-2 on fm/Vm = -0.48
+    cov_tpro_fmVm <-  1.33;        label("Power exponent of TPRO/70 on fm/Vm (unitless)")                   # Urien 2004 Table 5: theta_PROT  on fm/Vm = +1.33
+    cov_bsa_fmVm  <- fixed(-0.83); label("Power exponent of BSA/1.62 on fm/Vm (unitless)")            # Urien 2004 Table 5: theta_BSA   on fm/Vm = -0.83 (fixed)
+    cov_crcl_fmVm <- fixed(-0.36); label("Power exponent of CRCL/81 on fm/Vm (unitless)")             # Urien 2004 Table 5: theta_CLCr on fm/Vm = -0.36 (fixed)
 
     # Inter-individual variability - log-normal IIV (omega^2 = log(1 + CV^2)).
     # Urien 2004 reports ISV as percent CV in Tables 4 and 5. Q and V2 ISVs
@@ -144,8 +144,8 @@ Urien_2004_cisplatin <- function() {
     # OFV"); no eta is declared for lq or lvp.
     etalvc      ~ log(1 + 0.234^2)  # ISV V1     = 23.4% CV (Urien 2004 Table 4)
     etalcl      ~ log(1 + 0.149^2)  # ISV CL     = 14.9% CV (Urien 2004 Table 4)
-    etalfmVm   ~ log(1 + 0.214^2)  # ISV fm/Vm   = 21.4% CV (Urien 2004 Table 5)
-    etalclm0Vm ~ log(1 + 0.318^2)  # ISV CLm/Vm = 31.8% CV (Urien 2004 Table 5)
+    etalfm_vm   ~ log(1 + 0.214^2)  # ISV fm/Vm   = 21.4% CV (Urien 2004 Table 5)
+    etalclm0_vm ~ log(1 + 0.318^2)  # ISV CLm/Vm = 31.8% CV (Urien 2004 Table 5)
 
     # Residual error - additive on linear scale, separate values for unbound
     # and total plasma platinum observations. Urien 2004 reports residuals in
@@ -163,18 +163,18 @@ Urien_2004_cisplatin <- function() {
 
     # Individual unbound-layer PK parameters with the Urien 2004 Table 4
     # covariate equations (power form, centred on cohort medians).
-    vc <- exp(lvc + etalvc) * (BSA / 1.62)^e_bsa_vc
-    cl <- exp(lcl + etalcl) * (BSA / 1.62)^e_bsa_cl * (CRCL / 81)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.62)^cov_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / 1.62)^cov_bsa_cl * (CRCL / 81)^cov_crcl_cl
     q  <- exp(lq)
     vp <- exp(lvp)
 
     # Individual bound-layer composite parameters - Urien 2004 Table 5.
-    fmVm <- exp(lfmVm + etalfmVm) *
-             (dose_per_bsa / 25)^e_dose_fmVm *
-             (TPRO / 70)^e_tpro_fmVm *
-             (BSA / 1.62)^e_bsa_fmVm *
-             (CRCL / 81)^e_crcl_fmVm
-    clm0Vm <- exp(lclm0Vm + etalclm0Vm)
+    fmVm <- exp(lfm_vm + etalfm_vm) *
+             (dose_per_bsa / 25)^cov_dose_fmVm *
+             (TPRO / 70)^cov_tpro_fmVm *
+             (BSA / 1.62)^cov_bsa_fmVm *
+             (CRCL / 81)^cov_crcl_fmVm
+    clm0Vm <- exp(lclm0_vm + etalclm0_vm)
 
     # Unbound concentrations in the central and peripheral compartments.
     Cc <- central / vc

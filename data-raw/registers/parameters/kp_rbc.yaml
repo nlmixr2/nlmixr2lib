@@ -1,0 +1,23 @@
+names:
+- kp_rbc
+type: paper-named-param
+role: Equilibrium ratio of the drug concentration in red blood cells to that in plasma;
+  the target of the permeability-limited plasma / red-cell exchange, `flux = PS *
+  (C_plasma - C_rbc / kp_rbc)`. Related to the blood-to-plasma ratio by `B:P = kp_rbc
+  * hct + 1 - hct`.
+source_aliases:
+- alias: K_rbc
+  note: '`K_rbc`, `Partition coefficient (blood cells/plasma)`'
+  from: header
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+- Tikiso_2023_linezolid.R
+- Isberner_2022_trametinib.R
+notes: PK-Sim and similar platforms compute this internally from lipophilicity and
+  the red-cell composition rather than exposing it as an input; when extracting from
+  such a paper, evaluate the platform's own stored formula rather than substituting
+  a literature blood-to-plasma ratio, and check the implied B:P against the published
+  value.
+gloss: canonical red-cell to plasma concentration ratio
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

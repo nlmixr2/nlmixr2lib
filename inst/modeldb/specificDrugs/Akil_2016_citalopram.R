@@ -122,7 +122,7 @@ Akil_2016_citalopram <- function() {
         "(theta_1p for females, theta_2p for males) rather than as a reference plus a shift, and",
         "Table 3 reports both: CL Rp /F = 13 L/h for male and 9.05 L/h for female. The model file",
         "encodes male as the reference (SEXF = 0) and carries the female/male ratio 9.05/13 =",
-        "0.6962 as e_sexf_cl_r_enant so that both printed estimates remain literally on the",
+        "0.6962 as cov_sexf_cl_r_enant so that both printed estimates remain literally on the",
         "parameter line. Retained on R-citalopram apparent metabolic clearance only: 'No effect",
         "of sex was found on S-citalopram or R,S-desmethylcitalopram apparent clearance'",
         "(Akil 2016 Discussion). The cohort was 40/81 female (49.4 percent).",
@@ -144,7 +144,7 @@ Akil_2016_citalopram <- function() {
         "in the data even though this fit pools it, and (b) CYP2C19_NON_EM's registered reference",
         "category is the homozygous *1/*1 extensive metabolizer, whereas Akil 2016 pools the",
         "rapid metabolizers in with the extensive metabolizers as the reference. Accordingly",
-        "e_cyp2c19_im_cl_s_enant and e_cyp2c19_pm_cl_s_enant carry the SAME value -- they are one",
+        "cov_cyp2c19_im_cl_s_enant and cov_cyp2c19_pm_cl_s_enant carry the SAME value -- they are one",
         "estimate, not two. Cohort: 17 IM (21 percent) and 3 PM (3.7 percent) of 81",
         "(Akil 2016 Table 1). Retained on S-citalopram apparent metabolic clearance only; 'No",
         "impact of CYP2C19 genotype was observed in our analysis on the apparent metabolic",
@@ -267,7 +267,7 @@ Akil_2016_citalopram <- function() {
     # clearance of R-citalopram and the formation clearance of
     # R-desmethylcitalopram (Akil 2016 equations (1) and (3)).
     # The two sex-specific estimates are encoded as a male reference plus the
-    # printed female/male ratio; see e_sexf_cl_r_enant below.
+    # printed female/male ratio; see cov_sexf_cl_r_enant below.
     # ========================================================================
     lcl_r_enant      <- log(13);   label("Apparent metabolic clearance of R-citalopram CLRp/F in men at age 60 (L/h)")   # Akil 2016 Table 3: 'CL Rp /F for male, L/h' = 13 (bootstrap median 13.8, 95% CI 13.5-14.1)
     lvc_r_enant      <- log(1830); label("Apparent volume of distribution of the R-enantiomer V/F (L)")                  # Akil 2016 Table 3: 'V/F, L' = 1830 (bootstrap median 1605, 95% CI 1440-2090); shared by R-citalopram and R-desmethylcitalopram
@@ -298,22 +298,22 @@ Akil_2016_citalopram <- function() {
     # printed estimates, so that every number Akil 2016 published stays
     # literally on the parameter line and the reference category is explicit.
     # ========================================================================
-    e_age_cl_r_enant <- -0.822; label("Power exponent on (AGE/60) for R-citalopram CLRp/F (unitless)")   # Akil 2016 Results: 'CLRp/F = CL0/F x (Age/60)^-0.822'
-    e_age_cl_s_enant <- -1.33;  label("Power exponent on (AGE/60) for S-citalopram CLSp/F (unitless)")   # Akil 2016 Results: 'CLSp/F = CL0/F x (Age/60)^-1.33'
-    e_wt_cl_s_enant  <- 0.75;   label("Power exponent on (WT/70) for S-citalopram CLSp/F (unitless)")    # Akil 2016 Results: 'CLSp/F = CL0/F x (WT/70)^0.75'
+    cov_age_cl_r_enant <- -0.822; label("Power exponent on (AGE/60) for R-citalopram CLRp/F (unitless)")   # Akil 2016 Results: 'CLRp/F = CL0/F x (Age/60)^-0.822'
+    cov_age_cl_s_enant <- -1.33;  label("Power exponent on (AGE/60) for S-citalopram CLSp/F (unitless)")   # Akil 2016 Results: 'CLSp/F = CL0/F x (Age/60)^-1.33'
+    cov_wt_cl_s_enant  <- 0.75;   label("Power exponent on (WT/70) for S-citalopram CLSp/F (unitless)")    # Akil 2016 Results: 'CLSp/F = CL0/F x (WT/70)^0.75'
 
-    e_wt_cl_dcit_r_enant <- 0.75; label("Power exponent on (WT/70) for R-desmethylcitalopram CLRm/F (unitless)")  # Akil 2016 Results: 'CLm/F = CL0/F x (WT/70)^0.75', stated once for both desmethylcitalopram enantiomers
-    e_wt_cl_dcit_s_enant <- 0.75; label("Power exponent on (WT/70) for S-desmethylcitalopram CLSm/F (unitless)")  # Akil 2016 Results: 'CLm/F = CL0/F x (WT/70)^0.75', stated once for both desmethylcitalopram enantiomers
+    cov_wt_cl_dcit_r_enant <- 0.75; label("Power exponent on (WT/70) for R-desmethylcitalopram CLRm/F (unitless)")  # Akil 2016 Results: 'CLm/F = CL0/F x (WT/70)^0.75', stated once for both desmethylcitalopram enantiomers
+    cov_wt_cl_dcit_s_enant <- 0.75; label("Power exponent on (WT/70) for S-desmethylcitalopram CLSm/F (unitless)")  # Akil 2016 Results: 'CLm/F = CL0/F x (WT/70)^0.75', stated once for both desmethylcitalopram enantiomers
 
-    e_sexf_cl_r_enant <- 9.05 / 13; label("Female/male ratio of R-citalopram CLRp/F (unitless)")  # Akil 2016 Table 3: 9.05 L/h female / 13 L/h male = 0.6962; Results quote the same contrast as 'approximately 30 % higher in males'
+    cov_sexf_cl_r_enant <- 9.05 / 13; label("Female/male ratio of R-citalopram CLRp/F (unitless)")  # Akil 2016 Table 3: 9.05 L/h female / 13 L/h male = 0.6962; Results quote the same contrast as 'approximately 30 % higher in males'
 
     # Akil 2016 pooled the intermediate and poor metabolizers into one stratum
     # (Methods 'Final model': 'IM/PM = 2'), so the next two lines carry ONE
     # estimate applied through two canonical phenotype indicators -- they are
     # deliberately equal, not two independent numbers.
-    e_cyp2c19_im_cl_s_enant      <- 16.3 / 22.1; label("IM/EM-RM ratio of S-citalopram CLSp/F (unitless)")       # Akil 2016 Table 3: 16.3 L/h IM/PM / 22.1 L/h EM/RM = 0.7376; Results quote the reciprocal contrast as 'about 36 % higher'
-    e_cyp2c19_pm_cl_s_enant      <- 16.3 / 22.1; label("PM/EM-RM ratio of S-citalopram CLSp/F (unitless)")       # Akil 2016 Table 3: same pooled IM/PM estimate as e_cyp2c19_im_cl_s_enant
-    e_cyp2c19_missing_cl_s_enant <- 16.8 / 22.1; label("Missing-genotype/EM-RM ratio of S-citalopram CLSp/F (unitless)")  # Akil 2016 Table 3: 'CL Sp /F for Missing, L/h' = 16.8 / 22.1 = 0.7602 (the Results text prints 16.6; see vignette Errata)
+    cov_cyp2c19_im_cl_s_enant      <- 16.3 / 22.1; label("IM/EM-RM ratio of S-citalopram CLSp/F (unitless)")       # Akil 2016 Table 3: 16.3 L/h IM/PM / 22.1 L/h EM/RM = 0.7376; Results quote the reciprocal contrast as 'about 36 % higher'
+    cov_cyp2c19_pm_cl_s_enant      <- 16.3 / 22.1; label("PM/EM-RM ratio of S-citalopram CLSp/F (unitless)")       # Akil 2016 Table 3: same pooled IM/PM estimate as cov_cyp2c19_im_cl_s_enant
+    cov_cyp2c19_missing_cl_s_enant <- 16.8 / 22.1; label("Missing-genotype/EM-RM ratio of S-citalopram CLSp/F (unitless)")  # Akil 2016 Table 3: 'CL Sp /F for Missing, L/h' = 16.8 / 22.1 = 0.7602 (the Results text prints 16.6; see vignette Errata)
 
     # ========================================================================
     # Between-subject variability. Akil 2016 Methods 'Base model' specifies a
@@ -364,11 +364,11 @@ Akil_2016_citalopram <- function() {
     # Akil 2016 Results: CLRp/F = CL0/F x (Age/60)^-0.822, with CL0/F differing
     # by sex (13 L/h male, 9.05 L/h female).
     cl_r_enant <- exp(lcl_r_enant + etalcl_r_enant) *
-      e_sexf_cl_r_enant^SEXF *
-      (AGE / 60)^e_age_cl_r_enant
+      cov_sexf_cl_r_enant^SEXF *
+      (AGE / 60)^cov_age_cl_r_enant
     vc_r_enant <- exp(lvc_r_enant + etalvc_r_enant)
     cl_dcit_r_enant <- exp(lcl_dcit_r_enant + etalcl_dcit_r_enant) *
-      (WT / 70)^e_wt_cl_dcit_r_enant
+      (WT / 70)^cov_wt_cl_dcit_r_enant
 
     # ---- S-enantiomer individual parameters --------------------------------
     # The three CYP2C19 levels are mutually exclusive, so this evaluates to 1
@@ -377,17 +377,17 @@ Akil_2016_citalopram <- function() {
     #   CLSp/F = CL0/F x (Age/60)^-1.33 x (WT/70)^0.75,
     # with CL0/F = 22.1 (EM/RM), 16.3 (IM/PM) or 16.8 (missing) L/h.
     cyp2c19_cl_s_enant <- 1 +
-      (e_cyp2c19_im_cl_s_enant - 1) * CYP2C19_IM +
-      (e_cyp2c19_pm_cl_s_enant - 1) * CYP2C19_PM +
-      (e_cyp2c19_missing_cl_s_enant - 1) * CYP2C19_MISSING
+      (cov_cyp2c19_im_cl_s_enant - 1) * CYP2C19_IM +
+      (cov_cyp2c19_pm_cl_s_enant - 1) * CYP2C19_PM +
+      (cov_cyp2c19_missing_cl_s_enant - 1) * CYP2C19_MISSING
 
     cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) *
       cyp2c19_cl_s_enant *
-      (AGE / 60)^e_age_cl_s_enant *
-      (WT / 70)^e_wt_cl_s_enant
+      (AGE / 60)^cov_age_cl_s_enant *
+      (WT / 70)^cov_wt_cl_s_enant
     vc_s_enant <- exp(lvc_s_enant + etalvc_s_enant)
     cl_dcit_s_enant <- exp(lcl_dcit_s_enant + etalcl_dcit_s_enant) *
-      (WT / 70)^e_wt_cl_dcit_s_enant
+      (WT / 70)^cov_wt_cl_dcit_s_enant
 
     # ---- Micro-constants ---------------------------------------------------
     # Akil 2016 assumed 'Both the parent and metabolite for the two enantiomers

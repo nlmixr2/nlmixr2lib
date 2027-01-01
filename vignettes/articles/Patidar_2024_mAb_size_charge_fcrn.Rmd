@@ -68,8 +68,8 @@ Each `ini()` entry in both model files carries an in-file comment naming its sou
 |---|---|---|---|---|
 | `bw` | 0.028 | 70 | kg | Suppl. T1 |
 | `lvp` (plasma volume) | 0.85 mL | 2.6 | L | Suppl. T1 |
-| `vlymph` | 1.717 mL | 5.2 | L | Suppl. T1 |
-| `l1`, `l2` (tissue lymph flow) | 2.782e-4, 4.679e-4 | 0.039, 0.081 | L/h | Suppl. T1 |
+| `v_lymph` | 1.717 mL | 5.2 | L | Suppl. T1 |
+| `q_lymph_tight`, `q_lymph_leaky` (tissue lymph flow) | 2.782e-4, 4.679e-4 | 0.039, 0.081 | L/h | Suppl. T1 |
 | `ltot` | 7.38e-4 | 0.12 | L/h | Suppl. T1 (note: L = L1 + L2) |
 | `ve` (systemic endothelial endosome) | 0.005/100*BW | 0.005/100*BW | L | Suppl. T1, given as a formula |
 | `ve1`, `ve2` | 0.09404, 0.03685 mL | 0.285, 0.056 | L | Suppl. T1 |
@@ -81,7 +81,7 @@ Each `ini()` entry in both model files carries an in-file comment naming its sou
 | `gfr` | 0.0167 | not reported ("--") | L/h | Suppl. T1 |
 | `kup_p_per_h` | 0.05 (estimated) | 0.0617 | 1/h | Suppl. T1; Results: "0.05 1/h" |
 | `kup_per_h` | 0.0276 (estimated) | 0.0617 | 1/h | Results: "0.0276 1/h" (T1 rounds to 0.027); 0.15 in FcRn KO, 0.26 in hFcRn transgenic |
-| `clrec_p` | 7.27e-6 | 0.0182 | L/h | Suppl. T1; T1 note: computed from endosomal transit time and volume |
+| `cl_plasma_endosomal_recycling` | 7.27e-6 | 0.0182 | L/h | Suppl. T1; T1 note: computed from endosomal transit time and volume |
 | `kdeg_per_h` | 42.9 | 0.24 | 1/h | Suppl. T1 |
 | `clcat` | 1.295 mL/day | 0.24 | L/h | Suppl. T1 |
 | `k1on_per_nm_h`, `k1off_per_h` | 0.12, 1.8 | 0.867, 583 | 1/(nM*h), 1/h | Suppl. T1 |
@@ -578,7 +578,7 @@ charge-versus-clearance relationship in Fig. 8.
 
 **3. `CLrec` per endosome.** Table 1 gives one `CLrec` value, labelled
 "recycling clearance rate in plasma endosomes", and notes it is computed from
-the endosomal transit time and the endosomal volume. `clrec_p / ve` is 5.19 1/h
+the endosomal transit time and the endosomal volume. `cl_plasma_endosomal_recycling / ve` is 5.19 1/h
 in the mouse and 5.20 1/h in the human, i.e. a transit time of 11.5 min in both
 species; the model therefore uses that single first-order recycling rate
 constant for all three endosomes. Note the paper's text says the transit time is

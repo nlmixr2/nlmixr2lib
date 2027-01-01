@@ -61,9 +61,9 @@ Masters_2022_avelumab <- function() {
 
     # Allometric exponents on body weight (reference 80 kg). Exponent on Q
     # is fixed to 1 per Masters 2022 Methods ("Study overview").
-    e_wt_cl <- 0.4714; label("Allometric exponent on CL (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_CL = 0.4714
-    e_wt_vc <- 0.4694; label("Allometric exponent on Vc (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_V1 = 0.4694
-    e_wt_vp <- 0.5826; label("Allometric exponent on Vp (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_V2 = 0.5826
+    cov_wt_cl <- 0.4714; label("Allometric exponent on CL (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_CL = 0.4714
+    cov_wt_vc <- 0.4694; label("Allometric exponent on Vc (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_V1 = 0.4694
+    cov_wt_vp <- 0.5826; label("Allometric exponent on Vp (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_V2 = 0.5826
 
     # Inter-individual variability. CL, V1, V2 form a 3x3 log-normal block;
     # imax has an independent exponential eta. Variance /
@@ -87,9 +87,9 @@ Masters_2022_avelumab <- function() {
   })
   model({
     # Allometric scaling (reference 80 kg); exponent on Q is fixed at 1.
-    cl_base <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl
-    vc      <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
-    vp      <- exp(lvp + etalvp) * (WT / 80)^e_wt_vp
+    cl_base <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl
+    vc      <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
+    vp      <- exp(lvp + etalvp) * (WT / 80)^cov_wt_vp
     q       <- exp(lq)           * (WT / 80)
 
     # Time-dependent clearance modifier (Hill function of time since first dose).

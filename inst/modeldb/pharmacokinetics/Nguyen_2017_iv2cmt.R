@@ -67,8 +67,8 @@ Nguyen_2017_iv2cmt <- function() {
     lq <- fixed(log(0.1)); label("Intercompartmental clearance Q (L/h)") # Supp Table S1 'muQ' printed 1 L/h; as-run value 0.1 L/h
     lvp <- fixed(log(1)); label("Peripheral volume V2 (L)") # Supp Table S1 'muV2' printed 10 L; as-run value 1 L
 
-    e_conmed_drugx_cl <- fixed(0.5); label("Log-scale effect of concomitant drug X on CL (unitless)") # Supp Table S1 'beta concomitant treatment (Yes)' = 0.5
-    e_wt_vc <- fixed(0.75); label("Coefficient of log(WT/70) on V1 (unitless)") # Supp Table S1 'beta T_weight' = 0.75
+    cov_conmed_drugx_cl <- fixed(0.5); label("Log-scale effect of concomitant drug X on CL (unitless)") # Supp Table S1 'beta concomitant treatment (Yes)' = 0.5
+    cov_wt_vc <- fixed(0.75); label("Coefficient of log(WT/70) on V1 (unitless)") # Supp Table S1 'beta T_weight' = 0.75
 
     # Supp Table S1 omega row (symbol lost in the docx; Methods: 'all diagonal elements equal to
     # omega^2, where omega is the SD') = 0.5, so each variance is 0.25; corr(etaCL, etaV1) = 0.5
@@ -83,8 +83,8 @@ Nguyen_2017_iv2cmt <- function() {
 
   model({
     # Eq. 5-6: theta = mu * exp(beta * z) * exp(eta), with T_Weight = log(WT/70)
-    cl <- exp(lcl + e_conmed_drugx_cl * CONMED_DRUGX + etalcl)
-    vc <- exp(lvc + e_wt_vc * log(WT / 70) + etalvc)
+    cl <- exp(lcl + cov_conmed_drugx_cl * CONMED_DRUGX + etalcl)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

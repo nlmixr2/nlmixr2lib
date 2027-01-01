@@ -105,12 +105,12 @@ BoerPerez_2026_piperacillin <- function() {
     lvc <- log(0.866);  label("Typical V at BW = 1.76 kg (L)")                                          # Boer-Perez 2026 Table 2: theta_V  = 0.866 L (RSE 8%)
 
     # Allometric / covariate exponents (Boer-Perez 2026 Table 2 covariate equation; eq. 3 in Methods)
-    e_wt_cl    <- fixed(0.75);   label("Allometric exponent on CL (unitless)")  # Methods: k = 0.75 for CL (eq. 3)
-    e_wt_vc    <- fixed(1.0);    label("Allometric exponent on V (unitless)")   # Methods: k = 1 for V (eq. 3)
-    e_creat_cl <- -0.635; label("Power exponent on (CREAT / 0.4) for CL (unitless)")  # Boer-Perez 2026 Table 2: theta_SCr = -0.635 (RSE 36%)
+    cov_wt_cl    <- fixed(0.75);   label("Allometric exponent on CL (unitless)")  # Methods: k = 0.75 for CL (eq. 3)
+    cov_wt_vc    <- fixed(1.0);    label("Allometric exponent on V (unitless)")   # Methods: k = 1 for V (eq. 3)
+    cov_creat_cl <- -0.635; label("Power exponent on (CREAT / 0.4) for CL (unitless)")  # Boer-Perez 2026 Table 2: theta_SCr = -0.635 (RSE 36%)
 
     # Maturation Hill function constants (Boer-Perez 2026 Methods, fixed from Rhodin 2009, ref 35)
-    pma50_cl <- 47.7; label("Postmenstrual age at half-maximal CL maturation (week)")  # Boer-Perez 2026 Methods + Discussion: TM50 = 47.7 weeks (Rhodin 2009)
+    tmat50_cl <- 47.7; label("Postmenstrual age at half-maximal CL maturation (week)")  # Boer-Perez 2026 Methods + Discussion: TM50 = 47.7 weeks (Rhodin 2009)
     h_pma_cl <- 3.4;  label("Hill coefficient on PMA for CL maturation (unitless)")     # Boer-Perez 2026 Methods + Discussion: Hill = 3.4 (Rhodin 2009)
 
     # Reference covariate values (Boer-Perez 2026 Table 1 cohort medians, used in Table 2 covariate equation)
@@ -136,16 +136,16 @@ BoerPerez_2026_piperacillin <- function() {
 
     # Sigmoidal renal-maturation factor on CL (Boer-Perez 2026 eq. 4):
     #   F_PMA = PMA^Hill / (PMA^Hill + TM50^Hill)
-    fpma <- pma_wk^h_pma_cl / (pma50_cl^h_pma_cl + pma_wk^h_pma_cl)
+    fpma <- pma_wk^h_pma_cl / (tmat50_cl^h_pma_cl + pma_wk^h_pma_cl)
 
     # Power effect of SCr on CL (Boer-Perez 2026 Table 2 covariate equation):
     #   (SCr / SCr_median)^theta_SCr  with SCr_median = 0.4 mg/dL.
     # theta_SCr = -0.635, so higher SCr (worse renal function) reduces CL.
-    creat_factor <- (CREAT / creat_ref)^e_creat_cl
+    creat_factor <- (CREAT / creat_ref)^cov_creat_cl
 
     # ----- Individual PK parameters (Boer-Perez 2026 Table 2 final model) -----
-    cl <- exp(lcl + etalcl) * (WT / bw_ref)^e_wt_cl * fpma * creat_factor
-    vc <- exp(lvc + etalvc) * (WT / bw_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / bw_ref)^cov_wt_cl * fpma * creat_factor
+    vc <- exp(lvc + etalvc) * (WT / bw_ref)^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

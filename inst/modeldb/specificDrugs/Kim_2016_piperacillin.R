@@ -91,7 +91,7 @@ Kim_2016_piperacillin <- function() {
   # Methods section 4) but not retained in the final model. Documented here for
   # provenance; none is referenced in model().
   # The Glasgow Coma Scale score was screened alongside these but has no
-  # canonical covariate-column name in inst/references/covariate-columns.md, and
+  # canonical covariate-column name in data-raw/registers/covariates/, and
   # this extraction does not introduce one because no model uses it; it is
   # recorded in population$notes and in the vignette instead.
   covariatesDataExcluded <- list(
@@ -194,7 +194,7 @@ Kim_2016_piperacillin <- function() {
     # lcl_nonren (intercept) and lcl_renal (slope), following the additive
     # renal-plus-non-renal precedent in Bulitta_2011_cefpirome.R and
     # Tong_2026_vancomycin_carreno.R.
-    lcl_nonren <- log(2.90)
+    lcl_nonrenal <- log(2.90)
     label("Non-renal clearance intercept (L/h)")
     # Table 2 theta1 = 2.90 L/h (RSE 42.41%; bootstrap 2.80, 95% CI 0.01-5.26)
     lcl_renal <- log(4.03)
@@ -259,9 +259,9 @@ Kim_2016_piperacillin <- function() {
     # ----- Individual PK parameters (Kim 2016 Results section 2 equations) ----
     # TVCL (L/h) = 2.90 + 4.03 * CLcr/47, with a single log-normal eta on the
     # total, matching Table 2's one 'omega CL' row.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal) * CRCL / crcl_ref
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
 
     # TVV1 (L) = 19.50 * weight/60.
     vc <- exp(lvc + etalvc) * (WT / wt_ref)

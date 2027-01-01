@@ -1,0 +1,16 @@
+names:
+- CELLLINE_NCIN87
+type: binary
+scope: general
+units: (binary)
+description: 'Binary tumor cell-line indicator: 1 = the subject carries a tumor grown
+  from the NCI-N87 human gastric carcinoma cell line (HER2-high, ~950,000 HER2 receptors
+  per cell in vitro), 0 = a tumor from another cell line in the same analysis.'
+reference_category: 0 (another cell line; GFP-MCF7 in Singh 2019).
+example_models: Singh_2019_trastuzumab_vc_mmae_mouse_qsp.R
+notes: Member of the `CELLLINE_<NAME>` family; see `CELLLINE_CAPAN1` for the naming
+  rule and the distinction from `TUMTP_<GROUP>` and `STRAIN_<GROUP>`. NCI-N87 is the
+  reference line (all indicators zero) in `Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp.R`,
+  which therefore carries no `CELLLINE_NCIN87` column.
+gloss: canonical for NCI-N87 tumor cell-line indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

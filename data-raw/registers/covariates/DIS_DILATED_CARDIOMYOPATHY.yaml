@@ -1,0 +1,39 @@
+names:
+- DIS_DILATED_CARDIOMYOPATHY
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has dilated cardiomyopathy (enlarged left ventricle with
+  systolic dysfunction); 0 = no dilated cardiomyopathy. Time-fixed per subject.
+reference_category: 0 (no dilated cardiomyopathy).
+source_aliases:
+- alias: DCM
+  note: '`DCM`, "Dilated Cardiomyopathy" population column -- Wan 2025 Table 2.'
+  from: bullet
+example_models:
+- Wan_2025_afatinib_qsp.R
+- Wan_2025_axitinib_qsp.R
+- Wan_2025_bosutinib_qsp.R
+- Wan_2025_cabozantinib_qsp.R
+- Wan_2025_crizotinib_qsp.R
+- Wan_2025_dabrafenib_qsp.R
+- Wan_2025_dasatinib_qsp.R
+- Wan_2025_erlotinib_qsp.R
+- Wan_2025_gefitinib_qsp.R
+- Wan_2025_imatinib_qsp.R
+- Wan_2025_lapatinib_qsp.R
+- Wan_2025_pazopanib_qsp.R
+- Wan_2025_ponatinib_qsp.R
+- Wan_2025_regorafenib_qsp.R
+- Wan_2025_sorafenib_qsp.R
+- Wan_2025_sunitinib_qsp.R
+- Wan_2025_trametinib_qsp.R
+- Wan_2025_vandetanib_qsp.R
+- Wan_2025_vemurafenib_qsp.R
+notes: Distinct from `DIS_CHF` (congestive heart failure, a clinical syndrome that
+  dilated cardiomyopathy may or may not have produced) and from hypertrophic cardiomyopathy,
+  which needs its own indicator. In the founding models the population is mutually
+  exclusive with `DIS_HYPERT`; the baselines that characterise it (LVEDV, LVESV, heart
+  rate, MAP) are supplied separately as `LVEDV_BL`, `LVESV_BL`, `HR_BL` and `MEAN_ARTERIAL_PRESSURE_BL`.
+gloss: canonical for dilated cardiomyopathy indicator
+section: Comorbidities

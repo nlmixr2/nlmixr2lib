@@ -73,9 +73,9 @@ table below collects the same information in one place for review.
 | `lq`  (Q,  L/h)      | 53.0                     | Table 3 theta_4 |
 | `lvp` (V3, L)        | 26.0                     | Table 3 theta_5 |
 | `lka` (K12, 1/h)     | 5.02                     | Table 3 theta_7 |
-| `e_wt_cl`            | 0.569                    | Table 3 theta_2; Equation 1 |
-| `e_wt_vc`            | 1.0 (fixed)              | Results page 494: "The influence factor of V2 was fixed to 1"; no theta entry in Table 3 |
-| `e_wt_vp`            | 0.584                    | Table 3 theta_6; Equation 1 |
+| `cov_wt_cl`            | 0.569                    | Table 3 theta_2; Equation 1 |
+| `cov_wt_vc`            | 1.0 (fixed)              | Results page 494: "The influence factor of V2 was fixed to 1"; no theta entry in Table 3 |
+| `cov_wt_vp`            | 0.584                    | Table 3 theta_6; Equation 1 |
 | `etalcl` (omega^2)   | 0.194                    | Table 3 omega_{CL,CL} |
 | `etalvc` (omega^2)   | 0.161                    | Table 3 omega_{V2,V2} |
 | `etalq`  (omega^2)   | 0.271                    | Table 3 omega_{Q,Q}   |

@@ -81,7 +81,7 @@ Table 3 (final model column).
 | `lvc` (V1 at 70 kg)                               | log(9.380) L      | Table 3 row "V1"; 134 mL/kg x 70/1000 |
 | `lq`  (Q at 70 kg)                                | log(32.550) L/h   | Table 3 row "Q";  7.75 mL/min/kg x 60/1000 x 70 |
 | `lvp` (V2 at 70 kg)                               | log(19.250) L     | Table 3 row "V2"; 275 mL/kg x 70/1000 |
-| `e_wt_cl, e_wt_vc, e_wt_q, e_wt_vp`               | fixed(1)          | Methods page 45: linear body-weight normalization |
+| `cov_wt_cl, cov_wt_vc, cov_wt_q, cov_wt_vp`               | fixed(1)          | Methods page 45: linear body-weight normalization |
 | `etalcl ~ 0.0153`                                 | 0.0153 (variance) | Table 3 row "omega_CL^2"; reported %CV 12.4 |
 | `propSd <- 0.2225`                                | sqrt(0.0495)      | Table 3 row "sigma^2_exponential"; reported %CV 22.2 |
 | `addSd  <- 0.1288`                                | sqrt(0.0166)      | Table 3 row "sigma^2_additive"; reported SD 0.129 |
@@ -442,7 +442,7 @@ published features are possible:
   giving an explicit allometric formula. Table 3 reports the structural
   parameters in mL/min/kg or mL/kg, i.e. divided by body weight, which is
   equivalent to a power scaling with exponent 1. The packaged model encodes
-  this as `(WT / 70)^e_wt_<param>` with all four exponents `fixed(1)` and a
+  this as `(WT / 70)^cov_wt_<param>` with all four exponents `fixed(1)` and a
   reference weight of 70 kg. The reference weight is a presentation choice
   (the cohort mean was 64.1 kg, but 70 kg is the package-wide convention
   that keeps the structural-parameter values readable in conventional adult

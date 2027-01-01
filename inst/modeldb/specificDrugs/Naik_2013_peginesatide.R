@@ -9,6 +9,8 @@ Naik_2013_peginesatide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lcf")
+
   compartmentData <- list(
     depot = list(analyte = "peginesatide", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "peginesatide", units = "ug", specimen = "plasma", verified = FALSE),
@@ -127,12 +129,12 @@ Naik_2013_peginesatide <- function() {
     lkm      <- log(1880)        ; label("Concentration giving 50% of Vmax at reference ALP 87 (ng/mL)")              # Naik 2013 Table 6
 
     # PK covariate effects (Naik 2013 eq 13, 14, 15)
-    e_creat_ka         <-  0.000784 ; label("Linear slope of (CREAT-3.3) on Ka in non-dialysis subjects ((1/h)/(mg/dL))")  # Naik 2013 Table 6 / eq 13
-    e_race_hispanic_ka <-  0.00811  ; label("Additive shift on Ka for Hispanic vs non-Hispanic (1/h)")                       # Naik 2013 Table 6 / eq 13
-    e_bmi_vc           <- -0.491    ; label("Power exponent of (BMI/26) on Vc (unitless)")                                    # Naik 2013 Table 6 / eq 14
-    e_age_vc           <- -0.125    ; label("Linear slope of (AGE-59) on Vc (mL/kg/year)")                                # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/yr' interpreted as mL/kg/yr; see vignette Errata)
-    e_tbili_vc         <-  0.477    ; label("Linear slope of (TBILI-9) on Vc (mL/kg/(umol/L))")                              # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/(g/L)' interpreted as mL/kg/(umol/L); see vignette Errata)
-    e_alp_km           <- -0.194    ; label("Power exponent of (ALP/87) on Km (unitless)")                                    # Naik 2013 Table 6 / eq 15
+    cov_creat_ka         <-  0.000784 ; label("Linear slope of (CREAT-3.3) on Ka in non-dialysis subjects ((1/h)/(mg/dL))")  # Naik 2013 Table 6 / eq 13
+    cov_race_hispanic_ka <-  0.00811  ; label("Additive shift on Ka for Hispanic vs non-Hispanic (1/h)")                       # Naik 2013 Table 6 / eq 13
+    cov_bmi_vc           <- -0.491    ; label("Power exponent of (BMI/26) on Vc (unitless)")                                    # Naik 2013 Table 6 / eq 14
+    cov_age_vc           <- -0.125    ; label("Linear slope of (AGE-59) on Vc (mL/kg/year)")                                # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/yr' interpreted as mL/kg/yr; see vignette Errata)
+    cov_tbili_vc         <-  0.477    ; label("Linear slope of (TBILI-9) on Vc (mL/kg/(umol/L))")                              # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/(g/L)' interpreted as mL/kg/(umol/L); see vignette Errata)
+    cov_alp_km           <- -0.194    ; label("Power exponent of (ALP/87) on Km (unitless)")                                    # Naik 2013 Table 6 / eq 15
 
     # === PK IIV (Naik 2013 Table 6) ===
     # NONMEM v^2 reported directly as omega^2 (variance on log-transformed parameters).
@@ -158,8 +160,8 @@ Naik_2013_peginesatide <- function() {
     lcf    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
 
     # PD covariate effects (Naik 2013 eq 16, 17)
-    e_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL (1/(U/week))")  # Naik 2013 Table 7 / eq 16
-    e_age_lcf     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
+    cov_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL (1/(U/week))")  # Naik 2013 Table 7 / eq 16
+    cov_age_lcf     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
 
     # === PD IIV (Naik 2013 Table 7) ===
     # Diagonal Omega (no cross-correlations reported); v^2 values are variances on
@@ -184,17 +186,17 @@ Naik_2013_peginesatide <- function() {
     # parameter, then multiplicative IIV on the typical value. The paper's PDIA
     # indicator equals 1 for non-dialysis subjects, so the CREAT slope is gated
     # by (1 - RRT_HEMODIAL_STATUS). The paper's ETHN indicator equals 1 for non-Hispanic;
-    # the (1 - ETHN) shift maps to + e_race_hispanic_ka * RACE_HISPANIC.
+    # the (1 - ETHN) shift maps to + cov_race_hispanic_ka * RACE_HISPANIC.
     ka_tv <- exp(lka) +
-             e_creat_ka * (CREAT - 3.3) * (1 - RRT_HEMODIAL_STATUS) +
-             e_race_hispanic_ka * RACE_HISPANIC
+             cov_creat_ka * (CREAT - 3.3) * (1 - RRT_HEMODIAL_STATUS) +
+             cov_race_hispanic_ka * RACE_HISPANIC
     ka    <- ka_tv * exp(etalka)
 
     # Individual Vc (Naik 2013 eq 14): power on BMI, linear-deviation additions
     # on AGE and TBILI. Result in mL/kg, then converted to L via WT scaling.
-    v2_per_kg <- exp(lvc) * (BMI / 26)^e_bmi_vc +
-                 e_age_vc   * (AGE   - 59) +
-                 e_tbili_vc * (TBILI - 9)
+    v2_per_kg <- exp(lvc) * (BMI / 26)^cov_bmi_vc +
+                 cov_age_vc   * (AGE   - 59) +
+                 cov_tbili_vc * (TBILI - 9)
     v2 <- v2_per_kg * exp(etalvc)        # mL/kg
     vc <- v2 * WT / 1000                 # L
 
@@ -202,7 +204,7 @@ Naik_2013_peginesatide <- function() {
     q  <- exp(lq)  * WT / 1000           # L/h (Q fixed in mL/kg/h)
 
     # Individual Km and Vmax (Naik 2013 eq 15; Vmax has no covariate or IIV).
-    km   <- exp(lkm + etalkm) * (ALP / 87)^e_alp_km   # ng/mL
+    km   <- exp(lkm + etalkm) * (ALP / 87)^cov_alp_km   # ng/mL
     vmax <- exp(lvmax)                                 # ng/mL/h = ug/L/h
 
     # Peginesatide concentration: dose in ug, central in ug, vc in L
@@ -235,10 +237,10 @@ Naik_2013_peginesatide <- function() {
     # Individual PD parameters with covariate effects.
     # HgbBL (Naik 2013 eq 16): exponential covariate on ESAD, gated by ESADF.
     esadf <- (ESAD > 0)
-    hgbbl <- exp(lhgbbl + etalhgbbl + e_esad_lhgbbl * (ESAD - 7996) * esadf)
+    hgbbl <- exp(lhgbbl + etalhgbbl + cov_esad_lhgbbl * (ESAD - 7996) * esadf)
 
     # CF (Naik 2013 eq 17): exponential covariate on (AGE - 58).
-    cf <- exp(lcf + etalcf + e_age_lcf * (AGE - 58))
+    cf <- exp(lcf + etalcf + cov_age_lcf * (AGE - 58))
 
     # Other PD parameters (Naik 2013 Table 7; no covariate effects in the final model).
     ec50 <- exp(lec50 + etalec50)

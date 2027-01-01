@@ -1,0 +1,17 @@
+names:
+- DOSE_DANUGLIPRON_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned danuglipron (PF-06882961, an oral small-molecule GLP-1 receptor
+  agonist) dose in mg per administration; 0 when the arm/subject did not receive danuglipron.
+  Units: per administration.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive danuglipron". Enters an Emax-in-dose
+  term with ED50 = 80 mg in the founding model. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family. Guo 2025 Results 3.1 lists danuglipron under both the mono-agonist
+  and the dual-agonist headings; the compound is a GLP-1 mono-agonist and the duplicate
+  listing is a transcription slip in the source, which does not affect this column.
+  Founded alongside the Guo 2025 GLP-1RA weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned danuglipron dose
+section: Drug exposure metrics

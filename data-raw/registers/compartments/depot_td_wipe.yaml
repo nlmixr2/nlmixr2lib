@@ -1,0 +1,15 @@
+names:
+- depot_td_wipe
+role: Skin-surface (vulvar) reservoir holding the volatile organic compound resident
+  in a feminine wipe residue, draining by first-order penetration across the skin
+  at `Kp/l`. Replaced every 4 h across all 28 days. Member of the `depot_td_<source>`
+  sub-family of `depot_td`.
+source_aliases:
+- alias: M_product_wipe
+  note: '`M_product_wipe` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_wipe
+    <- -K_p/l*M_product_wipe`).'
+  from: bullet
+example_models: Lin_2025_pcymene_pbtk.R
+notes: See `depot_td_pad`.
+gloss: canonical transdermal skin-surface depot, feminine-wipe source
+section: Depot dosing-route compartments

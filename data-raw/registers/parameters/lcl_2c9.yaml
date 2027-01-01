@@ -1,0 +1,18 @@
+names:
+- lcl_2c9
+type: log-transformed-pk
+role: CYP2C9-mediated metabolic clearance arm of a total clearance decomposed by metabolic
+  route. Sibling of `lcl_2b6` / `lcl_2a6`, and the arm a CYP2C9 diplotype or a CYP2C9
+  inhibitor / inducer acts on. In a genotype-aware model the entry holds the arm in
+  the reference diplotype and the genotype effect enters as a multiplicative relative
+  activity (`cov_cyp2c9_<diplotype>_cl`), so the arm itself stays a single canonical
+  parameter.
+example_models: Huth_2019_siponimod.R
+notes: 'Registered 2026-09-24 with the Huth 2019 siponimod extraction, as the direct
+  isoform sibling of the already-registered `lcl_2b6` and `lcl_2a6`. Distinct from
+  `fm_cyp2c9`-style fraction parameters: this arm is in flow units and the arms sum
+  to the total clearance, whereas an `fm_<pathway>` is a unitless share. Use the arm
+  form when a perpetrator or genotype must scale one route while the others stay fixed,
+  which is what makes the total clearance respond non-proportionally.'
+gloss: canonical log-transformed CYP2C9-mediated clearance arm
+section: Log-transformed structural PK parameters

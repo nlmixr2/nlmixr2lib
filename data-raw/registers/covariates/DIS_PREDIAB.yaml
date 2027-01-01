@@ -1,0 +1,28 @@
+names:
+- DIS_PREDIAB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has prediabetes / impaired glucose regulation at baseline
+  (e.g., impaired fasting glucose 5.6-6.9 mmol/L, impaired glucose tolerance, or HbA1c
+  5.7-6.4 % per ADA criteria), 0 = subject is not prediabetic (typically normoglycaemic;
+  T2DM subjects are usually stratified onto the sibling canonical `DIS_DIAB` in the
+  same model). Time-fixed at study entry per subject.
+reference_category: 0 (not prediabetic; typically normoglycaemic, but paper-defined).
+source_aliases:
+- alias: Prediabetes
+  note: '`Prediabetes` -- used in `Overgaard_2016_liraglutide.R` (Overgaard 2016 Fig.
+    2 / Table S1 "Cov. prediabetes"; one of the three levels of a "baseline glycaemic
+    status" covariate alongside normoglycaemic reference and T2DM).'
+  from: bullet
+example_models: Overgaard_2016_liraglutide.R
+notes: 'Sibling to `DIS_DIAB` in the disease-state family. Used when a source paper
+  stratifies a diabetes / obesity cohort into normoglycaemic vs prediabetic vs T2DM
+  strata and reports covariate effects on each stratum separately. Only ratified when
+  both `DIS_PREDIAB` and `DIS_DIAB` are needed to reproduce the paper''s three-level
+  glycaemic decomposition -- when a paper only reports a single "any dysglycaemia"
+  indicator, use `DIS_DIAB` alone (or the appropriate primary-disease-state canonical).
+  ADA prediabetes criteria: FPG 100-125 mg/dL (5.6-6.9 mmol/L), 2-h PG 140-199 mg/dL
+  (7.8-11.0 mmol/L) on 75 g OGTT, or HbA1c 5.7-6.4 % (39-46 mmol/mol).'
+gloss: canonical for prediabetes / impaired glucose regulation indicator
+section: Comorbidities

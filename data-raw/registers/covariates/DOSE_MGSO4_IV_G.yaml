@@ -1,0 +1,35 @@
+names:
+- DOSE_MGSO4_IV_G
+type: continuous
+scope: specific
+units: g MgSO4-7H2O
+description: TOTAL intravenous magnesium sulfate dose administered over a treatment
+  course -- loading plus maintenance combined -- expressed in grams of the administered
+  salt MgSO4-7H2O (magnesium sulfate heptahydrate, Epsom salt). A per-course scalar,
+  not a per-administration amount. Zero for intramuscular-only regimens and for placebo.
+source_aliases:
+- alias: DOSE_IV
+  note: '`DOSE_IV` -- Du 2019 Methods, Pharmacokinetic Exposure (`DOSE_IV,i`, "the
+    total intravenous dose for patient i received"); the source NMTRAN column name
+    is not separately reported.'
+  from: bullet
+example_models: Du_2019_magnesiumSulfate_eclampsia.R
+notes: 'Reference: enters a closed-form exposure metric `AUC = (DOSE_MGSO4_IV_G +
+  F * DOSE_MGSO4_IM_G) * 1000 * 0.098612 / CL`, uncentred, after conversion to milligrams
+  of elemental magnesium. Member of the `DOSE_<DRUG>_<ROUTE>_<UNITS>` auto-approve
+  family, route-qualified on the precedent of `DOSE_BPN_SL_MG` and for the same reason:
+  the founding model''s exposure metric weights the intramuscular route by a bioavailability
+  of 0.862 and the intravenous route by 1, so an unqualified dose column would be
+  ambiguous. **The unit token is the SALT, not elemental magnesium.** Clinical magnesium
+  sulfate regimens are universally prescribed in grams of MgSO4-7H2O, and the founding
+  paper''s Table 1 footnote pins the relationship ("Dosage form in simulated dosing
+  regimen was MgSO4-7H2O, which contains ~10% of magnesium"), so the column carries
+  what a clinician writes and the model does the 0.098612 g/g conversion internally.
+  A future extraction that reports elemental-magnesium doses, or anhydrous MgSO4,
+  must register its own sibling rather than overload this name -- the three differ
+  by about a factor of 10 and 1.2 respectively. Distinct from the rxode2/nlmixr2 event
+  column `amt`, which is not readable from `model` and in any case carries a per-administration
+  rather than a per-course amount; the founding model has no dose events at all.'
+gloss: canonical for the total intravenous magnesium sulfate dose over a treatment
+  course
+section: In-vitro signaling-network perturbation inputs

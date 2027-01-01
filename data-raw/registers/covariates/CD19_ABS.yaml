@@ -1,0 +1,39 @@
+names:
+- CD19_ABS
+type: continuous
+scope: general
+scope_qualifier: the absolute CD19+ B-cell count is the standard flow-cytometry biomarker
+  of circulating B-cell burden and is expected to reuse across anti-CD20 / anti-CD79b
+  / anti-CD22 popPK extractions where the source paper carries the count as an exogenous
+  exposure covariate rather than as a modelled PD state.
+units: cells/mm^3
+description: 'Absolute peripheral-blood CD19+ B-lymphocyte count. Baseline or time-varying;
+  document the time resolution per model via `covariateData[[CD19_ABS]]$notes`. Used
+  as a continuous target-antigen-burden / B-cell-mediated-clearance biomarker in anti-CD20
+  (rituximab, ofatumumab, obinutuzumab) and other B-cell-targeted antibody popPK models,
+  where the therapeutic mAb elimination increases with the size of the on-target B-cell
+  pool via target-mediated drug disposition. Units: equivalently cells/uL; the two
+  labels are numerically equivalent.'
+source_aliases:
+- alias: CD19
+  note: '`CD19` -- bare-name source-paper column; common in clinical-PK papers (Lioger
+    2017 prints "CD19+ count" throughout Methods, Results, and Table 2).'
+  from: bullet
+- alias: CD19_COUNT
+  note: '`CD19_COUNT` -- explicit-suffix variant.'
+  from: bullet
+example_models: Lioger_2017_rituximab.R
+notes: 'Reference: enters as a centred power term `(CD19_ABS / ref)^exponent` against
+  a population reference. Document the form and reference value in each model''s `covariateData[[CD19_ABS]]$notes`.
+  Distinct from `BLBCELL` (baseline-only CD19+ B-cell count used as a *baseline* covariate
+  in ofatumumab / polatuzumab vedotin PK-PD models, where the count is measured prior
+  to first dose only) -- `CD19_ABS` is the general canonical for CD19+ counts that
+  are carried as time-varying exogenous covariates measured at multiple visits. `BLBCELL`''s
+  notes ("Distinct from a *time-varying* B cell count, which is the PD response variable
+  rather than a covariate") reflected the earlier register where the only registered
+  anti-CD20 CD19+ use case was baseline; `CD19_ABS` fills the exogenous time-varying
+  covariate slot (analogous to how `CD4_ABS` covers both baseline and time-varying
+  CD4+ counts). Distinct from a *modelled* time-varying B-cell state, which is a PD
+  response variable and would be encoded as an ODE state, not a covariate column.'
+gloss: canonical for absolute CD19+ B-lymphocyte count
+section: Infectious disease

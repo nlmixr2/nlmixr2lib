@@ -50,13 +50,14 @@ Kang_2020_adalimumab_phase1 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (ADA-positive). NOTE: this model's reference subject is ADA-POSITIVE at a titre of 16, not ADA-negative -- see notes.",
-      notes = "Time-varying. Kang 2020 Equation 5 writes the covariate as ADA-, an indicator taking the value 1 for a negative ADA test and 0 for a positive test; this file carries the canonical ADA_POS orientation and forms the paper's indicator inside model() as (1 - ADA_POS). The reference covariate set for the typical CL/F is an ADA-POSITIVE subject at a titre of 16 (Section 3.2.1), so exp(e_ada_neg_cl) = 0.421 is the multiplicative CL/F factor applied to ADA-negative subjects. Because 95% of subjects were ADA-negative at baseline, a typical ADA-negative 70 kg subject has CL/F = 0.0278 * 0.421 = 0.0117 L/h, which is the value comparable to published adalimumab clearances of about 0.3 L/day.",
+      notes = "Time-varying. Kang 2020 Equation 5 writes the covariate as ADA-, an indicator taking the value 1 for a negative ADA test and 0 for a positive test; this file carries the canonical ADA_POS orientation and forms the paper's indicator inside model() as (1 - ADA_POS). The reference covariate set for the typical CL/F is an ADA-POSITIVE subject at a titre of 16 (Section 3.2.1), so exp(cov_ada_neg_cl) = 0.421 is the multiplicative CL/F factor applied to ADA-negative subjects. Because 95% of subjects were ADA-negative at baseline, a typical ADA-negative 70 kg subject has CL/F = 0.0278 * 0.421 = 0.0117 L/h, which is the value comparable to published adalimumab clearances of about 0.3 L/day.",
       source_name = "ADA-"
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titre, reciprocal-dilution convention",
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 16,
       reference_category = NULL,
       notes = "Time-varying, matched in time to the PK sample. Determined by a 3-tier bridging electrochemiluminescence assay as the lowest 2-fold dilution still giving a positive response, so the values are generally powers of 2 (Kang 2020 Section 2.2). Zero-encoding convention: ADA-NEGATIVE records carry the REFERENCE titre of 16, not 0 and not 1, so that log(ADA_TITER / 16) vanishes and the entire ADA-negative effect is carried by the ADA_POS = 0 indicator. This is the only encoding consistent with the paper's own arithmetic: Table 2 reports (ADA-) * exp(theta7) = 0.421 and Section 3.2.1 states that ADA-negative subjects have 42.1% of the CL/F of subjects at a titre of 16, i.e. exactly the 0.421 factor with no additional titre contribution. model() applies a defensive guard so any ADA_TITER coding on ADA-negative records gives the same result. The titre of 16 was chosen as the reference because it was the commonly observed value and it aided convergence (Section 3.1). Units: powers of 2: 1, 2, 4, 8, 16, 32, ...",
       source_name = "ADA"
@@ -111,15 +112,15 @@ Kang_2020_adalimumab_phase1 <- function() {
 
     # Allometric exponents on body weight, held at the canonical 0.75 / 1
     # rather than estimated.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")    # Section 3.2.1: "coefficients fixed at 0.75 for clearance-related PK parameters and 1 for volume-related parameters"; Table 2 row label (WT/70)^0.75
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")     # Section 3.2.1; Table 2 row label (WT/70)^0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")    # Section 3.2.1; Table 2 row label (WT/70)^1
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vp/F (unitless)")    # Section 3.2.1; Table 2 row label (WT/70)^1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")    # Section 3.2.1: "coefficients fixed at 0.75 for clearance-related PK parameters and 1 for volume-related parameters"; Table 2 row label (WT/70)^0.75
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")     # Section 3.2.1; Table 2 row label (WT/70)^0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")    # Section 3.2.1; Table 2 row label (WT/70)^1
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vp/F (unitless)")    # Section 3.2.1; Table 2 row label (WT/70)^1
 
     # Anti-drug-antibody effects on CL/F (Equation 5 terms theta7 and theta8).
     # The reference is an ADA-POSITIVE subject at a titre of 16.
-    e_ada_neg_cl   <- log(0.421) ; label("Effect of a negative ADA test on log CL/F versus an ADA titre of 16, log-scale (unitless)")  # Table 2: (ADA-) * exp(theta7) = 0.421 (95% CI 0.399, 0.444); Section 3.2.1 "Subjects with negative ADA test had approximately 42.1% (39.9%, 44.4%) of CL/F in subjects with ADA titre value of 16"
-    e_ada_titer_cl <- 0.242      ; label("Power exponent on (ADA_TITER/16) for CL/F (unitless)")                              # Table 2: (ADA/16)^theta8 = 0.242 (95% CI 0.229, 0.255)
+    cov_ada_neg_cl   <- log(0.421) ; label("Effect of a negative ADA test on log CL/F versus an ADA titre of 16, log-scale (unitless)")  # Table 2: (ADA-) * exp(theta7) = 0.421 (95% CI 0.399, 0.444); Section 3.2.1 "Subjects with negative ADA test had approximately 42.1% (39.9%, 44.4%) of CL/F in subjects with ADA titre value of 16"
+    cov_ada_titer_cl <- 0.242      ; label("Power exponent on (ADA_TITER/16) for CL/F (unitless)")                              # Table 2: (ADA/16)^theta8 = 0.242 (95% CI 0.229, 0.255)
 
     # IIV: full 5x5 block on log CL/F, log Vc/F, log Q/F, log Vp/F and log ka.
     # Table 2 reports variances (IIV rows) and covariances (COV rows)
@@ -167,11 +168,11 @@ Kang_2020_adalimumab_phase1 <- function() {
 
     # 2. Individual parameters. Allometry is on the 70 kg reference subject.
     cl <- exp(lcl + etalcl +
-                e_ada_neg_cl * (1 - ADA_POS) +
-                e_ada_titer_cl * log(adaTitreRatio)) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+                cov_ada_neg_cl * (1 - ADA_POS) +
+                cov_ada_titer_cl * log(adaTitreRatio)) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
 

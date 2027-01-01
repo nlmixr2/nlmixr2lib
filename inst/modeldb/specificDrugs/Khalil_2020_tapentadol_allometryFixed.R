@@ -121,15 +121,15 @@ Khalil_2020_tapentadol_allometryFixed <- function() {
     # ---- Maturation ---------------------------------------------------------
     # CL = CLTV * PMA / (PMA + PMA50) * (WT/70)^n  (Methods equation 1); the
     # Hill exponent on PMA is fixed to 1 in both final models.
-    ltm50_cl <- log(34.8); label("Postmenstrual age at 50% CL maturation, PMA50 (week)") # Table 3 fixed-exponent model: PMA50 = 34.8 wks (RSE 20.8%; bootstrap 22.4-51.2)
+    ltmat50 <- log(34.8); label("Postmenstrual age at 50% CL maturation, PMA50 (week)") # Table 3 fixed-exponent model: PMA50 = 34.8 wks (RSE 20.8%; bootstrap 22.4-51.2)
     hill_mat <- fixed(1); label("Hill exponent of the CL maturation function (unitless)") # Table 3: HILL exponent = 1 FIXED
     # F = Fadult * (1 + exp(-k * PNA))  (Methods equation 3; the minus sign is
     # dropped by text extraction and confirmed on the rendered equation).
-    e_pna_fdepot <- 0.122; label("Rate constant k of the postnatal-age decay of oral bioavailability (1/week)") # Table 3 fixed-exponent model: k = 0.122 wks^-1 (RSE 29.1%; bootstrap 0.068-1.657)
+    cov_pna_fdepot <- 0.122; label("Rate constant k of the postnatal-age decay of oral bioavailability (1/week)") # Table 3 fixed-exponent model: k = 0.122 wks^-1 (RSE 29.1%; bootstrap 0.068-1.657)
 
     # ---- Allometric exponents (fixed to theory) -----------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 3: Exponent CL-WT = 0.75 FIXED
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Table 3: Exponent V-WT = 1 FIXED
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 3: Exponent CL-WT = 0.75 FIXED
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Table 3: Exponent V-WT = 1 FIXED
 
     # ========================================================================
     # IIV: Pi = PTV * exp(eta_i) (Methods equation 4). Table 3 reports omega^2
@@ -154,15 +154,15 @@ Khalil_2020_tapentadol_allometryFixed <- function() {
     pna_wk <- PNA * 30.4375 / 7
 
     # Methods equation 1: hyperbolic PMA maturation times allometric weight.
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mat_cl <- PAGE^hill_mat / (PAGE^hill_mat + tm50_cl^hill_mat)
-    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^cov_wt_cl
     # Methods equation 2.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     # Methods equation 3: F is twice Fadult at birth and decays to Fadult.
-    fdepot <- exp(lfdepot) * (1 + exp(-e_pna_fdepot * pna_wk))
+    fdepot <- exp(lfdepot) * (1 + exp(-cov_pna_fdepot * pna_wk))
 
     kel <- cl / vc
 

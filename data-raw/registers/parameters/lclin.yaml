@@ -1,0 +1,10 @@
+names:
+- lclin
+type: log-transformed-pk
+role: Influx clearance from plasma central to a tissue extracellular-fluid compartment
+  (volume / time). Drives unbound-drug delivery into brain / tumor ECF in physiological
+  CNS-distribution popPK models.
+example_models: Campagne_2019_cyclophosphamide_mouse.R
+notes: Paired with `lclef` (efflux) and an `ecf` compartment.
+gloss: canonical log-transformed plasma-to-tissue influx clearance
+section: Log-transformed structural PK parameters

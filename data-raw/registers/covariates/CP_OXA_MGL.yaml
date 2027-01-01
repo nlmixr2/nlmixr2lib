@@ -1,0 +1,33 @@
+names:
+- CP_OXA_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Instantaneous plasma concentration of oxaliplatin supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in PD-only platelet-dynamics / myelosuppression models that consume an upstream
+  oxaliplatin popPK trajectory as input. Units: equivalent to ug/mL; oxaliplatin MW
+  = 397.29 g/mol, so 1 mg/L = 2.52 umol/L.'
+source_aliases:
+- alias: Cp
+  note: '`Cp` (Perez-Ruixo 2015 The AAPS Journal Methods and Eq. 8 symbol for the
+    oxaliplatin plasma concentration driving E_drug) -- used in `PerezRuixo_2015_oxaliplatin_platelet_dynamics.R`.'
+  from: bullet
+example_models: PerezRuixo_2015_oxaliplatin_platelet_dynamics.R
+notes: 'Reference: enters as a power-function term in the platelet-dynamics drug-effect
+  expression `E_drug = alpha * CP_OXA_MGL^beta`. Set to 0 outside the drug-exposure
+  window (e.g., pre-HIO or CRS-alone patients). Reference values observed: hyperthermic
+  intraperitoneal oxaliplatin (HIO) administered at 200 mg/L initial peritoneal concentration
+  for 30 min gives typical plasma Cmax ~1 mg/L with half-life ~14 h (Perez-Ruixo 2013
+  Cancer Chemother Pharmacol 71:693-704). Specific scope; oxaliplatin-specific. The
+  drug-specific naming follows the `CP_<drug>_<units>` precedent from `CP_MGL` (general
+  docetaxel-family form), `CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`,
+  `CP_RIF_UM`, `CP_GDC_UM`, `CP_REM_NGML`, and `CP_GLASDEGIB_NGML`. The paper uses
+  `Cp` as the paper-symbol; renamed to `CP_OXA_MGL` in the register per the naming
+  pattern. The natural input source is a coupled oxaliplatin popPK simulation (Perez-Ruixo
+  2013 Cancer Chemother Pharmacol; not available when this model was built); users
+  can either digitise Cp trajectories from Figure 5 of Perez-Ruixo 2015 or simulate
+  a placeholder monoexponential decline with typical HIO parameters.'
+gloss: canonical for instantaneous oxaliplatin plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

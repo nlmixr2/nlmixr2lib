@@ -250,13 +250,13 @@ Ndzamba_2025_ethambutol <- function() {
     lvp <- log(564)
     label("Apparent peripheral volume Vp/F at WT 57 kg (L)") # Table 2 Peripheral volume 564 L (489-663); THETA 8
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on fat-free mass for CL/F (unitless)") # Methods: exponents fixed to 0.75 for clearances; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent on fat-free mass for Vc/F (unitless)") # Methods: exponents fixed to 1 for volumes; control stream ALLMV_FFM = (FFM/TVFFM)
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent on total body weight for Q/F (unitless)") # Methods: exponents fixed to 0.75 for clearances; control stream ALLMCL_WT = (WT/TVWT)**0.75
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent on total body weight for Vp/F (unitless)") # Methods: exponents fixed to 1 for volumes; control stream ALLMV_WT = (WT/TVWT)
 
     # Absorption: four explicit transit compartments at ktr = (NN + 1)/MTT
@@ -265,19 +265,19 @@ Ndzamba_2025_ethambutol <- function() {
     label("Absorption rate constant ka from the absorption compartment (1/h)") # Table 2 Absorption rate constant 0.877 1/h (0.755-1.02); THETA 3
     lmtt <- log(0.717)
     label("Mean transit time MTT with e-275 Rifafour (h)") # Table 2 Mean transit time 0.717 h (0.641-0.788); THETA 7
-    lnn <- fixed(log(3))
+    lntr <- fixed(log(3))
     label("Number of transit compartments NN; the chain has NN + 1 compartments (unitless)") # Table 2 Transit compartments (NN) 3 (FIXED); THETA 12
     lfdepot <- fixed(log(1))
     label("Oral bioavailability F with e-275 Rifafour (unitless)") # Table 2 Bioavailability (F) 1 (FIXED); THETA 4
 
     # Formulation effects, control stream TVBIO = THETA(4)*(1 + THETA(14)) and
     # TVMTT = THETA(7)*(1 + THETA(15)) when FORM = 2 (Antib-4).
-    e_form_antib4_fdepot <- 0.260
+    cov_form_antib4_fdepot <- 0.260
     label("Fractional change in F with Antib-4 vs e-275 Rifafour (unitless)") # Table 2 Antib-4 formulation effect on bioavailability +26.0% (12.0-41.3); THETA 14
-    e_form_antib4_mtt <- 0.371
+    cov_form_antib4_mtt <- 0.371
     label("Fractional change in MTT with Antib-4 vs e-275 Rifafour (unitless)") # Table 2 Antib-4 formulation effect on mean transit time +37.1% (10.7-76.5); THETA 15
 
-    e_selfadmin_iov <- 2.20
+    cov_selfadmin_iov <- 2.20
     label("Multiplier on the between-occasion etas of ka, F and MTT for an unobserved dose (unitless)") # Table 2 Scaling factor for BOV of unobserved doses 2.20 (1.92-2.49); THETA 13
 
     # Random effects. Table 2 footnote e prints 'CV% = omega2 x 100', but the
@@ -350,7 +350,7 @@ Ndzamba_2025_ethambutol <- function() {
 
     # Unobserved doses inflate the between-occasion etas of all absorption
     # parameters, per $PK 'IF (OBSERVED==0) THEN BOVKA = BOVKA*ExtraBOV ...'.
-    iov_scale <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
     # 2. Fat-free mass (Janmahasatian 2005), WT in kg and height in metres;
     # the constants select on sex as in the control stream.
@@ -360,21 +360,21 @@ Ndzamba_2025_ethambutol <- function() {
     ffm <- (ffm_whsmax * htm^2 * WT) / (ffm_whs50 * htm^2 + WT)
 
     # 3. Formulation factors (1 for e-275 Rifafour).
-    f_form <- 1 + e_form_antib4_fdepot * FORM_EMB_ANTIB4
-    mtt_form <- 1 + e_form_antib4_mtt * FORM_EMB_ANTIB4
+    f_form <- 1 + cov_form_antib4_fdepot * FORM_EMB_ANTIB4
+    mtt_form <- 1 + cov_form_antib4_mtt * FORM_EMB_ANTIB4
 
     # 4. Individual parameters. FFM scales the central parameters and total
     # body weight the peripheral ones.
-    cl <- exp(lcl + etalcl) * (ffm / 42)^e_ffm_cl
-    vc <- exp(lvc) * (ffm / 42)^e_ffm_vc
-    q <- exp(lq) * (WT / 57)^e_wt_q
-    vp <- exp(lvp) * (WT / 57)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (ffm / 42)^cov_ffm_cl
+    vc <- exp(lvc) * (ffm / 42)^cov_ffm_vc
+    q <- exp(lq) * (WT / 57)^cov_wt_q
+    vp <- exp(lvp) * (WT / 57)^cov_wt_vp
     ka <- exp(lka + iov_ka * iov_scale)
     mtt <- exp(lmtt + iov_mtt * iov_scale) * mtt_form
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * f_form
 
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp

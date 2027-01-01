@@ -1,0 +1,41 @@
+names:
+- URINE_VOL_INTERVAL
+type: continuous
+scope: general
+units: mL
+description: 'Volume of urine actually collected during the urine recovery interval
+  that a urinary observation belongs to, in mL. Time-varying: one value per collection
+  interval, changing whenever the interval changes. Its role is to convert a modelled
+  cumulative urinary AMOUNT into the urinary CONCENTRATION the assay reports -- `Curine
+  = A_urine / URINE_VOL_INTERVAL` -- so it appears in an OBSERVATION equation, not
+  as a covariate effect on a structural parameter. A value of `0` means no urine was
+  produced in the interval (anuria) and there is consequently no urinary concentration
+  to observe; models must guard the division.'
+source_aliases:
+- alias: UVol
+  note: '`UVol` -- Butragueno-Laiseca 2024 Methods, Base population model: "CUr was
+    obtained as AUr/UVol, where UVol is the measured volume of urine excreted in each
+    urine recovery interval". Same quantity in mL, no value transformation.'
+  from: bullet
+example_models:
+- ButraguenoLaiseca_2024_meropenem.R
+- Trang_2021_meropenem.R
+- Trang_2021_vaborbactam.R
+- Nayak_2021_rivipansel.R
+- Edwina_2023_fosfomycin.R
+- Wu_2023_paracetamol.R
+- Wallenburg_2022_piperacillin_tazobactam.R
+notes: 'Reference: a per-record divisor, not a centered or normalized covariate effect.
+  No reference value applies. Deliberately NOT folded into either existing urine canonical,
+  both of which were checked before ratification. `URINE_VOL_24H` is fixed to a 24-hour
+  window and is used as a renal-function DESCRIPTOR (an anuria / oliguria / preserved-diuresis
+  marker feeding a clearance covariate), whereas this column is the collection volume
+  of one short PK recovery interval and feeds an observation equation. `URINE_FLOW`
+  is an instantaneous RATE in mL/h whose own entry explicitly warns against reuse
+  under different effect semantics. The two are related -- `URINE_VOL_INTERVAL` divided
+  by the interval duration is a urine flow -- but the interval duration is not itself
+  a column, so deriving one from the other at ingestion time would be lossy. Scope
+  promoted to general once a second paper (Trang 2021) fitted urinary concentrations
+  from interval collections.'
+gloss: canonical for urine volume collected in a single urine recovery interval
+section: Renal / hepatic function

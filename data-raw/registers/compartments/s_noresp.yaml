@@ -1,0 +1,19 @@
+names:
+- s_noresp
+role: Probability of the non-response state (below the lowest response threshold of
+  the endpoint, for example below ACR20) in a continuous-time Markov model of a categorical
+  clinical response; dimensionless. Initialised to 1 when every patient starts as
+  a non-responder.
+source_aliases:
+- alias: '0'
+  note: state `0` -- Toyoshima 2021 Figure 1A ('ACR20=0'); no-response state of Mohamed
+    2019 Figure 1.
+  from: header
+example_models:
+- Toyoshima_2021_peficitinib_acr20.R
+- Mohamed_2019_upadacitinib_mtxir.R
+- Mohamed_2019_upadacitinib_tnfir.R
+notes: 'Endpoint-neutral: the response states above it carry the endpoint name (`s_acr20`,
+  ...).'
+gloss: 'canonical CTMM state: probability of being a clinical non-responder'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

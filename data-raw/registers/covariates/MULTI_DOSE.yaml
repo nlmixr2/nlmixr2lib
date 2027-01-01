@@ -1,0 +1,27 @@
+names:
+- MULTI_DOSE
+type: binary
+scope: general
+units: (binary)
+description: 1 = record within a repeated-dose regimen after its first dose, 0 = record
+  from a single-dose administration or from the first dose of a regimen. Applies whatever
+  the population (healthy volunteers in multiple-ascending-dose studies as well as
+  patients). Per-record indicator.
+reference_category: 0 (single or first dose).
+source_aliases:
+- alias: MULTI
+  note: '`MULTI` -- Wojciechowski 2022 Online Resource 2 (`Single or multiple dosing
+    (0 = single dose, 1 = repeated dose)`).'
+  from: bullet
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wang_2024_leritrelvir.R
+- Stepniewska_2009_artesunate.R
+- Stepniewska_2009_artesunate_activity.R
+notes: 'The population-independent form of [[MULTI_DOSE_PT]], whose 0 side explicitly
+  includes healthy-volunteer records. Use `MULTI_DOSE_PT` only when a source restricts
+  the contrast to the multiple-dose phase in patients. Carry it as a data column rather
+  than deriving it from time when the source does: a time-derived flag cannot tell
+  a single-dose subject''s post-dose records from a repeated-dose subject''s.'
+gloss: canonical for repeated-dosing indicator
+section: Formulation / assay / study

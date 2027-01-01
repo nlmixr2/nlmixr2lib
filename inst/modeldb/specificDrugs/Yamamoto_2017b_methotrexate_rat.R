@@ -83,20 +83,20 @@ Yamamoto_2017b_methotrexate_rat <- function() {
     lvp2 <- log(114); label("Peripheral 2 volume V_PER2 (mL)") # Table III VPER2 114 (RSE 6.60%)
 
     # ---- Brain distribution (Table III) ----
-    lclin <- log(0.00109); label("One-way clearance from plasma to brain ECF Q_PL_ECF (mL/min)") # Table III QPL_ECF 0.00109 (RSE 10.6%)
+    lcl_plasma_brain_ecf <- log(0.00109); label("One-way clearance from plasma to brain ECF Q_PL_ECF (mL/min)") # Table III QPL_ECF 0.00109 (RSE 10.6%)
     lq_diff <- log(0.0598); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table III QDIFF 0.0598 (RSE 9.30%)
     lcl_csf <- log(0.105); label("One-way efflux clearance from lateral-ventricle CSF to plasma Q_LV_PL (mL/min)") # Table III QLV_PL 0.105 (RSE 10.6%)
 
     # Probenecid effects, Eq. 3: P = P_PAT * (1 + theta * CONMED_PROBENECID)
-    e_conmed_probenecid_clin <- 4.09; label("Fractional increase in Q_PL_ECF with probenecid (fraction)") # Table III impact on QPL_ECF 4.09 (RSE 3.7%), footnote a probenecid
-    e_conmed_probenecid_cl_csf <- 0.410; label("Fractional increase in Q_LV_PL with probenecid (fraction)") # Table III impact on QLV_PL 0.410 (RSE 16.0%), footnote a probenecid
+    cov_conmed_probenecid_cl_plasma_brain_ecf <- 4.09; label("Fractional increase in Q_PL_ECF with probenecid (fraction)") # Table III impact on QPL_ECF 4.09 (RSE 3.7%), footnote a probenecid
+    cov_conmed_probenecid_cl_csf <- 0.410; label("Fractional increase in Q_LV_PL with probenecid (fraction)") # Table III impact on QLV_PL 0.410 (RSE 16.0%), footnote a probenecid
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
-    v_brain_csf_lv <- fixed(0.05); label("Lateral-ventricle CSF volume V_LV (mL)") # Table III VLV 0.05 FIX
-    v_brain_csf_tfv <- fixed(0.05); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table III VTFV 0.05 FIX
-    v_brain_csf_cm <- fixed(0.017); label("Cisterna-magna CSF volume V_CM (mL)") # Table III VCM 0.017 FIX
-    v_brain_csf_sas <- fixed(0.18); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table III VSAS 0.18 FIX
+    v_lateral_ventricle <- fixed(0.05); label("Lateral-ventricle CSF volume V_LV (mL)") # Table III VLV 0.05 FIX
+    v_third_fourth_ventricle <- fixed(0.05); label("Third + fourth ventricle CSF volume V_TFV (mL)") # Table III VTFV 0.05 FIX
+    v_cisterna_magna <- fixed(0.017); label("Cisterna-magna CSF volume V_CM (mL)") # Table III VCM 0.017 FIX
+    v_subarachnoid_space <- fixed(0.18); label("Subarachnoid-space CSF volume V_SAS (mL)") # Table III VSAS 0.18 FIX
 
     # ---- Residual error (Table III; proportional, Eq. 7) ----
     propSd <- 0.522; label("Proportional residual SD, plasma (fraction)") # Table III sigma_plasma 0.522 (RSE 7.00%)
@@ -112,26 +112,26 @@ Yamamoto_2017b_methotrexate_rat <- function() {
     vp <- exp(lvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
-    clin <- exp(lclin) * (1 + e_conmed_probenecid_clin * CONMED_PROBENECID)
-    cl_csf <- exp(lcl_csf) * (1 + e_conmed_probenecid_cl_csf * CONMED_PROBENECID)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + cov_conmed_probenecid_cl_plasma_brain_ecf * CONMED_PROBENECID)
+    cl_csf <- exp(lcl_csf) * (1 + cov_conmed_probenecid_cl_csf * CONMED_PROBENECID)
     q_diff <- exp(lq_diff)
 
     C_PL <- central / vc
     C_ECF <- brain_ecf / v_brain_ecf
-    C_LV <- brain_csf_lv / v_brain_csf_lv
-    C_TFV <- brain_csf_tfv / v_brain_csf_tfv
-    C_CM <- brain_csf_cm / v_brain_csf_cm
-    C_SAS <- brain_csf_sas / v_brain_csf_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     d/dt(central) <- -cl * C_PL - q * C_PL + q / vp * peripheral1 -
       q2 * C_PL + q2 / vp2 * peripheral2 -
-      clin * C_PL + q_diff * C_SAS + cl_csf * C_LV
+      cl_plasma_brain_ecf * C_PL + q_diff * C_SAS + cl_csf * C_LV
     d/dt(peripheral1) <- q * C_PL - q / vp * peripheral1
     d/dt(peripheral2) <- q2 * C_PL - q2 / vp2 * peripheral2
 
     # Brain ECF and CSF compartments in series (Fig. 2), with the
     # lateral-ventricle efflux to plasma (dashed arrow Q_LV_PL)
-    d/dt(brain_ecf) <- clin * C_PL - q_diff * C_ECF
+    d/dt(brain_ecf) <- cl_plasma_brain_ecf * C_PL - q_diff * C_ECF
     d/dt(brain_csf_lv) <- q_diff * C_ECF - q_diff * C_LV - cl_csf * C_LV
     d/dt(brain_csf_tfv) <- q_diff * C_LV - q_diff * C_TFV
     d/dt(brain_csf_cm) <- q_diff * C_TFV - q_diff * C_CM

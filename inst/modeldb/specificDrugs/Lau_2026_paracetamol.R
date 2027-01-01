@@ -19,6 +19,13 @@ Lau_2026_paracetamol <- function() {
   # the gut wall on the same footing as a fresh oral dose. It is therefore a
   # second absorption depot in the blessed depot<n> family, not a route-specific
   # depot_<route>.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf",
+    "ldgb"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "umol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),
@@ -117,7 +124,7 @@ Lau_2026_paracetamol <- function() {
 
     # ---- Parent paracetamol disposition and absorption ----------------
     lvc            <- log(53.7)     ; label("Paracetamol central volume at LBW = 65.2 kg (L)")                          # Table 2 V_PCM,LBW 65.2 kg = 53.7 L (RSE 3.2%, 95% CI 50.2-57.0); control stream THETA(1)
-    e_lbm_vc       <- 1.00          ; label("Power exponent of LBW on paracetamol central volume (unitless)")                      # Table 2 exponent N = 1.00 (RSE 14.2%, 95% CI 0.73-1.28); control stream THETA(17)
+    cov_lbm_vc       <- 1.00          ; label("Power exponent of LBW on paracetamol central volume (unitless)")                      # Table 2 exponent N = 1.00 (RSE 14.2%, 95% CI 0.73-1.28); control stream THETA(17)
     lka            <- log(0.0531)   ; label("First-order oral absorption rate constant ka (1/min)")                     # Table 2 ka = 0.0531 1/min (RSE 12.3%, 95% CI 0.0415-0.0667); control stream THETA(2). Table 2 prints the unit as min^-1 and the control stream is minute-based; Results 3.2.1 quotes the same number as 0.0531 h^-1, which is a units typo in the narrative (see vignette Errata)
     lfdepot        <- log(0.745)    ; label("Fraction of the oral dose absorbed Fa; bioavailability on depot (fraction)")         # Table 2 Fa = 0.745 (RSE 3.3%, 95% CI 0.699-0.792); control stream THETA(3) applied as F1 on the oral dosing compartment
     lka2           <- log(0.00312)  ; label("Reabsorption rate constant of enterohepatically recirculated PCM ka2 (1/min)") # Table 2 ka2 = 0.00312 1/min (RSE 8.2%, 95% CI 0.0025-0.0035); control stream THETA(24)
@@ -127,12 +134,12 @@ Lau_2026_paracetamol <- function() {
     # follow the expected hierarchy glucuronidation > sulphation >
     # oxidation (Results 3.2.1).
     lclint_gluc          <- log(0.300)  ; label("Intrinsic hepatic clearance to PCM-GLU at LBW = 65.2 kg (L/min)")       # Table 2 CL_H GLU,LBW 65.2 kg = 0.300 L/min (RSE 4.2%, 95% CI 0.278-0.327); control stream THETA(4)
-    e_lbm_clint_gluc     <- 0.888       ; label("Power exponent of LBW on the glucuronidation intrinsic hepatic clearance (unitless)") # Table 2 exponent O = 0.888 (RSE 16.3%, 95% CI 0.61-1.18); control stream THETA(19)
+    cov_lbm_clint_gluc     <- 0.888       ; label("Power exponent of LBW on the glucuronidation intrinsic hepatic clearance (unitless)") # Table 2 exponent O = 0.888 (RSE 16.3%, 95% CI 0.61-1.18); control stream THETA(19)
     lclint_sulf          <- log(0.0667) ; label("Intrinsic hepatic clearance to PCM-SUL at LBW = 65.2 kg (L/min)")       # Table 2 CL_H SUL,LBW 65.2 kg = 0.0667 L/min (RSE 4.4%, 95% CI 0.0608-0.0725); control stream THETA(5)
-    e_lbm_clint_sulf     <- fixed(0)    ; label("Power exponent of LBW on the sulphation intrinsic hepatic clearance (unitless)") # Control stream THETA(20) '0 FIX'; Results 3.2.1: 'We did not find a statistically significant effect of LBW on ... CL_H,int of PCM to PCM-SUL, as was previously identified in Study 3'
+    cov_lbm_clint_sulf     <- fixed(0)    ; label("Power exponent of LBW on the sulphation intrinsic hepatic clearance (unitless)") # Control stream THETA(20) '0 FIX'; Results 3.2.1: 'We did not find a statistically significant effect of LBW on ... CL_H,int of PCM to PCM-SUL, as was previously identified in Study 3'
     lclint_cysmer        <- log(0.0417) ; label("Intrinsic hepatic clearance to PCM-CYS & PCM-MER at LBW = 65.2 kg (L/min)") # Table 2 CL_H CYS,LBW 65.2 kg = 0.0417 L/min (RSE 7.9%, 95% CI 0.0359-0.0486); control stream THETA(6)
-    e_lbm_clint_cysmer   <- 1.36        ; label("Power exponent of LBW on the oxidative intrinsic hepatic clearance (unitless)")    # Table 2 exponent P = 1.36 (RSE 16.9%, 95% CI 0.94-1.82); control stream THETA(21)
-    e_study_chen_clint_cysmer <- 1.94   ; label("Study 2 (Chen) multiplier on the oxidative intrinsic hepatic clearance (unitless)") # Table 2 factor R = 1.94 (RSE 13.0%, 95% CI 1.50-2.48); control stream THETA(29), entering as LTVCHCYS = log(THETA(6)) + FLG1*log(THETA(29))
+    cov_lbm_clint_cysmer   <- 1.36        ; label("Power exponent of LBW on the oxidative intrinsic hepatic clearance (unitless)")    # Table 2 exponent P = 1.36 (RSE 16.9%, 95% CI 0.94-1.82); control stream THETA(21)
+    cov_study_chen_clint_cysmer <- 1.94   ; label("Study 2 (Chen) multiplier on the oxidative intrinsic hepatic clearance (unitless)") # Table 2 factor R = 1.94 (RSE 13.0%, 95% CI 1.50-2.48); control stream THETA(29), entering as LTVCHCYS = log(THETA(6)) + FLG1*log(THETA(29))
 
     # ---- Gut wall (intestinal CYP2E1 metabolism) ----------------------
     # CL_G,int is estimated as a fraction of the oxidative CL_H,int
@@ -145,13 +152,13 @@ Lau_2026_paracetamol <- function() {
     lclperm        <- fixed(log(3.79)); label("Permeability clearance through the enterocytes CL_perm (L/min)")           # Table 2 / Table S1 CL_perm = 3.79 L/min fixed = P_app * A with P_app 31.6e-6 cm/s and A 200 m^2, citing Faassen 2003 (Table S1 reference 3); control stream THETA(9) '3.79 FIX'
 
     # ---- Fixed semi-physiological volumes (Table S1, Frechen 2013) ----
-    lvh            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
-    lvpv           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
-    lvgw           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
+    lv_liver            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
+    lv_portal_vein           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
+    lv_gut_wall           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
 
     # ---- Metabolite disposition ---------------------------------------
     lvc_gluc       <- log(26.8)       ; label("PCM-GLU volume of distribution at TBW = 130.9 kg (L)")                     # Table 2 V_PCM-GLU,TBW 130.9 kg = 26.8 L (RSE 4.3%, 95% CI 24.6-29.1); control stream THETA(10)
-    e_wt_vc_gluc   <- 0.485           ; label("Power exponent of TBW on the PCM-GLU volume of distribution (unitless)")              # Table 2 exponent S = 0.485 (RSE 18.1%, 95% CI 0.301-0.646); control stream THETA(18)
+    cov_wt_vc_gluc   <- 0.485           ; label("Power exponent of TBW on the PCM-GLU volume of distribution (unitless)")              # Table 2 exponent S = 0.485 (RSE 18.1%, 95% CI 0.301-0.646); control stream THETA(18)
     lvc_sulf       <- fixed(log(5.66)); label("PCM-SUL central volume of distribution (L)")                               # Table 2 V_PCM-SUL,central = V_PCM-SUL,peripheral = 5.66 L fixed on the basis of van Rongen 2016; Table S1 same; control stream THETA(11) '5.66 FIX'
     lvp_sulf       <- fixed(log(5.66)); label("PCM-SUL peripheral volume of distribution; equal to central (L)")          # Table S1 V_central,sulfate = V_peripheral,sulfate; control stream 'V8=V4'
     lq_sulf        <- log(0.695)      ; label("PCM-SUL inter-compartmental clearance Q (L/min)")                          # Table 2 Q = 0.695 L/min (RSE 22.5%, 95% CI 0.472-1.11); control stream THETA(13)
@@ -159,12 +166,12 @@ Lau_2026_paracetamol <- function() {
 
     # ---- Metabolite elimination clearances ----------------------------
     lcle_gluc               <- log(0.193) ; label("PCM-GLU elimination clearance at LBW = 65.2 kg (L/min)")               # Table 2 CL_E GLU = 0.193 L/min (RSE 3.6%, 95% CI 0.181-0.208); control stream THETA(14)
-    e_lbm_cle_gluc          <- 0.537      ; label("Power exponent of LBW on the PCM-GLU elimination clearance (unitless)")           # Table 2 exponent T = 0.537 (RSE 23.0%, 95% CI 0.287-0.791); control stream THETA(25)
-    e_study_chen_cle_gluc   <- 0.650      ; label("Study 2 (Chen) multiplier on the PCM-GLU elimination clearance (unitless)")       # Table 2 factor U = 0.650 (RSE 8.8%, 95% CI 0.555-0.780); control stream THETA(26)
+    cov_lbm_cle_gluc          <- 0.537      ; label("Power exponent of LBW on the PCM-GLU elimination clearance (unitless)")           # Table 2 exponent T = 0.537 (RSE 23.0%, 95% CI 0.287-0.791); control stream THETA(25)
+    cov_study_chen_cle_gluc   <- 0.650      ; label("Study 2 (Chen) multiplier on the PCM-GLU elimination clearance (unitless)")       # Table 2 factor U = 0.650 (RSE 8.8%, 95% CI 0.555-0.780); control stream THETA(26)
     lcle_sulf               <- log(0.100) ; label("PCM-SUL elimination clearance (L/min)")                                # Table 2 CL_E,SUL = 0.100 L/min (RSE 2.6%, 95% CI 0.096-0.106); control stream THETA(15)
-    e_study_chen_cle_sulf   <- 0.826      ; label("Study 2 (Chen) multiplier on the PCM-SUL elimination clearance (unitless)")       # Table 2 factor W = 0.826 (RSE 5.1%, 95% CI 0.747-0.912); control stream THETA(27)
+    cov_study_chen_cle_sulf   <- 0.826      ; label("Study 2 (Chen) multiplier on the PCM-SUL elimination clearance (unitless)")       # Table 2 factor W = 0.826 (RSE 5.1%, 95% CI 0.747-0.912); control stream THETA(27)
     lcle_cysmer             <- log(0.397) ; label("PCM-CYS & PCM-MER elimination clearance (L/min)")                      # Table 2 CL_E CYS = 0.397 L/min (RSE 7.8%, 95% CI 0.344-0.462); control stream THETA(16)
-    e_study_chen_cle_cysmer <- 1.59       ; label("Study 2 (Chen) multiplier on the PCM-CYS & PCM-MER elimination clearance (unitless)") # Table 2 factor X = 1.59 (RSE 14.9%, 95% CI 1.20-2.11); control stream THETA(28)
+    cov_study_chen_cle_cysmer <- 1.59       ; label("Study 2 (Chen) multiplier on the PCM-CYS & PCM-MER elimination clearance (unitless)") # Table 2 factor X = 1.59 (RSE 14.9%, 95% CI 1.20-2.11); control stream THETA(28)
 
     # ---- Metabolite formation transit rate constants ------------------
     # One transit compartment delays the appearance of each of the two
@@ -222,9 +229,9 @@ Lau_2026_paracetamol <- function() {
     propSd_cysmer <- 0.285   ; label("PCM-CYS & PCM-MER proportional residual SD, Studies 1 and 3 (fraction)")            # Table 2 Proportional error PCM-CYS = 28.5% CV (RSE 6.5%, 95% CI 26.8-30.5); control stream $SIGMA 4, applied only when FLG1 = 0
     addSd_cysmer  <- 0.288   ; label("PCM-CYS & PCM-MER additive residual SD, Study 2 only (umol/L)")                     # Table 2 Additive error PCM-CYS Study 2 = 0.288 umol/L (RSE 12.3%, 95% CI 0.234-0.370); control stream $SIGMA 9, applied only when FLG1 = 1. The Studies 1 and 3 additive component is $SIGMA 8 '0 FIX'
 
-    e_study_chen_resSd        <- 1.87  ; label("Study 2 (Chen) fold increase in the combined paracetamol residual error (unitless)")   # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 2' = 1.87 (RSE 7.7%, 95% CI 1.59-2.16); control stream THETA(39)
-    e_study_papaya_resSd      <- 2.25  ; label("Study 1 (PAPAYA) fold increase in the combined paracetamol residual error (unitless)") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 1' = 2.25 (RSE 6.5%, 95% CI 1.97-2.55); control stream THETA(40)
-    e_study_oral_resSd_gluc   <- 0.872 ; label("Oral studies (1 and 2) fold change in the combined PCM-GLU residual error (unitless)") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM-GLU, Study 1 and 2' = 0.872 (RSE 6.2%, 95% CI 0.77-0.98); control stream THETA(41)
+    cov_study_chen_resSd        <- 1.87  ; label("Study 2 (Chen) fold increase in the combined paracetamol residual error (unitless)")   # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 2' = 1.87 (RSE 7.7%, 95% CI 1.59-2.16); control stream THETA(39)
+    cov_study_papaya_resSd      <- 2.25  ; label("Study 1 (PAPAYA) fold increase in the combined paracetamol residual error (unitless)") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 1' = 2.25 (RSE 6.5%, 95% CI 1.97-2.55); control stream THETA(40)
+    cov_study_oral_resSd_gluc   <- 0.872 ; label("Oral studies (1 and 2) fold change in the combined PCM-GLU residual error (unitless)") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM-GLU, Study 1 and 2' = 0.872 (RSE 6.2%, 95% CI 0.77-0.98); control stream THETA(41)
   })
 
   model({
@@ -242,26 +249,26 @@ Lau_2026_paracetamol <- function() {
     # are applied as X^STUDY_CHEN, reproducing the control stream's
     # log(THETA)*FLG1 additive-on-log-scale form exactly.
     # ------------------------------------------------------------------
-    vc           <- exp(lvc + etalvc) * (LBM / 65.2)^e_lbm_vc
+    vc           <- exp(lvc + etalvc) * (LBM / 65.2)^cov_lbm_vc
     ka           <- exp(lka + etalka)
     fa           <- exp(lfdepot + etalfdepot)
     ka2          <- exp(lka2)
 
-    clint_gluc   <- exp(lclint_gluc   + etalclint_gluc)   * (LBM / 65.2)^e_lbm_clint_gluc
-    clint_sulf   <- exp(lclint_sulf   + etalclint_sulf)   * (LBM / 65.2)^e_lbm_clint_sulf
-    clint_cysmer <- exp(lclint_cysmer + etalclint_cysmer) * (LBM / 65.2)^e_lbm_clint_cysmer *
-                      e_study_chen_clint_cysmer^STUDY_CHEN
+    clint_gluc   <- exp(lclint_gluc   + etalclint_gluc)   * (LBM / 65.2)^cov_lbm_clint_gluc
+    clint_sulf   <- exp(lclint_sulf   + etalclint_sulf)   * (LBM / 65.2)^cov_lbm_clint_sulf
+    clint_cysmer <- exp(lclint_cysmer + etalclint_cysmer) * (LBM / 65.2)^cov_lbm_clint_cysmer *
+                      cov_study_chen_clint_cysmer^STUDY_CHEN
 
-    vc_gluc      <- exp(lvc_gluc + etalvc_gluc) * (WT / 130.9)^e_wt_vc_gluc
+    vc_gluc      <- exp(lvc_gluc + etalvc_gluc) * (WT / 130.9)^cov_wt_vc_gluc
     vc_sulf      <- exp(lvc_sulf)
     vp_sulf      <- exp(lvp_sulf)
     q_sulf       <- exp(lq_sulf)
     vc_cysmer    <- exp(lvc_cysmer)
 
-    cle_gluc     <- exp(lcle_gluc + etalcle_gluc) * (LBM / 65.2)^e_lbm_cle_gluc *
-                      e_study_chen_cle_gluc^STUDY_CHEN
-    cle_sulf     <- exp(lcle_sulf) * e_study_chen_cle_sulf^STUDY_CHEN
-    cle_cysmer   <- exp(lcle_cysmer + etalcle_cysmer) * e_study_chen_cle_cysmer^STUDY_CHEN
+    cle_gluc     <- exp(lcle_gluc + etalcle_gluc) * (LBM / 65.2)^cov_lbm_cle_gluc *
+                      cov_study_chen_cle_gluc^STUDY_CHEN
+    cle_sulf     <- exp(lcle_sulf) * cov_study_chen_cle_sulf^STUDY_CHEN
+    cle_cysmer   <- exp(lcle_cysmer + etalcle_cysmer) * cov_study_chen_cle_cysmer^STUDY_CHEN
 
     ktr_gluc     <- exp(lktr_gluc)
     ktr_cysmer   <- exp(lktr_cysmer)
@@ -272,9 +279,9 @@ Lau_2026_paracetamol <- function() {
     # flow is a fixed fraction of it, so all extraction ratios scale with
     # body size even where no explicit covariate was estimated.
     # ------------------------------------------------------------------
-    vh       <- exp(lvh)
-    vpv      <- exp(lvpv)
-    vgw      <- exp(lvgw)
+    v_liver       <- exp(lv_liver)
+    v_portal_vein      <- exp(lv_portal_vein)
+    v_gut_wall      <- exp(lv_gut_wall)
     clperm   <- exp(lclperm)
 
     co       <- (9119 - exp(9.164 - 0.0291 * WT + 0.000391 * WT^2 -
@@ -346,10 +353,10 @@ Lau_2026_paracetamol <- function() {
     # metabolite.
     # ------------------------------------------------------------------
     absrate <- ka * depot + ka2 * depot2
-    agutw   <- absrate / (qvilli / vgw)
-    apv     <- ((qvilli / vgw) * agutw * fg + (qpv / vc) * central) / (qpv / vpv)
-    ah      <- ((qha / vc) * central + (qpv / vpv) * apv) / (qh / vh)
-    liverin <- (qh / vh) * ah
+    agutw   <- absrate / (qvilli / v_gut_wall)
+    apv     <- ((qvilli / v_gut_wall) * agutw * fg + (qpv / vc) * central) / (qpv / v_portal_vein)
+    ah      <- ((qha / vc) * central + (qpv / v_portal_vein) * apv) / (qh / v_liver)
+    liverin <- (qh / v_liver) * ah
     agutwm  <- egut * agutw
 
     # ------------------------------------------------------------------
@@ -367,7 +374,7 @@ Lau_2026_paracetamol <- function() {
     d/dt(peripheral1_sulf) <-  k_sulf_cp * central_sulf - k_sulf_pc * peripheral1_sulf
     d/dt(transit1_cysmer)  <-  liverin * eh_cysmer - ktr_cysmer * transit1_cysmer
     d/dt(central_cysmer)   <-  ktr_cysmer * transit1_cysmer +
-                               agutwm * (qvilli / vgw) - kel_cysmer * central_cysmer
+                               agutwm * (qvilli / v_gut_wall) - kel_cysmer * central_cysmer
     d/dt(gallbladder)      <-  fgb * liverin * eh_gluc - kgg * gallbladder * gbOpen
     d/dt(depot2)           <-  kgg * gallbladder * gbOpen - ka2 * depot2
 
@@ -393,9 +400,9 @@ Lau_2026_paracetamol <- function() {
     # PCM-CYS & PCM-MER error switches between proportional (Studies 1
     # and 3) and additive (Study 2).
     # ------------------------------------------------------------------
-    resFoldPcm     <- e_study_chen_resSd * STUDY_CHEN +
-                      e_study_papaya_resSd * STUDY_PAPAYA + studyIv
-    resFoldGluc    <- e_study_oral_resSd_gluc * studyOral + studyIv
+    resFoldPcm     <- cov_study_chen_resSd * STUDY_CHEN +
+                      cov_study_papaya_resSd * STUDY_PAPAYA + studyIv
+    resFoldGluc    <- cov_study_oral_resSd_gluc * studyOral + studyIv
     propSdCc       <- propSd        * resFoldPcm
     addSdCc        <- addSd         * resFoldPcm
     propSdCcGluc   <- propSd_gluc   * resFoldGluc

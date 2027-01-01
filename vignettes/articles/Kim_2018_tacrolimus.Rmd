@@ -58,17 +58,17 @@ estimates are the **Integrated model** column of Kim 2018 Table 3.
 | `lvc` (V2/F TAC) | 93 L | Table 3, V2/F (integrated) |
 | `lk23`, `lk32` (TAC distribution) | 0.313, 0.0719 1/h | Table 3, k23 / k32 (integrated) |
 | `ltlag` (TAC lag time) | 0.59 h | Table 3, Lag time (integrated) |
-| `e_cyp3a5_cl` (CYP3A5 on CL/F) | 1.48 | Table 3 + equation (2) |
-| `e_cmpa_cl` (MPA-TAC interaction slope) | 0.0294 mL/ug | Table 3, Interaction + equation (2) |
+| `cov_cyp3a5_cl` (CYP3A5 on CL/F) | 1.48 | Table 3 + equation (2) |
+| `cov_cmpa_cl` (MPA-TAC interaction slope) | 0.0294 mL/ug | Table 3, Interaction + equation (2) |
 | `lka_mpa` (Ka MPA) | 2.29 1/h | Table 3, Ka MPA (integrated) |
 | `lcl_mpa` (CL/F MPA) | 16.3 L/h | Table 3, CL/F MPA (integrated) |
 | `lvc_mpa` (V5/F MPA) | 19.7 L | Table 3, V5/F (integrated) |
 | `lk56`, `lk65` (MPA distribution) | 1.12, 0.131 1/h | Table 3, k56 / k65 (integrated) |
-| `f_mpag` (fraction MPA -> MPAG, fixed) | 0.85 | Table 3, fMPA (fixed) |
+| `fm_mpag` (fraction MPA -> MPAG, fixed) | 0.85 | Table 3, fMPA (fixed) |
 | `lvc_mpag` (V7/F MPAG) | 5.83 L | Table 3, V7/F (integrated) |
 | `lk70` (MPAG elimination) | 0.251 1/h | Table 3, k70 (integrated) |
 | `lehc` (fraction MPAG EHC) | 0.367 | Table 3, EHC + equation (1) |
-| `lk84` (gallbladder emptying) | 18.4 1/h | Table 3, k84 (integrated) |
+| `lkehc` (gallbladder emptying) | 18.4 1/h | Table 3, k84 (integrated) |
 | `lmtime1` (meal time) | 7.96 h | Table 3, MTIME1 (integrated) |
 | `lmtime2` (emptying duration, fixed) | 1.0 h | Table 3, MTIME2 (fixed) |
 | `lvc_acmpag` (V9/F AcMPAG, fixed) | 23 L | Table 3, V9/F (fixed) |
@@ -316,13 +316,13 @@ parameters were tuned to match the published values.
   affected.
 
 - **Non-canonical parameter / compartment names.** The micro-rate-constant
-  parameterisation (`lk23`, `lk32`, `lk56`, `lk65`, `lk70`, `lk84`, `lmtime1`,
-  `lmtime2`, `lehc`, `f_mpag`) and the mechanistic compartment names
+  parameterisation (`lk23`, `lk32`, `lk56`, `lk65`, `lk70`, `lkehc`, `lmtime1`,
+  `lmtime2`, `lehc`, `fm_mpag`) and the mechanistic compartment names
   (`gallbladder`, the `_mpa` / `_mpag` / `_acmpag` analyte suffixes) follow the
   paper's notation rather than the canonical CL/Q/V scheme, so
   `checkModelConventions()` reports naming warnings. These are intentional and
   preserve a direct line-by-line correspondence with Figure 1 and Table 3. The
-  interaction parameter `e_cmpa_cl` is a structural drug-interaction slope
+  interaction parameter `cov_cmpa_cl` is a structural drug-interaction slope
   driven by the model-internal MPA concentration, not a data covariate column.
 
 - **Virtual cohort.** CYP3A5 expresser status was sampled at the published

@@ -71,11 +71,11 @@ them.
 | `lvc` (V2/F) | log(36.2) L | Table 2, TVV2/F |
 | `lq` (Q/F) | log(1.38) L/h | Table 2, TVQ/F |
 | `lvp` (V3/F) | fixed(log(10)) L | Table 2, TVV3/F '10 Fix'; Results, Structural model |
-| `e_crcl_cl` | 0.007 per mL/min | Table 2 and footnote b |
-| `e_tumtp_dlbcl_cl`, `e_tumtp_pcnsl_cl`, `e_tumtp_other_cl`, `e_tumtp_myelo_cl` | -0.647, -0.692, -0.364, 0.309 | Table 2 and footnote b |
-| `e_wt_vc` | 0.009 per kg | Table 2 and footnote c |
-| `e_sexf_vc` | -0.179 | Table 2 and footnote c ('(1 - 0.179) if female') |
-| `e_tumtp_*_vc` (DLBCL, PCNSL, NHL, HCC, GBM, MM, brain cancer) | 0.476, 0.846, 0.344, 0.521, 0.480, 0.682, 0.415 | Table 2 and footnote c |
+| `cov_crcl_cl` | 0.007 per mL/min | Table 2 and footnote b |
+| `cov_tumtp_dlbcl_cl`, `cov_tumtp_pcnsl_cl`, `cov_tumtp_other_cl`, `cov_tumtp_myelo_cl` | -0.647, -0.692, -0.364, 0.309 | Table 2 and footnote b |
+| `cov_wt_vc` | 0.009 per kg | Table 2 and footnote c |
+| `cov_sexf_vc` | -0.179 | Table 2 and footnote c ('(1 - 0.179) if female') |
+| `cov_tumtp_*_vc` (DLBCL, PCNSL, NHL, HCC, GBM, MM, brain cancer) | 0.476, 0.846, 0.344, 0.521, 0.480, 0.682, 0.415 | Table 2 and footnote c |
 | `etalcl`, `etalvc`, `etalka`, `etalq` | 0.2725, 0.0681, 2.0506, 0.9624 | Table 2 CV% squared (52.2%, 26.1%, 143.2%, 98.1%) |
 | `expSd` | 0.3033 | Table 2, sigma^2 (log additive) = 0.092 |
 | CL/F equation | `3.63 * (1 + 0.007 * (CLcr - 94.42)) * prod(1 + theta_k * Z_k)` | Table 2 footnote b; Methods Eqs. 1 and 3 |
@@ -95,10 +95,10 @@ theta <- rxode2::rxode(mod)$theta
 
 cl_factor <- tibble::tribble(
   ~category,           ~model,                               ~paper_pct,
-  "DLBCL",             1 + theta[["e_tumtp_dlbcl_cl"]],      34.8,
-  "PCNSL",             1 + theta[["e_tumtp_pcnsl_cl"]],      30.3,
-  "Other solid tumor", 1 + theta[["e_tumtp_other_cl"]],      73.7,
-  "MM",                1 + theta[["e_tumtp_myelo_cl"]],      120.0,
+  "DLBCL",             1 + theta[["cov_tumtp_dlbcl_cl"]],      34.8,
+  "PCNSL",             1 + theta[["cov_tumtp_pcnsl_cl"]],      30.3,
+  "Other solid tumor", 1 + theta[["cov_tumtp_other_cl"]],      73.7,
+  "MM",                1 + theta[["cov_tumtp_myelo_cl"]],      120.0,
   "NHL",               1,                                    89.3,
   "HCC",               1,                                    109.2,
   "GBM",               1,                                    107.9,
@@ -136,14 +136,14 @@ descriptive summary and not a readout of Table 2.
 ```{r covariate-factors-v2}
 vc_factor <- tibble::tribble(
   ~category,      ~model,
-  "DLBCL",        1 + theta[["e_tumtp_dlbcl_vc"]],
-  "PCNSL",        1 + theta[["e_tumtp_pcnsl_vc"]],
-  "NHL",          1 + theta[["e_tumtp_nhl_vc"]],
-  "HCC",          1 + theta[["e_tumtp_hcc_vc"]],
-  "GBM",          1 + theta[["e_tumtp_glio_vc"]],
-  "MM",           1 + theta[["e_tumtp_myelo_vc"]],
-  "Brain cancer", 1 + theta[["e_tumtp_brain_vc"]],
-  "Female",       1 + theta[["e_sexf_vc"]]
+  "DLBCL",        1 + theta[["cov_tumtp_dlbcl_vc"]],
+  "PCNSL",        1 + theta[["cov_tumtp_pcnsl_vc"]],
+  "NHL",          1 + theta[["cov_tumtp_nhl_vc"]],
+  "HCC",          1 + theta[["cov_tumtp_hcc_vc"]],
+  "GBM",          1 + theta[["cov_tumtp_glio_vc"]],
+  "MM",           1 + theta[["cov_tumtp_myelo_vc"]],
+  "Brain cancer", 1 + theta[["cov_tumtp_brain_vc"]],
+  "Female",       1 + theta[["cov_sexf_vc"]]
 )
 vc_factor |>
   dplyr::mutate(model = 100 * model) |>
@@ -465,7 +465,7 @@ falls to 40% of the reference at the lowest observed CLcr (9 mL/min).
 ```{r renal, fig.width = 6, fig.height = 4}
 crcl_grid <- tibble::tibble(CRCL = seq(9, 180, by = 1)) |>
   dplyr::mutate(
-    cl = exp(theta[["lcl"]]) * (1 + theta[["e_crcl_cl"]] * (CRCL - 94.42))
+    cl = exp(theta[["lcl"]]) * (1 + theta[["cov_crcl_cl"]] * (CRCL - 94.42))
   )
 ggplot(crcl_grid, aes(CRCL, cl)) +
   geom_line() +

@@ -20,7 +20,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
   # Declared in depends so the canonical-covariate register does not apply
   # (the register is for human pop-PK covariates; this in-vitro PD model
   # documents the input in covariateData for provenance).
-  depends <- c("Cenrofloxacin")
+  depends <- c("CONC_ENROFLOXACIN_MGL")
 
   # bact is a paper-mechanistic bacterial-population compartment (linear
   # CFU/mL) and is not in the canonical compartment register.
@@ -40,12 +40,12 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
   )
 
   covariateData <- list(
-    Cenrofloxacin = list(
+    CONC_ENROFLOXACIN_MGL = list(
       description = "Enrofloxacin concentration in the broth",
       units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Static enrofloxacin concentration in BHI broth held constant for the 24 h time-kill experiment. Wen 2016 Methods (Time-kill experiments paragraph): seven concentrations per isolate normalised as 0 (control), 0.5, 0.75, 1, 2, 3, 5, and 10 multiples of the isolate's MIC. For this isolate (MIC = 0.01 ug/mL), the studied concentrations were 0, 0.005, 0.0075, 0.01, 0.02, 0.03, 0.05, and 0.1 ug/mL. In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Static enrofloxacin concentration in BHI broth held constant for the 24 h time-kill experiment. Wen 2016 Methods (Time-kill experiments paragraph): seven concentrations per isolate normalised as 0 (control), 0.5, 0.75, 1, 2, 3, 5, and 10 multiples of the isolate's MIC. For this isolate (MIC = 0.01 ug/mL), the studied concentrations were 0, 0.005, 0.0075, 0.01, 0.02, 0.03, 0.05, and 0.1 ug/mL. In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Enrofloxacin concentration (Wen 2016 Methods, Time-kill experiments paragraph)"
     )
   )
@@ -113,7 +113,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
 
     # Wen 2016 Eq (1): rate of change of log10(CFU/mL) under constant
     # enrofloxacin exposure Cenrofloxacin.
-    growth_rate <- e0 - emax * Cenrofloxacin^hill / (ec50^hill + Cenrofloxacin^hill)
+    growth_rate <- e0 - emax * CONC_ENROFLOXACIN_MGL^hill / (ec50^hill + CONC_ENROFLOXACIN_MGL^hill)
 
     # Linear-space first-order growth on CFU/mL. d(log10 N)/dt =
     # growth_rate implies d(N)/dt = ln(10) * growth_rate * N at constant

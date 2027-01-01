@@ -1,0 +1,8 @@
+names:
+- damaged_cells2
+role: Second damaged-cell transit compartment in Simeoni 2004 cell-cycle decomposition.
+example_models:
+- oncology_xenograft_simeoni_2004.R
+- Wilson_2015_sunitinib_irinotecan_mouse.R
+gloss: canonical second damaged-cell transit compartment
+section: Tumor growth inhibition (TGI) states

@@ -90,8 +90,8 @@ in `inst/modeldb/specificDrugs/Klein_2026_alprazolam.R`.
 | `lq` | 189 L/h (131-271) | Table S3, row `Q/F` |
 | `lvp` | 60.3 L (47.2-77.0) | Table S3, row `Vp/F` |
 | `logitfdepot` | `qlogis(1 - 0.369)` | Table S3, row `F2` = 0.369 (0.156-0.649); restated in Results section 3.2 |
-| `e_wt_vc_vp` | 0.470 (0.341-0.598) | Table S3, row `Allometric scaling Vc and Vp` |
-| `e_conmed_eiaed_cl` | `log(1.955)` | Table S3, row `Effect of inducer ASMs on CL, % change` = 95.5 (50.5-154.0) |
+| `cov_wt_vc_vp` | 0.470 (0.341-0.598) | Table S3, row `Allometric scaling Vc and Vp` |
+| `cov_conmed_eiaed_cl` | `log(1.955)` | Table S3, row `Effect of inducer ASMs on CL, % change` = 95.5 (50.5-154.0) |
 | `etalka` | 0.730^2 | Table S3, IIV column, row `ka` = 73.0% |
 | `etalcl`, `etalvc` block | 0.586^2, 0.763^2, r = 0.342 | Table S3, IIV column rows `CL/F` 58.6% and `Vc/F` 76.3%; footnote "Correlation between CL and Vc: 0.342" |
 | `etalq` | 0.396^2 | Table S3, IIV column, row `Q/F` = 39.6% |
@@ -713,7 +713,7 @@ stopifnot(abs(slope_auc) < 0.3)
 stopifnot(abs(median(ns$aucinf) / (dose_ug / cl_typ) - 1) < 0.15)
 
 # 2. Cmax must FALL with body weight at roughly the allometric exponent, because
-#    Vc scales with weight while CL does not. Expected slope: -e_wt_vc_vp = -0.470.
+#    Vc scales with weight while CL does not. Expected slope: -cov_wt_vc_vp = -0.470.
 slope_cmax <- coef(stats::lm(log(cmax) ~ log(WT), data = ns))[[2]]
 stopifnot(slope_cmax > -0.9, slope_cmax < -0.1)
 

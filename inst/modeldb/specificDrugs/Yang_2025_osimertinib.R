@@ -59,16 +59,14 @@ Yang_2025_osimertinib <- function() {
       description = "Total body weight at baseline.",
       units = "kg",
       type = "continuous",
-      reference_value = "62 kg (Yang 2025 Table 1 overall median; the reference used in Eqs 2-4 and in the Figure 3 forest-plot reference patient).",
-      notes = "Power (allometric-form) effect on parent CL/F (exponent 0.36), parent V/F (0.64) and AZ5104 CL/F (0.74). The source control stream maps a missing weight (coded -999) onto a covariate factor of 1, i.e. the typical value; this implementation has no missingness code and expects an observed weight.",
+      notes = "Power (allometric-form) effect on parent CL/F (exponent 0.36), parent V/F (0.64) and AZ5104 CL/F (0.74). The source control stream maps a missing weight (coded -999) onto a covariate factor of 1, i.e. the typical value; this implementation has no missingness code and expects an observed weight. Reference: 62 kg (Yang 2025 Table 1 overall median; the reference used in Eqs 2-4 and in the Figure 3 forest-plot reference patient).",
       source_name = "WT (Yang 2025 supplementary NONMEM control stream $INPUT)"
     ),
     ALB = list(
       description = "Serum albumin at baseline.",
       units = "g/L",
       type = "continuous",
-      reference_value = "40 g/L (Yang 2025 Table 1 overall median; the reference used in Eqs 2-5).",
-      notes = "Power effect on parent CL/F (exponent 0.67), parent V/F (1.57), AZ5104 CL/F (0.72) and AZ5104 V/F (-0.65). The AZ5104 V/F exponent is NEGATIVE: Table 2 prints its magnitude (0.65) only, but Eq 5 and $THETA(13) = -0.652465 both carry the sign. Reported in g/L (SI); US-convention g/dL values must be multiplied by 10.",
+      notes = "Power effect on parent CL/F (exponent 0.67), parent V/F (1.57), AZ5104 CL/F (0.72) and AZ5104 V/F (-0.65). The AZ5104 V/F exponent is NEGATIVE: Table 2 prints its magnitude (0.65) only, but Eq 5 and $THETA(13) = -0.652465 both carry the sign. Reported in g/L (SI); US-convention g/dL values must be multiplied by 10. Reference: 40 g/L (Yang 2025 Table 1 overall median; the reference used in Eqs 2-5).",
       source_name = "BALB (Yang 2025 supplementary NONMEM control stream $INPUT)"
     ),
     RACE_ASIAN_OTH = list(
@@ -185,25 +183,25 @@ Yang_2025_osimertinib <- function() {
 
     # ---- Continuous-covariate power effects ------------------------------
     # Form: (WT / 62)^exponent and (ALB / 40)^exponent, per Eqs 2-5.
-    e_wt_cl            <- 0.359774;  label("Power exponent for body weight on parent CL/F (unitless)")                  # Yang 2025 $THETA(7) = 0.359774; Table 2 WT on CLptot/F = 0.36; Eq 2
-    e_alb_cl           <- 0.674479;  label("Power exponent for albumin on parent CL/F (unitless)")                      # Yang 2025 $THETA(8) = 0.674479; Table 2 ALB on CLptot/F = 0.67; Eq 2
-    e_wt_vc            <- 0.640227;  label("Power exponent for body weight on parent V/F (unitless)")                   # Yang 2025 $THETA(9) = 0.640227; Table 2 WT on Vp/F = 0.64; Eq 3
-    e_alb_vc           <- 1.56611;   label("Power exponent for albumin on parent V/F (unitless)")                       # Yang 2025 $THETA(10) = 1.56611; Table 2 ALB on Vp/F = 1.57; Eq 3
-    e_wt_cl_az5104     <- 0.740376;  label("Power exponent for body weight on AZ5104 CL/F (unitless)")                  # Yang 2025 $THETA(11) = 0.740376; Table 2 WT on CLm/F = 0.74; Eq 4
-    e_alb_cl_az5104    <- 0.722460;  label("Power exponent for albumin on AZ5104 CL/F (unitless)")                      # Yang 2025 $THETA(12) = 0.722460; Table 2 ALB on CLm/F = 0.72; Eq 4
+    cov_wt_cl            <- 0.359774;  label("Power exponent for body weight on parent CL/F (unitless)")                  # Yang 2025 $THETA(7) = 0.359774; Table 2 WT on CLptot/F = 0.36; Eq 2
+    cov_alb_cl           <- 0.674479;  label("Power exponent for albumin on parent CL/F (unitless)")                      # Yang 2025 $THETA(8) = 0.674479; Table 2 ALB on CLptot/F = 0.67; Eq 2
+    cov_wt_vc            <- 0.640227;  label("Power exponent for body weight on parent V/F (unitless)")                   # Yang 2025 $THETA(9) = 0.640227; Table 2 WT on Vp/F = 0.64; Eq 3
+    cov_alb_vc           <- 1.56611;   label("Power exponent for albumin on parent V/F (unitless)")                       # Yang 2025 $THETA(10) = 1.56611; Table 2 ALB on Vp/F = 1.57; Eq 3
+    cov_wt_cl_az5104     <- 0.740376;  label("Power exponent for body weight on AZ5104 CL/F (unitless)")                  # Yang 2025 $THETA(11) = 0.740376; Table 2 WT on CLm/F = 0.74; Eq 4
+    cov_alb_cl_az5104    <- 0.722460;  label("Power exponent for albumin on AZ5104 CL/F (unitless)")                      # Yang 2025 $THETA(12) = 0.722460; Table 2 ALB on CLm/F = 0.72; Eq 4
     # NEGATIVE exponent: Table 2 prints only the magnitude (0.65), but Eq 5
     # writes (ALB/40)^-0.65 and $THETA(13) = -0.652465 carries the sign.
-    e_alb_vc_az5104    <- -0.652465; label("Power exponent for albumin on AZ5104 V/F (unitless)")                       # Yang 2025 $THETA(13) = -0.652465; Eq 5 exponent -0.65; Table 2 ALB on Vm/F prints 0.65 unsigned
+    cov_alb_vc_az5104    <- -0.652465; label("Power exponent for albumin on AZ5104 V/F (unitless)")                       # Yang 2025 $THETA(13) = -0.652465; Eq 5 exponent -0.65; Table 2 ALB on Vm/F prints 0.65 unsigned
 
     # ---- Categorical-covariate linear effects ----------------------------
     # Form: (1 + coefficient * indicator) on AZ5104 CL/F, per Eq 4 and the
     # control stream's CLM1ETHL block. White (ETHL = 0) is the reference.
-    e_race_asian_oth_cl_az5104 <- 0.161274;  label("Linear coefficient for Asian-other vs White on AZ5104 CL/F (unitless)")  # Yang 2025 $THETA(14) = 0.161274; Table 2 = 0.16; Eq 4 factor 1.16
-    e_race_japanese_cl_az5104  <- 0.181966;  label("Linear coefficient for Japanese vs White on AZ5104 CL/F (unitless)")     # Yang 2025 $THETA(16) = 0.181966; Table 2 = 0.18; Eq 4 factor 1.18
+    cov_race_asian_oth_cl_az5104 <- 0.161274;  label("Linear coefficient for Asian-other vs White on AZ5104 CL/F (unitless)")  # Yang 2025 $THETA(14) = 0.161274; Table 2 = 0.16; Eq 4 factor 1.16
+    cov_race_japanese_cl_az5104  <- 0.181966;  label("Linear coefficient for Japanese vs White on AZ5104 CL/F (unitless)")     # Yang 2025 $THETA(16) = 0.181966; Table 2 = 0.18; Eq 4 factor 1.18
     # Fixed to zero after backward elimination judged them non-significant
     # (Table S2); kept so the covariate screen stays visible.
-    e_race_chinese_cl_az5104   <- fixed(0);  label("Linear coefficient for Chinese vs White on AZ5104 CL/F; no retained effect (unitless)")  # Yang 2025 $THETA(15) = 0 FIX; Table S2 "Removing Chinese from CLm/F: Not significant"
-    e_race_other_cl_az5104     <- fixed(0);  label("Linear coefficient for Other vs White on AZ5104 CL/F; no retained effect (unitless)")    # Yang 2025 $THETA(17) = 0 FIX; Table S2 "Removing other ethnicity from CLm/F: Not significant"
+    cov_race_chinese_cl_az5104   <- fixed(0);  label("Linear coefficient for Chinese vs White on AZ5104 CL/F; no retained effect (unitless)")  # Yang 2025 $THETA(15) = 0 FIX; Table S2 "Removing Chinese from CLm/F: Not significant"
+    cov_race_other_cl_az5104     <- fixed(0);  label("Linear coefficient for Other vs White on AZ5104 CL/F; no retained effect (unitless)")    # Yang 2025 $THETA(17) = 0 FIX; Table S2 "Removing other ethnicity from CLm/F: Not significant"
 
     # ---- Between-subject variability -------------------------------------
     # Table 2's "Between subject variability" column is on the VARIANCE scale.
@@ -252,23 +250,23 @@ Yang_2025_osimertinib <- function() {
     ka <- exp(lka + etalka)
 
     cl <- exp(lcl + etalcl) *
-      (WT / ref_wt)^e_wt_cl *
-      (ALB / ref_alb)^e_alb_cl
+      (WT / ref_wt)^cov_wt_cl *
+      (ALB / ref_alb)^cov_alb_cl
 
     vc <- exp(lvc + etalvc) *
-      (WT / ref_wt)^e_wt_vc *
-      (ALB / ref_alb)^e_alb_vc
+      (WT / ref_wt)^cov_wt_vc *
+      (ALB / ref_alb)^cov_alb_vc
 
     cl_az5104 <- exp(lcl_az5104 + etalcl_az5104) *
-      (WT / ref_wt)^e_wt_cl_az5104 *
-      (ALB / ref_alb)^e_alb_cl_az5104 *
-      (1 + e_race_asian_oth_cl_az5104 * RACE_ASIAN_OTH) *
-      (1 + e_race_japanese_cl_az5104  * RACE_JAPANESE) *
-      (1 + e_race_chinese_cl_az5104   * RACE_CHINESE) *
-      (1 + e_race_other_cl_az5104     * RACE_OTHER)
+      (WT / ref_wt)^cov_wt_cl_az5104 *
+      (ALB / ref_alb)^cov_alb_cl_az5104 *
+      (1 + cov_race_asian_oth_cl_az5104 * RACE_ASIAN_OTH) *
+      (1 + cov_race_japanese_cl_az5104  * RACE_JAPANESE) *
+      (1 + cov_race_chinese_cl_az5104   * RACE_CHINESE) *
+      (1 + cov_race_other_cl_az5104     * RACE_OTHER)
 
     vc_az5104 <- exp(lvc_az5104 + etalvc_az5104) *
-      (ALB / ref_alb)^e_alb_vc_az5104
+      (ALB / ref_alb)^cov_alb_vc_az5104
 
     # ---- ODE system ------------------------------------------------------
     # Reproduces the control stream's ADVAN7 rate constants exactly:

@@ -1,0 +1,25 @@
+names:
+- a_oral_absorbed
+role: Cumulative amount of drug absorbed out of the gut lumen into the systemic or
+  portal circulation, integrating the total absorption flux summed over every absorbing
+  luminal segment (`d/dt(a_oral_absorbed) <- r_absorb`). Process accumulator carried
+  so that the input side of a published mass balance can be evaluated.
+source_aliases:
+- alias: AAO
+  note: '`AAO` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(AAO)
+    = RAO; AAO amount of the drug absorbed from small intestine (mg)`, with `Input
+    = AAO` in the mass-balance block).'
+  from: bullet
+example_models:
+- Sun_2026_tilmicosin_pbpk.R
+- Khosravan_2021_sunitinib_hfs.R
+notes: Direct route-analogue of the registered `a_dermal_absorbed` (cumulative dermal
+  uptake), and registered on the same reasoning; it is a member of the established
+  `a_<route>_absorbed` family rather than a new shape. Distinct from `a_oral`, which
+  accumulates the amount *ingested* (i.e. the administered dose) rather than the amount
+  that actually crossed the gut wall; a model with incomplete bioavailability needs
+  both to close its mass balance. Also distinct from `depot` / `a_gut` / `a_small_intestine`,
+  which hold drug still awaiting absorption and can be drained, whereas this state
+  only ever increases.
+gloss: canonical PBPK cumulative-oral-absorption integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

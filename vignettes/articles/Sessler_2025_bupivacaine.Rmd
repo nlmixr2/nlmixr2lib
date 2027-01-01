@@ -1,0 +1,631 @@
+---
+title: "Bupivacaine (Sessler 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bupivacaine (Sessler 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates three models extracted from Sessler et al. (2025), matching the authors' sequential modeling structure:
+
+1. `Sessler_2025_bupivacaine` -- five-compartment population pharmacokinetic (popPK) model describing liposomal bupivacaine (Weibull dissolution plus immediate burst) and immediate-release bupivacaine hydrochloride (first-order absorption) with two-compartment systemic disposition.
+2. `Sessler_2025_bupivacaine_motor_block` -- sequential PK/PD effect-compartment sigmoidal Emax probability model for motor nerve block.
+3. `Sessler_2025_bupivacaine_sensory_block` -- sequential PK/PD effect-compartment sigmoidal Emax probability model for sensory nerve block.
+
+```{r meta-load, include = FALSE}
+ui_pk <- rxode2::rxode(readModelDb("Sessler_2025_bupivacaine"))
+ui_motor <- rxode2::rxode(readModelDb("Sessler_2025_bupivacaine_motor_block"))
+ui_sensory <- rxode2::rxode(readModelDb("Sessler_2025_bupivacaine_sensory_block"))
+```
+
+* Citation: `r ui_pk$reference`
+* PopPK description: `r ui_pk$description`
+* Motor block description: `r ui_motor$description`
+* Sensory block description: `r ui_sensory$description`
+* Article: [J Clin Pharmacol 2025;65(4):441-451](https://doi.org/10.1002/jcph.6159)
+* Open-access full text (PMC): [PMC11937984](https://pmc.ncbi.nlm.nih.gov/articles/PMC11937984/)
+
+## Dosing convention
+
+All three models share the same dosing compartments (`dosing = c("depot", "depot2", "depot3")`) with amounts expressed in **mg of bupivacaine free base**:
+
+* **Liposomal bupivacaine (LB)** (266 mg or 133 mg free base): enter the full liposomal dose into **both** `depot` (retained liposome compartment, `f(depot) = frel`) and `depot2` (immediate burst compartment, `f(depot2) = 1 - frel`) at `time = 0`. Mass balance `frel + (1 - frel) = 1` holds for every simulated individual regardless of their random effect on `logitfrel`.
+* **Immediate-release bupivacaine HCl (BUPI HCl)**: enter the free-base equivalent dose into `depot3` (`f = 1`). Using the bupivacaine free-base to HCl molecular-weight ratio (288.43 / 324.89 = 0.8878), 50 mg BUPI HCl equals 44.4 mg free base and 100 mg BUPI HCl equals 88.8 mg free base (matching the rounded free-base totals 310, 177, 266, and 89 mg in Table 2 of Sessler 2025).
+
+# Population
+
+Sessler et al. (2025) conducted a single-center, open-label, Phase 1 dose-escalation study (NCT04002089; First Surgical Hospital, Bellaire, TX, USA) in 45 adults (ASA physical status I-III, BMI 18-40 kg/m^2) undergoing bunionectomy with an ultrasound-guided popliteal sciatic nerve block. Participants were enrolled sequentially into four cohorts:
+
+1. LB 266 mg + BUPI HCl 50 mg (n = 15 enrolled; n = 10 in NCA; 310 mg free base)
+2. LB 133 mg + BUPI HCl 50 mg (n = 10 enrolled; n = 9 in NCA; 177 mg free base)
+3. LB 266 mg alone (n = 10 enrolled; n = 10 in NCA; 266 mg free base)
+4. BUPI HCl 100 mg alone (n = 10 enrolled; n = 10 in NCA; 89 mg free base)
+
+Across all 45 enrolled participants (Table 1 of Sessler 2025), 80% (36/45) were female, 71% (32/45) were White, 20% (9/45) were Black/African American, and 9% (4/45) were Asian. Cohort mean ages ranged from 48 (SD 11) to 51 (SD 12) years, cohort mean BMIs ranged from 28 (SD 4) to 30 (SD 6) kg/m^2, 67% were ASA I, and 33% were ASA II.
+
+Five participants in Cohort 1 were excluded from PK modeling for incomplete data (leaving 456 observations from 40 subjects for model building), and one participant in Cohort 4 was excluded for an inconsistent concentration-time profile. Exposure-response modeling used 563 motor block observations and 556 sensory block observations from 39 subjects. No formal covariate analysis was conducted.
+
+The same population metadata are available programmatically via `readModelDb("Sessler_2025_bupivacaine")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in inline comments inside `inst/modeldb/specificDrugs/Sessler_2025_bupivacaine.R`, `inst/modeldb/specificDrugs/Sessler_2025_bupivacaine_motor_block.R`, and `inst/modeldb/specificDrugs/Sessler_2025_bupivacaine_sensory_block.R`. The table below collects all equations and parameters in one place.
+
+| Model | Equation / parameter | Encoded value | Source location |
+|-------|----------------------|---------------|-----------------|
+| PK | `d/dt(depot)`, `d/dt(depot2)`, `d/dt(depot3)`, `d/dt(central)`, `d/dt(peripheral1)` | 5-compartment ODEs | Sessler 2025, Population Pharmacokinetic Analysis, Eq. 1 |
+| PK | `kd = gam1 * ra * (ra * t)^(gam1 - 1)` | Weibull dissolution (`ra = 1/MDT`, `gam1 = B`) | Sessler 2025, Population Pharmacokinetic Analysis, Eq. 2 |
+| PK | `lra` | `log(1 / 58.1)` (1/h) | Supplement Table S1: `MDT = 58.1 h` (RSE 4.7%, 95% CI 53-63.7) |
+| PK | `lgam1` | `log(1.85)` (unitless) | Supplement Table S1: `B = 1.85` (RSE 3.3%, 95% CI 1.74-1.98) |
+| PK | `logitfrel` | `log(0.928 / (1 - 0.928))` | Supplement Table S1: `Fret = 0.928` (RSE 1.8%, 95% CI 0.889-0.954; logit-symmetric) |
+| PK | `lka` | `fixed(log(3.51))` (1/h) | Results prose (fixed from BUPI HCl 100 mg cohort) & Table S1: `ka = 3.51 h^-1` (RSE 40.9%, 95% CI 1.68-7.31) |
+| PK | `lcl` | `log(13.5)` (L/h) | Supplement Table S1: `CL/F = 13.5 L/h` (RSE 5.9%, 95% CI 12.1-15.2) |
+| PK | `lvc` | `log(171)` (L) | Supplement Table S1: `Vc/F = 171 L` (RSE 14.8%, 95% CI 129-228) |
+| PK | `lvp` | `log(91.9)` (L) | Supplement Table S1: `Vp/F = 91.9 L` (RSE 27.1%, 95% CI 55.2-153) |
+| PK | `lq` | `log(30)` (L/h) | Supplement Table S1: `Q/F = 30 L/h` (RSE 59.4%, 95% CI 11.1-81) |
+| PK | `etalra` | `0.0609` (variance) | Supplement Table S1: `omega^2 MDT = 0.0609` (RSE 23.7%, 95% CI 0.0326-0.0892); `Var(log(1/MDT)) = Var(log(MDT))` |
+| PK | `etalvc` | `0.321` (variance) | Supplement Table S1: `omega^2 Vc = 0.321` (RSE 36.1%, 95% CI 0.0934-0.548) |
+| PK | `etalcl` | `0.115` (variance) | Supplement Table S1: `omega^2 CL = 0.115` (RSE 33.9%, 95% CI 0.0387-0.191) |
+| PK | `etalogitfrel` | `1.23` (variance) | Supplement Table S1: `omega^2 Fret = 1.23` (RSE 44.6%, 95% CI 0.154-2.3; logit-normal) |
+| PK | `propSd` | `sqrt(0.0652)` = `0.2553` | Supplement Table S1: `sigma_prop = 0.0652` variance (RSE 12.7%, 95% CI 0.049-0.0815) |
+| Motor PD | `d/dt(effect)` & `prob_motor_block` | `ke0*(Cc - effect)`; `emax*effect^hill/(ec50^hill + effect^hill)` | Sessler 2025, Exposure-Response Analysis |
+| Motor PD | `lke0` | `log(1.38)` (1/h) | Supplement Table S2: `keq = 1.38 h^-1` (RSE 19.3%, 95% CI 0.857-1.90) |
+| Motor PD | `lec50` | `log(33.8)` (ng/mL) | Supplement Table S2: `EC50 = 33.8 ng/mL` (RSE 11.7%, 95% CI 26.1-41.5) |
+| Motor PD | `lemax` | `fixed(log(1))` | Results prose: `Emax` fixed at 1 (probability bound) |
+| Motor PD | `hill` | `1.60` (unitless) | Supplement Table S2: `Hill Coefficient = 1.60` (RSE 10.4%, 95% CI 1.27-1.92) |
+| Motor PD | `etalke0` | `0.662` (variance) | Supplement Table S2: `omega^2 keq = 0.662` (RSE 72.5%, 95% CI -0.279 to 1.60) |
+| Motor PD | `etalec50` | `1.63` (variance) | Supplement Table S2: `omega^2 EC50 = 1.63` (RSE 27.6%, 95% CI 0.747-2.51) |
+| Motor PD | `addSd_prob_motor_block` | `fixed(0.001)` | Placeholder additive SD; source likelihood is Bernoulli (not published) |
+| Sensory PD | `lke0` | `log(3.18)` (1/h) | Supplement Table S3: `keq = 3.18 h^-1` (RSE 19.9%, 95% CI 1.94-4.41) |
+| Sensory PD | `lec50` | `log(32.9)` (ng/mL) | Supplement Table S3: `EC50 = 32.9 ng/mL` (RSE 9.7%, 95% CI 26.6-39.2) |
+| Sensory PD | `lemax` | `fixed(log(1))` | Results prose: `Emax` fixed at 1 (probability bound) |
+| Sensory PD | `hill` | `1.57` (unitless) | Supplement Table S3: `Hill Coefficient = 1.57` (RSE 9.0%, 95% CI 1.29-1.85) |
+| Sensory PD | `etalke0` | `1.99` (variance) | Supplement Table S3: `omega^2 keq = 1.99` (RSE 20.3%, 95% CI 1.20-2.78) |
+| Sensory PD | `etalec50` | `1.30` (variance) | Supplement Table S3: `omega^2 EC50 = 1.30` (RSE 24.8%, 95% CI 0.666-1.93) |
+| Sensory PD | `addSd_prob_sensory_block` | `fixed(0.001)` | Placeholder additive SD; source likelihood is Bernoulli (not published) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available, and the final models contain no covariates. We simulate 150 virtual subjects per treatment cohort (600 subjects total) across the four trial regimens, using disjoint subject IDs across cohorts and observation records placed on the ODE state `central`. The observation schedule covers all nominal PK and PD assessment times from the protocol (0, 0.25, 0.5, 0.75, 1, 2, 12, 24, 60, 72, 84, 96, 120, 144, and 168 h) plus intermediate points to resolve the early and late peaks cleanly.
+
+```{r cohort}
+set.seed(20250401)
+
+# Bupivacaine free-base to hydrochloride molecular-weight ratio (288.43 / 324.89)
+mw_ratio <- 288.43 / 324.89
+
+cohort_spec <- tibble::tribble(
+  ~treatment,                     ~lb_mg, ~hcl_mg, ~total_fb_mg,
+  "LB 266 mg + BUPI HCl 50 mg",   266,    50,      266 + 50 * mw_ratio,
+  "LB 133 mg + BUPI HCl 50 mg",   133,    50,      133 + 50 * mw_ratio,
+  "LB 266 mg",                    266,    0,       266,
+  "BUPI HCl 100 mg",              0,      100,     100 * mw_ratio
+)
+treatment_levels <- cohort_spec$treatment
+
+# Nominal clinical PK/PD sampling times from Methods
+clin_times <- c(0, 0.25, 0.5, 0.75, 1, 2, 12, 24, 60, 72, 84, 96, 120, 144, 168)
+# Dense grid for smooth profiles and NCA
+obs_times <- sort(unique(c(clin_times, 0.1, 0.35, 1.5, 4, 8, 18, 36, 48, 108, 132, 156)))
+
+make_cohort <- function(n, lb_mg, hcl_mg, treatment_label, id_offset = 0L, times = obs_times) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- list()
+  if (lb_mg > 0) {
+    dose_rows[[length(dose_rows) + 1L]] <- tibble::tibble(
+      id = ids, time = 0, amt = lb_mg, evid = 1L, cmt = "depot", treatment = treatment_label
+    )
+    dose_rows[[length(dose_rows) + 1L]] <- tibble::tibble(
+      id = ids, time = 0, amt = lb_mg, evid = 1L, cmt = "depot2", treatment = treatment_label
+    )
+  }
+  if (hcl_mg > 0) {
+    dose_rows[[length(dose_rows) + 1L]] <- tibble::tibble(
+      id = ids, time = 0, amt = hcl_mg * mw_ratio, evid = 1L, cmt = "depot3", treatment = treatment_label
+    )
+  }
+  obs_rows <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", treatment = treatment_label)
+
+  dplyr::bind_rows(dplyr::bind_rows(dose_rows), obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(lapply(seq_len(nrow(cohort_spec)), function(i) {
+  make_cohort(
+    n = n_per_arm,
+    lb_mg = cohort_spec$lb_mg[i],
+    hcl_mg = cohort_spec$hcl_mg[i],
+    treatment_label = cohort_spec$treatment[i],
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+
+# Guard against duplicate (id, time, evid) on observation records (dose records
+# intentionally share time = 0 across distinct depot compartments).
+obs_check <- events |> dplyr::filter(evid == 0L)
+stopifnot(!anyDuplicated(obs_check[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We run stochastic simulations (including inter-individual variability) for the PK model and both sequential PK/PD models, as well as a typical-value PK simulation (`zeroRe()`) for deterministic verification.
+
+```{r simulate}
+mod_pk <- readModelDb("Sessler_2025_bupivacaine")
+mod_motor <- readModelDb("Sessler_2025_bupivacaine_motor_block")
+mod_sensory <- readModelDb("Sessler_2025_bupivacaine_sensory_block")
+
+# Stochastic PK simulation (IIV only, no residual error on Cc; ipred = Cc)
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  sigma = NA,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+# Typical-value PK simulation on a fine 0-336 h grid for mass-balance verification
+events_typ <- dplyr::bind_rows(lapply(seq_len(nrow(cohort_spec)), function(i) {
+  make_cohort(
+    n = 1L,
+    lb_mg = cohort_spec$lb_mg[i],
+    hcl_mg = cohort_spec$hcl_mg[i],
+    treatment_label = cohort_spec$treatment[i],
+    id_offset = i - 1L,
+    times = seq(0, 336, by = 0.25)
+  )
+}))
+
+sim_pk_typ <- rxode2::rxSolve(
+  mod_pk |> rxode2::zeroRe(),
+  events = events_typ,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+# Stochastic motor and sensory block simulations (IIV on PK and PD; sigma = NA
+# because addSd_prob_* is a placeholder for a Bernoulli endpoint)
+sim_motor <- rxode2::rxSolve(
+  mod_motor,
+  events = events,
+  sigma = NA,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+sim_sensory <- rxode2::rxSolve(
+  mod_sensory,
+  events = events,
+  sigma = NA,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+# Numerical sanity checks (allow tiny LSODA undershoot at washout)
+stopifnot(all(!is.na(sim_pk$Cc)))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+stopifnot(all(sim_motor$prob_motor_block >= 0 & sim_motor$prob_motor_block <= 1))
+stopifnot(all(sim_sensory$prob_sensory_block >= 0 & sim_sensory$prob_sensory_block <= 1))
+```
+
+# Replicate published figures
+
+## Figure 2 -- Mean bupivacaine plasma concentration profiles
+
+Figure 2 of Sessler et al. (2025) displays the mean (SD) bupivacaine plasma concentration over 0-168 h across the four cohorts, together with an early 0-2 h window highlighting the immediate peak from bupivacaine HCl admixture and the initial liposomal burst.
+
+```{r figure-2, fig.width = 7, fig.height = 5}
+# Replicates Figure 2 of Sessler 2025: mean (SD) plasma concentration by cohort.
+fig2_dat <- sim_pk |>
+  dplyr::filter(time %in% clin_times) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    sd_cc = stats::sd(Cc),
+    .groups = "drop"
+  )
+
+ggplot(fig2_dat, aes(x = time, y = mean_cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.8) +
+  geom_errorbar(
+    aes(ymin = pmax(mean_cc - sd_cc, 0), ymax = mean_cc + sd_cc),
+    width = 2.5, alpha = 0.45
+  ) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(
+    x = "Time (h)",
+    y = "Mean bupivacaine plasma concentration (ng/mL)",
+    color = "Cohort",
+    title = "Figure 2 -- Simulated mean (SD) plasma bupivacaine concentration (0-168 h)",
+    caption = "Replicates Figure 2 of Sessler et al. (2025); all cohorts stay well below the 2000 ng/mL toxicity threshold."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-2-inset, fig.width = 7, fig.height = 4}
+# Replicates Figure 2 inset of Sessler 2025: early 0-2 h plasma profile.
+fig2_dat |>
+  dplyr::filter(time <= 2) |>
+  ggplot(aes(x = time, y = mean_cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  labs(
+    x = "Time (h)",
+    y = "Mean bupivacaine plasma concentration (ng/mL)",
+    color = "Cohort",
+    title = "Figure 2 (inset) -- Early plasma bupivacaine profile (0-2 h)",
+    caption = "Replicates Figure 2 inset of Sessler et al. (2025)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S3 -- PK Visual Predictive Check
+
+Figure S3 of the Sessler et al. (2025) supplement shows the log-scale visual predictive check of bupivacaine plasma concentrations (median and 2.5th-97.5th percentiles) across the four cohorts. Here we include proportional residual error (`propSd = sqrt(0.0652)`) to match the prediction-interval spread of observed concentrations.
+
+```{r figure-s3, fig.width = 8, fig.height = 4.5}
+# Replicates Figure S3 of Sessler 2025 Supplement: PK VPC by cohort.
+sim_pk_vpc <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = treatment_levels),
+    sim_obs = pmax(sim, 0.1)
+  )
+
+vpc_pk <- sim_pk_vpc |>
+  dplyr::filter(time >= 0.25) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q025 = stats::quantile(sim_obs, 0.025, na.rm = TRUE),
+    q50 = stats::quantile(sim_obs, 0.50, na.rm = TRUE),
+    q975 = stats::quantile(sim_obs, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pk, aes(x = time)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "grey70", alpha = 0.45) +
+  geom_line(aes(y = q50), color = "darkgreen", linewidth = 0.9) +
+  facet_wrap(~treatment, nrow = 1) +
+  scale_y_log10(limits = c(1, 2000)) +
+  labs(
+    x = "Time (h)",
+    y = "Bupivacaine plasma concentration (ng/mL)",
+    title = "Figure S3 -- PK Visual Predictive Check (median and 95% prediction interval)",
+    caption = "Replicates Figure S3 of Sessler et al. (2025) Supplement."
+  ) +
+  theme_bw()
+```
+
+## Figures S4 and S5 -- Motor and sensory nerve block VPCs
+
+Figures S4 and S5 of the Sessler et al. (2025) supplement show simulated cohort block probabilities over 0-168 h (median and 95% CI across study-sized replicates of n = 10 per cohort) for motor block and sensory block, respectively. To replicate the cohort-level proportion CI bands directly, we simulate Bernoulli block events (`rbinom(1, 1, prob)`) across 15 cohorts of 10 subjects per treatment arm and plot the median and 95% interval of the cohort block proportion alongside the population mean probability.
+
+```{r figure-s4-s5, fig.width = 8, fig.height = 5}
+summarize_er_vpc <- function(sim_df, prob_col, rep_size = 10L) {
+  dat <- sim_df |>
+    dplyr::filter(time %in% clin_times) |>
+    dplyr::mutate(
+      p = .data[[prob_col]],
+      blocked = stats::rbinom(dplyr::n(), size = 1L, prob = p)
+    ) |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::mutate(rep_id = ((dplyr::row_number() - 1L) %/% rep_size) + 1L) |>
+    dplyr::group_by(treatment, time, rep_id) |>
+    dplyr::summarise(prop_blocked = mean(blocked), mean_p = mean(p), .groups = "drop")
+
+  dat |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      med_prop = stats::median(prop_blocked),
+      lo_prop = stats::quantile(prop_blocked, 0.025),
+      hi_prop = stats::quantile(prop_blocked, 0.975),
+      pop_prob = mean(mean_p),
+      .groups = "drop"
+    )
+}
+
+set.seed(20250402)
+vpc_motor <- summarize_er_vpc(sim_motor, "prob_motor_block")
+vpc_sensory <- summarize_er_vpc(sim_sensory, "prob_sensory_block")
+
+# Replicates Figure S4 of Sessler 2025 Supplement: motor block VPC.
+ggplot(vpc_motor, aes(x = time)) +
+  geom_ribbon(aes(ymin = lo_prop, ymax = hi_prop), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = pop_prob), color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (h)",
+    y = "Probability of motor block",
+    title = "Figure S4 -- Motor block probability over time by cohort",
+    caption = "Replicates Figure S4 of Sessler et al. (2025) Supplement."
+  ) +
+  theme_bw()
+
+# Replicates Figure S5 of Sessler 2025 Supplement: sensory block VPC.
+ggplot(vpc_sensory, aes(x = time)) +
+  geom_ribbon(aes(ymin = lo_prop, ymax = hi_prop), fill = "forestgreen", alpha = 0.25) +
+  geom_line(aes(y = pop_prob), color = "darkgreen", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (h)",
+    y = "Probability of sensory block",
+    title = "Figure S5 -- Sensory block probability over time by cohort",
+    caption = "Replicates Figure S5 of Sessler et al. (2025) Supplement."
+  ) +
+  theme_bw()
+```
+
+### Block onset and duration comparison (Figure 3 and Table 3)
+
+In Sessler et al. (2025), median sensory block onset was 0.3-0.5 h across all four cohorts (Figure 3), median motor block onset was 0.4-0.5 h (Table 3), and median block duration was roughly doubled with liposomal bupivacaine (119-167 h sensory; 119-156 h motor) relative to bupivacaine HCl 100 mg alone (67 h sensory; 64 h motor). Below we summarize the simulated times at which individual block probabilities rise above and fall below 0.50 (a deterministic proxy for onset and offset on the individual probability curve).
+
+```{r block-onset-duration}
+summarize_block_timing <- function(sim_df, prob_col, endpoint_label) {
+  sim_df |>
+    dplyr::group_by(treatment, id) |>
+    dplyr::summarise(
+      onset_h = {
+        idx <- which(.data[[prob_col]] >= 0.5)
+        if (length(idx) > 0) time[idx[1]] else NA_real_
+      },
+      offset_h = {
+        idx <- which(.data[[prob_col]] >= 0.5)
+        if (length(idx) > 0) time[idx[length(idx)]] else NA_real_
+      },
+      duration_h = offset_h - onset_h,
+      .groups = "drop"
+    ) |>
+    dplyr::group_by(treatment) |>
+    dplyr::summarise(
+      endpoint = endpoint_label,
+      onset_med_h = round(stats::median(onset_h, na.rm = TRUE), 2),
+      duration_med_h = round(stats::median(duration_h, na.rm = TRUE), 1),
+      .groups = "drop"
+    )
+}
+
+timing_tbl <- dplyr::bind_rows(
+  summarize_block_timing(sim_motor, "prob_motor_block", "Motor block"),
+  summarize_block_timing(sim_sensory, "prob_sensory_block", "Sensory block")
+)
+
+timing_tbl |>
+  dplyr::select(endpoint, treatment, onset_med_h, duration_med_h) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Cohort" = treatment,
+    "Simulated median onset (h)" = onset_med_h,
+    "Simulated median duration (h)" = duration_med_h
+  ) |>
+  knitr::kable(
+    caption = "Simulated onset and duration (time with individual block probability >= 0.50) across cohorts; compare against Table 3 (motor duration 119-156 h for LB cohorts vs 64 h for BUPI HCl 100 mg) and Results (sensory duration 119-167 h vs 67 h)."
+  )
+```
+
+# PKNCA validation
+
+We run noncompartmental analysis via `PKNCA` over `0` to `168 h` across all four treatment cohorts to compare against Table 2 of Sessler et al. (2025). Each subject's `dose_df` row carries the total free-base bupivacaine dose administered at `time = 0` (`310.4`, `177.4`, `266.0`, or `88.8 mg`).
+
+```{r pknca}
+# Prepare concentration frame on clinical sampling times; keep Cc and time = 0.
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular: pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+# One total free-base dose row per subject at time = 0.
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(id, treatment, time) |>
+  dplyr::summarise(amt = sum(amt), .groups = "drop") |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Whole-profile NCA (0 to 168 h and 0 to Inf)
+intervals_full <- data.frame(
+  start = 0,
+  end = 168,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_full <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_full)
+)
+
+# Early window (0 to 2 h) for Early Cmax and Early Tmax
+intervals_early <- data.frame(
+  start = 0,
+  end = 2,
+  cmax = TRUE,
+  tmax = TRUE
+)
+
+nca_early <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_early)
+)
+
+# Late window (> 2 h: starting at 12 h, the first protocol sample > 2 h,
+# so the falling 2 h tail of immediate-release BUPI HCl does not mask the late LB peak)
+sim_nca_late <- sim_nca |>
+  dplyr::filter(treatment != "BUPI HCl 100 mg")
+dose_df_late <- dose_df |>
+  dplyr::filter(treatment != "BUPI HCl 100 mg")
+
+conc_late <- PKNCA::PKNCAconc(
+  sim_nca_late,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_late <- PKNCA::PKNCAdose(
+  dose_df_late,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_late <- data.frame(
+  start = 12,
+  end = 168,
+  cmax = TRUE
+)
+nca_late <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_late, dose_late, intervals = intervals_late)
+)
+```
+
+## Comparison against published NCA
+
+Table 2 of Sessler et al. (2025) reports geometric mean `AUC0-last`, `AUC0-inf`, `Early Cmax` (0-2 h), and `Late Cmax` (>2 h), as well as arithmetic mean `t1/2` by cohort (n = 8-10 per cohort). Below we compare simulated PKNCA medians against the published geometric means (and arithmetic mean `t1/2`) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published_full <- tibble::tribble(
+  ~treatment,                     ~auclast, ~aucinf.obs, ~half.life,
+  "LB 266 mg + BUPI HCl 50 mg",   24700,    25600,       23.0,
+  "LB 133 mg + BUPI HCl 50 mg",   11000,    11800,       33.1,
+  "LB 266 mg",                    18300,    19800,       18.8,
+  "BUPI HCl 100 mg",               6050,     6400,       10.4
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+cmp_full <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_full,
+  reference = published_full,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_full,
+  caption = "Simulated vs. published whole-profile NCA (Table 2 of Sessler 2025; geometric mean AUC and mean t1/2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+published_early <- tibble::tribble(
+  ~treatment,                     ~cmax, ~tmax,
+  "LB 266 mg + BUPI HCl 50 mg",   421,   0.6,
+  "LB 133 mg + BUPI HCl 50 mg",   235,   0.7,
+  "LB 266 mg",                     97,   1.0,
+  "BUPI HCl 100 mg",              496,   0.8
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+cmp_early <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_early,
+  reference = published_early,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_early,
+  caption = "Simulated vs. published Early Cmax and Early Tmax (0-2 h window; Table 2 of Sessler 2025). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+published_late <- tibble::tribble(
+  ~treatment,                     ~cmax,
+  "LB 266 mg + BUPI HCl 50 mg",   291,
+  "LB 133 mg + BUPI HCl 50 mg",   123,
+  "LB 266 mg",                    226
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment_levels))
+
+cmp_late <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_late,
+  reference = published_late,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_late,
+  caption = "Simulated vs. published Late Cmax (>2 h window, evaluated from 12 to 168 h; Table 2 of Sessler 2025). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Check deterministic mass-balance identity: typical-value AUC0-336 == Dose / CL
+typ_auc <- sim_pk_typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc_336 = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(cohort_spec, by = "treatment") |>
+  dplyr::mutate(
+    expected_auc_inf = total_fb_mg / 13.5 * 1000,
+    ratio = auc_336 / expected_auc_inf
+  )
+
+# On a 0.25 h grid to 336 h, trapezoidal AUC recovers Dose / CL within 0.5%
+# across all four regimens (measured 0.9986 to 0.9999).
+stopifnot(all(abs(typ_auc$ratio - 1) < 0.005))
+```
+
+Simulated `AUC0-last`, `AUC0-inf`, `Early Cmax`, and `Late Cmax` all agree within 20% of the published Table 2 geometric means across all four cohorts (with `AUC0-inf` within 10% across all four cohorts and `Late Cmax` within ~10% across all three liposomal cohorts). The starred rows reflect three documented features of the trial and model:
+
+1. **Apparent terminal half-life (`t1/2`) in Cohort 2 and Cohort 4:** In Cohort 2 (LB 133 mg + BUPI HCl 50 mg, n = 9), the published arithmetic mean `t1/2` was `33.1 h` with large variability (SD `19.4 h`) compared with `23.0 h` and `18.8 h` in the other two liposomal cohorts, whereas the pooled popPK model uses a single Weibull `MDT = 58.1 h` across all liposomal cohorts (giving ~18-20 h). In Cohort 4 (BUPI HCl 100 mg, n = 8), the two-compartment disposition parameters (`CL/F = 13.5 L/h`, `Vc/F = 171 L`, `Q/F = 30 L/h`, `Vp/F = 91.9 L`) imply a terminal half-life of `14.2 h`, whereas observed concentrations fell below the 1 ng/mL LLOQ earlier in the terminal phase (yielding a slightly shorter empirical NCA `t1/2` of `10.4 h`).
+2. **Discrete-grid `Early Tmax`:** Because early sampling occurred at `0.5`, `0.75`, and `1.0 h`, a 0.15-0.25 h difference around `0.75 h` exceeds 20% relative difference even though it corresponds to 9-15 minutes.
+3. **Noise-free individual predictions (`ipred`) in NCA:** Table 2 `Cmax` reflects observations carrying 25.5% CV proportional residual error, slightly higher than noise-free `ipred` peaks.
+
+# Assumptions and deviations
+
+* **Weibull dissolution rate parameterization (`lra = log(1/MDT)`):** Sessler et al. (2025) parameterize the Weibull dissolution hazard as `kd = (B / MDT) * (t / MDT)^(B - 1)` with `MDT = 58.1 h` and `omega^2_MDT = 0.0609`. The packaged models use the library's canonical Weibull release parameters `lra = log(1/MDT)` and `lgam1 = log(B)`, which evaluate to the exact same hazard `kd = gam1 * ra * (ra * t)^(gam1 - 1)`. Because `log(ra) = -log(MDT)` and `etalra` is independent of all other random effects (diagonal omega matrix), `etalra ~ 0.0609` has the exact same distribution as `etalmdt ~ 0.0609`.
+* **Logit-normal retention fraction (`logitfrel`):** Supplement Table S1 reports `Fret = 0.928` with 95% CI `0.889-0.954` and `omega^2_Fret = 1.23`. The CI is symmetric on the logit scale (`logit(0.928) = 2.556`, half-width `0.476` on both sides), confirming logit-normal parameterization (`frel = expit(logitfrel + etalogitfrel)`), which keeps `frel` strictly within `(0, 1)`.
+* **Fixed free-bupivacaine absorption rate (`lka`):** Results prose states that `ka` was fixed to a value estimated from the bupivacaine HCl 100 mg cohort to stabilize the final PK model; Supplement Table S1 reports `ka = 3.51 h^-1` (RSE 40.9%, 95% CI 1.68-7.31) from that cohort fit. Accordingly, `lka` is wrapped in `fixed(log(3.51))`.
+* **Sequential PK/PD structure and placeholder residual error:** The authors modeled motor block and sensory block separately using post hoc PK predictions driving a massless effect compartment (`d/dt(effect) = ke0 * (Cc - effect)`) and a sigmoidal Emax probability equation with `Emax` fixed at 1 (no baseline intercept; probability starts at 0 at `t = 0`, matching Figures S4 and S5). Both models are packaged separately (`Sessler_2025_bupivacaine_motor_block` and `Sessler_2025_bupivacaine_sensory_block`) alongside the standalone PK model (`Sessler_2025_bupivacaine`). Because the source likelihood for both binary endpoints is Bernoulli, no residual error parameter is reported in Tables S2-S3; a small placeholder `fixed(0.001)` additive SD (`addSd_prob_motor_block`, `addSd_prob_sensory_block`) is included so rxode2/nlmixr2 have a valid observation model (not paper-derived).
+* **Single-dose release clock:** Following Equation 2 of Sessler et al. (2025), the Weibull hazard `kd` uses elapsed time `t`, matching the single-dose sciatic nerve block protocol of the trial.
+* **Errata check:** No correction notices or errata were bundled with the PMC version (`PMC11937984.1`) on disk; live online erratum lookup was unavailable in the offline build environment.

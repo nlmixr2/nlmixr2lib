@@ -7,42 +7,42 @@
 checkNamingRegisters(root = NULL)
 }
 \arguments{
-\item{root}{Package root to check. `NULL` (default) uses the installed
-package.}
+\item{root}{Package root to check, whose registers are read from
+`data-raw/registers/` (which needs the `yaml` package). `NULL` (default)
+checks the registers of the installed package.}
 }
 \value{
 A data.frame with one row per issue and columns `register`,
-  `check`, `name`, `line`, `detail`. Zero rows means clean.
+  `file` (the entry file), `check`, `name` and `detail`. Zero rows means
+  clean.
 }
 \description{
-Validates `inst/references/*.md`, the registers that define canonical
-covariate, parameter and compartment names, rather than the models that use
-them. Complements [checkModelConventions()], which checks the reverse
-direction.
+Validates the registers that define canonical covariate, parameter,
+stratum-level, compartment and metabolite-suffix names, rather than the
+models that use them. Complements [checkModelConventions()], which checks
+the reverse direction.
 }
 \details{
 Checks performed:
 \itemize{
-  \item duplicate canonical entries (globally for covariates; per section
-    for compartments, where a token may legitimately be both a bare
-    compartment and a suffix);
+  \item a name registered by two files of one register. A token may be both
+    a bare compartment and a metabolite suffix, which are two registers;
   \item citations of model files that do not exist on disk, both in
-    `Example models:` lines and anywhere else in a register (a `Notes:` or
-    `Source aliases:` line, a policy note). A citation is a backticked bare
-    file name such as `Zhou_2010_digoxin.R`; a suffix fragment such as
-    `_cm.R` is not one;
+    `example_models` and anywhere else (`notes`, `source_aliases`, a policy
+    note, the register's preamble). A citation is a backticked bare file
+    name such as `Zhou_2010_digoxin.R`; a suffix fragment such as `_cm.R`
+    is not one;
   \item canonicals that no model uses;
-  \item `[[cross-references]]` with no matching entry;
-  \item entries with no `Example models:` line, outside an explicit
-    exemption list of universal parameters;
-  \item entries with no `Type:` line, or whose `Type:` is outside the
-    known vocabulary. A missing `Type:` is the quietest defect of the set:
-    the entry drops out of the canonical name list
-    [checkModelConventions()] builds, so the model-facing check stops
-    recognising the name while every other register check stays green.
-  \item covariate canonicals that are not ALL CAPS and are not listed under
-    `## Case convention` in `covariate-columns.md`, and names listed there
-    that no longer have an entry. Checked for that register only:
-    parameter canonicals are deliberately lower case (`lka`, `lcl`).
+  \item `[[cross-references]]` that no register has an entry for;
+  \item entries with no `example_models`, outside an explicit exemption
+    list of universal PK parameters;
+  \item covariate and parameter entries with no `type`, or whose `type` is
+    outside the choices in the register's `_schema.yaml`. An entry without
+    one drops out of the canonical name list [checkModelConventions()]
+    builds;
+  \item parameter canonicals that abbreviate a body place or number a depot
+    (`v_bm`, `vbc`, `ka2`), unless the entry says why in `short_name_kept`;
+  \item covariate canonicals that are not ALL CAPS and whose entry does not
+    set `case_exempt`, and exemptions that no longer exempt anything.
 }
 }

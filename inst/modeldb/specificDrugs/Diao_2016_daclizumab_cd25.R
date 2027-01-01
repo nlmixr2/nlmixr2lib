@@ -90,10 +90,10 @@ Diao_2016_daclizumab_cd25 <- function() {
     lfdepot  <- log(0.84);       label("SC bioavailability for 100-300 mg doses (fraction)")       # Othman 2014 Table 2
     ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses; 2 h (day)")           # Othman 2014 Table 2
 
-    e_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)")  # Othman 2014 Table 2
-    e_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
+    cov_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)")  # Othman 2014 Table 2
+    cov_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
 
-    e_dose_50mg_f <- -0.32143; label("Relative change in F for 50 mg SC vs 100-300 mg SC (fraction)") # Othman 2014 Table 2
+    cov_dose_50mg_f <- -0.32143; label("Relative change in F for 50 mg SC vs 100-300 mg SC (fraction)") # Othman 2014 Table 2
 
     # PK IIV (Othman 2014 Table 2 SC-cohort values).
     # ka  CV 58% -> omega^2 = log(1 + 0.58^2) = 0.28998
@@ -147,7 +147,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # ----------------------------------------------------------------------
     lkon      <- fixed(log(24));    label("Kinetic binding association rate; kon, calibrated -- see Assumptions (L/(mg*day))")   # Calibrated re-parameterisation; targets rapid Figure 1A saturation
     lkoff     <- fixed(log(0.033)); label("Kinetic binding dissociation rate; t1/2 off = 21 days; calibrated (1/day)")     # Calibrated re-parameterisation; targets Figure 1B ~24-week baseline return
-    cd25E0    <- 56;                label("Typical baseline unoccupied CD25; % of CD4+ T cells (%)")                                # Diao 2016 Table 3 (Baseline E0 = 56%)
+    cd25e0    <- 56;                label("Typical baseline unoccupied CD25; % of CD4+ T cells (%)")                                # Diao 2016 Table 3 (Baseline E0 = 56%)
 
     # IIV.
     # cd25E0 IIV is Diao 2016 Table 3 as "(additive) 11" (i.e., additive on
@@ -158,7 +158,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # IIV on koff is equivalent to IIV on the effective equilibrium IC50
     # (which equals koff/kon), preserving the between-subject variability
     # the paper reported.
-    etacd25E0 ~ 121                                                                              # Diao 2016 Table 3 (Baseline E0 IIV additive SD = 11 percentage points; variance = 11^2)
+    etacd25_e0 ~ 121                                                                              # Diao 2016 Table 3 (Baseline E0 IIV additive SD = 11 percentage points; variance = 11^2)
     etalkoff  ~ log(1 + 0.47^2)  # Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to kinetic binding koff)
 
     # Residual error on the CD25 occupancy observation.
@@ -172,10 +172,10 @@ Diao_2016_daclizumab_cd25 <- function() {
     # 1. Individual PK parameters (Othman 2014 PK backbone).
     # ------------------------------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -189,7 +189,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     alag(depot) <- exp(ltlag)
-    f(depot)    <- exp(lfdepot) * (1 + e_dose_50mg_f * DOSE_50MG)
+    f(depot)    <- exp(lfdepot) * (1 + cov_dose_50mg_f * DOSE_50MG)
 
     Cc <- central / vc
 
@@ -198,7 +198,7 @@ Diao_2016_daclizumab_cd25 <- function() {
     # ------------------------------------------------------------------
     kon_i    <- exp(lkon)
     koff_i   <- exp(lkoff + etalkoff)
-    cd25E0_i <- cd25E0 + etacd25E0
+    cd25E0_i <- cd25e0 + etacd25_e0
 
     # ------------------------------------------------------------------
     # 4. Kinetic binding ODE for the fraction of CD25 bound by daclizumab HYP.

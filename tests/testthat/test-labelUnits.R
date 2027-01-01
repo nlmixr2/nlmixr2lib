@@ -137,7 +137,7 @@ test_that("checkModelConventions() is silent on readable label units", {
       label("Clearance at the 70 kg reference (L/h)")
       lvc <- 1
       label("Central volume (L)")
-      e_wt_cl <- 0.75
+      cov_wt_cl <- 0.75
       label("Allometric exponent on CL (unitless)")
       propSd <- 0.1
       label("Proportional residual error; not reported by the source (fraction)")
@@ -145,7 +145,7 @@ test_that("checkModelConventions() is silent on readable label units", {
       label("Additive residual error (not stated)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -154,4 +154,17 @@ test_that("checkModelConventions() is silent on readable label units", {
   }
   issues <- suppressWarnings(checkModelConventions(good, verbose = FALSE))
   expect_equal(nrow(issues[issues$category == "parameter_units", , drop = FALSE]), 0L)
+})
+
+test_that("a titre reported in assay units reads as a counted entity", {
+  # Mycoplasma colour-changing units, viral plaque-forming-unit equivalents and
+  # fungal colony equivalents: assay titres whose unit counts entities the way
+  # CFU and PFU do.
+  expect_true(is.na(.labelUnitProblem("log10 ccu/mL", conv)))
+  expect_true(is.na(.labelUnitProblem("log10 CCU/mL", conv)))
+  expect_true(is.na(.labelUnitProblem("PFUe/mL", conv)))
+  expect_true(is.na(.labelUnitProblem("mL/(PFUe*h)", conv)))
+  expect_true(is.na(.labelUnitProblem("log10 CE", conv)))
+  # A symbol that is not on the list still fails, so the check is not widened.
+  expect_false(is.na(.labelUnitProblem("log10 wibble/mL", conv)))
 })

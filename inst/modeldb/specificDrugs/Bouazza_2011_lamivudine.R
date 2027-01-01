@@ -13,6 +13,8 @@ Bouazza_2011_lamivudine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("gamma_cl")
+
   compartmentData <- list(
     depot = list(analyte = "lamivudine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "lamivudine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -72,12 +74,12 @@ Bouazza_2011_lamivudine <- function() {
 
     # Allometric exponents (theory-based, not estimated; Bouazza 2011 Materials and Methods).
     # The paper applies the canonical 0.75 / 1 values without reporting RSE -> fixed.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared across CL/F and Q/F (unitless)")
-    e_wt_vc_vp <- fixed(1);    label("Allometric WT exponent shared across Vc/F and Vp/F (unitless)")
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared across CL/F and Q/F (unitless)")
+    cov_wt_vc_vp <- fixed(1);    label("Allometric WT exponent shared across Vc/F and Vp/F (unitless)")
 
     # Maturation parameters for CL: F(PMA) = PMA^gamma / (PMA50^gamma + PMA^gamma)
     # Bouazza 2011 Table 1. PMA50 is in weeks; the paper's published symbols are PMA50 and gamma.
-    pma50_cl <- 59;   label("PMA at which CL reaches 50% of mature value (week)")
+    tmat50_cl <- 59;   label("PMA at which CL reaches 50% of mature value (week)")
     gamma_cl <- 3.02; label("Hill exponent for PMA effect on CL (unitless)")
 
     # IIV (exponential model -> omega is the SD of eta on log scale; variance is omega^2).
@@ -93,14 +95,14 @@ Bouazza_2011_lamivudine <- function() {
     pma_wk <- PAGE * 4.345
 
     # Sigmoidal maturation of CL (Bouazza 2011 final covariate model). Approaches 1 as PMA -> infinity.
-    maturation_cl <- pma_wk^gamma_cl / (pma50_cl^gamma_cl + pma_wk^gamma_cl)
+    maturation_cl <- pma_wk^gamma_cl / (tmat50_cl^gamma_cl + pma_wk^gamma_cl)
 
     # PK parameters with allometric weight scaling (reference 70 kg) and CL maturation.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

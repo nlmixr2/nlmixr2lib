@@ -1,0 +1,13 @@
+names:
+- vc_time_max
+type: paper-named-param
+role: 'Volume counterpart of [[cl_time_max]]: the change in log central volume'
+source_aliases:
+- alias: Imax_V
+  note: '`Imax_V` -- Nguyen 2021 Table 2 ("maximum fold increase in volume of distribution",'
+  from: bullet
+example_models: Nguyen_2021_riluzole.R
+notes: Use the matching stem for another volume (`vp_time_max`). Distinct from
+gloss: canonical signed maximum magnitude of a sigmoidal-in-time change in central
+  volume
+section: Bare structural PK parameters

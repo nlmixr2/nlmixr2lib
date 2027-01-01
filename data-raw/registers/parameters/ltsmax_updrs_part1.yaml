@@ -1,0 +1,25 @@
+names:
+- ltsmax_updrs_part1
+- ltsmax_updrs_part2
+- ltsmax_updrs_part3
+type: paper-named-param
+role: Log-transformed natural-history carrying capacity (logistic saturation plateau
+  `theta`, in score points) for the MDS-UPDRS Part I, Part II, and Part III (OFF)
+  disease-progression states. Inside `model()` the bare names are `tsmax_updrs_part1`,
+  `tsmax_updrs_part2`, and `tsmax_updrs_part3`. Part of the `ltsmax_<state>` carrying-capacity
+  family (ceiling of a logistic growth curve, not limited to tumour volumes).
+source_aliases:
+- alias: theta
+  note: '`theta` (''plateau'' / ''saturation threshold'') -- Ribba 2024 Eq. 1 and
+    Table 1.'
+  from: bullet
+example_models:
+- Ribba_2024_parkinson_updrs1.R
+- Ribba_2024_parkinson_updrs2.R
+- Ribba_2024_parkinson_updrs3.R
+notes: Ratified by the maintainers 2026-12-19. Distinct from `lrmax_<output>`, which
+  denotes the attainable plateau under maximal drug effect rather than an untreated
+  natural-history carrying capacity.
+gloss: canonical log-transformed logistic carrying capacity of MDS-UPDRS part I, II
+  and III scores
+section: Paper-named mechanistic parameters

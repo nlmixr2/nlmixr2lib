@@ -1,0 +1,14 @@
+names:
+- v_spleen_time_slope
+type: paper-named-param
+role: Linear expansion rate constant `X` in the proportional-to-time adaptive spleen
+source_aliases:
+- alias: X
+  note: '`X` -- Willmer 2021 Figure 1B and Table 1 (''Variable 1'' for Linear model).'
+  from: bullet
+example_models: Willmer_2021_clofazimine_mouse_linear.R
+notes: 'Ratified 2026-12-07. Differs from `cl_time_slope`''s `1 + slope * t` form:
+  `v_spleen_time_slope` carries no unit intercept (`f = slope * t`), matching Willmer
+  2021 Figure 1B as printed.'
+gloss: canonical linear slope of an adaptive spleen volume expansion
+section: Bare structural PK parameters

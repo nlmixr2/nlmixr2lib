@@ -57,23 +57,23 @@ collects them in one place for review.
 | `lq` (Q/F) | log(3.40 L/h) | Kim 2017 Table 2 |
 | `ld2` (zero-order duration D2) | log(0.583 h) | Kim 2017 Table 2 |
 | `llag` (first-order lag) | log(2.0 h) | Kim 2017 Table 2 (bootstrap median 2.0, CI 1.4-2.5) |
-| `logitalpha` (zero-order fraction proportionality) | qlogis(0.642) | Kim 2017 Table 2 |
+| `logitf_zero_order` (zero-order fraction proportionality) | qlogis(0.642) | Kim 2017 Table 2 |
 | `fhealthy` (F in healthy, fixed) | 0.18 | Kim 2017 Methods citing Kim 2008 (their ref [4]) |
 | `il1` (mild-impairment F increment) | 0.0873 | Kim 2017 Table 2 |
 | `il2` (moderate-impairment F increment) | 0.896 | Kim 2017 Table 2 |
 | `etalcl` (omega^2) | log(1 + 0.399^2) | Kim 2017 Table 2: 39.9 % CV |
 | `etalvc` (omega^2) | log(1 + 1.214^2) | Kim 2017 Table 2: 121.4 % CV |
 | `etalka` (omega^2) | log(1 + 0.635^2) | Kim 2017 Table 2: 63.5 % CV |
-| `etalogitalpha` (omega^2) | log(1 + 0.695^2) | Kim 2017 Table 2: 69.5 % CV |
+| `etalogitf_zero_order` (omega^2) | log(1 + 0.695^2) | Kim 2017 Table 2: 69.5 % CV |
 | `addSd` (PK additive, fixed) | 0.0001 ng/mL | Kim 2017 Table 2 |
 | `propSd` (PK proportional) | 0.354 | Kim 2017 Table 2 |
 | `lkin_sbp`, `lkin_dbp` | log(90.3), log(33.1) | Kim 2017 Table 4 |
 | `logitemax_sbp`, `logitemax_dbp` | qlogis(0.213), qlogis(0.338) | Kim 2017 Table 4 |
 | `lbase_sbp`, `lbase_dbp` | log(131.0), log(82.3) | Kim 2017 Table 4 |
 | `lec50_sbp` (healthy reference) | log(2.28) | Kim 2017 Table 4 EC50_H_SBP |
-| `e_hi_any_ec50_sbp` (any-impairment shift) | log(9.19 / 2.28) | Kim 2017 Table 4 EC50_A+B_SBP |
+| `cov_hi_any_ec50_sbp` (any-impairment shift) | log(9.19 / 2.28) | Kim 2017 Table 4 EC50_A+B_SBP |
 | `lec50_dbp` (healthy + mild reference) | log(4.82) | Kim 2017 Table 4 EC50_H+A_DBP |
-| `e_hepmodsev_ec50_dbp` (moderate shift) | log(47.3 / 4.82) | Kim 2017 Table 4 EC50_B_DBP |
+| `cov_hepmodsev_ec50_dbp` (moderate shift) | log(47.3 / 4.82) | Kim 2017 Table 4 EC50_B_DBP |
 | `etalbase_sbp` (omega^2) | log(1 + 0.053^2) | Kim 2017 Table 4: 5.3 % CV |
 | `etalbase_dbp` (omega^2) | log(1 + 0.108^2) | Kim 2017 Table 4 bootstrap median 10.8 % CV (point estimate 1.25 % CV appears typographic; see Errata below) |
 | `etalec50_dbp` (omega^2) | log(1 + 0.568^2) | Kim 2017 Table 4: 56.8 % CV |
@@ -188,7 +188,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot2::ggplot(ggplot2::aes(time, Q50)) +
-  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), f_zero_order = 0.25) +
   ggplot2::geom_line() +
   ggplot2::facet_wrap(~ treatment) +
   ggplot2::scale_y_log10() +
@@ -216,7 +216,7 @@ bp_vpc <- sim |>
 
 ggplot2::ggplot(bp_vpc, ggplot2::aes(time, Q50, colour = output, fill = output)) +
   ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95),
-                       alpha = 0.20, colour = NA) +
+                       f_zero_order = 0.20, colour = NA) +
   ggplot2::geom_line(linewidth = 0.7) +
   ggplot2::facet_wrap(~ treatment) +
   ggplot2::labs(x = "Time after dose (h)",

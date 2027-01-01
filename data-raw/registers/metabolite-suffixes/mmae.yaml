@@ -1,0 +1,8 @@
+names:
+- mmae
+role: Monomethyl auristatin E (MMAE) ADC payload species suffix.
+example_models:
+- Choules_2024_brentuximab.R
+- Lu_2019_polatuzumab.R
+gloss: canonical MMAE payload suffix
+section: Metabolite / sibling-drug / payload suffixes

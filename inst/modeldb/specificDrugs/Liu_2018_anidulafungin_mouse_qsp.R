@@ -27,10 +27,14 @@ Liu_2018_anidulafungin_mouse_qsp <- function() {
   vignette <- "Liu_2018_pneumocystis_qsp"
 
   # The two Pneumocystis life-cycle stages are paper-mechanistic states with no
-  # canonical analogue in inst/references/compartment-names.md: `trophic` is the
+  # canonical analogue in data-raw/registers/compartments/: `trophic` is the
   # vegetative, actively proliferating trophic form and `asci` the
   # non-proliferating ascus (cyst) form the echinocandins target.
   paper_specific_compartments <- c("trophic", "asci")
+  paper_specific_parameters <- c(
+    "kat",
+    "lkdt"
+  )
 
   units <- list(
     time = "day",

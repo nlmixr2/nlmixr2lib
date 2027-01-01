@@ -1,0 +1,24 @@
+names:
+- REGIMEN_MAINT_100MG
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject was randomised to the 100-mg maintenance regimen of
+  a monthly depot (for BUP-XR: 300-mg loading injections followed by 100-mg maintenance
+  injections, the ''300/100 mg'' arm), 0 = the 300-mg maintenance regimen (''300/300
+  mg'') or placebo. Subject-level, time-fixed from randomisation.'
+reference_category: 0 (300/300-mg regimen or placebo).
+example_models:
+- Lohmer_2026_buprenorphine_opioidUse.R
+- Lohmer_2026_buprenorphine_craving.R
+notes: 'An arm effect on the drug-free intercept, estimated alongside a concentration-driven
+  Emax term, so it captures a between-arm difference the concentrations do not explain.
+  It is set from randomisation, so in Lohmer 2026 it applies from day 1 even though
+  the two arms receive identical 300-mg injections for the first two months. Joins
+  the `REGIMEN_` prefix (how doses are scheduled) rather than the `DOSE_<drug>_<units>`
+  family, which carries an administered amount. Specific scope: the 100-mg/300-mg
+  pair is the BUP-XR label regimen; a depot with other maintenance strengths should
+  register its own sibling.'
+gloss: canonical for 100-mg-maintenance arm indicator of a loading/maintenance depot
+  regimen
+section: Formulation / assay / study

@@ -1,0 +1,6 @@
+names:
+- G
+role: Endogenous glucose PD output (Bizzotto 2016 glucose).
+example_models: Bizzotto_2016_glucose.R
+gloss: canonical endogenous glucose output
+section: Paper-specific PD-endpoint output states

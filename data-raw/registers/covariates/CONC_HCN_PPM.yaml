@@ -1,0 +1,47 @@
+names:
+- CONC_HCN_PPM
+type: continuous
+scope: specific
+units: ppm
+description: 'Hydrogen cyanide (HCN) concentration in the ambient air a subject is
+  breathing, supplied as an exogenous covariate that is the sole exposure driver of
+  an inhalation toxicokinetic PBPK model. Enters the pulmonary mass balance as the
+  air-side driving force of alveolar exchange, `q_alv * (ca - plasma / ppa)`, where
+  `ca = CONC_HCN_PPM / 24` converts the gas-phase ppm reading to umol/L and `ppa`
+  is the plasma:air partition coefficient. There is no dosing event and no administered
+  amount: the entire exposure is specified by this column, so a constant value represents
+  a steady atmosphere from t = 0 and a time-varying column represents a fluctuating
+  fire-scene profile. In the founding example the value is not measured but *estimated
+  per decedent* by grid search (0-18,000 ppm in 12 ppm steps) against paired post-mortem
+  left and right cardiac blood cyanide concentrations.'
+source_aliases:
+- alias: Ca
+  note: '`Ca` -- the variable name used in the Harada 2025 Supplemental Material 1
+    Python script, where it carries the same quantity already converted to umol/L.
+    A source data set expressed in umol/L must be multiplied by 24 to reach the canonical
+    ppm column, or the model''s `ppm_per_umol` conversion factor overridden; the canonical
+    is ppm because ppm is the unit both the paper''s text and its Table 2 report.'
+  from: bullet
+example_models: Harada_2025_cyanide_pbpk.R
+notes: 'Reference: `CONC_HCN_PPM = 0` is clean air and yields no cyanide uptake, so
+  zero is the natural unexposed reference. Specific scope because the value is bound
+  to hydrogen cyanide and to an inhalation-exposure design. Member of the applied-concentration
+  `CONC_<drug>_<units>` family, which was already not restricted to in-vitro media
+  -- `CONC_VORI_NGML` carries an in-vivo whole-blood concentration -- and which this
+  entry extends to the inhaled gas phase. The distinguishing feature against every
+  sibling is the *medium*: `CONC_HCN_PPM` is a concentration in ambient air outside
+  the body, whereas the `CONC_<drug>_MGL` / `_UM` siblings are concentrations in an
+  in-vitro aqueous matrix and `CONC_VORI_NGML` is in whole blood. Because the medium
+  is air, the covariate cannot be compared to a blood or plasma concentration without
+  the partition coefficient, and the unit suffix is a gas-phase mixing ratio rather
+  than a mass-per-volume. Distinct from `ETSEVO` (end-tidal sevoflurane), which is
+  an *exhaled alveolar* concentration measured at the subject''s airway and therefore
+  already equilibrated with tissue, whereas `CONC_HCN_PPM` is the inspired atmosphere
+  and is an input rather than a readout. Distinct from `CARDIAC_OUTPUT`, the other
+  canonical pre-registered for inhalation-model work. Future inhalation toxicokinetic
+  extractions for a different gas should register a sibling (`CONC_CO_PPM`, `CONC_HCL_PPM`,...)
+  following this pattern rather than overloading this name; combustion-toxicology
+  papers commonly report carbon monoxide alongside HCN, and Harada 2025 measures carboxyhaemoglobin
+  but does not model carbon monoxide kinetics, so no `CONC_CO_PPM` is registered yet.'
+gloss: canonical for inhaled hydrogen cyanide gas concentration in ambient air
+section: Drug exposure metrics

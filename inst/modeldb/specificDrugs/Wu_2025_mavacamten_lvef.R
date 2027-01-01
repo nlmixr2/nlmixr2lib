@@ -129,14 +129,14 @@ Wu_2025_mavacamten_lvef <- function() {
     # than LVEF0.REF are log-scale quantities times 100, so each is divided
     # by 100 here. 'Log(kMAVA.REF)' prints the back-transformed value.
     lrbase <- log(73.1); label("Typical baseline LVEF0 for the reference patient (%)") # Table 2 'LVEF0.REF, %' 73.1 (RSE 0.389%)
-    e_lvef_bl_rbase <- 0.315; label("Power exponent of baseline LVEF/72.82 on LVEF0 (unitless)") # Table 2 'LVEF0 ~ log(LVEF0/72.82), %' 0.315 (RSE 10.6%)
-    e_dis_hcm_nonobstructive_rbase <- -0.0567; label("Additive shift in log LVEF0 for nonobstructive vs obstructive HCM (unitless)") # Table 2 'LVEF0 ~ nonobstructive HCM, %' -5.67 / 100
-    e_sexf_rbase <- 0.0212; label("Additive shift in log LVEF0 for female vs male (unitless)") # Table 2 'LVEF0 ~ female, %' 2.12 / 100
-    e_dis_hcm_srt_rbase <- -0.0617; label("Additive shift in log LVEF0 for the SRT patient type vs obstructive HCM (unitless)") # Table 2 'LVEF0 ~ SRT, %' -6.17 / 100
-    e_region_china_rbase <- 0.0754; label("Additive shift in log LVEF0 for patients enrolled in China (unitless)") # Table 2 'LVEF0 ~ Chinese, %' 7.54 / 100
+    cov_lvef_bl_rbase <- 0.315; label("Power exponent of baseline LVEF/72.82 on LVEF0 (unitless)") # Table 2 'LVEF0 ~ log(LVEF0/72.82), %' 0.315 (RSE 10.6%)
+    cov_dis_hcm_nonobstructive_rbase <- -0.0567; label("Additive shift in log LVEF0 for nonobstructive vs obstructive HCM (unitless)") # Table 2 'LVEF0 ~ nonobstructive HCM, %' -5.67 / 100
+    cov_sexf_rbase <- 0.0212; label("Additive shift in log LVEF0 for female vs male (unitless)") # Table 2 'LVEF0 ~ female, %' 2.12 / 100
+    cov_dis_hcm_srt_rbase <- -0.0617; label("Additive shift in log LVEF0 for the SRT patient type vs obstructive HCM (unitless)") # Table 2 'LVEF0 ~ SRT, %' -6.17 / 100
+    cov_region_china_rbase <- 0.0754; label("Additive shift in log LVEF0 for patients enrolled in China (unitless)") # Table 2 'LVEF0 ~ Chinese, %' 7.54 / 100
     lslope <- log(0.0000615); label("Log typical exposure-response slope kMAVA on Cavg168^qq (1/(ng/mL))") # Table 2 'Log(kMAVA.REF), 1/(ng/mL)' 0.0000615 (RSE 63.8%)
-    e_dis_hcm_srt_slope <- -0.469; label("Additive shift in log kMAVA for the SRT patient type vs obstructive HCM (unitless)") # Table 2 'Log(kMAVA.REF) ~ SRT (%)' -46.9 / 100
-    e_region_china_slope <- -0.871; label("Additive shift in log kMAVA for patients enrolled in China (unitless)") # Table 2 'Log(kMAVA.REF) ~ Chinese (%)' -87.1 / 100
+    cov_dis_hcm_srt_slope <- -0.469; label("Additive shift in log kMAVA for the SRT patient type vs obstructive HCM (unitless)") # Table 2 'Log(kMAVA.REF) ~ SRT (%)' -46.9 / 100
+    cov_region_china_slope <- -0.871; label("Additive shift in log kMAVA for patients enrolled in China (unitless)") # Table 2 'Log(kMAVA.REF) ~ Chinese (%)' -87.1 / 100
     pow <- 1.20; label("Exponent qq on Cavg168 (unitless)") # Table 2 'qqREF' 1.20 (RSE 8.37%)
 
     # LVEF0 IIV is reported as an SD ('SD (LVEF0.REF), %' 3.86 -> 0.0386 on
@@ -152,16 +152,16 @@ Wu_2025_mavacamten_lvef <- function() {
     # Covariates are the OBSERVED baseline values of the patient
     rbase <- exp(
       lrbase + etalrbase +
-        e_lvef_bl_rbase * log(LVEF_BL / 72.82) +
-        e_dis_hcm_nonobstructive_rbase * DIS_HCM_NONOBSTRUCTIVE +
-        e_sexf_rbase * SEXF +
-        e_dis_hcm_srt_rbase * DIS_HCM_SRT +
-        e_region_china_rbase * REGION_CHINA
+        cov_lvef_bl_rbase * log(LVEF_BL / 72.82) +
+        cov_dis_hcm_nonobstructive_rbase * DIS_HCM_NONOBSTRUCTIVE +
+        cov_sexf_rbase * SEXF +
+        cov_dis_hcm_srt_rbase * DIS_HCM_SRT +
+        cov_region_china_rbase * REGION_CHINA
     )
     slope <- exp(
       lslope + etalslope +
-        e_dis_hcm_srt_slope * DIS_HCM_SRT +
-        e_region_china_slope * REGION_CHINA
+        cov_dis_hcm_srt_slope * DIS_HCM_SRT +
+        cov_region_china_slope * REGION_CHINA
     )
     qq <- pow
 

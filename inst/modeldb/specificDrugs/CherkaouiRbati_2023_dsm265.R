@@ -116,7 +116,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     ld1 <- log(2.85); label("Zero-order absorption duration (h)")            # Table 2: Tk,0 = 2.85 h (RSE 5.84%)
     ltlag <- log(0.147); label("Absorption lag time (h)")                    # Table 2: Tlag,1 = 0.147 h (RSE 12.7%)
     lfrel <- fixed(log(1)); label("Relative bioavailability (fraction)")     # Table 2: F = 1 (FIX)
-    e_dose_frel <- -0.102; label("Dose-level effect on relative bioavailability; power on dose/400 mg (unitless)") # Table 2: beta_F,Dose = -0.102 (RSE 27%); transform log(dose/400)
+    cov_dose_frel <- -0.102; label("Dose-level effect on relative bioavailability; power on dose/400 mg (unitless)") # Table 2: beta_F,Dose = -0.102 (RSE 27%); transform log(dose/400)
 
     # -----------------------------------------------------------------------
     # PD: liver- and blood-stage parasite growth and drug kill
@@ -180,7 +180,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     vp <- exp(lvp + etalvp)
     d1 <- exp(ld1 + etald1)
     tlag <- exp(ltlag + etaltlag)
-    frel <- exp(lfrel + etalfrel) * (podo(central) / 400)^e_dose_frel
+    frel <- exp(lfrel + etalfrel) * (podo(central) / 400)^cov_dose_frel
 
     # 2. Individual PD parameters. A single rho draw scales both stage growth
     #    rates; a second scales both stage EC50s (100% within-subject

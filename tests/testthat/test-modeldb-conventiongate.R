@@ -11,7 +11,7 @@ test_that("the convention-error accumulator starts empty and records errors", {
     model = "Fake_2026_drug",
     category = "fixed_label_redundant",
     severity = "error",
-    name = "e_wt_cl",
+    name = "cov_wt_cl",
     message = "m",
     suggestion = "s",
     stringsAsFactors = FALSE
@@ -19,7 +19,7 @@ test_that("the convention-error accumulator starts empty and records errors", {
   nlmixr2lib:::.conventionErrorsAdd("Fake_2026_drug", issues)
   expect_error(nlmixr2lib:::.conventionErrorsStopIfAny(), "1 convention error\\(s\\) in 1 model\\(s\\)")
   expect_error(nlmixr2lib:::.conventionErrorsStopIfAny(), "Fake_2026_drug")
-  expect_error(nlmixr2lib:::.conventionErrorsStopIfAny(), "e_wt_cl")
+  expect_error(nlmixr2lib:::.conventionErrorsStopIfAny(), "cov_wt_cl")
   nlmixr2lib:::.conventionErrorsReset()
 })
 

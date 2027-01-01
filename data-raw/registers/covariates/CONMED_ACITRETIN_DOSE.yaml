@@ -1,0 +1,63 @@
+names:
+- CONMED_ACITRETIN_DOSE
+- CONMED_ALEFACEPT_DOSE
+- CONMED_APREMILAST_DOSE
+- CONMED_BARICITINIB_DOSE
+- CONMED_BRIAKINUMAB_DOSE
+- CONMED_BRODALUMAB_DOSE
+- CONMED_GUSELKUMAB_DOSE
+- CONMED_IXEKIZUMAB_DOSE
+- CONMED_RISANKIZUMAB_DOSE
+- CONMED_SECUKINUMAB_DOSE
+- CONMED_TILDRAKIZUMAB_DOSE
+- CONMED_TOFACITINIB_DOSE
+type: continuous
+units: mg
+description: 'One column per drug carrying the dose of that agent in a study arm,
+  and 0 for every arm not randomised to it. Arm-level, not subject-level. A model-based
+  meta-analysis of a therapeutic area has no single `DOSE` column, because each arm''s
+  dose is only interpretable against that drug''s own ED50; giving each agent its
+  own column lets a zero collapse that drug''s Emax term to exactly zero while the
+  arm''s actual dose drives the one agent it received. Well-formed siblings of the
+  biologic-DMARD block `CONMED_ABATACEPT_DOSE, CONMED_ADALIMUMAB_DOSE, ...`, registered
+  separately because these agents are psoriasis-specific and do not appear in the
+  rheumatoid-arthritis analyses that founded that block. The three IL-23 inhibitors
+  (guselkumab, tildrakizumab, risankizumab) were added with He 2021. Units: per-paper;
+  read `covariateData[[<name>]]$units`, which is authoritative -- the family deliberately
+  does NOT fix a dose metric, and the sibling `CONMED_INFLIXIMAB_DOSE` is mg/kg in
+  the same models.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` / `DOSE_d` -- Checchio 2017 Equations 4 and 7; the per-arm value is
+    the `Clinical dose` column of that paper''s Tables 1 and 2.'
+  from: bullet
+- alias: dose
+  note: '`dose` -- He 2021 Equation 5; the per-arm regimen is the `Route (regimen)`
+    column of that paper''s Table 1.'
+  from: bullet
+example_models:
+- Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R
+- Checchio_2017_psoriasis_pasi_landmark_mbma.R
+- He_2021_psoriasis_pasi75_mbma.R
+- He_2021_psoriasis_pasi90_mbma.R
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2022_crohns_cdai100_mbma.R
+- Yu_2022_crohns_cdai70_mbma.R
+- Yu_2022_crohns_dcdai_mbma.R
+- Yu_2022_crohns_dcrp_mbma.R
+- Yu_2022_crohns_dibdq_mbma.R
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+notes: 'Reference: continuous. 0 means the arm did not receive that agent, which is
+  the value every column takes on a placebo arm. **Dose metric.** In both founding
+  models the value is the dose PER ADMINISTRATION, not a daily or weekly total. This
+  is settled arithmetically rather than by assumption: the two tofacitinib arms (5
+  and 10 mg b.i.d.) and the two etanercept arms (25 and 50 mg twice weekly) each share
+  a single ED50 and differ only in this column, and only the per-administration reading
+  reproduces the published responder rates for both members of each pair. Apremilast
+  is the clearest single case -- 30 mg reproduces its Table 1 and Table 2 values and
+  60 mg does not.'
+gloss: canonical for the dose of a named systemic antipsoriatic agent in a psoriasis
+  dose-response meta-analysis
+section: Formulation / assay / study

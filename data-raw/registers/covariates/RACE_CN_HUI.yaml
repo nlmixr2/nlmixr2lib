@@ -1,0 +1,19 @@
+names:
+- RACE_CN_HUI
+type: binary
+scope: specific
+units: (binary)
+description: PRC-internal Hui ethnic-minority indicator, 1 = Hui (a Sinophone Muslim
+  ethnic group widely distributed across northwestern China with the largest concentration
+  in the Ningxia Hui Autonomous Region; one of the 56 officially recognised PRC ethnic
+  groups), 0 = otherwise.
+reference_category: 0 (Han is the typical-value reference for V1; Han + Mongolian
+  for CL3)
+example_models: Wu_2012_modafinil.R
+notes: 'Wu 2012 Table 1 ''Ethnicity (male/female) [classification]'' column codes
+  Hui as 5. Hui shares the Vc/F composite multiplier (0.86 vs Han) with Korean per
+  Wu 2012 Table 2 (''theta_COV-V1: Korean or Hui = 0.86'') and the CL3/F1F2 composite
+  multiplier (1.15 vs Han / Mongolian) with Uygur per Wu 2012 Table 2 (''theta_COV-CL3:
+  Uygur or Hui = 1.15''); both composites are formed via OR-logic in model().'
+gloss: canonical for PRC-internal Hui ethnic-minority indicator
+section: Race / ethnicity

@@ -1,0 +1,27 @@
+names:
+- RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Central or South Asian heritage, White-Arabic / North African heritage,
+  American Indian / Alaska Native, or race category "other"; 0 = any other race. Composite
+  indicator that pools the residual smaller-N race categories of a multi-level race
+  column in an analysis that already carries separate indicators for its two largest
+  non-reference groups.
+reference_category: 0, with White/Caucasian as the model's implicit reference when
+  paired on the same parameter with `RACE_BLACK` and `RACE_ASIAN_EAST_SE` (all three
+  indicators = 0 selects White/Caucasian).
+example_models:
+- Siederer_2016_fluticasoneFuroate.R
+- Mehta_2018_fluticasoneFuroate.R
+notes: Specific scope because the composite grouping is paper-defined. Distinct from
+  `RACE_NONBLACK_NONWHITE` (which pools ALL non-White non-Black races including East
+  Asian, and takes White + Black as its reference) and from `RACE_ASIAN_AMIND_OTH`
+  (Frey 2013 grouping, which pools all Asian heritage and takes White + Black as its
+  reference). The distinguishing features here are that East / South East Asian heritage
+  is carved out into `RACE_ASIAN_EAST_SE` instead, that White-Arabic / North African
+  heritage is pooled in rather than counted as White, and that the reference category
+  is White/Caucasian alone rather than White + Black.
+gloss: canonical for the Central Asian / White-Arabic / American Indian / Other composite
+  race indicator
+section: Race / ethnicity

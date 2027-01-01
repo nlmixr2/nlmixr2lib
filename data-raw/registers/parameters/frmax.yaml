@@ -1,0 +1,13 @@
+names:
+- frmax
+- ligk
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  frmax: maximal fraction of FcRn available for anti-FcRn antibody binding.
+  ligk: log-transformed FcRn-mediated IgG recycling parameter.
+example_models:
+- Valenzuela_2025_nipocalimab.R
+- Zhou_2026_nipocalimab.R
+gloss: canonical parameters shared by the Valenzuela 2025 and Zhou 2026 models
+section: Parameters shared within one model lineage

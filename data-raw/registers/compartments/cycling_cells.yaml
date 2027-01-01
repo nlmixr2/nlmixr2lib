@@ -1,0 +1,11 @@
+names:
+- cycling_cells
+role: Proliferating-cell pool in the Simeoni 2004 / Wilson 2015 oncology TGI cell-cycle
+  decomposition. Drug-driven killing routes cells through three damaged-cell transit
+  compartments before clearance.
+example_models:
+- oncology_xenograft_simeoni_2004.R
+- Wilson_2015_sunitinib_irinotecan_mouse.R
+notes: Codified 2026-05-28 per the naming audit.
+gloss: canonical proliferating-cell pool
+section: Tumor growth inhibition (TGI) states

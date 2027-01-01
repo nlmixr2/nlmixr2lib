@@ -75,11 +75,11 @@ Li_2026_levonorgestrel_pbpk <- function() {
       ),
       units = "kg",
       type = "continuous",
-      reference_category = "58 kg (reference woman, Supplemental Table S1)",
       notes = paste(
         "Linear (not allometric) scaling of volumes only. Supplemental Table",
         "S7 samples WT from a normal distribution with mean 58 kg and SD",
-        "8.6 kg truncated to 35-100 kg for the population predictions."
+        "8.6 kg truncated to 35-100 kg for the population predictions.",
+        "Reference: 58 kg (reference woman, Supplemental Table S1)."
       ),
       source_name = "weight"
     )
@@ -167,30 +167,30 @@ Li_2026_levonorgestrel_pbpk <- function() {
   ini({
     # ---- Blood flows (Supplemental Table S1; mrgsolve code S2 $MAIN) --------
     q_cardiac <- fixed(294); label("Cardiac output (L/h)") # Table S1, QCO = 294 (70 bpm x 70 mL/beat); S2 Q_CO = 4.9 * 60
-    qfrac_liver <- fixed(0.1); label("Hepatic arterial blood flow as a fraction of cardiac output (fraction)") # Table S1, QH = 0.1 * QCO
-    qfrac_kidney <- fixed(0.15); label("Renal blood flow as a fraction of cardiac output (fraction)") # Table S1, QR = 0.15 * QCO
-    qfrac_adipose <- fixed(0.11); label("Adipose blood flow as a fraction of cardiac output (fraction)") # Table S1, QAD = 0.11 * QCO
-    qfrac_gut <- fixed(0.14); label("GI-tract blood flow as a fraction of cardiac output (fraction)") # Table S1, QGI = 0.14 * QCO
-    qfrac_spleen <- fixed(0.03); label("Splenic blood flow as a fraction of cardiac output (fraction)") # Table S1, QS = 0.03 * QCO
+    fq_hepatic_artery <- fixed(0.1); label("Hepatic arterial blood flow as a fraction of cardiac output (fraction)") # Table S1, QH = 0.1 * QCO
+    fq_kidney <- fixed(0.15); label("Renal blood flow as a fraction of cardiac output (fraction)") # Table S1, QR = 0.15 * QCO
+    fq_adipose <- fixed(0.11); label("Adipose blood flow as a fraction of cardiac output (fraction)") # Table S1, QAD = 0.11 * QCO
+    fq_gut <- fixed(0.14); label("GI-tract blood flow as a fraction of cardiac output (fraction)") # Table S1, QGI = 0.14 * QCO
+    fq_spleen <- fixed(0.03); label("Splenic blood flow as a fraction of cardiac output (fraction)") # Table S1, QS = 0.03 * QCO
     q_pelvic <- fixed(2.44); label("Pelvic blood supply flow (L/h)") # Table S1, QVS = 2.44, from measured uterine artery flow (Table S2)
 
     # ---- Tissue mass fractions of body weight (Supplemental Table S1; S2) ---
-    bwfrac_lung <- fixed(0.008); label("Lung mass fraction of body weight (fraction)") # Table S1, VLungs = 0.008 * BM
-    bwfrac_liver <- fixed(0.026); label("Liver mass fraction of body weight (fraction)") # Table S1, VLiver = 0.026 * BM
-    bwfrac_kidney <- fixed(0.004); label("Kidney mass fraction of body weight (fraction)") # Table S1, VKidneys = 0.004 * BM
-    bwfrac_gut <- fixed(0.0165); label("GI-tract mass fraction of body weight (fraction)") # S2 F_Gut = 0.0165; Table S1 prints the rounded 0.017 * BM
-    bwfrac_spleen <- fixed(0.0026); label("Spleen mass fraction of body weight (fraction)") # Table S1, VSpleen = 2.6e-3 * BM
-    bwfrac_adipose <- fixed(0.327); label("Adipose mass fraction of body weight (fraction)") # Table S1, VAdipose = 0.327 * BM
-    bwfrac_arterial <- fixed(0.019); label("Arterial blood mass fraction of body weight (fraction)") # Table S1, VArteries = 0.019 * BM
-    bwfrac_venous <- fixed(0.056); label("Venous blood mass fraction of body weight (fraction)") # Table S1, VVeins = 0.056 * BM
-    bwfrac_uterus <- fixed(0.00138); label("Uterus mass fraction of body weight (fraction)") # Table S1, VUterus = 1.38e-3 * BM
-    bwfrac_uterine_fluid <- fixed(1.72e-6); label("Uterine luminal fluid mass fraction of body weight (fraction)") # Table S1, VUfluid = 1.72e-6 * BM
+    fvol_lung <- fixed(0.008); label("Lung mass fraction of body weight (fraction)") # Table S1, VLungs = 0.008 * BM
+    fvol_liver <- fixed(0.026); label("Liver mass fraction of body weight (fraction)") # Table S1, VLiver = 0.026 * BM
+    fvol_kidney <- fixed(0.004); label("Kidney mass fraction of body weight (fraction)") # Table S1, VKidneys = 0.004 * BM
+    fvol_gut <- fixed(0.0165); label("GI-tract mass fraction of body weight (fraction)") # S2 F_Gut = 0.0165; Table S1 prints the rounded 0.017 * BM
+    fvol_spleen <- fixed(0.0026); label("Spleen mass fraction of body weight (fraction)") # Table S1, VSpleen = 2.6e-3 * BM
+    fvol_adipose <- fixed(0.327); label("Adipose mass fraction of body weight (fraction)") # Table S1, VAdipose = 0.327 * BM
+    fvol_arterial <- fixed(0.019); label("Arterial blood mass fraction of body weight (fraction)") # Table S1, VArteries = 0.019 * BM
+    fvol_venous <- fixed(0.056); label("Venous blood mass fraction of body weight (fraction)") # Table S1, VVeins = 0.056 * BM
+    fvol_uterus <- fixed(0.00138); label("Uterus mass fraction of body weight (fraction)") # Table S1, VUterus = 1.38e-3 * BM
+    fvol_uterine_fluid <- fixed(1.72e-6); label("Uterine luminal fluid mass fraction of body weight (fraction)") # Table S1, VUfluid = 1.72e-6 * BM
     bwfrac_cervix <- fixed(0.000431); label("Cervix mass fraction of body weight (fraction)") # Table S1, VCervix = 4.31e-4 * BM
     bwfrac_cervical_fluid <- fixed(8.62e-6); label("Cervical luminal fluid mass fraction of body weight (fraction)") # Table S1, VCvfluid = 8.62e-6 * BM
     bwfrac_vaginal_lumen <- fixed(8.62e-6); label("Vaginal luminal fluid mass fraction of body weight (fraction)") # Table S1, VLumen = 8.62e-6 * BM
     bwfrac_vaginal_epithelium <- fixed(0.000151); label("Vaginal epithelium mass fraction of body weight (fraction)") # Table S1, VEpithelium = 1.51e-4 * BM
     bwfrac_vaginal_stroma <- fixed(0.000181); label("Vaginal stroma mass fraction of body weight (fraction)") # Table S1, VStroma_Tissue = 1.81e-4 * BM
-    bwfrac_pelvic_blood <- fixed(0.00259); label("Pelvic blood supply mass fraction of body weight (fraction)") # Table S1, VStroma_Blood = 2.59e-3 * BM
+    fvol_pelvic_blood <- fixed(0.00259); label("Pelvic blood supply mass fraction of body weight (fraction)") # Table S1, VStroma_Blood = 2.59e-3 * BM
 
     # ---- Drug-specific physicochemistry (Supplemental Table S3) -------------
     fu <- fixed(0.015); label("Fraction unbound in the genital-tract luminal fluids (fraction)") # Table S3, funbound = 0.015 (S2 code carries 0.02)
@@ -276,27 +276,27 @@ Li_2026_levonorgestrel_pbpk <- function() {
 
     # Blood flows (L/h). Rest-of-body flow closes the cardiac-output balance,
     # the formula Table S1 prints beside its value (see the vignette Errata).
-    q_liver <- qfrac_liver * q_cardiac
-    q_kidney <- qfrac_kidney * q_cardiac
-    q_adipose <- qfrac_adipose * q_cardiac
-    q_gut <- qfrac_gut * q_cardiac
-    q_spleen <- qfrac_spleen * q_cardiac
+    q_liver <- fq_hepatic_artery * q_cardiac
+    q_kidney <- fq_kidney * q_cardiac
+    q_adipose <- fq_adipose * q_cardiac
+    q_gut <- fq_gut * q_cardiac
+    q_spleen <- fq_spleen * q_cardiac
     q_other <- q_cardiac - q_pelvic - q_liver - q_kidney - q_adipose -
       q_gut - q_spleen
 
     # Tissue volumes (L), density 1 kg/L except adipose at 0.916 kg/L. The
     # endometrium:myometrium split 0.6:1.0 follows their relative thickness,
     # and the cervical epithelium is 1/2.2 of the cervix (Table S1).
-    v_lung <- bwfrac_lung * WT
-    v_liver <- bwfrac_liver * WT
-    v_kidney <- bwfrac_kidney * WT
-    v_gut <- bwfrac_gut * WT
-    v_spleen <- bwfrac_spleen * WT
-    v_adipose <- bwfrac_adipose * WT / 0.916
-    v_arterial <- bwfrac_arterial * WT
-    v_venous <- bwfrac_venous * WT
-    v_uterus <- bwfrac_uterus * WT
-    v_uterine_fluid <- bwfrac_uterine_fluid * WT
+    v_lung <- fvol_lung * WT
+    v_liver <- fvol_liver * WT
+    v_kidney <- fvol_kidney * WT
+    v_gut <- fvol_gut * WT
+    v_spleen <- fvol_spleen * WT
+    v_adipose <- fvol_adipose * WT / 0.916
+    v_arterial <- fvol_arterial * WT
+    v_venous <- fvol_venous * WT
+    v_uterus <- fvol_uterus * WT
+    v_uterine_fluid <- fvol_uterine_fluid * WT
     v_uterine_endometrium <- 0.6 / 1.6 * v_uterus
     v_uterine_myometrium <- 1.0 / 1.6 * v_uterus
     v_cervix <- bwfrac_cervix * WT
@@ -306,13 +306,13 @@ Li_2026_levonorgestrel_pbpk <- function() {
     v_vaginal_lumen <- bwfrac_vaginal_lumen * WT
     v_vaginal_epithelium <- bwfrac_vaginal_epithelium * WT
     v_vaginal_stroma <- bwfrac_vaginal_stroma * WT
-    v_pelvic_blood <- bwfrac_pelvic_blood * WT
+    v_pelvic_blood <- fvol_pelvic_blood * WT
     # S2 F_Body: the mass-fraction balance uses the adipose MASS fraction.
-    bwfrac_other <- 1 - bwfrac_lung - bwfrac_liver - bwfrac_kidney -
-      bwfrac_adipose - bwfrac_spleen - bwfrac_arterial - bwfrac_venous -
-      bwfrac_uterus - bwfrac_cervix - bwfrac_vaginal_lumen -
-      bwfrac_vaginal_epithelium - bwfrac_vaginal_stroma - bwfrac_pelvic_blood -
-      bwfrac_uterine_fluid - bwfrac_cervical_fluid - bwfrac_gut
+    bwfrac_other <- 1 - fvol_lung - fvol_liver - fvol_kidney -
+      fvol_adipose - fvol_spleen - fvol_arterial - fvol_venous -
+      fvol_uterus - bwfrac_cervix - bwfrac_vaginal_lumen -
+      bwfrac_vaginal_epithelium - bwfrac_vaginal_stroma - fvol_pelvic_blood -
+      fvol_uterine_fluid - bwfrac_cervical_fluid - fvol_gut
     v_other <- bwfrac_other * WT
 
     # Concentrations (mg/L) from the amount states.

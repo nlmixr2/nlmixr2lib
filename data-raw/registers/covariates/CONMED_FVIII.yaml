@@ -1,0 +1,30 @@
+names:
+- CONMED_FVIII
+type: binary
+scope: general
+units: (binary)
+description: 'Time-varying indicator that factor VIII (FVIII) replacement is being
+  given as prophylaxis on the day of the record: `1` on days FVIII prophylaxis is
+  given, `0` otherwise. FVIII given episodically to treat a bleed that has already
+  occurred does not set the flag.'
+reference_category: '0 (no FVIII prophylaxis that day). Effect form in Jonsson 2021
+  Eq. 5: the term `CONMED_FVIII * cov_conmed_fviii_rbase` is added to the emicizumab
+  effect `Cc / ic50` inside the inhibitory function of the daily bleed rate, `lambda
+  = rbase / (1 + Cc / ic50 + CONMED_FVIII * cov_conmed_fviii_rbase)`.'
+source_aliases:
+- alias: PLX
+  note: '`PLX` -- Jonsson 2021 Eq. 5 (''the status of ongoing/no use of FVIII treatment
+    at time t ... taking the value 1 on days where FVIII treatment was given, 0 otherwise'').'
+  from: bullet
+example_models: Jonsson_2021_emicizumab.R
+notes: 'Member of the auto-approved `CONMED_<INN>` family, with the product class
+  in place of an INN as in `CONMED_ABX` and `CONMED_ANTIVENOM` (FVIII concentrates
+  span several INNs: octocog alfa, efmoroctocog alfa, plasma-derived FVIII). General
+  scope because any hemophilia A bleeding model with a non-FVIII prophylactic agent
+  can carry the same switch. Distinct from `REGIMEN_ONDEMAND` (the treatment-strategy
+  indicator of a FVIII PK/bleeding model where FVIII is the dosed drug), from `TRT_PDFVIII_VWF`
+  (a treatment-arm indicator) and from `FVIII_BL` / `FVIIIRECENT` (FVIII activity
+  levels). A model that resolves FVIII activity from FVIII doses should dose FVIII
+  as a drug instead of using this indicator.'
+gloss: canonical for ongoing factor VIII prophylaxis indicator (time-varying)
+section: Concomitant / prior medication

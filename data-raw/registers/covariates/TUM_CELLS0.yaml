@@ -1,0 +1,34 @@
+names:
+- TUM_CELLS0
+type: continuous
+scope: specific
+units: cells
+description: Per-subject baseline number of malignant cells in the modelled compartment,
+  in absolute cells (not mm, mm^3, or SLD). Used to initialise a mechanistic tumour-cell
+  ODE state whose currency is cell count rather than a caliper- or imaging-derived
+  size (`tumor(0) <- TUM_CELLS0`). In Minucci 2024 the value is the fitted initial
+  malignant-B-cell burden obtained by trust-region optimisation against the individual
+  CAR T-cell cellular-kinetic trajectory, because the IM19 phase I trial (Ying 2021)
+  reported no direct longitudinal tumour-burden measurement.
+source_aliases:
+- alias: N0_tumorCells
+  note: '`N0_tumorCells` -- column in the Minucci 2024 Supplementary Material `Table
+    1 (1).XLSX`, sheet `params-case-study-final`; used in `Minucci_2024_CART_qsp.R`.'
+  from: bullet
+example_models: Minucci_2024_CART_qsp.R
+notes: 'Reference: used directly as the tumour-cell ODE initial condition. Deliberately
+  distinct from the imaging/caliper tumour-burden family. `TUMSZ` and `TUM_SLD` carry
+  measured sizes in mm; `TUM_VOL` carries a caliper volume in mm^3; `IBASE` carries
+  an empirical-Bayes *fitted* baseline SLD from an upstream tumour-size model. `TUM_CELLS0`
+  is the cell-count analogue, appropriate for mechanistic / QSP models that track
+  individual malignant cells and their receptor burden, where no length or volume
+  conversion is defined by the source. Same fitted-input class as `KG` / `KD0` / `KD1`
+  / `IBASE` (subject-specific values carried over from a prior fit rather than measured
+  at baseline), hence scope: specific -- a downstream user cannot populate this column
+  from routine clinical data without re-running the source optimisation. Note that
+  several Minucci 2024 values sit exactly on the optimiser''s bounds, so they are
+  identifiability-limited rather than precisely estimated; treat the column as a per-subject
+  model input, not as a clinical measurement.'
+gloss: canonical for subject-specific baseline tumour burden expressed as an absolute
+  cell count
+section: Oncology

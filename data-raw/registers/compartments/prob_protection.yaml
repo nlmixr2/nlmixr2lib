@@ -1,0 +1,31 @@
+names:
+- prob_protection
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex` rather than by enumeration; this entry is documentation
+  of what the endpoint means, not a gate. The fraction of animals (or, by extrapolation,
+  people) protected from vaginal HIV-1 acquisition by tenofovir pre-exposure prophylaxis,
+  defined in the founding study (Wahl 2017) as the absence of detectable HIV-RNA in
+  plasma at every time point and of HIV-DNA in peripheral blood and tissues at necropsy
+  after a vaginal HIV-1 challenge.
+example_models:
+- Wahl_2017_tenofovir_dose.R
+- Wahl_2017_tenofovir_plasma.R
+- Wahl_2017_tenofovir_frt.R
+- Wahl_2017_tenofovir_frt_tfvdp.R
+- Wahl_2017_tenofovir_cvl.R
+notes: 'Unlike most `prob_<endpoint>` members, which are logistic (`expit(logit_<endpoint>)`),
+  this one is a **fractional sigmoidal Hill (Emax)** function of the exposure metric,
+  `E0 + (Emax - E0) * C^H / (EC50^H + C^H)` with `Emax` fixed to 1 (Wahl 2017 Eqn
+  2). The shape invariant the register cares about -- a probability in `[0, 1]` emitted
+  by a landmark model with no ODE state, evaluated once per subject -- holds, so the
+  endpoint belongs to the family regardless of the link function. The model carries
+  no PK layer: the exposure driver (a `DOSE_TDF_MGKG` dose or one of the matrix-specific
+  `CONC_TFV_*` / `CONC_TFVDP_FRT_FMOLG` concentration covariates) is supplied as data.
+  Because the fit used a protection-fraction likelihood with an unreported proportional
+  residual, the packaged models expose a small placeholder additive residual, flagged
+  as non-source-derived. **This is a protection (benefit) probability that increases
+  with exposure**, the opposite sign to the toxicity / adverse-event `prob_<endpoint>`
+  members; a downstream user comparing it against an efficacy target reads a higher
+  value as better.'
+gloss: probability of protection from vaginal HIV-1 acquisition under PrEP
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,19 @@
+names:
+- PRIOR_NNRTI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject had taken a non-nucleoside reverse transcriptase inhibitor
+  (NNRTI; e.g. nevirapine, delavirdine) before the start of the analysed regimen;
+  0 = NNRTI-naive. Time-fixed per subject.
+reference_category: 0 (NNRTI-naive).
+example_models: Pfister_2003_efavirenz_virological_failure.R
+notes: 'Member of the `PRIOR_<class>` prior-therapy family. A class-wide indicator:
+  any earlier NNRTI counts, whatever the agent. Distinct from `CONMED_NNRTI` (an NNRTI
+  taken concomitantly during the analysed period). In HIV studies prior NNRTI exposure
+  usually marks archived NNRTI-resistance mutations, which is why it modifies the
+  response to a new NNRTI rather than its pharmacokinetics. Ratified by the maintainers
+  with the Pfister 2003 extraction.'
+gloss: canonical for prior non-nucleoside reverse transcriptase inhibitor exposure
+  indicator
+section: Concomitant / prior medication

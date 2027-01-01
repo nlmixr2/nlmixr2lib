@@ -148,7 +148,10 @@ Zhang_2016_doxycycline_killrate <- function() {
     Cc <- central / vc
 
     # Equation (1): kill rate in log10 units per hour.
-    kill_log10 <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    kill_log10 <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # d(log10 N)/dt = -kill_log10  =>  dN/dt = -ln(10) * kill_log10 * N
     d/dt(bact) <- -log(10) * kill_log10 * bact

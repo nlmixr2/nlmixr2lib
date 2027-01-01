@@ -47,7 +47,7 @@ Watson_2019_fexinidazole <- function() {
       notes = paste(
         "1 = subject from the g-HAT field trials FEX004 (adults, late-stage)",
         "or FEX006 (children 6-14 years > 20 kg and adults, stage 1/2).",
-        "Scales the relative bioavailability as F = 1 + e_dis_hat_gambiense_fdepot",
+        "Scales the relative bioavailability as F = 1 + cov_dis_hat_gambiense_fdepot",
         "(supplement code: F1 = TVF1 * (1 + TVHAT * HAT + TVCHAGAS * CHAGAS)).",
         "DIS_HAT_GAMBIENSE and DIS_CHAGAS_CHRONIC are mutually exclusive; both 0 = healthy",
         "volunteer (phase 1 FEX001-FEX003)."
@@ -62,7 +62,7 @@ Watson_2019_fexinidazole <- function() {
       notes = paste(
         "1 = subject from the Bolivian dose-finding trial CH-FEX001",
         "(NCT02498782). Scales the relative bioavailability as",
-        "F = 1 + e_dis_chagas_chronic_fdepot."
+        "F = 1 + cov_dis_chagas_chronic_fdepot."
       ),
       source_name = "CHAGAS"
     )
@@ -128,10 +128,10 @@ Watson_2019_fexinidazole <- function() {
     lcl <- log(6.37); label("Apparent clearance of M2 at 50 kg, CL/F (L/h)") # Supplement Table 1 TH2 TVCL = 6.37 L/h/F (RSE 5.4%)
     lvc <- log(239); label("Apparent volume of M2 at 50 kg, V/F (L)") # Supplement Table 1 TH3 TVV1 = 239 L/F (RSE 6%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability in healthy volunteers (unitless)") # Supplement Table 1 TH4 TVF1 = 1 FIX
-    e_dis_hat_gambiense_fdepot <- 0.956; label("Fractional increase in relative bioavailability in g-HAT patients (unitless)") # Supplement Table 1 TH5 TVHAT = 0.956 (RSE 11.7%)
-    e_dis_chagas_chronic_fdepot <- 1.55; label("Fractional increase in relative bioavailability in Chagas patients (unitless)") # Supplement Table 1 TH6 TVCHAGAS = 1.55 (RSE 14.6%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Supplement code: CL = TVCL * EXP(ETA(2)) * (BW/BWMED)**(0.75)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Supplement code: V1 = TVV1 * EXP(ETA(3)) * (BW/BWMED)**1
+    cov_dis_hat_gambiense_fdepot <- 0.956; label("Fractional increase in relative bioavailability in g-HAT patients (unitless)") # Supplement Table 1 TH5 TVHAT = 0.956 (RSE 11.7%)
+    cov_dis_chagas_chronic_fdepot <- 1.55; label("Fractional increase in relative bioavailability in Chagas patients (unitless)") # Supplement Table 1 TH6 TVCHAGAS = 1.55 (RSE 14.6%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Supplement code: CL = TVCL * EXP(ETA(2)) * (BW/BWMED)**(0.75)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Supplement code: V1 = TVV1 * EXP(ETA(3)) * (BW/BWMED)**1
 
     etalmtt ~ 0.129 # Supplement Table 1 OM1 IIV MT = 0.129 (RSE 13.6%)
     etalcl ~ 0.0143 # Supplement Table 1 OM2 IIV CL = 0.0143 (RSE 48.3%)
@@ -206,8 +206,8 @@ Watson_2019_fexinidazole <- function() {
     # Supplement code: BWMED = 50; NN = 2; KTR = (NN+1)/MT
     mtt <- exp(lmtt + etalmtt)
     ktr <- 3 / mtt
-    cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ktr * depot
@@ -216,7 +216,7 @@ Watson_2019_fexinidazole <- function() {
     d/dt(central) <- ktr * transit2 - kel * central
 
     # F1 = TVF1 * (1 + TVHAT * HAT + TVCHAGAS * CHAGAS) * EXP(ETA(4))
-    f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_dis_hat_gambiense_fdepot * DIS_HAT_GAMBIENSE + e_dis_chagas_chronic_fdepot * DIS_CHAGAS_CHRONIC)
+    f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_dis_hat_gambiense_fdepot * DIS_HAT_GAMBIENSE + cov_dis_chagas_chronic_fdepot * DIS_CHAGAS_CHRONIC)
 
     Cc <- central / vc
 

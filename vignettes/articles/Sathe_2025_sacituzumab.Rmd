@@ -83,25 +83,25 @@ str(mod_meta$population, max.level = 1)
 | `lvc` (SG V1)                                       | log(2.65) L         | Sathe 2025 Table 2 / Table S2 |
 | `lq` (SG Q)                                         | log(0.00513) L/h    | Sathe 2025 Table 2 / Table S2 |
 | `lvp` (SG V2)                                       | log(0.929) L        | Sathe 2025 Table 2 / Table S2 |
-| `e_wt_cl_q` (Body-wt exponent on SG CL/Q)           | 0.523               | Sathe 2025 Table 2 / Table S2 |
-| `e_wt_vc_vp` (Body-wt exponent on SG V1/V2)         | 0.540               | Sathe 2025 Table 2 / Table S2 |
-| `e_alb_cl` (Baseline-albumin exponent on SG CL)     | -0.395              | Sathe 2025 Table 2 / Table S2 |
+| `cov_wt_cl_q` (Body-wt exponent on SG CL/Q)           | 0.523               | Sathe 2025 Table 2 / Table S2 |
+| `cov_wt_vc_vp` (Body-wt exponent on SG V1/V2)         | 0.540               | Sathe 2025 Table 2 / Table S2 |
+| `cov_alb_cl` (Baseline-albumin exponent on SG CL)     | -0.395              | Sathe 2025 Table 2 / Table S2 |
 | `lkrel` (log SG-to-SN-38 release rate)              | -2.37 (= 0.0937 1/h)| Sathe 2025 Table 3 / Table S3 |
 | `lcl_sn38` (log apparent SN-38 CL)                  | 5.99 (= 401 L/h)    | Sathe 2025 Table 3 / Table S3 |
 | `lq_sn38` (log apparent SN-38 Q)                    | 5.49 (= 243 L/h)    | Sathe 2025 Table 3 / Table S3 |
 | `lvc_sn38` (apparent SN-38 V1, FIXED)               | log(49) L           | Sathe 2025 Table 3 (fixed to Sathe 2024 ref [10] literature) |
 | `lvp_sn38` (apparent SN-38 V2, FIXED)               | log(2177) L         | Sathe 2025 Table 3 (fixed to Sathe 2024 ref [10] literature) |
-| `e_wt_cl_q_sn38` (Body-wt exponent on SN-38 CL/Q)   | 0.519               | Sathe 2025 Table 3 / Table S3 |
+| `cov_wt_cl_q_sn38` (Body-wt exponent on SN-38 CL/Q)   | 0.519               | Sathe 2025 Table 3 / Table S3 |
 | `lcl_tab` (tAB CL, baseline at t=0)                 | log(0.0155) L/h     | Sathe 2025 Table 4 (Table S4 footnote c: reported *100) |
 | `lvc_tab` (tAB V1)                                  | log(2.97) L         | Sathe 2025 Table 4 |
 | `lq_tab` (tAB Q)                                    | log(0.0105) L/h     | Sathe 2025 Table 4 (Table S4 footnote c: reported *100) |
 | `lvp_tab` (tAB V2)                                  | log(1.32) L         | Sathe 2025 Table 4 |
-| `e_wt_cl_q_tab` (Body-wt exponent on tAB CL/Q)      | 0.422               | Sathe 2025 Table 4 |
-| `e_wt_vc_vp_tab` (Body-wt exponent on tAB V1/V2)    | 0.458               | Sathe 2025 Table 4 |
-| `e_alb_cl_tab` (Baseline-albumin exponent on tAB CL) | -0.734             | Sathe 2025 Table 4 |
-| `e_tumor_cl_tab` (Tumor-Other multiplicative on tAB CL) | -0.112          | Sathe 2025 Table 4 |
-| `e_sex_vc_tab` (Male multiplicative on tAB V1)      | +0.153              | Sathe 2025 Table 4 |
-| `maxRed_tab` (Max relative reduction of tAB CL)     | 16.8%               | Sathe 2025 Table 4 |
+| `cov_wt_cl_q_tab` (Body-wt exponent on tAB CL/Q)      | 0.422               | Sathe 2025 Table 4 |
+| `cov_wt_vc_vp_tab` (Body-wt exponent on tAB V1/V2)    | 0.458               | Sathe 2025 Table 4 |
+| `cov_alb_cl_tab` (Baseline-albumin exponent on tAB CL) | -0.734             | Sathe 2025 Table 4 |
+| `cov_tumor_cl_tab` (Tumor-Other multiplicative on tAB CL) | -0.112          | Sathe 2025 Table 4 |
+| `cov_sex_vc_tab` (Male multiplicative on tAB V1)      | +0.153              | Sathe 2025 Table 4 |
+| `max_red_tab` (Max relative reduction of tAB CL)     | 16.8%               | Sathe 2025 Table 4 |
 | `keff_tab` (tAB CL time-decline rate constant)      | 3.91e-4 1/h         | Sathe 2025 Table 4 (log-scale -7.85; half-time ~74 days) |
 | IIV variance on lcl                                  | 0.0136              | Sathe 2025 Table 2 |
 | IIV BLOCK(2) on lkrel + lcl_sn38                     | (0.397, 0.406, 0.630) | Sathe 2025 Table 3 |
@@ -582,7 +582,7 @@ corresponds to 73.9 days).
 * **Time-after-last-dose effect on residual error.** Sathe 2025 Tables 2 and 3
   report a TALD effect that scales the residual variance for SG (`+0.00497`
   per hour on `W^2`) and free SN-38 (`+0.00898` per hour). These effects are
-  dropped from the simulation residual model so that the proportional SD is
+  dropped from the simulation residual model so that the log-scale SD is
   constant at the baseline values 0.198 (SG) and 0.344 (SN-38). Including them
   would primarily widen the prediction envelope at late post-dose times.
 * **Study-indicator effect on residual error.** Sathe 2025 Tables 3 and 4
@@ -599,7 +599,7 @@ corresponds to 73.9 days).
   Sathe 2025 Table 1 summary statistics (medians, ranges, percentages). The
   individual-level covariate joint distribution is not published.
 * **Time reference for the time-dependent CL.** The expression
-  `1 - maxRed_tab/100 * (1 - exp(-keff_tab * t))` uses the rxode2 simulation
+  `1 - max_red_tab/100 * (1 - exp(-keff_tab * t))` uses the rxode2 simulation
   time variable `t`, referenced to the first dose at `t = 0`. When comparing
   the time-decline trajectory across cycles, ensure the simulation start time
   coincides with the start of treatment.

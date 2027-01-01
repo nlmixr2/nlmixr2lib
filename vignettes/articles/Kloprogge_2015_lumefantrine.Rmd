@@ -68,8 +68,8 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | IIV on Q_LF                     | CV 23.9%               | Table 2 "Q_LF %CV for IIV" (RSE 45.2%)                         |
 | IIV on CL_DLF                   | CV 23.2%               | Table 2 "CL_DLF %CV for IIV" (RSE 59.1%)                       |
 | IIV on Vc_DLF                   | CV 90.5%               | Table 2 "VC_DLF %CV for IIV" (RSE 93.9%)                       |
-| Residual variance, venous LF    | sigma = 0.252 on log scale | Table 2 "sigma_venous_LF" (RSE 54.0%, 95% CI 0.0208-0.550) -- propSd = sqrt(0.252) = 0.502 in nlmixr2 proportional space. |
-| Residual variance, venous DLF   | sigma = 0.335 on log scale | Table 2 "sigma_venous_DLF" (RSE 52.7%, 95% CI 0.0178-0.639) -- propSd_dlf = sqrt(0.335) = 0.579. |
+| Residual variance, venous LF    | sigma = 0.252 on log scale | Table 2 "sigma_venous_LF" (RSE 54.0%, 95% CI 0.0208-0.550) -- expSd = sqrt(0.252) = 0.502. |
+| Residual variance, venous DLF   | sigma = 0.335 on log scale | Table 2 "sigma_venous_DLF" (RSE 52.7%, 95% CI 0.0178-0.639) -- expSd_dlf = sqrt(0.335) = 0.579. |
 | ODE: LF 2-cmt + DLF 2-cmt chain | n/a                    | Figure 1 (structural diagram) and Methods "Materials and Methods" page 6377. |
 
 # Virtual cohort

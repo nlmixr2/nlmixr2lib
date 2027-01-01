@@ -1,0 +1,23 @@
+names:
+- PROG_BASE
+type: continuous
+scope: specific
+units: ug/L
+description: 'Subject-specific observed pre-dose serum progesterone concentration,
+  carried as a time-fixed covariate. Endogenous measured hormone, not an administered
+  progestin. Units: numerically equal to ng/mL. Document per-model via `covariateData[[PROG_BASE]]$units`;
+  nmol/L is the other common clinical unit (1 ug/L = 3.18 nmol/L, MW 314.46 g/mol).'
+source_aliases:
+- alias: Prog
+  note: '`Prog` (progesterone at baseline) -- Rose 2016b Table 1 and Figure 2; no
+    value transformation.'
+  from: bullet
+example_models: Rose_2016b_follitropin_delta.R
+notes: 'Reference: Rose 2016b enters it as the un-normalised power function `FSHbl
+  * PROG_BASE^theta` (reference 1 ug/L). Cohort mean 0.652 ug/L, range 0.08-1.49 ug/L
+  in GnRH-agonist-downregulated healthy women (Rose 2016b Table 1). Follows the `<X>_BASE`
+  time-fixed-baseline pattern (`CRCL_BASE`, `TBILI_BASE`), as chosen by the maintainers.
+  Distinct from `DOSE_PROGESTIN_UMOL`, which is an administered progestin dose. The
+  time-varying progesterone column is `PROGESTERONE`.'
+gloss: canonical for observed baseline serum progesterone (time-fixed)
+section: Pregnancy / hormonal status

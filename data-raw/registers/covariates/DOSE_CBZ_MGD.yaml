@@ -1,0 +1,44 @@
+names:
+- DOSE_CBZ_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily oral dose of concomitant carbamazepine in milligrams, supplied
+  as a data column so a dose-dependent enzyme-induction effect can be evaluated inside
+  `model`. Carbamazepine induces the UGT enzymes responsible for glucuronidating several
+  co-administered antiepileptic drugs, so the magnitude of the interaction depends
+  on its dose rather than merely on its presence.
+source_aliases:
+- alias: dose_carbamazepine_j
+  note: '`dose_carbamazepine_j` -- Gidal 2018 Appendix S1 Equation E-1.'
+  from: bullet
+- alias: DD
+  note: '`DD` -- Djordjevic 2025 Abstract, Results final-model equation, and Table
+    3 (where the column label misprints `DD (mg/L)` while the Abstract and Results
+    prose define `DD` as total daily carbamazepine dose in `mg/day`).'
+  from: bullet
+example_models:
+- Gidal_2018_eslicarbazepine.R
+- Yip_2021_carbamazepine.R
+- Majid_2016_carbamazepine.R
+- Djordjevic_2025_carbamazepine.R
+notes: 'Reference: 0 mg/day (no concomitant carbamazepine). A power term of the form
+  `(DOSE_CBZ_MGD / ref)^exponent` is then exactly 0, so the increment vanishes and
+  no separate carbamazepine presence indicator is needed alongside it. Reference values
+  observed: 800 mg/day (Gidal 2018, carbamazepine 400 mg twice daily, the modal regimen);
+  the characterised range is 400 mg/day (200 mg BID) to 1,200 mg/day (400 mg TID).
+  Member of the `DOSE_<drug>_<units>` family and the dose-resolved counterpart of
+  the binary `CONMED_CBZ`. The column serves both the concomitant-drug case (Gidal
+  2018, where CBZ is a comedication inducing eslicarbazepine metabolism) and the index-drug
+  case (Yip 2021, where CBZ is the modelled drug and the column is its own daily dose
+  driving self-induction); the reference dose (800 mg/day in Gidal, 400 mg/day in
+  Yip) and the functional form (multiplicative power vs additive-ln) are model-specific
+  and documented per model. The two are NOT interchangeable and a model may need both
+  -- the founding paper uses the dose column in its PK model, where the induction
+  is graded, and the binary indicator in its exposure-response models, where baseline
+  carbamazepine use acts as a pharmacodynamic covariate. Note also that a carbamazepine
+  column of either kind is usually kept OUT of a composite enzyme-inducing-antiepileptic-drug
+  flag such as `CONMED_EIAED` when it already carries its own term; folding it in
+  would double-count the induction.'
+gloss: canonical for total daily concomitant carbamazepine dose
+section: Drug exposure metrics

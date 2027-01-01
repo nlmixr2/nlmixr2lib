@@ -1,0 +1,22 @@
+names:
+- INTERFERON_GAMMA
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicator: 1 = the arm received interferon
+  gamma-1b, 0 = the arm received placebo or a different active treatment. A property
+  of the trial arm in a model-based meta-analysis (MBMA), not of an individual patient.
+  Drug class: an interferon.'
+reference_category: 0 (the arm received placebo or a different active treatment).
+example_models: Chan_2017_ipf_fvc_mbma.R
+notes: MBMA study-arm-level treatment indicator, sibling of `NAPROXEN`, `TRAMADOL`,
+  `TAPENTADOL`, `ACETAMINOPHEN` and `DICLOFENAC` in the per-drug MBMA arm-indicator
+  family. Specific scope. **Legacy bare-INN name.** The maintainers ruled on 2026-09-12
+  (PMC12944528) that MBMA trial-arm indicators take `TRT_<INN>` (see the `TRT_BENRALIZUMAB`
+  entry Notes); this entry is kept for the model that uses it, pending a migration
+  of the whole bare-INN family, and a new extraction must register `TRT_<INN>` instead
+  of adding a bare-INN member. In the founding model all 14 Chan 2017 indicators are
+  mutually exclusive and all are 0 on a placebo arm, which is what makes the placebo-corrected
+  output zero there by construction.
+gloss: canonical for interferon gamma-1b treatment-arm indicator
+section: Formulation / assay / study

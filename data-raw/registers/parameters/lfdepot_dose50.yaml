@@ -1,0 +1,35 @@
+names:
+- lfdepot_dose50
+- lfdepot_dosemax
+- fdepot_dose50
+- fdepot_dosemax
+type: paper-named-param
+role: The two dose-scale constants of a relative bioavailability that falls continuously
+  with the amount administered, `f(<cmt>) <- fdepot_dosemax / (fdepot_dose50 + DOSE_<DRUG>_MG)`.
+  Both carry dose units (mg). `fdepot_dose50` is the constant in the denominator and
+  `fdepot_dosemax` the constant in the numerator; the relative bioavailability equals
+  1 at the dose `fdepot_dosemax - fdepot_dose50`, which the founding paper places
+  at its lowest dose so that every other dose is scaled relative to it. Log-transformed
+  in `ini()` as the `l`-prefixed forms, bare inside `model()`.
+source_aliases:
+- alias: Dose50
+  note: '`Dose50`, `Dosemax` -- Lanke 2019 Equation 4 and Table 3. The paper''s gloss
+    ("the dose at which F1 is 50%", "the highest dose at which F1 is lowest") does
+    not describe the fitted function: it decreases monotonically with no minimum,
+    and with the published values it reaches 0.5 at 198 mg, not at `Dose50`.'
+  from: bullet
+example_models:
+- Lanke_2019_tolvaptan.R
+- Boonsathorn_2019_posaconazole.R
+- Shearer_2024_nirogacestat.R
+- Ernest_2023_pyrazinamide_mouse.R
+- Ernest_2023_pretomanid_mouse.R
+notes: The name follows the `<param>_dose50` grammar of the dose-dependent clearance
+  family `lcl_dosemin` / `lcl_dosespan` / `lcl_dose50` above, on the `lfdepot` base,
+  so the two dose-axis families read alike. The `fdepot` base keeps `dose50` from
+  being read as a PD potency (`led50`) and binds both constants to bioavailability
+  even when, as in the founding model, the dose enters `central` directly by zero-order
+  input and there is no `depot` state. The dose is the amount of the current administration,
+  carried in a `DOSE_<DRUG>_<UNITS>` covariate column, not `podo()`.
+gloss: canonical dose-dependent relative-bioavailability family
+section: Neural-ODE (NODE) network parameters

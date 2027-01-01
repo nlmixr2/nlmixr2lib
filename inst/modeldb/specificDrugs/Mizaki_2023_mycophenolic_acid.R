@@ -98,16 +98,14 @@ Mizaki_2023_mycophenolic_acid <- function() {
       description = "Creatinine clearance by the Cockcroft-Gault equation (raw, NOT BSA-normalized).",
       units = "mL/min",
       type = "continuous",
-      reference_category = "6.2 L/h (= 103.3 mL/min), the cohort median; Table 1 reports the median as 103.6 mL/min (IQR 71.1-125.0).",
-      notes = "Methods: CLcr calculated with the Cockcroft-Gault equation. The model was fitted with CLcr in L/h; Additional file 2 prints the power form CL = tvCL x (CLcr / CLcr_median)^theta with 'CLcr_median was 6.2 L/h'. Converted inside model() as CRCL x 60 / 1000.",
+      notes = "Methods: CLcr calculated with the Cockcroft-Gault equation. The model was fitted with CLcr in L/h; Additional file 2 prints the power form CL = tvCL x (CLcr / CLcr_median)^theta with 'CLcr_median was 6.2 L/h'. Converted inside model() as CRCL x 60 / 1000. Reference: 6.2 L/h (= 103.3 mL/min), the cohort median; Table 1 reports the median as 103.6 mL/min (IQR 71.1-125.0).",
       source_name = "CLcr"
     ),
     ALB = list(
       description = "Serum albumin.",
       units = "g/L",
       type = "continuous",
-      reference_category = "36 g/L (3.6 g/dL), the cohort median (Table 1; Additional file 2 'Alb_median was 3.6 g/dL').",
-      notes = "The paper reports albumin in g/dL; model() converts the canonical g/L column back to g/dL (ALB x 0.1) so the published exponent applies unchanged.",
+      notes = "The paper reports albumin in g/dL; model() converts the canonical g/L column back to g/dL (ALB x 0.1) so the published exponent applies unchanged. Reference: 36 g/L (3.6 g/dL), the cohort median (Table 1; Additional file 2 'Alb_median was 3.6 g/dL').",
       source_name = "Alb"
     )
   )
@@ -197,8 +195,8 @@ Mizaki_2023_mycophenolic_acid <- function() {
     lmtt <- log(0.45); label("Mean transit time of the absorption chain MTT (h)") # Table 2 'MTT (h)' 0.45
     ntr <- fixed(6); label("Number of transit compartments (count)") # Discussion 'fixed 6 transit compartments'; Results 'The model with 6 compartments'; Fig. 3 caption ktr = (n + 1) / MTT
 
-    e_crcl_cl <- 0.78; label("Power exponent of CLcr / 6.2 L/h on CL/F (unitless)") # Table 2 'Effect CLcr on CL' 0.78; power form from Additional file 2
-    e_alb_cl <- -0.88; label("Power exponent of albumin / 3.6 g/dL on CL/F (unitless)") # Table 2 'Effect Alb on CL' -0.88; power form from Additional file 2
+    cov_crcl_cl <- 0.78; label("Power exponent of CLcr / 6.2 L/h on CL/F (unitless)") # Table 2 'Effect CLcr on CL' 0.78; power form from Additional file 2
+    cov_alb_cl <- -0.88; label("Power exponent of albumin / 3.6 g/dL on CL/F (unitless)") # Table 2 'Effect Alb on CL' -0.88; power form from Additional file 2
 
     # IIV: Table 2 reports CV% of exponential random effects;
     # omega^2 = log(1 + CV^2). No covariances are reported.
@@ -218,7 +216,7 @@ Mizaki_2023_mycophenolic_acid <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
-    cl <- exp(lcl + etalcl) * (crcl_lh / 6.2)^e_crcl_cl * (alb_gdl / 3.6)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (crcl_lh / 6.2)^cov_crcl_cl * (alb_gdl / 3.6)^cov_alb_cl
     q <- exp(lq)
     mtt <- exp(lmtt + etalmtt)
 

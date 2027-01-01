@@ -207,9 +207,9 @@ Westerhout_2013_quinidine <- function() {
     # transfer clearance, because no TFV microdialysis was performed
     # to identify it separately - paper Methods 'Systems-based
     # modeling approach', page 335).
-    lcl_pl_lv_p    <- log(0.009);    label("Passive plasma -> CSF_LV clearance CL_PL-LV,p; also applied to plasma -> CSF_TFV (mL/min)")  # Table 4: 9.0 +/- 0.9 uL/min
-    lcl_pl_lv_pgp  <- log(0.0038);   label("P-gp influx hindrance plasma -> CSF_LV CL_PL-LV,P-gp; also applied to plasma -> CSF_TFV (mL/min)")  # Table 4: 3.8 +/- 0.8 uL/min
-    lcl_lv_pl_p    <- log(0.00004);  label("Passive CSF_LV -> plasma clearance CL_LV-PL,p; also applied to CSF_TFV -> plasma (mL/min)")    # Table 4: 0.04 +/- 0.01 uL/min
+    lcl_plasma_lateral_ventricle_p    <- log(0.009);    label("Passive plasma -> CSF_LV clearance CL_PL-LV,p; also applied to plasma -> CSF_TFV (mL/min)")  # Table 4: 9.0 +/- 0.9 uL/min
+    lcl_plasma_lateral_ventricle_pgp  <- log(0.0038);   label("P-gp influx hindrance plasma -> CSF_LV CL_PL-LV,P-gp; also applied to plasma -> CSF_TFV (mL/min)")  # Table 4: 3.8 +/- 0.8 uL/min
+    lcl_lateral_ventricle_plasma_p    <- log(0.00004);  label("Passive CSF_LV -> plasma clearance CL_LV-PL,p; also applied to CSF_TFV -> plasma (mL/min)")    # Table 4: 0.04 +/- 0.01 uL/min
     # CL_LV-PL,P-gp = 0 in the SBPK combined model (Table 4; paper
     # Results 'Modeling P-gp-mediated transport', page 336: "the data
     # were best described by a model with P-gp as an efflux
@@ -294,8 +294,8 @@ Westerhout_2013_quinidine <- function() {
     cl_dbr_pl <- exp(lcl_dbr_pl_p) + pgp_active * exp(lcl_dbr_pl_pgp)
     cl_pl_ecf <- exp(lcl_pl_ecf_p) - pgp_active * exp(lcl_pl_ecf_pgp)
     cl_ecf_pl <- exp(lcl_ecf_pl_p) + pgp_active * exp(lcl_ecf_pl_pgp)
-    cl_pl_lv  <- exp(lcl_pl_lv_p)  - pgp_active * exp(lcl_pl_lv_pgp)
-    cl_lv_pl  <- exp(lcl_lv_pl_p)                                       # CL_LV-PL,P-gp = 0 in SBPK combined
+    cl_pl_lv  <- exp(lcl_plasma_lateral_ventricle_p)  - pgp_active * exp(lcl_plasma_lateral_ventricle_pgp)
+    cl_lv_pl  <- exp(lcl_lateral_ventricle_plasma_p)                                       # CL_LV-PL,P-gp = 0 in SBPK combined
     cl_pl_tfv <- cl_pl_lv                                               # structural: plasma <-> CSF_TFV = plasma <-> CSF_LV
     cl_tfv_pl <- cl_lv_pl                                               # structural: CSF_TFV <-> plasma = CSF_LV <-> plasma
     cl_pl_cm  <- exp(lcl_pl_cm_p)                                       # CL_PL-CM,P-gp = 0 in SBPK combined

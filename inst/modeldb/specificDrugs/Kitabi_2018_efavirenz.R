@@ -32,8 +32,7 @@ Kitabi_2018_efavirenz <- function() {
       description = "Count of CYP2B6 c.516G>T (rs3745274, CYP2B6*6) T-alleles per subject (0/1/2). 0 = CYP2B6*1/*1, 1 = CYP2B6*1/*6, 2 = CYP2B6*6/*6.",
       units = "(count)",
       type = "count",
-      reference_category = "0 (CYP2B6*1/*1)",
-      notes = "Kitabi 2018 genotypes 'CYP2B6 c.516 G > T(*6)' (Table 1) and codes it CP2B = 1/2/3 for *1/*1, *1/*6, *6/*6 in the control stream; decomposed in model() into the B1/B2/B3 indicators of Methods equation (3). Genotype was missing for 19 of 56 subjects; the authors imputed it with a NONMEM $MIX mixture model (P(*1/*1) = THETA(16) = 0.784, P(*1/*6) = (1 - P(*1/*1)) * THETA(17) with THETA(17) fixed to 0, P(*6/*6) = 0.216; Table 2 rows 'pi *1/*1' 0.784 and 'delta *1/*6' 0 fixed). That imputation is not encoded here: supply a genotype for every subject, or draw a missing one from those probabilities. Cohort (Table 1): *1/*1 18, *1/*6 13, *6/*6 6, missing 19. Units: 0/1/2 alleles per subject.",
+      notes = "Kitabi 2018 genotypes 'CYP2B6 c.516 G > T(*6)' (Table 1) and codes it CP2B = 1/2/3 for *1/*1, *1/*6, *6/*6 in the control stream; decomposed in model() into the B1/B2/B3 indicators of Methods equation (3). Genotype was missing for 19 of 56 subjects; the authors imputed it with a NONMEM $MIX mixture model (P(*1/*1) = THETA(16) = 0.784, P(*1/*6) = (1 - P(*1/*1)) * THETA(17) with THETA(17) fixed to 0, P(*6/*6) = 0.216; Table 2 rows 'pi *1/*1' 0.784 and 'delta *1/*6' 0 fixed). That imputation is not encoded here: supply a genotype for every subject, or draw a missing one from those probabilities. Cohort (Table 1): *1/*1 18, *1/*6 13, *6/*6 6, missing 19. Units: 0/1/2 alleles per subject. Reference: 0 (CYP2B6*1/*1).",
       source_name = "CP2B"
     ),
     TB_POS = list(
@@ -88,26 +87,26 @@ Kitabi_2018_efavirenz <- function() {
     lvp <- log(912); label("Apparent peripheral volume VP/F at 70 kg (L)") # Table 2 'VP' 912; stream THETA(5) 912.068
 
     # Allometric exponents hard-coded in the control stream.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL/F and Q/F (unitless)") # Methods 'allometric exponent fixed to 0.75'; stream LTVCL and MU_4
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on V/F and VP/F (unitless)") # stream LTVV and MU_5 '(LOG(WT)-LOG(70))'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL/F and Q/F (unitless)") # Methods 'allometric exponent fixed to 0.75'; stream LTVCL and MU_4
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on V/F and VP/F (unitless)") # stream LTVV and MU_5 '(LOG(WT)-LOG(70))'
 
     # CYP2B6*6 genotype fractions of CL/F in arm 1 (equation 3, Theta_12, Theta_13).
-    e_cyp2b6_6het_cl <- 0.618; label("Fraction of CL/F for CYP2B6*1/*6 vs *1/*1 (unitless)") # Table 2 'Theta12' 0.618; stream THETA(8)
-    e_cyp2b6_6hom_cl <- 0.311; label("Fraction of CL/F for CYP2B6*6/*6 vs *1/*1 (unitless)") # Table 2 'Theta13' 0.311; stream THETA(9)
+    cov_cyp2b6_6het_cl <- 0.618; label("Fraction of CL/F for CYP2B6*1/*6 vs *1/*1 (unitless)") # Table 2 'Theta12' 0.618; stream THETA(8)
+    cov_cyp2b6_6hom_cl <- 0.311; label("Fraction of CL/F for CYP2B6*6/*6 vs *1/*1 (unitless)") # Table 2 'Theta13' 0.311; stream THETA(9)
 
     # HIV/TB arm during anti-TB co-treatment (week 20) vs arm 1, per genotype
     # (equation 3, theta_21_g, raised to A2).
-    e_tb_cyp2b6_6wt_cl <- 0.915; label("Fraction of CL/F, HIV/TB arm vs arm 1, CYP2B6*1/*1 (unitless)") # Table 2 'theta211' 0.915; stream THETA(10)
-    e_tb_cyp2b6_6het_cl <- 0.852; label("Fraction of CL/F, HIV/TB arm vs arm 1, CYP2B6*1/*6 (unitless)") # Table 2 'theta212' 0.852; stream THETA(11)
-    e_tb_cyp2b6_6hom_cl <- 1.02; label("Fraction of CL/F, HIV/TB arm vs arm 1, CYP2B6*6/*6 (unitless)") # Table 2 'theta213' 1.02 (row text says *1/*6; it is *6/*6 per equation 3); stream THETA(12) 1.01737
+    cov_tb_cyp2b6_6wt_cl <- 0.915; label("Fraction of CL/F, HIV/TB arm vs arm 1, CYP2B6*1/*1 (unitless)") # Table 2 'theta211' 0.915; stream THETA(10)
+    cov_tb_cyp2b6_6het_cl <- 0.852; label("Fraction of CL/F, HIV/TB arm vs arm 1, CYP2B6*1/*6 (unitless)") # Table 2 'theta212' 0.852; stream THETA(11)
+    cov_tb_cyp2b6_6hom_cl <- 1.02; label("Fraction of CL/F, HIV/TB arm vs arm 1, CYP2B6*6/*6 (unitless)") # Table 2 'theta213' 1.02 (row text says *1/*6; it is *6/*6 per equation 3); stream THETA(12) 1.01737
 
     # HIV/TB arm week 32 (8 weeks after anti-TB treatment) vs week 20, per
     # genotype (equation 3, phi_22_g, raised to O2).
-    e_occ2_cyp2b6_6wt_cl <- 1.19; label("Fraction of CL/F, HIV/TB arm week 32 vs week 20, CYP2B6*1/*1 (unitless)") # Table 2 'phi221' 1.19; stream THETA(13) 1.18644
-    e_occ2_cyp2b6_6het_cl <- 1.19; label("Fraction of CL/F, HIV/TB arm week 32 vs week 20, CYP2B6*1/*6 (unitless)") # Table 2 'phi222' 1.19; stream THETA(14) 1.19174
-    e_occ2_cyp2b6_6hom_cl <- 1.05; label("Fraction of CL/F, HIV/TB arm week 32 vs week 20, CYP2B6*6/*6 (unitless)") # Table 2 'phi223' 1.05 (row text says *1/*6; it is *6/*6 per equation 3); stream THETA(15) 1.04729
+    cov_occ2_cyp2b6_6wt_cl <- 1.19; label("Fraction of CL/F, HIV/TB arm week 32 vs week 20, CYP2B6*1/*1 (unitless)") # Table 2 'phi221' 1.19; stream THETA(13) 1.18644
+    cov_occ2_cyp2b6_6het_cl <- 1.19; label("Fraction of CL/F, HIV/TB arm week 32 vs week 20, CYP2B6*1/*6 (unitless)") # Table 2 'phi222' 1.19; stream THETA(14) 1.19174
+    cov_occ2_cyp2b6_6hom_cl <- 1.05; label("Fraction of CL/F, HIV/TB arm week 32 vs week 20, CYP2B6*6/*6 (unitless)") # Table 2 'phi223' 1.05 (row text says *1/*6; it is *6/*6 per equation 3); stream THETA(15) 1.04729
 
-    e_male_cl <- 1.02; label("Fraction of CL/F for male vs female (unitless)") # Table 2 'thetaSEX' 1.02; stream THETA(18) 1.01959
+    cov_male_cl <- 1.02; label("Fraction of CL/F for male vs female (unitless)") # Table 2 'thetaSEX' 1.02; stream THETA(18) 1.01959
 
     # Between-subject variability (variances). Table 2 omits the CL-V
     # covariance; the supplement control stream carries $OMEGA BLOCK(2) with
@@ -144,15 +143,15 @@ Kitabi_2018_efavirenz <- function() {
     male <- 1 - SEXF
 
     # Equation 3 / control stream LTVCL.
-    cl_geno <- e_cyp2b6_6het_cl^b2 * e_cyp2b6_6hom_cl^b3
-    cl_arm <- (e_tb_cyp2b6_6wt_cl^b1 * e_tb_cyp2b6_6het_cl^b2 * e_tb_cyp2b6_6hom_cl^b3)^a2
-    cl_occ <- (e_occ2_cyp2b6_6wt_cl^b1 * e_occ2_cyp2b6_6het_cl^b2 * e_occ2_cyp2b6_6hom_cl^b3)^o2
+    cl_geno <- cov_cyp2b6_6het_cl^b2 * cov_cyp2b6_6hom_cl^b3
+    cl_arm <- (cov_tb_cyp2b6_6wt_cl^b1 * cov_tb_cyp2b6_6het_cl^b2 * cov_tb_cyp2b6_6hom_cl^b3)^a2
+    cl_occ <- (cov_occ2_cyp2b6_6wt_cl^b1 * cov_occ2_cyp2b6_6het_cl^b2 * cov_occ2_cyp2b6_6hom_cl^b3)^o2
 
-    cl <- exp(lcl + etalcl + iov_cl) * cl_geno * cl_arm * cl_occ * e_male_cl^male * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl + iov_cl) * cl_geno * cl_arm * cl_occ * cov_male_cl^male * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

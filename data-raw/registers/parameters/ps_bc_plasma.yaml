@@ -1,0 +1,14 @@
+names:
+- ps_bc_plasma
+type: paper-named-param
+role: Passive permeability-surface area product (L/h) between a compartment's residual
+  blood cells and its residual plasma. Set to a deliberately large value when the
+  source model assumes immediate equilibrium between the two blood phases, which collapses
+  that pair into a single well-stirred space.
+source_aliases:
+- alias: PSrbc2plasma
+  note: '`PStc/tp`, `PSrbc2plasma`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical blood-cell / plasma permeability-surface area product
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

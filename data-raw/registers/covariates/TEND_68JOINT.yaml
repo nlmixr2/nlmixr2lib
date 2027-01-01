@@ -1,0 +1,20 @@
+names:
+- TEND_68JOINT
+type: continuous
+scope: general
+units: (count)
+description: 'Tender joint count on the 68-joint extended (ACR) scale (integer 0-68;
+  component of the ACR responder-rate criteria alongside `SWOL_66JOINT`). Baseline
+  value is typical; document time-varying use in per-model `notes`. Units: 0-68.'
+source_aliases:
+- alias: TJ68
+  note: '`TJ68` -- used in `Williams_2016_rituximab_acr.R` (Williams 2016 Supplemental
+    Methods g_i covariate function).'
+  from: bullet
+example_models: Williams_2016_rituximab_acr.R
+notes: 'Reference: used with additive shift `(TEND_68JOINT - <ref>)` in log-scale
+  coefficient models. Reference value observed: 24 in Williams 2016 (median of the
+  ACR dataset). Companion to `SWOL_66JOINT`. Distinct from `TEND_28JOINT` (28-joint
+  DAS28 subscale).'
+gloss: canonical for 68-joint tender joint count
+section: Concomitant / prior medication

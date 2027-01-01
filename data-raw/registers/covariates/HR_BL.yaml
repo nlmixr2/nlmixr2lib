@@ -1,0 +1,23 @@
+names:
+- HR_BL
+type: continuous
+scope: general
+units: beats/min
+description: Heart rate at the moment treatment starts. See the `_PRESURG` / `_BL`
+  anchor-pair note above.
+source_aliases:
+- alias: HR
+  note: '`HR` (baseline row of Dings 2026 Table 2) -- same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Sang_2021_doxorubicin_human_qsp.R
+notes: 'Reference: additive Emax baseline anchor. Reference values observed: 84 beats/min
+  (Dings 2026 population median; cohort means 85.4 and 87.5 beats/min). General scope.
+  Completes the `_BL` anchor set with `MEAN_ARTERIAL_PRESSURE_BL`, `SBP_BL` and `DBP_BL`.
+  `HR_BL` was not in the ratified name list of, but Dings 2026 Eq. A12 requires the
+  at-diagnosis heart-rate anchor as the additive baseline of the HR Emax term, so
+  it is registered here as the mechanical fourth member of the same ratified family
+  rather than as a new concept.'
+gloss: canonical for heart rate at treatment baseline
+section: Vital signs

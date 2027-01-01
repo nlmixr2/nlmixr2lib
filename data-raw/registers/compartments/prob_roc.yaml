@@ -1,0 +1,8 @@
+names:
+- prob_roc
+role: Probability output for ROC-style logistic PD models.
+example_models:
+- Shin_2014_sevoflurane.R
+- Koo_2012_propofol.R
+gloss: canonical ROC-style logistic PD probability output
+section: Paper-specific PD-endpoint output states

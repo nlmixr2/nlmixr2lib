@@ -1,0 +1,12 @@
+names:
+- ethanol
+role: Ethanol drug-name suffix for combination / drug-drug-interaction models in which
+  ethanol is co-administered with another agent that holds the bare canonical names,
+  covering its PK state and Michaelis-Menten elimination parameters (`central_ethanol`,
+  `vmax_ethanol`, `km_ethanol`, `vd_ethanol`, `Cc_ethanol`).
+example_models: Perkins_1995_methanol_ethanol.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `bevacizumab`
+  / `capecitabine` for whole co-administered agents. A standalone ethanol model would
+  keep the bare canonical names.
+gloss: canonical ethanol sibling-drug suffix
+section: K-PD virtual drug compartments

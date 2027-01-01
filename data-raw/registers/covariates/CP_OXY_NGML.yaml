@@ -1,0 +1,24 @@
+names:
+- CP_OXY_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of oxypurinol (the active metabolite
+  of allopurinol; xanthine oxidase inhibitor) supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in semi-mechanistic
+  uric-acid disposition models that take XOI exposure as input to the production-inhibition
+  equation.
+example_models: Aksenov_2018_uricAcid.R
+notes: 'Reference: enters as a Hill term in the production-inhibition expression `1
+  - Rmax * CP_OXY_NGML / (CP_OXY_NGML + p50)`. Set to 0 outside the drug-exposure
+  window or for non-XOI scenarios. Reference values observed: mean daily concentration
+  on 300 mg/day allopurinol is approximately 10,000 ng/mL (Aksenov 2018, Eq. 13).
+  Specific scope because the canonical name is bound to oxypurinol; allopurinol''s
+  PK is conventionally summarized via the active metabolite oxypurinol (Day et al.
+  2007). Distinct from `CP_FBX_NGML` (febuxostat) and `CP_LSN_NGML` (lesinurad). When
+  the source paper supplies an upstream popPK for oxypurinol (e.g., Wright et al.
+  2013, Anzai & Endou 2012), the user simulates that PK to populate this column; otherwise
+  a steady-state value can be used.'
+gloss: canonical for instantaneous oxypurinol plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -96,11 +96,11 @@ collects them in one place for review.
 | Intravenous infusion only, no depot, no `F` | -- | Wang 2025 Section 2.1, inclusion criterion 3 |
 | `lcl` (CL) | 3.17 L/h | Table 2, Final model (RSE 6.1%; bootstrap 3.176, 95% CI 2.76-3.57) |
 | `lvc` (V) | 135 L | Table 2, Final model (RSE 22.1%; bootstrap 130.9, 95% CI 54.37-200.50) |
-| `e_plt_cl` | 0.248 | Table 2 `theta3` (RSE 32.7%; 95% CI 0.043-0.404); Section 3.2 equation |
-| `e_crp_cl` | -0.183 | Table 2 `theta4` (RSE 18.2%; 95% CI -0.258 to -0.113); Section 3.2 equation |
-| `e_ggt_cl` | 0.292 | Table 2 `theta5` (RSE 20.4%; 95% CI 0.177-0.442); Section 3.2 equation prints 0.2928 |
-| `e_ast_cl` | -0.227 | Table 2 `theta7` (RSE 34.2%; 95% CI -0.419 to -0.078); Section 3.2 equation |
-| `e_crrt_cl` | 0.617 | Table 2 `theta6` (RSE 31.9%; 95% CI 0.232-1.105); Section 3.2 multiplier 1.617 |
+| `cov_plt_cl` | 0.248 | Table 2 `theta3` (RSE 32.7%; 95% CI 0.043-0.404); Section 3.2 equation |
+| `cov_crp_cl` | -0.183 | Table 2 `theta4` (RSE 18.2%; 95% CI -0.258 to -0.113); Section 3.2 equation |
+| `cov_ggt_cl` | 0.292 | Table 2 `theta5` (RSE 20.4%; 95% CI 0.177-0.442); Section 3.2 equation prints 0.2928 |
+| `cov_ast_cl` | -0.227 | Table 2 `theta7` (RSE 34.2%; 95% CI -0.419 to -0.078); Section 3.2 equation |
+| `cov_crrt_cl` | 0.617 | Table 2 `theta6` (RSE 31.9%; 95% CI 0.232-1.105); Section 3.2 multiplier 1.617 |
 | PLT / CRP / GGT / AST reference values | 121, 55.23, 68.72, 29.91 | Section 3.2 equation divisors only (see Errata) |
 | `etalcl` variance | 0.0768 | Table 2 `omega^2CL` (RSE 34.4%; bootstrap 0.0678, 95% CI 0.018-0.126) |
 | No IIV on V | `0 FIX` | Table 2 `omega^2V`; Section 3.2 explains the 58% shrinkage that forced it |

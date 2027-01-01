@@ -1,0 +1,26 @@
+names:
+- STUDY_J101
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record comes from DS3201-A-J101 (NCT02732275), the phase 1 multiple-ascending-dose
+  study of valemetostat in patients with relapsed/refractory non-Hodgkin lymphoma;
+  0 = any of the other five studies pooled in the Inoue 2025 population PK analysis
+  (J201, VALENTINE-PTCL01, DS3201-A-J107, DS3201-A-J109, DS3201-A-U106). Carried per
+  record rather than per subject because it qualifies an assay, not a patient characteristic.
+reference_category: 0 (any non-J101 study).
+source_aliases:
+- alias: ASSAY
+  note: '`ASSAY` -- the Inoue 2025 Table 2 parameter label ("DS3201-A-J101 unbound
+    adjustment factor"); the indicator itself is unnamed in the paper and is implied
+    by the study of origin.'
+  from: bullet
+example_models: Inoue_2025_valemetostat.R
+notes: 'Member of the `STUDY_<id>` family. This is an **analytical-method** indicator
+  rather than a design or population one: the J101 unbound assay reads systematically
+  low relative to the method used in the later studies, and the popPK model absorbs
+  the bias with a multiplicative factor plus its own residual-error term instead of
+  excluding the data. A consuming simulation that does not distinguish assays should
+  leave this at 0, which returns the model''s unbiased unbound prediction.'
+gloss: canonical for DS3201-A-J101 valemetostat trial cohort indicator
+section: Formulation / assay / study

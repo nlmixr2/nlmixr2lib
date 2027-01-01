@@ -92,7 +92,7 @@ time convention) by multiplying by 24.
 | body mass index | `BMI` (kg/m^2) | Baseline; reference 24.75 kg/m^2 |
 
 `CRP` and `BMI` are canonical entries in
-`inst/references/covariate-columns.md`. The `hsCRP` column (high-sensitivity
+`data-raw/registers/covariates/`. The `hsCRP` column (high-sensitivity
 assay used by e.g. Thakre 2022) is a separate canonical column; do not conflate.
 
 # Virtual cohort

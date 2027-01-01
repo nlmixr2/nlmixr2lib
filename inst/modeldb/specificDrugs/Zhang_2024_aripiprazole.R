@@ -224,9 +224,9 @@ Zhang_2024_aripiprazole <- function() {
     # Allometric exponents. Methods 2.2 Eq. (3): "R is the allometric
     # coefficient: 0.75 for CL/F and 1 for V/F (15)" -- structural values taken
     # from the cited reference, not estimated, so neither appears in Table 3.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F for weight (unitless)")  # Zhang 2024 Methods 2.2 Eq. (3): R = 0.75 for CL/F, citing reference 15; the exponent is also visible in Eq. (6)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on V/F for weight (unitless)")  # Zhang 2024 Methods 2.2 Eq. (3): R = 1 for V/F; Eq. (7) is written with the ratio to the first power
 
     # Covariate effect. Categorical form of Methods 2.2 Eq. (5),
@@ -234,7 +234,7 @@ Zhang_2024_aripiprazole <- function() {
     # minus sign shown explicitly: (1 - 0.286 * FLU). The paper's own summary
     # statistic, a with:without fluoxetine clearance ratio of 0.714:1,
     # reproduces exactly as 1 - 0.286 = 0.714.
-    e_conmed_fluoxetine_cl <- -0.286
+    cov_conmed_fluoxetine_cl <- -0.286
     label("Fractional change in CL/F with concomitant fluoxetine (unitless)")  # Zhang 2024 Table 3: theta_FLU = -0.286, SE 6.6%; bootstrap median -0.286 (95% CI -0.383 to -0.239); printed in Eq. (6)
 
     # Inter-individual variability, on CL/F only -- Table 3 reports no omega for
@@ -265,9 +265,9 @@ Zhang_2024_aripiprazole <- function() {
     # parameters (Eq. 3); fluoxetine multiplies clearance by the categorical
     # factor of Eq. (5), written out in Eq. (6).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_conmed_fluoxetine_cl * CONMED_FLUOXETINE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_conmed_fluoxetine_cl * CONMED_FLUOXETINE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

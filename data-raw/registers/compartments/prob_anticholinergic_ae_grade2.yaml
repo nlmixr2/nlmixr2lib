@@ -1,0 +1,12 @@
+names:
+- prob_anticholinergic_ae_grade2
+role: Probability (0..1) that a patient's most severe anticholinergic adverse event
+  (same composite as `prob_anticholinergic_ae`) is of severity 2 or worse.
+example_models: Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; in the
+  founding model `_grade2` means the investigator's severity scale (1 mild, 2 moderate,
+  3 severe), not CTCAE, with moderate and severe pooled because severe events were
+  few. P(grade2) <= P(any) at every exposure, and the probability that the worst event
+  is mild is `prob_anticholinergic_ae - prob_anticholinergic_ae_grade2`.
+gloss: canonical moderate-or-worse anticholinergic adverse-event probability output
+section: Paper-specific PD-endpoint output states

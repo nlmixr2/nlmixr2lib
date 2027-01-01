@@ -1,0 +1,41 @@
+names:
+- SAMPLE_VENOUS_ONLY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the individual contributed venous concentration samples only; 0 =
+  the individual contributed arterial samples (alone or together with venous samples).
+  In the founding model this per-subject indicator multiplies the SD of the inter-individual
+  random effect on clearance by an estimated factor, because a venous-only concentration
+  profile carries less information on clearance than an arterial one in an arterio-venous-mixing
+  model.
+reference_category: 0 (arterial, or arterial and venous, sampling; the unscaled random
+  effect applies). For simulation of new subjects set it to 0 -- the switch is an
+  estimation device for the sampling design, not a claim that clearance varies more
+  in venous-sampled populations.
+source_aliases:
+- alias: AVFLAG
+  note: '`AVFLAG` -- sampling-site flag in the Eleveld 2025 supplementary NONMEM `$PK`
+    (1 = arterial, 2 = venous only, 3 = arterial and venous), branched as `ETCLV =
+    1; IF (AVFLAG.EQ.2) ETCLV = THETA(16)` with `CL = CSIZ*EXP(THETA(4) + ETA(4)*ETCLV
+    + ...)`. Derive `SAMPLE_VENOUS_ONLY = as.integer(AVFLAG == 2)`.'
+  from: bullet
+example_models:
+- Eleveld_2025_remimazolam.R
+- Eleveld_2025_remimazolam_moaas.R
+- Eleveld_2025_remimazolam_bis.R
+- Eleveld_2025_remimazolam_ecmo_icu.R
+notes: '**Subject-level, unlike the rest of the `SAMPLE_*` family.** The other `SAMPLE_*`
+  members (`SAMPLE_INTENSIVE`, `SAMPLE_PREDOSE`, `SAMPLE_CAPILLARY`, `SAMPLE_WHOLEBLOOD`
+  / `SAMPLE_DBS`, `SAMPLE_RBC_CONTAM`) are per-OBSERVATION switches on a residual-error
+  magnitude or a predicted value; this one is per-SUBJECT and scales a random effect
+  on a structural parameter. That is why it cannot be expressed as `1 - SAMPLE_ARTERIAL`:
+  `SAMPLE_ARTERIAL` is per observation, so for a mixed arterial-and-venous subject
+  (AVFLAG == 3) its complement would wrongly switch the scaling on that subject''s
+  venous records, whereas the source applies the factor to every record of a venous-only
+  (AVFLAG == 2) subject and to no record of an AVFLAG == 3 subject. Arterial versus
+  venous observations themselves are separate model outputs (`Cc`, `Cvenous`), not
+  a covariate.'
+gloss: canonical for the subject-level venous-only-sampling indicator that inflates
+  the clearance random effect
+section: Formulation / assay / study

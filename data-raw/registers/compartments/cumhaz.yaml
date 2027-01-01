@@ -1,0 +1,30 @@
+names:
+- cumhaz
+role: Cumulative-hazard state for time-to-event / dropout sub-models. Integrates instantaneous
+  hazard so that `survival = exp(-cumhaz)`. Use the bare `cumhaz` name when a model
+  has only one hazard; reserve `cumhaz_<type>` (e.g., `cumhaz_os`, `cumhaz_drop`)
+  for multi-hazard models that need to disambiguate.
+source_aliases:
+- alias: cumHazard
+  note: '`cumHazard` -- prior canonical name for the generic single-hazard form used
+    in `Zecchin_2016_survival.R` (pre-2026-06-19 lowercase + drop-suffix standardization).'
+  from: bullet
+example_models:
+- Girard_2012_pimasertib.R
+- Zecchin_2016_survival.R
+- Li_2025_patritumabDeruxtecan_ild.R
+- Li_2025_patritumabDeruxtecan_dose_reduction.R
+- Li_2025_patritumabDeruxtecan_discontinuation.R
+- Mo_2014_az968_mouse.R
+- Mo_2014_azd1208_mouse.R
+- Krishnan_2021_docetaxel_os.R
+- Liu_2026_ipf_mortality_placebo_mbma.R
+- Koomen_2020_dapagliflozin_gti.R
+- Koomen_2020_dapagliflozin_uti.R
+notes: Source NONMEM idiom is `$MODEL COMP=(CUMHAZ)` with `DADT(<cumhaz>) = HAZARD`.
+  The pre-2026-06-19 register carried a separate `cumHazard` canonical for single-hazard
+  models (used in `Zecchin_2016_survival.R`); the 2026-06-19 audit collapsed it into
+  this entry under the maintainers' rule that single-hazard models drop any suffix
+  and that all cumulative-hazard compartment names are uniformly lowercase.
+gloss: canonical cumulative-hazard state, single-hazard models
+section: Semi-physiological organ states

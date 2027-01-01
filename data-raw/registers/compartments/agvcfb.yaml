@@ -1,0 +1,18 @@
+names:
+- agvcfb
+role: 'Change in annualized growth velocity (AGV) from a pre-treatment baseline, in
+  cm/yr, the primary efficacy endpoint of growth-promoting therapies in short-stature
+  conditions. AGV over an interval is the standing-height gain divided by the interval
+  length in days, times 365.25 (Chan 2022 Equation 1). **Sign convention: POSITIVE
+  for drug effect** (faster growth). Algebraic output in the founding models (no ODE
+  state); the baseline and the end of the on-treatment interval must be stated in
+  each model''s `units` or `description`.'
+example_models:
+- Chan_2022_vosoritide_agv_cmax.R
+- Chan_2022_vosoritide_agv_auclast.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`). No absolute-AGV output is registered; a model of the absolute growth
+  velocity should register `agv`, and a model of height or height z-score a separate
+  name, since a velocity and a stature are not interchangeable.
+gloss: canonical change from baseline in annualized growth velocity output
+section: Paper-specific PD-endpoint output states

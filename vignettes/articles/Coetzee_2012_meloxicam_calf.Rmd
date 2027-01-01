@@ -1,0 +1,379 @@
+---
+title: "Meloxicam in Holstein calves (Coetzee 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meloxicam in Holstein calves (Coetzee 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Coetzee_2012_meloxicam_calf"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Coetzee_2012_meloxicam_calf"))$description`
+* Article: <https://doi.org/10.1186/1746-6148-8-153>
+
+Coetzee 2012 gave weaned Holstein calves a single intravenous dose of
+meloxicam (0.5 mg/kg) or saline placebo immediately before scoop dehorning
+without local anaesthesia. The meloxicam concentrations were described by a
+two-compartment model fitted to each calf separately. The pharmacodynamic
+endpoints (serum cortisol, plasma substance P, heart rate, lying behaviour and
+weight gain) were compared between groups by mixed-effects ANOVA; the one
+concentration-effect relationship the paper estimates is a post hoc
+log-log regression of the percent change in plasma substance P from baseline
+on the plasma meloxicam concentration (Figure 4), which is packaged as the
+algebraic output `substancepcfb`.
+
+# Population
+
+Twelve weaned Holstein steer calves (approximately 16-20 weeks old,
+140-205 kg) from a commercial dairy in south-west Kansas were randomised in
+weight-matched pairs to meloxicam or placebo (six per group). Plasma was
+sampled before dosing and at 5, 10, 15, 20, 30 and 60 min and 6, 22, 30, 45
+and 52 h after dosing; meloxicam was assayed by LC-MS/MS (LOQ 0.025 ug/mL).
+Each of the six treated calves was fitted separately in WinNonlin, and Table 1
+reports the mean and standard error of the six individual estimates.
+
+```{r population}
+str(readModelDb("Coetzee_2012_meloxicam_calf")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (Vc) | log(94.88) mL/kg | Table 1, row 'Vc' (mean of 6 individual fits; SE 9.04) |
+| `lcl` (CL) | log(6.64) mL/h/kg | Table 1, row 'CL' (SE 0.76) |
+| `lvp` (V2) | log(99.07) mL/kg | Table 1, row 'V2' (SE 7.85) |
+| `lq` (CLD2) | log(225.18) mL/h/kg | Table 1, row 'CLD2' (SE 47.43) |
+| `sp_int` | 3.4475533 | Results 'Substance P (SP)'; Figure 4 legend |
+| `sp_slope` | -0.9440988 | Results 'Substance P (SP)'; Figure 4 legend |
+| `propSd` | fixed(0) | Not reported (Methods 'Pharmacokinetic analysis' cites earlier methods) |
+| Two-compartment structure, IV bolus into central | n/a | Results 'Meloxicam pharmacokinetics'; Table 1 title |
+| `substancepcfb = exp(sp_int + sp_slope * ln(Cc))` | percent | Figure 4 equation, natural logs, Cc in ug/mL (see Assumptions) |
+| Dose 0.5 mg/kg IV | 500 ug/kg | Methods 'Treatment administration' |
+| Mean observed profile (validation target) | n/a | Figure 1, digitised by the maintainers |
+
+# Secondary parameters against Table 1
+
+The packaged model is deterministic (no between-animal variability), so its
+secondary parameters follow in closed form from the four disposition
+parameters. Table 1 is a table of means of individual estimates, which are
+not mutually consistent: the mean of a ratio is not the ratio of the means.
+Table 1 prints two complete parameterisations, the macro set (Vc, V2, CL,
+CLD2) and the micro-constant set (K10, K12, K21 with Vc). The packaged model
+uses the macro set; both are shown below.
+
+```{r secondary}
+mod <- readModelDb("Coetzee_2012_meloxicam_calf")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+two_cmt_secondary <- function(vc, k10, k12, k21, dose = 500) {
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  vp <- k12 * vc / k21
+  cl <- k10 * vc
+  c(
+    auc = dose / cl,
+    half_alpha = log(2) / alpha,
+    half_beta = log(2) / beta,
+    k10 = k10,
+    k12 = k12,
+    k21 = k21,
+    mrt = (vc + vp) / cl,
+    vss = vc + vp
+  )
+}
+
+vc <- exp(th[["lvc"]])
+cl <- exp(th[["lcl"]])
+vp <- exp(th[["lvp"]])
+q <- exp(th[["lq"]])
+pk_macro <- two_cmt_secondary(vc = vc, k10 = cl / vc, k12 = q / vc, k21 = q / vp)
+pk_micro <- two_cmt_secondary(vc = 94.88, k10 = 0.075, k12 = 2.70, k21 = 2.20)
+
+table1 <- c(
+  auc = 81.02, half_alpha = 0.22, half_beta = 21.86, k10 = 0.075,
+  k12 = 2.70, k21 = 2.20, mrt = 31.24, vss = 193.94
+)
+labels <- c(
+  auc = "AUC0-inf (h*ug/mL)", half_alpha = "t1/2 alpha (h)",
+  half_beta = "t1/2 beta (h)", k10 = "K10 (1/h)", k12 = "K12 (1/h)",
+  k21 = "K21 (1/h)", mrt = "MRT (h)", vss = "Vss (mL/kg)"
+)
+
+secondary <- tibble(
+  parameter = labels[names(table1)],
+  table1 = table1,
+  macro = signif(pk_macro[names(table1)], 4),
+  pct_macro = round(100 * (pk_macro[names(table1)] / table1 - 1), 1),
+  micro = signif(pk_micro[names(table1)], 4),
+  pct_micro = round(100 * (pk_micro[names(table1)] / table1 - 1), 1)
+)
+
+secondary |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 1 mean" = table1,
+    "Macro set (packaged)" = macro,
+    "Macro diff (%)" = pct_macro,
+    "Micro set" = micro,
+    "Micro diff (%)" = pct_micro
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the two Table 1 parameter sets vs. the Table 1 means of the six individual fits.")
+
+# Vss = Vc + V2 holds exactly for the Table 1 means; AUC, MRT and the terminal
+# half-life land within 7%. These are closed-form functions of the packaged
+# values, so the bounds are tight.
+stopifnot(
+  abs(pk_macro[["vss"]] / 193.94 - 1) < 0.001,
+  abs(pk_macro[["auc"]] / 81.02 - 1) < 0.08,
+  abs(pk_macro[["mrt"]] / 31.24 - 1) < 0.08,
+  abs(pk_macro[["half_beta"]] / 21.86 - 1) < 0.08,
+  # The micro set misses AUC by more than the macro set does.
+  abs(pk_micro[["auc"]] / 81.02 - 1) > abs(pk_macro[["auc"]] / 81.02 - 1)
+)
+```
+
+The macro set reproduces Vss exactly and AUC, MRT and the terminal half-life
+to about -7%. The micro set reproduces the terminal half-life marginally
+better (-5%) but puts AUC 13% below Table 1, because mean K10 x mean Vc
+(7.1 mL/h/kg) exceeds mean CL. Neither set reaches the 0.22 h mean
+distribution half-life: it is a mean of individual half-lives with a
+standard error of 0.087 h (a between-calf SD of about 0.21 h), and a mean of
+reciprocal rate constants exceeds the reciprocal of the mean rate whenever
+the rates vary. The difference is confined to the first half-hour after the
+dose.
+
+# Replicate Figure 1
+
+Figure 1 plots the mean (SD) observed concentrations of the six treated
+calves and the authors' predicted curve. The observed means were digitised
+by the maintainers from the linear panel (about +/- 0.05 ug/mL); the plotted
+position of the 6 h sample is near 7 h, and the Methods sampling time (6 h)
+is used. The packaged typical-value profile is overlaid.
+
+```{r figure-1}
+fig1 <- tibble::tribble(
+  ~time, ~mean,
+  5 / 60, 4.56,
+  10 / 60, 3.61,
+  15 / 60, 3.24,
+  20 / 60, 3.19,
+  30 / 60, 3.10,
+  1, 2.72,
+  6, 1.96,
+  22, 1.17,
+  30, 0.93,
+  45, 0.59,
+  52, 0.44
+)
+
+t_grid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 60, by = 0.25), fig1$time)))
+ev_typ <- rxode2::et(amt = 500, cmt = "central") |>
+  rxode2::et(t_grid, cmt = "central")
+sim_typ <- rxode2::rxSolve(mod, events = ev_typ) |> as.data.frame()
+
+ggplot() +
+  geom_line(data = sim_typ, aes(time, Cc), colour = "steelblue") +
+  geom_point(data = fig1, aes(time, mean)) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Meloxicam plasma concentration (ug/mL)",
+    title = "Figure 1 - mean observed profile and typical-value prediction",
+    caption = "Replicates Figure 1 of Coetzee 2012 (points: digitised means; line: packaged model)."
+  )
+
+pred_at_obs <- sim_typ |>
+  dplyr::filter(time %in% fig1$time) |>
+  dplyr::select(time, Cc)
+fig1_cmp <- dplyr::inner_join(fig1, pred_at_obs, by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (Cc / mean - 1))
+stopifnot(nrow(fig1_cmp) == nrow(fig1))
+
+fig1_cmp |>
+  dplyr::mutate(time = signif(time, 3), Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Digitised mean (ug/mL)" = mean,
+    "Typical prediction (ug/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs. the digitised Figure 1 mean profile.")
+
+# The typical-value line is not a fit to the mean profile; it follows from the
+# means of the individual parameters. Assert on the centre and a robust
+# envelope, not on the worst single point.
+stopifnot(
+  abs(median(fig1_cmp$pct_diff)) < 15,
+  quantile(abs(fig1_cmp$pct_diff), 0.9) < 25
+)
+```
+
+# Substance P regression (Figure 4)
+
+The Results give the regression line 'Log SP% Change = 3.4475533 -
+0.9440988*Log Meloxicam'. On the packaged typical-value profile the percent
+increase in substance P from baseline rises as meloxicam is eliminated:
+
+```{r figure-4}
+fig4_line <- tibble(lnC = seq(-1.25, 1.75, by = 0.05)) |>
+  dplyr::mutate(lnSP = 3.4475533 - 0.9440988 * lnC)
+
+# The regression is undefined before the dose (Cc = 0).
+sp_typ <- sim_typ[sim_typ$time > 0, ] |>
+  dplyr::mutate(lnC = log(Cc), lnSP = log(substancepcfb))
+
+ggplot() +
+  geom_line(data = fig4_line, aes(lnC, lnSP), colour = "black") +
+  geom_point(
+    data = dplyr::filter(sp_typ, time %in% fig1$time),
+    aes(lnC, lnSP), colour = "steelblue"
+  ) +
+  labs(
+    x = "ln(meloxicam, ug/mL)", y = "ln(SP percent change from baseline)",
+    title = "Figure 4 - regression line and packaged output at the sampling times",
+    caption = "Replicates the regression line of Figure 4 of Coetzee 2012."
+  )
+
+# The packaged output must be the printed line exactly (same equation, no
+# random effects), and must lie in the Figure 4 y-range over the x-range the
+# figure spans.
+stopifnot(
+  max(abs(sp_typ$lnSP - (3.4475533 - 0.9440988 * sp_typ$lnC))) < 1e-8,
+  all(fig4_line$lnSP > 1.5 & fig4_line$lnSP < 4.7)
+)
+
+knitr::kable(
+  sp_typ |>
+    dplyr::filter(time %in% c(1, 6, 22, 52)) |>
+    dplyr::transmute(
+      "Time (h)" = time,
+      "Cc (ug/mL)" = signif(Cc, 3),
+      "SP change from baseline (%)" = signif(substancepcfb, 3)
+    ),
+  caption = "Typical-value percent increase in substance P implied by the Figure 4 regression."
+)
+```
+
+# PKNCA validation
+
+NCA of the typical-value profile, sampled on a fine grid out to 60 h (the
+span of the Figure 1 predicted curve). `cl.obs`, `vss.obs` and `mrt.obs` use
+the intravascular dose; the per-kg dose makes clearance mL/h/kg and volume
+mL/kg.
+
+```{r pknca}
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "0.5 mg/kg IV") |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(id = 1L, treatment = "0.5 mg/kg IV", time = 0, amt = 500)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, mrt.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = "0.5 mg/kg IV",
+  aucinf.obs = 81.02, half.life = 21.86,
+  cl.obs = 6.64, mrt.obs = 31.24, vss.obs = 193.94
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    aucinf.obs = "h*ug/mL", half.life = "h",
+    cl.obs = "mL/h/kg", mrt.obs = "h", vss.obs = "mL/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profile vs. Table 1 (means of six individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Deterministic checks: NCA of the solved profile must recover the model's own
+# closed-form AUC, clearance and terminal half-life.
+stopifnot(
+  abs(nca_wide$aucinf.obs / pk_macro[["auc"]] - 1) < 0.01,
+  abs(nca_wide$cl.obs / cl - 1) < 0.01,
+  abs(nca_wide$half.life / pk_macro[["half_beta"]] - 1) < 0.02,
+  abs(nca_wide$aucinf.obs / 81.02 - 1) < 0.08
+)
+```
+
+No row differs from Table 1 by more than 20%. Clearance is reproduced
+exactly by construction; AUC is 7% below the Table 1 mean AUC because the
+mean of six individual AUCs exceeds the dose divided by the mean clearance
+whenever the clearances vary (Jensen's inequality).
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  standard error of six individual WinNonlin fits. No population typical
+  values, between-animal variances or residual-error magnitude exist; the
+  model is packaged as a fixed-parameter typical calf with no random effects.
+  The weighting of the individual fits is not stated (the Methods cite
+  earlier work), so a proportional residual SD fixed at 0 is carried as a
+  placeholder. The Table 1 standard errors (n = 6) are not encoded as
+  between-animal variances.
+- **Which Table 1 means are used.** The macro set (Vc, V2, CL, CLD2) is
+  packaged because it reproduces Vss exactly and AUC, MRT and the terminal
+  half-life within 7%; the micro-constant set misses AUC by 13% (table
+  above).
+- **Per-kg parameterisation.** All volumes and clearances are per kg body
+  weight as published, so doses are entered in ug/kg (0.5 mg/kg = 500
+  ug/kg). There is no body-weight covariate; the calves weighed 140-205 kg.
+- **Substance P regression: logarithm base and units.** The Figure 4 x-axis
+  is labelled 'Log plasma meloxicam concentration (ng/mL)' and spans -1.2 to
+  1.75. Natural logs of concentrations in ug/mL (0.30 to 5.8 ug/mL) match the
+  observed concentration range of Figure 1 (about 0.25 to 5 ug/mL); natural
+  logs of ng/mL (5.7 to 8.5) and base-10 logs of ug/mL (0.06 to 56 ug/mL) do
+  not. The packaged output therefore uses natural logs with Cc in ug/mL, and
+  the same base for the y-axis.
+- **Substance P regression: scope.** The regression is a post hoc
+  ordinary least-squares line through the treated calves' paired
+  observations of the log-transformed percent change from baseline, so it is
+  defined only where substance P rose above baseline (the logarithm of a fall
+  is undefined) and only where meloxicam is present. Its residual standard
+  error is not reported, so no error model is attached; `substancepcfb` is a
+  deterministic algebraic output. It is set to 0 where Cc = 0 (before the
+  dose), where the regression itself would diverge. It describes an
+  association in six calves over 52 h, not a mechanistic drug effect, and
+  should not be extrapolated outside the 0.3-5.8 ug/mL range of Figure 4.
+- **Other endpoints.** Serum cortisol, heart rate, lying behaviour and
+  average daily gain were analysed by group comparisons only (no
+  concentration-effect relationship was estimated for them; the cortisol
+  regression on meloxicam concentration was not significant and its
+  coefficients are not printed), so none is packaged.
+- **Figure 1 digitisation.** The observed means were read by the maintainers
+  from the linear panel of Figure 1; the paper does not tabulate them. The
+  6 h sample is plotted near 7 h; the Methods time is used.
+- **Errata.** No correction notice for this article was found on the journal
+  site or in a literature search (checked 2026-12-24).

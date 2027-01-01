@@ -120,6 +120,46 @@ formatRow <- function(row) {
   bad
 }
 
+# An `unregistered_parameter` error has three resolutions and the right one
+# depends on the concept's reach, not on the number of names. Printing them with
+# the findings keeps the decision at the point of failure: 269 models reached a
+# consolidation merge carrying 2,403 undeclared names because the gate reported
+# the errors without saying that declaring them was the expected answer.
+.unregisteredParameterHelp <- function(res) {
+  bad <- res[res$category == "unregistered_parameter" &
+               res$severity == "error", , drop = FALSE]
+  if (nrow(bad) == 0L) {
+    return(invisible(NULL))
+  }
+  cat(sprintf(
+    paste0("\n--- %d unregistered parameter name(s): declare, register, or ",
+           "rename ---\n"),
+    nrow(bad)
+  ))
+  cat(paste(
+    "  Choose by how far the concept reaches, NOT by how many names there are.",
+    "",
+    "  * This paper's own mechanism, used by no other paper -- declare it:",
+    "        paper_specific_parameters <- c(\"name1\", \"name2\", ...)",
+    "        paper_specific_parameter_pattern <- \"^prefix_\"",
+    "    in the model function body. This is the ordinary answer for QSP and",
+    "    PBPK models; a hundred of a paper's own constants means a hundred",
+    "    declared names, which is the expected shape.",
+    "",
+    "  * A concept another paper would also need -- sidecar to register the",
+    "    stem in data-raw/registers/parameters/.",
+    "",
+    "  * An abbreviated place or a numbered depot -- rename it to the",
+    "    spelled-out form. A declaration does not lift that error.",
+    "",
+    "  Reference: .claude/skills/extract-literature-model/references/",
+    "  parameter-names.md, section \"Paper-specific parameters\".",
+    "",
+    sep = "\n"
+  ))
+  invisible(NULL)
+}
+
 .modelFilePath <- function(model) {
   db <- tryCatch(nlmixr2lib::modeldb, error = function(e) NULL)
   if (is.null(db) || !("filename" %in% names(db))) return(NULL)
@@ -164,6 +204,7 @@ lintOne <- function(model) {
   for (i in seq_len(nrow(res))) {
     cat(formatRow(res[i, ]), "\n\n", sep = "")
   }
+  .unregisteredParameterHelp(res)
   if (length(quoted) || any(res$severity == "error")) {
     2L
   } else if (any(res$severity == "warning")) {

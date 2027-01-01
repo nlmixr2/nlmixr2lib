@@ -56,12 +56,12 @@ below collects them in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL_70kg)      | 13.8 L/h  | Table 2 (CL_70kg = 13.8, RSE 6.2%) |
 | `lvc` (V_70kg)       | 63.6 L    | Table 2 (V_70kg = 63.6, RSE 5.0%) |
-| `e_wt_cl` (allometric exp on CL) | 0.75 (fixed) | Methods Equation 4 (fixed allometric exponent) |
-| `e_wt_vc` (allometric exp on V)  | 1.0 (fixed)  | Methods Equation 5 (fixed allometric exponent) |
-| `pma_tm50` (TM50)    | 39.5 weeks | Table 2 (TM50 = 39.5, RSE 12.1%) |
+| `cov_wt_cl` (allometric exp on CL) | 0.75 (fixed) | Methods Equation 4 (fixed allometric exponent) |
+| `cov_wt_vc` (allometric exp on V)  | 1.0 (fixed)  | Methods Equation 5 (fixed allometric exponent) |
+| `tmat50` (TM50)    | 39.5 weeks | Table 2 (TM50 = 39.5, RSE 12.1%) |
 | `pma_hill` (HILL)    | 2.83      | Abstract Equation (HILL = 2.83; Table 2 rounded 2.8) |
-| `e_alb_vc`           | -0.83     | Table 2 (Albumin on V exponent = -0.83, RSE 27.9%) |
-| `e_aag_vc`           | -0.25     | Table 2 (AAG on V exponent = -0.25, RSE 44.0%) |
+| `cov_alb_vc`           | -0.83     | Table 2 (Albumin on V exponent = -0.83, RSE 27.9%) |
+| `cov_aag_vc`           | -0.25     | Table 2 (AAG on V exponent = -0.25, RSE 44.0%) |
 | Maturation form: `PMA^HILL / (TM50^HILL + PMA^HILL)` | sigmoidal Hill | Methods Equation 4 |
 | V relationship: `V = V_70kg * (TBW/70)^1 * (ALB/3.3)^-0.83 * (AAG/2.4)^-0.25` | n/a | Methods Equation 5 |
 | `etalcl + etalvc` block | IIV(CL) 58.5%, IIV(V) 11.6%, rho = 0.8 | Table 2 |

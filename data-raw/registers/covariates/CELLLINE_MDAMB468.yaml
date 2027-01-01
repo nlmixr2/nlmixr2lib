@@ -1,0 +1,19 @@
+names:
+- CELLLINE_MDAMB468
+type: binary
+scope: general
+units: (binary)
+description: 'Binary tumor cell-line indicator: 1 = the subject carries a tumor grown
+  from the MDA-MB-468 human triple-negative breast carcinoma cell line (HER2 IHC 0),
+  0 = a tumor from another cell line in the same analysis.'
+reference_category: 0 (another cell line; NCI-N87 in Vasalou 2024).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (Vasalou 2024 NONMEM data column; `TYPE = 4` is MDA-MB-468) -- decompose
+    into `CELLLINE_MDAMB468 = as.integer(TYPE == 4)`.'
+  from: bullet
+example_models: Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp.R
+notes: Member of the `CELLLINE_<NAME>` family; see `CELLLINE_CAPAN1` for the naming
+  rule and the distinction from `TUMTP_<GROUP>` and `STRAIN_<GROUP>`.
+gloss: canonical for MDA-MB-468 tumor cell-line indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

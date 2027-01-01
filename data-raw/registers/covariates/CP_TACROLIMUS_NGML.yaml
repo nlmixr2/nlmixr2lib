@@ -1,0 +1,28 @@
+names:
+- CP_TACROLIMUS_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Tacrolimus whole-blood concentration (measured as a pre-dose trough /
+  C0 in the founding models) supplied per record as a perpetrator covariate on the
+  clearance of a co-administered victim drug (everolimus, sharing CYP3A4/5 and P-glycoprotein
+  disposition).
+source_aliases:
+- alias: TAC
+  note: '`TAC` -- Lee 2025 Results covariate equations, Table 1, Table 2, Table 4,
+    and Table 5 (tacrolimus trough concentration in whole blood).'
+  from: bullet
+example_models:
+- Lee_2025_everolimus.R
+- Lee_2025_everolimus_retrospective.R
+notes: 'Reference: centered at the population median 4.11 ng/mL in the founding models
+  (`1 + cov_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)`). Member of the `CP_<DRUG>_<UNITS>`
+  perpetrator-concentration family (sibling [[CP_PERAMPANEL_NGML]]), using the `CP_`
+  prefix for a perpetrator concentration column even though tacrolimus is routinely
+  assayed in whole blood rather than plasma; the whole-blood matrix and trough (C0)
+  timing are documented here and in each model''s `covariateData`. Effect parameter
+  on clearance: `cov_cp_tacrolimus_cl`. Distinct from [[DOSE_TAC_MGD]] (daily tacrolimus
+  dose), [[TAC_DOSE_TROUGH_RATIO_BL]] (baseline dose-per-trough ratio), and [[CONC_TACROLIMUS_PGMC]]
+  (intracellular PBMC tacrolimus concentration).'
+gloss: canonical for tacrolimus whole-blood concentration as a perpetrator covariate
+section: Drug exposure metrics

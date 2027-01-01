@@ -1,0 +1,474 @@
+---
+title: "Tozinameran (BNT162b2) immunodynamics in children (Liao 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tozinameran (BNT162b2) immunodynamics in children (Liao 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liao_2026_tozinameran_igg"))$reference`
+* Article: <https://doi.org/10.1186/s12916-026-04852-6> (open access; Additional
+  file 1 holds Supplementary Tables S1-S9 and Figures S1-S12)
+
+Liao et al. reconstructed the time course of four immunological biomarkers in
+children after two-dose BNT162b2 (tozinameran) primary vaccination and any later
+breakthrough SARS-CoV-2 infection or booster dose, and then used the
+reconstructed trajectories as time-varying covariates in Cox models of
+symptomatic breakthrough infection. Each biomarker was fitted on its original
+scale in Monolix 2024R1 with two candidate structures; the best one by AIC and
+BICc (Supplementary Table S1) is packaged here, one file per biomarker:
+
+| Model file | Biomarker (units) | Structure |
+|---|---|---|
+| `Liao_2026_tozinameran_igg` | anti-spike IgG (U/mL, ELISA) | exponential (Eq. 1) |
+| `Liao_2026_tozinameran_nab` | neutralizing antibodies vs Wuhan-Hu-1 (sVNT50 IC50 titer) | exponential (Eq. 1) |
+| `Liao_2026_tozinameran_mbc` | spike-specific memory B cells (% of total B cells) | inactivation (Eq. 2), primary event only |
+| `Liao_2026_tozinameran_ifng` | S-reactive T-cell IFN-gamma (pg/mL) | inactivation (Eq. 2) |
+| `Liao_2026_tozinameran_il2` | S-reactive T-cell IL-2 (pg/mL) | inactivation (Eq. 2) |
+
+The Cox survival models are statistical analyses of the reconstructed
+trajectories, not part of the immunodynamic models, and are not packaged.
+
+## Model equations
+
+With `phi_m` the time of the `m`-th immunity-conferring event (`phi_1 = 0` is
+the two-dose primary series, treated as one event) and `A(0) = A0`:
+
+* Exponential model (Eq. 1): `dA/dt = k_ma * A` for `phi_m < t <= phi_m + tau`
+  and `dA/dt = -k_mb * A` for `t > phi_m + tau`.
+* Inactivation model (Eq. 2): `dA/dt = alpha_m * exp(-gamma_m * (t - phi_m)) - beta_m * A`
+  for `t > phi_m`.
+
+In both, every event after the primary series (breakthrough infection,
+booster, reinfection) shares one set of kinetic parameters (`k_2a = k_3a = k_4a`,
+`alpha_2 = alpha_3 = alpha_4`, ...), and the kinetics of the most recent event
+apply. For memory B cells the authors assumed no event-driven increase after
+the primary series, so only the `m = 1` parameters exist.
+
+## Encoding the events
+
+The events are data, not parameters, so each model carries a marker
+compartment `stim` (`d/dt(stim) <- 0`) that receives a unit bolus (`amt = 1`)
+at every immunity-conferring event, starting with the primary series at day 0.
+The value of `stim` counts the events so far -- 1 selects the primary-event
+parameters and 2 or more the shared later-event parameters -- and `tad(stim)`
+is the time since the most recent event. The memory B-cell model reads only
+`tafd(stim)`, the time since the primary series, so later event records do not
+change it. One event table therefore drives all five models.
+
+```{r event-helper}
+# Build an event table: a unit bolus into `stim` at each event time plus
+# observation records on the biomarker state.
+make_events <- function(event_times, obs_times, state, id = 1L) {
+  ev <- data.frame(id = id, time = event_times, evid = 1L, amt = 1, cmt = "stim")
+  obs <- data.frame(id = id, time = obs_times, evid = 0L, amt = 0, cmt = state)
+  out <- rbind(ev, obs)
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+models <- c(
+  igg = "Liao_2026_tozinameran_igg",
+  nab = "Liao_2026_tozinameran_nab",
+  mbc = "Liao_2026_tozinameran_mbc",
+  ifng = "Liao_2026_tozinameran_ifng",
+  il2 = "Liao_2026_tozinameran_il2"
+)
+states <- c(igg = "igg", nab = "nab_activity", mbc = "bcell_memory", ifng = "ifng", il2 = "il2")
+labels <- c(
+  igg = "Anti-S IgG (U/mL)", nab = "nAbs (IC50 titer)", mbc = "S+ MBC (% of B cells)",
+  ifng = "IFN-gamma (pg/mL)", il2 = "IL-2 (pg/mL)"
+)
+uis <- lapply(models, function(m) rxode2::rxode2(readModelDb(m)))
+typ <- lapply(uis, rxode2::zeroRe)
+```
+
+# Population
+
+`r rxode2::rxode(readModelDb("Liao_2026_tozinameran_igg"))$population$notes`
+
+The analysed cohort (Table 1) is 70 healthy SARS-CoV-2-naive children aged 5-12
+years in Singapore (median 8.0 years, IQR 7.0-10.0; median weight 26.3 kg; 65.7%
+female; 77.1% Chinese, 7.1% Malay, 4.3% Indian, 2.9% Eurasian, 8.6% other). All
+received two 10 ug doses of monovalent BNT162b2 21 days apart; 55 (78.6%) had a
+symptomatic breakthrough infection and 35 (50.0%) received a homologous booster
+at least 5 months after dose 2. The mean timings of breakthrough infection and
+booster were 152 and 303 days after dose 1. Age and sex were tested on the
+decay rates and not retained, so the models have no covariates.
+
+# Source trace
+
+All values are the "Mean of fixed effects" and "Standard deviation of random
+effects" columns of Supplementary Tables S2 (exponential models) and S3
+(inactivation models). Fixed effects are lognormal; the random-effect SDs are
+on the log scale, so each eta variance is the printed SD squared.
+
+| Paper symbol | Parameter | Anti-S IgG | nAbs | Source |
+|---|---|---|---|---|
+| A0 | `lrbase` | 0.670 (omega 0.524) | 1.58 (omega 0.449) | Table S2 |
+| k1a | `lkgrow_prim` | 0.128 (0.144) | 0.164 (0.0958) | Table S2 |
+| k1b | `lkdecay_prim` | 1.75e-3 (0.922) | 3.09e-3 (0.0478) | Table S2 |
+| k2a = k3a = k4a | `lkgrow_sub` | 0.0782 (0.179) | 0.0749 (0.245) | Table S2 |
+| k2b = k3b = k4b | `lkdecay_sub` | 5.87e-3 (0.558) | 6.76e-3 (0.303) | Table S2 |
+| tau | `ltpeak_rise` | 30.7 (0.0877) | 28.7 (0.0305) | Table S2 |
+| b | `propSd` | 0.503 | 0.418 | Table S2 |
+
+| Paper symbol | Parameter | S+ MBC | IFN-gamma | IL-2 | Source |
+|---|---|---|---|---|---|
+| A0 | `lrbase` | 0.0216 (omega 1.11) | 1.281 (0.423) | 1.572 (0.626) | Table S3 |
+| alpha1 | `lkin_prim` | 4.71e-4 (0.454) | 151.1 (1.29) | 101.7 (0.608) | Table S3 |
+| alpha2 = alpha3 = alpha4 | `lkin_sub` | -- | 7.96 (0.867) | 6.89 (0.446) | Table S3 |
+| gamma1 | `lkinact_prim` | 5.68e-3 (0.216) | 0.873 (0.356) | 0.575 (0.476) | Table S3 |
+| gamma2 = gamma3 = gamma4 | `lkinact_sub` | -- | 0.166 (0.356) | 0.160 (0.394) | Table S3 |
+| beta1 | `lkdecay_prim` | 1.07e-3 (0.308) | 9.15e-3 (1.018) | 5.59e-3 (0.927) | Table S3 |
+| beta2 = beta3 = beta4 | `lkdecay_sub` | -- | 3.79e-3 (9.48e-3) | 3.79e-3 (0.171) | Table S3 |
+| corr(alpha1, beta1) | eta block | -- | 0.818 | 0.825 | Table S3 |
+| b | `propSd` | 0.481 | 0.456 | 0.470 | Table S3 |
+
+| Equation | Location in the model files |
+|---|---|
+| Eq. 1 (exponential growth to `tau`, then decay) | `rate_igg` / `rate_nab` in `Liao_2026_tozinameran_igg` / `_nab` |
+| Eq. 2 (waning production minus first-order loss) | `prod_*` / `loss_*` in `_mbc`, `_ifng`, `_il2` |
+| Shared later-event kinetics (Methods, both models) | `stim > 1.5` switch |
+| No event-driven MBC increase after the primary series (Methods) | `tafd(stim)` in `_mbc` |
+| Proportional residual error `y = f + b * f * e` (Monolix "proportional") | `~ prop(propSd)` |
+
+# Closed-form check
+
+Between events both equations have closed forms, so a typical-value solve can
+be checked against them exactly. Events at day 0 (primary series), 152
+(breakthrough infection) and 303 (booster) exercise both the primary and the
+later-event parameters.
+
+```{r closed-form}
+ev_times <- c(0, 152, 303)
+grid <- seq(0, 450, by = 0.5)
+
+# Exponential model, piecewise between events (Eq. 1)
+expo_cf <- function(t, a0, ka1, kb1, ka2, kb2, tau, ev) {
+  a_at <- a0
+  out <- rep(NA_real_, length(t))
+  for (m in seq_along(ev)) {
+    start <- ev[m]
+    end <- if (m < length(ev)) ev[m + 1] else Inf
+    ka <- if (m == 1) ka1 else ka2
+    kb <- if (m == 1) kb1 else kb2
+    s <- function(x) a_at * exp(ka * pmin(x - start, tau)) * exp(-kb * pmax(0, x - start - tau))
+    sel <- t >= start & t <= end
+    out[sel] <- s(t[sel])
+    if (is.finite(end)) a_at <- s(end)
+  }
+  out
+}
+# Inactivation model, piecewise between events (Eq. 2)
+inact_cf <- function(t, a0, al1, ga1, be1, al2, ga2, be2, ev) {
+  a_at <- a0
+  out <- rep(NA_real_, length(t))
+  for (m in seq_along(ev)) {
+    start <- ev[m]
+    end <- if (m < length(ev)) ev[m + 1] else Inf
+    al <- if (m == 1) al1 else al2
+    ga <- if (m == 1) ga1 else ga2
+    be <- if (m == 1) be1 else be2
+    s <- function(x) {
+      u <- x - start
+      a_at * exp(-be * u) + al / (be - ga) * (exp(-ga * u) - exp(-be * u))
+    }
+    sel <- t >= start & t <= end
+    out[sel] <- s(t[sel])
+    if (is.finite(end)) a_at <- s(end)
+  }
+  out
+}
+
+solve_typ <- function(key, ev = ev_times, obs = grid) {
+  s <- rxode2::rxSolve(typ[[key]], make_events(ev, obs, states[[key]]),
+    returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+  )
+  data.frame(time = s$time, value = s[[states[[key]]]])
+}
+
+cf <- list(
+  igg = expo_cf(grid, 0.670, 0.128, 1.75e-3, 0.0782, 5.87e-3, 30.7, ev_times),
+  nab = expo_cf(grid, 1.58, 0.164, 3.09e-3, 0.0749, 6.76e-3, 28.7, ev_times),
+  mbc = inact_cf(grid, 0.0216, 4.71e-4, 5.68e-3, 1.07e-3, 4.71e-4, 5.68e-3, 1.07e-3, 0),
+  ifng = inact_cf(grid, 1.281, 151.1, 0.873, 9.15e-3, 7.96, 0.166, 3.79e-3, ev_times),
+  il2 = inact_cf(grid, 1.572, 101.7, 0.575, 5.59e-3, 6.89, 0.160, 3.79e-3, ev_times)
+)
+cf_check <- do.call(rbind, lapply(names(models), function(k) {
+  s <- solve_typ(k)
+  data.frame(biomarker = labels[[k]], max_rel_err = max(abs(s$value / cf[[k]] - 1)))
+}))
+knitr::kable(transform(cf_check, max_rel_err = format(max_rel_err, digits = 3)), caption = "Typical-value solve against the closed forms (events at days 0, 152, 303; memory B cells respond to day 0 only).")
+# Same drawn parameters on both sides: the difference is pure solver error.
+stopifnot(all(cf_check$max_rel_err < 1e-5))
+```
+
+# Replicating Figure 2: population trajectories
+
+Figure 2 shows the typical trajectory of each biomarker on the log10 scale for
+four exposure histories, with infection at day 152 and booster at day 303, plus
+50% and 90% prediction intervals. The intervals below come from 200 virtual
+children per history whose random effects are drawn in base R from each
+model's `omega` and passed to the typical-value model, so the cohort is the
+same on every machine.
+
+```{r cohort-helpers}
+draw_etas <- function(ui, n, seed) {
+  om <- ui$omega
+  set.seed(seed)
+  z <- matrix(stats::rnorm(n * ncol(om)), nrow = n) %*% chol(om)
+  colnames(z) <- colnames(om)
+  data.frame(id = seq_len(n), z)
+}
+
+histories <- list(
+  "Boosted, uninfected" = c(0, 303),
+  "Infected, not boosted" = c(0, 152),
+  "Infected and boosted" = c(0, 152, 303),
+  "Uninfected, not boosted" = 0
+)
+n_sub <- 200L
+fig2_grid <- seq(0, 450, by = 2)
+
+sim_history <- function(key, hist_name, obs = fig2_grid, n = n_sub) {
+  etas <- draw_etas(uis[[key]], n, seed = 20260324)
+  ev <- do.call(rbind, lapply(seq_len(n), function(i) {
+    make_events(histories[[hist_name]], obs, states[[key]], id = i)
+  }))
+  s <- rxode2::rxSolve(typ[[key]], ev, params = etas, returnType = "data.frame")
+  data.frame(id = s$id, time = s$time, value = s[[states[[key]]]], history = hist_name)
+}
+
+fig2 <- do.call(rbind, lapply(names(models), function(k) {
+  hs <- if (k == "mbc") names(histories)[4] else names(histories)
+  do.call(rbind, lapply(hs, function(h) {
+    sim <- sim_history(k, h)
+    typv <- solve_typ(k, ev = histories[[h]], obs = fig2_grid)
+    sim |>
+      group_by(history, time) |>
+      summarise(
+        q05 = quantile(value, 0.05), q25 = quantile(value, 0.25),
+        q75 = quantile(value, 0.75), q95 = quantile(value, 0.95), .groups = "drop"
+      ) |>
+      mutate(typical = typv$value, biomarker = labels[[k]])
+  }))
+}))
+```
+
+```{r fig2, fig.height = 9, fig.cap = "Replicates Figure 2 (and Supplementary Figure S7 for IL-2) of Liao 2026: typical trajectories (lines) with 50% and 90% prediction intervals of 200 virtual children per history. Memory B cells are shown for the primary series only, as in Figure 2C."}
+ggplot(fig2, aes(time, log10(typical), colour = history, fill = history)) +
+  geom_ribbon(aes(ymin = log10(q05), ymax = log10(q95)), alpha = 0.12, colour = NA) +
+  geom_ribbon(aes(ymin = log10(q25), ymax = log10(q75)), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 152, linetype = "dotted", colour = "red") +
+  geom_vline(xintercept = 303, linetype = "dotted", colour = "blue") +
+  facet_wrap(~biomarker, ncol = 2, scales = "free_y") +
+  labs(x = "Time after dose 1 (days)", y = "log10 biomarker", colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Typical values read from the published panels (log10 scale) against the
+packaged models:
+
+```{r fig2-points}
+pt <- function(key, ev, t) {
+  s <- solve_typ(key, ev = ev, obs = t)
+  log10(s$value)
+}
+fig2_tab <- data.frame(
+  Point = c(
+    "IgG peak after primary series (day 30.7)",
+    "IgG peak after booster, infected and boosted (day 333.7)",
+    "nAbs peak after primary series (day 28.7)",
+    "nAbs peak after infection (day 180.7)",
+    "S+ MBC at day 0",
+    "S+ MBC at day 1000"
+  ),
+  Figure = c(1.5, 3.2, 2.2, 3.0, -1.67, -1.38),
+  Model = c(
+    pt("igg", 0, 30.7), pt("igg", c(0, 152, 303), 333.7),
+    pt("nab", 0, 28.7), pt("nab", c(0, 152), 180.7),
+    pt("mbc", 0, 0), pt("mbc", 0, 1000)
+  )
+)
+knitr::kable(fig2_tab, digits = 2, caption = "Figure 2 values are read by eye from the panels (resolution about 0.1 log10 unit).")
+stopifnot(all(abs(fig2_tab$Model - fig2_tab$Figure) < 0.15))
+```
+
+# Replicating Figure 6A and Supplementary Figure S12: T-cell protection durations
+
+The authors fixed the breakthrough infection that establishes hybrid immunity
+at day 150 and computed how long IFN-gamma stays above the protection threshold
+of 19.55 pg/mL, reporting 564 days for the mean responder and 469 and 722 days
+for the 30th- and 70th-percentile responders. The typical trajectory is
+deterministic, so it is checked exactly.
+
+```{r fig6-typical}
+threshold <- 19.55
+first_below <- function(time, value, after) {
+  sel <- time > after
+  time[sel][which(value[sel] < threshold)[1]]
+}
+daily <- 0:1000
+ifng150 <- solve_typ("ifng", ev = c(0, 150), obs = daily)
+dur_typ <- first_below(ifng150$time, ifng150$value, after = 160)
+dur_typ
+stopifnot(dur_typ == 564)
+```
+
+Supplementary Figure S12 repeats this with the infection at 38, 67, 150, 209
+or 284 days. The post-infection peaks of the packaged model match the
+published curves (about 160, 132, 85, 68 and 55 pg/mL read from the panel),
+and the dashed lines marking the earliest and latest threshold crossings sit
+near days 563 and 614 on the time axis. The text labels on those lines read
+586 and 631, which do not match the lines they annotate; the crossing times
+below agree with the drawn lines.
+
+```{r figS12}
+s12 <- do.call(rbind, lapply(c(38, 67, 150, 209, 284), function(ti) {
+  s <- solve_typ("ifng", ev = c(0, ti), obs = daily)
+  post <- s[s$time > ti, ]
+  data.frame(
+    infection_day = ti,
+    peak_after_infection = max(post$value),
+    crossing_day = first_below(s$time, s$value, after = ti + 5)
+  )
+}))
+knitr::kable(s12, digits = 1, caption = "Typical IFN-gamma after infection at the 10th-90th percentile infection times (Supplementary Figure S12A).")
+stopifnot(
+  abs(s12$peak_after_infection - c(160, 132, 85, 68, 55)) < 3,
+  min(s12$crossing_day) == 564,
+  max(s12$crossing_day) == 615
+)
+primary_only <- solve_typ("ifng", ev = 0, obs = daily)
+first_below(primary_only$time, primary_only$value, after = 10)
+```
+
+The last value is the day the typical primary-series response falls below the
+threshold without any infection (Figure S12A marks 241 for the child infected
+at day 284).
+
+For the responder percentiles, 200 virtual children are simulated with the
+infection at day 150, and the pointwise 30th and 70th percentiles of IFN-gamma
+are taken at each day, as in Figure 6A.
+
+```{r fig6-percentiles, fig.cap = "Replicates Figure 6A of Liao 2026: typical (mean-responder) IFN-gamma trajectory with the pointwise 30th and 70th percentiles of 200 virtual children, infection at day 150; dashed line, 19.55 pg/mL threshold."}
+etas_ifng <- draw_etas(uis$ifng, n_sub, seed = 20260324)
+ev6 <- do.call(rbind, lapply(seq_len(n_sub), function(i) make_events(c(0, 150), daily, "ifng", id = i)))
+sim6 <- rxode2::rxSolve(typ$ifng, ev6, params = etas_ifng, returnType = "data.frame")
+pct6 <- sim6 |>
+  group_by(time) |>
+  summarise(p30 = quantile(ifng, 0.30), p70 = quantile(ifng, 0.70), .groups = "drop") |>
+  mutate(mean_responder = ifng150$value)
+dur_tab <- data.frame(
+  Responder = c("30% weakest (30th percentile)", "Mean", "30% strongest (70th percentile)"),
+  Published = c(469, 564, 722),
+  Simulated = c(
+    first_below(pct6$time, pct6$p30, after = 160),
+    dur_typ,
+    first_below(pct6$time, pct6$p70, after = 160)
+  )
+) |>
+  mutate(`% diff` = round(100 * (Simulated - Published) / Published, 1))
+knitr::kable(dur_tab, caption = "Protection duration (days after dose 1) against Figure 6A.")
+stopifnot(abs(dur_tab$`% diff`) < 10)
+
+pct6 |>
+  pivot_longer(c(p30, mean_responder, p70), names_to = "responder") |>
+  ggplot(aes(time, value, colour = responder)) +
+  geom_line() +
+  geom_hline(yintercept = threshold, linetype = "dashed") +
+  labs(x = "Time after primary vaccination (days)", y = "IFN-gamma (pg/mL)", colour = NULL) +
+  theme_bw()
+```
+
+# PKNCA: time to peak after the primary series
+
+The paper's headline kinetic summary is the time to peak of the two serological
+markers after the primary series (30.7 days for anti-S IgG, 28.7 days for nAbs).
+In the exponential model each child's time to peak is its own `tau`, so the
+median simulated Tmax over 0-150 days should equal the typical `tau`.
+
+```{r pknca}
+nca_grid <- sort(unique(c(seq(0, 60, by = 0.1), seq(61, 150, by = 1))))
+nca_dat <- do.call(rbind, lapply(c("igg", "nab"), function(k) {
+  etas <- draw_etas(uis[[k]], n_sub, seed = 20260324)
+  ev <- do.call(rbind, lapply(seq_len(n_sub), function(i) make_events(0, nca_grid, states[[k]], id = i)))
+  s <- rxode2::rxSolve(typ[[k]], ev, params = etas, returnType = "data.frame")
+  data.frame(id = s$id, time = s$time, conc = s[[states[[k]]]], biomarker = k)
+}))
+nca_dat <- dplyr::filter(nca_dat, !is.na(conc))
+conc_obj <- PKNCA::PKNCAconc(nca_dat, conc ~ time | biomarker + id)
+intervals <- data.frame(start = 0, end = 150, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+ref <- data.frame(biomarker = c("igg", "nab"), tmax = c(30.7, 28.7))
+cmp <- ncaComparisonTable(nca_res, ref, by = "biomarker", params = "tmax", units = c(tmax = "day"))
+knitr::kable(cmp, caption = "Median simulated Tmax after the primary series against the published peak timing (Supplementary Table S2, tau).")
+tmax_med <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "tmax") |>
+  group_by(biomarker) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+stopifnot(abs(tmax_med$med - c(30.7, 28.7)) < 0.5)
+```
+
+# Assumptions and deviations
+
+* **Event encoding.** The paper's event times `phi_m` are data, so each model
+  takes them as unit boluses into the marker compartment `stim`; the count of
+  events selects primary versus later-event kinetics and `tad(stim)` gives the
+  time since the most recent event. The paper does not say what happens to
+  earlier events' terms after a new event; the packaged models switch wholly
+  to the most recent event's kinetics, which is what Eq. 1 states for the
+  exponential model. For the inactivation model the primary event's production
+  term has fallen to `alpha1 * exp(-gamma1 * t)`, below 1e-50 pg/mL/day for
+  IFN-gamma by day 150, so keeping it instead would make no visible difference
+  at any realistic infection time; the reproduction of Figure 6A and Figure S12A
+  confirms the reading.
+* **Memory B cells.** Only the primary-event parameters are reported (Table S3
+  prints "--" for the later-event rows), matching the Methods statement that
+  no event-driven increase follows later events. The model reads
+  `tafd(stim)`, so infection and booster records do not alter it, and the
+  primary-event decay `beta1` continues throughout.
+* **Residual error.** Tables S2-S3 report one "error parameter" `b` per
+  biomarker with normally distributed residuals on the original scale; this is
+  Monolix's proportional model `y = f + b * f * e`, encoded as `prop(propSd)`.
+* **Censored anti-S IgG.** Values above the 500 U/mL upper limit of
+  quantification (19 samples, 18 in hybrid-immune children) were replaced by
+  5000 U/mL before fitting rather than handled as censored observations
+  (Supplementary Methods). The IgG decay rates after later events, and the
+  large between-child variability of `k1b` (SD 0.922), carry that imputation.
+* **Figure S12 labels.** The crossing-day labels printed in Figure S12A (586
+  and 631) do not match the dashed lines they annotate; the drawn lines, the
+  curves' post-infection peaks and the 564-day crossing of Figure 6A are all
+  reproduced, so the labels are taken as a figure error.
+* **Responder percentiles.** Figure 6A's 30% weakest and strongest responders
+  come from 1000 simulated children; this vignette uses 200 with fixed base-R
+  draws, so their crossing days are compared within 10% rather than exactly.
+  The 30th percentile agrees closely (468 vs 469 days), but the 70th
+  percentile falls about 8% short of the published 722 days (666 days). The
+  maintainers repeated the calculation with 1000 children and three seeds and
+  obtained 662-674 days, so the gap is not cohort size. The paper describes
+  this group both as the "top 30%" (Results) and as the "70th percentile"
+  (Figure 6 caption) and does not say how it was formed (pointwise percentile
+  of the trajectories, or the mean of the top 30% of children); the pointwise
+  percentile is used here and the difference is left as found.
+* **Not packaged.** The univariable and multivariable Cox models, the
+  sensitivity-analysis variants (event-specific kinetics, varied `tau`, age or
+  sex on the decay rates; Table S4) and the bootstrap results (Table S5) are
+  not part of the packaged models.
+* **Literature check.** No erratum or correction to the article was found in
+  Europe PMC on 2026-12-24.

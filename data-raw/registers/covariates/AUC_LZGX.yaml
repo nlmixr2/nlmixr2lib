@@ -1,0 +1,35 @@
+names:
+- AUC_LZGX
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Linzagolix area under the plasma concentration-time curve over the 24
+  h once-daily dosing interval, used as the systemic-exposure driver of the oestradiol-suppression
+  model in Pohl 2022. Dose-varying: the value tracks the subject''s currently assigned
+  daily linzagolix dose and is 0 on placebo, which zeroes the inhibitory term. Pohl
+  2022 selected daily AUC rather than a concentration because oestradiol is sampled
+  at weekly-to-monthly visits with no relation to the linzagolix dosing clock, while
+  linzagolix itself has a short (~8 h) half-life and reaches steady state within about
+  two days. Units: document per-model via `covariateData[[AUC_LZGX]]$units` if a different
+  exposure unit is reported.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- printed name in the Pohl 2022 Supporting Information section 3.2
+    core PK-E2 equation (`AUC_ij`).'
+  from: bullet
+example_models: Pohl_2022_linzagolix_e2.R
+notes: 'Reference: enters a sigmoid Imax form of the shape `AUC_LZGX^hill / (AUC50^hill
+  + AUC_LZGX^hill)` rather than a centred-deviation or power form. Reference (half-maximal)
+  value observed: 1.68e5 ng*h/mL for suppression of serum oestradiol (Pohl 2022 Table
+  5, `AUC50`). Specific scope; linzagolix-specific. Follows the `AUC_<DRUG>` sibling
+  family (`AUC_CARBO`, `AUC_GEM`, `AUC_LCM`, `AUC_CBZ`, `AUC_PAZO`, `AUC_GCV`, `AUC_RTV`,
+  `AUC_EMPA`, `AUC_IBRU`, `AUC_LEN`). Unlike `AUC_IBRU` and `AUC_LCM`, whose upstream
+  popPK models are not in nlmixr2lib, the popPK model that generates this column IS
+  distributed here as `Pohl_2022_linzagolix.R` (same publication, Table 4), so a downstream
+  user can compute the column end-to-end: for linear PK under once-daily dosing the
+  steady-state daily AUC is `Dose / (CL/F)`, and the companion model''s concentrations
+  are in ug/mL, so the ug*h/mL integral must be multiplied by 1000 to match this column''s
+  ng*h/mL unit. Pohl 2022 Figure 2 shows the resulting AUCss histograms for the 50,
+  75, 100 and 200 mg EDELWEISS dose groups.'
+gloss: canonical for daily AUC(0-24) of linzagolix
+section: Drug exposure metrics

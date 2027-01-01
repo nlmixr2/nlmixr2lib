@@ -1,0 +1,9 @@
+names:
+- lmrt_svegfr2
+type: paper-named-param
+role: Log-transformed sVEGFR-2 mean residence time.
+example_models:
+- Hansson_2013a_sunitinib.R
+- Schindler_2017_axitinib_biomarkers_sld.R
+gloss: canonical log-transformed sVEGFR-2 mean residence time
+section: Paper-named mechanistic parameters

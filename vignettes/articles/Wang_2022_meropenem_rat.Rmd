@@ -1,0 +1,671 @@
+---
+title: "Meropenem in sepsis rats (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem in sepsis rats (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Wang_2022_meropenem_rat")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Antibiotics (Basel) 2022;11(11):1660](https://doi.org/10.3390/antibiotics11111660)
+* Supplement (Table S1): [MDPI Supplementary Material](https://www.mdpi.com/article/10.3390/antibiotics11111660/s1)
+
+# Population
+
+Wang et al. (2022) developed a preclinical intra-abdominal sepsis model in
+specific-pathogen-free Sprague-Dawley rats (body weight 180-220 g; Hunan SJA
+Laboratory Animal Co., Ltd., Changsha, China; Section 4.3). Rats were rendered
+transiently neutropenic by intraperitoneal cyclophosphamide (100 mg/kg on day 0
+and 75 mg/kg on day 4) and infected intraperitoneally on day 5 with
+1 x 10^7 CFU of *Pseudomonas aeruginosa* ATCC 9027 (meropenem MIC = 0.125 mg/L
+by CLSI agar dilution; quality-control strain ATCC 27853 MIC = 0.5 mg/L;
+Section 2.1).
+
+The pharmacokinetic study enrolled n = 6 neutropenic sepsis rats (3 males and 3
+females, 50% female; Section 4.4) given a single subcutaneous dose of 100 mg/kg
+meropenem 2 h after infection, with 10 uL tail-vein whole-blood samples
+collected at 0.083, 0.167, 0.5, 1, 1.5, 2, and 4 h post-dose and assayed by
+UPLC-PDA (calibration range 0.3-150 mg/L). Rat plasma protein binding
+(PPB = 15%, ultrafiltration at 10 mg/L, n = 3) and blood-to-plasma
+concentration ratio (BPR = 0.65) were determined separately (Sections 4.4-4.5).
+In the subsequent PK/PD efficacy and target-attainment verification study
+(Section 4.6), 60 neutropenic sepsis rats were randomized into five groups of
+12 animals each (6 males and 6 females per group): four 12 h subcutaneous
+meropenem regimens targeting 40%fT > MIC, 100%fT > MIC (two dose levels), and
+100%fT > 4 x MIC, plus a sterile saline control, with 6 rats sampled per time
+point (Supplementary Table S1).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Wang_2022_meropenem_rat"))$population` (or
+`readModelDb("Wang_2022_meropenem_rat")()$population`).
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Wang_2022_meropenem_rat.R`
+carries an inline comment tracing its source location. The table below collects
+all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `log(3.602)` (`3.602 1/h`) | Section 2.3 (mean WinNonlin estimate) |
+| `lkel` (`Ke`) | `log(3.212)` (`3.212 1/h`) | Section 2.3 (mean WinNonlin estimate) |
+| `lvc` (`Vd`) | `log(0.326)` (`0.326 L`) | Section 2.3 (mean WinNonlin estimate) |
+| `bpr` (`BPR`) | `fixed(0.65)` (unitless) | Sections 4.4-4.5 (measured rat blood-to-plasma ratio) |
+| `fu` (`1 - PPB`) | `fixed(0.85)` (fraction) | Sections 4.4-4.5 (measured rat PPB = 15%, ultrafiltration) |
+| `propSd` | `fixed(0)` (fraction) | Not reported in source; deterministic simulation |
+| `propSd_Cu` | `fixed(0)` (fraction) | Not reported in source; deterministic simulation |
+| `d/dt(depot) <- -ka * depot` | n/a | Section 2.3 & 4.5 (1-compartment, first-order SC absorption) |
+| `d/dt(central) <- ka * depot - kel * central` | n/a | Section 2.3 & 4.5 (1-compartment, linear elimination) |
+| `Cc <- central / vc` | n/a | Section 4.5 (fitted to measured total whole-blood data) |
+| `Cu <- Cc * fu / bpr` | n/a | Section 4.4 Equation 1: `Cfree = Ctotal / BPR * (1 - PPB)` |
+
+# Virtual cohort
+
+Because Wang et al. (2022) reported only mean structural PK parameters (no
+inter-individual variability or parameter standard deviations) and fixed
+apparent volume `Vd = 0.326 L` without a body-weight covariate, the validation
+simulations evaluate a typical 200 g (`0.2 kg`, midpoint of the reported
+180-220 g weight range) sepsis rat. Two event tables with disjoint subject IDs
+are constructed:
+
+1. **Multi-dose PK/PD verification regimens** (12 h duration, Figure 2,
+   Table 1, and Supplementary Table S1): 75 mg/kg q6h (`15 mg`, 2 doses),
+   50 mg/kg q2.4h (`10 mg`, 5 doses), 75 mg/kg q2.4h (`15 mg`, 5 doses), and
+   75 mg/kg q2h (`15 mg`, 6 doses).
+2. **Single-dose SC PK profiles** (`50 mg/kg = 10 mg`, `75 mg/kg = 15 mg`, and
+   the PK study dose `100 mg/kg = 20 mg`) over the 0-4 h PK study horizon for
+   PKNCA validation against exact analytical 1-compartment kinetics.
+
+```{r cohort}
+wt_rat_kg <- 0.2 # Midpoint of 180-220 g Sprague-Dawley rats (Section 4.3)
+
+regimen_spec <- tibble::tibble(
+  id        = 1:4,
+  regimen   = c(
+    "75 mg/kg q6h (40%fT>MIC)",
+    "50 mg/kg q2.4h (100%fT>MIC)",
+    "75 mg/kg q2.4h (100%fT>MIC)",
+    "75 mg/kg q2h (100%fT>4MIC)"
+  ),
+  dose_mgkg = c(75, 50, 75, 75),
+  amt       = c(75, 50, 75, 75) * wt_rat_kg,
+  ii        = c(6.0, 2.4, 2.4, 2.0),
+  addl      = c(1L, 4L, 4L, 5L),
+  threshold = c(0.125, 0.125, 0.125, 0.500),
+  target_label = c("40%fT > MIC", "100%fT > MIC", "100%fT > MIC", "100%fT > 4xMIC")
+)
+
+# Dense grid (0.01 h step) plus exact Table S1 sampling times
+tab_s1 <- tibble::tribble(
+  ~regimen,                       ~time,  ~obs_mean, ~obs_sd,
+  "75 mg/kg q6h (40%fT>MIC)",     0.083,   7.92,     1.49,
+  "75 mg/kg q6h (40%fT>MIC)",     0.500,  12.88,     0.70,
+  "75 mg/kg q6h (40%fT>MIC)",     1.500,   2.22,     0.70,
+  "75 mg/kg q6h (40%fT>MIC)",     6.167,  17.15,     4.14,
+  "75 mg/kg q6h (40%fT>MIC)",     7.000,   6.52,     1.50,
+  "75 mg/kg q6h (40%fT>MIC)",     8.000,   1.52,     0.72,
+  "50 mg/kg q2.4h (100%fT>MIC)",  0.083,   7.18,     4.09,
+  "50 mg/kg q2.4h (100%fT>MIC)",  0.500,   7.67,     2.04,
+  "50 mg/kg q2.4h (100%fT>MIC)",  1.500,   1.52,     0.76,
+  "50 mg/kg q2.4h (100%fT>MIC)",  9.767,  14.29,     5.32,
+  "50 mg/kg q2.4h (100%fT>MIC)", 10.600,   4.36,     1.50,
+  "50 mg/kg q2.4h (100%fT>MIC)", 11.600,   0.58,     0.15,
+  "75 mg/kg q2.4h (100%fT>MIC)",  0.083,  19.20,     3.48,
+  "75 mg/kg q2.4h (100%fT>MIC)",  0.500,  12.44,     4.56,
+  "75 mg/kg q2.4h (100%fT>MIC)",  1.000,   5.56,     2.32,
+  "75 mg/kg q2.4h (100%fT>MIC)",  9.683,  10.59,     4.65,
+  "75 mg/kg q2.4h (100%fT>MIC)", 10.600,   6.78,     3.20,
+  "75 mg/kg q2.4h (100%fT>MIC)", 11.600,   2.19,     1.45,
+  "75 mg/kg q2h (100%fT>4MIC)",   0.083,  11.83,     4.74,
+  "75 mg/kg q2h (100%fT>4MIC)",   0.500,  12.35,     2.15,
+  "75 mg/kg q2h (100%fT>4MIC)",   1.500,   1.58,     0.48,
+  "75 mg/kg q2h (100%fT>4MIC)",  10.167,  22.66,    11.12,
+  "75 mg/kg q2h (100%fT>4MIC)",  11.000,   6.47,     1.28,
+  "75 mg/kg q2h (100%fT>4MIC)",  11.917,   1.59,     0.93
+)
+
+make_md_events <- function(spec, obs_times) {
+  doses <- spec |>
+    dplyr::transmute(
+      id = id, time = 0, amt = amt, evid = 1L,
+      cmt = "depot", dvid = NA_integer_, ii = ii, addl = addl,
+      regimen = regimen
+    )
+  obs <- spec |>
+    dplyr::select(id, regimen) |>
+    tidyr::crossing(time = sort(unique(obs_times))) |>
+    dplyr::mutate(
+      amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L,
+      ii = 0, addl = 0L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+grid_md <- sort(unique(c(seq(0, 12, by = 0.01), tab_s1$time)))
+events_md <- make_md_events(regimen_spec, grid_md)
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+
+# Single-dose event table for PKNCA validation (disjoint IDs 101-103)
+sd_spec <- tibble::tibble(
+  id        = 101:103,
+  regimen   = c("50 mg/kg SC (10 mg)", "75 mg/kg SC (15 mg)", "100 mg/kg SC (20 mg)"),
+  dose_mgkg = c(50, 75, 100),
+  amt       = c(50, 75, 100) * wt_rat_kg
+)
+
+# Include exact theoretical Tmax and PK study sampling times (0 to 4 h)
+ka_val  <- 3.602
+kel_val <- 3.212
+tmax_exact <- log(ka_val / kel_val) / (ka_val - kel_val)
+grid_sd <- sort(unique(c(
+  0, 0.083, 0.167, tmax_exact, 0.5, 1, 1.5, 2, 4,
+  seq(0, 4, by = 0.02)
+)))
+
+events_sd <- dplyr::bind_rows(
+  sd_spec |>
+    dplyr::transmute(
+      id = id, time = 0, amt = amt, evid = 1L,
+      cmt = "depot", dvid = NA_integer_, regimen = regimen
+    ),
+  sd_spec |>
+    dplyr::select(id, regimen) |>
+    tidyr::crossing(time = grid_sd) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Because `Wang_2022_meropenem_rat` carries no random-effect (`omega`) block and
+both proportional residual errors are fixed at zero, `rxode2::rxSolve()`
+produces deterministic typical-value trajectories for both total whole-blood
+concentration (`Cc`) and unbound plasma concentration (`Cu`).
+
+```{r simulate}
+sim_md <- rxode2::rxSolve(
+  mod_fn,
+  events = events_md,
+  keep   = "regimen",
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+sim_sd <- rxode2::rxSolve(
+  mod_fn,
+  events = events_sd,
+  keep   = "regimen",
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Verify finite, non-negative outputs and exact Equation 1 scaling
+stopifnot(
+  !anyNA(sim_md$Cc), !anyNA(sim_md$Cu),
+  !anyNA(sim_sd$Cc), !anyNA(sim_sd$Cu),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)),
+  all(sim_md$Cu >= -1e-6 * max(sim_md$Cu)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(sim_sd$Cu >= -1e-6 * max(sim_sd$Cu)),
+  max(abs(sim_md$Cu - sim_md$Cc * (0.85 / 0.65))) < 1e-10,
+  max(abs(sim_sd$Cu - sim_sd$Cc * (0.85 / 0.65))) < 1e-10
+)
+
+regimen_levels <- regimen_spec$regimen
+sim_md$regimen <- factor(sim_md$regimen, levels = regimen_levels)
+tab_s1$regimen <- factor(tab_s1$regimen, levels = regimen_levels)
+```
+
+# Replicate published figures
+
+## Figure 2: Simulated concentration-time curves and observed concentrations
+
+Wang et al. (2022) Figure 2 plots simulated 12 h concentration-time curves for
+the four subcutaneous meropenem regimens on a square-root concentration axis
+with horizontal reference lines at `MIC = 0.125 mg/L` and
+`4 x MIC = 0.500 mg/L`, overlaid with observed mean +/- SD concentrations from
+Supplementary Table S1.
+
+The simulated total whole-blood output `Cc = central / vc` reproduces every
+curve in Figure 2 closely (peaks of 17.90, 11.97, 17.95, and 18.06 mg/L;
+troughs of 0.077 mg/L for 50 mg/kg q2.4h, 0.116 mg/L for 75 mg/kg q2.4h, and
+0.374 mg/L for 75 mg/kg q2h, sitting just below the 0.125 and 0.500 mg/L lines
+exactly as in Figure 2). The unbound plasma output `Cu = Cc * fu / bpr`
+(Equation 1, factor `0.85 / 0.65 = 1.3077`) is shown alongside `Cc` in the
+second plot and yields the paper's nominal free-drug PK/PD target attainments.
+
+```{r figure-2, fig.width = 8, fig.height = 4.8}
+# Replicates Figure 2 of Wang 2022: simulated total blood Cc with Table S1 observed mean +/- SD
+y_breaks <- c(0.125, 0.5, 1, 2, 4, 8, 12, 16, 20, 24, 30, 35)
+pal <- c(
+  "75 mg/kg q6h (40%fT>MIC)"     = "#264653",
+  "50 mg/kg q2.4h (100%fT>MIC)"  = "#F48C06",
+  "75 mg/kg q2.4h (100%fT>MIC)"  = "#00A8E8",
+  "75 mg/kg q2h (100%fT>4MIC)"   = "#D64045"
+)
+
+ggplot(sim_md, aes(x = time, y = Cc, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = tab_s1,
+    aes(x = time, y = obs_mean, colour = regimen),
+    size = 2.2,
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = tab_s1,
+    aes(
+      x = time,
+      ymin = pmax(obs_mean - obs_sd, 0),
+      ymax = obs_mean + obs_sd,
+      colour = regimen
+    ),
+    width = 0.18,
+    linewidth = 0.55,
+    inherit.aes = FALSE
+  ) +
+  geom_hline(yintercept = c(0.125, 0.500), colour = "black", linewidth = 0.5) +
+  scale_colour_manual(values = pal, name = "Group") +
+  scale_x_continuous(breaks = 0:12, limits = c(0, 12)) +
+  scale_y_sqrt(breaks = y_breaks, labels = sprintf("%.3f", y_breaks)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Concentration (mg/L)",
+    title   = "Figure 2 replication -- Total whole-blood meropenem (Cc) vs. observed Table S1",
+    caption = "Replicates Figure 2 of Wang 2022 (square-root y-axis; horizontal lines at MIC = 0.125 and 4xMIC = 0.500 mg/L)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "right")
+```
+
+```{r figure-2-unbound, fig.width = 8, fig.height = 4.8}
+# Companion plot of Equation 1 unbound plasma concentration Cu against MIC and 4xMIC
+ggplot(sim_md, aes(x = time, y = Cu, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(0.125, 0.500), colour = "black", linetype = "dashed", linewidth = 0.5) +
+  scale_colour_manual(values = pal, name = "Group") +
+  scale_x_continuous(breaks = 0:12, limits = c(0, 12)) +
+  scale_y_sqrt(breaks = y_breaks, labels = sprintf("%.3f", y_breaks)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Unbound plasma concentration Cu (mg/L)",
+    title   = "Unbound plasma meropenem (Cu = Cc * fu / bpr, Eq. 1) vs. PD targets",
+    caption = "Equation 1 free plasma concentration (fu = 0.85, BPR = 0.65) against MIC = 0.125 and 4xMIC = 0.500 mg/L."
+  ) +
+  theme_bw() +
+  theme(legend.position = "right")
+```
+
+## Target attainment comparison against Table 1 and Table S1
+
+Table 1 of Wang et al. (2022) reports the individual realized PK/PD target
+attainment across the n = 12 sepsis rats per treatment arm. Below we compare
+the simulated 12 h target attainment from `Cc` and `Cu` against the Table 1
+summary and evaluate agreement with the 24 observed mean concentrations in
+Supplementary Table S1.
+
+```{r table1-check}
+tab1_obs <- tibble::tibble(
+  regimen = factor(regimen_levels, levels = regimen_levels),
+  target  = regimen_spec$target_label,
+  obs_mean_pct = c(
+    mean(c(41.0, 78.1, 60.7, 49.7, 46.9, 45.8, 56.1, 58.1, 42.3, 39.1, 43.8, 64.8)),
+    mean(c(100, 100, 80.6, 86.8, 87.1, 100, 100, 100, 100, 100, 98.6, 100)),
+    mean(c(100, 100, 100, 100, 100, 100, 92.9, 100, 100, 95.5, 100, 100)),
+    mean(c(100, 100, 100, 94.4, 100, 100, 100, 100, 100, 93.7, 100, 89.6))
+  ),
+  obs_range = c("39.1-78.1%", "80.6-100%", "92.9-100%", "89.6-100%")
+)
+
+# Compute %T > threshold on uniform 0.01 h grid over [0, 12] h
+sim_unif <- sim_md |>
+  dplyr::filter(abs(time * 100 - round(time * 100)) < 1e-6) |>
+  dplyr::left_join(
+    regimen_spec |>
+      dplyr::mutate(regimen = factor(regimen, levels = regimen_levels)) |>
+      dplyr::select(regimen, threshold),
+    by = "regimen"
+  )
+
+pta_sim <- sim_unif |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    peak_Cc = max(Cc),
+    peak_Cu = max(Cu),
+    pct_Cc  = 100 * mean(Cc > threshold),
+    pct_Cu  = 100 * mean(Cu > threshold),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(tab1_obs, by = "regimen") |>
+  dplyr::arrange(regimen)
+
+# Deterministic assertions by regimen label on Figure 2 peaks and Eq. 1 Cu target attainment
+val_for <- function(reg, col) {
+  v <- pta_sim[[col]][as.character(pta_sim$regimen) == reg]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  abs(val_for("75 mg/kg q6h (40%fT>MIC)",     "peak_Cc") - 17.90) < 0.1,
+  abs(val_for("50 mg/kg q2.4h (100%fT>MIC)",  "peak_Cc") - 11.97) < 0.1,
+  abs(val_for("75 mg/kg q2.4h (100%fT>MIC)",  "peak_Cc") - 17.95) < 0.1,
+  abs(val_for("75 mg/kg q2h (100%fT>4MIC)",   "peak_Cc") - 18.06) < 0.1,
+  abs(val_for("75 mg/kg q6h (40%fT>MIC)",     "pct_Cu")  - 41.0)  < 1.0,
+  val_for("50 mg/kg q2.4h (100%fT>MIC)",      "pct_Cu")  > 95,
+  val_for("75 mg/kg q2.4h (100%fT>MIC)",      "pct_Cu")  > 99,
+  val_for("75 mg/kg q2h (100%fT>4MIC)",       "pct_Cu")  > 99
+)
+
+pta_sim |>
+  dplyr::select(regimen, target, peak_Cc, peak_Cu, pct_Cc, pct_Cu, obs_mean_pct, obs_range) |>
+  dplyr::rename(
+    "Regimen"               = regimen,
+    "Nominal target"        = target,
+    "Peak Cc (mg/L)"        = peak_Cc,
+    "Peak Cu (mg/L)"        = peak_Cu,
+    "Sim %T > thr (Cc)"     = pct_Cc,
+    "Sim %fT > thr (Cu)"    = pct_Cu,
+    "Table 1 mean (%)"      = obs_mean_pct,
+    "Table 1 range (n=12)"  = obs_range
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Simulated 12 h peak concentrations and PK/PD target attainment (total blood Cc and unbound plasma Cu) compared against Wang 2022 Table 1."
+  )
+```
+
+```{r table-s1-rmse}
+s1_cmp <- tab_s1 |>
+  dplyr::left_join(
+    sim_md |> dplyr::select(regimen, time, Cc, Cu),
+    by = c("regimen", "time")
+  )
+stopifnot(!anyNA(s1_cmp$Cc), nrow(s1_cmp) == 24L)
+
+rmse_cc <- sqrt(mean((s1_cmp$Cc - s1_cmp$obs_mean)^2))
+rmse_cu <- sqrt(mean((s1_cmp$Cu - s1_cmp$obs_mean)^2))
+stopifnot(rmse_cc < rmse_cu)
+```
+
+Across all 24 observed time-point means in Supplementary Table S1, total blood
+`Cc` yields RMSE = `r sprintf("%.2f", rmse_cc)` mg/L compared with
+`r sprintf("%.2f", rmse_cu)` mg/L for unbound plasma `Cu`, consistent with
+`Cc` representing the measured whole-blood assay plotted in Figure 2.
+
+# PKNCA validation
+
+Wang et al. (2022) do not report an NCA summary table. To verify that the
+packaged ODE model integrates accurately for both total whole-blood `Cc` and
+unbound plasma `Cu`, we run `PKNCA` on single subcutaneous doses of 50, 75, and
+100 mg/kg (`10`, `15`, and `20 mg` in a 200 g rat) over the 0-4 h PK study
+horizon and compare against exact closed-form 1-compartment Bateman analytical
+values derived from the paper's parameters (`Ka = 3.602 1/h`,
+`Ke = 3.212 1/h`, `Vd = 0.326 L`, `BPR = 0.65`, `fu = 0.85`):
+
+* `CL/F = Ke * Vd = 1.0471 L/h`
+* `t1/2 = ln(2) / Ke = 0.2158 h`
+* `Tmax = ln(Ka / Ke) / (Ka - Ke) = 0.2938 h`
+* `AUC0-inf (Cc) = Dose / (Ke * Vd)` and `AUC0-inf (Cu) = (fu / BPR) * AUC0-inf (Cc)`
+
+Because `Ka = 3.602 1/h` is only 12% faster than `Ke = 3.212 1/h`, ongoing
+subcutaneous absorption contributes a modest residual exponential tail across
+0-4 h (`exp(-Ka * t) / exp(-Ke * t) = 0.21` at `t = 4 h`), so log-linear
+regression over the 0-4 h terminal phase yields an apparent half-life of
+`0.229 h` (`+6.2%` above the asymptotic `ln(2) / Ke = 0.216 h`) while `Cmax`,
+`Tmax`, and `AUC0-inf` match the exact analytical values to `< 0.1%`.
+
+```{r pknca-single-dose}
+# Prepare PKNCA concentration inputs (keep time = 0, trim only post-peak tail)
+prep_nca_conc <- function(df, col_name) {
+  out <- df |>
+    dplyr::select(id, time, regimen, dplyr::all_of(col_name)) |>
+    dplyr::group_by(id, regimen) |>
+    dplyr::filter(
+      time <= time[which.max(.data[[col_name]])] |
+        .data[[col_name]] >= 1e-6 * max(.data[[col_name]])
+    ) |>
+    dplyr::ungroup()
+  # Guarantee time = 0 row (pre-dose concentration = 0 for SC dosing)
+  t0 <- out |>
+    dplyr::distinct(id, regimen) |>
+    dplyr::mutate(time = 0, !!col_name := 0)
+  dplyr::bind_rows(out, t0) |>
+    dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, regimen, time)
+}
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+# PKNCA for total whole-blood Cc
+sim_nca_cc <- prep_nca_conc(sim_sd, "Cc")
+conc_cc <- PKNCA::PKNCAconc(
+  sim_nca_cc,
+  Cc ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+nca_cc <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_cc, dose_obj_sd, intervals = intervals_sd)
+)
+
+# PKNCA for unbound plasma Cu
+sim_nca_cu <- prep_nca_conc(sim_sd, "Cu")
+conc_cu <- PKNCA::PKNCAconc(
+  sim_nca_cu,
+  Cu ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+nca_cu <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_cu, dose_obj_sd, intervals = intervals_sd)
+)
+
+# Exact analytical reference values from Wang 2022 Section 2.3 & 4.5 parameters
+vd_val <- 0.326
+conv_u <- 0.85 / 0.65
+thalf_exact <- log(2) / kel_val
+cmax_unit_cc <- (1 / vd_val) * (ka_val / (ka_val - kel_val)) *
+  (exp(-kel_val * tmax_exact) - exp(-ka_val * tmax_exact))
+
+ref_cc <- sd_spec |>
+  dplyr::transmute(
+    regimen    = regimen,
+    cmax       = amt * cmax_unit_cc,
+    tmax       = tmax_exact,
+    aucinf.obs = amt / (kel_val * vd_val),
+    half.life  = thalf_exact
+  )
+
+ref_cu <- sd_spec |>
+  dplyr::transmute(
+    regimen    = regimen,
+    cmax       = amt * cmax_unit_cc * conv_u,
+    tmax       = tmax_exact,
+    aucinf.obs = (amt / (kel_val * vd_val)) * conv_u,
+    half.life  = thalf_exact
+  )
+```
+
+## Comparison against analytical single-dose reference
+
+```{r nca-compare-cc}
+cmp_cc <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_cc,
+  reference     = ref_cc,
+  by            = "regimen",
+  units         = c(cmax = "mg/L", aucinf.obs = "mg*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 10
+)
+# Cmax, Tmax, and AUC0-inf match analytical Bateman identities to < 0.1%;
+# apparent t1/2 over 0-4 h is +6.2% due to near-equal Ka (3.602) and Ke (3.212).
+stopifnot(!any(grepl("\\*$", cmp_cc$`% diff`)))
+
+knitr::kable(
+  cmp_cc,
+  caption = "Single-dose total whole-blood (Cc) PKNCA vs. analytical 1-compartment reference (200 g rat, 0-4 h). * differs by >10%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-cu}
+cmp_cu <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_cu,
+  reference     = ref_cu,
+  by            = "regimen",
+  units         = c(cmax = "mg/L", aucinf.obs = "mg*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 10
+)
+stopifnot(!any(grepl("\\*$", cmp_cu$`% diff`)))
+
+knitr::kable(
+  cmp_cu,
+  caption = "Single-dose unbound plasma (Cu) PKNCA vs. analytical 1-compartment reference (200 g rat, 0-4 h). * differs by >10%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+## Final-interval multi-dose PKNCA summary (Figure 2 regimens)
+
+We also compute final-interval `Cmax`, `Cmin`, `AUC0-tau`, and `Cav` for the
+unbound plasma output `Cu` across the four 12 h PK/PD dosing regimens using
+`PKNCA`.
+
+```{r pknca-multidose}
+dose_md <- regimen_spec |>
+  dplyr::rowwise() |>
+  dplyr::mutate(times = list(seq(0, addl * ii, by = ii))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(times) |>
+  dplyr::transmute(id = id, time = times, amt = amt, regimen = regimen)
+
+intervals_md <- regimen_spec |>
+  dplyr::transmute(
+    regimen = regimen,
+    start   = addl * ii,
+    end     = 12,
+    cmax    = TRUE,
+    cmin    = TRUE,
+    auclast = TRUE,
+    cav     = TRUE
+  )
+
+conc_md_cu <- PKNCA::PKNCAconc(
+  sim_md |>
+    dplyr::mutate(regimen = as.character(regimen)) |>
+    dplyr::select(id, time, Cu, regimen),
+  Cu ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md,
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+nca_md_cu <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md_cu, dose_md_obj, intervals = intervals_md)
+)
+
+nca_md_wide <- as.data.frame(nca_md_cu$result) |>
+  dplyr::select(regimen, start, end, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(regimen = factor(regimen, levels = regimen_levels)) |>
+  dplyr::arrange(regimen) |>
+  dplyr::select(regimen, start, end, cmax, cmin, auclast, cav)
+
+nca_md_wide |>
+  dplyr::rename(
+    "Regimen"                = regimen,
+    "Interval start (h)"     = start,
+    "Interval end (h)"       = end,
+    "Cmax,u (mg/L)"          = cmax,
+    "Cmin,u (mg/L)"          = cmin,
+    "AUCtau,u (mg*h/L)"      = auclast,
+    "Cav,u (mg/L)"           = cav
+  ) |>
+  knitr::kable(
+    digits  = 3,
+    caption = "Final-interval unbound plasma (Cu) PKNCA metrics for the four 12 h meropenem regimens in a typical 200 g sepsis rat."
+  )
+```
+
+# Assumptions and deviations
+
+- **Total whole-blood (`Cc`) vs. Equation 1 unbound plasma (`Cu`) and Figure 2
+  discrepancy:** Section 4.5 of Wang et al. (2022) states that compartmental
+  modeling was performed on measured tail-vein whole-blood meropenem
+  concentrations (`Vd = 0.326 L`, `Ka = 3.602 1/h`, `Ke = 3.212 1/h`) and
+  Section 4.4 Equation 1 defines free plasma concentration as
+  `Cfree = Ctotal / BPR * (1 - PPB)` with `BPR = 0.65` and `PPB = 15%`
+  (`fu = 0.85`, multiplier `1.3077`). Auditing Figure 2 and Supplementary
+  Table S1 shows that Figure 2's plotted curves match `Cc = central / Vd`
+  directly (peaks ~17.9 and ~12.0 mg/L; troughs slightly below the 0.125 and
+  0.500 mg/L reference lines) rather than `Cu`, whereas `Cu` achieves the
+  paper's nominal free-drug targets (`41.0%`, `96.6%`, and `99.9% fT > MIC` and
+  `99.4% fT > 4 x MIC`). To preserve both reported surfaces without omitting
+  Equation 1, the maintainers implemented a two-output model with `Cc` (total
+  whole blood) and `Cu = Cc * fu / bpr` (unbound plasma).
+- **No inter-individual variability or residual error reported:** Wang et al.
+  (2022) fitted individual/pooled profiles in Phoenix WinNonlin 8.1 and
+  reported only mean values for `Vd`, `Ka`, and `Ke` (Section 2.3), with no
+  parameter SDs, IIV, or residual error magnitudes. Accordingly, the model
+  omits `eta` random effects and fixes `propSd` and `propSd_Cu` to `0`.
+- **Body-weight dose scaling:** The published compartmental model uses a fixed
+  mean apparent volume `Vd = 0.326 L` with no weight covariate. To evaluate the
+  paper's `mg/kg` dosing regimens (`50`, `75`, and `100 mg/kg`), doses in this
+  vignette are scaled to the midpoint body weight of `200 g` (`0.2 kg`,
+  midpoint of the reported `180-220 g` range), giving `10`, `15`, and `20 mg`.
+  Users applying the model to rats of other weights should supply doses in `mg`
+  (`dose_mgkg * weight_kg`).
+- **Apparent volume (`Vd/F`):** Because meropenem was administered solely via
+  the subcutaneous route, `vc` (`0.326 L`) represents apparent volume of
+  distribution (`Vd/F`).
+- **Supplementary Table S1 sampling times:** While Section 4.6 describes the
+  general PK/PD sampling schedule as 0.083, 0.5, and 1.5 h after the first dose
+  and 0.167, 1, and 2 h after the last dose, Supplementary Table S1 tabulates
+  `1.0 h` and `9.683 h` for the `75 mg/kg q2.4h` group and `11.917 h` for the
+  `75 mg/kg q2h` group; the exact times printed in Table S1 are used in the
+  validation overlay.
+- **Erratum check:** The EuropePMC JATS XML record for
+  `Antibiotics (Basel) 2022;11(11):1660` (DOI `10.3390/antibiotics11111660`,
+  acquired 2026-10-25) contained no attached erratum or corrigendum notice.

@@ -1,0 +1,28 @@
+names:
+- lv_lung
+type: log-transformed-pk
+role: 'Apparent volume of the canonical `lung` compartment (volume). Needed for the
+  same reason as `lv_elf`: the bare volume canonicals `lvc` / `lvp` / `lvp2` / `lvp3`
+  are reserved for the central and numbered peripheral compartments of a classical-PK
+  model, and a lung distribution space is a named physiological compartment rather
+  than a peripheral one. The bare form `v_lung` is used inside `model()` to convert
+  the lung amount to a concentration, `Clung <- lung / v_lung`.'
+source_aliases:
+- alias: VL2
+  note: '`VL2`, `V L2` -- Saporta 2026 Table 1 ("Apparent volume of distribution of
+    second lung compartment").'
+  from: header
+example_models:
+- Saporta_2026_meropenem.R
+- Li_2025_polymyxinB.R
+- Sou_2019_SEN001_rat.R
+- Sou_2019_SEN019_rat.R
+- Sou_2019_SEN032_rat.R
+notes: Auto-approved 2026-09-01 as a well-formed member of the documented `lv_<compartment>`
+  family founded by `lv_elf`, alongside the Saporta 2026 meropenem extraction (maintainers'
+  ruling, PMC13041408, that compartment-derived names need no separate ruling). Pairs
+  with `lq_elf_lung`. Distinct from the `kp_lung` / `lkp_lung` tissue-to-plasma partition
+  coefficients, which are whole-body-PBPK partitioning constants rather than a fitted
+  compartment volume.
+gloss: canonical log-transformed lung-compartment volume
+section: Paper-named mechanistic parameters

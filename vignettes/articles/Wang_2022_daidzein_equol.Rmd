@@ -87,11 +87,11 @@ Daidzein enters as a single oral dose into the small-intestine lumen; a dose of
 MW 254.23 g/mol).
 
 ```{r cohort}
-BW <- 70 # kg, reference body weight (model default)
+bw <- 70 # kg, reference body weight (model default)
 MW_daidzein <- 254.23 # g/mol
 MW_equol <- 242.27 # g/mol (C15H14O3), used only for the urinary-excretion mg conversion
 
-dose_umol <- function(mg_per_kg) mg_per_kg * BW * 1000 / MW_daidzein
+dose_umol <- function(mg_per_kg) mg_per_kg * bw * 1000 / MW_daidzein
 
 # Single oral daidzein dose into the small-intestine lumen, observed 0-4 h
 # (the window Wang 2022 reports Cmax and AUC(0-4h) over, Figure 5).
@@ -113,9 +113,9 @@ mod_prod <- rxode2::rxode2(readModelDb("Wang_2022_daidzein_equol_pbpk"))
 
 mod_nonprod <- mod_prod |>
   rxode2::ini(
-    VmaxLIEQUc = 0, # no microbial S-equol formation in nonproducers
-    VmaxLIDHDc = 0.008, KmLIDHD = 2.55, # Table 2, nonproducers DHD
-    VmaxLIODMAc = 0.0007, KmLIODMA = 5.12 # Table 2, nonproducers O-DMA
+    vmax_liequc = 0, # no microbial S-equol formation in nonproducers
+    vmax_lidhdc = 0.008, kmlidhd = 2.55, # Table 2, nonproducers DHD
+    vmax_liodmac = 0.0007, kmliodma = 5.12 # Table 2, nonproducers O-DMA
   )
 
 ev1 <- make_events(1) # 1 mg/kg, the Figure 5 dose

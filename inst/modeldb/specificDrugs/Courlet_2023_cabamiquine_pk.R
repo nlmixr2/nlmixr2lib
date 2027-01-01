@@ -71,7 +71,7 @@ Courlet_2023_cabamiquine_pk <- function() {
       notes = paste(
         "Per-subject single oral dose. Enters the model as an empirical",
         "power effect on the apparent central volume,",
-        "V2/F = 2363 * (WT/70)^1 * DOSE_CABAMIQUINE_MG^e_dose_vc, which the",
+        "V2/F = 2363 * (WT/70)^1 * DOSE_CABAMIQUINE_MG^cov_dose_vc, which the",
         "authors introduced to describe the observed greater-than-dose-",
         "proportional exposure (Results 'Population PK modeling': 'it was",
         "ultimately necessary to include an empirical covariate effect of",
@@ -172,15 +172,15 @@ Courlet_2023_cabamiquine_pk <- function() {
     # Fixed allometric exponents, applied to the apparent clearances and the
     # apparent volumes. The paper does not state the reference weight; the
     # conventional 70 kg is used (see vignette Assumptions and deviations).
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
-    e_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
+    cov_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
 
     # Empirical dose effect on the apparent central volume. The main text
     # quotes -0.530 for this coefficient; Supplementary Material 1 -- the
     # parameter table of record, and the artefact the main text points the
     # reader to -- reports -0.50 with RSE 5.18%. The supplement value is
     # used; the conflict is recorded in the vignette Errata.
-    e_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)'
+    cov_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)'
 
     # =========================================================================
     # Inter-individual variability. Supplementary Material 1 reports IIV as
@@ -210,13 +210,13 @@ Courlet_2023_cabamiquine_pk <- function() {
     #    apparent clearances (exponent 0.75) and the apparent volumes
     #    (exponent 1); the empirical dose power term applies to V2/F only.
     # =========================================================================
-    allcl <- (WT / 70)^e_wt_cl
-    allv  <- (WT / 70)^e_wt_vc
+    allcl <- (WT / 70)^cov_wt_cl
+    allv  <- (WT / 70)^cov_wt_vc
 
     cl    <- exp(lcl + etalcl) * allcl
     q     <- exp(lq)           * allcl
     q2    <- exp(lq2)          * allcl
-    vc    <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^e_dose_vc
+    vc    <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^cov_dose_vc
     vp    <- exp(lvp)          * allv
     vp2   <- exp(lvp2)         * allv
 
@@ -234,20 +234,26 @@ Courlet_2023_cabamiquine_pk <- function() {
     # nn = mtt * ktr - 1. The typical value is 0.21 * 13.7 - 1 = 1.877.
     #
     # Both MTT and ktr carry IIV (110% and 25% CV), so nn is a random
-    # quantity, and roughly a third of random draws put it below 1. The
-    # Savic input is proportional to (ktr * t)^nn, whose derivative at the
-    # dose time behaves like t^(nn - 1): it is unbounded for nn < 1,
-    # discontinuous at nn = 0, and negative nn makes the gamma density
-    # undefined altogether. Those draws are both unphysical (a transit
-    # chain shorter than one compartment) and unsolvable -- they make the
-    # ODE solver fail outright for the affected subjects.
+    # quantity: about a third of random draws put it below 1 and one in
+    # eight below 0. Because mtt * ktr > 0, nn > -1 always, and the Savic
+    # input (a gamma density in t with shape nn + 1) is defined for every
+    # draw. It is proportional to (ktr * t)^nn, whose derivative at the
+    # dose time behaves like t^(nn - 1): unbounded for nn < 1, a jump at
+    # nn = 0, and for nn < 0 the input itself is infinite at the dose time.
+    # The solver handles 0 <= nn < 1 but fails some subjects with nn < 0
+    # (the typical subject at nn <= -0.5 on this model's regimen).
     #
-    # nn is therefore floored at 1, the smallest value for which the input
-    # is continuously differentiable at the dose time. The typical-value
-    # profile (nn = 1.877) is unaffected. See vignette Assumptions and
-    # deviations, which quantifies how many draws hit the floor.
+    # nn is floored at 0, where the input is a single exponential, finite
+    # at the dose time. A floored subject's ktr is recomputed as
+    # (nn + 1) / mtt = 1 / mtt so it keeps its drawn MTT. Draws with
+    # nn >= 0 keep the paper's form unchanged. The typical-value profile
+    # (nn = 1.877) is unaffected. See vignette Assumptions and deviations,
+    # which quantifies how many draws hit the floor and what it changes.
     nn <- mtt * ktr - 1
-    nn <- max(nn, 1)
+    if (nn < 0) {
+      nn  <- 0
+      ktr <- 1 / mtt
+    }
 
     # =========================================================================
     # 2. Absorption input. The Savic 2007 analytical transit-chain density is

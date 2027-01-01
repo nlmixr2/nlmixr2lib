@@ -125,11 +125,11 @@ Downes_2023_vancomycin_hoek <- function() {
     # (power 1)"), and Table 2 prints them without a CV percent or a
     # 95th-percentile range where every estimated parameter has both, so they
     # are fixed allometric constants rather than estimates.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/27) for CL and Q (unitless)")   # Table S4 equations: (WT/27)^0.75 on CL and on Q
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/27) for Vc and Vp (unitless)")  # Table S4 equations: (WT/27)^1 on V1 and on V2
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/27) for CL and Q (unitless)")   # Table S4 equations: (WT/27)^0.75 on CL and on Q
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/27) for Vc and Vp (unitless)")  # Table S4 equations: (WT/27)^1 on V1 and on V2
 
     # Renal-function effect on clearance. Estimated, so not wrapped in fixed().
-    e_crcl_cl <- 1.00; label("Power exponent on (CRCL/134) for CL (unitless)")  # Table S4 eGFRHoek: CLEGFR 1.00 (95th percentile 0.84-1.13)
+    cov_crcl_cl <- 1.00; label("Power exponent on (CRCL/134) for CL (unitless)")  # Table S4 eGFRHoek: CLEGFR 1.00 (95th percentile 0.84-1.13)
 
     # Residual variability. Downes 2023 Methods section 2.3: "The weighting
     # function on observations was 1/(gamma * SD^2), where SD ... was a combined
@@ -156,10 +156,10 @@ Downes_2023_vancomycin_hoek <- function() {
     #   Q  = 6.18 * (WT/27)^0.75
     #   V2 = 8.30 * (WT/27)^1
     # No eta terms: Table S4 reports this reduced model without CV percent.
-    cl <- exp(lcl) * (WT / 27)^e_wt_cl_q * (CRCL / 134)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 27)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / 27)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 27)^e_wt_vc_vp
+    cl <- exp(lcl) * (WT / 27)^cov_wt_cl_q * (CRCL / 134)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 27)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / 27)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 27)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

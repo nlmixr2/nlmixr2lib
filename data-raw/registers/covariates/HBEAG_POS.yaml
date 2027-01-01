@@ -1,0 +1,29 @@
+names:
+- HBEAG_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline hepatitis B e-antigen (HBeAg) positive, 0 = HBeAg negative.
+  HBeAg positivity marks the immune-tolerant / immune-active phase of chronic hepatitis
+  B (high viral replication, generally higher HBsAg), whereas HBeAg-negative disease
+  is the later, seroconverted phase; the two are the standard stratification of chronic
+  HBV populations and predict different treatment responses. Time-fixed. In a model-based
+  meta-analysis the column carries the study-strata-arm's HBeAg stratum.
+reference_category: 0 (HBeAg negative).
+example_models: Hanan_2026_peginterferon_alfa_eot_mbma.R
+notes: 'Parallels the `_POS` suffix convention of `HIV_POS`, `HCV_POS`, `TB_POS`,
+  `ADA_POS` and `SARS_SEROPOS`. **Unlike those, it is not a coinfection or comorbidity
+  flag**: HCV_POS / HIV_POS / TB_POS mark a comorbid infection in a population whose
+  *primary* indication is something else, whereas HBEAG_POS is a disease-phase / serologic
+  marker *within* the primary indication (chronic HBV). It is likewise not a disease-state
+  indicator of the `DIS_` family, which is reserved for which disease a subject has
+  rather than which serologic phase of it -- the reason the `DIS_HBEAG` form was rejected
+  at ratification. A companion `HBEAG_POS_PCT` (arm proportion HBeAg-positive) should
+  be registered separately if a future meta-analysis carries mixed arms as a continuous
+  proportion rather than as stratified rows. **Mixed-cohort caution:** models that
+  enter this indicator on the logit scale are non-linear in it, so an arm containing
+  both HBeAg-positive and HBeAg-negative participants has an aggregate response equal
+  to the HBeAg-weighted average of the two subgroup probabilities, *not* the probability
+  evaluated at the mean indicator -- simulate the two strata separately and average.'
+gloss: canonical for baseline hepatitis B e-antigen positive indicator
+section: Infectious disease

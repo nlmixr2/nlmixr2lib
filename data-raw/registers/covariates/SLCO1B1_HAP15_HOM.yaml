@@ -1,0 +1,27 @@
+names:
+- SLCO1B1_HAP15_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary haplotype indicator for the *SLCO1B1* `*15` reduced-function
+  haplotype. 1 = subject carries two *15 alleles (homozygous: `*15/*15`), 0 = otherwise
+  (the union of *15-noncarriers and *15-heterozygotes; the paired indicator `SLCO1B1_HAP15_HET`
+  flags the heterozygous group). Time-fixed per subject (germline haplotype).'
+reference_category: 0 (homozygous *1a/*1a, *1a/*1b, or *1b/*1b -- i.e., no *15 allele).
+  The reference group is the union of the three non-*15 diplotypes; `SLCO1B1_HAP15_HET`
+  flags the *15-heterozygote group.
+source_aliases:
+- alias: HM
+  note: '`HM` -- Ide 2009 (paper text Eq. for `Frel = 1 * theta1^HT * theta2^HM` where
+    `HM = 1` for homozygotes `*15/*15`).'
+  from: bullet
+example_models:
+- Ide_2009_pravastatin.R
+- Jeong_2022_torsemide.R
+notes: Paired with `SLCO1B1_HAP15_HET` to encode a three-level haplotype categorical
+  (noncarrier / heterozygote / homozygote) with `*15`-noncarrier as the implicit reference
+  (both indicators = 0). See `SLCO1B1_HAP15_HET` Notes for the broader context; population
+  distribution in Ide 2009 was 6 of 57 (10.5%) homozygotes and in Jeong 2022 was 3
+  of 112 (2.7%) homozygotes.
+gloss: canonical for SLCO1B1*15 haplotype homozygote indicator
+section: Pharmacogenomic SNPs

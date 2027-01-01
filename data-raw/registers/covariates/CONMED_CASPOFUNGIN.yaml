@@ -1,0 +1,23 @@
+names:
+- CONMED_CASPOFUNGIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered caspofungin (an echinocandin antifungal) during
+  the observation interval; 0 = no concomitant caspofungin. Time-varying per subject
+  because antifungal courses start and stop. Caspofungin is not a meaningful CYP3A
+  inhibitor, so unlike the azoles ([[CONMED_AZOLE]]) it is not expected to lower CYP3A-substrate
+  clearance; a fitted effect usually reflects the clinical state of patients needing
+  empirical echinocandin therapy.
+reference_category: 0 (no concomitant caspofungin).
+source_aliases:
+- alias: CPFG
+  note: '`CPFG` -- used in `Liu_2022_tacrolimus.R` and `Liu_2022_tacrolimus_cyp3a5.R`
+    (Liu 2022 Table 3 ''theta CPFG, CL''). Same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Liu_2022_tacrolimus.R
+- Liu_2022_tacrolimus_cyp3a5.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = caspofungin).
+gloss: canonical for concomitant caspofungin coadministration indicator
+section: Concomitant / prior medication

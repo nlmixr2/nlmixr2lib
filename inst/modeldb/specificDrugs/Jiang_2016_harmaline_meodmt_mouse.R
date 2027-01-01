@@ -96,8 +96,7 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
       description = "Administered harmaline dose level per kg body weight",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "n/a - used as a dose-group selector for the dose-dependent bioavailability, not as a normalized continuous term",
-      notes = "Harmaline i.p. bioavailability rises with dose (Methods p.494: 34.6 / 74.2 / 90.3 percent at 2 / 5 / 15 mg/kg in wild-type mice and 36.8 / 68.8 / 80.1 percent in Tg-CYP2D6 mice). The model reproduces those six published values exactly at the three published dose levels and interpolates linearly between them; outside 2-15 mg/kg the nearest published value is held. Values at doses other than 2, 5 and 15 mg/kg are an encoding choice, not a published quantity - see the vignette Errata.",
+      notes = "Harmaline i.p. bioavailability rises with dose (Methods p.494: 34.6 / 74.2 / 90.3 percent at 2 / 5 / 15 mg/kg in wild-type mice and 36.8 / 68.8 / 80.1 percent in Tg-CYP2D6 mice). The model reproduces those six published values exactly at the three published dose levels and interpolates linearly between them; outside 2-15 mg/kg the nearest published value is held. Values at doses other than 2, 5 and 15 mg/kg are an encoding choice, not a published quantity - see the vignette Errata. Reference: n/a - used as a dose-group selector for the dose-dependent bioavailability, not as a normalized continuous term.",
       source_name = "harmaline dose (Methods 2.4)"
     )
   )

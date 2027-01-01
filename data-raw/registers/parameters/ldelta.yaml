@@ -1,0 +1,15 @@
+names:
+- ldelta
+type: paper-named-param
+role: Log of the first-order loss rate constant of productively infected cells in
+  a viral-dynamics model (1 / time).
+source_aliases:
+- alias: delta
+  note: '`delta`.'
+  from: header
+example_models:
+- Xiang_2018_baicalein.R
+- Beaulieu_2024_tixagevimab_cilgavimab.R
+- Chigutsa_2021_bamlanivimab_etesevimab.R
+gloss: canonical log-transformed loss rate of infected cells
+section: Paper-named mechanistic parameters

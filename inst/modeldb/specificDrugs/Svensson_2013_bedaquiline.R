@@ -90,7 +90,7 @@ Svensson_2013_bedaquiline <- function() {
     # KTR = (NN+1)/MTT, which then absorbs into central at rate KA).
     lmtt    <- log(1.31)    ; label("Mean transit time MTT (h)")                                       # Svensson 2013 Table 3 'MTT = 1.31 h' (RSE 12.6%)
     lka     <- log(0.128)   ; label("First-order absorption rate constant ka (1/h)")                    # Svensson 2013 Table 3 'KA = 0.128 1/h' (RSE 8.7%)
-    lnn     <- log(5.21)    ; label("Number of transit compartments NN (unitless)")                     # Svensson 2013 Table 3 'NN = 5.21' (RSE 20.5%)
+    lntr     <- log(5.21)    ; label("Number of transit compartments NN (unitless)")                     # Svensson 2013 Table 3 'NN = 5.21' (RSE 20.5%)
 
     # Structural disposition: 3-compartment bedaquiline (parent),
     # 2-compartment M2 metabolite (formed from BDQ via CYP3A4 N-demethylation),
@@ -120,8 +120,8 @@ Svensson_2013_bedaquiline <- function() {
 
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg.
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2, CL_M3, Q_M3 (unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2, V_M3, VP_M3 (unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2, CL_M3, Q_M3 (unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2, V_M3, VP_M3 (unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline, M2, and
     # M3 apparent clearances when on efavirenz at full induction (from 1 week
@@ -129,8 +129,8 @@ Svensson_2013_bedaquiline <- function() {
     # for BDQ and M2 because 'the increase in clearance with induction was
     # not significantly different for BDQ and M2' (Results), and a SEPARATE
     # smaller factor for M3.
-    e_efv_cl    <- 2.07  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during efavirenz co-administration at full induction (unitless)") # Svensson 2013 Table 3 'EFV EFF BDQ and M2 = 2.07' (RSE 3.6%)
-    e_efv_cl_m3 <- 1.12  ; label("Multiplicative factor on M3 apparent CL during efavirenz co-administration at full induction (unitless)")              # Svensson 2013 Table 3 'EFV EFF M3 = 1.12' (RSE 3.6%)
+    cov_efv_cl    <- 2.07  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during efavirenz co-administration at full induction (unitless)") # Svensson 2013 Table 3 'EFV EFF BDQ and M2 = 2.07' (RSE 3.6%)
+    cov_efv_cl_m3 <- 1.12  ; label("Multiplicative factor on M3 apparent CL during efavirenz co-administration at full induction (unitless)")              # Svensson 2013 Table 3 'EFV EFF M3 = 1.12' (RSE 3.6%)
 
     # Inter-individual variability (between-subject, BSV). Final estimates
     # converted from the paper's CV% notation via omega^2 = log(1 + CV^2) for
@@ -190,8 +190,8 @@ Svensson_2013_bedaquiline <- function() {
     #    clearances (CL/F, Q1/F, Q2/F, CL_M2, Q_M2, CL_M3, Q_M3) and apparent
     #    volumes (V/F, VP1/F, VP2/F, V_M2, VP_M2, V_M3, VP_M3) around a 70 kg
     #    reference adult.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Drug-drug-interaction multiplicative factor on bedaquiline, M2, and
     #    M3 apparent CL. CONMED_EFV is a time- and subject-varying binary
@@ -199,15 +199,15 @@ Svensson_2013_bedaquiline <- function() {
     #    (from 1 week of co-administration onward). When CONMED_EFV = 0 the
     #    factor is 1 (no induction). The BDQ/M2 factor is the same (2.07);
     #    the M3 factor is smaller (1.12).
-    ddi_bdq_m2 <- e_efv_cl^CONMED_EFV
-    ddi_m3     <- e_efv_cl_m3^CONMED_EFV
+    ddi_bdq_m2 <- cov_efv_cl^CONMED_EFV
+    ddi_m3     <- cov_efv_cl_m3^CONMED_EFV
 
     # 3. Individual PK parameters with IIV (etas applied multiplicatively on
     #    the log-scale around the typical-value log-transformed structural
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq_m2
     vc    <- exp(lvc    + etalvc)    * allv
@@ -237,7 +237,7 @@ Svensson_2013_bedaquiline <- function() {
     #    podo(depot); f(depot) <- 0 suppresses the bolus contribution so the
     #    chain delivers the full dose smoothly through the transit
     #    compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

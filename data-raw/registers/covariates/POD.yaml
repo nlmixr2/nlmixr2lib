@@ -1,0 +1,70 @@
+names:
+- POD
+type: continuous
+scope: general
+units: days
+description: Days elapsed since the qualifying surgical event (e.g., solid-organ transplantation,
+  major resection). Time-varying within subject; integer- or fractional-day valued;
+  rises monotonically from 0 at the day of surgery. Captures time-since-surgery effects
+  on PK that are not explained by other covariates -- e.g., post-transplant clearance
+  of immunosuppressants typically declines toward a steady value over the first weeks-to-months
+  as graft function, fluid status, hematocrit, and corticosteroid taper stabilise.
+source_aliases:
+- alias: POD
+  note: '`POD` -- used in `Bergmann_2014_tacrolimus.R` (capped at 180 days; centred
+    at 22.7 days, the dataset mean).'
+  from: bullet
+- alias: PTD
+  note: '`PTD` -- "posttransplantation day"; used in `Suzuki_2024_mycophenolic_acid.R`.
+    Same orientation and units, no value transformation.'
+  from: bullet
+- alias: PTD
+  note: '`PTD` (two-level category) -- used in `Liu_2022_tacrolimus.R` and `Liu_2022_tacrolimus_cyp3a5.R`.
+    Liu 2022 records PTD = 1 before and PTD = 2 from post-transplant day 28 (HSCT);
+    the model takes the continuous `POD` column and derives the indicator `(POD >=
+    28)` internally, with an exponential effect `exp(-0.32 * (POD >= 28))` on tacrolimus
+    CL.'
+  from: bullet
+- alias: DFLT
+  note: '`DFLT` -- "days from liver transplantation"; used in `Shoji_2021_vancomycin.R`.
+    Same orientation and units, but Shoji 2021 defines it as the days from transplant
+    to the FIRST day of the vancomycin treatment episode, so it is a per-episode constant
+    rather than a per-observation day count; supply the episode-start value on every
+    row.'
+  from: bullet
+- alias: TPT
+  note: '`TPT` -- "time post transplantation"; used in `Sarem_2014_cyclosporine.R`
+    (pediatric HSCT). Entered in WEEKS in the lag-time equation `exp(theta * (TPT
+    - 3.71))`, so the model converts `POD / 7` internally; the week unit is inferred
+    from the 3.71 centring value, which matches the pooled median of the study''s
+    IV and PO profiles only in weeks.'
+  from: bullet
+example_models:
+- Bergmann_2014_tacrolimus.R
+- Suzuki_2024_mycophenolic_acid.R
+- Zhou_2025_tacrolimus.R
+- Shoji_2021_vancomycin.R
+- Chen_2020_ciclosporin.R
+- Li_2019_cyclosporine.R
+- Sanghavi_2017_tacrolimus.R
+notes: 'Reference: typically used in centred-deviation form `(1 + cov_pod_param * (POD
+  - ref_pod))`, sometimes with an upper cap (e.g., values > 180 fixed to 180 days
+  when the residual time-varying effect plateaus). Time-varying within subject; the
+  per-row value is the integer day count from the date of surgery to the observation
+  date. **Negative values are legitimate** when a cohort contributes pre-surgical
+  observations: the Suzuki 2024 renal-transplant dataset begins 14 days pre-transplantation,
+  and its control stream gates the covariate effect off for those rows (`IF (PTD.GE.0)
+  THEN FPTD = EXP(...) ELSE FPTD = 1`). A model consuming `POD` over a pre-surgical
+  window must reproduce whatever gate the source applies rather than feeding a negative
+  day count into the covariate equation. For solid-organ-transplant cohorts, `POD`
+  is the conventional NONMEM `$INPUT` column name. When the source paper reports a
+  different name (`DPT` for "days post-transplant", `TX_DAY`, `T_POSTOP`), record
+  the alias here. Distinct from `TIME` (rxode2 time clock) and from `OCC` (integer-valued
+  occasion / period indicator for IOV). When a paper uses `POD` jointly with an IOV
+  occasion column, both can coexist in the dataset: `POD` enters the typical-value
+  covariate equation, `OCC` multiplexes the IOV etas. The 180-day cap in Bergmann
+  2014 is data-driven (most observations are within the first 90 days post-transplant,
+  so the linear effect is identifiable only over that window) -- document any per-model
+  cap in `covariateData[[POD]]$notes`.'
+gloss: canonical for post-operative day
+section: Surgical history / disease state

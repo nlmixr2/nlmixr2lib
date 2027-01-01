@@ -1,0 +1,49 @@
+names:
+- SAMPLE_WHOLEBLOOD
+- SAMPLE_DBS
+type: binary
+scope: general
+units: (binary)
+description: 'Two binary indicators that together encode a three-level per-observation
+  sampling **matrix**: `SAMPLE_WHOLEBLOOD = 1` for a venous whole-blood measurement,
+  `SAMPLE_DBS = 1` for a dried-blood-spot measurement, and both 0 for the venous plasma
+  reference. At most one may be 1 on a given record. Unlike the other members of the
+  per-record switch family, these indicators are not restricted to selecting a residual-error
+  magnitude: they also carry the *systematic* multiplicative matrix conversion factor
+  that a source paper estimates when one analyte partitions differently between plasma
+  and blood cells, so the same column drives both the predicted concentration and
+  its residual.'
+reference_category: both 0 (venous plasma). Plasma is the natural reference because
+  it is the matrix conventionally reported for popPK parameters, and because a paper
+  that estimates matrix conversion factors states its apparent clearance and volume
+  on one reference scale.
+example_models:
+- Meister_2019_tribendimidine.R
+- Martial_2021_tacrolimus.R
+- Francis_2020_lumefantrine.R
+- Kloosterboer_2020_pipamperone.R
+- Kong_2025b_piperacillin_tazobactam.R
+- Yeung_2025_indomethacin_cmh.R
+- Yeung_2025_indomethacin_vumc.R
+notes: 'Registered as a pair rather than a single integer stratum so that each level''s
+  coefficient reads off the source table directly, following the precedent set in
+  the `ASSAY_CMIA` Notes ("A pooled dataset that mixes CMIA, EMIT *and* LC-MS/MS needs
+  more than one binary indicator"). **Distinct from `SAMPLE_CAPILLARY`**, which is
+  the *collection-site* axis (capillary finger-prick vs venous draw) and cannot express
+  the contrast these columns exist for: Meister 2019 found whole blood and DBS to
+  be statistically indistinguishable from each other while both differed from plasma,
+  i.e. the discriminating variable is the matrix (plasma vs blood) and not the puncture
+  site, and `SAMPLE_CAPILLARY` would pool venous plasma with venous whole blood into
+  a single reference level. A study whose only matrix contrast is capillary-vs-venous
+  should keep using `SAMPLE_CAPILLARY`; a study that separates plasma from whole blood
+  needs these. General scope because plasma / whole-blood / DBS pooling is a standard
+  design in resource-limited-setting trials and in paediatric microsampling, and because
+  nothing in the definition is drug-specific. Within-subject variation is permitted
+  and expected -- in the founding example the phase 2a participants contributed all
+  three matrices while the phase 2b participants contributed DBS only. When a data
+  set uses a single matrix throughout, set both columns to that matrix''s level for
+  every row; the other matrices'' conversion factors and residual parameters then
+  become non-identifiable and should be dropped or fixed.'
+gloss: canonical for the per-observation plasma / whole-blood / dried-blood-spot sampling-matrix
+  stratum
+section: Formulation / assay / study

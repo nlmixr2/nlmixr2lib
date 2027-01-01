@@ -1,0 +1,19 @@
+names:
+- sieving
+type: paper-named-param
+role: Dimensionless fraction (0 to 1) of unbound/plasma drug cleared across a hemofilter
+  or dialyser membrane during continuous renal replacement therapy, so that extracorporeal
+  clearance is `sieving * qeff` and the fraction `(1 - sieving)` continues into the
+  post-filter return limb.
+source_aliases:
+- alias: SC
+  note: '`SC` -- Wang 2021 Methods Equation 2, Figure 1, and Table 4 (''SC (%)'' =
+    25.7, encoded as the fraction `0.257`).'
+  from: header
+example_models: Wang_2021_meropenem.R
+notes: Bare `sc` is reserved as the subcutaneous route stratum level, so the hemofilter
+  sieving coefficient uses `sieving`. Stored as a unitless fraction (0-1) even when
+  a source table prints a percentage. Ratified by the maintainers 2026-12-19 with
+  the Wang 2021 meropenem extraction.
+gloss: canonical extracorporeal hemofilter sieving coefficient
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

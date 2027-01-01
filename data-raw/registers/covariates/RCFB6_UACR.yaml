@@ -1,0 +1,29 @@
+names:
+- RCFB6_UACR
+type: continuous
+scope: general
+units: (fraction)
+description: Per-subject relative (fractional) change in UACR over a 6-week run-in,
+  `(UACR(week 6) - UACR(0)) / UACR(0)`. Negative values are albuminuria reductions.
+  Time-fixed per subject. In the founding example it is the response to open-label
+  atrasentan 0.75 mg/day during the 6-week enrichment period of the SONAR trial, before
+  randomisation, and it enters the downstream kidney-outcome model as a predictor.
+source_aliases:
+- alias: URUACPRC
+  note: '`URUACPRC` -- Koomen 2021 Supplementary Materials NONMEM data item, printed
+    as ''UACR reduction %'' in Table 2; percent reduction, positive for a decrease,
+    so `URUACPRC = -100 * RCFB6_UACR`. The control stream floors it at -200% (a tripling
+    of UACR).'
+  from: bullet
+example_models: Koomen_2021_atrasentan_kidney.R
+notes: 'Reference: enters the shape of a log-logistic hazard through `exp(-theta *
+  RCFB6_UACR)` in the founding example. Papers that report the percent REDUCTION (positive
+  for a decrease) convert inside `model()` with `pct_reduction = -100 * RCFB6_UACR`.
+  A fraction of the baseline value (-0.4 = a 40% reduction), not a percent. The landmark
+  is part of the meaning, as for `RCFB6_SLD` / `RCFB8_SLD`: a 6-week change and a
+  12-week change from the same patient differ. In SONAR the 6-week change was measured
+  on drug, and ''responders'' were defined by a reduction of at least 30% (RCFB6_UACR
+  <= -0.30); the baseline it is relative to is the pre-enrichment `UACR`.'
+gloss: canonical for the week-6 relative change from baseline in urine albumin-to-creatinine
+  ratio
+section: Renal / hepatic function

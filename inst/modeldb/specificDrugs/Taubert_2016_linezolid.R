@@ -159,11 +159,11 @@ Taubert_2016_linezolid <- function() {
     #   Vc = theta_Vc * exp(eta1) * (WT / 76)^1.31  * 1.53^DIS_PERIT
     #   CL = theta_CL * exp(eta2) * (FIB / 13.0)^0.04 *
     #        (LACT / 1.91)^-0.21 * 1.82^DIS_ARDS
-    e_wt_vc      <- 1.31;  label("Exponent of WT/76 on Vc (unitless)")             # Suppl Table S3 (Weight on Vc median 1.31; 95 % CI 0.70-2.35)
-    e_fib_cl     <- 0.04;  label("Exponent of FIB/13.0 on CL (unitless)")          # Suppl Table S3 (Fibrinogen on CL median 0.04; 95 % CI 0-0.08)
-    e_lact_cl    <- -0.21; label("Exponent of LACT/1.91 on CL (unitless)")         # Suppl Table S3 (Lactate on CL median -0.21; 95 % CI -0.30 to -0.11)
-    e_dis_ards_cl  <- log(1.82); label("Log-multiplier on CL when DIS_ARDS = 1 (unitless)")   # Suppl Table S3 (ARDS on CL median 1.82; 95 % CI 1.26-2.62)
-    e_dis_perit_vc <- log(1.53); label("Log-multiplier on Vc when DIS_PERIT = 1 (unitless)")  # Suppl Table S3 (Peritonitis on Vc median 1.53; 95 % CI 1.16-2.11)
+    cov_wt_vc      <- 1.31;  label("Exponent of WT/76 on Vc (unitless)")             # Suppl Table S3 (Weight on Vc median 1.31; 95 % CI 0.70-2.35)
+    cov_fib_cl     <- 0.04;  label("Exponent of FIB/13.0 on CL (unitless)")          # Suppl Table S3 (Fibrinogen on CL median 0.04; 95 % CI 0-0.08)
+    cov_lact_cl    <- -0.21; label("Exponent of LACT/1.91 on CL (unitless)")         # Suppl Table S3 (Lactate on CL median -0.21; 95 % CI -0.30 to -0.11)
+    cov_dis_ards_cl  <- log(1.82); label("Log-multiplier on CL when DIS_ARDS = 1 (unitless)")   # Suppl Table S3 (ARDS on CL median 1.82; 95 % CI 1.26-2.62)
+    cov_dis_perit_vc <- log(1.53); label("Log-multiplier on Vc when DIS_PERIT = 1 (unitless)")  # Suppl Table S3 (Peritonitis on Vc median 1.53; 95 % CI 1.16-2.11)
 
     # Inter-individual variability. Taubert 2016 page 5256 reports
     # "Interindividual variability terms were kept for Vc (37%) and CL
@@ -195,17 +195,17 @@ Taubert_2016_linezolid <- function() {
     # Individual PK parameters - log-additive covariates per the
     # paper's published equations (page 5256) translated to the log
     # scale for log-normal IIV:
-    #   log(Vc) = lvc + etalvc + e_wt_vc      * log(WT / 76) +
-    #             e_dis_perit_vc * DIS_PERIT
-    #   log(CL) = lcl + etalcl + e_fib_cl     * log(FIB / 13.0) +
-    #             e_lact_cl * log(LACT / 1.91) + e_dis_ards_cl * DIS_ARDS
+    #   log(Vc) = lvc + etalvc + cov_wt_vc      * log(WT / 76) +
+    #             cov_dis_perit_vc * DIS_PERIT
+    #   log(CL) = lcl + etalcl + cov_fib_cl     * log(FIB / 13.0) +
+    #             cov_lact_cl * log(LACT / 1.91) + cov_dis_ards_cl * DIS_ARDS
     vc <- exp(lvc + etalvc +
-              e_wt_vc * log(WT / 76) +
-              e_dis_perit_vc * DIS_PERIT)
+              cov_wt_vc * log(WT / 76) +
+              cov_dis_perit_vc * DIS_PERIT)
     cl <- exp(lcl + etalcl +
-              e_fib_cl * log(FIB / 13) +
-              e_lact_cl * log(LACT / 1.91) +
-              e_dis_ards_cl * DIS_ARDS)
+              cov_fib_cl * log(FIB / 13) +
+              cov_lact_cl * log(LACT / 1.91) +
+              cov_dis_ards_cl * DIS_ARDS)
     vp <- exp(lvp)
     q  <- exp(lq)
     ka <- exp(lka)

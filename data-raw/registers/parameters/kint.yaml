@@ -1,0 +1,10 @@
+names:
+- kint
+type: paper-named-param
+role: First-order internalisation rate constant for receptor-mediated endocytosis
+  of a drug-target complex (1 / time).
+example_models:
+- Aguiar_2021_ustekinumab.R
+- Jamois_2025_tocilizumab_ra.R
+gloss: canonical internalisation rate
+section: Paper-named mechanistic parameters

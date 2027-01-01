@@ -1,0 +1,17 @@
+names:
+- ratio_urine_central
+type: bare-pk
+role: Bare counterpart of `lratio_urine_central`. Unitless ratio of the urine to the
+  plasma drug concentration, computed in `model` and applied as `Curine <- ratio_urine_central
+  * Cc`.
+source_aliases:
+- alias: Rss
+  note: '`Rss` -- Toutain 2010.'
+  from: bullet
+example_models:
+- Toutain_2010_iv1cmt_shortdt_horse.R
+- Toutain_2010_iv1cmt_longdt_horse.R
+notes: See `lratio_urine_central` above for the distinction from the `urine` excretion
+  compartment.
+gloss: canonical bare urine:central (plasma) concentration ratio
+section: Bare structural PK parameters

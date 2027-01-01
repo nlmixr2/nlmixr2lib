@@ -1,0 +1,14 @@
+names:
+- circuit_rbc
+role: Red blood cell sub-compartment of the drug-contacting body of an extracorporeal
+  circuit, exchanging with [[circuit_plasma]] by permeability-limited passive diffusion
+  toward the red-cell to plasma partition ratio and carried into and out of the circuit
+  by the red-cell fraction of the blood flow.
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Distinct from the `rbc_<analyte>` namespace, which holds an intracellular analyte
+  pool in *concentration* units inside the patient's own red cells; `circuit_rbc`
+  is an amount state of the red-cell phase resident in the device at a given moment.
+  Also distinct from `bcc` (central blood cells in mAb PBPK) and from `erythrocytes<n>`
+  (red-cell *counts* in erythropoiesis chains).
+gloss: canonical extracorporeal circuit red-cell compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

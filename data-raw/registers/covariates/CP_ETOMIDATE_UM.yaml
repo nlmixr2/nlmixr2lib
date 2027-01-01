@@ -1,0 +1,27 @@
+names:
+- CP_ETOMIDATE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous concentration of etomidate supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. In the founding ex-vivo
+  neocortical brain-slice model, this carries the artificial cerebrospinal fluid (aCSF)
+  perfusion bath concentration driving effect-site diffusion into the tissue slice.
+  The column is defined generally so a plasma or unbound concentration driving an
+  etomidate PD model can reuse the same name; each model''s `covariateData` entry
+  states which matrix is required. Units: umol/L (equivalent to uM; etomidate MW =
+  244.29 g/mol).'
+source_aliases:
+- alias: Cp
+  note: '`Cp` (Voss 2013 Methods 2.6 Eq. 1, "aCSF concentration of the drug"; perfusate
+    concentration 24 uM).'
+  from: bullet
+example_models:
+- Voss_2013_etomidate_mouse.R
+notes: 'Reference: set to 0 for drug-free no-magnesium aCSF baseline and washout;
+  maximum perfusate concentration 24 umol/L (24 uM) in Voss 2013 (Methods 2.5). Specific
+  scope; etomidate-specific. Follows the established `CP_<drug>_<units>` family
+  (`CP_RIF_UM`, `CP_BMS911543_UM`, `CP_TUVUSERTIB_NGML`).'
+gloss: canonical for instantaneous etomidate concentration supplied as a time-varying
+  covariate (umol/L)
+section: Drug exposure metrics

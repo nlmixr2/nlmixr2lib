@@ -1,0 +1,35 @@
+names:
+- mtt_rbc
+- lmtt_rbc
+type: paper-named-param
+role: 'Mean lifespan of circulating red blood cells (time). Drains a single-compartment
+  red-cell pool at first-order rate `1 / mtt_rbc`, so the pool''s mean residence time
+  equals the lifespan. In iron / haematinic PBPK models this term is the erythrophagocytic
+  recycling limb: senescent red cells are cleared by splenic macrophages and their
+  haemoglobin iron returns to the `spleen` compartment.'
+source_aliases:
+- alias: TRBC
+  note: '`TRBC` -- used in `Fan_2025_iron_mouse_ironadequate_pbpk.R` and siblings
+    ("lifespan of RBC").'
+  from: bullet
+- alias: MTT
+  note: '`MTT` -- used in `Naik_2013_peginesatide.R` for the same quantity ("Mean
+    red-blood-cell lifespan").'
+  from: bullet
+example_models:
+- Fan_2025_iron_mouse_irondeficient_pbpk.R
+- Fan_2025_iron_mouse_ironadequate_pbpk.R
+- Fan_2025_iron_mouse_ironloaded_pbpk.R
+- Fan_2025_iron_ferriccarboxymaltose_rat_pbpk.R
+- Fan_2025_iron_ferriccarboxymaltose_human_pbpk.R
+notes: Registers the explicit `mtt_<celltype>` form for red cells, matching the platelet
+  form `mtt_pl` already used in `Boak_2014_*` and making the celltype visible without
+  reading the label. `Naik_2013_peginesatide.R` uses bare `lmtt` for exactly this
+  quantity and is a candidate to migrate. Distinct from `ltr` / `ltp` (`PerezRuixo_2008_epoetinAlfa.R`,
+  `Wang_2010_romiplostim.R`), which are the lifespans of *reticulocytes* and of *precursor*
+  cells in a multi-stage maturation chain rather than of the mature circulating cell.
+  Where a maturation chain is divided into `n` transit compartments the per-compartment
+  rate is `n / mtt_rbc`; in the founding examples the pool is a single compartment,
+  so the rate is `1 / mtt_rbc`.
+gloss: canonical mean red-blood-cell lifespan
+section: Paper-named mechanistic parameters

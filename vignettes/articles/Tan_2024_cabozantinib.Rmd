@@ -116,10 +116,10 @@ rest are fixed.
 | `ltlag2` | ALAG2 = 16.8 h | fixed | Table 2 final; CS `$THETA (16.8) FIX ; ALAG2` |
 | `lffo` | F1 = 0.675 | fixed | Table 2 final; CS `$THETA (0.675) FIX ; F1` |
 | `lfdepot` | F = 1 (anchor) | fixed | Neither CS carries an F term; apparent parameters absorb F |
-| `e_dose_ka` | -0.5 | fixed | Table 2 "Dose exponent on Ka1"; CS `$PK KA1 = TVKA1*EXP(ETA(3))*EXP(ALPHA*LOG(DOS/60))` |
-| `e_sexf_cl` | -0.21 (multiplier 0.79) | fixed | Table 2 "Female on CL/F" = 0.79; section 2.4.1 "21% lower CL/F"; CS `$THETA (0.21) FIX ; Gender` |
-| `e_race_asian_cl` | -0.27 (multiplier 0.73) | fixed | Table 2 "Asian on CL/F" = 0.73; section 2.4.1 "27% lower CL/F" |
-| `e_fed_highfat_f` | +0.5 | fixed (assumption) | Section 2.6 "the bioavailability of the drug will increase by 50%" |
+| `cov_dose_ka` | -0.5 | fixed | Table 2 "Dose exponent on Ka1"; CS `$PK KA1 = TVKA1*EXP(ETA(3))*EXP(ALPHA*LOG(DOS/60))` |
+| `cov_sexf_cl` | -0.21 (multiplier 0.79) | fixed | Table 2 "Female on CL/F" = 0.79; section 2.4.1 "21% lower CL/F"; CS `$THETA (0.21) FIX ; Gender` |
+| `cov_race_asian_cl` | -0.27 (multiplier 0.73) | fixed | Table 2 "Asian on CL/F" = 0.73; section 2.4.1 "27% lower CL/F" |
+| `cov_fed_highfat_f` | +0.5 | fixed (assumption) | Section 2.6 "the bioavailability of the drug will increase by 50%" |
 | `etalcl`, `etalvc` block | 0.213 / 0.44 / 1.06 | fixed | Table 2 Omega2_CL, Omega2_CL:Vc, Omega2_Vc; CS `$OMEGA BLOCK(2) FIX` |
 | `etalka` | 0.437 | fixed | Table 2 Omega2_Ka; CS `$OMEGA 0.437 FIX ; KA1` |
 | `etalffo` | 0.05 | fixed | Table 2 final Omega2_F1 (registration value 0.385); CS `$OMEGA 0.05 FIX ; F1`; section 3.2 |

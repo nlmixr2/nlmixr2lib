@@ -1,0 +1,8 @@
+names:
+- dar8
+role: DAR-8 ADC isoform species suffix.
+example_models:
+- Lu_2015_dcds5017a_cyno.R
+- Pouzin_2022_tusamitamab.R
+gloss: canonical DAR-8 ADC isoform suffix
+section: Metabolite / sibling-drug / payload suffixes

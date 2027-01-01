@@ -1,0 +1,6 @@
+names:
+- Fbugs
+role: Fast-multiplying bacterial population (capitalised Clewe-series casing variant).
+example_models: Clewe_2016_rifampicin.R
+gloss: canonical fast-multiplying bacteria (capitalised Clewe casing)
+section: Bacterial subpopulation states

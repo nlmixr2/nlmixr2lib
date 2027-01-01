@@ -31,6 +31,11 @@ Dvorackova_2026_valganciclovir <- function() {
     "Pharmacokinetics and Dose Optimization of Valganciclovir and Ganciclovir",
     "in Lung Transplant Recipients. Med Princ Pract. 2026;35(2):169-180.",
     "doi:10.1159/000548942.",
+    "Also presented as Michalickova D, Dvorackova E, Petrus J, Klapkova E,",
+    "Dutkova A, Kotowski T, Zajacova A, Krekels EHJ, Havlin J, Lischke R,",
+    "Slanar O. Pharmacokinetic optimization of valganciclovir and ganciclovir",
+    "therapy in lung transplant recipients. PAGE 33 (2025) Abstr 11573",
+    "[www.page-meeting.org/?abstract=11573].",
     sep = " "
   )
   vignette <- "Dvorackova_2026_valganciclovir"
@@ -340,7 +345,7 @@ Dvorackova_2026_valganciclovir <- function() {
     # Covariate effect. Additive on the natural scale, so it is a
     # clearance in L/h rather than a unitless exponent.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 4.96
+    cov_crcl_cl <- 4.96
     label("Additive eGFR slope theta_eGFR on CL, per unit of eGFR/85.2 (L/h)")
     # Table 3 theta_eGFR = 4.96 (RSE 16%), bootstrap 4.93 (2.70-6.78),
     # inside the equation 'CL = CLp + theta_eGFR x (eGFR/85.2), L/h'. The
@@ -391,7 +396,7 @@ Dvorackova_2026_valganciclovir <- function() {
     # This deliberately does not mu-reference etalcl -- an additive
     # covariate model cannot be written in mu-referenced form.
     # ------------------------------------------------------------------
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 85.2)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 85.2)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

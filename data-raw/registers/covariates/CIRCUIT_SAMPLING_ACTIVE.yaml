@@ -1,0 +1,27 @@
+names:
+- CIRCUIT_SAMPLING_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Time-varying binary gate equal to 1 while a finite-duration fluid sample
+  is actively being withdrawn from a closed ex vivo extracorporeal circuit (e.g.,
+  during each 20-second withdrawal window of a 2 mL sample) and 0 between samples.
+  Drives continuous ODE integration of drug and fluid volume removed by experimental
+  sampling.
+reference_category: 0 (between samples; no sampling withdrawal in progress).
+source_aliases:
+- alias: ISSAMPLE_C
+  note: '`ISSAMPLE_C`, `ISSAMPLE_V` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R`
+    (O''Hanlon 2024 Data S1 `$PK`: set to 1 on observation records `DVID == 1/2 &
+    MDV == 0` so NONMEM integrates sampling loss over the preceding 20 s interval
+    under NOCB).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19. Set to 0 throughout when simulating
+  a circuit without experimental sampling losses (such as Table 4 adsorption predictions).
+  Under rxode2's default `covsInterpolation = "locf"`, set to 1 at `t_sample - 20/3600`
+  h and back to 0 at `t_sample` to replicate a 20-second sample withdrawal ending
+  at `t_sample`.
+gloss: canonical for active experimental sampling window indicator on an extracorporeal
+  circuit
+section: Surgical history / disease state

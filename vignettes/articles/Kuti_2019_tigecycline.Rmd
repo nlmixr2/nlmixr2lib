@@ -1,0 +1,669 @@
+---
+title: "Tigecycline (Kuti 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tigecycline (Kuti 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Kuti_2019_tigecycline"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Infect Dis Ther 2019;8(3):383-396](https://doi.org/10.1007/s40121-019-0251-4)
+* Open-access full text: [PMC6702525](https://pmc.ncbi.nlm.nih.gov/articles/PMC6702525/)
+
+# Population
+
+Kuti et al. (2019) performed a retrospective post hoc pharmacokinetic and
+pharmacodynamic analysis of 15 evaluable plazomicin-treated patients enrolled in
+Cohort 1 of the multicenter Phase 3 CARE Study (ACHN-490-007, NCT01970371) for
+bloodstream infection (BSI) or hospital-acquired / ventilator-associated
+pneumonia (HAP/VAP) caused by carbapenem-resistant Enterobacteriaceae (CRE).
+Across all 15 patients, age was 67 +/- 13 years (range 33-84 years) and 11
+(73.3%) were male (26.7% female). Twelve patients received adjunctive
+tigecycline, four received adjunctive meropenem, and one (Patient 4) received
+meropenem on days 1-4 followed by tigecycline on days 4-14.
+
+Eleven of the twelve tigecycline-treated patients (Patients 3-12 and 16; Table 1
+of Kuti 2019) consented to remnant plasma analysis and contributed 89 samples to
+the nonparametric population PK model in Pmetrics (NPAG). Across these 11 PK
+patients: actual body weight ranged from 65 to 165 kg (median 90 kg, mean 94.1
+kg), height ranged from 148 to 185 cm (median 168 cm), baseline creatinine
+clearance (CrCL) ranged from 18 to 196 mL/min (median 74 mL/min; 4 patients
+received renal replacement therapy during the study), and baseline APACHE II
+scores ranged from 16 to 25 (median 20). Eight had primary or catheter-related
+BSI and three had VAP; baseline CRE isolates were *Klebsiella pneumoniae*
+(n = 10) and *Enterobacter aerogenes* (n = 1) with tigecycline MICs of
+0.5-2 mg/L (Table 2). Nine of the 11 PK patients received standard-dose
+tigecycline (100 mg IV loading dose followed by 50 mg IV q12h; 100 mg/day
+maintenance, inferred from Table S3 steady-state AUC24 = Dose24 / CL), and two
+(Patients 5 and 8) received high-dose tigecycline (200 mg IV loading dose
+followed by 100 mg IV q12h; 200 mg/day maintenance) for 2-15 days.
+
+The same metadata are available programmatically via
+`readModelDb("Kuti_2019_tigecycline")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in the in-file comments of
+`inst/modeldb/specificDrugs/Kuti_2019_tigecycline.R` and collected below.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(24.8)` L/h | Results, p. 388: printed NPAG population mean +/- SD = `24.8 +/- 7.7 L/h` (n = 11) |
+| `lvc` (`Vc`) | `log(84.9)` L | Results, p. 388: printed NPAG population mean +/- SD = `84.9 +/- 41.5 L` (n = 11) |
+| `lk12` (`kcp`) | `log(3.336)` 1/h | **Derived** from Table 3 / Table S2 individual Bayesian posteriors (n = 11): sample mean `3.336`, SD `2.144`, median `3.540`, range `1.045-7.885` 1/h (population mean not printed) |
+| `lk21` (`kpc`) | `log(0.881)` 1/h | **Derived** from Table 3 / Table S2 individual Bayesian posteriors (n = 11): sample mean `0.881`, SD `0.673`, median `0.490`, range `0.110-1.986` 1/h (population mean not printed) |
+| `etalcl` | `0.092032` | Results, p. 388: `CV = 7.7 / 24.8 = 31.0%`, `omega^2 = log(CV^2 + 1)` |
+| `etalvc` | `0.214253` | Results, p. 388: `CV = 41.5 / 84.9 = 48.9%`, `omega^2 = log(CV^2 + 1)` |
+| `etalk12` | `0.345825` | **Derived** from Table 3 / Table S2 individual posteriors (n = 11): `CV = 2.1445 / 3.3363 = 64.3%`, `omega^2 = log(CV^2 + 1)` |
+| `etalk21` | `0.459058` | **Derived** from Table 3 / Table S2 individual posteriors (n = 11): `CV = 0.6726 / 0.8812 = 76.3%`, `omega^2 = log(CV^2 + 1)` |
+| `propSd`, `addSd` | `fixed(0)`, `fixed(0)` | Not reported in Kuti 2019 (Pmetrics error polynomial / `gamma` / `lambda` omitted; carried as `fixed(0)` placeholder) |
+| `d/dt(central)` | `-kel*central - k12*central + k21*peripheral1` | Methods ("Pharmacokinetics") and Table 3: two-compartment IV model parameterised in `CL`, `Vc`, `kcp`, `kpc` |
+| `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | Methods ("Pharmacokinetics") and Table 3 |
+| `Cc` | `central / vc` (mg/L) | Dose in mg, `Vc` in L -> mg/L (matches Fig. 1 and Results `mg*h/L`) |
+
+## Individual Bayesian posteriors behind `k12` and `k21`
+
+Because Kuti et al. (2019) printed population means and SDs only for `CL` and
+`Vc` in the text, the transfer rate constants `k12` (`kcp`) and `k21` (`kpc`)
+were summarised directly from the 11 individual Bayesian posterior medians in
+Table 3 (reproduced identically in Supplementary Table S2). The chunk below
+verifies the exact sample statistics against the model's `ini()` values.
+
+```{r posterior-summary}
+table3 <- tibble::tribble(
+  ~patient, ~CL,  ~Vc,   ~kcp,  ~kpc,  ~auc24_s3, ~dose24_mg,
+   3L,      22.3, 118.9, 5.688, 1.883,  4.48,     100,
+   4L,      37.0, 100.2, 1.046, 0.375,  2.70,     100,
+   5L,      19.0,  89.1, 1.945, 1.269, 10.53,     200,
+   6L,      15.0,  79.3, 2.575, 0.299,  6.67,     100,
+   7L,      37.0, 100.3, 1.045, 0.376,  2.70,     100,
+   8L,      37.0, 100.3, 1.045, 0.375,  5.41,     200,
+   9L,      22.5, 149.0, 3.583, 1.986,  4.44,     100,
+  10L,      19.5,  89.1, 4.152, 1.268,  5.13,     100,
+  11L,      24.2,  26.1, 7.885, 0.110,  4.13,     100,
+  12L,      19.4,  21.9, 4.195, 0.490,  5.15,     100,
+  16L,      19.2,  88.6, 3.540, 1.262,  5.20,     100
+)
+
+post_stats <- table3 |>
+  dplyr::summarise(
+    dplyr::across(
+      c(CL, Vc, kcp, kpc),
+      list(
+        mean   = mean,
+        sd     = sd,
+        median = median,
+        min    = min,
+        max    = max
+      )
+    )
+  ) |>
+  tidyr::pivot_longer(
+    everything(),
+    names_to = c("Parameter", ".value"),
+    names_sep = "_"
+  ) |>
+  dplyr::mutate(
+    CV_pct = 100 * sd / mean,
+    omega2 = log((sd / mean)^2 + 1)
+  )
+
+# Verify exact match between Table 3 summary and packaged k12 / k21 values
+stopifnot(
+  abs(post_stats$mean[post_stats$Parameter == "kcp"] - 3.336) < 0.001,
+  abs(post_stats$mean[post_stats$Parameter == "kpc"] - 0.881) < 0.001,
+  abs(post_stats$omega2[post_stats$Parameter == "kcp"] - 0.345825) < 1e-4,
+  abs(post_stats$omega2[post_stats$Parameter == "kpc"] - 0.459058) < 1e-4
+)
+
+post_stats |>
+  dplyr::mutate(
+    dplyr::across(c(mean, sd, median, min, max), \(x) round(x, 3)),
+    CV_pct = round(CV_pct, 1),
+    omega2 = round(omega2, 4)
+  ) |>
+  dplyr::rename(
+    "Mean" = mean,
+    "SD" = sd,
+    "Median" = median,
+    "Min" = min,
+    "Max" = max,
+    "CV (%)" = CV_pct,
+    "Log-normal variance" = omega2
+  ) |>
+  knitr::kable(
+    caption = "Summary of the 11 individual tigecycline Bayesian posterior medians from Table 3 / Table S2 of Kuti et al. (2019)."
+  )
+```
+
+Note that the unweighted sample mean and SD of `Vc` across Table 3
+(`87.53 +/- 36.61 L`) differ from the NPAG population summary printed in the
+Results text (`84.9 +/- 41.5 L`), reflecting NPAG support-point weighting and
+individual shrinkage (Patients 4, 7, and 8 share nearly identical posterior
+medians). The packaged model retains the printed population `CL` and `Vc` and
+reconstructs `k12` and `k21` from Table 3.
+
+# Virtual cohort
+
+Original individual dosing timestamps are not included in Supplementary Table
+S1. To evaluate the packaged model on both clinical regimens used in the CARE
+Study, we simulate two virtual cohorts of 100 subjects each (disjoint subject
+IDs) receiving 0.5-h intravenous infusions every 12 h for 7 days (168 h):
+
+* **Standard regimen (`50 mg q12h`)**: 100 mg IV loading dose at t = 0 h,
+  followed by 50 mg IV q12h from 12 h through 156 h (100 mg/day maintenance;
+  9 of 11 PK patients in Kuti 2019).
+* **High-dose regimen (`100 mg q12h`)**: 200 mg IV loading dose at t = 0 h,
+  followed by 100 mg IV q12h from 12 h through 156 h (200 mg/day maintenance;
+  2 of 11 PK patients in Kuti 2019).
+
+```{r cohort}
+set.seed(20190628)
+
+obs_times <- sort(unique(c(
+  seq(0, 1, by = 0.1),
+  seq(1, 12, by = 0.5),
+  seq(12, 144, by = 4),
+  seq(144, 145.5, by = 0.1),
+  seq(145.5, 156, by = 0.5),
+  seq(156, 157.5, by = 0.1),
+  seq(157.5, 168, by = 0.5)
+)))
+
+make_cohort <- function(n, load_mg, maint_mg, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses_load <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = load_mg,
+    dur       = 0.5,
+    evid      = 1L,
+    cmt       = "central",
+    ii        = 0,
+    addl      = 0L,
+    treatment = label
+  )
+  doses_maint <- tibble::tibble(
+    id        = ids,
+    time      = 12,
+    amt       = maint_mg,
+    dur       = 0.5,
+    evid      = 1L,
+    cmt       = "central",
+    ii        = 12,
+    addl      = 12L,
+    treatment = label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt       = 0,
+      dur       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      ii        = 0,
+      addl      = 0L,
+      treatment = label
+    )
+  dplyr::bind_rows(doses_load, doses_maint, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, load_mg = 100, maint_mg =  50, label = "50 mg q12h",  id_offset =   0L),
+  make_cohort(100L, load_mg = 200, maint_mg = 100, label = "100 mg q12h", id_offset = 100L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kuti_2019_tigecycline")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events   = events,
+  keep     = c("treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Typical-value (deterministic) simulation for closed-form identity checks
+ev_typ <- dplyr::bind_rows(
+  make_cohort(1L, load_mg = 100, maint_mg =  50, label = "50 mg q12h",  id_offset = 0L),
+  make_cohort(1L, load_mg = 200, maint_mg = 100, label = "100 mg q12h", id_offset = 1L)
+)
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events   = ev_typ,
+  keep     = c("treatment"),
+  rtol     = 1e-10,
+  atol     = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Deterministic Day-7 steady-state AUC24 check against exact Dose24 / CL
+trap_auc <- function(t, y) sum(diff(t) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+typ_ss <- sim_typ |>
+  dplyr::filter(time >= 144, time <= 168) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc24_num = trap_auc(time, Cc),
+    cmax_ss   = max(Cc),
+    cmin_ss   = min(Cc),
+    .groups   = "drop"
+  ) |>
+  dplyr::mutate(
+    dose24_mg   = ifelse(treatment == "50 mg q12h", 100, 200),
+    auc24_exact = dose24_mg / 24.8,
+    rel_err     = abs(auc24_num / auc24_exact - 1)
+  )
+
+# At 144-168 h (>12 terminal half-lives of 12.0 h), steady-state AUC24 matches
+# Dose24 / CL within <0.2% on this dense grid.
+stopifnot(all(typ_ss$rel_err < 0.005))
+```
+
+The typical subject (`CL = 24.8 L/h`, `Vc = 84.9 L`, `k12 = 3.336 1/h`,
+`k21 = 0.881 1/h`) has derived intercompartmental clearance `Q = 283.2 L/h`,
+peripheral volume `Vp = 321.5 L`, steady-state volume `Vss = 406.4 L`,
+distribution half-life `t1/2,alpha = 0.16 h`, and terminal elimination half-life
+`t1/2,beta = 12.0 h`. At Day 7 steady state (144-168 h), typical `AUC0-24,ss` is
+`r sprintf("%.2f", typ_ss$auc24_num[typ_ss$treatment == "50 mg q12h"])` mg*h/L
+(`Cmax` `r sprintf("%.3f", typ_ss$cmax_ss[typ_ss$treatment == "50 mg q12h"])` mg/L,
+`Cmin` `r sprintf("%.3f", typ_ss$cmin_ss[typ_ss$treatment == "50 mg q12h"])` mg/L)
+for 50 mg q12h and
+`r sprintf("%.2f", typ_ss$auc24_num[typ_ss$treatment == "100 mg q12h"])` mg*h/L
+(`Cmax` `r sprintf("%.3f", typ_ss$cmax_ss[typ_ss$treatment == "100 mg q12h"])` mg/L,
+`Cmin` `r sprintf("%.3f", typ_ss$cmin_ss[typ_ss$treatment == "100 mg q12h"])` mg/L)
+for 100 mg q12h, agreeing with exact `Dose24 / CL` to within
+`r sprintf("%.3f%%", 100 * max(typ_ss$rel_err))`.
+
+# Simulated exposure profiles and pharmacodynamic target attainment
+
+Kuti et al. (2019) Figure 1 displays observed versus population-predicted and
+individual-predicted tigecycline concentrations over `0.05-1.39 mg/L`
+(Supplementary Table S1: median `0.187 mg/L`, IQR `0.133-0.304 mg/L`, range
+`0.0506-1.39 mg/L`). Because individual dosing times are not published in Table
+S1, the observed-vs-predicted scatter cannot be replayed directly; instead, the
+figure below plots the simulated Day-7 steady-state concentration-time VPC for
+both CARE Study regimens against the observed concentration range from Figure 1
+and Table S1.
+
+```{r figure-1-vpc, fig.width = 7, fig.height = 4.2}
+# Contextualises Figure 1 and Table S1 of Kuti 2019: simulated steady-state
+# tigecycline VPC (Day 7, 144-168 h) versus the observed plasma concentration
+# range (0.0506-1.39 mg/L, median 0.187 mg/L) from the 11 CARE Study patients.
+vpc_ss <- sim |>
+  dplyr::filter(time >= 144, time <= 168) |>
+  dplyr::mutate(tad_day7 = time - 144) |>
+  dplyr::group_by(treatment, tad_day7) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_ss, aes(x = tad_day7, y = Q50)) +
+  annotate("rect", xmin = 0, xmax = 24, ymin = 0.0506, ymax = 1.39,
+           fill = "grey85", alpha = 0.45) +
+  geom_hline(yintercept = 0.187, linetype = "dotted", color = "grey35") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#2c7fb8", alpha = 0.25) +
+  geom_line(color = "#2c7fb8", linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time on Day 7 (h)",
+    y = "Total plasma tigecycline concentration (mg/L)",
+    title = "Steady-state tigecycline VPC vs. observed CARE Study concentration range",
+    caption = paste(
+      "Solid line: simulated median; shaded band: 5th-95th percentiles (n = 100/arm).",
+      "Grey band: observed range (0.0506-1.39 mg/L); dotted line: observed median (0.187 mg/L)",
+      "from Figure 1 and Table S1 of Kuti et al. (2019)."
+    )
+  ) +
+  theme_bw()
+```
+
+Next, we replicate the paper's steady-state pharmacodynamic target-attainment
+evaluation (`fAUC24/MIC >= 0.9` using the fixed unbound fraction `fu = 0.20`
+from Methods, p. 385) across baseline CRE MIC values from Table 2 and Table 4.
+
+```{r figure-pta, fig.width = 6.5, fig.height = 4}
+# Steady-state fAUC24/MIC >= 0.9 target attainment across baseline CRE MICs
+# (Table 2 and Table 4 of Kuti 2019; fu = 0.20 fixed per Methods).
+ss_auc_subj <- sim |>
+  dplyr::filter(time >= 144, time <= 168) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    auc24 = trap_auc(time, Cc),
+    fauc24 = 0.20 * auc24,
+    .groups = "drop"
+  )
+
+mics <- c(0.25, 0.5, 1, 2, 4)
+pta_df <- tidyr::crossing(ss_auc_subj, mic = mics) |>
+  dplyr::group_by(treatment, mic) |>
+  dplyr::summarise(
+    pta_pct = 100 * mean((fauc24 / mic) >= 0.9),
+    .groups = "drop"
+  )
+
+# Monotonic trend sanity check: PTA at MIC 0.5 mg/L must exceed PTA at MIC 2 mg/L
+# for both regimens (broad thread-safe check).
+stopifnot(
+  pta_df$pta_pct[pta_df$treatment == "50 mg q12h"  & pta_df$mic == 0.5] > 80,
+  pta_df$pta_pct[pta_df$treatment == "50 mg q12h"  & pta_df$mic == 2]   < 25,
+  pta_df$pta_pct[pta_df$treatment == "100 mg q12h" & pta_df$mic == 1]   > 80
+)
+
+ggplot(pta_df, aes(x = factor(mic), y = pta_pct, color = treatment, group = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.5) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey45") +
+  labs(
+    x = "Tigecycline MIC (mg/L)",
+    y = "Probability of target attainment (%)",
+    color = "Regimen",
+    title = "Tigecycline steady-state PTA (fAUC24/MIC >= 0.9, fu = 0.20)",
+    caption = "Replicates the pharmacodynamic threshold analysis in Methods and Table 4 of Kuti et al. (2019)."
+  ) +
+  ylim(0, 100) +
+  theme_bw()
+```
+
+Consistent with Table 4 and the Discussion of Kuti et al. (2019), standard
+50 mg q12h achieves high target attainment at MIC <= 0.5 mg/L, borderline
+attainment at MIC = 1 mg/L, and very low attainment at MIC = 2 mg/L, whereas
+high-dose 100 mg q12h extends reliable target attainment through MIC = 1 mg/L.
+
+# PKNCA validation
+
+We run PKNCA on (1) the Day-7 steady-state 24-h window (`144-168 h`) to compare
+steady-state total `AUC0-24` directly against Supplementary Table S3 of Kuti et
+al. (2019), and (2) a single-dose 0-120 h IV infusion simulation to characterise
+single-dose `Cmax`, `AUC0-inf`, and terminal half-life `t1/2`.
+
+```{r pknca}
+# 1. Steady-state Day-7 24-h NCA (144-168 h)
+sim_ss_nca <- sim |>
+  dplyr::filter(time >= 144, time <= 168) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Explicit dose rows at 144 h and 156 h for the steady-state 24-h window
+dose_ss_df <- events |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, treatment) |>
+  dplyr::mutate(amt = ifelse(treatment == "50 mg q12h", 50, 100)) |>
+  tidyr::crossing(time = c(144, 156)) |>
+  dplyr::arrange(id, time)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 144,
+  end     = 168,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+
+# 2. Single-dose NCA (50 mg and 100 mg 0.5-h IV infusion, 0-120 h)
+sd_times <- sort(unique(c(
+  0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12,
+  18, 24, 36, 48, 72, 96, 120
+)))
+
+make_sd_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids, time = 0, amt = dose_mg, dur = 0.5,
+    evid = 1L, cmt = "central", treatment = label
+  )
+  obs <- tidyr::crossing(id = ids, time = sd_times) |>
+    dplyr::mutate(
+      amt = 0, dur = 0, evid = 0L, cmt = "central", treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd <- dplyr::bind_rows(
+  make_sd_cohort(100L,  50, "50 mg single IV",  id_offset =   0L),
+  make_sd_cohort(100L, 100, "100 mg single IV", id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events   = ev_sd,
+  keep     = c("treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_sd_nca <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  ev_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+## Comparison against published NCA
+
+Kuti et al. (2019) Supplementary Table S3 reports individual steady-state total
+tigecycline `AUC0-24` for all 11 PK patients: mean `4.51 mg*h/L` (median
+`4.48 mg*h/L`, range `2.70-6.67`, n = 9) on the standard 50 mg q12h regimen and
+mean `7.97 mg*h/L` (values `5.41` and `10.53 mg*h/L`, n = 2) on the high-dose
+100 mg q12h regimen. The table below compares the simulated steady-state
+`AUC0-24` (PKNCA `auclast` over 144-168 h) against those published means using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published_ss <- tibble::tribble(
+  ~treatment,    ~auclast,
+  "50 mg q12h",  4.51,
+  "100 mg q12h", 7.97
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ss,
+  reference     = published_ss,
+  by            = "treatment",
+  units         = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Simulated vs. published steady-state tigecycline AUC0-24 (Supplementary Table S3 of Kuti et al. 2019). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_sd_summary}
+sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.3g (%.3g-%.3g)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+sd_summary |>
+  dplyr::rename(
+    "Regimen"               = treatment,
+    "Cmax (mg/L)"           = cmax,
+    "Tmax (h)"              = tmax,
+    "AUC0-inf (mg*h/L)"     = aucinf.obs,
+    "Terminal t1/2 (h)"     = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose IV tigecycline PKNCA summary: median (5th-95th percentile), n = 100 per arm."
+  )
+```
+
+Both regimens agree well with Supplementary Table S3 (within ~10% of the
+published steady-state `AUC0-24` means, with no starred rows). Note that
+simulated median `AUC0-24` on 50 mg q12h (`~4.0 mg*h/L`) sits slightly below the
+arithmetic mean of the 9 standard-dose patients (`4.51 mg*h/L`) because
+`1/CL` is right-skewed under log-normal IIV (`E[100/CL] = 4.22 mg*h/L` vs.
+median `100/24.8 = 4.03 mg*h/L`) and the 9-patient standard-dose subset had a
+slightly lower mean clearance (`23.9 L/h`) than the 11-patient population mean
+(`24.8 L/h`).
+
+# Assumptions and deviations
+
+- **Reconstructed intercompartmental transfer constants (`k12` and `k21`)**:
+  Kuti et al. (2019) reported population means and SDs only for `CL`
+  (`24.8 +/- 7.7 L/h`) and `Vc` (`84.9 +/- 41.5 L`) in the Results text, and did
+  not publish population summaries for `kcp` (`k12`) or `kpc` (`k21`). The
+  packaged values for `lk12`, `lk21`, `etalk12`, and `etalk21` were **derived by
+  the maintainers from the post-hoc individual Bayesian posterior medians of all
+  n = 11 tigecycline PK patients in Table 3 / Supplementary Table S2**:
+  `kcp` sample mean `3.336 1/h`, SD `2.144 1/h` (CV `64.3%`, median `3.540`,
+  range `1.045-7.885 1/h`); `kpc` sample mean `0.881 1/h`, SD `0.673 1/h`
+  (CV `76.3%`, median `0.490`, range `0.110-1.986 1/h`). Readers should be aware
+  that the 2-compartment distribution structure was reconstructed from post-hoc
+  individual posteriors on a small cohort (`n = 11`), where NPAG support-point
+  shrinkage is visible (Patients 4, 7, and 8 share `kcp = 1.045-1.046 1/h` and
+  `kpc = 0.375-0.376 1/h`), and that unweighted individual-posterior moments
+  differ slightly from NPAG support-point prior moments (as seen for `Vc`:
+  printed `84.9 +/- 41.5 L` vs. Table 3 unweighted `87.53 +/- 36.61 L`).
+- **Unreported residual unexplained variability (`fixed(0)`)**: Kuti et al.
+  (2019) did not report the Pmetrics error model (`gamma` or `lambda`) or assay
+  error polynomial (`C0-C3`); Methods report only LC-MS/MS QC precision
+  (`CV <= 9.9%`) and bias (`<= 6.4%`). Both `propSd` and `addSd` are therefore
+  encoded as `fixed(0)` placeholders rather than invented.
+- **Parametric log-normal approximation of a nonparametric NPAG fit**: Pmetrics
+  NPAG estimates a discrete joint support-point distribution whose support
+  points, weights, and parameter correlations were not published. Following
+  library conventions for Pmetrics extractions, each marginal mean is encoded as
+  the median of an independent log-normal distribution with variance
+  `omega^2 = log((SD / mean)^2 + 1)`.
+- **Suspected misprint in Results `fAUC24` summary**: Results (p. 388) states
+  that mean +/- SD (range) steady-state tigecycline `fAUC` over 24 h for all 12
+  patients was `1.27 +/- 0.55 mg*h/L (0.54-2.16)`. Re-computing directly from
+  Supplementary Table S3 (`fAUC24 = 0.20 * AUC24`) gives
+  `1.04 +/- 0.41 mg*h/L (range 0.54-2.11)` across all 12 patients
+  (`1.03 +/- 0.43 mg*h/L` across the 11 PK patients), whereas the unitless
+  `fAUC/MIC` column in Table 4 has mean `1.274`, SD `0.554`, range `0.54-2.16`.
+  The prose sentence appears to have printed the `fAUC/MIC` summary with `fAUC`
+  units. Validation here therefore compares against Supplementary Table S3
+  `AUC24` directly.
+- **Other antibiotics in Kuti et al. (2019) not extracted**: Plazomicin Day-1
+  `AUC0-24` was imported from Trang et al. (2019), already available in this
+  package as `modellib("Trang_2019_plazomicin")`. Meropenem had plasma samples
+  from only two patients (`n = 2`); one fit failed (`R^2 = 0.0906`, Fig. 2b) and
+  was replaced alongside the two unsampled patients by Crandon et al. (2011)
+  covariate equations, leaving only one individual posterior and no population
+  model. Patient 17 (tigecycline without samples) had `CL` estimated from an
+  external Rubino et al. (2010) covariate equation, which is not part of the
+  fitted Pmetrics model.
+- **Infusion duration**: Kuti et al. (2019) specifies a 3-h infusion for
+  meropenem but does not state tigecycline infusion duration; simulations here
+  use a standard 0.5-h (30-min) IV infusion.
+- **Demographics reporting granularity**: Age (`67 +/- 13 years`, range `33-84`)
+  and sex (`26.7% female`) are reported only for the 15-patient cohort; weight,
+  height, CrCL, and APACHE II in `population` are exact for the 11 tigecycline
+  PK patients from Table 1.
+- **Author queries logged**: The maintainers have recorded open queries for the
+  corresponding author regarding the unpublished NPAG population `kcp` and `kpc`
+  summaries, the Pmetrics residual-error specification, and the `fAUC` versus
+  `fAUC/MIC` summary in Results.

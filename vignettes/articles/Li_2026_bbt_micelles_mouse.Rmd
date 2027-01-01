@@ -1,0 +1,609 @@
+---
+title: "BBT SICTERS micelle lymphatic transport in mice (Li 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BBT SICTERS micelle lymphatic transport in mice (Li 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+model_names <- c(
+  "PEI-100 micelles"  = "Li_2026_bbt_pei100_mouse",
+  "PEI-170 micelles"  = "Li_2026_bbt_pei170_mouse",
+  "COOH micelles"     = "Li_2026_bbt_cooh_mouse",
+  "Micellar vaccines" = "Li_2026_bbt_vaccine_mouse"
+)
+models_ui <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+* Citation: `r models_ui[[1]]$reference`
+* Article: [Adv Sci (Weinh) 2026;13(65):e77634](https://doi.org/10.1002/advs.77634)
+* Open-access full text: [PMC13554503](https://pmc.ncbi.nlm.nih.gov/articles/PMC13554503/)
+
+Li et al. (2026) developed a non-invasive in vivo Raman imaging platform based on
+stacking-induced intermolecular charge transfer-enhanced Raman scattering
+(SICTERS) micelles encapsulating the Raman reporter
+4,7-bis(4-(2-ethylhexyl)thiophen-2-yl)benzobis[c][1,2,5]thiadiazole (BBT).
+Following subcutaneous injection into the mouse footpad, continuous Raman
+imaging at 894 cm^-1 quantified intact micelle concentrations in the draining
+popliteal lymph node (PLN), afferent lymphatic vessels (ALV), and efferent
+lymphatic vessels (ELV). Four distinct micelle formulations differing in
+particle size, surface charge, and antigen/adjuvant loading were modelled
+independently with a unidirectional first-order lymphatic transport model
+(termed a PBPK model by the authors):
+
+* `Li_2026_bbt_pei100_mouse`: `r models_ui[["PEI-100 micelles"]]$description`
+* `Li_2026_bbt_pei170_mouse`: `r models_ui[["PEI-170 micelles"]]$description`
+* `Li_2026_bbt_cooh_mouse`: `r models_ui[["COOH micelles"]]$description`
+* `Li_2026_bbt_vaccine_mouse`: `r models_ui[["Micellar vaccines"]]$description`
+
+# Population
+
+Twelve healthy female mice (6--8 weeks old; n = 3 per formulation across four
+formulation groups, Mice 1--12) underwent continuous non-invasive Raman imaging
+of the depilated hind limb under isoflurane anesthesia after a single
+subcutaneous footpad injection of 50 uL of 3 mg/mL BBT micellar solution
+(0.15 mg BBT per mouse). Both female C57BL/6 and female BALB/c mice (6--8 weeks
+old) were acquired in Methods ("Cell Lines and Animals"); the strain used for
+the continuous Raman PK imaging cohort was not stated separately from the
+immunization (C57BL/6) and biosafety (BALB/c) cohorts, and mouse body weights
+were not reported. Raman imaging was performed at 30, 60, 90, 120, 150, 180,
+210, and 240 min post-injection (15 min acquisition centered on each nominal
+time point), and pixel-averaged Raman intensities in the PLN were converted to
+tissue concentrations (mg/g) using a skin-covered capillary standard curve
+(0.1875--3 mg/g, R^2 = 0.9980; Fig. 2f) verified against weighed, homogenized
+PLN tissue extracts (Fig. 2h).
+
+Physicochemical characteristics of the four formulations are reproduced from
+Supporting Information Figure S1a and Figure S1f (mean +/- SD, n = 3):
+
+| Formulation | Model name | Diameter (nm) | PDI | Zeta potential (mV) | BBT EE (%) | Cargo |
+|-------------|------------|---------------|-----|---------------------|------------|-------|
+| PEI-100 micelles | `Li_2026_bbt_pei100_mouse` | 97.28 +/- 2.11 | 0.14 +/- 0.06 | +11.47 +/- 0.61 | 56.79 +/- 3.33 | BBT |
+| PEI-170 micelles | `Li_2026_bbt_pei170_mouse` | 167.67 +/- 3.58 | 0.16 +/- 0.01 | +9.97 +/- 0.61 | 57.12 +/- 1.00 | BBT |
+| COOH micelles | `Li_2026_bbt_cooh_mouse` | 93.85 +/- 3.29 | 0.15 +/- 0.02 | -32.13 +/- 1.1 | 76.36 +/- 4.8 | BBT |
+| Micellar vaccines | `Li_2026_bbt_vaccine_mouse` | 107.37 +/- 3.40 | 0.12 +/- 0.04 | -1.5 +/- 0.08 | 56.79 +/- 3.33 | BBT + OVA (52.15% EE) + CpG (51.53% EE) |
+
+The same study population details are stored programmatically in each model's
+`population` metadata (for example,
+`readModelDb("Li_2026_bbt_pei100_mouse")()$population`).
+
+# Source trace
+
+## Structural equations
+
+Li et al. (2026) write the unidirectional lymphatic transport ODEs in
+Results Eqs. (1)--(2) and Experimental Section ("Physiologically Based
+Pharmacokinetic (PBPK) Model") Eqs. (3)--(10):
+
+* `d/dt(depot) <- -ka * depot`: Eq. (5), `dXa/dt = -ka * Xa`, with bioavailable
+  input `Xa(0) = F * X0` (Eq. 6).
+* `d/dt(lnode) <- ka * depot - kel * lnode`: Eqs. (1) and (3),
+  `dX/dt = ka * Xa - kb * X`, where canonical `kel` encodes the paper's efflux
+  rate constant `kb` out of the PLN into efferent lymphatic vessels.
+* `Clnode <- lnode / v_lnode`: Eq. (9), `C(t) = X(t) / V`, yielding the
+  analytical biexponential profile Eq. (9)--(10):
+  `C(t) = (ka * F * X0) / (V * (ka - kb)) * (exp(-kb * t) - exp(-ka * t)) = A * (exp(-kb * t) - exp(-ka * t))`.
+  Because `F` and `V` appear only through their ratio `V/F`, the apparent PLN
+  distribution mass `v_lnode = V/F` (in g, matching dose `X0 = 0.15 mg` and
+  concentration `C` in `mg/g`) is recovered algebraically from each fitted
+  equation via `V/F = ka * X0 / (A * (ka - kb))`.
+
+## Individual mouse fits printed in Figures 4b and S6c--S16c
+
+Every individual mouse curve fit (MATLAB R2021b `LsqCurvefit`, unweighted
+nonlinear least squares) is printed inside the corresponding figure panel:
+
+| Formulation | Mouse | Printed equation `C(t)` (mg/g) | `A` (mg/g) | `ka` (1/min) | `kb` (1/min) | Derived `V/F` (g) | `R^2` | Source panel |
+|-------------|-------|--------------------------------|------------|--------------|--------------|-------------------|-------|--------------|
+| PEI-100 | Mouse 1 | `1.2 (exp(-0.0062t) - exp(-0.0123t))` | 1.20 | 0.0123 | 0.0062 | 0.2520 | 0.9969 | Fig. 4b (left) |
+| PEI-100 | Mouse 2 | `5.0 (exp(-0.0084t) - exp(-0.0100t))` | 5.00 | 0.0100 | 0.0084 | 0.1875 | 0.9974 | Fig. S6c |
+| PEI-100 | Mouse 3 | `6.7 (exp(-0.0074t) - exp(-0.0084t))` | 6.70 | 0.0084 | 0.0074 | 0.1881 | 0.9961 | Fig. S7c |
+| PEI-170 | Mouse 4 | `0.37 (exp(-0.0044t) - exp(-0.0296t))` | 0.37 | 0.0296 | 0.0044 | 0.4762 | 0.9953 | Fig. 4b (right), Fig. S8c |
+| PEI-170 | Mouse 5 | `0.37 (exp(-0.0044t) - exp(-0.0269t))` | 0.37 | 0.0269 | 0.0044 | 0.4847 | 0.9907 | Fig. S9c |
+| PEI-170 | Mouse 6 | `0.38 (exp(-0.0037t) - exp(-0.0281t))` | 0.38 | 0.0281 | 0.0037 | 0.4546 | 0.9917 | Fig. S10c |
+| COOH | Mouse 7 | `1.96 (exp(-0.0067t) - exp(-0.0129t))` | 1.96 | 0.0129 | 0.0067 | 0.1592 | 0.9947 | Fig. S11c |
+| COOH | Mouse 8 | `3.52 (exp(-0.0079t) - exp(-0.0114t))` | 3.52 | 0.0114 | 0.0079 | 0.1388 | 0.9953 | Fig. S12c |
+| COOH | Mouse 9 | `1.04 (exp(-0.0049t) - exp(-0.0170t))` | 1.04 | 0.0170 | 0.0049 | 0.2026 | 0.9977 | Fig. S13c |
+| Micellar vaccine | Mouse 10 | `7.62 (exp(-0.0084t) - exp(-0.0094t))` | 7.62 | 0.0094 | 0.0084 | 0.1850 | 0.9950 | Fig. S14c |
+| Micellar vaccine | Mouse 11 | `7.03 (exp(-0.0081t) - exp(-0.0093t))` | 7.03 | 0.0093 | 0.0081 | 0.1654 | 0.9939 | Fig. S15c |
+| Micellar vaccine | Mouse 12 | `1.12 (exp(-0.0058t) - exp(-0.0134t))` | 1.12 | 0.0134 | 0.0058 | 0.2361 | 0.9973 | Fig. S16c |
+
+## Packaged model parameters
+
+Per-parameter origins are also recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. Typical values are arithmetic means across the
+three mice per formulation (matching the mean +/- SD summaries in Figs. 4c and
+S24); diagonal between-mouse variances are `omega^2 = log(1 + CV^2)` from the
+sample SD / mean (`n = 3`). Residual error SD was not reported and is fixed at
+zero.
+
+| Formulation | `ka` (1/min) | `kel` (`kb`, 1/min) | `v_lnode` (`V/F`, g) | `etalka` (CV%) | `etalkel` (CV%) | `etalv_lnode` (CV%) | `addSd_Clnode` | Source |
+|-------------|--------------|---------------------|----------------------|----------------|-----------------|---------------------|----------------|--------|
+| PEI-100 | 0.010233 | 0.007333 | 0.209203 | 0.036043 (19.2%) | 0.022311 (15.0%) | 0.030976 (17.7%) | `fixed(0)` | Figs. 4b, 4c, S6c, S7c; Eqs. 9--10 |
+| PEI-170 | 0.028200 | 0.004167 | 0.471823 | 0.002299 (4.8%) | 0.009364 (9.7%) | 0.001080 (3.3%) | `fixed(0)` | Figs. 4b, 4c, S8c--S10c; Eqs. 9--10 |
+| COOH | 0.013767 | 0.006500 | 0.166890 | 0.043385 (21.1%) | 0.052559 (23.2%) | 0.037450 (19.5%) | `fixed(0)` | Figs. S11c--S13c, S24; Eqs. 9--10 |
+| Micellar vaccine | 0.010700 | 0.007433 | 0.195513 | 0.046671 (21.9%) | 0.035964 (19.1%) | 0.034317 (18.7%) | `fixed(0)` | Figs. S14c--S16c, S24; Eqs. 9--10 |
+
+# Virtual cohort
+
+Original individual-pixel time-concentration records are not tabulated in the
+article. Below we construct a virtual mouse cohort of 100 mice per formulation
+(400 mice total, disjoint subject IDs across formulations) receiving the exact
+experimental footpad SC dose of 0.15 mg BBT (50 uL of 3 mg/mL micellar
+solution) into `depot`, with PLN observations on the ODE state `lnode` every
+5 min from 0 to 240 min (spanning the exact 0--240 min continuous Raman imaging
+window).
+
+```{r cohort}
+set.seed(20261208)
+
+n_per_arm <- 100L
+obs_times <- seq(0, 240, by = 5)
+dose_mg   <- 0.15  # 50 uL of 3 mg/mL BBT micellar solution
+
+make_cohort <- function(n, treatment, id_offset = 0L, times = obs_times) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = dose_mg,
+    evid      = 1L,
+    cmt       = "depot",
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt       = NA_real_,
+      evid      = 0L,
+      cmt       = "lnode",
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+form_levels <- names(model_names)
+events_list <- lapply(seq_along(form_levels), function(i) {
+  make_cohort(
+    n         = n_per_arm,
+    treatment = form_levels[[i]],
+    id_offset = (i - 1L) * n_per_arm
+  )
+})
+names(events_list) <- form_levels
+
+events_all <- dplyr::bind_rows(events_list)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve each formulation model both stochastically (n = 100 virtual mice per
+formulation) and deterministically (`rxode2::zeroRe()`, typical-value mouse),
+and verify the numerical ODE solution against the closed-form biexponential
+solution Eq. (9).
+
+```{r simulate}
+sim_stoch <- dplyr::bind_rows(lapply(form_levels, function(lbl) {
+  mod <- readModelDb(model_names[[lbl]])
+  out <- rxode2::rxSolve(mod, events = events_list[[lbl]], keep = "treatment") |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = form_levels))
+
+sim_typical <- dplyr::bind_rows(lapply(form_levels, function(lbl) {
+  mod_typ <- readModelDb(model_names[[lbl]]) |> rxode2::zeroRe()
+  ev_one  <- make_cohort(n = 1L, treatment = lbl, id_offset = 0L)
+  out <- rxode2::rxSolve(
+    mod_typ, events = ev_one, keep = "treatment",
+    rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = form_levels))
+
+# Analytical check against Eq. (9): C(t) = ka*X0 / (v_lnode*(ka - kb)) * (exp(-kb*t) - exp(-ka*t))
+typ_params <- tibble::tribble(
+  ~treatment,          ~ka_ref,  ~kb_ref,  ~v_ref,
+  "PEI-100 micelles",  0.010233, 0.007333, 0.209203,
+  "PEI-170 micelles",  0.028200, 0.004167, 0.471823,
+  "COOH micelles",     0.013767, 0.006500, 0.166890,
+  "Micellar vaccines", 0.010700, 0.007433, 0.195513
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = form_levels))
+
+analytic_check <- sim_typical |>
+  dplyr::left_join(typ_params, by = "treatment") |>
+  dplyr::mutate(
+    Clnode_exact = (ka_ref * dose_mg) / (v_ref * (ka_ref - kb_ref)) *
+      (exp(-kb_ref * time) - exp(-ka_ref * time)),
+    rel_err = ifelse(Clnode_exact > 0, abs(Clnode - Clnode_exact) / Clnode_exact, 0)
+  )
+
+stopifnot(
+  all(sim_typical$Clnode >= -1e-6 * max(sim_typical$Clnode)),
+  all(sim_stoch$Clnode   >= -1e-6 * max(sim_stoch$Clnode)),
+  max(analytic_check$rel_err) < 1e-7
+)
+```
+
+Across all four formulations and all post-dose time points, the LSODA ODE
+solution agrees with the closed-form Eq. (9) expression to a maximum relative
+error of `r signif(max(analytic_check$rel_err), 3)`.
+
+# Replicate published figures
+
+## PLN concentration-time profiles (Figures 3c, 4b, and S6--S16)
+
+We overlay the 12 individual mouse curves printed in Figure 4b and Supporting
+Figures S6c--S16c onto the typical-value prediction and 5th--95th percentile
+simulation band for each formulation.
+
+```{r figure-4b-s6-s16, fig.height = 5.5}
+# Individual mouse printed fits from Fig. 4b and Figs. S6c-S16c
+ind_mice <- tibble::tribble(
+  ~treatment,          ~mouse,     ~A,   ~kb,    ~ka,
+  "PEI-100 micelles",  "Mouse 1",  1.20, 0.0062, 0.0123,
+  "PEI-100 micelles",  "Mouse 2",  5.00, 0.0084, 0.0100,
+  "PEI-100 micelles",  "Mouse 3",  6.70, 0.0074, 0.0084,
+  "PEI-170 micelles",  "Mouse 4",  0.37, 0.0044, 0.0296,
+  "PEI-170 micelles",  "Mouse 5",  0.37, 0.0044, 0.0269,
+  "PEI-170 micelles",  "Mouse 6",  0.38, 0.0037, 0.0281,
+  "COOH micelles",     "Mouse 7",  1.96, 0.0067, 0.0129,
+  "COOH micelles",     "Mouse 8",  3.52, 0.0079, 0.0114,
+  "COOH micelles",     "Mouse 9",  1.04, 0.0049, 0.0170,
+  "Micellar vaccines", "Mouse 10", 7.62, 0.0084, 0.0094,
+  "Micellar vaccines", "Mouse 11", 7.03, 0.0081, 0.0093,
+  "Micellar vaccines", "Mouse 12", 1.12, 0.0058, 0.0134
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = form_levels))
+
+ind_curves <- ind_mice |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(Clnode = A * (exp(-kb * time) - exp(-ka * time)))
+
+vpc_summary <- sim_stoch |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Clnode, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Clnode, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Clnode, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_summary, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#3182bd", alpha = 0.2) +
+  ggplot2::geom_line(
+    data = ind_curves,
+    ggplot2::aes(y = Clnode, group = mouse),
+    colour = "grey45", linetype = "dashed", linewidth = 0.5
+  ) +
+  ggplot2::geom_line(
+    data = sim_typical,
+    ggplot2::aes(y = Clnode),
+    colour = "#08519c", linewidth = 0.9
+  ) +
+  ggplot2::facet_wrap(~treatment, ncol = 2) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "BBT concentration in PLN (mg/g)",
+    title = "Popliteal lymph node BBT concentration-time profiles across formulations",
+    subtitle = "Solid blue: typical-value model; ribbon: 5th-95th pct (n = 100); dashed: printed mouse fits",
+    caption = "Replicates Figures 3c, 4b, and S6c-S16c of Li et al. (2026)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+The typical-value curves sit cleanly on top of the three printed individual
+mouse fits for every formulation. Negatively charged COOH micelles achieve the
+highest PLN concentrations (~0.46 mg/g peak), larger PEI-170 micelles peak
+earlier (~80 min) and lower (~0.23 mg/g), and antigen/adjuvant-loaded micellar
+vaccines closely track the parent PEI-100 micelles (~0.31--0.34 mg/g peak near
+112--115 min). Note that the diagonal IIV ribbon for PEI-100, COOH, and
+micellar vaccines is wider than the spread of the three individual mouse curves
+because diagonal variances do not encode the negative correlation between `ka`
+and `kb` / `V/F` across individual mice (see Assumptions and deviations).
+
+## Formulation comparison of kinetic parameters (Figures 4c and S24)
+
+```{r figure-4c-s24, fig.height = 5}
+ind_metrics <- ind_mice |>
+  dplyr::mutate(
+    t12a   = log(2) / ka,
+    t12b   = log(2) / kb,
+    tmax   = log(ka / kb) / (ka - kb),
+    cmax   = A * (exp(-kb * tmax) - exp(-ka * tmax)),
+    auc240 = A * ((1 - exp(-kb * 240)) / kb - (1 - exp(-ka * 240)) / ka)
+  )
+
+pub_summary <- ind_metrics |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    ka_mean = mean(ka),         ka_sd = stats::sd(ka),
+    kb_mean = mean(kb),         kb_sd = stats::sd(kb),
+    t12a_mean = mean(t12a),     t12a_sd = stats::sd(t12a),
+    t12b_mean = mean(t12b),     t12b_sd = stats::sd(t12b),
+    tmax_mean = mean(tmax),     tmax_sd = stats::sd(tmax),
+    cmax_mean = mean(cmax),     cmax_sd = stats::sd(cmax),
+    auc240_mean = mean(auc240), auc240_sd = stats::sd(auc240),
+    .groups = "drop"
+  )
+
+plot_df <- pub_summary |>
+  tidyr::pivot_longer(
+    cols = -treatment,
+    names_to = c("metric", "stat"),
+    names_pattern = "^(.*)_(mean|sd)$"
+  ) |>
+  tidyr::pivot_wider(names_from = stat, values_from = value) |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("ka", "kb", "t12a", "t12b", "tmax", "cmax", "auc240"),
+      labels = c(
+        "ka (1/min)", "kb (1/min)", "t1/2(a) (min)", "t1/2(b) (min)",
+        "tmax (min)", "Cmax (mg/g)", "AUC0-240 (mg/g*min)"
+      )
+    )
+  )
+
+ggplot2::ggplot(plot_df, ggplot2::aes(x = treatment, y = mean, fill = treatment)) +
+  ggplot2::geom_col(width = 0.65, show.legend = FALSE) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = pmax(mean - sd, 0), ymax = mean + sd),
+    width = 0.2
+  ) +
+  ggplot2::facet_wrap(~metric, scales = "free_y", ncol = 4) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Mean +/- SD (n = 3 mice)",
+    title = "Lymphatic transport kinetic parameters across SICTERS micelle formulations",
+    caption = "Replicates Figures 4c and S24 of Li et al. (2026) from the 12 printed mouse equations."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 35, hjust = 1))
+```
+
+# PKNCA validation
+
+We run PKNCA over the experimental 0--240 min window (`Cmax`, `Tmax`, and
+`AUC0-240` as `auclast`) for both the deterministic typical-value predictions
+and the n = 100 virtual cohort per formulation. We also check the terminal
+efflux half-life `t1/2(b)` on an extended 0--1440 min typical-value profile
+where the absorption phase has decayed cleanly.
+
+```{r pknca}
+# Prepare typical-value and stochastic concentration frames with guaranteed time = 0 rows.
+prep_nca_conc <- function(df) {
+  stopifnot(all(df$Clnode >= -1e-6 * max(df$Clnode, na.rm = TRUE), na.rm = TRUE))
+  out <- df |>
+    dplyr::filter(!is.na(Clnode)) |>
+    dplyr::mutate(Clnode = pmax(Clnode, 0)) |>
+    dplyr::select(id, time, Clnode, treatment)
+  dplyr::bind_rows(
+    out,
+    out |> dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Clnode = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+conc_typ   <- prep_nca_conc(sim_typical)
+conc_stoch <- prep_nca_conc(sim_stoch)
+
+dose_typ <- conc_typ |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_mg)
+
+dose_stoch <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = factor(treatment, levels = form_levels)) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals_240 <- data.frame(
+  start   = 0,
+  end     = 240,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_typ, Clnode ~ time | treatment + id,
+                     concu = "mg/g", timeu = "min"),
+    PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = intervals_240
+  )
+)
+
+nca_stoch <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_stoch, Clnode ~ time | treatment + id,
+                     concu = "mg/g", timeu = "min"),
+    PKNCA::PKNCAdose(dose_stoch, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = intervals_240
+  )
+)
+
+# Extended 0-1440 min typical-value half-life verification (terminal efflux t1/2(b) = log(2)/kb)
+ext_times <- seq(0, 1440, by = 30)
+sim_ext <- dplyr::bind_rows(lapply(form_levels, function(lbl) {
+  mod_typ <- readModelDb(model_names[[lbl]]) |> rxode2::zeroRe()
+  ev_ext  <- make_cohort(n = 1L, treatment = lbl, id_offset = 0L, times = ext_times)
+  out <- rxode2::rxSolve(
+    mod_typ, events = ev_ext, keep = "treatment",
+    rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = form_levels))
+
+conc_ext <- prep_nca_conc(sim_ext)
+dose_ext <- conc_ext |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_mg)
+
+nca_hl <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_ext, Clnode ~ time | treatment + id,
+                     concu = "mg/g", timeu = "min"),
+    PKNCA::PKNCAdose(dose_ext, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = data.frame(
+      start     = 0,
+      end       = Inf,
+      half.life = TRUE
+    )
+  )
+)
+```
+
+## Comparison against published NCA
+
+Because Li et al. (2026) plot the formulation means of `tmax`, `Cmax`, and
+`AUC0->240` as bar charts (Figs. 4c, S23, and S24) derived directly from the 12
+printed mouse equations (Figs. 4b and S6c--S16c), the exact reference means are
+computed from those printed equations. Below we compare both the typical-value
+PKNCA results (Table 1) and the stochastic virtual-cohort PKNCA medians
+(Table 2) against the published formulation means using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published_240 <- pub_summary |>
+  dplyr::transmute(
+    treatment = as.character(treatment),
+    cmax      = cmax_mean,
+    tmax      = tmax_mean,
+    auclast   = auc240_mean
+  )
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ,
+  reference     = published_240,
+  by            = "treatment",
+  units         = c(cmax = "mg/g", tmax = "min", auclast = "mg/g*min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_typ,
+  caption = "Typical-value simulated vs. published PBPK-model NCA (0-240 min). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+cmp_stoch <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_stoch,
+  reference     = published_240,
+  by            = "treatment",
+  units         = c(cmax = "mg/g", tmax = "min", auclast = "mg/g*min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_stoch,
+  caption = "Virtual-cohort (n = 100/formulation) simulated vs. published PBPK-model NCA (0-240 min). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Verify terminal efflux half-life t1/2(b) on the extended 0-1440 min profile
+published_hl <- pub_summary |>
+  dplyr::transmute(
+    treatment = as.character(treatment),
+    half.life = t12b_mean
+  )
+
+cmp_hl <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_hl,
+  reference     = published_hl,
+  by            = "treatment",
+  units         = c(half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_hl,
+  caption = "Typical-value terminal efflux half-life (0-1440 min window) vs. published mean t1/2(b). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic and cohort validation assertions
+parse_pct <- function(x) as.numeric(gsub("[^0-9.-]", "", x))
+typ_pct   <- parse_pct(cmp_typ[["% diff"]])
+stoch_pct <- parse_pct(cmp_stoch[["% diff"]])
+hl_pct    <- parse_pct(cmp_hl[["% diff"]])
+
+stopifnot(
+  nrow(cmp_typ) == 12L,
+  nrow(cmp_stoch) == 12L,
+  nrow(cmp_hl) == 4L,
+  all(abs(typ_pct) < 5),     # deterministic typical values agree within < 3% (max ~2.3%)
+  all(abs(hl_pct) < 6),      # extended-window terminal t1/2(b) agrees within < 4%
+  # Stochastic median across n = 100/arm sits within 15% of reference across solver thread counts
+  all(abs(stoch_pct) < 15)
+)
+```
+
+Every formulation's typical-value `Cmax`, `Tmax`, and `AUC0-240` agree with the
+published formulation means to within 2.5%, the virtual-cohort medians agree well
+within the 20% tolerance, and the terminal efflux half-lives reproduce the
+published `t1/2(b)` values to within 4%.
+
+# Assumptions and deviations
+
+- **Apparent PLN distribution mass (`v_lnode = V/F`):** Li et al. (2026) fit
+  `C(t) = A * (exp(-kb * t) - exp(-ka * t))` with `A = ka * F * X0 / (V * (ka - kb))`
+  (Eqs. 9--10). Because `F` (fraction of the subcutaneous footpad dose reaching
+  the afferent lymphatic vessels) and `V` (popliteal lymph node tissue mass) are
+  not separately identifiable from PLN concentrations alone, each packaged model
+  encodes the identifiable ratio `v_lnode = V/F` (in g), derived algebraically
+  from the printed `A`, `ka`, `kb`, and footpad dose `X0 = 0.15 mg` BBT.
+- **Four independent model files:** The authors fitted each micelle formulation
+  separately rather than building a joint covariate model over particle size or
+  zeta potential; the library reproduces that structure with four independent
+  model files sharing this validation article.
+- **Summary of individual mouse fits and diagonal IIV:** The authors estimated
+  parameters mouse by mouse via unweighted nonlinear least squares (`LsqCurvefit`
+  in MATLAB R2021b) and summarized group parameters as arithmetic mean +/- SD
+  (`n = 3` per formulation; Figs. 4c and S24). Typical values in `ini()` follow
+  those arithmetic means, and diagonal log-normal between-mouse variances are
+  computed as `omega^2 = log(1 + CV^2)` from the sample SD / mean (`n = 3`).
+  Because three animals cannot identify a full 3x3 covariance matrix, the
+  off-diagonal covariances between `etalka`, `etalkel`, and `etalv_lnode` are
+  omitted; simulated 5th--95th percentile intervals for `Cmax` and `AUC0-240`
+  are therefore wider than the observed `n = 3` SDs in formulations where `ka`
+  and `kb` covary negatively across individual mice (PEI-100, COOH, and micellar
+  vaccines). Use `rxode2::zeroRe()` for deterministic typical-value predictions.
+- **Residual error:** Individual mouse fits achieved `R^2 = 0.9907--0.9977`
+  (Figs. 4b and S6c--S16c), but the residual error SD was not reported;
+  `addSd_Clnode` is therefore fixed at `0`.
+- **Mouse strain:** Methods ("Cell Lines and Animals") lists both female C57BL/6
+  and female BALB/c mice (6--8 weeks old) without specifying which strain was
+  used for the continuous Raman PK imaging cohort; `population$species` notes
+  both acquired strains transparently.
+- **Errata:** No erratum or corrigendum was bundled with the open-access source
+  files (checked offline on 2026-12-23 against the 2026-12-08 EuropePMC
+  acquisition).

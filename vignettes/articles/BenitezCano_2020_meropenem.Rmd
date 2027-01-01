@@ -1,0 +1,712 @@
+---
+title: "Meropenem (Benitez-Cano 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Benitez-Cano 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("BenitezCano_2020_meropenem"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Crit Care. 2020;24(1):55](https://doi.org/10.1186/s13054-020-2763-4) ([PMC7026992](https://pmc.ncbi.nlm.nih.gov/articles/PMC7026992/))
+
+# Population
+
+Benitez-Cano et al. (2020) conducted a single-center, prospective, open-label,
+randomized pharmacokinetic trial in a tertiary surgical intensive care unit
+(Parc de Salut Mar, Barcelona, Spain; January 2017 to February 2019;
+EudraCT 2016-002796-10). Thirty-one critically ill adults with nosocomial
+pneumonia (23 hospital-acquired, 8 ventilator-associated) and risk factors for
+multidrug-resistant pathogens were randomized 1:1 to receive meropenem as an
+initial 2 g IV loading dose over 15 min followed by continuous infusion (8-h
+infusions every 8 h via a central venous catheter) of either 1 g/8 h (3 g/day,
+n = 16) or 2 g/8 h (6 g/day, n = 15). All patients received empirical nebulized
+colistimethate sodium (3 MIU/8 h).
+
+Baseline demographics are summarized in Table 1 and Figure 1 of the publication.
+Overall, 81% of patients were male (25/31; 19.4% female), with a median (IQR)
+age of 72 (22) years and APACHE II score of 15 (8). Inclusion required conserved
+renal function (CKD-EPI GFR >= 50 mL/min/1.73 m^2); patients with GFR < 50
+mL/min/1.73 m^2, Child-Pugh grade C cirrhosis, or BMI > 30 kg/m^2 were excluded.
+Median (IQR) body weight was 74.0 (14.8) kg in the 1 g/8 h arm and 70.0 (15.0)
+kg in the 2 g/8 h arm; median (IQR) GFR was 103.0 (33.0) vs 85.0 (30.0)
+mL/min/1.73 m^2. One patient in the 1 g/8 h arm was excluded from
+bronchoalveolar lavage (BAL) analysis due to sample processing issues, leaving
+30 patients with epithelial lining fluid (ELF) observations. In total, 151
+steady-state plasma concentrations (pre-infusion and 1.5, 3, 6, and 8 h on day
+3 or 4) and 30 simultaneous 6-h urea-corrected BAL ELF concentrations were
+assayed by HPLC (LOQ 0.5 mg/L in plasma, 0.03 mg/L in BAL) and modeled
+nonparametrically using the NPAG algorithm in Pmetrics.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("BenitezCano_2020_meropenem")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/BenitezCano_2020_meropenem.R`. The table
+below collects all structural parameters, variability terms, residual error
+placeholders, and differential equations in one place for review.
+
+| Equation / parameter | Encoded value | Source value & location |
+|----------------------|---------------|-------------------------|
+| `lcl` | `log(11.219)` L/h | Table 2: CL median 11.219 (mean 12.464, 95% CL 8.539-15.589, SD 5.570) L/h |
+| `lvc` | `log(10.143)` L | Table 2: V median 10.143 (mean 12.500, 95% CL 8.385-17.194, SD 6.929) L |
+| `lk12` | `log(26.696)` 1/h | Table 2: K12 median 26.696 (mean 22.987, 95% CL 23.706-27.897, SD 8.072) 1/h |
+| `lk21` | `log(7.601)` 1/h | Table 2: K21 median 7.601 (mean 11.721, 95% CL 3.853-21.014, SD 9.730) 1/h |
+| `lk_central_elf` | `log(18.539)` 1/h | Table 2: K13 median 18.539 (mean 17.317, 95% CL 13.124-21.815, SD 5.611) 1/h |
+| `lk_elf_central` | `log(25.614)` 1/h | Table 2: K31 median 25.614 (mean 24.451, 95% CL 23.575-28.602, SD 5.892) 1/h |
+| `lvelf` | `log(19.424)` L | Table 2: VELF median 19.424 (mean 25.319, 95% CL 19.321-28.525, SD 10.735) L |
+| `etalcl` | `0.182078` | Table 2 CL: `log(1 + (5.570 / 12.464)^2)` (CV 44.69%) |
+| `etalvc` | `0.267941` | Table 2 V: `log(1 + (6.929 / 12.500)^2)` (CV 55.43%) |
+| `etalk12` | `0.116280` | Table 2 K12: `log(1 + (8.072 / 22.987)^2)` (CV 35.12%) |
+| `etalk21` | `0.524209` | Table 2 K21: `log(1 + (9.730 / 11.721)^2)` (CV 83.01%) |
+| `etalk_central_elf` | `0.099834` | Table 2 K13: `log(1 + (5.611 / 17.317)^2)` (CV 32.40%) |
+| `etalk_elf_central` | `0.056444` | Table 2 K31: `log(1 + (5.892 / 24.451)^2)` (CV 24.10%) |
+| `etalvelf` | `0.165317` | Table 2 VELF: `log(1 + (10.735 / 25.319)^2)` (CV 42.40%) |
+| `propSd`, `propSd_Celf` | `fixed(0)` | Methods ('Population pharmacokinetic model'): assay variance polynomial and gamma not reported |
+| `d/dt(central)` | `-(kel + k12 + k_central_elf)*central + k21*peripheral1 + k_elf_central*elf` | Results ('Population pharmacokinetic model'): 3-cmt linear model, zero-order IV input, first-order elimination and transfer |
+| `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | Results ('Population pharmacokinetic model'): peripheral compartment connected by K12, K21 |
+| `d/dt(elf)` | `k_central_elf*central - k_elf_central*elf` | Results ('Population pharmacokinetic model'): homogenous ELF compartment connected by K13, K31 with volume VELF |
+| `Cc`, `Celf` | `central / vc`, `elf / velf` | Results & Fig. 3 / Fig. 6: plasma (mg/L) and urea-corrected BAL ELF (mg/L) concentrations |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. No covariates were
+retained in the final model, so the virtual cohort consists of 200 simulated
+ICU patients per regimen across the three continuous-infusion dosing regimens
+evaluated in Benitez-Cano et al. (2020):
+
+1. `2 g LD + 1 g/8 h CI`: 2000 mg IV loading dose over 15 min (0.25 h),
+   followed immediately by 1000 mg infused over 8 h every 8 h.
+2. `2 g LD + 2 g/8 h CI`: 2000 mg IV loading dose over 15 min (0.25 h),
+   followed immediately by 2000 mg infused over 8 h every 8 h.
+3. `3 g LD + 3 g/8 h CI`: 3000 mg IV loading dose over 15 min (0.25 h),
+   followed immediately by 3000 mg infused over 8 h every 8 h.
+
+```{r cohort}
+set.seed(20200217)
+
+# Observation grid from 0 to 120 h: fine resolution across the 15-min loading
+# dose and first 8 h, 1-h resolution across day 3 (48-72 h) for steady-state
+# AUC48-72 and %fT>MIC, and 2-h resolution through 120 h (Figures 6 and 7).
+obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8,
+  seq(12, 48, by = 4),
+  seq(48, 72, by = 1),
+  seq(72, 120, by = 2)
+)))
+
+make_cohort <- function(n, ld_mg, md_mg, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  # Maintenance 8-h continuous infusions from t = 0.25 h every 8 h (15 doses -> 120.25 h)
+  md_times <- seq(0.25, by = 8, length.out = 15L)
+
+  doses_ld <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = ld_mg,
+    rate      = ld_mg / 0.25,
+    evid      = 1L,
+    cmt       = "central",
+    dvid      = NA_integer_,
+    treatment = treatment
+  )
+
+  doses_md <- tidyr::crossing(id = ids, time = md_times) |>
+    dplyr::mutate(
+      amt       = md_mg,
+      rate      = md_mg / 8,
+      evid      = 1L,
+      cmt       = "central",
+      dvid      = NA_integer_,
+      treatment = treatment
+    )
+
+  # Multi-output model (Cc and Celf): tag observation rows with dvid = 1L and
+  # blank cmt; rxSolve returns both Cc and Celf on every solved observation row.
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt       = NA_real_,
+      rate      = NA_real_,
+      evid      = 0L,
+      cmt       = NA_character_,
+      dvid      = 1L,
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses_ld, doses_md, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 2000, 1000, "2 g LD + 1 g/8 h CI", id_offset = 0L),
+  make_cohort(n_per_arm, 2000, 2000, "2 g LD + 2 g/8 h CI", id_offset = n_per_arm),
+  make_cohort(n_per_arm, 3000, 3000, "3 g LD + 3 g/8 h CI", id_offset = 2L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## Deterministic ODE verification
+
+Before running the stochastic cohort, we verify the typical-value (`zeroRe()`)
+solution of `BenitezCano_2020_meropenem` against an independent closed-form
+matrix-exponential solution of the 3-compartment linear ODE system under
+`2 g LD + 1 g/8 h CI` and confirm that steady-state typical predictions match
+the population predicted concentrations in Figure 3A and 3C.
+
+```{r verify-ode}
+mod <- readModelDb("BenitezCano_2020_meropenem")
+mod_typical <- rxode2::rxode(mod) |> rxode2::zeroRe()
+
+# Solve each typical regimen as a single subject so zeroRe() runs cleanly
+# without triggering a multi-subject-without-omega warning.
+s1 <- rxode2::rxSolve(
+  mod_typical,
+  events = make_cohort(1L, 2000, 1000, "2 g LD + 1 g/8 h CI", id_offset = 0L),
+  keep = c("treatment"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+s2 <- rxode2::rxSolve(
+  mod_typical,
+  events = make_cohort(1L, 2000, 2000, "2 g LD + 2 g/8 h CI", id_offset = 0L),
+  keep = c("treatment"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_typ <- dplyr::bind_rows(s1, s2)
+
+# Exact matrix-exponential reference for 2 g LD (0-0.25 h) + 1 g/8 h CI (0.25-120 h)
+CL <- 11.219; V <- 10.143; K12 <- 26.696; K21 <- 7.601
+K13 <- 18.539; K31 <- 25.614; VELF <- 19.424
+kel <- CL / V
+A_mat <- matrix(c(
+  -(kel + K12 + K13), K21,  K31,
+  K12,               -K21,  0,
+  K13,                0,   -K31
+), nrow = 3, byrow = TRUE)
+eig <- eigen(A_mat)
+P <- eig$vectors
+Pinv <- solve(P)
+lam <- eig$values
+Ainv <- solve(A_mat)
+expm_t <- function(t) Re(P %*% diag(exp(lam * t)) %*% Pinv)
+state_1g <- function(t) {
+  b1 <- c(8000, 0, 0)
+  b2 <- c(125, 0, 0)
+  if (t <= 0.25) {
+    as.numeric((expm_t(t) - diag(3)) %*% Ainv %*% b1)
+  } else {
+    x0 <- as.numeric((expm_t(0.25) - diag(3)) %*% Ainv %*% b1)
+    dt <- t - 0.25
+    as.numeric(expm_t(dt) %*% x0 + (expm_t(dt) - diag(3)) %*% Ainv %*% b2)
+  }
+}
+
+ref1 <- t(vapply(s1$time, state_1g, numeric(3)))
+pos <- s1$time > 0
+rel_err_cc   <- max(abs(s1$Cc[pos] / (ref1[pos, 1] / V) - 1))
+rel_err_celf <- max(abs(s1$Celf[pos] / (ref1[pos, 3] / VELF) - 1))
+
+# Measured ~7e-10 with rtol = 1e-10, atol = 1e-12; 1e-7 leaves >100x headroom.
+stopifnot(rel_err_cc < 1e-7, rel_err_celf < 1e-7)
+
+# Typical steady-state values at t = 72 h match Fig. 3A (11.14 / 22.28 mg/L)
+# and Fig. 3C (4.21 / 8.42 mg/L), penetration ratio 37.8%.
+typ_ss <- sim_typ |>
+  dplyr::filter(time == 72) |>
+  dplyr::mutate(
+    exact_Cc   = c(125, 250) / CL,
+    exact_Celf = exact_Cc * (K13 * V) / (K31 * VELF),
+    pen_pct    = 100 * Celf / Cc
+  )
+stopifnot(
+  max(abs(typ_ss$Cc / typ_ss$exact_Cc - 1)) < 1e-5,
+  max(abs(typ_ss$Celf / typ_ss$exact_Celf - 1)) < 1e-5
+)
+
+typ_ss |>
+  dplyr::select(treatment, Cc, Celf, pen_pct) |>
+  dplyr::rename(
+    "Regimen"               = treatment,
+    "Plasma Css (mg/L)"     = Cc,
+    "ELF Css (mg/L)"        = Celf,
+    "ELF/Plasma ratio (%)"  = pen_pct
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value steady-state concentrations at 72 h (reproducing Figure 3A and 3C population predictions)."
+  )
+```
+
+## Stochastic virtual cohort simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events = events, keep = c("treatment"),
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(!is.na(sim$Cc)),
+  all(!is.na(sim$Celf)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Celf >= -1e-6 * max(sim$Celf))
+)
+sim$Cc   <- pmax(sim$Cc, 0)
+sim$Celf <- pmax(sim$Celf, 0)
+```
+
+# Replicate published figures
+
+## Figures 2 and 7 -- Plasma and ELF concentration-time profiles (VPC)
+
+```{r figure-7, fig.height = 5.5}
+# Replicates Figure 7 (VPC over 0-120 h) and overlays Figure 2 observed medians
+# on day 3 (64-72 h window corresponding to pre-infusion through 8 h).
+vpc_arms <- c("2 g LD + 1 g/8 h CI", "2 g LD + 2 g/8 h CI")
+
+vpc_df <- sim |>
+  dplyr::filter(treatment %in% vpc_arms, time >= 0.25) |>
+  tidyr::pivot_longer(
+    cols      = c(Cc, Celf),
+    names_to  = "matrix",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    matrix = factor(
+      matrix,
+      levels = c("Cc", "Celf"),
+      labels = c("Plasma", "ELF")
+    )
+  ) |>
+  dplyr::group_by(treatment, matrix, time) |>
+  dplyr::summarise(
+    Q05 = quantile(conc, 0.05),
+    Q25 = quantile(conc, 0.25),
+    Q50 = quantile(conc, 0.50),
+    Q75 = quantile(conc, 0.75),
+    Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+# Published median observed concentrations from Figure 2 caption and Results
+# ('Pharmacokinetic data'), plotted at 64-72 h (day 3 dosing interval).
+obs_fig2 <- tibble::tribble(
+  ~treatment,            ~matrix,  ~time, ~obs_med,
+  "2 g LD + 1 g/8 h CI", "Plasma", 64.0,  12.9,
+  "2 g LD + 1 g/8 h CI", "Plasma", 65.5,  13.4,
+  "2 g LD + 1 g/8 h CI", "Plasma", 67.0,  13.3,
+  "2 g LD + 1 g/8 h CI", "Plasma", 70.0,  11.7,
+  "2 g LD + 1 g/8 h CI", "Plasma", 72.0,  12.3,
+  "2 g LD + 1 g/8 h CI", "ELF",    70.0,   3.9,
+  "2 g LD + 2 g/8 h CI", "Plasma", 64.0,  23.0,
+  "2 g LD + 2 g/8 h CI", "Plasma", 65.5,  23.9,
+  "2 g LD + 2 g/8 h CI", "Plasma", 67.0,  21.4,
+  "2 g LD + 2 g/8 h CI", "Plasma", 70.0,  22.4,
+  "2 g LD + 2 g/8 h CI", "Plasma", 72.0,  18.9,
+  "2 g LD + 2 g/8 h CI", "ELF",    70.0,   6.6
+) |>
+  dplyr::mutate(matrix = factor(matrix, levels = c("Plasma", "ELF")))
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey80", alpha = 0.5) +
+  geom_ribbon(aes(ymin = Q25, ymax = Q75), fill = "grey60", alpha = 0.5) +
+  geom_line(aes(y = Q50), linewidth = 0.8) +
+  geom_point(
+    data = obs_fig2,
+    aes(x = time, y = obs_med),
+    color = "steelblue", size = 2.2
+  ) +
+  facet_grid(matrix ~ treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of therapy (h)",
+    y = "Meropenem concentration (mg/L)",
+    title = "Figures 2 and 7 -- Simulated VPC (5th-95th, 25th-75th, median) vs observed medians",
+    caption = "Replicates Figure 7 VPC and overlays Figure 2 observed day-3 medians (blue points) of Benitez-Cano 2020."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- Time course of meropenem concentrations simulated in ELF
+
+```{r figure-6, fig.height = 4.2}
+# Replicates Figure 6 of Benitez-Cano 2020: median, 5th, and 95th percentile
+# ELF concentration-time profiles over 0-120 h for the three CI regimens.
+fig6_df <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Celf, 0.05),
+    Q50 = quantile(Celf, 0.50),
+    Q95 = quantile(Celf, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("2 g LD + 1 g/8 h CI", "2 g LD + 2 g/8 h CI", "3 g LD + 3 g/8 h CI")
+    )
+  )
+
+ggplot(fig6_df, aes(x = time)) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q50), linewidth = 0.9) +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  geom_hline(yintercept = 2, color = "red", linewidth = 0.6) +
+  facet_wrap(~treatment, nrow = 1) +
+  coord_cartesian(ylim = c(0, 50)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Meropenem concentration in ELF (mg/L)",
+    title = "Figure 6 -- Simulated ELF concentration-time profiles (5th, 50th, 95th percentiles)",
+    caption = "Replicates Figure 6 of Benitez-Cano 2020. Red line marks the EUCAST susceptibility breakpoint (MIC = 2 mg/L)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Probability of target attainment (50% fT > MIC in ELF on day 3)
+
+```{r figure-5}
+# Replicates Figure 5 of Benitez-Cano 2020: PTA for achieving >= 50% fT > MIC
+# in ELF during day 3 (48-72 h). ELF concentrations are treated as unbound
+# (fu = 1; Methods, 'Monte Carlo simulations').
+mics <- c(0.002, 0.004, 0.008, 0.016, 0.032, 0.064, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16)
+
+day3_elf <- sim |>
+  dplyr::filter(time >= 48, time <= 72)
+
+pta_df <- tidyr::crossing(
+  day3_elf |> dplyr::distinct(id, treatment),
+  mic = mics
+) |>
+  dplyr::left_join(
+    day3_elf |>
+      dplyr::group_by(id, treatment) |>
+      dplyr::summarise(
+        celf_list = list(Celf),
+        .groups = "drop"
+      ),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::mutate(
+    attained = vapply(
+      seq_along(mic),
+      function(i) mean(celf_list[[i]] >= mic[i]) >= 0.50,
+      logical(1)
+    )
+  ) |>
+  dplyr::group_by(treatment, mic) |>
+  dplyr::summarise(pta_pct = 100 * mean(attained), .groups = "drop") |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("2 g LD + 1 g/8 h CI", "2 g LD + 2 g/8 h CI", "3 g LD + 3 g/8 h CI")
+    )
+  )
+
+# Confirm the paper's core dosing conclusions (Results, 'Probability of target
+# attainment'): 1 g/8 h achieves >= 90% PTA for MIC <= 1 mg/L and 2 g/8 h
+# achieves >= 90% PTA for MIC <= 2 mg/L. With n = 200 per arm (binomial SE
+# ~1.5% near 95% true PTA), 85% sits > 6 SE below the model-true value (~95%)
+# while still failing on any real transcription error.
+pta_1g_mic1 <- pta_df$pta_pct[pta_df$treatment == "2 g LD + 1 g/8 h CI" & pta_df$mic == 1]
+pta_2g_mic2 <- pta_df$pta_pct[pta_df$treatment == "2 g LD + 2 g/8 h CI" & pta_df$mic == 2]
+stopifnot(length(pta_1g_mic1) == 1L, length(pta_2g_mic2) == 1L)
+stopifnot(pta_1g_mic1 >= 85, pta_2g_mic2 >= 85)
+
+# Neurotoxicity check (Results: plasma Cmin >= 64.2 mg/L on days 1-3 is 0% for
+# 1 g/8 h and 2 g/8 h, 1.7% for 3 g/8 h). Evaluate trough on steady-state day 3.
+tox_df <- sim |>
+  dplyr::filter(time >= 48, time <= 72) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(cmin = min(Cc), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(pct_toxic = 100 * mean(cmin >= 64.2), .groups = "drop")
+
+stopifnot(
+  tox_df$pct_toxic[tox_df$treatment == "2 g LD + 1 g/8 h CI"] < 5,
+  tox_df$pct_toxic[tox_df$treatment == "2 g LD + 2 g/8 h CI"] < 5
+)
+
+ggplot(pta_df, aes(x = factor(mic), y = pta_pct, color = treatment, group = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey40") +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 10)) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA in ELF (% achieving 50% fT > MIC on day 3)",
+    color = "Regimen",
+    title = "Figure 5 -- Probability of target attainment in ELF (48-72 h)",
+    caption = "Replicates Figure 5 of Benitez-Cano 2020. Dashed line marks the 90% optimal PTA threshold."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# PKNCA validation
+
+We use `PKNCA` to compute steady-state day-3 (`48-72 h`) exposures (`AUC48-72`,
+`Cmax`, `Cmin`, and `Cavg`) separately for plasma (`Cc`) and ELF (`Celf`) across
+the two clinical trial arms (`2 g LD + 1 g/8 h CI` and `2 g LD + 2 g/8 h CI`),
+matching Table 3 and Figure 4 of Benitez-Cano et al. (2020).
+
+```{r pknca}
+trial_arms <- c("2 g LD + 1 g/8 h CI", "2 g LD + 2 g/8 h CI")
+
+sim_trial <- sim |>
+  dplyr::filter(treatment %in% trial_arms, !is.na(Cc), !is.na(Celf))
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA never warns about
+# missing pre-dose records.
+zero_rows <- sim_trial |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, Cc = 0, Celf = 0)
+
+sim_nca_plasma <- dplyr::bind_rows(
+  sim_trial |> dplyr::select(id, time, Cc, treatment),
+  zero_rows |> dplyr::select(id, time, Cc, treatment)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+sim_nca_elf <- dplyr::bind_rows(
+  sim_trial |> dplyr::select(id, time, Celf, treatment),
+  zero_rows |> dplyr::select(id, time, Celf, treatment)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(treatment %in% trial_arms, evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_plasma <- PKNCA::PKNCAconc(
+  sim_nca_plasma, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+conc_elf <- PKNCA::PKNCAconc(
+  sim_nca_elf, Celf ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Day-3 steady-state 24-h exposure window (48-72 h), matching Table 3 and Fig. 4
+intervals_day3 <- data.frame(
+  start   = 48,
+  end     = 72,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  cav     = TRUE
+)
+
+nca_plasma <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_plasma, dose_obj, intervals = intervals_day3)
+)
+nca_elf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_elf, dose_obj, intervals = intervals_day3)
+)
+```
+
+## Figure 4 -- Simulated plasma vs ELF AUC48-72 h
+
+```{r figure-4}
+# Replicates Figure 4 of Benitez-Cano 2020: individual simulated AUC48-72 h in
+# plasma vs ELF for 1 g/8 h (panel A) and 2 g/8 h (panel B), with published
+# Table 3 Bayesian median overlaid.
+auc_pair <- dplyr::inner_join(
+  as.data.frame(nca_plasma$result) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::select(treatment, id, auc_plasma = PPORRES),
+  as.data.frame(nca_elf$result) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::select(treatment, id, auc_elf = PPORRES),
+  by = c("treatment", "id")
+) |>
+  dplyr::mutate(pen_ratio_pct = 100 * auc_elf / auc_plasma)
+
+pub_tab3 <- tibble::tribble(
+  ~treatment,            ~auc_plasma, ~auc_elf,
+  "2 g LD + 1 g/8 h CI", 322.7,       101.5,
+  "2 g LD + 2 g/8 h CI", 492.3,       175.9
+)
+
+ggplot(auc_pair, aes(x = auc_plasma, y = auc_elf)) +
+  geom_point(alpha = 0.5, size = 1.4) +
+  geom_point(
+    data = pub_tab3,
+    aes(x = auc_plasma, y = auc_elf),
+    color = "red", shape = 18, size = 4
+  ) +
+  facet_wrap(~treatment, scales = "free") +
+  labs(
+    x = "AUC48-72 h in plasma (mg*h/L)",
+    y = "AUC48-72 h in ELF (mg*h/L)",
+    title = "Figure 4 -- Simulated day-3 plasma vs ELF AUC48-72 h",
+    caption = "Replicates Figure 4 of Benitez-Cano 2020. Red diamonds mark Table 3 Bayesian posterior medians."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+Table 3 of Benitez-Cano et al. (2020) reports median (IQR) day-3 `AUC48-72 h`
+(labeled `AUC0-24` in the table rows) in plasma and ELF from individual Bayesian
+posteriors, along with the ELF/plasma penetration ratio (31.8% in the 1 g/8 h
+group vs 36.4% in the 2 g/8 h group). The Abstract reports slightly lower
+medians (plasma 287.6 vs 448.1 mg*h/L; ELF 84.1 vs 163.0 mg*h/L).
+
+```{r nca-compare}
+published_plasma <- tibble::tribble(
+  ~treatment,            ~auclast,
+  "2 g LD + 1 g/8 h CI", 322.7,
+  "2 g LD + 2 g/8 h CI", 492.3
+)
+
+published_elf <- tibble::tribble(
+  ~treatment,            ~auclast,
+  "2 g LD + 1 g/8 h CI", 101.5,
+  "2 g LD + 2 g/8 h CI", 175.9
+)
+
+cmp_plasma <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_plasma,
+  reference     = published_plasma,
+  by            = "treatment",
+  units         = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Matrix = "Plasma", .before = 1L)
+
+cmp_elf <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_elf,
+  reference     = published_elf,
+  by            = "treatment",
+  units         = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+) |>
+  dplyr::mutate(Matrix = "ELF", .before = 1L)
+
+cmp_all <- dplyr::bind_rows(cmp_plasma, cmp_elf)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs published Table 3 day-3 AUC48-72 h in plasma and ELF. * differs from reference by >20%.",
+  align   = c("l", "l", "l", "r", "r", "r")
+)
+
+# Summarize ELF/plasma penetration ratio across the two arms
+pen_summary <- auc_pair |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_med_pct = median(pen_ratio_pct),
+    sim_iqr_pct = IQR(pen_ratio_pct),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    pub_med_pct = c(31.8, 36.4),
+    pub_iqr_pct = c(33.9, 44.4)
+  )
+
+pen_summary |>
+  dplyr::rename(
+    "Regimen"                 = treatment,
+    "Simulated median (%)"    = sim_med_pct,
+    "Simulated IQR (%)"       = sim_iqr_pct,
+    "Table 3 median (%)"      = pub_med_pct,
+    "Table 3 IQR (%)"         = pub_iqr_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "ELF-to-plasma AUC48-72 h penetration ratio (simulated vs Table 3)."
+  )
+```
+
+Simulated median day-3 plasma and ELF `AUC48-72 h` values agree well with the
+published Table 3 Bayesian posterior medians, and the simulated median and IQR
+of the ELF/plasma penetration ratio closely match Table 3. Note that the
+`2 g LD + 1 g/8 h CI` plasma row sits right near the 20% tolerance boundary
+(the exact model typical value is `3000 mg / 11.219 L/h = 267.4 mg*h/L`,
+`-17.1%` vs Table 3's `322.7 mg*h/L` and `-7.0%` vs the Abstract's `287.6
+mg*h/L`, so a finite 200-subject draw can occasionally sit just above or below
+`-20%`). This arises because the paper's observed `1 g/8 h` Bayesian median
+(`322.7 mg*h/L`, n = 16) is 65.5% of the `2 g/8 h` median (`492.3 mg*h/L`,
+n = 15) rather than 50%, whereas the linear covariate-free model scales exactly
+2-fold between 3 g/day and 6 g/day.
+
+# Assumptions and deviations
+
+- **Parametric approximation of a nonparametric NPAG distribution**: Pmetrics
+  NPAG estimates a discrete joint support-point density rather than a parametric
+  `OMEGA` matrix, and Table 2 reports only marginal Medians, Means, 95%
+  credibility limits, and SDs without off-diagonal covariances. The packaged
+  model approximates each marginal as an independent log-normal distribution
+  anchored at the Table 2 Median (the geometric mean / median of `exp(theta +
+  eta)`) with `omega^2 = log(1 + (SD / Mean)^2)`. Anchoring at the Median
+  reproduces the Figure 3A and 3C population predicted concentrations exactly
+  (11.14 and 22.28 mg/L in plasma; 4.21 and 8.42 mg/L in ELF) as well as the
+  Figure 6 median and 5th-percentile ELF trajectories (~4, 8, 12 mg/L and ~1,
+  2, 3 mg/L). Because joint correlations among `CL`, `V`, `K13`, `K31`, and
+  `VELF` from the NPAG support points are not published, the independent-eta
+  approximation produces a wider 95th percentile in ELF (and slightly higher
+  simulated PTA at MIC = 4-16 mg/L) than Figure 5 and Figure 6 of the paper.
+- **Compartment 2 vs compartment 3 assignment**: The text describes a
+  three-compartment model with `K12`, `K21`, `K13`, `K31`, and `VELF` without
+  writing out the ODEs explicitly. Compartment 3 (`K13`/`K31`) is uniquely
+  identified as ELF and compartment 2 (`K12`/`K21`) as `peripheral1` by the
+  steady-state penetration ratio `(K13 * V) / (K31 * VELF) = 0.378` (reproducing
+  Figure 3C and Table 3), whereas assigning `K12`/`K21` to ELF yields a
+  penetration ratio of `1.834` (183%).
+- **Residual error not reported**: Methods states that observations were
+  weighted by inverse assay variance with multiplicative process noise `gamma`,
+  but neither the assay-error polynomial coefficients nor the fitted `gamma`
+  value are published (and the article has no supplementary material). Both
+  `propSd` and `propSd_Celf` are therefore fixed at `0` rather than invented
+  from the bioanalytical precision bound (`<= 15%`).
+- **Protein binding**: Plasma concentrations in `Cc` represent total meropenem
+  (matching the HPLC assay and Figures 2, 3, and 7). For plasma free-drug
+  targets, Benitez-Cano et al. (2020) apply 2% protein binding (`fu = 0.98`),
+  while urea-corrected BAL ELF concentrations (`Celf`) are treated as 100%
+  unbound (`fu = 1`).
+- **Abstract vs Table 3 AUC medians**: The Abstract reports median `AUC0-24 h`
+  of 287.6 and 84.1 mg*h/L (1 g/8 h) and 448.1 and 163.0 mg*h/L (2 g/8 h),
+  whereas Table 3 reports 322.7 and 101.5 mg*h/L (1 g/8 h) and 492.3 and
+  175.9 mg*h/L (2 g/8 h). The validation table compares against Table 3.
+- **Literature and errata check**: No correction notice, erratum, or
+  supplementary file was present in the PMC record (PMC7026992) as of
+  2026-12-25.

@@ -140,7 +140,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     f_recy_cyno <- fixed(4); label("Monkey multiplier on krecyRi (unitless)") # Table 2 footnote: krecyRi multiplied by 4 for monkeys
     f_kint_cyno <- fixed(0.25); label("Monkey multiplier on kdegR (unitless)") # Table 2 footnote: kdegR multiplied by 1/4 for monkeys
     egf <- fixed(2.36e-3); label("Interstitial EGF concentration L (nM)") # Theoretical section, after Eq. 6: L = 2.36e-3 nM
-    navo <- fixed(6.02e23); label("Avogadro constant Navo (1/mol)") # After Eq. 11: Navo = 6.02e23 1/mol
+    avogadro <- fixed(6.02e23); label("Avogadro constant Navo (1/mol)") # After Eq. 11: Navo = 6.02e23 1/mol
 
     # ---- Drug-receptor binding (zalutumumab) ----
     kd_invitro <- fixed(7); label("In vitro zalutumumab-EGFR dissociation constant KD (nM)") # Table 4: zalutumumab 7e-9 M
@@ -155,7 +155,7 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
 
   model({
     # Unit bookkeeping: time in h, receptor rate constants converted from 1/min.
-    sf_unit <- 1e9 / navo # nmol per molecule (SFunit = 1e9/Navo)
+    sf_unit <- 1e9 / avogadro # nmol per molecule (SFunit = 1e9/Navo)
     vc <- exp(lvc)
     visf <- exp(lvisf)
     k12 <- exp(lk12)

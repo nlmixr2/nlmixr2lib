@@ -1,0 +1,24 @@
+names:
+- lfdepot_max
+- fdepot_max
+type: paper-named-param
+role: Dimensionless maximum (zero-dose asymptotic) oral bioavailability fraction in
+  a saturable dose-dependent bioavailability relationship of the form `F = fdepot_max
+  * (1 - DOSE / (DOSE + fdepot_dose50))`. Log-transformed in `ini()` as `lfdepot_max`
+  (optionally stratified with registered population levels such as `lfdepot_max_patient`
+  and `lfdepot_max_hv`), bare inside `model()` as `fdepot_max`. Pairs with `lfdepot_dose50`
+  / `fdepot_dose50`.
+source_aliases:
+- alias: Bmax
+  note: '`Bmax` -- Kim 2020 Table 2 (`Bmax = 1.6`, relative bioavailability extrapolated
+    to zero dose).'
+  from: bullet
+example_models:
+- Kim_2020_CKD_519.R
+- Chen_2023_posaconazole.R
+notes: Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Distinct from `lfdepot_dosemax`,
+  which carries dose units (mg) in the Lanke 2019 `Dosemax / (Dose50 + DOSE)` formulation
+  rather than being a dimensionless maximum bioavailability fraction.
+gloss: canonical maximum oral bioavailability fraction in saturable dose-dependent
+  absorption
+section: Neural-ODE (NODE) network parameters

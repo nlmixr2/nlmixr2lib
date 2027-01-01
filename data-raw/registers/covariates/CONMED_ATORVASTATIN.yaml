@@ -1,0 +1,27 @@
+names:
+- CONMED_ATORVASTATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient is coadministered atorvastatin at the observation / dose
+  record, 0 = no concomitant atorvastatin. Molecule-specific binary companion to the
+  class-level `CONMED_STATIN` flag and the intensity strata.
+reference_category: 0 (no concomitant atorvastatin).
+source_aliases:
+- alias: Atorvastatin
+  note: '`Atorvastatin` -- Jadhav 2023 Table 2 covariate row name.'
+  from: bullet
+- alias: ATORVA
+  note: '`ATORVA`, `ATOR` -- common dataset abbreviations. The three-letter form `ATV`
+    is NOT an acceptable alias: it is reserved for the atazanavir indicator `CONMED_ATAZANAVIR`
+    (see the `CONMED_<drug>_DOSE` notes on that collision), which is why this entry
+    spells out the full INN.'
+  from: bullet
+example_models:
+- Jadhav_2023_bempedoicAcid.R
+- Jadhav_2023_bempedoicAcid_ldlc.R
+notes: Distinct from `CONMED_ATORVASTATIN_DOSE` (continuous mg/day), which should
+  be used instead when a model scales an effect with the atorvastatin dose rather
+  than switching on its presence.
+gloss: canonical for concomitant atorvastatin coadministration indicator
+section: Concomitant / prior medication

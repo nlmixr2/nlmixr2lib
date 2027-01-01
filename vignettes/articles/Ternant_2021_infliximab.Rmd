@@ -90,10 +90,10 @@ them in one place.
 | `lrbase_target_peripheral1` (R0_P) | log(0.46) nM | Table 2, final model |
 | `lkint_peripheral1` (kint_P) | log(0.0079) 1/day | Table 2, final model |
 | `lkdeg` (kout, both compartments) | fixed(log(20)) 1/day | Table 2; Results 3.1; Supplement Table S1 |
-| `e_wt_vc` | 0.33 | Table 2 `BW_V1` |
-| `e_sexmale_vc` | 0.13 | Table 2 `SX_V1` |
-| `e_sexmale_cl` | 0.36 | Table 2 `SX_CL`; Results 3.2 (CL in males 0.23 L/day) |
-| `e_dis_uc_rbase_target` | 0.57 | Table 2 `UC_RC0`; Results 3.2 (R0_C in UC 5.8 nM) |
+| `cov_wt_vc` | 0.33 | Table 2 `BW_V1` |
+| `cov_sexmale_vc` | 0.13 | Table 2 `SX_V1` |
+| `cov_sexmale_cl` | 0.36 | Table 2 `SX_CL`; Results 3.2 (CL in males 0.23 L/day) |
+| `cov_dis_uc_rbase_target` | 0.57 | Table 2 `UC_RC0`; Results 3.2 (R0_C in UC 5.8 nM) |
 | `etalvc`, `etalcl`, `etalvp` | 0.27^2, 0.35^2, 0.39^2 | Table 2 omega (SD) |
 | `etalrbase_target`, `etalrbase_target_peripheral1` | 1.0^2, 1.1^2 | Table 2 omega (SD) |
 | `addSd`, `propSd` | 1.8 mg/L, 0.20 | Table 2 sigma; Methods 2.2.2 (mixed additive-proportional) |

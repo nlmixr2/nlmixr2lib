@@ -1,0 +1,644 @@
+---
+title: "Atropine in horses (Ekstrand 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atropine in horses (Ekstrand 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- readModelDb("Ekstrand_2022_atropine_horse")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Vet Sci. 2022;9:951300](https://doi.org/10.3389/fvets.2022.951300)
+* Full text (PMC): [PMC9478751](https://pmc.ncbi.nlm.nih.gov/articles/PMC9478751/)
+
+# Population
+
+The study enrolled 8 healthy adult Standardbred horses (5 mares and 3 geldings,
+62.5% female) without known systemic or ophthalmic disease at Uppsala, Sweden
+(Materials and methods, *Animals* and *Experimental design*). Horses were
+8--18 years old and weighed 480--675 kg. Each horse participated in a blinded,
+randomized two-treatment crossover design comparing a 30-min constant-rate
+intravenous (IV) infusion of atropine sulfate against saline control, with a
+minimum 3-week washout between legs. Four horses (#1--4) received 7.5 ug/kg
+atropine base and four horses (#5--8) received 10 ug/kg atropine base.
+
+Plasma atropine was quantified by UHPLC-MS/MS over a calibration range of
+0.05--60 ug/L (LLOQ 0.05 ug/L, handled by censoring in Monolix 2020R1).
+Intestinal myoelectric activity was recorded non-invasively by percutaneous
+electrointestinography (EIG) over the cecum and right dorsal colon (frequency
+band 1.8--12 cycles/min, analysed by fast Fourier transform as total EIG power
+in nV^2*cpm) alongside four-quadrant borborygmi auscultation over 0--10 h.
+Clinical signs of acute abdominal pain developed in 6 of 8 horses (75%) during
+or after IV atropine infusion.
+
+To evaluate systemic exposure and cecal motility inhibition during clinical
+treatment of equine uveitis, the authors extended the fitted IV three-compartment
+model with a first-order extravascular absorption depot using literature
+ophthalmic absorption constants from Strom et al. (2021) (`ka = 5.95 1/h`,
+`F = 0.69`) and simulated topical eye-drop regimens of 1.67 ug/kg (100 uL of 1%
+atropine sulfate, 835 ug base for a 500 kg horse) and 0.67 ug/kg (40 uL of 1%
+atropine sulfate, 334 ug base for a 500 kg horse) every 1, 3, or 6 h over 24 h.
+
+The population metadata can also be inspected directly via
+`rxode2::rxode(readModelDb("Ekstrand_2022_atropine_horse"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file source-location comment in
+`inst/modeldb/specificDrugs/Ekstrand_2022_atropine_horse.R`. The table below
+collects all parameters and structural equations together for audit.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`ka`, fixed) | `log(5.95)` (5.95 1/h) | Methods, *Simulation of intestinal response...* (from Strom et al. 2021, ref 5) |
+| `lfdepot` (`F`, fixed) | `log(0.69)` (0.69) | Methods, *Simulation of intestinal response...* (from Strom et al. 2021, ref 5) |
+| `lcl` (`Cl`) | `log(1.95)` (1.95 L/h/kg; RSE 4.35%) | Table 1 |
+| `lvc` (`V1`) | `log(0.31)` (0.31 L/kg; RSE 19.3%) | Table 1 |
+| `lvp` (`V2`, highly perfused) | `log(1.38)` (1.38 L/kg; RSE 9.91%) | Table 1 |
+| `lvp2` (`V3`, poorly perfused) | `log(0.69)` (0.69 L/kg; RSE 13.4%) | Table 1 |
+| `lq` (`Q1`, V1 <-> V2) | `log(0.69)` (0.69 L/h/kg; RSE 14.4%) | Table 1 |
+| `lq2` (`Q2`, V1 <-> V3) | `log(2.15)` (2.15 L/h/kg; RSE 17.0%) | Table 1 |
+| `lic50_cecum` (`IC50`, cecum) | `log(0.31)` (0.31 ug/L; RSE 26.9%) | Table 2, Cecum column |
+| `logitimax_cecum` (`Imax`, cecum) | `logit(0.6)` (0.6; RSE 5.44%) | Table 2, Cecum column |
+| `lrbase_cecum` (`R0`, cecum) | `log(207)` (207 nV^2*cpm; RSE 11.6%) | Table 2, Cecum column |
+| `lic50_colon` (`IC50`, colon) | `log(0.45)` (0.45 ug/L; RSE 125%) | Table 2, Colon column |
+| `logitimax_colon` (`Imax`, colon) | `logit(0.67)` (0.67; RSE 25.0%) | Table 2, Colon column |
+| `lrbase_colon` (`R0`, colon) | `log(335)` (335 nV^2*cpm; RSE 39.1%) | Table 2, Colon column |
+| `hill` (`n`, fixed) | `1` | Methods, *Data analyses* ("The n-parameter was fixed to 1") |
+| `etalcl` .. `etalq2` | `log(1 + (BSV/100)^2)` for BSV 11.0, 9.4, 24.3, 20.2, 21.2, 36.1% | Table 1, BSV (%); Methods Eqs. (1)--(2) |
+| `etalic50_cecum`, `etalogitimax_cecum`, `etalrbase_cecum` | `log(1 + (BSV/100)^2)` for BSV 67.1, 15.1, 29.6% | Table 2 Cecum, BSV (%); Methods Eq. (2) |
+| `etalic50_colon`, `etalogitimax_colon`, `etalrbase_colon` | `log(1 + (BSV/100)^2)` for BSV 17.1, 37.2, 61.0% | Table 2 Colon, BSV (%); Methods Eq. (2) |
+| `propSd` (plasma) | `0.12` (RSE 6.93%) | Table 1, Residual error parameter |
+| `propSd_eig_cecum` | `0.48` (RSE 6.42%) | Table 2 Cecum, Residual error parameter |
+| `propSd_eig_colon` | `0.43` (RSE 8.51%) | Table 2 Colon, Residual error parameter |
+| 3-cmt IV ODEs (`central`, `peripheral1`, `peripheral2`) | First-order elimination + 2 peripheral compartments | Methods, *Data analyses* |
+| Extravascular `depot` (`d/dt(depot) = -ka * depot`, `f(depot) = F`) | Topical ophthalmic eye-drop input | Methods, *Simulation of intestinal response...* |
+| `eig_cecum`, `eig_colon` | `R0 * (1 - Imax * Cc^n / (IC50^n + Cc^n))` | Methods, *Data analyses*; Table 2 footnote |
+
+# Virtual cohort and simulation
+
+Original horse-level data are not publicly available. Because all disposition
+parameters are normalized per kg body weight (`L/kg` and `L/h/kg`) and all doses
+are expressed in `ug/kg`, no external covariates are required.
+
+We simulate two virtual cohorts (100 horses per IV dose arm, 200 total, well
+within the 200-per-arm cap) mirroring the experimental 30-min IV infusions
+(7.5 ug/kg and 10 ug/kg) on the paper's blood and EIG sampling schedules, plus
+typical-value topical ophthalmic simulations reproducing the six eye-drop
+dosing regimens in Figures 6 and 7.
+
+```{r cohort-iv}
+set.seed(20220902)
+rxode2::rxSetSeed(20220902)
+
+# Sampling grids matching Methods 'Data collection and blood sampling protocols'
+pk_times <- c(
+  0, 5 / 60, 10 / 60, 20 / 60, 30 / 60, 32 / 60, 35 / 60, 40 / 60, 45 / 60,
+  50 / 60, 1, 1.25, 1.5, 1.75, 2, 2.33, 2.67, 3, 3.5, 4, 5, 6, 8, 9, 10
+)
+eig_times <- c(
+  0, 0.08, 0.33, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3,
+  3.25, 3.5, 3.75, 4, 4.5, 5, 6, 7, 8, 9, 10
+)
+
+make_iv_cohort <- function(n, dose_ug_kg, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_ug_kg,
+    dur = 0.5,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_,
+    treatment = treatment_label,
+    endpoint = "dose"
+  )
+  obs_pk <- tidyr::crossing(id = ids, time = pk_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      treatment = treatment_label,
+      endpoint = "pk"
+    )
+  obs_cecum <- tidyr::crossing(id = ids, time = eig_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 2L,
+      treatment = treatment_label,
+      endpoint = "cecum"
+    )
+  obs_colon <- tidyr::crossing(id = ids, time = eig_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 3L,
+      treatment = treatment_label,
+      endpoint = "colon"
+    )
+  dplyr::bind_rows(doses, obs_pk, obs_cecum, obs_colon) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), dvid)
+}
+
+n_per_arm <- 100L
+events_iv <- dplyr::bind_rows(
+  make_iv_cohort(n_per_arm, 7.5, "7.5 ug/kg IV (30 min)", id_offset = 0L),
+  make_iv_cohort(n_per_arm, 10.0, "10 ug/kg IV (30 min)", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(events_iv[, c("id", "time", "evid", "dvid")]))
+
+sim_iv <- rxode2::rxSolve(
+  ui,
+  events = events_iv,
+  keep = c("treatment", "endpoint"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+# Typical-value (zeroRe) IV simulation on a dense grid for exact PK/PD checks
+ui_typ <- rxode2::zeroRe(ui)
+dense_iv_times <- sort(unique(c(seq(0, 1, by = 0.02), seq(1, 10, by = 0.1), seq(10, 24, by = 0.5))))
+events_iv_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 7.5, dur = 0.5, evid = 1L, cmt = "central", dvid = NA_integer_, treatment = "7.5 ug/kg IV (30 min)"),
+  tibble::tibble(id = 1L, time = dense_iv_times, amt = 0, dur = 0, evid = 0L, cmt = NA_character_, dvid = 1L, treatment = "7.5 ug/kg IV (30 min)"),
+  tibble::tibble(id = 2L, time = 0, amt = 10.0, dur = 0.5, evid = 1L, cmt = "central", dvid = NA_integer_, treatment = "10 ug/kg IV (30 min)"),
+  tibble::tibble(id = 2L, time = dense_iv_times, amt = 0, dur = 0, evid = 0L, cmt = NA_character_, dvid = 1L, treatment = "10 ug/kg IV (30 min)")
+)
+sim_iv_typ <- suppressWarnings(
+  rxode2::rxSolve(
+    ui_typ,
+    events = events_iv_typ,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  )
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figures 1 and 2C -- Intravenous plasma atropine profiles and VPC
+
+Figure 1 of Ekstrand (2022) displays semi-logarithmic spaghetti profiles for
+4 horses at 7.5 ug/kg and 4 horses at 10 ug/kg (30-min IV infusion), and
+Figure 2C presents the pooled VPC (10th, 50th, and 90th percentiles) over 0--10 h.
+
+```{r figure-1-2c}
+# Replicates Figures 1 and 2C of Ekstrand 2022: IV spaghetti profiles and VPC.
+sim_iv_pk <- sim_iv |>
+  dplyr::filter(endpoint == "pk")
+
+# Sample 4 horses per dose group for a spaghetti preview matching Figure 1
+spaghetti_ids <- c(1:4, (n_per_arm + 1L):(n_per_arm + 4L))
+spaghetti_df <- sim_iv_pk |>
+  dplyr::filter(id %in% spaghetti_ids, Cc >= 0.05)
+
+ggplot(spaghetti_df, aes(time, Cc, group = id, colour = treatment)) +
+  geom_line(linewidth = 0.7, alpha = 0.85) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.04, 12)) +
+  scale_colour_manual(values = c("7.5 ug/kg IV (30 min)" = "#1f77b4", "10 ug/kg IV (30 min)" = "#d62728")) +
+  labs(
+    x = "Time (h)",
+    y = "Atropine plasma concentration (ug/L)",
+    colour = "IV regimen",
+    title = "Figure 1 replication -- Simulated 4-horse-per-arm IV spaghetti profiles",
+    caption = "Replicates Figure 1 of Ekstrand 2022 (30-min IV infusion; dashed line = LLOQ 0.05 ug/L)."
+  ) +
+  theme_bw()
+
+vpc_pk <- sim_iv_pk |>
+  dplyr::filter(time >= 5 / 60) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(pmax(sim, 1e-4), 0.10, na.rm = TRUE),
+    Q50 = quantile(pmax(sim, 1e-4), 0.50, na.rm = TRUE),
+    Q90 = quantile(pmax(sim, 1e-4), 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pk, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.45) +
+  geom_line(linewidth = 0.9, colour = "#b22222") +
+  geom_hline(yintercept = 0.05, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.008, 12)) +
+  labs(
+    x = "Time (h)",
+    y = "Atropine plasma concentration (ug/L)",
+    title = "Figure 2C replication -- Pooled IV PK visual predictive check (10th-90th PI)",
+    caption = "Replicates Figure 2C of Ekstrand 2022 (100 horses/arm; 10th, 50th, 90th simulated percentiles with residual error)."
+  ) +
+  theme_bw()
+```
+
+## Figures 4C and 5C -- Cecum and colon EIG pharmacodynamic VPCs
+
+Figures 4C and 5C of Ekstrand (2022) show the VPCs (10th, 50th, and 90th
+prediction intervals including proportional residual variability) for cecum and
+colon EIG total power over 0--10 h after IV atropine infusion.
+
+```{r figure-4c-5c}
+# Replicates Figures 4C and 5C of Ekstrand 2022: cecum and colon EIG VPCs.
+vpc_eig <- sim_iv |>
+  dplyr::filter(endpoint %in% c("cecum", "colon")) |>
+  dplyr::mutate(
+    organ = dplyr::if_else(
+      endpoint == "cecum",
+      "Figure 4C -- Cecum EIG (IC50 = 0.31 ug/L, Imax = 0.60, R0 = 207)",
+      "Figure 5C -- Colon EIG (IC50 = 0.45 ug/L, Imax = 0.67, R0 = 335)"
+    )
+  ) |>
+  dplyr::group_by(organ, time) |>
+  dplyr::summarise(
+    Q10 = quantile(pmax(sim, 0), 0.10, na.rm = TRUE),
+    Q50 = quantile(pmax(sim, 0), 0.50, na.rm = TRUE),
+    Q90 = quantile(pmax(sim, 0), 0.90, na.rm = TRUE),
+    ipred_med = median(dplyr::if_else(endpoint == "cecum", eig_cecum, eig_colon), na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_eig, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.45) +
+  geom_line(linewidth = 0.9, colour = "#b22222") +
+  geom_line(aes(y = ipred_med), linewidth = 0.7, linetype = "dashed", colour = "#1f77b4") +
+  facet_wrap(~organ, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "EIG response (nV^2*cpm)",
+    title = "Figures 4C & 5C replication -- Cecum and colon EIG VPCs",
+    caption = "Replicates Figures 4C and 5C of Ekstrand 2022 (solid red = simulated 50th percentile with residual error; grey = 10th-90th PI; dashed blue = median IPRED)."
+  ) +
+  theme_bw()
+```
+
+## Figures 6 and 7 -- Simulated topical ophthalmic atropine regimens
+
+Ekstrand (2022) adapted the IV PK/PD model by adding a first-order ophthalmic
+absorption depot (`ka = 5.95 1/h`, `F = 0.69` from Strom et al. 2021) and
+simulated two drop volumes for a 500 kg horse (1.67 ug/kg = 100 uL and
+0.67 ug/kg = 40 uL of 1% atropine sulfate) administered every 1, 3, or 6 h
+over 24 h. In Figures 6B--C and 7B--C, the q3h and q6h schedules deliver their
+last dose at 18 h so the 18--24 h washout is visible.
+
+```{r figure-6-7, fig.height = 6}
+# Replicates Figures 6 and 7 of Ekstrand 2022: topical eye-drop PK and cecum EIG.
+topical_grid <- seq(0, 24, by = 0.05)
+
+make_topical_regimen <- function(id_val, dose_ug_kg, interval_h, dose_label, freq_label) {
+  last_dose <- if (interval_h == 1) 23 else 18
+  dose_times <- seq(0, last_dose, by = interval_h)
+  reg_label <- paste0(dose_label, " ", freq_label)
+  doses <- tibble::tibble(
+    id = id_val,
+    time = dose_times,
+    amt = dose_ug_kg,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    dose_group = dose_label,
+    schedule = freq_label,
+    treatment = reg_label
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = topical_grid,
+    amt = 0,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L,
+    dose_group = dose_label,
+    schedule = freq_label,
+    treatment = reg_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+events_top_typ <- dplyr::bind_rows(
+  make_topical_regimen(1L, 1.67, 1, "1.67 ug/kg (100 uL)", "q1h"),
+  make_topical_regimen(2L, 1.67, 3, "1.67 ug/kg (100 uL)", "q3h"),
+  make_topical_regimen(3L, 1.67, 6, "1.67 ug/kg (100 uL)", "q6h"),
+  make_topical_regimen(4L, 0.67, 1, "0.67 ug/kg (40 uL)", "q1h"),
+  make_topical_regimen(5L, 0.67, 3, "0.67 ug/kg (40 uL)", "q3h"),
+  make_topical_regimen(6L, 0.67, 6, "0.67 ug/kg (40 uL)", "q6h")
+)
+stopifnot(!anyDuplicated(events_top_typ[, c("id", "time", "evid")]))
+
+sim_top_typ <- suppressWarnings(
+  rxode2::rxSolve(
+    ui_typ,
+    events = events_top_typ,
+    keep = c("dose_group", "schedule", "treatment"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  )
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    dose_group = factor(dose_group, levels = c("1.67 ug/kg (100 uL)", "0.67 ug/kg (40 uL)")),
+    schedule = factor(schedule, levels = c("q1h", "q3h", "q6h"))
+  )
+
+# Top row: plasma concentrations vs IC50 = 0.31 ug/L (Figures 6A-C & 7A-C)
+ggplot(dplyr::filter(sim_top_typ, Cc >= 0.005), aes(time, Cc)) +
+  geom_line(linewidth = 0.65, colour = "#1f77b4") +
+  geom_hline(yintercept = 0.31, colour = "black", linewidth = 0.5) +
+  facet_grid(dose_group ~ schedule) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.005, 1.5)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma atropine concentration (ug/L)",
+    title = "Figures 6A-C & 7A-C replication -- Typical topical eye-drop PK profiles",
+    caption = "Replicates Figures 6A-C and 7A-C of Ekstrand 2022 (horizontal line = cecum IC50, 0.31 ug/L)."
+  ) +
+  theme_bw()
+
+# Bottom row: cecum EIG response (Figures 6D-F & 7D-F)
+ggplot(sim_top_typ, aes(time, eig_cecum)) +
+  geom_line(linewidth = 0.65, colour = "#2ca02c") +
+  facet_grid(dose_group ~ schedule) +
+  labs(
+    x = "Time (h)",
+    y = "Cecum EIG response (nV^2*cpm)",
+    title = "Figures 6D-F & 7D-F replication -- Typical cecum EIG response under topical dosing",
+    caption = "Replicates Figures 6D-F and 7D-F of Ekstrand 2022 (typical horse baseline R0 = 207 nV^2*cpm)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Ekstrand (2022) reports model-based clearance (`Cl = 1.95 L/h/kg`) and
+steady-state distribution volume (`Vss = V1 + V2 + V3 = 2.38 L/kg`, Discussion)
+rather than a separate observed NCA table. For linear three-compartment IV
+kinetics, exact mass balance dictates `AUC0-inf = Dose / Cl` (`3.846 ug*h/L`
+at 7.5 ug/kg and `5.128 ug*h/L` at 10 ug/kg). We validate the packaged model
+with PKNCA on both the stochastic IV cohort (`n = 100` horses/arm) and the
+typical-value profiles, and summarise topical exposure accumulation across
+the six eye-drop regimens.
+
+```{r pknca}
+# Verify non-negativity (allowing only tiny numeric ODE undershoot at far tail)
+stopifnot(all(sim_iv_pk$Cc >= -1e-6 * max(sim_iv_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# PKNCA concentration input: filter on !is.na(Cc) only (keep time = 0 row)
+sim_nca <- sim_iv_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (for a 30-min IV infusion, Cc(0) = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_iv_df <- events_iv |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(route = "intravascular", duration = 0.5) |>
+  dplyr::select(id, time, amt, route, duration, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_iv_df,
+  amt ~ time | treatment + id,
+  route = "route",
+  duration = "duration",
+  doseu = "ug/kg"
+)
+
+intervals_iv <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vss.iv.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_iv)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Summary table of simulated IV NCA (renamed by column name, never col.names)
+nca_iv_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life", "cl.obs", "vss.iv.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = round(median(PPORRES, na.rm = TRUE), 3),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life, cl.obs, vss.iv.obs)
+
+nca_iv_summary |>
+  dplyr::rename(
+    "IV regimen" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/L)" = auclast,
+    "AUC0-inf (ug*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "CL (L/h/kg)" = cl.obs,
+    "Vss (L/kg)" = vss.iv.obs
+  ) |>
+  knitr::kable(
+    caption = "Median simulated IV NCA parameters (100 virtual horses per dose arm, 0-10 h sampling, 30-min IV infusion duration accounted for)."
+  )
+```
+
+## Comparison against analytical reference values from Ekstrand (2022)
+
+```{r nca-compare}
+# Analytical reference values from Ekstrand 2022 Table 1 & Discussion:
+#   CL = 1.95 L/h/kg, Vss = V1 + V2 + V3 = 2.38 L/kg -> AUC0-inf = Dose / CL.
+published_ref <- tibble::tribble(
+  ~treatment,              ~aucinf.obs,   ~cl.obs, ~vss.iv.obs,
+  "7.5 ug/kg IV (30 min)", 7.5 / 1.95,    1.95,    2.38,
+  "10 ug/kg IV (30 min)",  10.0 / 1.95,   1.95,    2.38
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*h/L", cl.obs = "L/h/kg", vss.iv.obs = "L/kg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated IV PKNCA medians vs. analytical reference values from Ekstrand 2022 Table 1 & Discussion (CL = 1.95 L/h/kg, Vss = 2.38 L/kg). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r verification-checks}
+# 1. Deterministic PK mass-balance check on dense typical-value grid (0-24 h)
+sim_typ_nca <- sim_iv_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ_df <- events_iv_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(route = "intravascular", duration = 0.5) |>
+  dplyr::select(id, time, amt, route, duration, treatment)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "ug/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ_df, amt ~ time | treatment + id, route = "route", duration = "duration", doseu = "ug/kg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE, vss.iv.obs = TRUE)
+))
+
+typ_tbl <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "vss.iv.obs"))
+
+typ_cl <- typ_tbl$PPORRES[typ_tbl$PPTESTCD == "cl.obs"]
+typ_vss <- typ_tbl$PPORRES[typ_tbl$PPTESTCD == "vss.iv.obs"]
+stopifnot(
+  length(typ_cl) == 2L,
+  all(abs(typ_cl / 1.95 - 1) < 0.01),
+  length(typ_vss) == 2L,
+  all(abs(typ_vss / 2.38 - 1) < 0.01)
+)
+
+# 2. Deterministic PD identity check at baseline (Cc = 0)
+bl_cecum <- sim_iv_typ$eig_cecum[sim_iv_typ$id == 1L & sim_iv_typ$time == 0]
+bl_colon <- sim_iv_typ$eig_colon[sim_iv_typ$id == 1L & sim_iv_typ$time == 0]
+stopifnot(abs(bl_cecum - 207) < 1e-8, abs(bl_colon - 335) < 1e-8)
+
+# 3. Topical accumulation check (reproduces Ekstrand 2022 Discussion claims):
+#    1.67 ug/kg q1h accumulates in plasma (peak rises from ~0.82 to ~1.09 ug/L;
+#    trough rises to ~0.29 ug/L), whereas q6h shows negligible accumulation
+#    (ratio of last-to-first peak < 1.05) and recovers near baseline by trough.
+top_summary <- sim_top_typ |>
+  dplyr::group_by(dose_group, schedule) |>
+  dplyr::summarise(
+    cmax_first = max(Cc[time <= 1]),
+    cmax_last = max(Cc[time >= 18]),
+    accum_ratio_cmax = cmax_last / cmax_first,
+    min_eig_cecum = min(eig_cecum),
+    trough_eig_cecum = eig_cecum[which.max(time)],
+    .groups = "drop"
+  )
+
+q1h_high <- top_summary |>
+  dplyr::filter(dose_group == "1.67 ug/kg (100 uL)", schedule == "q1h")
+q6h_high <- top_summary |>
+  dplyr::filter(dose_group == "1.67 ug/kg (100 uL)", schedule == "q6h")
+stopifnot(
+  nrow(q1h_high) == 1L,
+  nrow(q6h_high) == 1L,
+  q1h_high$accum_ratio_cmax > 1.25,
+  q6h_high$accum_ratio_cmax < 1.05,
+  q1h_high$trough_eig_cecum < 160,
+  q6h_high$trough_eig_cecum > 195
+)
+
+top_summary |>
+  dplyr::mutate(dplyr::across(c(cmax_first, cmax_last, accum_ratio_cmax), ~round(.x, 3))) |>
+  dplyr::mutate(dplyr::across(c(min_eig_cecum, trough_eig_cecum), ~round(.x, 1))) |>
+  dplyr::rename(
+    "Topical dose" = dose_group,
+    "Schedule" = schedule,
+    "First Cmax (ug/L)" = cmax_first,
+    "Last Cmax (ug/L)" = cmax_last,
+    "Cmax ratio (last/first)" = accum_ratio_cmax,
+    "Nadir cecum EIG (nV^2*cpm)" = min_eig_cecum,
+    "24-h cecum EIG (nV^2*cpm)" = trough_eig_cecum
+  ) |>
+  knitr::kable(
+    caption = "Typical-horse plasma atropine accumulation and cecum EIG suppression across the six topical ophthalmic regimens of Figures 6 and 7."
+  )
+```
+
+# Assumptions and deviations
+
+- **Per-kg parameterisation.** Ekstrand (2022) Table 1 reports all volumes in
+  `L/kg` and clearances in `L/h/kg` (printed as `L/kg*h`), and reports all IV
+  and topical doses in `ug/kg`. The model keeps this exact per-kg scaling so
+  that `central / vc` gives plasma atropine directly in `ug/L` (`= ng/mL`) with
+  no body-weight covariate required.
+- **Extravascular ophthalmic absorption depot.** The fitted experimental study
+  was IV infusion only; the authors added a first-order absorption compartment
+  with `ka = 5.95 1/h` and `F = 0.69` from Strom et al. (2021) for the topical
+  eye-drop simulations (Figures 6 and 7). Both constants are packaged as
+  `fixed()` parameters on `depot` so the single model reproduces both IV dosing
+  (`cmt = "central"`, leaving `depot = 0`) and topical eye-drop dosing
+  (`cmt = "depot"`).
+- **Joint multi-output packaging.** Plasma atropine (`Cc`), cecum EIG
+  (`eig_cecum`), and colon EIG (`eig_colon`) were measured simultaneously in the
+  same 8 horses and share the single 3-compartment PK model of Table 1 without
+  PD-to-PK feedback or cross-endpoint random-effect covariances. Packaging all
+  three outputs together avoids duplicating the PK layer and allows simultaneous
+  PK/PD simulation in one `rxSolve()` call. Note that Ekstrand (2022) reports a
+  high RSE (125%) for colon `IC50` (0.45 ug/L), which is retained verbatim as
+  published.
+- **Logit-normal BSV on `Imax`.** Methods specify that `Imax` is logit-normally
+  distributed and state Equation (2), `CV% = sqrt(exp(omega^2) - 1) * 100`, for
+  converting Monolix's random-effect standard deviations (`omega`) to the
+  tabulated `BSV (%)` column. Inverting Equation (2) (`omega^2 = log(1 +
+  (BSV/100)^2)`) is applied uniformly to all random effects in Tables 1 and 2,
+  including `etalogitimax_cecum` (15.1% -> variance 0.0225) and
+  `etalogitimax_colon` (37.2% -> variance 0.1296).
+- **EIG unit notation in parameter labels.** EIG total FFT power is reported in
+  `nV^2*cpm`; since `1 cpm = 1 cycle/min = 1/min`, `lrbase_cecum` and
+  `lrbase_colon` use `(nV^2/min)` in their `label()` unit slots while keeping
+  the published numeric values (`207` and `335`) unchanged.
+- **Topical simulation dose count.** Figures 6B--C and 7B--C show the final q3h
+  and q6h topical doses at 18 h followed by a 6-h washout to 24 h (7 doses for
+  q3h, 4 doses for q6h), while q1h doses continue through 23 h (24 doses); the
+  replicated figures follow that exact schedule.
+- **Supplements and errata.** No supplementary material was published with
+  Ekstrand (2022). Crossref and EuropePMC were checked on 2026-12-27 for errata,
+  corrigenda, or correction notices to DOI `10.3389/fvets.2022.951300`; none
+  were found.

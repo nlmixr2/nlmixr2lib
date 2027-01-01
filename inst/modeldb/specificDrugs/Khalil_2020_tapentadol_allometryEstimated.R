@@ -121,15 +121,15 @@ Khalil_2020_tapentadol_allometryEstimated <- function() {
     # ---- Maturation ---------------------------------------------------------
     # CL = CLTV * PMA / (PMA + PMA50) * (WT/70)^n  (Methods equation 1); the
     # Hill exponent on PMA is fixed to 1 in both final models.
-    ltm50_cl <- log(36.7); label("Postmenstrual age at 50% CL maturation, PMA50 (week)") # Table 3 estimated-exponent model: PMA50 = 36.7 wks (RSE 43.6%; bootstrap 10.7-86.2)
+    ltmat50 <- log(36.7); label("Postmenstrual age at 50% CL maturation, PMA50 (week)") # Table 3 estimated-exponent model: PMA50 = 36.7 wks (RSE 43.6%; bootstrap 10.7-86.2)
     hill_mat <- fixed(1); label("Hill exponent of the CL maturation function (unitless)") # Table 3: HILL exponent = 1 FIXED
     # F = Fadult * (1 + exp(-k * PNA))  (Methods equation 3; the minus sign is
     # dropped by text extraction and confirmed on the rendered equation).
-    e_pna_fdepot <- 0.0599; label("Rate constant k of the postnatal-age decay of oral bioavailability (1/week)") # Table 3 estimated-exponent model: k = 0.0599 wks^-1 (RSE 33.1%; bootstrap 0.013-0.105)
+    cov_pna_fdepot <- 0.0599; label("Rate constant k of the postnatal-age decay of oral bioavailability (1/week)") # Table 3 estimated-exponent model: k = 0.0599 wks^-1 (RSE 33.1%; bootstrap 0.013-0.105)
 
     # ---- Allometric exponents (estimated) ------------------------------------
-    e_wt_cl <- 0.603; label("Allometric exponent of body weight on CL (unitless)") # Table 3 estimated-exponent model: Exponent CL-WT = 0.603 (RSE 10.2%; bootstrap 0.42-0.72)
-    e_wt_vc <- 0.82; label("Allometric exponent of body weight on V (unitless)") # Table 3 estimated-exponent model: Exponent V-WT = 0.82 (RSE 5.7%; bootstrap 0.68-0.91)
+    cov_wt_cl <- 0.603; label("Allometric exponent of body weight on CL (unitless)") # Table 3 estimated-exponent model: Exponent CL-WT = 0.603 (RSE 10.2%; bootstrap 0.42-0.72)
+    cov_wt_vc <- 0.82; label("Allometric exponent of body weight on V (unitless)") # Table 3 estimated-exponent model: Exponent V-WT = 0.82 (RSE 5.7%; bootstrap 0.68-0.91)
 
     # ========================================================================
     # IIV: Pi = PTV * exp(eta_i) (Methods equation 4). Table 3 reports omega^2
@@ -154,15 +154,15 @@ Khalil_2020_tapentadol_allometryEstimated <- function() {
     pna_wk <- PNA * 30.4375 / 7
 
     # Methods equation 1: hyperbolic PMA maturation times allometric weight.
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mat_cl <- PAGE^hill_mat / (PAGE^hill_mat + tm50_cl^hill_mat)
-    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * mat_cl * (WT / 70)^cov_wt_cl
     # Methods equation 2.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     # Methods equation 3: F is twice Fadult at birth and decays to Fadult.
-    fdepot <- exp(lfdepot) * (1 + exp(-e_pna_fdepot * pna_wk))
+    fdepot <- exp(lfdepot) * (1 + exp(-cov_pna_fdepot * pna_wk))
 
     kel <- cl / vc
 

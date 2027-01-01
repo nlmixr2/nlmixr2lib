@@ -1,0 +1,26 @@
+names:
+- HCT_TCELL_INFUSION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received an adoptive T-cell infusion (e.g. donor lymphocyte
+  infusion or a CMV-specific cytotoxic T-lymphocyte product) **after** the current
+  haematopoietic cell transplant, 0 = no such infusion, or not reported. The infusion
+  is an immunotherapeutic attempt to reconstitute antiviral or anti-tumour cellular
+  immunity, so it flags a recipient whose immune reconstitution was judged inadequate.
+reference_category: 0 (no post-HCT T-cell infusion given, or not reported -- Sun 2025
+  Figure S3 panel d labels the reference level explicitly as `No/not reported`, pooling
+  the 4 unreported subjects with the 225 negatives).
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_diarrhea.R
+notes: 'Only 9 of 238 subjects were positive in the founding cohort, so the coefficients
+  are estimated on very few events and the confidence intervals are correspondingly
+  wide (e.g. OR 5.72, 95% CI 1.15-28.4 for diarrhea). The `not reported` subjects
+  are pooled INTO the reference by the source rather than fitted as their own level
+  -- the opposite convention from `CD8_PP65_NR` in the same paper -- so a downstream
+  user must set this column to 0, not `NA`, for unreported subjects. Member of the
+  `HCT_*` transplant-history family alongside `HCT_COND_RIC`, `HCT_PRIOR`, `HCT_NUCCELL`
+  and the `HCT_TCD_*` set. Scope: specific.'
+gloss: canonical for post-transplant T-cell infusion indicator
+section: Disease / treatment history

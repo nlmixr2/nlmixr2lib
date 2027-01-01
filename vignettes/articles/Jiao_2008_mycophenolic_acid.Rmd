@@ -66,7 +66,7 @@ below collects them in one place for review.
 | `ltet2` (second meal time, fixed) | 10 h | Methods p. 5 (study-1 schedule) |
 | `ldur_gb` (bolus duration, fixed) | 0.01 h | Methods p. 5 |
 | `psi_q_cl_mpag` (eta link 'q') | 1.33 | Table 3 Final Model |
-| `e_wt_cl / e_wt_q / e_wt_vp` (WT exponents) | fixed at 1 | Methods Eq 5 (slope without intercept, WT_m = 65.5 kg) |
+| `cov_wt_cl / cov_wt_q / cov_wt_vp` (WT exponents) | fixed at 1 | Methods Eq 5 (slope without intercept, WT_m = 65.5 kg) |
 | WT reference | 65.5 kg | Table 1 median |
 | `fm` (MPA -> MPAG conversion) | fixed at 1.0 | Methods p. 5 identifiability assumption |
 | IIV t_lag / k_12 / Q/F / CL_MPA/F / V_2/F / V_3/F / V_4/F / EHCP | 57.3% / 60.3% / 13.7% / 18.9% / 34.5% / 22.7% / 23.1% / 29.0% CV | Table 3 Final Model |
@@ -338,7 +338,7 @@ knitr::kable(
   so the eta-linkage form is the only faithful encoding.
 - **Body-weight scaling.** Eq 5 (slope without intercept) was selected by the
   paper over Eq 6 (linear with intercept) and Eq 7 (power). Encoded as
-  `(WT / 65.5)^e_wt_cl` etc. with `e_wt_cl / e_wt_q / e_wt_vp` fixed at 1;
+  `(WT / 65.5)^cov_wt_cl` etc. with `cov_wt_cl / cov_wt_q / cov_wt_vp` fixed at 1;
   the fixed-exponent form is the structural way to record that the paper
   did not estimate a weight exponent.
 - **Gallbladder bolus window.** A 0.01 h bolus window with k51 = 67.5 1/h

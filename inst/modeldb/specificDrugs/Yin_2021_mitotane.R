@@ -123,17 +123,17 @@ Yin_2021_mitotane <- function() {
     lvp <- log(18100)
     label("Apparent peripheral volume Vp/F; Table 2 final model = 18100 (L)")
 
-    e_cyp2c19_s2_cl <- 0.551
+    cov_cyp2c19_s2_cl <- 0.551
     label("CL/F multiplier for CYP2C19*2 (GA/AA) carriers vs GG; Table 2 CL_SNP1 = 0.551 (unitless)")
-    e_slco1b3_g_cl <- 0.601
+    cov_slco1b3_g_cl <- 0.601
     label("CL/F multiplier for SLCO1B3 699A>G (AG/GG) G carriers vs AA; Table 2 CL_SNP2 = 0.601 (unitless)")
-    e_slco1b1_cc_cl <- 0.753
+    cov_slco1b1_cc_cl <- 0.753
     label("CL/F multiplier for SLCO1B1 571T>C CC vs TC reference; Table 2 CL_SNP3 (CC) = 0.753 (unitless)")
-    e_slco1b1_tt_cl <- 2.49
+    cov_slco1b1_tt_cl <- 2.49
     label("CL/F multiplier for SLCO1B1 571T>C TT vs TC reference; Table 2 CL_SNP3 (TT) = 2.49 (unitless)")
-    e_lbw_cl <- 1.10
+    cov_lbw_cl <- 1.10
     label("Power exponent of lean body weight on CL/F, (LBW/56.6)^e; Table 2 CL_LBW = 1.10, footnote a reference LBW 56.6 kg (unitless)")
-    e_fat_vc <- 1.22
+    cov_fat_vc <- 1.22
     label("Power exponent of fat amount on Vc/F, (FAT/23.6)^e; Table 2 Vc_FAT = 1.22, footnote b reference FAT 23.6 kg (unitless)")
 
     # IIV variances = (printed CV%/100)^2; Table 2 CV% are on the SD scale of
@@ -170,12 +170,12 @@ Yin_2021_mitotane <- function() {
 
     # Multiplicative genotype effects on CL/F (Table 2 footnote a; the
     # reference genotypes GG, AA and TC each contribute a factor of 1).
-    fgeno_cl <- ((1 - CYP2C19_S2_CARRIER) + CYP2C19_S2_CARRIER * e_cyp2c19_s2_cl) *
+    fgeno_cl <- ((1 - CYP2C19_S2_CARRIER) + CYP2C19_S2_CARRIER * cov_cyp2c19_s2_cl) *
       ((1 - SNP_SLCO1B3_RS7311358_G_CARRIER) +
-        SNP_SLCO1B3_RS7311358_G_CARRIER * e_slco1b3_g_cl) *
+        SNP_SLCO1B3_RS7311358_G_CARRIER * cov_slco1b3_g_cl) *
       ((1 - SNP_SLCO1B1_RS4149057_CC - SNP_SLCO1B1_RS4149057_TT) +
-        SNP_SLCO1B1_RS4149057_CC * e_slco1b1_cc_cl +
-        SNP_SLCO1B1_RS4149057_TT * e_slco1b1_tt_cl)
+        SNP_SLCO1B1_RS4149057_CC * cov_slco1b1_cc_cl +
+        SNP_SLCO1B1_RS4149057_TT * cov_slco1b1_tt_cl)
 
     # Interoccasion variability on CL/F: every 200 days is one occasion.
     occ1 <- (OCC == 1)
@@ -192,8 +192,8 @@ Yin_2021_mitotane <- function() {
       occ7 * etaiov_cl_7 + occ8 * etaiov_cl_8
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * fgeno_cl * (lbw / 56.6)^e_lbw_cl
-    vc <- exp(lvc + etalvc) * (fat / 23.6)^e_fat_vc
+    cl <- exp(lcl + etalcl + iov_cl) * fgeno_cl * (lbw / 56.6)^cov_lbw_cl
+    vc <- exp(lvc + etalvc) * (fat / 23.6)^cov_fat_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

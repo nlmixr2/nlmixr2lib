@@ -1,0 +1,16 @@
+names:
+- faraatp
+role: Fludarabine triphosphate (f-ara-ATP, 9-beta-D-arabinofuranosyl-2-fluoroadenine
+  5'-triphosphate), the cytotoxic intracellular active anabolite of fludarabine. Intravenous
+  fludarabine phosphate (f-ara-AMP) is dephosphorylated in plasma to the nucleoside
+  f-ara-a, which enters cells through nucleoside transporters and is phosphorylated
+  to f-ara-ATP. In fludarabine models the dosed and circulating species, f-ara-a,
+  keeps the unsuffixed `central` / `Cc`, and this suffix names the intracellular triphosphate
+  pool and its rate constants.
+example_models: Ivaturi_2017_fludarabine.R
+notes: 'Follows the `tfvdp` pattern: qualify the state with its matrix (`pbmc_faraatp`),
+  because the triphosphate is cell-type specific, and give the rate constants a single
+  suffix (`kmet_faraatp`, `kel_faraatp`). The spelled-out `faraatp` was preferred
+  over the shorter `fatp`, which also reads as fatty-acid transport protein.'
+gloss: canonical fludarabine triphosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

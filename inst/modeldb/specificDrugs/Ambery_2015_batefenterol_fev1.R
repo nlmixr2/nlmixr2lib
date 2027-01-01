@@ -213,7 +213,7 @@ Ambery_2015_batefenterol_fev1 <- function() {
     le0 <- log(0.0650)
     label("Intercept of the zero-dose day-29 trough FEV1; multiplied by the baseline-FEV1 covariate term COV (L)")  # Table 3, row 'Intercept for E0 (L)' = 0.0650 (RSE 32.8%, 95% CI 0.0233 to 0.107)
 
-    e_fev1_bl_e0 <- 19.0
+    cov_fev1_bl_e0 <- 19.0
     label("Baseline-FEV1 covariate coefficient CON on the zero-dose intercept (unitless)")  # Table 3, row 'Baseline (L)' = 19.0 (RSE 36.9%, 95% CI 5.24 to 32.8); CON of Eq. 2
 
     lemax <- log(0.293)
@@ -268,7 +268,7 @@ Ambery_2015_batefenterol_fev1 <- function() {
     # reported; the Table 1 MEAN for the n = 347 PD analysis set,
     # 1.31 L, is substituted (see the FEV1_BL covariateData notes).
     # ----------------------------------------------------------------
-    cov_fev1 <- e_fev1_bl_e0 * (FEV1_BL / 1.31)
+    cov_fev1 <- cov_fev1_bl_e0 * (FEV1_BL / 1.31)
 
     # ----------------------------------------------------------------
     # Ambery 2015 Eq. 1. At DOSE_BATEFENTEROL_UGD = 0 the Emax term is

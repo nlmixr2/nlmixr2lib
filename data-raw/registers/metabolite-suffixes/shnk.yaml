@@ -1,0 +1,18 @@
+names:
+- shnk
+role: 'S-hydroxynorketamine, the hydroxylated metabolite of S-norketamine (and so
+  a secondary metabolite of S-ketamine). The `s` prefix follows `snk`: the enantiomer
+  is part of the analyte''s identity because the S- and R-enantiomers of ketamine
+  and its metabolites have different kinetics.'
+source_aliases:
+- alias: HNK
+  note: '`HNK`, `H` -- Simons 2022 (Figure 2 compartments `H1` / `H2`, Table 4 `VH1`,
+    `CLH1`, ''MTT NK -> HNK'').'
+  from: bullet
+example_models: Simons_2022_s_ketamine.R
+notes: Simons 2022 measured total S-hydroxynorketamine without resolving the 4-, 5-
+  and 6-hydroxy positional isomers (the assay standard is cis-6-hydroxynorketamine).
+  A model that resolves a positional isomer should register its own suffix rather
+  than reuse this one.
+gloss: canonical S-hydroxynorketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

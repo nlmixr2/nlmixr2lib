@@ -1,0 +1,36 @@
+names:
+- CONMED_RIF_LPVR4
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving rifampicin-based antitubercular treatment together
+  with super-boosted lopinavir/ritonavir 4:4 (extra ritonavir added to standard 4:1
+  LPV/r to counter rifampicin-driven LPV induction); 0 = subject is on the comparator
+  regimen specified by the source paper (typically standard LPV/r 4:1 without rifampicin
+  in Tikiso 2021). Used to flag the combined induction effect of rifampicin (PXR-mediated
+  UGT induction) plus extra ritonavir on co-administered antiretroviral PK.
+reference_category: 0 (non-RIF + standard LPV/r 4:1 reference).
+source_aliases:
+- alias: RIF
+  note: '`RIF` -- used in `Tikiso_2021_abacavir.R` (the dataset''s paper-defined indicator,
+    1 = on rifampicin-based TB treatment with super-boosted LPV/r 4:4, 0 = standard
+    LPV/r 4:1 or EFV).'
+  from: bullet
+- alias: RIF
+  note: '`RIF` -- used in `Rabie_2020_abacavir.R` (the paper''s ''LPV/r-4:4 + rifampin''
+    covariate; 1 during TB treatment with superboosted LPV/r 4:4, 0 on standard LPV/r
+    4:1 after rifampin ended).'
+  from: bullet
+example_models:
+- Tikiso_2021_abacavir.R
+- Rabie_2020_abacavir.R
+notes: Specific scope because the joint rifampicin + super-boosted-LPV/r contrast
+  is paper-defined; the underlying induction is plausibly rifampicin-driven (the paper's
+  discussion notes that LPV concentrations were similar with vs without super-boosting,
+  weakening a separate ritonavir contribution), but the canonical column captures
+  the joint indicator the paper modeled. Future TB/HIV co-treatment models that test
+  the same regimen contrast should extend the example list rather than register a
+  new canonical.
+gloss: canonical for concomitant rifampicin-based antitubercular treatment with super-boosted
+  lopinavir/ritonavir 4:4 indicator
+section: Concomitant / prior medication

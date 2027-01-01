@@ -129,19 +129,19 @@ Chen_2026_vancomycin <- function() {
 
     # Allometric exponents, printed as constants without uncertainty in the
     # Results equations and the Table S4 formula notes.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")  # Chen 2026 Results CL equation: (WT/70)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for Vd (unitless)")  # Chen 2026 Results Vd equation: linear (WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")  # Chen 2026 Results CL equation: (WT/70)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for Vd (unitless)")  # Chen 2026 Results Vd equation: linear (WT/70)
 
     # Sigmoid postmenstrual-age maturation on CL, MF = 1 / (1 + (PMA/TM50)^Hill).
-    pma_tm50 <- 37.1;  label("Postmenstrual age at 50% mature CL (week)")                       # Chen 2026 Table S4: TM50 = 37.1 (RSE 3.8%)
+    tmat50 <- 37.1;  label("Postmenstrual age at 50% mature CL (week)")                       # Chen 2026 Table S4: TM50 = 37.1 (RSE 3.8%)
     pma_hill <- -1.64; label("Hill coefficient of the sigmoid CL maturation function (unitless)")  # Chen 2026 Table S4: Hill = -1.64 (RSE 9.1%)
 
     # Covariate effects on CL.
-    e_crcl_cl <- 1.02;  label("Power exponent on (capped eGFR / 109) for CL (unitless)")                                # Chen 2026 Table S4: theta_eGFR = 1.02 (RSE 3.3%)
-    e_cts_cl  <- 0.783; label("Multiplicative CL factor for cardiothoracic surgery with vasoactive support (unitless)")  # Chen 2026 Table S4: theta_1 = 0.783 (RSE 3.2%)
+    cov_crcl_cl <- 1.02;  label("Power exponent on (capped eGFR / 109) for CL (unitless)")                                # Chen 2026 Table S4: theta_eGFR = 1.02 (RSE 3.3%)
+    cov_cts_cl  <- 0.783; label("Multiplicative CL factor for cardiothoracic surgery with vasoactive support (unitless)")  # Chen 2026 Table S4: theta_1 = 0.783 (RSE 3.2%)
 
     # Covariate effect on Vd.
-    e_alb_vc <- 0.255; label("Power exponent on (36.2 / ALB) for Vd (unitless)")  # Chen 2026 Table S4: theta_ALB = 0.255 (RSE 25.9%)
+    cov_alb_vc <- 0.255; label("Power exponent on (36.2 / ALB) for Vd (unitless)")  # Chen 2026 Table S4: theta_ALB = 0.255 (RSE 25.9%)
 
     # Correlated between-subject variability on CL and Vd. Table S4 reports the
     # diagonals as %CV and the off-diagonal as a covariance on the OMEGA scale,
@@ -167,14 +167,14 @@ Chen_2026_vancomycin <- function() {
 
     # Sigmoid postmenstrual-age maturation; Hill is negative, so MF rises from
     # 0 towards 1 as PMA increases.
-    maturation_cl <- 1 / (1 + (PAGE / pma_tm50)^pma_hill)
+    maturation_cl <- 1 / (1 + (PAGE / tmat50)^pma_hill)
 
     # Chen 2026 Results equations:
     #   CL = 7.84 * (WT/70)^0.75 * MF * (eGFR/109)^1.02 * 0.783^CTS * exp(eta1)
     #   Vd = 36.6 * (WT/70) * (36.2/ALB)^0.255 * exp(eta2)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl *
-      (crcl_capped / 109)^e_crcl_cl * e_cts_cl^SURG_CARD_VASOACTIVE
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (36.2 / ALB)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl *
+      (crcl_capped / 109)^cov_crcl_cl * cov_cts_cl^SURG_CARD_VASOACTIVE
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (36.2 / ALB)^cov_alb_vc
 
     kel <- cl / vc
 

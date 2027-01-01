@@ -79,16 +79,16 @@ Jeong_2022_torsemide <- function() {
 
     # Genotype covariate effects -- Jeong 2022 Table 4 and Section 3.5
     # narrative. Linear-deviation parameterization:
-    #   V/F  = tvV/F  * (1 + e_slco1b1_hap15_het_vc * SLCO1B1_HAP15_HET
-    #                       + e_slco1b1_hap15_hom_vc * SLCO1B1_HAP15_HOM)
-    #   CL/F = tvCL/F * (1 + e_cyp2c9_em_cl * CYP2C9_EM)
-    #   Q/F  = tvQ/F  * (1 + e_cyp2c9_em_q  * CYP2C9_EM)
+    #   V/F  = tvV/F  * (1 + cov_slco1b1_hap15_het_vc * SLCO1B1_HAP15_HET
+    #                       + cov_slco1b1_hap15_hom_vc * SLCO1B1_HAP15_HOM)
+    #   CL/F = tvCL/F * (1 + cov_cyp2c9_em_cl * CYP2C9_EM)
+    #   Q/F  = tvQ/F  * (1 + cov_cyp2c9_em_q  * CYP2C9_EM)
     # Reference subject (all three indicators = 0) is OATP1B1 ET / CYP2C9 IM,
     # for which the typical values above apply directly.
-    e_slco1b1_hap15_het_vc <- -0.410 ; label("OATP1B1 *15 heterozygote (IT) linear-deviation coefficient on V/F (fraction)")  # Jeong 2022 Table 4 dV/FdOATP1B1 IT = -0.410
-    e_slco1b1_hap15_hom_vc <- -0.646 ; label("OATP1B1 *15 homozygote (PT) linear-deviation coefficient on V/F (fraction)")    # Jeong 2022 Table 4 dV/FdOATP1B1 PT = -0.646
-    e_cyp2c9_em_cl         <-  0.510 ; label("CYP2C9 extensive-metabolizer (EM) linear-deviation coefficient on CL/F (fraction)")  # Jeong 2022 Table 4 dCL/FdCYP2C9 EM = 0.510
-    e_cyp2c9_em_q          <-  0.365 ; label("CYP2C9 extensive-metabolizer (EM) linear-deviation coefficient on Q/F (fraction)")   # Jeong 2022 Table 4 dCL2/FdCYP2C9 EM = 0.365
+    cov_slco1b1_hap15_het_vc <- -0.410 ; label("OATP1B1 *15 heterozygote (IT) linear-deviation coefficient on V/F (fraction)")  # Jeong 2022 Table 4 dV/FdOATP1B1 IT = -0.410
+    cov_slco1b1_hap15_hom_vc <- -0.646 ; label("OATP1B1 *15 homozygote (PT) linear-deviation coefficient on V/F (fraction)")    # Jeong 2022 Table 4 dV/FdOATP1B1 PT = -0.646
+    cov_cyp2c9_em_cl         <-  0.510 ; label("CYP2C9 extensive-metabolizer (EM) linear-deviation coefficient on CL/F (fraction)")  # Jeong 2022 Table 4 dCL/FdCYP2C9 EM = 0.510
+    cov_cyp2c9_em_q          <-  0.365 ; label("CYP2C9 extensive-metabolizer (EM) linear-deviation coefficient on Q/F (fraction)")   # Jeong 2022 Table 4 dCL2/FdCYP2C9 EM = 0.365
 
     # Inter-individual variability -- Jeong 2022 Table 4 omega^2 final-model
     # estimates (variances on the log scale; the paper's "IIV (%)" column is
@@ -117,11 +117,11 @@ Jeong_2022_torsemide <- function() {
     ka   <- exp(lka)
     tlag <- exp(ltlag + etaltlag)
     vc   <- exp(lvc + etalvc) *
-            (1 + e_slco1b1_hap15_het_vc * SLCO1B1_HAP15_HET +
-                 e_slco1b1_hap15_hom_vc * SLCO1B1_HAP15_HOM)
-    cl   <- exp(lcl + etalcl) * (1 + e_cyp2c9_em_cl * CYP2C9_EM)
+            (1 + cov_slco1b1_hap15_het_vc * SLCO1B1_HAP15_HET +
+                 cov_slco1b1_hap15_hom_vc * SLCO1B1_HAP15_HOM)
+    cl   <- exp(lcl + etalcl) * (1 + cov_cyp2c9_em_cl * CYP2C9_EM)
     vp   <- exp(lvp + etalvp)
-    q    <- exp(lq  + etalq)  * (1 + e_cyp2c9_em_q  * CYP2C9_EM)
+    q    <- exp(lq  + etalq)  * (1 + cov_cyp2c9_em_q  * CYP2C9_EM)
 
     # Micro-constants for the two-compartment disposition.
     kel <- cl / vc

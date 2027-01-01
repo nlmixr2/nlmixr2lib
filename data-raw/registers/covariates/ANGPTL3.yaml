@@ -1,0 +1,31 @@
+names:
+- ANGPTL3
+type: continuous
+scope: specific
+units: mg/L
+description: 'Total serum angiopoietin-like protein 3 (ANGPTL3) concentration. ANGPTL3
+  is the pharmacological target for anti-ANGPTL3 monoclonal antibodies (evinacumab)
+  and antisense oligonucleotides (vupanorsen). Baseline ANGPTL3 acts as a soluble-target
+  biomarker that contributes to target-mediated drug disposition; higher baseline
+  target predicts a higher saturable Vmax. Units: equivalent to ug/mL. Document per-model
+  via `covariateData[[ANGPTL3]]$units`.'
+source_aliases:
+- alias: ANGBL
+  note: '`ANGBL` (baseline ANGPTL3) -- used in `Pu_2021_evinacumab.R` (Pu 2021 NM-TRAN
+    $INPUT column for centred baseline ANGPTL3).'
+  from: bullet
+- alias: ANGBL0
+  note: '`ANGBL0` -- alternative Pu 2021 raw column.'
+  from: bullet
+example_models:
+- Pu_2021_evinacumab.R
+- Bihorel_2025_evinacumab.R
+notes: 'Reference: used with power scaling `(ANGPTL3 / ref)^exponent`. Reference value
+  observed: 0.08 mg/L (Pu 2021 typical-patient median). Specific scope because the
+  column is meaningful only for drugs whose mechanism involves ANGPTL3 (anti-ANGPTL3
+  mAbs / ASOs). Reusing the name for another anti-ANGPTL3 agent is acceptable (extend
+  the example-models list). The assay in Pu 2021 detects both free and target-bound
+  ANGPTL3 after acid pretreatment of serum; document the assay type (free vs. total)
+  per model in `covariateData[[ANGPTL3]]$notes`.'
+gloss: canonical for angiopoietin-like protein 3 concentration
+section: Cardiometabolic / target biomarkers

@@ -42,20 +42,20 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lq`      | log(0.02088) L/h | Q = 1.2 mL/min/kg (shared) | Table 2 |
 | `lvp`     | log(0.1293) L   | Vp = 0.446 L/kg (shared) | Table 2 |
 | `lmtt`    | log(1.467) h    | MTT = 88 min (shared) | Table 3 |
-| `lnn`     | log(1.424)      | n = 1.424 transit compartments (shared) | Table 3 |
+| `lntr`     | log(1.424)      | n = 1.424 transit compartments (shared) | Table 3 |
 | `ltmax_abs_l` | log(35.18) mg/h | Tmax_L = 11.1 umol/min/kg | Table 3 |
 | `ltmax_abs_d` | log(45.95) mg/h | Tmax_D = 14.5 umol/min/kg | Table 3 |
 | `lkt_abs_l`   | log(82.41) mg | Kt_L = 1560 umol/kg | Table 3 |
 | `lkt_abs_d`   | log(41.42) mg | Kt_D = 784 umol/kg | Table 3 |
 | `lfdepot_l`   | log(0.41) | F_L (750-2000 mg/kg) = 41% | Table 3 |
 | `lfdepot_d`   | log(0.623) | F_D (750-2000 mg/kg) = 62.3% | Table 3 |
-| `e_dose_high_efl_fdepot_l` | 0.1463 | F_L (3000) = 47% (+14.6% vs reference) | Table 3 + Results |
-| `e_dose_high_efl_fdepot_d` | 0.3275 | F_D (3000) = 82.7% (+32.8% vs reference) | Table 3 + Results |
+| `cov_dose_high_efl_fdepot_l` | 0.1463 | F_L (3000) = 47% (+14.6% vs reference) | Table 3 + Results |
+| `cov_dose_high_efl_fdepot_d` | 0.3275 | F_D (3000) = 82.7% (+32.8% vs reference) | Table 3 + Results |
 | `etalcl_l`    | 0.02196 | IIV CL_L = 14.9% CV | Table 2 |
 | `etalcl_d`    | 0.03259 | IIV CL_D = 18.2% CV | Table 2 |
 | `etalmtt`     | 0.1349  | IIV MTT = 38% CV (shared) | Table 3 |
 | `etalfdepot`  | 0.00995 | IIV F = 10% CV (shared) | Table 3 |
-| `propSd_l/d/rac` | 0.277 | Oral residual sigma = 27.7% CV (proportional) | Table 3 + Methods |
+| `expSd_l/d/rac` | 0.277 | Oral residual sigma = 27.7% CV (on log-transformed concentrations) | Table 3 + Methods |
 | Transit chain (Savic 2007 analytical) | n/a | "transit model followed by a Michaelis-Menten function" | Fig 1 + Results paragraph |
 | Saturable absorption rate | n/a | dA_central/dt receives Tmax*A_depot/(Kt+A_depot) | Fig 1 + Results paragraph |
 | 2-compartment IV disposition | n/a | "biphasic" IV profile | Methods + Results + Fig 2 |
@@ -296,8 +296,8 @@ vpc_sim |>
 
 # Assumptions and deviations
 
-- **Residual error documentation conflict in the source.** Jansson 2008 Methods text says "Random residual variability was modeled as proportional to the observed concentrations" and Table 3's sigma column carries the header "(% coefficient of variation)" - both consistent with a proportional residual on the linear scale. Table 3 footnote 'a' mislabels sigma as "additive residual error", which is internally inconsistent. The model encodes proportional residual error (`prop(propSd_l/d/rac)`).
-- **IV vs oral residual.** The paper estimated separate proportional residuals for the IV fit (sigma = 19.9% CV, Table 2) and the oral fit (sigma = 27.7% CV, Table 3). For multi-output simulation simplicity, this model uses 27.7% CV for all three plasma outputs (L, D, racemic). The IV residual is slightly overestimated as a consequence. Downstream users running IV-only simulations may override `propSd_l/d/rac` to 0.199 to recover the paper's IV residual exactly.
+- **Residual error form.** Jansson 2008 Methods state that log-transformed concentrations were modeled and that "Random residual variability was modeled as proportional to the observed concentrations"; the Table 3 sigma column is headed "(% coefficient of variation)" and its footnote calls sigma the "additive residual error". All three agree on an additive error on the log scale, encoded as `lnorm(expSd_l/d/rac)`.
+- **IV vs oral residual.** The paper estimated separate residuals for the IV fit (sigma = 19.9% CV, Table 2) and the oral fit (sigma = 27.7% CV, Table 3). For multi-output simulation simplicity, this model uses 27.7% CV for all three plasma outputs (L, D, racemic). The IV residual is slightly overestimated as a consequence. Downstream users running IV-only simulations may override `expSd_l/d/rac` to 0.199 to recover the paper's IV residual exactly.
 - **Body weight reference (290 g).** Per-kg parameter values from Tables 2 and 3 are converted to absolute units (L, L/h, mg, mg/h) using the midpoint study weight 0.290 kg. The cohort range was 260-320 g; users simulating individual rats outside that midpoint may need to scale linearly (volumes) or via allometric exponent 0.75 (clearances) - the package's standard allometric scaffolding is not built in here because the within-cohort weight range is narrow.
 - **Dose record convention.** Each racemic administration creates two dose rows (50% to depot_l / central_l for L, 50% to depot_d / central_d for D), reflecting the 50:50 molecular composition of racemic eflornithine. rxode2's `transit()` function requires the dose target compartment to coincide with the d/dt() call site, so a single shared "depot" compartment is not used; instead each enantiomer carries its own depot and central. Users feeding the model their own data must therefore split each racemic dose into the two halves before passing it to `rxSolve()`.
 - **Shared transit-chain IIV (etalmtt) acts on both enantiomers via the single shared `mtt` parameter.** Shared bioavailability IIV (etalfdepot) is applied as one random effect that scales both `fdepot_l` and `fdepot_d` simultaneously (perfectly correlated between enantiomers). This matches the paper's statement that "Interindividual variability values for mean transit time and bioavailability could not be estimated separately for D- and L-eflornithine and were therefore assumed to be identical."

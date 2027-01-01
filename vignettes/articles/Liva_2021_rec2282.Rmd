@@ -61,9 +61,9 @@ collects them.
 | `lvp` (Vp/F) | log(76.5) L | Table 3, covariate model |
 | `lka` (ka) | log(1.28) 1/h | Table 3, covariate model |
 | `ltlag` (ALAG) | log(0.0453) h | Table 3, covariate model (no IIV in the final model, Results 3.2) |
-| `e_ffm_cl` | 0.493 | Table 3 'Covariates FFM'; power form of Equation 1 |
-| `e_heme_tlag` | 0.942 | Table 3 'Covariates TMR'; linear form of Equation 2 |
-| `e_tablet_tlag` | 0.74 | Table 3 'Covariates FORM'; linear form of Equation 2 |
+| `cov_ffm_cl` | 0.493 | Table 3 'Covariates FFM'; power form of Equation 1 |
+| `cov_heme_tlag` | 0.942 | Table 3 'Covariates TMR'; linear form of Equation 2 |
+| `cov_tablet_tlag` | 0.74 | Table 3 'Covariates FORM'; linear form of Equation 2 |
 | FFM centring value | 50.8 kg | Table 2 median FFM, all patients; Section 2.3 (median normalisation) |
 | FFM equation | Janmahasatian | Section 2.4 |
 | `etalcl` | 0.05068 | Table 3: 22.8 CV%, as log(CV^2 + 1) |

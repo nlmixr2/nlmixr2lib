@@ -1,0 +1,25 @@
+names:
+- ltpeak_invgauss1
+type: log-transformed-pk
+role: Log of the time (after the dose) at which the first inverse-Gaussian absorption
+  input density reaches its maximum, in an input model written as a weighted sum of
+  inverse-Gaussian densities, `IR(t) = Dose * (frel * IG1(t) + (1 - frel) * IG2(t))`
+  with `IG(t) = sqrt(MAT / (2 * pi * CV^2 * t^3)) * exp(-(t - MAT)^2 / (2 * CV^2 *
+  MAT * t))`. The density's mean absorption time follows from its peak time and dispersion,
+  `MAT = tpeak / (sqrt(1 + 9/4 * CV^4) - 3/2 * CV^2)`. Bare counterpart inside `model`
+  is `tpeak_invgauss1` (time).
+source_aliases:
+- alias: T1max
+  note: '`T1max`, `Tmax_1` -- Leven 2020 Table 3 and Appendix A MLXTRAN.'
+  from: bullet
+example_models: Leven_2020_roscovitine.R
+notes: 'Parameterising each density by its peak time rather than its mean absorption
+  time is the source paper''s choice and is kept because the IIV and the covariate
+  effect act on the peak time: `MAT` is a nonlinear function of `tpeak` and `CV` together,
+  so re-expressing the model on `lmat` would change the published random-effect distribution.
+  The `_invgauss<n>` suffix spells out the input family (not an abbreviation such
+  as `_ig`) and numbers the density. Distinct from `ltmax_abs`, which is the maximum
+  RATE of saturable Michaelis-Menten absorption and not a time, and from `lmat` /
+  `lmtt`, which parameterise transit and mean-absorption-time models directly.'
+gloss: canonical log-transformed peak time of the first inverse-Gaussian input density
+section: Log-transformed structural PK parameters

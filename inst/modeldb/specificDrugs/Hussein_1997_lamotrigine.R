@@ -102,7 +102,7 @@ Hussein_1997_lamotrigine <- function() {
     # Multiplicative Asian-race effect on the composite CL_o.
     # Negative value indicates lower CL_o in Asians: CL_o (Asian) =
     # CL_o (Caucasian) x (1 + (-0.287)) = 0.713 x CL_o (Caucasian).
-    e_race_asian_cl <- -0.287; label("Race effect on CL_o: Asian vs Caucasian; applied as (1 + e * RACE_ASIAN) (fraction)")  # Table 4: theta_CL^ASIANS = -0.287 (95% CI -0.410 to -0.164)
+    cov_race_asian_cl <- -0.287; label("Race effect on CL_o: Asian vs Caucasian; applied as (1 + e * RACE_ASIAN) (fraction)")  # Table 4: theta_CL^ASIANS = -0.287 (95% CI -0.410 to -0.164)
 
     # Inter-individual variability. Hussein 1997 reports CV(CL_o) =
     # 32.1 % and CV(V/F) = 33.6 % as Table 4 omega^2 entries. The
@@ -141,7 +141,7 @@ Hussein_1997_lamotrigine <- function() {
     # the Asian race factor. At time = 0: CL_o = (cl_ss - cl_time) x
     # (1 + e * RACE_ASIAN). As time -> infinity: CL_o -> cl_ss x
     # (1 + e * RACE_ASIAN).
-    cl <- (cl_ss - cl_time * exp(-kdes * time_wk)) * (1 + e_race_asian_cl * RACE_ASIAN)
+    cl <- (cl_ss - cl_time * exp(-kdes * time_wk)) * (1 + cov_race_asian_cl * RACE_ASIAN)
 
     kel <- cl / vc
 

@@ -9,6 +9,11 @@ Axelsen_2024_selexipag_pediatric <- function() {
   # Time: hours". Table 1 labels CL "(1/h)" and the metabolite residual
   # error "(ug/mL)"; both are typographical slips -- see the vignette
   # Errata section.
+  paper_specific_parameters <- c(
+    "lk34_act",
+    "lk43_act"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "selexipag", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "selexipag", units = "ug", specimen = "plasma", verified = TRUE),
@@ -126,14 +131,14 @@ Axelsen_2024_selexipag_pediatric <- function() {
     # model; for the categorical covariates it is exp(beta * indicator), NOT
     # the (1 + beta * indicator) form used by the sibling Krause_2017_selexipag
     # extraction.
-    e_wt_cl        <-  0.828;  label("Power exponent of body weight on selexipag CL/F (unitless)")                  # Table 1 pediatric column: beta_CL(WEIGHTBL) = 0.828, RSE 12.1%; Results note this is close to the standard allometric value of 0.75
-    e_tbili_cl     <- -0.363;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")              # Table 1 pediatric column: beta_CL(BILIBL) = -0.363, RSE 22.5%
-    e_wt_vc        <-  0.805;  label("Power exponent of body weight on selexipag Vp/F (unitless)")                  # Table 1 pediatric column: beta_Vp(WEIGHTBL) = 0.805, RSE 11.3%
-    e_wt_vc_act    <-  0.542;  label("Power exponent of body weight on JNJ-68006861 Vm/F (unitless)")               # Table 1 pediatric column: beta_Vm(WEIGHTBL) = 0.542, RSE 11.4%; Results note this is ~30% smaller than the adult value of 0.803
-    e_sexf_km_act  <-  0.145;  label("Log-scale effect of male sex on JNJ-68006861 km (unitless)")                  # Table 1 pediatric column: beta_km(SEXN_0) = 0.145, RSE 29.1%; carried on the male indicator (1 - SEXF) because females are the reference
-    e_era_km_act   <-  0.186;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km (unitless)")            # Table 1 pediatric column: beta_km(COPAH1_1) = 0.186, RSE 34.8%
-    e_pde5_km_act  <-  0.0495; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km (unitless)")          # Table 1 pediatric column: beta_km(COPAH2_1) = 0.0495, RSE 116% (imprecise but retained to keep the four-level categorical intact)
-    e_combo_km_act <-  0.368;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km (unitless)")         # Table 1 pediatric column: beta_km(COPAH3_1) = 0.368, RSE 15.3%
+    cov_wt_cl        <-  0.828;  label("Power exponent of body weight on selexipag CL/F (unitless)")                  # Table 1 pediatric column: beta_CL(WEIGHTBL) = 0.828, RSE 12.1%; Results note this is close to the standard allometric value of 0.75
+    cov_tbili_cl     <- -0.363;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")              # Table 1 pediatric column: beta_CL(BILIBL) = -0.363, RSE 22.5%
+    cov_wt_vc        <-  0.805;  label("Power exponent of body weight on selexipag Vp/F (unitless)")                  # Table 1 pediatric column: beta_Vp(WEIGHTBL) = 0.805, RSE 11.3%
+    cov_wt_vc_act    <-  0.542;  label("Power exponent of body weight on JNJ-68006861 Vm/F (unitless)")               # Table 1 pediatric column: beta_Vm(WEIGHTBL) = 0.542, RSE 11.4%; Results note this is ~30% smaller than the adult value of 0.803
+    cov_sexf_km_act  <-  0.145;  label("Log-scale effect of male sex on JNJ-68006861 km (unitless)")                  # Table 1 pediatric column: beta_km(SEXN_0) = 0.145, RSE 29.1%; carried on the male indicator (1 - SEXF) because females are the reference
+    cov_era_km_act   <-  0.186;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km (unitless)")            # Table 1 pediatric column: beta_km(COPAH1_1) = 0.186, RSE 34.8%
+    cov_pde5_km_act  <-  0.0495; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km (unitless)")          # Table 1 pediatric column: beta_km(COPAH2_1) = 0.0495, RSE 116% (imprecise but retained to keep the four-level categorical intact)
+    cov_combo_km_act <-  0.368;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km (unitless)")         # Table 1 pediatric column: beta_km(COPAH3_1) = 0.368, RSE 15.3%
 
     # ---------------- IIV (variances on the log / logit scale) ----------------
     # Table 1's note states "omega values reported as standard deviation", and
@@ -170,8 +175,8 @@ Axelsen_2024_selexipag_pediatric <- function() {
     # ----- Individual parameters: selexipag (parent) --------------------------
     ka   <- exp(lka + etalka)
     kmet <- exp(lkmet + etalkmet)
-    cl   <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * (TBILI / ref_tbili)^e_tbili_cl
-    vc   <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * (TBILI / ref_tbili)^cov_tbili_cl
+    vc   <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     k12  <- exp(lk12 + etalk12)
     k21  <- exp(lk21 + etalk21)
 
@@ -185,12 +190,12 @@ Axelsen_2024_selexipag_pediatric <- function() {
     # control stream adds them to MU_7 on the log scale before exponentiating.
     # The male indicator is (1 - SEXF): the control stream's SEXN_0 flags
     # SEXN == 0 with females (SEXN == 1) as the reference.
-    vc_act  <- exp(lvc_act + etalvc_act) * (WT / ref_wt)^e_wt_vc_act
+    vc_act  <- exp(lvc_act + etalvc_act) * (WT / ref_wt)^cov_wt_vc_act
     km_act  <- exp(lkm_act + etalkm_act +
-                     e_sexf_km_act  * (1 - SEXF) +
-                     e_era_km_act   * CONMED_ERA +
-                     e_pde5_km_act  * CONMED_PDE5I +
-                     e_combo_km_act * CONMED_ERA_PDE5I)
+                     cov_sexf_km_act  * (1 - SEXF) +
+                     cov_era_km_act   * CONMED_ERA +
+                     cov_pde5_km_act  * CONMED_PDE5I +
+                     cov_combo_km_act * CONMED_ERA_PDE5I)
     k34_act <- exp(lk34_act + etalk34_act)
     k43_act <- exp(lk43_act + etalk43_act)
 

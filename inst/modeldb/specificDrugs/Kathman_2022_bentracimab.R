@@ -75,6 +75,8 @@ Kathman_2022_bentracimab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkd2")
+
   compartmentData <- list(
     depot = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -126,7 +128,7 @@ Kathman_2022_bentracimab <- function() {
 
     # Ticagrelor active metabolite (TAM)
     lcl_tam <- 1.93; label("TAM clearance at WT = 77.5 kg (L/h)") # Kathman 2022 Table 3, CLM = EXP(THETA11 + THETA10*(LOG(WT)-4.35)), THETA11 = 1.93
-    e_wt_cl_tam <- 1.31; label("Power exponent of body weight on TAM clearance (unitless)") # Kathman 2022 Table 3, THETA10 = 1.31
+    cov_wt_cl_tam <- 1.31; label("Power exponent of body weight on TAM clearance (unitless)") # Kathman 2022 Table 3, THETA10 = 1.31
     lvc_tam <- fixed(1.95); label("TAM central volume VM1 (L)") # Kathman 2022 Table 3, VM1 = EXP(1.95), 'Fixed in model'
     lvp_tam <- fixed(3.74); label("TAM peripheral volume VM2 (L)") # Kathman 2022 Table 3, VM2 = EXP(3.74), 'Fixed in model'
     lq_tam <- fixed(1.48); label("TAM intercompartmental clearance Q2M (L/h)") # Kathman 2022 Table 3, Q2M = EXP(1.48), 'Fixed in model'
@@ -146,7 +148,7 @@ Kathman_2022_bentracimab <- function() {
     lkd <- fixed(-4); label("Equilibrium dissociation constant Kd setting the plasma-complex off-rate Koff = Kon * Kd (nmol/L)") # Kathman 2022 Table 3, Kd = EXP(-4), 'Fixed in model' (from the preclinical model, reference 11)
     lkd2 <- 2.04; label("Dissociation constant Kd2 setting the release rate from the delayed complex pools Koff2 = Kon * Kd2 (nmol/L)") # Kathman 2022 Table 3, Kd2 = EXP(THETA3), THETA3 = 2.04
     lktr <- -1.22; label("Transfer rate constant of the plasma complexes into the delayed complex pools at WT = 77.5 kg, Ktr (1/h)") # Kathman 2022 Table 3, Ktr = EXP(THETA4 + THETA13*(LOG(WT)-4.35)), THETA4 = -1.22
-    e_wt_ktr <- 1.46; label("Power exponent of body weight on Ktr (unitless)") # Kathman 2022 Table 3, THETA13 = 1.46
+    cov_wt_ktr <- 1.46; label("Power exponent of body weight on Ktr (unitless)") # Kathman 2022 Table 3, THETA13 = 1.46
 
     # PB2452-stimulated TICA -> TAM metabolism
     lemax_fm <- 2.98; label("Maximal fractional increase of fm driven by uncomplexed PB2452, Emaxf (unitless)") # Kathman 2022 Table 3, Emaxf = EXP(THETA6), THETA6 = 2.98
@@ -157,7 +159,7 @@ Kathman_2022_bentracimab <- function() {
     lec50 <- 10.6; label("Uncomplexed TICA concentration at half-maximal PRU inhibition, EC50 (nmol/L)") # Kathman 2022 Table 3, EC50 = EXP(THETA1), THETA1 = 10.6
     lemax <- fixed(-0.1); label("Maximal fractional PRU inhibition by TICA, Emax (unitless)") # Kathman 2022 Table 3, Emax = EXP(-0.1) (90%), 'Fixed in model'
     lec50_tam <- 4.59; label("Uncomplexed TAM concentration at half-maximal PRU inhibition at WT = 77.5 kg, EC502 (nmol/L)") # Kathman 2022 Table 3, EC502 = EXP(THETA8 + THETA12*(LOG(WT)-4.35)), THETA8 = 4.59 (98.5 nmol/L, Discussion)
-    e_wt_ec50_tam <- -0.965; label("Power exponent of body weight on EC502 (unitless)") # Kathman 2022 Table 3, THETA12 = -0.965
+    cov_wt_ec50_tam <- -0.965; label("Power exponent of body weight on EC502 (unitless)") # Kathman 2022 Table 3, THETA12 = -0.965
     lemax_tam <- 0.0181; label("Maximal fractional PRU inhibition by TAM, Emax2 (unitless)") # Kathman 2022 Table 3, Emax2 = EXP(THETA9), THETA9 = 0.0181
     hill <- fixed(2); label("Hill coefficient of the TICA and TAM effects on PRU (unitless)") # Kathman 2022 Results: Hill coefficients 'were all set equal to 2'; Supplementary Material S1 '**2'
 
@@ -203,7 +205,7 @@ Kathman_2022_bentracimab <- function() {
     q <- exp(lq + etalq)
 
     # TAM; weight enters as (log(WT) - 4.35), i.e. (WT / 77.5)^theta
-    cl_tam <- exp(lcl_tam + e_wt_cl_tam * (log(WT) - 4.35) + etalcl_tam)
+    cl_tam <- exp(lcl_tam + cov_wt_cl_tam * (log(WT) - 4.35) + etalcl_tam)
     vc_tam <- exp(lvc_tam)
     vp_tam <- exp(lvp_tam + etalvp_tam)
     q_tam <- exp(lq_tam)
@@ -219,7 +221,7 @@ Kathman_2022_bentracimab <- function() {
     k1_tam <- exp(lk1_tam + etalk1_tam)
     kd <- exp(lkd)
     kd2 <- exp(lkd2 + etalkd2)
-    ktr <- exp(lktr + e_wt_ktr * (log(WT) - 4.35) + etalktr)
+    ktr <- exp(lktr + cov_wt_ktr * (log(WT) - 4.35) + etalktr)
     # Both off-rates use the TICA association constant Kon, including the TAM
     # complexes (Supplementary Material S1: koff = kon*Kd, koff2 = kon*Kd2).
     k2 <- k1 * kd
@@ -228,7 +230,7 @@ Kathman_2022_bentracimab <- function() {
     # PD
     ec50 <- exp(lec50 + etalec50)
     emax <- exp(lemax)
-    ec50_tam <- exp(lec50_tam + e_wt_ec50_tam * (log(WT) - 4.35) + etalec50_tam)
+    ec50_tam <- exp(lec50_tam + cov_wt_ec50_tam * (log(WT) - 4.35) + etalec50_tam)
     emax_tam <- exp(lemax_tam + etalemax_tam)
     emax_fm <- exp(lemax_fm + etalemax_fm)
     ec50_fm <- exp(lec50_fm + etalec50_fm)

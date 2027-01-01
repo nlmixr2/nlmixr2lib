@@ -1,0 +1,29 @@
+names:
+- PANSS_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Subject''s observed Positive and Negative Syndrome Scale (PANSS) total
+  score at the baseline / randomisation visit (30 items scored 1-7, total 30-210;
+  higher is more severe schizophrenia), carried into a model as a time-fixed per-subject
+  covariate on PD parameters. Distinct from the model''s own estimated baseline parameter
+  for the same endpoint (`bl` / `lbl` with IIV), which predicts the score rather than
+  recording it. Units: PANSS points (30-210).'
+source_aliases:
+- alias: BLPANSS
+  note: '`BLPANSS` -- the `$INPUT` column in the Lindauer 2025 supplemental control
+    stream (`TDBLPANSS = (1 + THETA(12) * (BLPANSS - 95))`).'
+  from: bullet
+example_models:
+- Lindauer_2025_risperidone_panss.R
+- Periclou_2020_cariprazine_panss.R
+notes: 'Reference: enters as a centred linear term `1 + cov_panss_bl_<param> * (PANSS_BL
+  - <ref>)`. Reference value observed: 95 points (Lindauer 2025 PRISMA-3 cohort median).
+  Member of the `_BL` per-subject-baseline instrument-readout family (`IPSS_BL`, `DSST_BL`,
+  `QTC_BL`, `CRT_BL`): an observed pre-treatment readout of the same instrument the
+  model predicts as its `panss` output. A screening-visit PANSS, if ever needed, must
+  be a separate canonical, never overloaded onto this one. PANSS subscale baselines
+  would take `PANSS_POS_BL` / `PANSS_NEG_BL` / `PANSS_GEN_BL`.'
+gloss: canonical for per-subject baseline Positive and Negative Syndrome Scale total
+  score
+section: Molecule-level physicochemical / developability attributes

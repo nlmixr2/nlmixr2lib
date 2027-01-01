@@ -1,0 +1,19 @@
+names:
+- TRT_PF06439535
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject received PF-06439535
+  (Pfizer''s bevacizumab biosimilar, approved as Zirabev / bevacizumab-bvzr), 0 =
+  the subject received reference bevacizumab sourced from the European Union (Avastin).
+  A patient-level randomised-treatment indicator.'
+reference_category: 0 (bevacizumab-EU, the reference product).
+example_models: Li_2020_bevacizumab.R
+notes: 'Specific scope; sibling of `TRT_SB16` in the `TRT_<product>` family, named
+  for the development code because both arms receive bevacizumab. **This indicator
+  carries a deliberately non-significant effect**: Li 2020 retained drug product in
+  the final model to quantify similarity even though the stepwise covariate search
+  did not select it (Table 2 footnote b); both 95% bootstrap CIs include unity. Consumers
+  reproducing the typical bevacizumab-EU patient should leave it at 0.'
+gloss: canonical for PF-06439535 bevacizumab-biosimilar treatment-arm indicator
+section: Formulation / assay / study

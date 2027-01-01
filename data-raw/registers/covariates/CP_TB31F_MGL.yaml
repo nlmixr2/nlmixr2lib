@@ -1,0 +1,29 @@
+names:
+- CP_TB31F_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Concentration of the transmission-blocking anti-Pfs48/45 monoclonal antibody
+  TB31F in a participant's serum sample, supplied as a covariate column rather than
+  computed from a coupled PK model. Used where the serum is fed to mosquitoes together
+  with *Plasmodium falciparum* gametocytes in a standard membrane feeding assay (SMFA)
+  and the outcome is the oocyst count per dissected mosquito.
+source_aliases:
+- alias: CONC
+  note: '`CONC` (Challenger 2023 final pharmacodynamic NONMEM control stream, Supplementary
+    Material; values in mg/L).'
+  from: bullet
+example_models: Challenger_2023_tb31f_oocyst.R
+notes: 'Reference: enters the sigmoid inhibition `TRA = CP_TB31F_MGL^hill / (CP_TB31F_MGL^hill
+  + ic50^hill)` that scales the mean oocyst count, `lambda = rbase * (1 - TRA)`. Set
+  to 0 for pre-dose (drug-free) serum. Reference values observed: concentrations up
+  to about 15 mg/L in the first-in-human trial (Challenger 2023 Figure 3A); the fitted
+  IC50 is 2.18 mg/L and 80% TRA is reached at 3.43 mg/L. Specific scope; TB31F-specific.
+  Same `CP_<drug>_<units>` family as `CP_MGL`, whose entry asks for a drug-specific
+  name for each new drug. The matrix is the participant''s serum as fed in the assay,
+  not a plasma sample taken for PK; the companion PK model `Challenger_2023_tb31f.R`
+  computes the corresponding serum concentration as `Cc`, so a coupled simulation
+  can pass `Cc` into this column.'
+gloss: canonical for the TB31F serum concentration in a standard membrane feeding
+  assay, as the driver of a transmission-reducing-activity model
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,21 @@
+names:
+- BMI_FOR_AGE_THIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = the child or adolescent falls in the thinness category of the WHO
+  BMI-for-age reference (BMI-for-age z-score below -2 SD); 0 = otherwise. One of two
+  indicators decomposing a three-level BMI-for-age category (`BMI_FOR_AGE_THIN` /
+  `BMI_FOR_AGE_OVERWEIGHT`); both 0 is the normal-BMI-for-age reference.
+reference_category: 0 (normal BMI-for-age, when `BMI_FOR_AGE_OVERWEIGHT` is also 0).
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2021_atazanavir_vf_bmi.R
+notes: A categorised form of `BMIZ`. Use `BMIZ` when the paper models the continuous
+  z-score; use these indicators when it models the WHO category. The WHO cut-offs
+  are -2 SD (thinness) and +1 SD (overweight) for ages 5-19 years; record in the model's
+  `covariateData` notes if the paper defines the categories differently. The name
+  is spelled out, following the standing preference for new canonicals. Ratified by
+  the maintainers with the Ngara 2020 extraction.
+gloss: canonical for WHO BMI-for-age thinness category indicator
+section: Nutritional status

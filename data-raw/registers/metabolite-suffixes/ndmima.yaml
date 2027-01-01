@@ -1,0 +1,32 @@
+names:
+- ndmima
+role: N-desmethyl imatinib (CGP74588), the main circulating imatinib metabolite, formed
+  by CYP3A4/CYP3A5-mediated oxidative N-demethylation of the piperazine methyl group;
+  Said 2025 describes it as the sole active metabolite and names CYP3A4 and CYP2C8
+  as the forming enzymes. Pharmacologically active with BCR-ABL1 inhibitory potency
+  comparable to the parent, and typically present at 10-20 percent of parent plasma
+  concentrations at steady state, so imatinib therapeutic-drug-monitoring analyses
+  frequently quantify both analytes. Used as a compartment / parameter / residual-SD
+  suffix in joint parent-plus-metabolite popPK models that follow imatinib and the
+  metabolite in plasma simultaneously.
+source_aliases:
+- alias: CGP74588
+  note: '`CGP74588` -- the Novartis compound code, used interchangeably with the chemical
+    name in the imatinib literature.'
+  from: bullet
+example_models:
+- Petain_2008_imatinib.R
+- MenonAndersen_2009_imatinib.R
+- Said_2025_imatinib.R
+notes: Follows the `ndm<drug>` contraction established by `ndmsel` (N-desmethyl-selumetinib,
+  standardised from `ndsel` on 2026-06-19) rather than a bare `ndi`, so the suffix
+  reads as `n-desmethyl-ima`. The maintainers also ruled out `dmima`, the contraction
+  of Said 2025's printed `DM-imatinib`, because it drops the N-desmethyl marker that
+  the `ndmsel` standardisation introduced, and `ndmi`, because it contracts the drug
+  to a single letter. Both founding models parameterise the metabolite as apparent
+  with respect to the unidentifiable fraction metabolized (`CLm/fm`, `V1m/fm`), so
+  `central_ndmima` holds an fm-scaled amount; the predicted metabolite concentration
+  is nonetheless the true one, because the same `fm` divides both the clearance and
+  the volume.
+gloss: canonical N-desmethyl-imatinib suffix
+section: Metabolite / sibling-drug / payload suffixes

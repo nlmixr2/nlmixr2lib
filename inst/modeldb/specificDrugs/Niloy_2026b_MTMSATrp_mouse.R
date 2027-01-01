@@ -26,6 +26,8 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
   vignette <- "Niloy_2026b_MTMSATrp_mouse"
   units <- list(time = "h", dosing = "mg/kg", concentration = "ng/mL", tumor = "mm^3")
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     central = list(analyte = "MTMSATrp", units = "mg/kg", specimen = "plasma", verified = TRUE),
     tumor_size = list(analyte = "TC-32 xenograft tumor volume", units = "mm^3", specimen = "tumor", verified = TRUE)
@@ -113,14 +115,14 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     lcl <- fixed(log(39.18)); label("Apparent clearance at the 3 mg/kg reference dose, taken from the Niloy 2026 PK model (mL/h/kg)") # Niloy 2026 Res Sq Table 1: CL = 39.18
     lvc <- fixed(log(53.06)); label("Volume of distribution, taken from the Niloy 2026 PK model (mL/kg)") # Niloy 2026 Res Sq Table 1: V = 53.06
-    e_cohdose_cl <- fixed(-0.30); label("Dose (mg/kg) power exponent on clearance, taken from the Niloy 2026 PK model (unitless)") # Niloy 2026 Res Sq Table 1: beta = -0.30
+    cov_cohdose_cl <- fixed(-0.30); label("Dose (mg/kg) power exponent on clearance, taken from the Niloy 2026 PK model (unitless)") # Niloy 2026 Res Sq Table 1: beta = -0.30
 
     # ------------------------------------------------------------
     # Simeoni TGI model -- Table 1 (estimates in 1/h, mm^3/h, mL/ng/h)
     # ------------------------------------------------------------
-    ltumorExpGrowth <- log(0.0063); label("Exponential tumor growth rate lambda0 (1/h)") # Table 1: lambda0 = 0.0063 (RSE 8.56)
-    ltumorLinGrowth <- log(5.93); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table 1: lambda1 = 5.93 (RSE 11.8)
-    ldrugSlope <- log(0.000024); label("Linear tumor kill rate constant k (mL/ng/h)") # Table 1: k = 0.000024 (RSE 13.4)
+    ltumor_exp_growth <- log(0.0063); label("Exponential tumor growth rate lambda0 (1/h)") # Table 1: lambda0 = 0.0063 (RSE 8.56)
+    ltumor_lin_growth <- log(5.93); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table 1: lambda1 = 5.93 (RSE 11.8)
+    ldrug_slope <- log(0.000024); label("Linear tumor kill rate constant k (mL/ng/h)") # Table 1: k = 0.000024 (RSE 13.4)
     psi <- fixed(20); label("Exponent of the exponential-to-linear growth switch psi (unitless)") # Eq. 1 and Fig. 1: exponent 20 and 1/20 are constants
 
     # ------------------------------------------------------------
@@ -128,18 +130,18 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     llambda <- log(703.17); label("Typical log-logistic scale Te,pop (median event time at median covariates and zero exposure) (h)") # Table 2: Te = 703.17 (RSE 4.72)
     lgamma <- fixed(log(4)); label("Log-logistic shape s (unitless)") # Table 2: s = 4, not estimated; Table S6 note: s not identifiable
-    e_tumorExpGrowth_lambda <- -0.75; label("Coefficient of median-normalized lambda0 on the TTE scale (unitless)") # Table 2: beta_lambda0 = -0.75 (RSE 8.3)
-    e_tumorLinGrowth_lambda <- -0.46; label("Coefficient of median-normalized lambda1 on the TTE scale (unitless)") # Table 2: beta_lambda1 = -0.46 (RSE 17.9)
-    e_cav_lambda <- 0.63; label("Coefficient of median-normalized regimen average concentration on the TTE scale (unitless)") # Table 2: beta_Cavg = 0.63 (RSE 10.4)
+    cov_tumorExpGrowth_lambda <- -0.75; label("Coefficient of median-normalized lambda0 on the TTE scale (unitless)") # Table 2: beta_lambda0 = -0.75 (RSE 8.3)
+    cov_tumorLinGrowth_lambda <- -0.46; label("Coefficient of median-normalized lambda1 on the TTE scale (unitless)") # Table 2: beta_lambda1 = -0.46 (RSE 17.9)
+    cov_cav_lambda <- 0.63; label("Coefficient of median-normalized regimen average concentration on the TTE scale (unitless)") # Table 2: beta_Cavg = 0.63 (RSE 10.4)
 
     # ------------------------------------------------------------
     # IIV. Table 1 and Table 2 report omega (SD of the log-normal
     # random effect) followed by the %CV, e.g. 0.85 (102.82):
     # sqrt(exp(0.85^2) - 1) = 1.029. Variance = omega^2.
     # ------------------------------------------------------------
-    etaltumorExpGrowth ~ 0.7225 # Table 1: omega lambda0 = 0.85 (CV 102.82); 0.85^2
-    etaltumorLinGrowth ~ 0.5329 # Table 1: omega lambda1 = 0.73 (CV 83.39); 0.73^2
-    etaldrugSlope ~ 0.7569 # Table 1: omega k = 0.87 (CV 106.68); 0.87^2
+    etaltumor_exp_growth ~ 0.7225 # Table 1: omega lambda0 = 0.85 (CV 102.82); 0.85^2
+    etaltumor_lin_growth ~ 0.5329 # Table 1: omega lambda1 = 0.73 (CV 83.39); 0.73^2
+    etaldrug_slope ~ 0.7569 # Table 1: omega k = 0.87 (CV 106.68); 0.87^2
     etallambda ~ 0.001849 # Table 2: omega Te = 0.043 (CV 4.26); 0.043^2
 
     # ------------------------------------------------------------
@@ -157,7 +159,7 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     cohdose_cl <- COHDOSE
     if (COHDOSE <= 0) cohdose_cl <- 3
-    cl <- exp(lcl) * (cohdose_cl / 3)^e_cohdose_cl
+    cl <- exp(lcl) * (cohdose_cl / 3)^cov_cohdose_cl
     vc <- exp(lvc)
     kel <- cl / vc
 
@@ -168,9 +170,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     # 2. Simeoni TGI (Eq. 1) with a direct linear kill term
     # ------------------------------------------------------------
-    tumorExpGrowth <- exp(ltumorExpGrowth + etaltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth + etaltumorLinGrowth)
-    drugSlope <- exp(ldrugSlope + etaldrugSlope)
+    tumorExpGrowth <- exp(ltumor_exp_growth + etaltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
+    drugSlope <- exp(ldrug_slope + etaldrug_slope)
 
     growth <- tumorExpGrowth * tumor_size / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^psi)^(1 / psi)
     d/dt(tumor_size) <- growth - drugSlope * Cc * tumor_size
@@ -194,9 +196,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     med_cav <- 393.7
 
     lambda <- exp(llambda + etallambda) *
-      exp(e_tumorExpGrowth_lambda * (tumorExpGrowth / med_tumorExpGrowth - 1)) *
-      exp(e_tumorLinGrowth_lambda * (tumorLinGrowth / med_tumorLinGrowth - 1)) *
-      exp(e_cav_lambda * CAV / med_cav)
+      exp(cov_tumorExpGrowth_lambda * (tumorExpGrowth / med_tumorExpGrowth - 1)) *
+      exp(cov_tumorLinGrowth_lambda * (tumorLinGrowth / med_tumorLinGrowth - 1)) *
+      exp(cov_cav_lambda * CAV / med_cav)
     gamma <- exp(lgamma)
 
     # Closed-form log-logistic survival; shape 4 > 1 so the hazard is 0 at t = 0

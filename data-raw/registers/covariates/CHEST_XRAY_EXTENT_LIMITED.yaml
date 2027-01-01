@@ -1,0 +1,19 @@
+names:
+- CHEST_XRAY_EXTENT_LIMITED
+type: binary
+scope: specific
+units: (binary)
+description: Limited extent of disease on the baseline chest radiograph (1 = lesions
+  involve less than one quarter of the lung area, 0 = otherwise) The lowest level
+  of the three-level US TB Trials Consortium radiographic-extent scale (limited <
+  25%, moderate 25-49%, extensive >= 50%).
+reference_category: 0 (moderate extent, 25-49% of the lung, the most common level)
+  both 0 is moderate extent, the most common level in TB Trials Consortium Studies
+  29 and 29X (43%).
+example_models: Gewitz_2021_rifampicin_ttp.R
+notes: Table 2 'radiographic extent 1' (limited), multiplies the maximum TTP by 1.725.
+  Mutually exclusive with CHEST_XRAY_EXTENT_EXTENSIVE; both 0 is moderate extent (Table
+  2 '2 (ref)'). Table 1 footnote c defines the three levels. Distinct from `LUNG_CAVITY`
+  (presence of cavities, not the lung area involved).
+gloss: canonical for limited radiographic extent of pulmonary tuberculosis
+section: Infectious disease

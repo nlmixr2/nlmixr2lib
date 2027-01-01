@@ -68,7 +68,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lmtt` (MTT)         | log(1.31) | Table 3 "MTT = 1.31 h" (RSE 12.6%) |
 | `lka` (ka)           | log(0.128) | Table 3 "KA = 0.128 1/h" (RSE 8.7%) |
-| `lnn` (NN)           | log(5.21) | Table 3 "NN = 5.21" (RSE 20.5%) |
+| `lntr` (NN)           | log(5.21) | Table 3 "NN = 5.21" (RSE 20.5%) |
 | `lcl` (CL/F BDQ)     | log(2.96) | Table 3 "CL = 2.96 L/h" (RSE 9.5%) |
 | `lvc` (V/F BDQ)      | log(17.3) | Table 3 "V = 17.3 L" (RSE 18.7%) |
 | `lq` (Q1/F BDQ)      | log(5.01) | Table 3 "Q1 = 5.01 L/h" (RSE 8.3%) |
@@ -83,10 +83,10 @@ collects them in one place for review.
 | `lvc_m3` (V_M3)      | log(11.2) | Table 3 "V M3 = 11.2 L" (RSE 44.7%) |
 | `lq_m3` (Q_M3)       | log(106)  | Table 3 "Q M3 = 106 L/h" (RSE 9.9%) |
 | `lvp_m3` (VP_M3)     | log(2680) | Table 3 "VP M3 = 2,680 L" (RSE 13.6%) |
-| `e_wt_cl_q`          | fixed(0.75) | Results "Allometric scaling of disposition parameters with fixed coefficients improved the fit markedly (0.75 for clearances and 1 for volumes; estimation of the coefficients did not significantly improve the fit further)" |
-| `e_wt_vc_vp`         | fixed(1)    | same Results sentence |
-| `e_efv_cl`           | 2.07 | Table 3 "EFV EFF BDQ and M2 = 2.07" (RSE 3.6%) |
-| `e_efv_cl_m3`        | 1.12 | Table 3 "EFV EFF M3 = 1.12" (RSE 3.6%) |
+| `cov_wt_cl_q`          | fixed(0.75) | Results "Allometric scaling of disposition parameters with fixed coefficients improved the fit markedly (0.75 for clearances and 1 for volumes; estimation of the coefficients did not significantly improve the fit further)" |
+| `cov_wt_vc_vp`         | fixed(1)    | same Results sentence |
+| `cov_efv_cl`           | 2.07 | Table 3 "EFV EFF BDQ and M2 = 2.07" (RSE 3.6%) |
+| `cov_efv_cl_m3`        | 1.12 | Table 3 "EFV EFF M3 = 1.12" (RSE 3.6%) |
 | Block IIV (CL, CL_M2, CL_M3) | var 0.054648, 0.034734, 0.086178; corr +0.296, -0.129, +0.713 | Table 3 BSV CL = 23.7% CV, BSV CL_M2 = 18.8% CV (corr with CL = +29.6%), BSV CL_M3 = 30.0% CV (corr with CL = -12.9%, corr with CL_M2 = +71.3%) |
 | `etalvc` (BSV V)       | 0.113075 | Table 3 BSV V = 34.6% CV (RSE 32%) |
 | `etalq` (BSV Q1)       | 0.034371 | Table 3 BSV Q1 = 18.7% CV (RSE 15%) |
@@ -539,7 +539,7 @@ correct asymptotic comparison.
   population-typical at the unspecified reference weight).
 - **F = 1 anchor for the F-relative parameterisation.** Svensson 2013
   Table 3 footnote b explicitly states "Estimated with typical value of F
-  fixed to 1". Setting F = 1 inside `transit(nn, mtt, 1)` preserves the
+  fixed to 1". Setting F = 1 inside `transit(ntr, mtt, 1)` preserves the
   apparent F-relative parameter values directly; simulated bedaquiline
   mass in the central compartment represents the F-apparent mass and
   concentrations represent F-apparent (= observed) plasma concentrations.

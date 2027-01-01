@@ -1,0 +1,24 @@
+kind: enumeration
+pattern:
+- prob_modified_rankin0 ... prob_modified_rankin5, prob_modified_rankin_le0 ... prob_modified_rankin_le4
+role: Probabilities (0..1) attached to the modified Rankin Scale (mRS) of global disability
+  after stroke, 0 (no symptoms) to 6 (death). `prob_modified_rankin<k>` is the probability
+  of grade exactly `k`; `prob_modified_rankin_le<k>` is the cumulative probability
+  of grade `k` or better (lower). Output by an ordered-categorical (proportional-odds)
+  model.
+example_models: Park_2021_acute_ischemic_stroke_mrs.R
+notes: 'Probability outputs in `[0, 1]`. Members of the `prob_<endpoint>` family and
+  validated by `probOutputRegex` rather than by enumeration, but documented here because
+  the suffix conventions and the pooling are load-bearing. **`_le<k>` is cumulative
+  and `<k>` bare is exact**; the bare form is the difference of adjacent cumulative
+  forms. **Lower is better**: `prob_modified_rankin_le2` is the conventional "functional
+  independence" (mRS 0-2) endpoint and `prob_modified_rankin_le1` the "excellent outcome"
+  (mRS 0-1) endpoint, and both rise as a patient recovers. When grades 5 and 6 are
+  pooled the highest exact output (`prob_modified_rankin5`) holds the pooled 5-6 probability
+  and must be documented as such in the model; a model that keeps death separate adds
+  `prob_modified_rankin6` and `prob_modified_rankin_le5`. A source parameterised on
+  the upper tail, `logit P(mRS >= m)`, is translated with `P(mRS <= m - 1) = 1 - P(mRS
+  >= m)`, which flips the sign of every cutpoint. Distinct from `mrsscfb` (the modified
+  Rodnan skin score) despite the shared abbreviation.'
+gloss: canonical modified Rankin Scale category and cumulative probability outputs
+section: Survival / dropout cumulative-hazard compartments

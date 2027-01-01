@@ -1,0 +1,23 @@
+names:
+- CONMED_CHOP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the regimen includes CHOP (cyclophosphamide, doxorubicin/hydroxydaunorubicin,
+  vincristine, prednisone) or a CHOP-like variant, 0 = otherwise.
+reference_category: 0 (no CHOP or CHOP-like backbone).
+example_models:
+- Jamois_2019_obinutuzumab.R
+- Li_2017_nhl_pfs_mbma.R
+- Gibiansky_2019_obinutuzumab.R
+notes: 'A regimen-composite indicator in the `CONMED_<regimen>` sub-family alongside
+  `CONMED_AVD` and `CONMED_EOX`, not a single-INN column. **`CHOP-like` is deliberately
+  pooled with CHOP** because that is how the founding source modelled it: Li 2017
+  Methods defines CHOP-like as a regimen sharing 3 of the 4 CHOP drugs, and no finer
+  decomposition is recoverable from the paper. A model needing a strict-CHOP-only
+  column must register a separate canonical rather than narrowing this one. Not mutually
+  exclusive with `CONMED_RITUX`: an R-CHOP arm carries both at 1 and receives both
+  coefficients additively. Distinct from `CONMED_DOXORUBICIN` and `CONMED_EPIRUBICIN`,
+  which record a single anthracycline rather than the four-drug regimen.'
+gloss: canonical for concomitant CHOP or CHOP-like chemotherapy backbone indicator
+section: Concomitant / prior medication

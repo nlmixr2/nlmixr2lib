@@ -123,7 +123,7 @@ the simulated objective response rates (ORR, RECIST 1.1) were 8.2, 5.2 and
 | 10 constant compartments (`vol_*`) | SBML export `listOfCompartments` |
 | Model parameters (`ini()`; value and unit in each line's comment) | SBML export `listOfParameters`; Supplementary Table S2 (atezolizumab-related variables) and Table S3 (sensitivity-analysis baselines) where printed |
 | `K_PD1_PDLX` = 250 complexes | Table S2, `K_PD1_PDLX_CC` = `K_PD1_PDLX_APC` = 250 molecule |
-| `delta_PDL2` = 1 | Supplementary Eqs 10-11 (sampled on 0-1); the export's Hill rules carry no weight |
+| `delta_pdl2` = 1 | Supplementary Eqs 10-11 (sampled on 0-1); the export's Hill rules carry no weight |
 | Checkpoint Hill terms `H_PD1_C1`, `H_PD1_APC` | Supplementary Eqs 6-11 |
 | T cell proliferation limited by `1 - H_PD1_APC` (`v9`, `v29`) | Supplementary Eq 12; SBML reactions 9 and 29 |
 | Teff killing of cancer cells (`v24`, `R_Tcell`) | Supplementary Eqs 13-14; SBML reaction 24 |
@@ -276,7 +276,7 @@ stopifnot(
 PK.** The figure starts at 358 ug/mL, which implies a central volume of about
 3.3 L (the same 3.3 L follows from the 1, 3, 10 and 15 mg/kg curves at 70 kg),
 then shows a distribution phase and a slow terminal phase. The export's central
-compartment is 5 L (`vol_V_C`), its central-peripheral flow
+compartment is 5 L (`vol_v_c`), its central-peripheral flow
 `q_P_atezolizumab` is 7e-8 mL/s (6e-6 L/day, so there is effectively no
 peripheral distribution) and its elimination rate `k_cl_atezolizumab` is
 0.003/h; the simulated profile therefore starts at 240 ug/mL and declines
@@ -373,7 +373,7 @@ ggplot(arms, aes(day, pct_change, colour = arm)) +
 # Tumour mutational burden (Figures 2, 3A and 7B)
 
 The paper identifies tumour mutational burden -- in the model, the number of
-tumour-specific T cell clones `n_T1_clones` -- as the strongest predictor of
+tumour-specific T cell clones `n_t1_clones` -- as the strongest predictor of
 response under every regimen (partial rank correlation with tumour volume in
 Figure 2; ROC analysis in Figure 7A). In Figure 7B the ORR of patient
 subcohorts is close to 0 percent until the TMB exceeds about 76 and close to
@@ -383,7 +383,7 @@ The reference patient is re-run across that range.
 ```{r tmb}
 tmb_levels <- c(10, 80, 200, 500, 1000)
 tmb <- bind_rows(lapply(tmb_levels, function(n) {
-  p <- pct400(c(n_T1_clones = n))
+  p <- pct400(c(n_t1_clones = n))
   data.frame(tmb = n, arm = names(p), pct_end = unname(p))
 })) |>
   mutate(arm = factor(arm, levels = names(arm_def)[-1]))
@@ -430,9 +430,9 @@ the combination.
 
 ```{r cea}
 cea_levels <- c(1000, 20000, 300000) # Table S3 range and baseline
-cea <- sapply(cea_levels, function(v) pct400(c(n_T1_clones = 500, C1_CEA_total = v), arms = "Combination"))
+cea <- sapply(cea_levels, function(v) pct400(c(n_t1_clones = 500, c1_cea_total = v), arms = "Combination"))
 gr_levels <- c(0.005, 0.01)
-gr <- sapply(gr_levels, function(v) pct400(c(n_T1_clones = 500, k_C1_growth = v), arms = "Combination"))
+gr <- sapply(gr_levels, function(v) pct400(c(n_t1_clones = 500, k_c1_growth = v), arms = "Combination"))
 data.frame(
   scenario = c(paste("CEA", cea_levels, "per cell"), paste("growth rate", gr_levels, "1/day")),
   pct_end = c(cea, gr)
@@ -451,9 +451,9 @@ can matter much more, because PD-L2 is the part of the checkpoint signal that
 atezolizumab leaves untouched:
 
 ```{r delta}
-dl <- sapply(c(0, 1), function(d) pct400(c(n_T1_clones = 500, delta_PDL2 = d), arms = "Atezolizumab"))
+dl <- sapply(c(0, 1), function(d) pct400(c(n_t1_clones = 500, delta_pdl2 = d), arms = "Atezolizumab"))
 data.frame(delta = c(0, 1), pct_end = dl) |>
-  dplyr::rename("delta_PDL2" = delta, "Change in diameter at day 400 under atezolizumab, TMB 500 (%)" = pct_end) |>
+  dplyr::rename("delta_pdl2" = delta, "Change in diameter at day 400 under atezolizumab, TMB 500 (%)" = pct_end) |>
   knitr::kable(digits = 1)
 stopifnot(dl[1] < dl[2] - 50)
 ```
@@ -470,13 +470,13 @@ its Figure 7B. This is why the printed baselines are packaged.
 
 ```{r deposit}
 deposit <- c(
-  k_Treg = 2, C_PDL1_total = 4e5, r_PDL2C = 0.05, r_PDL2APC = 0.05,
-  T1_CD3_total = 62000, T0_CD3_total = 62000,
-  Chi_CEA_cibis = 0.333333330953227e8, # 0.3333 1/nm in 1/dm
-  K_PD1_PDLX = 6 * 37.8 # PD1_50 = 6 molecule/um^2 over the 37.8 um^2 synapse
+  k_treg = 2, c_pdl1_total = 4e5, r_pdl2c = 0.05, r_pdl2apc = 0.05,
+  t1_cd3_total = 62000, t0_cd3_total = 62000,
+  chi_cea_cibis = 0.333333330953227e8, # 0.3333 1/nm in 1/dm
+  k_pd1_pdlx = 6 * 37.8 # PD1_50 = 6 molecule/um^2 over the 37.8 um^2 synapse
 )
 dep <- bind_rows(lapply(c(80, 500, 1000), function(n) {
-  p <- pct400(c(deposit, n_T1_clones = n))
+  p <- pct400(c(deposit, n_t1_clones = n))
   data.frame(tmb = n, arm = names(p), pct_end = unname(p))
 }))
 dep |>
@@ -496,13 +496,13 @@ ODE system, so it is checked tightly on the combination arm.
 combo <- arms |> filter(arm == "Combination")
 ini_val <- function(nm) mod$iniDf$est[mod$iniDf$name == nm]
 syn_area <- 37.8 # um^2, Teff-cancer cell synapse
-pdl1_0 <- ini_val("C_PDL1_total") / 897.270277791781 * syn_area # per cell / A_cell * synapse area
+pdl1_0 <- ini_val("c_pdl1_total") / 897.270277791781 * syn_area # per cell / A_cell * synapse area
 pdl1_tot <- with(combo, q_syn_T1_C1_PDL1 + q_syn_T1_C1_PD1_PDL1 + q_syn_T1_C1_PDL1_aPDL1 +
   2 * q_syn_T1_C1_PDL1_aPDL1_PDL1)
-cea_0 <- ini_val("C1_CEA_total") / 1063.61760879936 * 75.6 # per cell / SA_cell * TCE synapse area
+cea_0 <- ini_val("c1_cea_total") / 1063.61760879936 * 75.6 # per cell / SA_cell * TCE synapse area
 cea_tot <- with(combo, q_TCEsyn_T1_C1_CEA + q_TCEsyn_T1_C1_CEA_cibis + 2 * q_TCEsyn_T1_C1_CEA_cibis_CEA +
   q_TCEsyn_T1_C1_CEA_cibis_CD3 + 2 * q_TCEsyn_T1_C1_CEA_cibis_CEA_CD3)
-cd3_0 <- ini_val("T1_CD3_total") / 151.310411930437 * 75.6
+cd3_0 <- ini_val("t1_cd3_total") / 151.310411930437 * 75.6
 cd3_tot <- with(combo, q_TCEsyn_T1_C1_CD3 + q_TCEsyn_T1_C1_CD3_cibis + q_TCEsyn_T1_C1_CEA_cibis_CD3 +
   q_TCEsyn_T1_C1_CEA_cibis_CEA_CD3)
 dev <- c(
@@ -519,35 +519,35 @@ stopifnot(all(dev < 1e-4))
 * **Values that differ between the printed tables and the SBML export.** The
   printed baselines are used, with the export's value noted in each parameter's
   comment:
-  * `k_Treg` = 1/day (export: 2/day, outside the Table S3 range 0.1-1);
-  * `n_T1_clones` (tumour mutational burden) = 10 (export: 80);
+  * `k_treg` = 1/day (export: 2/day, outside the Table S3 range 0.1-1);
+  * `n_t1_clones` (tumour mutational burden) = 10 (export: 80);
   * `C_PDL1_total` = 160000 per cell (Tables S2 and S3; export: 400000,
     outside the Table S3 range 1-160000);
-  * `r_PDL2C` and `r_PDL2APC` = 0.065, the ratio of the Table S2 PD-L2 and
+  * `r_pdl2c` and `r_pdl2apc` = 0.065, the ratio of the Table S2 PD-L2 and
     PD-L1 totals (10400/160000 on cancer cells, 104000/1600000 on APCs; export:
     0.05). Table S3 prints a baseline of 0.1, outside its own 0-0.07 range and
     the text's 0.07 upper limit, so the Table S2 totals are taken;
   * `T1_CD3_total` and `T0_CD3_total` = 61000 per cell (Table S3, and Ma 2020a
     Table S2; export: 62000);
-  * `Chi_CEA_cibis` = lambda / `dT_syn` with lambda = 1000 (Table S3, and Ma
+  * `Chi_CEA_cibis` = lambda / `dt_syn` with lambda = 1000 (Table S3, and Ma
     2020a Tables S2 and S3; the export's 0.3333/nm corresponds to lambda = 1);
   * the PD-1 complex Hill constant is Table S2's 250 complexes per synapse
     (`K_PD1_PDLX`); the export's `PD1_50` of 6 molecules/um^2 over the 37.8
     um^2 synapse is 226.8.
 
   The scenario above shows that the export's values do not produce responders.
-* **PD-L2 weight.** The export has no delta; `delta_PDL2` = 1 reproduces it, and
+* **PD-L2 weight.** The export has no delta; `delta_pdl2` = 1 reproduces it, and
   the paper sampled delta on 0-1 only in a sensitivity rerun.
 * **Atezolizumab PK.** Not changed, although it does not reproduce
   Supplementary Figure S1 (see the PK section).
 * **Exported formulas kept as they are.** The atezolizumab concentration that
   binds PD-L1 in the Teff-APC (lymph node) synapse is the tumour concentration,
   divided by the lymph-node available fraction of cibisatamab
-  (`gamma_LN_cibis`, numerically equal to `gamma_LN_atezolizumab` = 0.2); in the
+  (`gamma_ln_cibis`, numerically equal to `gamma_ln_atezolizumab` = 0.2); in the
   Teff-cancer cell synapse it is divided by the central available fraction
-  `gamma_C_atezolizumab` rather than the tumour porosity of Supplementary Eq 3.
+  `gamma_c_atezolizumab` rather than the tumour porosity of Supplementary Eq 3.
   TCE-driven killing through the Treg-cancer cell synapse multiplies the Teff
-  count (`k_C_BTreg` term of `v24`). These are the export's rate laws and are
+  count (`k_c_btreg` term of `v24`). These are the export's rate laws and are
   reproduced exactly.
 * **Anti-PD-1 states.** The export carries anti-PD-1 binding states and
   parameters from the backbone model with the anti-PD-1 concentration `aPD1`

@@ -57,8 +57,7 @@ Kim_2025_infliximab_passot_pediatric <- function() {
       description = "Age",
       units = "years",
       type = "continuous",
-      reference_category = "age >= 15 years (multiplier 1)",
-      notes = "Entered as a dichotomy at 15 years rather than as a continuous effect, and only on Vc: the multiplier is 1 for age >= 15 years and exp(-0.396) = 0.673 for age < 15 years. This is the only covariate that distinguishes the paediatric variant of the Passot model from the adult variant. Time-invariant in the Kim 2025 validation dataset.",
+      notes = "Entered as a dichotomy at 15 years rather than as a continuous effect, and only on Vc: the multiplier is 1 for age >= 15 years and exp(-0.396) = 0.673 for age < 15 years. This is the only covariate that distinguishes the paediatric variant of the Passot model from the adult variant. Time-invariant in the Kim 2025 validation dataset. Reference: age >= 15 years (multiplier 1).",
       source_name = "AGE"
     )
   )
@@ -95,24 +94,24 @@ Kim_2025_infliximab_passot_pediatric <- function() {
 
   ini({
     # Structural parameters -- typical values before any covariate multiplier.
-    # Neither IBD subtype is a unit multiplier (see e_ibd_* below), so these are
+    # Neither IBD subtype is a unit multiplier (see cov_ibd_* below), so these are
     # not the values for a "reference patient" on their own.
     lcl <- log(0.23); label("Typical clearance before covariate effects (L/day)")   # Data S1 model #8 $THETA1 = 0.23 L/day; Table S2 "0.23"
     lvc <- log(5.2);  label("Typical central volume before covariate effects (L)")  # Data S1 model #8 $THETA2 = 5.2 L; Table S2 "5.2"
 
     # Covariate effects on CL -- identical to the adult variant.
-    e_wt_cl     <- 0.603; label("Power exponent of body weight on CL, WT/67 scaling (unitless)")                     # Data S1 model #8 $THETA3 = 0.603
-    e_sex_cl    <- 0.181; label("Log-scale male effect on CL, multiplier exp(e_sex_cl) when SEXF = 0 (unitless)")      # Data S1 model #8 $THETA4 = 0.181
-    e_ibd_cd_cl <- 0.384; label("Log-scale Crohn's disease effect on CL, multiplier exp(e_ibd_cd_cl) (unitless)")      # Data S1 model #8 $THETA5 = 0.384
-    e_ibd_uc_cl <- 0.472; label("Log-scale ulcerative colitis effect on CL, multiplier exp(e_ibd_uc_cl) (unitless)")   # Data S1 model #8 $THETA6 = 0.472
+    cov_wt_cl     <- 0.603; label("Power exponent of body weight on CL, WT/67 scaling (unitless)")                     # Data S1 model #8 $THETA3 = 0.603
+    cov_sex_cl    <- 0.181; label("Log-scale male effect on CL, multiplier exp(cov_sex_cl) when SEXF = 0 (unitless)")      # Data S1 model #8 $THETA4 = 0.181
+    cov_ibd_cd_cl <- 0.384; label("Log-scale Crohn's disease effect on CL, multiplier exp(cov_ibd_cd_cl) (unitless)")      # Data S1 model #8 $THETA5 = 0.384
+    cov_ibd_uc_cl <- 0.472; label("Log-scale ulcerative colitis effect on CL, multiplier exp(cov_ibd_uc_cl) (unitless)")   # Data S1 model #8 $THETA6 = 0.472
 
     # Covariate effects on Vc -- identical to the adult variant, plus the age
     # effect that is unique to this paediatric variant.
-    e_wt_vc     <-  0.277; label("Power exponent of body weight on Vc, WT/67 scaling (unitless)")                    # Data S1 model #8 $THETA7 = 0.277
-    e_sex_vc    <-  0.209; label("Log-scale male effect on Vc, multiplier exp(e_sex_vc) when SEXF = 0 (unitless)")     # Data S1 model #8 $THETA8 = 0.209
-    e_ibd_cd_vc <-  0.399; label("Log-scale Crohn's disease effect on Vc, multiplier exp(e_ibd_cd_vc) (unitless)")     # Data S1 model #8 $THETA9 = 0.399
-    e_ibd_uc_vc <-  0.417; label("Log-scale ulcerative colitis effect on Vc, multiplier exp(e_ibd_uc_vc) (unitless)")  # Data S1 model #8 $THETA10 = 0.417
-    e_age_vc    <- -0.396; label("Log-scale effect on Vc for age < 15 years, multiplier exp(e_age_vc) (unitless)")     # Data S1 model #8 $THETA11 = -0.396
+    cov_wt_vc     <-  0.277; label("Power exponent of body weight on Vc, WT/67 scaling (unitless)")                    # Data S1 model #8 $THETA7 = 0.277
+    cov_sex_vc    <-  0.209; label("Log-scale male effect on Vc, multiplier exp(cov_sex_vc) when SEXF = 0 (unitless)")     # Data S1 model #8 $THETA8 = 0.209
+    cov_ibd_cd_vc <-  0.399; label("Log-scale Crohn's disease effect on Vc, multiplier exp(cov_ibd_cd_vc) (unitless)")     # Data S1 model #8 $THETA9 = 0.399
+    cov_ibd_uc_vc <-  0.417; label("Log-scale ulcerative colitis effect on Vc, multiplier exp(cov_ibd_uc_vc) (unitless)")  # Data S1 model #8 $THETA10 = 0.417
+    cov_age_vc    <- -0.396; label("Log-scale effect on Vc for age < 15 years, multiplier exp(cov_age_vc) (unitless)")     # Data S1 model #8 $THETA11 = -0.396
 
     # Inter-individual variability. The control stream gives the SD in each
     # comment: 0.092 = 0.304^2 (CL); 0.050 = 0.224^2 (Vc).
@@ -125,7 +124,7 @@ Kim_2025_infliximab_passot_pediatric <- function() {
     addSd  <- 0.72;  label("Additive residual error (mg/L)")         # Data S1 model #8 $SIGMA 0.518, comment "additive error (0.72)"
   })
   model({
-    # Individual PK parameters. Exactly one of the two e_ibd_* terms is active
+    # Individual PK parameters. Exactly one of the two cov_ibd_* terms is active
     # per subject; the age term is a step at 15 years applied to Vc only:
     #   CL (L/day) = 0.23 * (WT/67)^0.603 * exp(0.181)^(male)
     #                     * exp(0.384)^(CD) * exp(0.472)^(UC)
@@ -133,16 +132,16 @@ Kim_2025_infliximab_passot_pediatric <- function() {
     #                     * exp(0.399)^(CD) * exp(0.417)^(UC)
     #                     * exp(-0.396)^(AGE < 15)
     cl <- exp(lcl +
-                e_sex_cl * (1 - SEXF) +
-                e_ibd_cd_cl * IBD_CD +
-                e_ibd_uc_cl * (1 - IBD_CD) +
-                etalcl) * (WT / 67)^e_wt_cl
+                cov_sex_cl * (1 - SEXF) +
+                cov_ibd_cd_cl * IBD_CD +
+                cov_ibd_uc_cl * (1 - IBD_CD) +
+                etalcl) * (WT / 67)^cov_wt_cl
     vc <- exp(lvc +
-                e_sex_vc * (1 - SEXF) +
-                e_ibd_cd_vc * IBD_CD +
-                e_ibd_uc_vc * (1 - IBD_CD) +
-                e_age_vc * (AGE < 15) +
-                etalvc) * (WT / 67)^e_wt_vc
+                cov_sex_vc * (1 - SEXF) +
+                cov_ibd_cd_vc * IBD_CD +
+                cov_ibd_uc_vc * (1 - IBD_CD) +
+                cov_age_vc * (AGE < 15) +
+                etalvc) * (WT / 67)^cov_wt_vc
 
     kel <- cl / vc
 

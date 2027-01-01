@@ -1,0 +1,13 @@
+names:
+- growth
+role: 'Exponentially growing (treatment-resistant) sub-population of the Stein bi-exponential
+  tumor-size model: `d/dt(growth) = kge * growth` with `growth(0) = TSb`, so `growth(t)
+  = TSb * exp(kge * t)`. Paired with `shrink`; the observed tumor size is `TS = growth
+  + shrink - TSb`.'
+example_models: Struemper_2025_tumorsize_OS_nsclc.R
+notes: The Stein (2008) bi-exponential TS model decomposes tumor dynamics into a treatment-resistant
+  growing fraction (`growth`, rate `kge`) and a treatment-sensitive shrinking fraction
+  (`shrink`, rate `kse`). Distinct from the saturable-growth `tumor_size` / `carrying_capacity`
+  family and from the Simeoni `cycling_cells` chain.
+gloss: canonical Stein-model tumor-growth sub-state
+section: Tumor growth inhibition (TGI) states

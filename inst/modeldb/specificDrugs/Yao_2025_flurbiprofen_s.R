@@ -33,7 +33,7 @@ Yao_2025_flurbiprofen_s <- function() {
         "Time-fixed per subject (germline genotype). Yao 2025 Table 1 reports rs1045642 as",
         "AA/GA/GG = 12/40/15 and Table 2 estimates a separate CL coefficient for GA and for GG,",
         "so AA is the reference category. Effect enters CL multiplicatively as",
-        "exp(e_snp_abcb1_rs1045642_ga_cl) = exp(-1.52) = 0.219, i.e. GA subjects have about 78%",
+        "exp(cov_snp_abcb1_rs1045642_ga_cl) = exp(-1.52) = 0.219, i.e. GA subjects have about 78%",
         "lower apparent CL than AA subjects. The paper does NOT state which genotype is the",
         "wild type, so this indicator is named by the reported genotype letters rather than by",
         "wild-type/variant status; see the covariate register entry for the unresolved strand",
@@ -50,7 +50,7 @@ Yao_2025_flurbiprofen_s <- function() {
       notes = paste(
         "Time-fixed per subject (germline genotype). Paired with SNP_ABCB1_RS1045642_GA; the two",
         "indicators are mutually exclusive and both are 0 for the AA reference group. Effect enters",
-        "CL multiplicatively as exp(e_snp_abcb1_rs1045642_gg_cl) = exp(0.19) = 1.21, i.e. GG",
+        "CL multiplicatively as exp(cov_snp_abcb1_rs1045642_gg_cl) = exp(0.19) = 1.21, i.e. GG",
         "subjects have about 21% higher apparent CL than AA subjects. Yao 2025 Discussion:",
         "'the GA genotype of the ABCB1 gene inhibits the clearance of S-flurbiprofen, while the",
         "GG genotype increases its clearance rate'. The non-monotonic GA/GG pattern is reported",
@@ -197,7 +197,7 @@ Yao_2025_flurbiprofen_s <- function() {
     # ================================================================
     lvc   <- log(25.6); label("Apparent central (plasma) volume of distribution Vc (L)")      # Table 2: Vc = 25.6 L (bootstrap median 25.3, 95% CI 21.5-28.6)
     lcl   <- log(16.7); label("Apparent plasma clearance CL (L/h)")                           # Table 2: CL = 16.7 L/h (bootstrap median 13.6, 95% CI 7.2-23.6); Discussion reports the same estimate to more digits as 16.67 L/h
-    lvcsf <- log(32.6); label("Apparent peripheral (CSF) volume of distribution Vp (L)")      # Table 2: Vp = 32.6 L (bootstrap median 37.0, 95% CI 21.5-79.1); abstract: "the Vd of ... S(+)-flurbiprofen (CSF 32.6 L VS plasma 25.6 L)"
+    lv_csf <- log(32.6); label("Apparent peripheral (CSF) volume of distribution Vp (L)")      # Table 2: Vp = 32.6 L (bootstrap median 37.0, 95% CI 21.5-79.1); abstract: "the Vd of ... S(+)-flurbiprofen (CSF 32.6 L VS plasma 25.6 L)"
     lq    <- log(0.39); label("Plasma-CSF intercompartmental clearance Q (L/h)")              # Table 2: Q = 0.39 L/h (bootstrap median 0.44, 95% CI 0.25-0.93); abstract restates this as the "CSF CL" of S(+)-flurbiprofen (0.39 L/h)
 
     # ================================================================
@@ -209,14 +209,15 @@ Yao_2025_flurbiprofen_s <- function() {
     # assigned values of 1 or higher." Table 2 lists one coefficient
     # for GA and one for GG, so AA (n = 12) is the reference group and
     # the two indicators enter a single exponential:
-    #   CL = tvCL * exp(e_GA * I(GA) + e_GG * I(GG)) * exp(eta)
+    #   CL = tvCL * exp(cov_snp_abcb1_rs1045642_ga_cl * I(GA) +
+    #        cov_snp_abcb1_rs1045642_gg_cl * I(GG)) * exp(eta)
     # Sign check against the Discussion: "the GA genotype of the ABCB1
     # gene inhibits the clearance of S-flurbiprofen, while the GG
     # genotype increases its clearance rate" -- exp(-1.52) = 0.219
     # (78% lower) and exp(0.19) = 1.21 (21% higher). Consistent.
     # ================================================================
-    e_snp_abcb1_rs1045642_ga_cl <- -1.52; label("Exponential coefficient on CL for ABCB1 rs1045642 GA vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GA = -1.52 (bootstrap median -0.96, 95% CI -3.85 to -0.10)
-    e_snp_abcb1_rs1045642_gg_cl <-  0.19; label("Exponential coefficient on CL for ABCB1 rs1045642 GG vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GG = 0.19 (bootstrap median 0.29, 95% CI -0.16 to 0.93)
+    cov_snp_abcb1_rs1045642_ga_cl <- -1.52; label("Exponential coefficient on CL for ABCB1 rs1045642 GA vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GA = -1.52 (bootstrap median -0.96, 95% CI -3.85 to -0.10)
+    cov_snp_abcb1_rs1045642_gg_cl <-  0.19; label("Exponential coefficient on CL for ABCB1 rs1045642 GG vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GG = 0.19 (bootstrap median 0.29, 95% CI -0.16 to 0.93)
 
     # ================================================================
     # Inter-individual variability -- Yao 2025 Table 2, "Interindividual
@@ -235,7 +236,7 @@ Yao_2025_flurbiprofen_s <- function() {
     # ================================================================
     etalvc   ~ 0.0169  # Table 2: omega_Vc = 0.13 -> variance 0.13^2 = 0.0169
     etalcl   ~ 0.0256  # Table 2: omega_CL = 0.16 -> variance 0.16^2 = 0.0256
-    etalvcsf ~ 0.0625  # Table 2: omega_Vp = 0.25 -> variance 0.25^2 = 0.0625
+    etalv_csf ~ 0.0625  # Table 2: omega_Vp = 0.25 -> variance 0.25^2 = 0.0625
     etalq    ~ 0.0225  # Table 2: omega_Q  = 0.15 -> variance 0.15^2 = 0.0225
 
     # ================================================================
@@ -267,15 +268,15 @@ Yao_2025_flurbiprofen_s <- function() {
     # exclusive indicators, both 0 for the AA reference group
     # (Yao 2025 Methods Equation II; Table 2).
     cl   <- exp(lcl + etalcl) *
-            exp(e_snp_abcb1_rs1045642_ga_cl * SNP_ABCB1_RS1045642_GA +
-                e_snp_abcb1_rs1045642_gg_cl * SNP_ABCB1_RS1045642_GG)
+            exp(cov_snp_abcb1_rs1045642_ga_cl * SNP_ABCB1_RS1045642_GA +
+                cov_snp_abcb1_rs1045642_gg_cl * SNP_ABCB1_RS1045642_GG)
     vc   <- exp(lvc   + etalvc)
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
     q    <- exp(lq    + etalq)
 
     # ---- Concentrations -------------------------------------------
     Cc   <- central / vc    # S(+)-flurbiprofen in plasma (mg/L)
-    Ccsf <- csf / vcsf      # S(+)-flurbiprofen in CSF (mg/L)
+    Ccsf <- csf / v_csf      # S(+)-flurbiprofen in CSF (mg/L)
 
     # ---- ODE system ------------------------------------------------
     # Standard two-compartment IV disposition with plasma as the

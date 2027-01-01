@@ -1,0 +1,31 @@
+names:
+- CP_OLMESARTAN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of olmesartan (the active moiety of
+  the prodrug olmesartan medoxomil; an angiotensin II type 1 receptor antagonist),
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc models
+  of Song 2016.
+source_aliases:
+- alias: OMconc
+  note: '`OMconc` (Song 2016 Equation 1 and Table 2; LC-MS/MS plasma concentration
+    at the ECG time points; no value transformation) -- used in `Song_2016_olmesartan_QTc.R`,
+    `Song_2016_olmesartan_QTcF.R` and `Song_2016_olmesartan_QTcP.R`.'
+  from: bullet
+example_models:
+- Song_2016_olmesartan_QTc.R
+- Song_2016_olmesartan_QTcF.R
+- Song_2016_olmesartan_QTcP.R
+notes: 'Reference: enters as the linear term `slope * (1 + etaslope) * CP_OLMESARTAN_NGML`;
+  the slopes are reported in ms per ng/mL (Song 2016 Table 2), so no in-model unit
+  rescaling is needed. Reference values observed: mean (SD) Cmax 863.3 (268.7) ng/mL
+  after a single 40 mg dose and 2440 (678) ng/mL after 160 mg olmesartan medoxomil
+  in healthy adults (Mendell 2016, doi:10.1002/jcph.610). Specific scope; plasma matrix;
+  mass units of olmesartan (not of the medoxomil ester). Member of the `CP_<drug>_<units>`
+  family. The registry''s olmesartan population PK model, `Song_2013_olmesartan.R`,
+  predicts `Cc` in ng/mL and can drive these models directly.'
+gloss: canonical for instantaneous olmesartan plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

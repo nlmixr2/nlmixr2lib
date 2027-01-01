@@ -1,0 +1,21 @@
+names:
+- pituitary
+role: Pituitary gland as a whole-organ compartment. In Campbell 2023 it is perfused
+  from the brain blood pool (`brain_vascular`) alongside the resolved brain regions,
+  and is one of the highest-manganese structures in the body. Holds the FREE amount;
+  the bound pool is `bound_pituitary`.
+source_aliases:
+- alias: PIT
+  note: '`PIT` / `ABRPT` / `KINPTC` / `BMAXPTC` -- Campbell 2023 supplement code notation.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+notes: Distinct from `lactotroph`, the register's only other pituitary-adjacent entry,
+  which is a population of anterior-pituitary lactotroph CELLS in a prolactin-feedback
+  QSP model rather than a drug/metal amount in the gland. Registered as a bare organ
+  rather than `brain_pituitary` because the pituitary is an endocrine gland outside
+  the blood-brain barrier, not brain parenchyma; the `brain_` namespace stays scoped
+  to CNS parenchymal regions.
+gloss: canonical bare pituitary-gland compartment
+section: Paper-specific PD-endpoint output states

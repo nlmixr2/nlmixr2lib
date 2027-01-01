@@ -101,6 +101,7 @@ knownLinCmtDropModels <- c(
   "Dimelow_2018_avibactam",
   "Dimelow_2018_ceftazidime",
   "Ji_2025_eravacycline",
+  "Singh_2026_eravacycline",
   "vanSteeg_2007_atenolol_noniso_rat",
   # (2) renumbered, and the values drift
   "Chen_2024_chlorogenicAcid_rat",
@@ -264,6 +265,10 @@ knownLongLagModels <- c(
 # per-synapse receptor densities, and its vignette solves with atol = 1e-18,
 # rtol = 1e-8 and maxsteps = 5e6. With those settings the probe's dose into
 # q_V_C_aCD47 solves on both paths and every state stays finite.
+#
+# A model that needs its doses apart in time is not listed here: it states its
+# schedule in .probeDoseSchedules (helper-solveProbe.R), and the probe doses it
+# on that schedule.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
   "Hopkins_2024_amisulpride",
@@ -274,8 +279,18 @@ probeUnsupportedModels <- c(
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the
 # defects are recorded rather than hidden. Each entry names the model and the
 # defect that stops it solving; remove the entry in the commit that fixes it.
-# None is known.
-knownBrokenModels <- character(0)
+knownBrokenModels <- c(
+  # CortesRios_2022_lisinopril is a degenerate published fit. Its fitted
+  # circadian absorption amplitude (S1 Text Table D, Aa = -48.919) exceeds the
+  # mean absorption rate (Ka = 0.039) in magnitude, so Ka(t) = Ka + Aa*cos(...)
+  # swings strongly negative, the depot and concentration grow without bound and
+  # turn negative, and the near-zero Hill term central^n (n = 0.026) is
+  # non-finite for a negative concentration. The model therefore does not
+  # integrate. It is recorded faithfully as published (the other nine
+  # Cortes-Rios 2022 drug models reproduce the paper's Tables 3-4); remove this
+  # entry only if the paper's parameters are ever corrected.
+  "CortesRios_2022_lisinopril"
+)
 
 # (3) Models a dose does not reach because of a recorded model defect. Only the
 # dead-dose check exempts them; every other check still runs on them, and the
@@ -610,6 +625,62 @@ test_that("the probe event table holds one dose record per dosed compartment", {
   expect_equal(doses$time, c(0, 0))
 })
 
+test_that("a model's probe dose schedule gives each dosed compartment its time", {
+  sched <- list(m = c(depot2 = 12), bad = c(depot2 = -1), unnamed = 12, stale = c(depot3 = 5))
+  # Without an entry, every dose is at 0.
+  expect_identical(probeDoseTimes("other", c("depot", "depot2"), sched), c(0, 0))
+  # A compartment the entry leaves out is dosed at 0.
+  expect_identical(probeDoseTimes("m", c("depot", "depot2"), sched), c(0, 12))
+  expect_error(probeDoseTimes("bad", "depot2", sched), "must be named, finite and non-negative")
+  expect_error(probeDoseTimes("unnamed", "depot2", sched), "must be named, finite and non-negative")
+  expect_error(
+    probeDoseTimes("stale", c("depot", "depot2"), sched),
+    "names compartment\\(s\\) the probe does not dose: depot3"
+  )
+  expect_identical(
+    probeDoseTimes("Nakamura_2024_covid19vaccine", c("mrna1", "mrna2")),
+    c(0, 21)
+  )
+
+  ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(.dtTwoDepotModel))
+  ev <- as.data.frame(probeEvents(ui, c("depot", "depot2"), 100, c(0, 1, 24), doseTimes = c(0, 12)))
+  doses <- ev[ev$evid == 1L, ]
+  expect_identical(doses$cmt, c("depot", "depot2"))
+  expect_equal(doses$time, c(0, 12))
+  expect_equal(ev$time[ev$evid == 0L], c(0, 1, 24))
+  expect_error(probeEvents(ui, c("depot", "depot2"), 100, c(0, 1), doseTimes = c(0, 1, 2)), "one dose time per dosed")
+  # A dose no observation follows would show nothing.
+  expect_error(probeEvents(ui, c("depot", "depot2"), 100, c(0, 1), doseTimes = c(0, 1)), "never observed")
+})
+
+test_that("a model with a probe dose schedule is probed on it, and one without keeps the t = 0 probe", {
+  skip_on_cran()
+  skip_if_not_installed("rxode2")
+  db <- nlmixr2lib::modeldb
+  expect_equal(setdiff(names(.probeDoseSchedules), db$name), character(0))
+
+  name <- "Nakamura_2024_covid19vaccine"
+  for (lin in c(TRUE, FALSE)) {
+    r <- probeSolveModel(name, db, useLinCmt = lin)
+    expect_identical(r$status, "ok", info = lin)
+    expect_identical(r$doseCmt, c("mrna1", "mrna2"), info = lin)
+    expect_identical(r$doseTimes, c(0, 21), info = lin)
+    expect_identical(r$nonFiniteStates, character(0), info = lin)
+    expect_identical(r$method, "default", info = lin)
+    expect_identical(r$horizon, 1, info = lin)
+    expect_gt(r$doseEffect, 0)
+  }
+  # The schedule is still needed: with both doses at 0 the booster arrives
+  # before the primary, and the states go NaN (or, on rxode2 builds that refuse
+  # a non-finite derivative, the solve fails). When this fails, drop the entry.
+  ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(nlmixr2lib::readModelDb(name)))
+  r0 <- .probeSolveUi(ui, c("mrna1", "mrna2"), useLinCmt = FALSE)
+  expect_false(identical(r0$status, "ok") && !length(r0$nonFiniteStates))
+
+  r <- probeSolveModel("PK_1cmt", db, useLinCmt = FALSE)
+  expect_identical(r$doseTimes, 0)
+})
+
 # A single-compartment probe event table, written independently of
 # probeEvents(): one dose record into `doseCmt`, then the observations in the
 # requested form. probeEvents() must build exactly this table when it is given
@@ -698,12 +769,12 @@ test_that("linCmtRiskCandidates() screens every model file and stops on an unrea
   expect_error(.probeScreenOneFile(path), "no model\\(\\) block in ")
 })
 
-test_that("a reference value in covariateData beats a constant read from the equations", {
+test_that("a default value in covariateData beats a constant read from the equations", {
   ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(.pbMetadataReferenceModel))
   cov <- probeCovariateValues(ui)
   # The model also contains `FPG - 3.5`, which the equation rule would read.
   expect_identical(cov$values[["FPG"]], 8.2)
-  expect_identical(cov$why[["FPG"]], "covariateData$reference_value")
+  expect_identical(cov$why[["FPG"]], "covariateData$default_value")
   # Without metadata the equation rule still applies.
   expect_identical(cov$values[["WT"]], 70)
 })
@@ -781,7 +852,7 @@ test_that("a normalising constant held in a named variable is found", {
     neg <- -2
     twice <- 1
     twice <- 2
-    cl <- exp(lcl) * (1 + e_wt * (WT - ref_wt)) * (AGE - twice)
+    cl <- exp(lcl) * (1 + cov_wt * (WT - ref_wt)) * (AGE - twice)
   })
   # `twice` has no single value, so it is left out.
   expect_identical(.probeConstantAssignments(body), c(ref_wt = 88, neg = -2))
@@ -898,12 +969,21 @@ test_that("the probe moves the dosed solve and its control to dop853 when liblso
   }
 })
 
-test_that("a model mixing an algebraic endpoint with ODE-state endpoints probes with the `first` form", {
+test_that("a model mixing an algebraic endpoint with ODE-state endpoints probes with the first form that solves", {
   skip_on_cran()
   skip_if_not_installed("rxode2")
-  r <- probeSolveModel("AlvarezJimenez_2016_scopolamine", nlmixr2lib::modeldb, useLinCmt = FALSE)
+  # rxode2 builds with the same version number differ in whether the `cmt` form
+  # solves for this model, so each form is tried alone to learn which do.
+  name <- "AlvarezJimenez_2016_scopolamine"
+  solves <- vapply(
+    .probeEventForms,
+    function(form) identical(probeSolveModel(name, nlmixr2lib::modeldb, useLinCmt = FALSE, forms = form)$status, "ok"),
+    logical(1)
+  )
+  expect_true(solves[["first"]])
+  r <- probeSolveModel(name, nlmixr2lib::modeldb, useLinCmt = FALSE)
   expect_identical(r$status, "ok")
-  expect_identical(r$eventForm, "first")
+  expect_identical(r$eventForm, .probeEventForms[solves][1])
   expect_gt(r$doseEffect, 0)
 })
 

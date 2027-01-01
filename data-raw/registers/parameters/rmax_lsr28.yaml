@@ -1,0 +1,22 @@
+names:
+- rmax_lsr28
+type: paper-named-param
+role: 'Bare (untransformed) member of the `lrmax_<output>` plateau-level family for
+  the natural log-transformed 28-day seizure rate `lsr28`: the level the intercept
+  term reaches under maximal drug effect, in log(seizures per 28 days). The drug increment
+  is recovered as a difference, `lsr28 = int - (int - rmax_lsr28) * CAV / (ec50 +
+  CAV) + ...`. Bare because the value is signed (negative in the founding model),
+  following the positivity condition of the "Transform prefixes" rule.'
+source_aliases:
+- alias: Emax
+  note: '`Emax` -- Chan 2021 Table 3 and Appendix Equations II, defined there as "the
+    estimated maximum treatment effect (Intercept + maximum drug effect)", i.e. a
+    level, not an increment.'
+  from: bullet
+example_models: Chan_2021_pregabalin_lsr28.R
+notes: Do not use `emax` here. Because the level is shared while the intercepts differ,
+  the implied increment `int - rmax_lsr28` is 1.034 for adults and 0.515 for children;
+  encoding the paper's value as an increment would give both populations the same
+  drug effect, which is not the fitted model.
+gloss: canonical bare maximum attainable level of the log 28-day seizure rate intercept
+section: Paper-named mechanistic parameters

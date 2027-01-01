@@ -1,0 +1,320 @@
+---
+title: "Whole-body SARS-CoV-2 infection dynamics (Dogra 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Whole-body SARS-CoV-2 infection dynamics (Dogra 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Dogra_2021_covid19_human_qsp"))$reference`
+* Article: <https://doi.org/10.1021/acsptsci.0c00183>
+
+Dogra and colleagues (ACS Pharmacology & Translational Science, 2021) built a
+whole-body semimechanistic infection-dynamics model of SARS-CoV-2. Guided by
+the ACE2-tropism of the virus, it tracks healthy and infected ACE2-expressing
+target cells and free virus in seven organs (upper and lower respiratory
+tract, gastrointestinal tract, the mononuclear phagocytic system -- liver plus
+spleen, abbreviated MPS -- heart, kidneys and brain), all connected through a
+plasma compartment. Virus moves organ-to-organ through phenomenological
+vascular transport rates; interferon (IFN) suppresses viral production;
+tissue-resident macrophages (alveolar in the lower respiratory tract, Kupffer
+and splenic in the MPS) clear virus; and hepatobiliary excretion removes virus
+from the MPS. A lymphatic adaptive arm adds antigen-presenting cells, CD8+ and
+CD4+ T cells, B cells, plasma cells and antibodies.
+
+The paper calibrates the model in two steps, which this library ships as two
+model files:
+
+| Model file | Scope | Species / data | Equations |
+|---|---|---|---|
+| `Dogra_2021_covid19_hamster_qsp` | Reduced model: innate immunity only (no adaptive arm, no antibodies, no CD8 killing) | hamster in vivo data (ref 30) | 1-23 |
+| `Dogra_2021_covid19_human_qsp` | Full model: innate plus adaptive immunity | human clinical data (ref 31; n = 4 untreated mild COVID-19) | 1-40 |
+
+The reduced model is fitted first to hamster viral, IFN and target-cell
+kinetics; its estimated viral-dynamics, transport and macrophage parameters
+(Table 2) are then **fixed** and reused in the full model, which estimates the
+remaining innate and adaptive immune parameters (Table 3) from human clinical
+data. Both are **deterministic typical-individual mechanism models**: no
+between-subject variability, no residual error and no drug, so the PKNCA
+validation used for population-PK extractions does not apply. The model is
+validated below against the published figures and by mechanistic consistency
+checks.
+
+```{r load-models}
+hamster <- rxode2::rxode2(readModelDb("Dogra_2021_covid19_hamster_qsp"))
+human <- rxode2::rxode2(readModelDb("Dogra_2021_covid19_human_qsp"))
+c(hamster = length(hamster$state), human = length(human$state))
+```
+
+# Population
+
+The full model's adaptive and innate immune parameters were estimated against
+clinical data from four untreated patients with mild COVID-19; the reduced
+model was fitted to hamster challenge data (n = 5 animals per time point).
+There is no sampled study population to simulate.
+
+```{r population, echo = FALSE}
+str(human$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source table;
+the model equations are Equations 1-40 of the paper (the reduced model is
+Equations 1-23). The incubation shift `tau` = 5.77 d (Table 3) aligned model
+time to symptom onset during fitting and is a data-alignment offset, not an
+ODE parameter, so it is not encoded (t = 0 is time of infection).
+
+| Model element | Source |
+|---|---|
+| Target-cell, infected-cell and virus kinetics per organ | Equations 1-6, 8-22 |
+| Interferon (innate immunity) | Equation 7 |
+| Plasma free virus | Equation 23 |
+| Naive and activated antigen-presenting cells | Equations 24-31 |
+| CD8+, B and CD4+ cells, plasma cells, antibodies | Equations 32-40 |
+| Parameters known a priori (immune death/re-equilibration rates, steady states, target-cell counts, baseline IFN, excretion, antibody clearance) | Table 1 (hamster and human columns) |
+| Viral-dynamics, transport and macrophage parameters (reduced-model fit; fixed in the full model) | Table 2 |
+| Innate and adaptive parameters estimated from clinical data | Table 3 |
+
+```{r trace-table, echo = FALSE}
+human$iniDf |>
+  dplyr::filter(!is.na(.data$ntheta)) |>
+  dplyr::transmute(
+    Parameter = .data$name,
+    Value = signif(.data$est, 4),
+    Fixed = .data$fix,
+    Label = .data$label
+  ) |>
+  head(8) |>
+  knitr::kable(caption = "First eight estimated/fixed parameters of the full (human) model; see the model file for all 56 and their source-table references.")
+```
+
+# Reduced model: hamster calibration (Figure 3)
+
+The reduced model is seeded with a URT viral load of 10^5.7 virus/mL and run
+for 10 days. Interferon starts at its pre-infection baseline (GIFN / DIFN) and
+all downstream organs start virus-free; virus spreads from the URT through the
+transport network.
+
+```{r hamster-solve}
+ev_h <- rxode2::et(seq(0, 10, by = 0.05))
+sol_h <- rxode2::rxSolve(
+  hamster, ev_h,
+  atol = 1e-10, rtol = 1e-10, method = "lsoda", returnType = "data.frame"
+)
+
+compartments <- c(
+  viralURT = "URT", viralLRT = "LRT", viralGI = "GI", viralMPS = "MPS",
+  viralHeart = "heart", viralKidney = "kidneys", viralBrain = "brain",
+  viralPlasma = "plasma"
+)
+long_h <- sol_h |>
+  dplyr::select(time, dplyr::all_of(names(compartments))) |>
+  tidyr::pivot_longer(-time, names_to = "state", values_to = "virus") |>
+  dplyr::mutate(
+    compartment = factor(compartments[state], levels = compartments),
+    log10virus = log10(pmax(virus, 1e-2))
+  )
+```
+
+```{r hamster-fig, echo = FALSE, fig.cap = "Reduces Figure 3: whole-body viral-load kinetics of the reduced (hamster) model. The 10^2 virus/mL floor is the paper's detection limit."}
+ggplot(long_h, aes(time, log10virus)) +
+  geom_line(colour = "steelblue", linewidth = 0.7) +
+  facet_wrap(~compartment, ncol = 4) +
+  labs(x = "Days post-infection", y = expression(log[10] ~ "virus/mL")) +
+  theme_bw()
+```
+
+The URT is seeded at the peak (10^5.7) and declines; the lower respiratory
+tract peaks about a day later as virus is transported from the URT, and the
+extrapulmonary organs reach lower levels, consistent with the paper's
+permeability-limited transport picture.
+
+```{r hamster-ifn, echo = FALSE, fig.cap = "Reduces Figure 3i: interferon kinetics (relative mRNA units) of the reduced model."}
+ggplot(sol_h, aes(time, IFNconc)) +
+  geom_line(colour = "darkorange", linewidth = 0.7) +
+  labs(x = "Days post-infection", y = "IFN (mRNA / gamma-actin, relative)") +
+  theme_bw()
+```
+
+# Full model: human calibration (Figure 4)
+
+The full model is seeded with a URT viral load of 10^6.9 virus/mL (Table 3)
+and run for 120 days to show both the acute viral phase and the slow antibody
+decline.
+
+```{r human-solve}
+ev_f <- rxode2::et(seq(0, 120, by = 0.1))
+sol_f <- rxode2::rxSolve(
+  human, ev_f,
+  atol = 1e-10, rtol = 1e-10, method = "lsoda", returnType = "data.frame"
+)
+```
+
+```{r human-viral-fig, echo = FALSE, fig.cap = "Reduces Figure 4a,b,h: viral load in URT, LRT and plasma of the full (human) model."}
+sol_f |>
+  dplyr::filter(time <= 30) |>
+  dplyr::select(time, URT = viralURT, LRT = viralLRT, plasma = viralPlasma) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "virus") |>
+  dplyr::mutate(log10virus = log10(pmax(virus, 1e-2))) |>
+  ggplot(aes(time, log10virus, colour = compartment)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = "grey50") +
+  labs(x = "Days post-infection", y = expression(log[10] ~ "virus/mL"), colour = NULL) +
+  theme_bw()
+```
+
+```{r human-immune-fig, echo = FALSE, fig.cap = "Reduces Figure 4k,l: effector CD8+ and activated CD4+ cells, and total antibodies, of the full model."}
+sol_f |>
+  dplyr::select(time, `CD8 effector` = CD8eff, `CD4 activated` = CD4act, antibody) |>
+  tidyr::pivot_longer(-time, names_to = "species", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(x = "Days post-infection", y = "concentration (per mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+The model reproduces the paper's qualitative findings: the URT is the highest
+and earliest viral compartment, extrapulmonary organs and plasma reach lower
+levels, and the antibody response builds over the first weeks and then decays
+only slowly -- the paper reports antibodies remaining detectable for more than
+100 days post onset of symptoms.
+
+# Mechanistic validation
+
+Because this is a deterministic mechanism model with no drug and no residual
+error, it is validated by internal consistency rather than NCA. The checks
+below encode the paper's main conclusions and fail loudly if the packaged
+equations drift from the source.
+
+```{r validation}
+trap_auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+# 1. Pre-infection steady state: with no inoculum (vU0 = 0) the whole system
+#    must sit exactly at baseline -- no virus anywhere, IFN at GIFN/DIFN.
+ev30 <- rxode2::et(seq(0, 30, by = 0.1))
+ss <- rxode2::rxSolve(
+  human, ev30, params = c(vU0 = 0),
+  atol = 1e-10, rtol = 1e-10, method = "lsoda", returnType = "data.frame"
+)
+stopifnot(
+  max(abs(ss$viralURT)) == 0,
+  max(abs(ss$viralPlasma)) == 0,
+  abs(ss$IFNconc[1] - 1.37 / 24) < 1e-9,
+  diff(range(ss$IFNconc)) < 1e-9
+)
+
+# 2. Target cells deplete within ~48 h of infection (target-cell-limited
+#    assumption; the paper reports depletion within 48 h).
+base5 <- rxode2::rxSolve(
+  human, rxode2::et(seq(0, 5, by = 0.1)),
+  atol = 1e-9, rtol = 1e-9, method = "lsoda", returnType = "data.frame"
+)
+stopifnot(base5$yUH[base5$time == 2] < 0.01 * base5$yUH[1])
+
+# 3. Immune-component ablation (Figure 5), via parameter overrides of the
+#    deterministic model. Removing a mechanism must not LOWER viral exposure.
+sol_ov <- function(p) {
+  rxode2::rxSolve(
+    human, ev30, params = p,
+    atol = 1e-9, rtol = 1e-9, method = "lsoda",
+    returnType = "data.frame", maxsteps = 1e5
+  )
+}
+base <- sol_ov(NULL)
+ifn_off <- sol_ov(c(epsIFN = 0)) # IFN no longer suppresses viral production
+mac_off <- sol_ov(c(lamLM = 0, lamMM = 0)) # macrophage clearance removed
+cd8_off <- sol_ov(c(DCD8 = 0)) # CD8 killing removed
+no_imm <- sol_ov(c(epsIFN = 0, lamLM = 0, lamMM = 0, DAb = 0, DCD8 = 0))
+
+auc_lrt <- function(s) trap_auc(s$time, s$viralLRT)
+auc_gi <- function(s) trap_auc(s$time, s$viralGI)
+
+# Macrophages dominate LRT control: removing them raises LRT exposure sharply.
+stopifnot(auc_lrt(mac_off) > 2 * auc_lrt(base))
+# IFN dominates control in the gut: removing IFN raises GI exposure sharply.
+stopifnot(auc_gi(ifn_off) > 2 * auc_gi(base))
+# Adaptive immunity (CD8) is NOT significant for viral control (paper finding):
+# removing CD8 killing barely changes LRT exposure.
+stopifnot(abs(auc_lrt(cd8_off) - auc_lrt(base)) < 0.02 * auc_lrt(base))
+# Shutting down innate immunity entirely lets virus grow far above baseline.
+stopifnot(log10(max(no_imm$viralLRT)) - log10(max(base$viralLRT)) > 1)
+
+# 4. Antibodies persist: the response is still near its peak at day 100.
+ev120 <- rxode2::et(seq(0, 120, by = 1))
+sol120 <- rxode2::rxSolve(
+  human, ev120, atol = 1e-10, rtol = 1e-10,
+  method = "lsoda", returnType = "data.frame"
+)
+ab100 <- sol120$antibody[sol120$time == 100]
+stopifnot(ab100 > 0, ab100 > 0.5 * max(sol120$antibody))
+```
+
+```{r validation-summary, echo = FALSE}
+data.frame(
+  Check = c(
+    "Pre-infection steady state exact",
+    "Target cells deplete by 48 h",
+    "Macrophage removal raises LRT exposure",
+    "IFN removal raises GI exposure",
+    "CD8 removal negligible (adaptive not significant)",
+    "Full innate shutdown: LRT peak above baseline (log10)",
+    "Antibody still near peak at day 100"
+  ),
+  Value = c(
+    "virus = 0; IFN = GIFN/DIFN",
+    sprintf("%.2g-fold of baseline at 48 h", base5$yUH[base5$time == 2] / base5$yUH[1]),
+    sprintf("%.1fx", auc_lrt(mac_off) / auc_lrt(base)),
+    sprintf("%.1fx", auc_gi(ifn_off) / auc_gi(base)),
+    sprintf("%.3f relative change", abs(auc_lrt(cd8_off) - auc_lrt(base)) / auc_lrt(base)),
+    sprintf("+%.2f log10", log10(max(no_imm$viralLRT)) - log10(max(base$viralLRT))),
+    sprintf("%.0f%% of peak", 100 * ab100 / max(sol120$antibody))
+  )
+) |>
+  knitr::kable(caption = "Mechanistic validation of the full (human) model.")
+```
+
+# Assumptions and deviations
+
+* **Two files, one incubation offset.** The paper's reduced (hamster) and full
+  (human) calibrations are shipped as two model files sharing this vignette.
+  The incubation shift `tau` (5.77 d) is a fitting-time alignment, not an ODE
+  parameter, so it is not encoded; simulations use t = 0 as time of infection.
+* **Steady-state initial conditions.** Interferon starts at its pre-infection
+  balance GIFN / DIFN and the APC / lymphocyte pools at their tabulated steady
+  states (Table 1); infected cells, downstream virus and the activated immune
+  pools start at zero, as in the paper.
+* **Log-scale constants.** Table 1 reports initial cell and virus
+  concentrations and lymphocyte steady states as base-10 exponents (for
+  example 10^6.7 cells/mL); these are encoded as `10^x` and the automated
+  source-trace check cannot match the expanded decimal value against the
+  paper's exponent notation (expected false negatives, verified by hand).
+* **No drug.** The paper's hypothetical-antiviral, interferon-beta-1a and
+  combination-therapy simulations (Figure 7) extend the baseline model with
+  dosed drug compartments; only the untreated baseline model is packaged here.
+* **Relative IFN units (hamster).** In the reduced model, interferon is in the
+  paper's relative units (mRNA copies per gamma-actin); those parameter units
+  are recorded in prose with a "not stated" unit slot because they are not
+  expressible as standard units.
+* **Deterministic.** There is no IIV and no residual error; the model yields a
+  single typical trajectory.
+```

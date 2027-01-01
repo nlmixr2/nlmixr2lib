@@ -1,0 +1,32 @@
+names:
+- kgrow_bacteria_max
+- kgrow_bacteria_hill
+- lkgrow_bacteria50
+type: paper-named-param
+role: 'Sigmoid inhibition of the growth rate [[kgrow]] with the bacterial number:
+  the largest fractional inhibition (0..1), its Hill coefficient, and the log-transformed
+  bacterial number of half-maximal inhibition. The three parameters of a growth rate
+  inhibited by a sigmoidal function of the bacterial number itself, `kgrow * (1 -
+  kgrow_bacteria_max * bacteria^kgrow_bacteria_hill / (kgrow_bacteria50^kgrow_bacteria_hill
+  + bacteria^kgrow_bacteria_hill))`. `kgrow_bacteria_max` is the maximal fractional
+  inhibition (unitless), `kgrow_bacteria50` the bacterial number at half of it (the
+  units of the `bacteria` state, CFU in the founding model) and `kgrow_bacteria_hill`
+  the steepness.'
+source_aliases:
+- alias: KB
+  note: '`KB`, `B50`, `gammaB` -- Ernest 2023 supplement Eq. S1 and Table S2 (KB printed
+    in percent, B50 printed in log10 CFU; the Hill term acts on the linear count,
+    so `lkgrow_bacteria50 = log(10^B50)`).'
+  from: bullet
+example_models:
+- Ernest_2023_bedaquiline_mouse.R
+- Ernest_2023_isoniazid_mouse.R
+- Ernest_2023_pretomanid_mouse.R
+notes: Ratified by the maintainers 2026-12-10. The driver token is the registered
+  state name `bacteria`, so the trio reads as the bacterial-number counterpart of
+  [[kgrow_time_max]]; `bact` was declined as an abbreviation of a registered name.
+  A model whose driving pool has another registered name takes that name as the token.
+  `lkgrow_bacteria50` is log-transformed because it is a strictly positive count;
+  the maximum and the Hill coefficient are carried bare.
+gloss: canonical bacterial-number-dependent immune inhibition of bacterial growth
+section: Paper-named mechanistic parameters

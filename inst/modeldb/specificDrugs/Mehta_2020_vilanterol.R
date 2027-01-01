@@ -69,9 +69,9 @@ Mehta_2020_vilanterol <- function() {
     # Continuous covariate: TVPK = theta_pop * (WT/70)^theta (Eq. 1). Checks:
     # (40/70)^0.444 = 0.780 ('22% lower'), (100/70)^0.444 = 1.172 ('17%
     # higher'), Sect. 3.3.
-    e_wt_cl <- 0.444; label("Power exponent on (WT/70) for CL/F (unitless)") # Table 9 'Body weight on CL/F' 0.444 [0.281, 0.607], RSE 20.2%
+    cov_wt_cl <- 0.444; label("Power exponent on (WT/70) for CL/F (unitless)") # Table 9 'Body weight on CL/F' 0.444 [0.281, 0.607], RSE 20.2%
     # Categorical covariate: TVPK = theta_pop * theta^CAT (Eq. 2).
-    e_smoke_vc <- log(1.46); label("Log-scale effect of current smoking on V2/F (unitless)") # Table 9 'Smoking effect on V2/F' 1.46 [1.34, 1.59], RSE 11.9%; Sect. 3.3 'VI V2/F was 46% higher'
+    cov_smoke_vc <- log(1.46); label("Log-scale effect of current smoking on V2/F (unitless)") # Table 9 'Smoking effect on V2/F' 1.46 [1.34, 1.59], RSE 11.9%; Sect. 3.3 'VI V2/F was 46% higher'
 
     # IIV: Table 9 'IIV, CV%' converted with omega^2 = log(1 + CV^2).
     # KA carries IIV although its THETA is fixed (Table 9 lists 41.4 CV%).
@@ -86,8 +86,8 @@ Mehta_2020_vilanterol <- function() {
   })
 
   model({
-    cl <- exp(lcl + e_wt_cl * log(WT / 70) + etalcl)
-    vc <- exp(lvc + e_smoke_vc * SMOKE + etalvc)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 70) + etalcl)
+    vc <- exp(lvc + cov_smoke_vc * SMOKE + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

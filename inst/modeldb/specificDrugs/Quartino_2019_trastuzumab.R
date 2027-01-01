@@ -34,7 +34,7 @@ Quartino_2019_trastuzumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value (US convention, g/dL). Power effect on linear CL (exponent -0.998, i.e. approximately inversely proportional); reference 4 g/dL per Quartino 2019 CL covariate equation (typical patient). Source column 'ALBU' maps to the canonical ALB covariate.",
+      notes = "Time-fixed baseline value in g/L; the source reports US-convention g/dL, so model() converts inline (x 0.1). Power effect on linear CL (exponent -0.998, i.e. approximately inversely proportional); reference 4 g/dL (40 g/L) per Quartino 2019 CL covariate equation (typical patient). Source column 'ALBU' maps to the canonical ALB covariate.",
       source_name = "ALBU"
     ),
     LMET = list(
@@ -111,10 +111,10 @@ Quartino_2019_trastuzumab <- function() {
     # equation). Continuous covariates enter as (COV / ref)^exponent with
     # reference WT = 66 kg, AST = 24 IU/L, ALB = 4 g/dL. The LMET indicator
     # enters exponentially: exp(theta12 * LMET).
-    e_wt_cl   <-  0.967; label("Power exponent of WT on linear CL (unitless)")                 # Quartino 2019 Table 1, theta7
-    e_ast_cl  <-  0.205; label("Power exponent of AST (SGOT) on linear CL (unitless)")         # Quartino 2019 Table 1, theta10
-    e_alb_cl  <- -0.998; label("Power exponent of ALB on linear CL (unitless)")                # Quartino 2019 Table 1, theta11
-    e_lmet_cl <-  0.152; label("Exponential coefficient of liver-metastases indicator on linear CL (unitless)") # Quartino 2019 Table 1, theta12
+    cov_wt_cl   <-  0.967; label("Power exponent of WT on linear CL (unitless)")                 # Quartino 2019 Table 1, theta7
+    cov_ast_cl  <-  0.205; label("Power exponent of AST (SGOT) on linear CL (unitless)")         # Quartino 2019 Table 1, theta10
+    cov_alb_cl  <- -0.998; label("Power exponent of ALB on linear CL (unitless)")                # Quartino 2019 Table 1, theta11
+    cov_lmet_cl <-  0.152; label("Exponential coefficient of liver-metastases indicator on linear CL (unitless)") # Quartino 2019 Table 1, theta12
 
     # Inter-individual variability. Quartino 2019 Table 1 reports omega as %CV
     # on log-normal parameters; convert via omega^2 = log(CV^2 + 1). CL and
@@ -157,10 +157,10 @@ Quartino_2019_trastuzumab <- function() {
     # Individual linear CL with weight, AST, and albumin power effects plus a
     # liver-metastases exponential effect (Quartino 2019 CL covariate equation).
     cl <- exp(lcl_typ + etalcl) *
-      (WT  / 66)^e_wt_cl *
-      (AST / 24)^e_ast_cl *
-      (alb_gdL /  4)^e_alb_cl *
-      exp(e_lmet_cl * LMET)
+      (WT  / 66)^cov_wt_cl *
+      (AST / 24)^cov_ast_cl *
+      (alb_gdL /  4)^cov_alb_cl *
+      exp(cov_lmet_cl * LMET)
 
     vc   <- exp(lvc_typ + etalvc)
     q    <- exp(lq)

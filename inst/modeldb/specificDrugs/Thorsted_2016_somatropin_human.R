@@ -43,6 +43,8 @@ Thorsted_2016_somatropin_human <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "somatropin", units = "ug", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "somatropin", units = "ug", specimen = "administration site", verified = FALSE),
@@ -136,9 +138,9 @@ Thorsted_2016_somatropin_human <- function() {
     lec50   <- log(16.3);     label("rhGH concentration for 50% Emax; unscaled from rat (ug/L)") # Table 3
 
     # Allometric exponents - fixed at canonical values per Methods.
-    e_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods
-    e_wt_vc   <- fixed(0.9);   label("Allometric exponent on Vc, Vp; human (unitless)")   # Methods / Figure 4
-    e_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2, kout (unitless)")   # Methods
+    cov_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods
+    cov_wt_vc   <- fixed(0.9);   label("Allometric exponent on Vc, Vp; human (unitless)")   # Methods / Figure 4
+    cov_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2, kout (unitless)")   # Methods
 
     # IIV - inherited from the rat fit (Thorsted 2016 Methods: "with
     # variability as estimated in the PKPD model"). CV% from Table 2
@@ -163,19 +165,19 @@ Thorsted_2016_somatropin_human <- function() {
     wt_norm <- WT / 70
 
     # 2. Individual PK parameters
-    cl   <- exp(lcl   + etalcl) * wt_norm^e_wt_cl
-    vmax <- exp(lvmax)          * wt_norm^e_wt_cl
+    cl   <- exp(lcl   + etalcl) * wt_norm^cov_wt_cl
+    vmax <- exp(lvmax)          * wt_norm^cov_wt_cl
     km   <- exp(lkm)
-    vc   <- exp(lvc)            * wt_norm^e_wt_vc
-    q    <- exp(lq)             * wt_norm^e_wt_cl
-    vp   <- exp(lvp   + etalvp) * wt_norm^e_wt_vc
-    ka1  <- exp(lka1)           * wt_norm^e_wt_ka
-    ka2  <- exp(lka2  + etalka2)* wt_norm^e_wt_ka
+    vc   <- exp(lvc)            * wt_norm^cov_wt_vc
+    q    <- exp(lq)             * wt_norm^cov_wt_cl
+    vp   <- exp(lvp   + etalvp) * wt_norm^cov_wt_vc
+    ka1  <- exp(lka1)           * wt_norm^cov_wt_ka
+    ka2  <- exp(lka2  + etalka2)* wt_norm^cov_wt_ka
     fdepot  <- exp(lfdepot)
     fdepot2 <- exp(lfdepot2)
 
     # Individual PD parameters
-    kout <- exp(lkout)          * wt_norm^e_wt_ka
+    kout <- exp(lkout)          * wt_norm^cov_wt_ka
     rbase   <- exp(lrbase + etalrbase)
     emax <- exp(lemax)
     ec50 <- exp(lec50)

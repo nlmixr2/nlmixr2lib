@@ -1,0 +1,11 @@
+names:
+- lcl_time
+type: log-transformed-pk
+role: Time-decay component of a time-varying clearance decomposition (paired with
+  `lcl_ss`).
+example_models:
+- Hussein_1997_lamotrigine.R
+- Kloos_2021_pegasparaginase.R
+- Wada_2023_sparsentan.R
+gloss: canonical log-transformed time-varying clearance arm
+section: Log-transformed structural PK parameters

@@ -1,0 +1,29 @@
+names:
+- STUDY_PEGCET_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in one of the two phase 3 pegcetacoplan studies
+  of the Crass 2024 pooled population PK analysis (PEGASUS, NCT03500549, source `STUD`
+  302; or PRINCE, NCT04085601, source `STUD` 308); 0 = subject enrolled in any of
+  the nine earlier-phase studies in the pool (CP0713-1, CP1014, 101, 102, 401, AIRIS,
+  PHAROAH, PADDOCK, PALOMINO). Time-fixed per subject.
+reference_category: 0 (the phase 1 / 1b / 2a studies in the pool).
+source_aliases:
+- alias: STUD
+  note: derived per subject from the trial identifier (`STUD` 302 or 308 -> 1). The
+    source control stream builds the equivalent flag inline as `PNH3=0; IF(STUD.EQ.302)
+    PNH3=1; IF(STUD.EQ.308) PNH3=1`.
+  from: header
+example_models: Crass_2024_pegcetacoplan.R
+notes: 'The source control stream carries two flags, `PNH2` (`STUD` 202 / 204 / 514,
+  the phase 1/2 PNH studies) and `PNH3` (`STUD` 302 / 308, the phase 3 PNH studies).
+  Because `PNH2` and `PNH3` partition the PNH cohort exactly, only one canonical indicator
+  is needed: the phase 1/2 stratum is recovered as `DIS_PNH * (1 - STUDY_PEGCET_PHASE3)`.
+  Drug-specific paper-anchored member of the `STUDY_<DRUG>_PHASE<N>` family alongside
+  `STUDY_POSA_PHASE3` (van Iersel 2018), `STUDY_SULDUR_PHASE3` (Cammarata 2024), `STUDY_ASP8232_PHASE2`
+  (Snelder 2020), `STUDY_NIPOCALIMAB_PHASE1` (Valenzuela 2025), and `STUDY_FARLETUZUMAB_PHASE2`
+  (Farrell 2012); reference category matches those siblings (the later phase is the
+  1-level). The residual-error-only role also mirrors `STUDY_SULDUR_PHASE3` and `STUDY_ASP8232_PHASE2`.'
+gloss: canonical for Crass 2024 pegcetacoplan phase 3 study cohort indicator
+section: Formulation / assay / study

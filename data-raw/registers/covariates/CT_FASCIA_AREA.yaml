@@ -1,0 +1,20 @@
+names:
+- CT_FASCIA_AREA
+type: continuous
+scope: specific
+units: cm^2
+description: 'Cross-sectional area enclosed by the abdominal-wall fascia on a single
+  abdominal CT slice (the visceral cavity plus the muscle wall inside the fascia boundary).
+  Time-fixed at the scan. Units: single CT slice. Record the vertebral level per model
+  in `covariateData[[CT_FASCIA_AREA]]$notes`.'
+source_aliases:
+- alias: fasciaarea
+  note: '`fasciaarea` -- University of Michigan analytic-morphomics column, reported
+    in mm^2 (divide by 100). Alikhani 2025 uses the L3 measurement.'
+  from: bullet
+example_models: Alikhani_2025_gentamicin_tobramycin_bamor1.R
+notes: 'Reference: enters composite morphomic indices in the founding model. A body-size
+  measure of the trunk; distinct from `VISCERAL_ABDOMINAL_FAT`, which counts only
+  the fat-density pixels inside the fascia.'
+gloss: canonical for CT area enclosed by the abdominal fascia
+section: Demographics

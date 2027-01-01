@@ -188,12 +188,12 @@ Hughes_2024_vancomycin_parametric <- function() {
     # whose $PK writes TVQ = THETA(3) with no covariate term. So u1 = 0 here:
     # CL carries only the renal term and Q carries no covariate at all.
     # ------------------------------------------------------------------------
-    e_crcl_cl <- 0.887; label("Power exponent on (CRCL/100) for CL (unitless)")
+    cov_crcl_cl <- 0.887; label("Power exponent on (CRCL/100) for CL (unitless)")
     # Table 2, u3 row ("Effect of CrCl on CL"), nlmixr2 (SAEM) Estimate = 0.887
     # (RSE 6.1%). CRCL is the Cockcroft-Gault value computed on FAT-FREE MASS,
     # not total body weight -- Results/Parametric: "using FFM as input to the
     # Cockcroft-Gault equation instead of TBW improved the fit considerably".
-    e_ffm_vc_vp <- fixed(1); label("Allometric exponent on (FFM/70) for Vc and Vp (unitless)")
+    cov_ffm_vc_vp <- fixed(1); label("Allometric exponent on (FFM/70) for Vc and Vp (unitless)")
     # Table 2, u2 row ("Effect of FFM on Vc and Vp"), nlmixr2 (SAEM) = 1.0 FIX.
     # Results/Parametric: "Estimation of the exponent of Vc/Vp also did not
     # provide a better fit than fixing to 1.0." A linear exponent, matching the
@@ -276,9 +276,9 @@ Hughes_2024_vancomycin_parametric <- function() {
     # 2. Individual PK parameters. CL scales on renal function only, the two
     #    volumes on fat-free mass only, and Q carries neither a covariate nor
     #    an eta.
-    cl <- exp(lcl + etalcl) * (crcl_i / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ffm_i / 70)^e_ffm_vc_vp
-    vp <- exp(lvp + etalvp) * (ffm_i / 70)^e_ffm_vc_vp
+    cl <- exp(lcl + etalcl) * (crcl_i / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ffm_i / 70)^cov_ffm_vc_vp
+    vp <- exp(lvp + etalvp) * (ffm_i / 70)^cov_ffm_vc_vp
     q  <- exp(lq)
 
     # 3. Micro-constants.

@@ -1,0 +1,31 @@
+names:
+- STUDY_BDQ_C208_C209
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from the bedaquiline phase IIb registration studies in patients
+  with multidrug-resistant tuberculosis, TMC207-TiDP13-C208 (stages 1 and 2) or TMC207-TiDP13-C209;
+  0 = subject from any other study of the McLeay 2014 pooled bedaquiline analysis,
+  or from a later study. Subject-level (time-fixed).
+reference_category: 0 (any other study). Note that in the source parameterisation
+  C208 / C209 is the REFERENCE group for relative bioavailability (F = 1), so the
+  indicator selects F = 1 rather than applying a shift to a typical value.
+source_aliases:
+- alias: study
+  note: '`study` -- McLeay 2014 Table 3 rows ''Study R207910-CDE102 or TiDP13-C104
+    on F'' / ''Other studies on F'' (reference C208 / C209) and ''Residual unexplained
+    variability on TiDP13-C208 or TiDP13-C209''; reprinted in Kurosawa 2021 Table
+    S1.'
+  from: bullet
+example_models: Kurosawa_2021_bedaquiline.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, prefixed `BDQ`
+  because the C-numbers are bedaquiline (TMC207) protocol codes. Mutually exclusive
+  with `STUDY_BDQ_CDE102_C104`; a subject with both 0 is in McLeay 2014's 'other studies'
+  group (C109, C110, C111, C202, TBC1003 and any later study, including the Kurosawa
+  2021 healthy volunteers). In McLeay 2014 every MDR-TB patient came from C208 / C209,
+  so this indicator coincides with `DIS_TB_MDR = 1` in that dataset; they are kept
+  separate because Kurosawa 2021 decoupled them in its nontuberculous-mycobacteria
+  simulations (MDR-TB-like clearance with the 'other studies' bioavailability).
+gloss: canonical for the bedaquiline phase IIb MDR-TB studies TMC207-TiDP13-C208 /
+  C209 indicator
+section: Formulation / assay / study

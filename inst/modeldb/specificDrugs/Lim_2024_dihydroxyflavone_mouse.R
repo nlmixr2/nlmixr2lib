@@ -116,13 +116,13 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     lvp <- log(5802)
     label("Peripheral volume of distribution V2 (mL/kg)") # Table 1 'V2 (mL/kg)' = 5,802 (RSE 34.5%)
 
-    e_hie_post_cl <- -0.236
+    cov_hie_post_cl <- -0.236
     label("Log-scale effect of HI injury on CL, theta2 (unitless)") # Table 1 'theta2' = -0.236 (RSE 18.8%); footnote b: HI CL = 270.1 * exp(-0.236) = 213.3
 
     # Brain PK (Table 1, 'Brain PK'; sequential fit driven by plasma C1)
     lv_brain_hemi <- fixed(log(25))
     label("Volume of each brain hemisphere Vb,R = Vb,L (mL/kg)") # Table 1 'Vb,R and Vb,L' = 2.5% of body weight, held constant (25 g/kg, density 1 g/mL)
-    lqspec_brain <- fixed(log(0.54))
+    lq_brain_density <- fixed(log(0.54))
     label("Cerebral blood flow per gram of brain (mL/min/g)") # Table 1 'Qb,R and Qb,L' = 54 mL/min/100 g brain, held constant (Ek 2015)
     lkp_brain_right <- log(0.086)
     label("Right brain hemisphere-to-plasma partition coefficient Kp,R (unitless)") # Table 1 'Kp,R' = 0.086 (RSE 5.37%)
@@ -146,13 +146,13 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
 
   model({
     # Individual parameters (Section 2.4; Table 1 footnote b)
-    cl <- exp(lcl + e_hie_post_cl * HIE_POST + etalcl)
+    cl <- exp(lcl + cov_hie_post_cl * HIE_POST + etalcl)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
 
     v_brain <- exp(lv_brain_hemi)
-    q_brain <- exp(lqspec_brain) * v_brain
+    q_brain <- exp(lq_brain_density) * v_brain
     kp_brain_right <- exp(lkp_brain_right + etalkp_brain_right)
     kp_brain_left <- kp_brain_right * exp(lrkp + etalrkp)
 

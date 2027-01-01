@@ -1,0 +1,295 @@
+---
+title: "MRK-560 amyloid accumulation and gamma-secretase inhibition (Parkinson 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{MRK-560 amyloid accumulation and gamma-secretase inhibition (Parkinson 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Parkinson_2013_MRK560")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1002/prp2.12>
+* Supplement (Table S1, models A and B): <https://doi.org/10.1002/prp2.12>
+
+`r ui$description`
+
+This is a preclinical, semi-mechanistic disease-progression PK/PD model for the
+Tg2576 transgenic mouse. The pharmacodynamic outputs are soluble and insoluble
+brain amyloid-beta 40 (Abeta40) concentrations (pg/mg of brain tissue), not drug
+concentrations, and the paper reports no non-compartmental analysis of the
+biomarker, so PKNCA is not the appropriate validation target. The model's PD
+parameters carry no between-subject variability (only the plasma PK volumes do),
+so the pharmacodynamic simulations below are deterministic and the checks
+against the paper's own numbers can be tight.
+
+The packaged model is **model C** of the paper -- the final, selected drug-effect
+model, in which the drug IC50 rises in proportion to the age-dependent amyloid
+burden (so efficacy falls as the mouse ages). Models A (absolute effect) and B
+(constant-IC50 relative effect) were rejected and are not packaged.
+
+```{r solver}
+# Deterministic typical-value model (zero random effects) for all PD checks.
+tv <- rxode2::zeroRe(mod)
+month_h <- 730.5 # hours per month
+
+# Helper: solve model C at a fixed mouse age (months) on a time grid (hours).
+# Observation rows carry a real ODE-state compartment ("central") with dvid = 1;
+# the model is multi-endpoint, so observing an algebraic observable name
+# directly would inject a compartment slot and renumber the states. rxSolve
+# returns every state and derived variable (soluble/insoluble Abeta40, AP, CBr)
+# as columns. dose in umol/kg.
+solve_age <- function(age_months, dose = 0, ii = 0, addl = 0, times = seq(0, 48, by = 0.5)) {
+  dose_rows <- data.frame(
+    time = 0, amt = dose, evid = 1L, cmt = "depot",
+    ii = ii, addl = as.integer(addl), dvid = NA_integer_
+  )
+  obs_rows <- data.frame(
+    time = times, amt = 0, evid = 0L, cmt = "central",
+    ii = 0, addl = 0L, dvid = 1L
+  )
+  d <- rbind(dose_rows, obs_rows)
+  d$PAGE <- age_months
+  d$DOSE_MRK560_UMOLKG <- dose
+  rxode2::rxSolve(tv, d, addlKeepsCov = FALSE, returnType = "data.frame")
+}
+```
+
+# Population
+
+MRK-560 (a gamma-secretase inhibitor, synthesised in-house at AstraZeneca) and
+amyloid data were pooled from 71 preclinical studies in female Tg2576 transgenic
+mice (over-expressing human APP with the Swedish mutation) aged 3.5-26 months,
+plus C57BL/6 and wild-type littermates used only for the plasma/brain PK. The
+23 MRK-560 dosing studies (Table 1 of the paper) spanned 0.5-70 umol/kg oral and
+subcutaneous doses; an additional 48 vehicle / untreated studies supplied the
+age-dependent amyloid-progression data. Model C was fit to soluble and insoluble
+Abeta40 only (Abeta42 drug-effect data were incomplete).
+
+# Source trace
+
+Every structural equation and `ini()` value is traced to the paper below.
+
+| Element | Source | Value |
+|---|---|---|
+| Two-compartment plasma PK (KA, CL, V2, Q, V3) | Table 2 | KA 0.41 (oral) / 0.81 (s.c.) 1/h; CL 0.12 L/h/kg; V2 0.28 L/kg; Q 7.6 L/h/kg; V3 2.9 L/kg |
+| Dose-dependent bioavailability, vehicle 1 (Eq. 1) | Table 2 | F = theta1 + theta2 * DOSE^theta3; theta2 = 0.22, theta3 = 0.5, theta1 study-specific 0.0001-0.2 |
+| Total brain concentration (Eq. 2) | Results / Table 2 | CBr = CP * fu,pl * theta4 / fu,br; theta4 = 0.31, fu,pl = 0.4%, fu,br = 0.67% |
+| Amyloid progression logistic (Eq. 3, with slope P) | Table 5 | alpha 6620 pg/mg; ECi 18.1 months; P 7.5; baseline 57.1 pg/mg |
+| Soluble turnover kin = AP * kout (Eqs. 4-5) | Table 5 | kout,sol = 1.1 1/h (fixed, Barten 2005; t1/2 38 min) |
+| Model C relative inhibition (Eq. 7) with Abeta-dependent IC50 (Eq. 8) | Table 5 | Imax 0.86; IC50 = AP / SL; SL 514 |
+| Insoluble turnover and soluble->insoluble scaling (Eqs. 9-11) | Table 5 | kout,insol 0.001 1/h (t1/2 30.5 d); baseline 28.9 pg/mg; alpha2 6.5; ECi2 7610 h; P2 9.1 |
+| Residual error (proportional) | Table 5 | soluble 51%; insoluble 83% |
+| Plasma PK between-subject variability | Table 2 | V2 179%, V3 50%, brain:plasma 61% (CV%) |
+
+# Age-dependent amyloid IC50 (Table 5, exact check)
+
+Model C's central mechanism: the drug IC50 is proportional to the age-dependent
+amyloid progression `AP`, `IC50 = AP / SL`. The Results report IC50 = 0.11 umol/L
+in 5-month mice rising to 12 umol/L in 25-month mice. This is a closed-form
+function of the final parameters, so the check is tight.
+
+```{r ic50}
+th <- ui$theta
+ap_fun <- function(age_m) {
+  rb <- exp(th[["lrbase_sol"]]); a <- exp(th[["lalpha_sol"]])
+  eci <- exp(th[["leci_sol"]]); p <- exp(th[["lpslope_sol"]])
+  rb + (a - rb) / (1 + (eci / age_m)^p)
+}
+sl <- exp(th[["lsl"]])
+ic50 <- data.frame(age_months = c(5, 25), published = c(0.11, 12))
+ic50$model <- ap_fun(ic50$age_months) / sl
+ic50
+
+stopifnot(
+  abs(ic50$model[ic50$age_months == 5] - 0.11) < 0.01,
+  abs(ic50$model[ic50$age_months == 25] - 12) < 0.5
+)
+```
+
+# Turnover half-lives (Table 5, exact check)
+
+```{r halflife}
+t12_sol_min <- log(2) / exp(th[["lkout_sol"]]) * 60
+t12_insol_d <- log(2) / exp(th[["lkout_insol"]]) / 24
+c(soluble_min = t12_sol_min, insoluble_days = t12_insol_d)
+
+# Paper: soluble t1/2 = 38 min; insoluble t1/2 ~ 30 days (Table 5 lists 30.5,
+# but the reported rate constant kout,insol = 0.001 1/h rounds to 28.9 days --
+# the paper's own rate and half-life are mutually rounded).
+stopifnot(
+  abs(t12_sol_min - 38) < 1,
+  abs(t12_insol_d - 30) < 2
+)
+```
+
+# Amyloid progression over age (Figure 3)
+
+The drug-free progression `AP` is the soluble Abeta40 baseline at a given age.
+It rises from the young-animal baseline (~48-57 pg/mg) to a plateau at the upper
+asymptote `alpha` (~6640 pg/mg), inflecting near 18-20 months -- the sigmoidal
+shape of Figure 3 (top panels).
+
+```{r ap-curve, fig.cap = "Model-C soluble Abeta40 amyloid progression vs age (replicates the soluble panel trend of Figure 3)."}
+ages <- seq(3.5, 26, by = 0.25)
+apdf <- data.frame(age_months = ages, soluble = ap_fun(ages))
+ggplot(apdf, aes(age_months, soluble)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Age (months)", y = "Soluble Abeta40 (pg/mg)") +
+  theme_bw()
+
+# Table 3 reports the descriptive AP-only fit (alpha 6640, baseline 48 for
+# soluble Abeta40); model C re-fit gives alpha 6620, baseline 57.1. Check the
+# progression spans the reported range.
+range_ap <- range(apdf$soluble)
+stopifnot(
+  range_ap[1] < 70, # young baseline floor
+  range_ap[2] > 6000, # approaches the ~6620 plateau
+  range_ap[2] < 6620
+)
+```
+
+# Age-dependent drug efficacy (Figure 6)
+
+Figure 6 discriminates models A/B/C by simulating 1 month of 6 umol/kg daily
+MRK-560 in young (5-month), middle (11-month), and old (15-month) mice. For
+model C the effect falls steeply with age: a large soluble-Abeta40 reduction in
+young mice, moderate at 11 months, and minimal at 15 months (the treated profile
+nearly overlays the untreated amyloid-progression line).
+
+```{r fig6}
+fig6_arm <- function(age_months) {
+  s <- solve_age(age_months, dose = 6, ii = 24, addl = 29, times = seq(0, 720, by = 2))
+  data.frame(
+    age_months = age_months,
+    time = s$time,
+    treated = s$abeta40sol_brain,
+    progression = s$ap
+  )
+}
+fig6 <- bind_rows(lapply(c(5, 11, 15), fig6_arm))
+fig6$age <- factor(paste0(fig6$age_months, " months"),
+  levels = c("5 months", "11 months", "15 months"))
+
+ggplot(fig6, aes(time / 24)) +
+  geom_line(aes(y = progression), linetype = "dashed") +
+  geom_line(aes(y = treated)) +
+  facet_wrap(~age, scales = "free_y") +
+  labs(x = "Time (days)", y = "Soluble Abeta40 (pg/mg)",
+       subtitle = "Dashed = amyloid progression (untreated); solid = 6 umol/kg daily (model C)") +
+  theme_bw()
+
+# Mean inhibition of the progression level over the treatment month.
+eff <- fig6 |>
+  group_by(age_months) |>
+  summarise(inhib_pct = 100 * (1 - mean(treated) / mean(progression)), .groups = "drop")
+eff
+
+# Efficacy must fall monotonically with age (the paper's central finding) and
+# be large in young and negligible in old mice.
+stopifnot(
+  all(diff(eff$inhib_pct) < 0),
+  eff$inhib_pct[eff$age_months == 5] > 45,
+  eff$inhib_pct[eff$age_months == 15] < 15
+)
+```
+
+# Single-dose effect across ages (Figure 7)
+
+Figure 7 simulates single 70 umol/kg doses of MRK-560 given every 3 months,
+illustrating the progressive loss of acute efficacy as the amyloid-dependent
+IC50 climbs with age. The acute soluble-Abeta40 reduction after a single dose
+falls sharply from young to old animals.
+
+```{r fig7}
+acute <- function(age_months) {
+  s <- solve_age(age_months, dose = 70, times = seq(0, 48, by = 0.25))
+  bl <- s$abeta40sol_brain[1]
+  data.frame(age_months = age_months,
+             baseline = bl,
+             nadir = min(s$abeta40sol_brain),
+             reduction_pct = 100 * (1 - min(s$abeta40sol_brain) / bl))
+}
+single <- bind_rows(lapply(c(5, 9, 13, 18, 25), acute))
+single
+
+# Acute single-dose reduction declines with age.
+stopifnot(all(diff(single$reduction_pct) < 0),
+          single$reduction_pct[single$age_months == 5] > 70)
+```
+
+# Insoluble Abeta40 baseline stability (vehicle)
+
+Insoluble Abeta40 turns over slowly (t1/2 ~ 30 days), which is why at least a
+month of treatment is needed before an insoluble reduction becomes detectable
+(Figure 5). A corollary the model must honour is that under vehicle the
+insoluble baseline is stable over a multi-week study, not spontaneously
+decaying.
+
+```{r insol-stability}
+veh <- solve_age(5, dose = 0, times = seq(0, 6 * 7 * 24, by = 24)) # 6 weeks
+insol_drift <- 100 * (tail(veh$abeta40insol_brain, 1) / veh$abeta40insol_brain[1] - 1)
+c(start = veh$abeta40insol_brain[1], end = tail(veh$abeta40insol_brain, 1),
+  drift_pct = insol_drift)
+
+stopifnot(abs(insol_drift) < 2)
+```
+
+# Assumptions and deviations
+
+* **The published equation images are incomplete.** The open-access JATS XML
+  renders equations 1-11 only as images, and the two age-logistic images
+  (Eq. 3 for amyloid progression and Eq. 11 for the soluble-to-insoluble
+  scaling) omit the slope parameter `P` that the main text names and Tables 3
+  and 5 report, and the literal transcription of the printed image does not
+  reproduce the paper's own figures. The logistics are therefore reconstructed
+  in the figure- and table-consistent Van der Graaf (1999) form
+  `alpha / (1 + (ECi / age)^P)`, which reproduces the reported amyloid
+  progression (soluble 57 -> ~6200 pg/mg across 3.5-26 months) and the exact
+  IC50 values (0.11 umol/L at 5 months, 12 umol/L at 25 months) checked above.
+* **Baseline-preserving insoluble production.** The literal product form of
+  Eq. 10 (`kin,insol = solAbeta40 * SCALE * kout,insol`) implies an insoluble
+  steady state near 0.5 pg/mg in young mice, so the measured insoluble baseline
+  (28.9 pg/mg) cannot survive the slow insoluble turnover -- a vehicle study
+  would show the insoluble level decaying by more than half over six weeks,
+  which is not observed. The insoluble production is therefore written to carry
+  the measured baseline, `kin,insol = (baseline + (solAbeta40 - baseline_sol) *
+  SCALE) * kout,insol`, which holds the young baseline (28.9 pg/mg) and reaches
+  the reported old-animal plateau (~39,900 pg/mg).
+* **Age-appropriate initial conditions.** Each amyloid pool is initialised at
+  its drug-free steady state for the mouse's age at the start of the simulated
+  interval (soluble at `AP(age)`, insoluble at the corresponding scaled level),
+  so an aged mouse starts at its own baseline rather than the young baseline.
+* **Dose-dependent bioavailability.** The vehicle-1 oral bioavailability
+  `F = theta1 + theta2 * DOSE^theta3` exceeds 1 at the highest dose
+  (70 umol/kg); it is an empirical per-kg scaling confounded with the per-kg
+  clearance and volume, not a true bioavailability. `theta1` was study-specific
+  (0.0001-0.2); a representative value of 0.1 is used. The constant relative
+  bioavailabilities for vehicles 2 and 3 (1.0 and 0.7) and for the s.c. route
+  (0.8), and the s.c. absorption rate constant (0.81 1/h), are reported in
+  Table 2 but not encoded in the default oral vehicle-1 model.
+* **fraction-unbound values** are reported as percentages (plasma 0.4%, brain
+  0.67%) and encoded as fractions (0.004, 0.0067).
+* **Abeta42 and models A/B.** The age-dependent progression of soluble and
+  insoluble Abeta42 (Table 3) and the rejected drug-effect models A (absolute)
+  and B (constant IC50; Table S1) are not packaged; model C (Abeta40) is the
+  paper's final selected model.
+* **Residual error** was described as additive but reported in percent, and is
+  encoded as proportional (soluble 51%, insoluble 83%).
+```

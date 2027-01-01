@@ -422,7 +422,7 @@ model.
 - **No covariates encoded.** Park 2001 reports patient demographics (age,
   weight, RA vs OA diagnosis, sex, protein, albumin, BUN, creatinine) but
   did not estimate covariate effects. The library model has no
-  `covariateData` entries and no `e_*_*` covariate-effect parameters.
+  `covariateData` entries and no `cov_*_*` covariate-effect parameters.
 - **k1e0 = keo at steady state.** Park 2001 applies the Holford-Sheiner
   effect-compartment assumption that the synovial fluid carries negligible
   drug mass relative to plasma so that influx and efflux rate constants

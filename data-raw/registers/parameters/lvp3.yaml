@@ -1,0 +1,12 @@
+names:
+- lvp3
+type: log-transformed-pk
+role: Apparent volume of the third peripheral compartment in 4-compartment models
+  (volume).
+example_models:
+- Schmitt_2018_vinflunine.R
+- Li_2017_brentuximab.R
+- Weatherley_2009_maraviroc_iv.R
+notes: Pairs with `peripheral3` compartment and inter-compartmental clearance `lq3`.
+gloss: canonical log-transformed third peripheral volume
+section: Log-transformed structural PK parameters

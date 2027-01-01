@@ -19,7 +19,7 @@ Agbo_2021_apomorphine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "male (SEXF = 0)",
-      notes = "Proportional shift on apomorphine sulfate volume V3/F: V3/F * (1 + e_sexf_vc_sulf * SEXF) (Table 3 'Female sex on V3/F' = -0.310; Results 'Final model': 'represent the proportional shift from the reference condition'; Methods Eq. 5). No effect on apomorphine itself.",
+      notes = "Proportional shift on apomorphine sulfate volume V3/F: V3/F * (1 + cov_sexf_vc_sulf * SEXF) (Table 3 'Female sex on V3/F' = -0.310; Results 'Final model': 'represent the proportional shift from the reference condition'; Methods Eq. 5). No effect on apomorphine itself.",
       source_name = "SEX"
     ),
     STUDY_CTH103 = list(
@@ -27,7 +27,7 @@ Agbo_2021_apomorphine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "other studies (STUDY_CTH103 = 0)",
-      notes = "Proportional shift on apomorphine central volume V2/F: V2/F * (1 + e_study_cth103_vc * STUDY_CTH103) (Table 3 'Study CTH-103 on V2/F' = -0.555, Methods Eq. 5). Added at the base-model stage to account for very high peak concentrations observed in CTH-103, particularly after subcutaneous dosing (Results 'Base model'). Set to 0 for simulation of new subjects.",
+      notes = "Proportional shift on apomorphine central volume V2/F: V2/F * (1 + cov_study_cth103_vc * STUDY_CTH103) (Table 3 'Study CTH-103 on V2/F' = -0.555, Methods Eq. 5). Added at the base-model stage to account for very high peak concentrations observed in CTH-103, particularly after subcutaneous dosing (Results 'Base model'). Set to 0 for simulation of new subjects.",
       source_name = "STUDY"
     ),
     DOSE_APOMORPHINE_SL_MG = list(
@@ -109,11 +109,11 @@ Agbo_2021_apomorphine <- function() {
     lka_sulf <- log(0.205); label("Absorption rate constant of apomorphine sulfate from the gastrointestinal tract k53 (1/h)") # Table 3 'ka for apomorphine sulfate absorption from the gastrointestinal tract' = 0.205 1/h (RSE 87.9%)
 
     # Covariate effects (Table 3; Results 'Final model'; Methods Eqs. 4 and 5)
-    e_dose_fdepot <- -0.206; label("Power exponent of sublingual dose on F1; reference 20 mg (unitless)") # Table 3 'Dose of sublingual apomorphine on F1' = -0.206 (RSE 165%)
-    e_slct_ka <- -0.194; label("Power exponent of contact time under the tongue on sublingual ka; reference 2 min (unitless)") # Table 3 'Contact time under the tongue for sublingual film on ka for sublingual administration' = -0.194 (RSE 61.5%)
-    e_wt_vc <- 1.53; label("Power exponent of body weight on V2/F; reference 69.3 kg (unitless)") # Table 3 'Body weight on V2/F' = 1.53 (RSE 24.8%)
-    e_study_cth103_vc <- -0.555; label("Proportional shift in V2/F for study CTH-103 (unitless)") # Table 3 'Study CTH-103 on V2/F' = -0.555 (RSE 8.59%)
-    e_sexf_vc_sulf <- -0.310; label("Proportional shift in V3/F for female sex (unitless)") # Table 3 'Female sex on V3/F' = -0.310 (RSE 21.4%)
+    cov_dose_fdepot <- -0.206; label("Power exponent of sublingual dose on F1; reference 20 mg (unitless)") # Table 3 'Dose of sublingual apomorphine on F1' = -0.206 (RSE 165%)
+    cov_slct_ka <- -0.194; label("Power exponent of contact time under the tongue on sublingual ka; reference 2 min (unitless)") # Table 3 'Contact time under the tongue for sublingual film on ka for sublingual administration' = -0.194 (RSE 61.5%)
+    cov_wt_vc <- 1.53; label("Power exponent of body weight on V2/F; reference 69.3 kg (unitless)") # Table 3 'Body weight on V2/F' = 1.53 (RSE 24.8%)
+    cov_study_cth103_vc <- -0.555; label("Proportional shift in V2/F for study CTH-103 (unitless)") # Table 3 'Study CTH-103 on V2/F' = -0.555 (RSE 8.59%)
+    cov_sexf_vc_sulf <- -0.310; label("Proportional shift in V3/F for female sex (unitless)") # Table 3 'Female sex on V3/F' = -0.310 (RSE 21.4%)
 
     # IIV: Methods Eq. 2 defines %CV = sqrt(omega^2) * 100, so omega^2 = (CV/100)^2
     etalcl ~ 0.128881 # Table 3 IIV 'k23' = 35.9 %CV; 0.359^2. k23 = CL/V2 * exp(eta) is CL_i = CL * exp(eta)
@@ -130,11 +130,11 @@ Agbo_2021_apomorphine <- function() {
     # Individual parameters
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc) *
-      (WT / 69.3)^e_wt_vc *
-      (1 + e_study_cth103_vc * STUDY_CTH103)
-    ka <- exp(lka + etalka) * (DUR_SL_CONTACT / 2)^e_slct_ka
+      (WT / 69.3)^cov_wt_vc *
+      (1 + cov_study_cth103_vc * STUDY_CTH103)
+    ka <- exp(lka + etalka) * (DUR_SL_CONTACT / 2)^cov_slct_ka
     ka2 <- exp(lka2)
-    vc_sulf <- exp(lvc_sulf + etalvc_sulf) * (1 + e_sexf_vc_sulf * SEXF)
+    vc_sulf <- exp(lvc_sulf + etalvc_sulf) * (1 + cov_sexf_vc_sulf * SEXF)
     kel_sulf <- exp(lkel_sulf)
     ka_sulf <- exp(lka_sulf)
     fdepot_sulf <- exp(lfdepot_sulf)
@@ -169,7 +169,7 @@ Agbo_2021_apomorphine <- function() {
     # Bioavailability (Figure 1): F1 = Biorsc x Biosl x dose effect; F4 = 1; F5 = 1 - Biosl
     f(depot) <- (1 - fdepot_sulf) *
       exp(lfdepot + etalfdepot) *
-      (DOSE_APOMORPHINE_SL_MG / 20)^e_dose_fdepot
+      (DOSE_APOMORPHINE_SL_MG / 20)^cov_dose_fdepot
     f(depot_sulf) <- fdepot_sulf
 
     # mg / L -> ng/mL

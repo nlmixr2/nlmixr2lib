@@ -1,0 +1,18 @@
+names:
+- canrenone
+role: Canrenone, the principal active metabolite of spironolactone and the species
+  that actually occupies the mineralocorticoid receptor. Spironolactone is extensively
+  metabolised; the canrenone concentration -- not the parent -- drives the Emax receptor-inhibition
+  term in mineralocorticoid-receptor-antagonist PK/PD and QSP models, so canrenone
+  carries its own central and peripheral disposition compartments alongside the parent.
+source_aliases:
+- alias: canrenone
+  note: '`canrenone` / `canrenone_C2` -- the source-listing state names in Meid 2024
+    Appendix C, mapped to `central_canrenone` and `peripheral1_canrenone`.'
+  from: bullet
+example_models: Meid_2024_spironolactone_qsp.R
+notes: 'Full metabolite name kept rather than a contraction: it is short, unambiguous,
+  and already the standard name in the spironolactone literature. Follows the same
+  parent + metabolite pattern as `m1` / `endox` / `megx`.'
+gloss: canonical canrenone suffix
+section: Metabolite / sibling-drug / payload suffixes

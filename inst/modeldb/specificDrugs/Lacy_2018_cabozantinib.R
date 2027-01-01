@@ -15,6 +15,8 @@ Lacy_2018_cabozantinib <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot1 = list(analyte = "cabozantinib", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "cabozantinib", units = "mg", specimen = "plasma", verified = FALSE),
@@ -190,47 +192,47 @@ Lacy_2018_cabozantinib <- function() {
     # a power model." Ka(DOSE) = Ka_ref * (DOSE / DOSE_REF)^exp_dose_ka.
     # DOSE_REF is NOT stated in the paper; the 60 mg reference was chosen
     # and is documented in vignette Errata.
-    e_dose_ka <- 0.677     ; label("Dose power exponent on Ka (unitless)")                                                       # Lacy 2018 Table 3 FM dose-dependent Ka = 0.677 (90% CI 0.268, 1.085)
+    cov_dose_ka <- 0.677     ; label("Dose power exponent on Ka (unitless)")                                                       # Lacy 2018 Table 3 FM dose-dependent Ka = 0.677 (90% CI 0.268, 1.085)
 
     # ---- Categorical covariate effects (multiplicative fractional change) ----
     # Paper footnote b: "For categorical covariates ... transformed estimates
     # correspond to fractional change from the reference level." Encoded as
-    # TV_with_cov = TV_ref * (1 + e_<cov>_<param> * IND), giving the published
+    # TV_with_cov = TV_ref * (1 + cov_<cov>_<param> * IND), giving the published
     # fractional change at IND = 1.
 
     # Formulation effects (capsule vs tablet)
-    e_form_capsule_ka <- -0.579 ; label("Capsule (vs tablet) fractional change on Ka (unitless)")                                # Lacy 2018 Table 3 FM Capsule on Ka = -0.579 (90% CI -0.783, -0.183)
-    e_form_capsule_f  <- -0.144 ; label("Capsule (vs tablet) fractional change on overall oral bioavailability F (unitless)")    # Lacy 2018 Table 3 FM Capsule on overall relative oral availability = -0.144 (90% CI -0.162, -0.126)
+    cov_form_capsule_ka <- -0.579 ; label("Capsule (vs tablet) fractional change on Ka (unitless)")                                # Lacy 2018 Table 3 FM Capsule on Ka = -0.579 (90% CI -0.783, -0.183)
+    cov_form_capsule_f  <- -0.144 ; label("Capsule (vs tablet) fractional change on overall oral bioavailability F (unitless)")    # Lacy 2018 Table 3 FM Capsule on overall relative oral availability = -0.144 (90% CI -0.162, -0.126)
 
     # Sex effects (female vs male reference)
-    e_sexf_cl <- -0.230 ; label("Female (vs male) fractional change on CL/F (unitless)")                                         # Lacy 2018 Table 3 FM Female on CL/F = -0.230 (90% CI -0.286, -0.17)
-    e_sexf_vc <-  0.11  ; label("Female (vs male) fractional change on Vc/F (unitless)")                                         # Lacy 2018 Table 3 FM Female on Vc/F = 0.11 (90% CI -0.033, 0.276)
+    cov_sexf_cl <- -0.230 ; label("Female (vs male) fractional change on CL/F (unitless)")                                         # Lacy 2018 Table 3 FM Female on CL/F = -0.230 (90% CI -0.286, -0.17)
+    cov_sexf_vc <-  0.11  ; label("Female (vs male) fractional change on Vc/F (unitless)")                                         # Lacy 2018 Table 3 FM Female on Vc/F = 0.11 (90% CI -0.033, 0.276)
 
     # Race effects (Black / Asian / Other vs White reference)
-    e_race_black_cl <-  0.301 ; label("Race Black (vs White) fractional change on CL/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Black) on CL/F = 0.301
-    e_race_black_vc <- -0.022 ; label("Race Black (vs White) fractional change on Vc/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Black) on Vc/F = -0.022
-    e_race_asian_cl <- -0.078 ; label("Race Asian (vs White) fractional change on CL/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Asian) on CL/F = -0.078
-    e_race_asian_vc <-  0.05  ; label("Race Asian (vs White) fractional change on Vc/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Asian) on Vc/F = 0.05
-    e_race_other_cl <- -0.007 ; label("Race Other (vs White) fractional change on CL/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Other) on CL/F = -0.007
-    e_race_other_vc <- -0.059 ; label("Race Other (vs White) fractional change on Vc/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Other) on Vc/F = -0.059
+    cov_race_black_cl <-  0.301 ; label("Race Black (vs White) fractional change on CL/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Black) on CL/F = 0.301
+    cov_race_black_vc <- -0.022 ; label("Race Black (vs White) fractional change on Vc/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Black) on Vc/F = -0.022
+    cov_race_asian_cl <- -0.078 ; label("Race Asian (vs White) fractional change on CL/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Asian) on CL/F = -0.078
+    cov_race_asian_vc <-  0.05  ; label("Race Asian (vs White) fractional change on Vc/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Asian) on Vc/F = 0.05
+    cov_race_other_cl <- -0.007 ; label("Race Other (vs White) fractional change on CL/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Other) on CL/F = -0.007
+    cov_race_other_vc <- -0.059 ; label("Race Other (vs White) fractional change on Vc/F (unitless)")                              # Lacy 2018 Table 3 FM Race (Other) on Vc/F = -0.059
 
     # Cancer-type effects (RCC / CRPC / MTC / GB / Other vs HV reference)
-    e_tumtp_rcc_cl  <- -0.129 ; label("RCC (vs HV) fractional change on CL/F (unitless)")                                        # Lacy 2018 Table 3 FM RCC on CL/F = -0.129
-    e_tumtp_rcc_vc  <- -0.63  ; label("RCC (vs HV) fractional change on Vc/F (unitless)")                                        # Lacy 2018 Table 3 FM RCC on Vc/F = -0.63
-    e_tumtp_hrpc_cl <- -0.009 ; label("CRPC (vs HV) fractional change on CL/F (unitless)")                                       # Lacy 2018 Table 3 FM CRPC on CL/F = -0.009
-    e_tumtp_hrpc_vc <- -0.241 ; label("CRPC (vs HV) fractional change on Vc/F (unitless)")                                       # Lacy 2018 Table 3 FM CRPC on Vc/F = -0.241
-    e_tumtp_mtc_cl  <-  0.928 ; label("MTC (vs HV) fractional change on CL/F (unitless)")                                        # Lacy 2018 Table 3 FM MTC on CL/F = 0.928
-    e_tumtp_mtc_vc  <- -0.07  ; label("MTC (vs HV) fractional change on Vc/F (unitless)")                                        # Lacy 2018 Table 3 FM MTC on Vc/F = -0.07
-    e_tumtp_glio_cl <-  0.216 ; label("GB (vs HV) fractional change on CL/F (unitless)")                                         # Lacy 2018 Table 3 FM GB on CL/F = 0.216
-    e_tumtp_glio_vc <- -0.569 ; label("GB (vs HV) fractional change on Vc/F (unitless)")                                         # Lacy 2018 Table 3 FM GB on Vc/F = -0.569
-    e_tumtp_oth_cl  <-  0.178 ; label("Other malignancies (vs HV) fractional change on CL/F (unitless)")                         # Lacy 2018 Table 3 FM Other malignancies on CL/F = 0.178
-    e_tumtp_oth_vc  <- -0.186 ; label("Other malignancies (vs HV) fractional change on Vc/F (unitless)")                         # Lacy 2018 Table 3 FM Other malignancies on Vc/F = -0.186
+    cov_tumtp_rcc_cl  <- -0.129 ; label("RCC (vs HV) fractional change on CL/F (unitless)")                                        # Lacy 2018 Table 3 FM RCC on CL/F = -0.129
+    cov_tumtp_rcc_vc  <- -0.63  ; label("RCC (vs HV) fractional change on Vc/F (unitless)")                                        # Lacy 2018 Table 3 FM RCC on Vc/F = -0.63
+    cov_tumtp_hrpc_cl <- -0.009 ; label("CRPC (vs HV) fractional change on CL/F (unitless)")                                       # Lacy 2018 Table 3 FM CRPC on CL/F = -0.009
+    cov_tumtp_hrpc_vc <- -0.241 ; label("CRPC (vs HV) fractional change on Vc/F (unitless)")                                       # Lacy 2018 Table 3 FM CRPC on Vc/F = -0.241
+    cov_tumtp_mtc_cl  <-  0.928 ; label("MTC (vs HV) fractional change on CL/F (unitless)")                                        # Lacy 2018 Table 3 FM MTC on CL/F = 0.928
+    cov_tumtp_mtc_vc  <- -0.07  ; label("MTC (vs HV) fractional change on Vc/F (unitless)")                                        # Lacy 2018 Table 3 FM MTC on Vc/F = -0.07
+    cov_tumtp_glio_cl <-  0.216 ; label("GB (vs HV) fractional change on CL/F (unitless)")                                         # Lacy 2018 Table 3 FM GB on CL/F = 0.216
+    cov_tumtp_glio_vc <- -0.569 ; label("GB (vs HV) fractional change on Vc/F (unitless)")                                         # Lacy 2018 Table 3 FM GB on Vc/F = -0.569
+    cov_tumtp_oth_cl  <-  0.178 ; label("Other malignancies (vs HV) fractional change on CL/F (unitless)")                         # Lacy 2018 Table 3 FM Other malignancies on CL/F = 0.178
+    cov_tumtp_oth_vc  <- -0.186 ; label("Other malignancies (vs HV) fractional change on Vc/F (unitless)")                         # Lacy 2018 Table 3 FM Other malignancies on Vc/F = -0.186
 
     # ---- Continuous covariate effects (power exponents, untransformed) ----
-    e_age_cl <- -0.162 ; label("Age power exponent on CL/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on CL/F = -0.162
-    e_age_vc <- -0.012 ; label("Age power exponent on Vc/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on Vc/F = -0.012
-    e_wt_cl  <- -0.028 ; label("Body-weight power exponent on CL/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on CL/F = -0.028
-    e_wt_vc  <-  1.019 ; label("Body-weight power exponent on Vc/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on Vc/F = 1.019
+    cov_age_cl <- -0.162 ; label("Age power exponent on CL/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on CL/F = -0.162
+    cov_age_vc <- -0.012 ; label("Age power exponent on Vc/F; AGE / 64 y (unitless)")                                              # Lacy 2018 Table 3 FM Age on Vc/F = -0.012
+    cov_wt_cl  <- -0.028 ; label("Body-weight power exponent on CL/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on CL/F = -0.028
+    cov_wt_vc  <-  1.019 ; label("Body-weight power exponent on Vc/F; WT / 81 kg (unitless)")                                      # Lacy 2018 Table 3 FM Weight on Vc/F = 1.019
 
     # ---- Inter-individual variability ----
     # Lacy 2018 Table 3 footnote d reports untransformed variances:
@@ -248,10 +250,8 @@ Lacy_2018_cabozantinib <- function() {
 
     # ---- Residual error ----
     # Paper Methods: "Residual variability ... was initially modeled using the
-    # log-transformed additive error model". An additive residual on
-    # log-transformed concentration in NONMEM (LTBS) corresponds to a
-    # proportional residual in linear-space nlmixr2. sqrt(0.118) = 0.3435.
-    propSd <- 0.3435 ; label("Proportional residual error; sqrt(sigma^2 = 0.118) from the LTBS additive error (fraction)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
+    # log-transformed additive error model". sqrt(0.118) = 0.3435.
+    expSd <- 0.3435 ; label("Residual SD on the log scale (unitless)")       # Lacy 2018 Table 3 footnote d sigma^2 = 0.118
   })
 
   model({
@@ -262,47 +262,47 @@ Lacy_2018_cabozantinib <- function() {
     ref_dose <- 60    # mg (see vignette Errata)
 
     # ---- Categorical covariate multipliers (multiplicative fractional change) ----
-    # TV_with_cov = TV_ref * (1 + e_<cov>_<param> * IND); reference category
+    # TV_with_cov = TV_ref * (1 + cov_<cov>_<param> * IND); reference category
     # gives multiplier 1.
-    cl_sex   <- 1 + e_sexf_cl * SEXF
-    vc_sex   <- 1 + e_sexf_vc * SEXF
+    cl_sex   <- 1 + cov_sexf_cl * SEXF
+    vc_sex   <- 1 + cov_sexf_vc * SEXF
 
     cl_race  <- 1 +
-                e_race_black_cl * RACE_BLACK +
-                e_race_asian_cl * RACE_ASIAN +
-                e_race_other_cl * RACE_OTHER
+                cov_race_black_cl * RACE_BLACK +
+                cov_race_asian_cl * RACE_ASIAN +
+                cov_race_other_cl * RACE_OTHER
     vc_race  <- 1 +
-                e_race_black_vc * RACE_BLACK +
-                e_race_asian_vc * RACE_ASIAN +
-                e_race_other_vc * RACE_OTHER
+                cov_race_black_vc * RACE_BLACK +
+                cov_race_asian_vc * RACE_ASIAN +
+                cov_race_other_vc * RACE_OTHER
 
     cl_tumtp <- 1 +
-                e_tumtp_rcc_cl  * TUMTP_RCC  +
-                e_tumtp_hrpc_cl * TUMTP_HRPC +
-                e_tumtp_mtc_cl  * TUMTP_MTC  +
-                e_tumtp_glio_cl * TUMTP_GLIO +
-                e_tumtp_oth_cl  * TUMTP_OTHER
+                cov_tumtp_rcc_cl  * TUMTP_RCC  +
+                cov_tumtp_hrpc_cl * TUMTP_HRPC +
+                cov_tumtp_mtc_cl  * TUMTP_MTC  +
+                cov_tumtp_glio_cl * TUMTP_GLIO +
+                cov_tumtp_oth_cl  * TUMTP_OTHER
     vc_tumtp <- 1 +
-                e_tumtp_rcc_vc  * TUMTP_RCC  +
-                e_tumtp_hrpc_vc * TUMTP_HRPC +
-                e_tumtp_mtc_vc  * TUMTP_MTC  +
-                e_tumtp_glio_vc * TUMTP_GLIO +
-                e_tumtp_oth_vc  * TUMTP_OTHER
+                cov_tumtp_rcc_vc  * TUMTP_RCC  +
+                cov_tumtp_hrpc_vc * TUMTP_HRPC +
+                cov_tumtp_mtc_vc  * TUMTP_MTC  +
+                cov_tumtp_glio_vc * TUMTP_GLIO +
+                cov_tumtp_oth_vc  * TUMTP_OTHER
 
-    ka_form  <- 1 + e_form_capsule_ka * FORM_CAPSULE
-    f_form   <- 1 + e_form_capsule_f  * FORM_CAPSULE
+    ka_form  <- 1 + cov_form_capsule_ka * FORM_CAPSULE
+    f_form   <- 1 + cov_form_capsule_f  * FORM_CAPSULE
 
     # ---- Individual PK parameters ----
     ka <- exp(lka + etalka) *
-          (DOSE / ref_dose)^e_dose_ka *
+          (DOSE / ref_dose)^cov_dose_ka *
           ka_form
     cl <- exp(lcl + etalcl) *
-          (AGE / ref_age)^e_age_cl *
-          (WT  / ref_wt )^e_wt_cl  *
+          (AGE / ref_age)^cov_age_cl *
+          (WT  / ref_wt )^cov_wt_cl  *
           cl_sex * cl_race * cl_tumtp
     vc <- exp(lvc + etalvc) *
-          (AGE / ref_age)^e_age_vc *
-          (WT  / ref_wt )^e_wt_vc  *
+          (AGE / ref_age)^cov_age_vc *
+          (WT  / ref_wt )^cov_wt_vc  *
           vc_sex * vc_race * vc_tumtp
     q  <- exp(lq)
     vp <- exp(lvp)
@@ -340,6 +340,6 @@ Lacy_2018_cabozantinib <- function() {
     # central is in mg, vc in L -> mg/L; multiply by 1000 to report in ng/mL
     # (matches the Lacy 2018 bioanalytical LLOQ unit, 0.5 ng/mL).
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

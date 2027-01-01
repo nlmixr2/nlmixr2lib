@@ -1,0 +1,43 @@
+names:
+- CENTRAL_SUBFIELD_THICKNESS_BL
+type: continuous
+scope: specific
+units: um
+description: 'Subject''s central subfield thickness (CSFT, also called central subfield
+  foveal thickness or central retinal thickness) of the study eye at baseline, measured
+  by optical coherence tomography as the mean retinal thickness over the central 1-mm-diameter
+  subfield of the ETDRS grid, carried into a model as a time-fixed per-subject covariate.
+  Higher values mean more retinal fluid; normal values are roughly 200-300 um. Used
+  in ophthalmology PK/PD models of anti-VEGF treatment whose output is the CSFT itself.
+  Units: um.'
+source_aliases:
+- alias: BLFT
+  note: '`BLFT` -- Mulyukov 2026 supplement page 3 (''BLFT is baseline CSFT in um'').'
+  from: bullet
+- alias: CSFT
+  note: '`CSFT` -- the usual clinical abbreviation; translate a baseline CSFT column
+    to this name.'
+  from: bullet
+- alias: CST
+  note: '`CST` -- Diack 2024 Table 2 and Supplementary Table S3.'
+  from: bullet
+example_models:
+- Mulyukov_2026_brolucizumab.R
+- Diack_2024_faricimab_dme_q4w.R
+- Diack_2024_faricimab_dme_q4w_q8w.R
+- Diack_2024_faricimab_dme_q4w_q8w_q12w.R
+notes: 'Reference: enters as a shifted, scaled power term in the founding example,
+  `(max(CENTRAL_SUBFIELD_THICKNESS_BL - 240, 1) / 200)^0.92` on the baseline disease-related
+  thickness. N/a -- enters linearly uncentred in the founding logistic regressions
+  (median 457 um, range 234-1170 um in DME; median 336 um, range 124-1010 um in nAMD;
+  Member of the `_BL` per-subject-baseline instrument-readout family (`KSQ_LUNG_BL`,
+  `CRT_BL`, `IPSS_BL`): an observed pre-treatment readout of the quantity the model
+  predicts, with no paired time-varying covariate column, hence `_BL` and not `_BASE`.
+  The token is spelled out under the rule for new covariate columns; `SCORE_BCVA`
+  predates that rule and is not renamed. The matching model output is the CSFT itself
+  (`csft` in the founding model). Distinct from `CRT_BL`, which is a choice reaction
+  time and not a central retinal thickness despite the shared clinical abbreviation
+  CRT. Ophthalmology OCT baseline severity covariate, paired with `PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL`
+  and `SCORE_BCVA`.'
+gloss: canonical for per-subject baseline central subfield retinal thickness
+section: Disease severity scores

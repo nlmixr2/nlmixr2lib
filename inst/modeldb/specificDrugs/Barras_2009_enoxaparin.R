@@ -17,7 +17,7 @@ Barras_2009_enoxaparin <- function() {
     "dose to event. The proportional-odds PD layer is NOT encoded",
     "in this model file -- it requires canonical parameter names",
     "for cumulative-logit / proportional-odds PD models that are",
-    "not yet registered in inst/references/parameter-names.md. The PD",
+    "not yet registered in data-raw/registers/parameters/. The PD",
     "equation is reproduced in the validation vignette, where it",
     "is applied deterministically to cAUC values derived from the",
     "simulated PK profile (see vignette Source trace and",
@@ -49,7 +49,7 @@ Barras_2009_enoxaparin <- function() {
       reference_category = NULL,
       notes = paste(
         "Stored under the canonical LBM column per",
-        "inst/references/covariate-columns.md; LBW is a registered",
+        "data-raw/registers/covariates/; LBW is a registered",
         "source alias of LBM. Reference value 55 kg (Barras 2009",
         "population median LBW per Table 3, range 30-86 kg in the",
         "n=118 PK cohort, range 34-80 kg in the n=103 PD cohort).",
@@ -82,7 +82,7 @@ Barras_2009_enoxaparin <- function() {
         "for the LBW-substituted C-G CrCl per Table 3, range",
         "10-170 mL/min in the n=118 PK cohort, range 17-166 mL/min",
         "in the n=103 PD cohort). Stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md; this is",
+        "column per data-raw/registers/covariates/; this is",
         "the same operational form as Delattre 2010 amikacin (raw",
         "C-G mL/min, not BSA-normalised) and is distinct from the",
         "MDRD / CKD-EPI eGFR forms used in many recent mAb models.",
@@ -190,7 +190,7 @@ Barras_2009_enoxaparin <- function() {
     # model() with a single shared IIV multiplier on the total.
     # ------------------------------------------------------------
     lcl_renal  <- log(0.30); label("Renal arm of CL at CRCL = 70 mL/min (L/h)")  # Barras 2009 Table 4: CL_renal = 0.3 (95% CI 0.14, 0.45)
-    lcl_nonren <- log(0.42); label("Non-renal arm of CL at LBM = 55 kg (L/h)")   # Barras 2009 Table 4: CL_nonren = 0.42 (95% CI 0.24, 0.61)
+    lcl_nonrenal <- log(0.42); label("Non-renal arm of CL at LBM = 55 kg (L/h)")   # Barras 2009 Table 4: CL_nonren = 0.42 (95% CI 0.24, 0.61)
 
     # ------------------------------------------------------------
     # Inter-individual variability. Barras 2009 Table 4 reports
@@ -229,7 +229,7 @@ Barras_2009_enoxaparin <- function() {
     # (LBW-substituted C-G); non-renal arm scales linearly with
     # LBM. Vc scales linearly with LBM (Eq. 3).
     # ------------------------------------------------------------
-    cl <- (exp(lcl_renal) * (CRCL / 70) + exp(lcl_nonren) * (LBM / 55)) * exp(etalcl)
+    cl <- (exp(lcl_renal) * (CRCL / 70) + exp(lcl_nonrenal) * (LBM / 55)) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (LBM / 55)
     vp <- exp(lvp)
     q  <- exp(lq)

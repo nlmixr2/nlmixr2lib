@@ -31,6 +31,11 @@ Schindler_2017_likert_pain <- function() {
     "pscore9",
     "pscore10"
   )
+  paper_specific_parameters <- c(
+    "b10",
+    "b4",
+    "b5"
+  )
 
   units <- list(
     time = "h",
@@ -289,7 +294,7 @@ Schindler_2017_likert_pain <- function() {
 
     # 9. Expected score (weighted sum). The observation name `score` uses
     #    the canonical generic-pain-score PD output (see
-    #    inst/references/compartment-names.md); an alias `expected_score`
+    #    data-raw/registers/compartments/); an alias `expected_score`
     #    is exposed for vignette convenience.
     score <- 0 * pscore0 + 1 * pscore1 + 2 * pscore2 + 3 * pscore3 +
              4 * pscore4 + 5 * pscore5 + 6 * pscore6 + 7 * pscore7 +

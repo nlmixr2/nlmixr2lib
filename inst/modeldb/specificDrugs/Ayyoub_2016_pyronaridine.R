@@ -10,8 +10,8 @@ Ayyoub_2016_pyronaridine <- function() {
     "peripheral volume V3/F (exponent 0.624, centred on a 7 yr reference).",
     "Formulation (1 = pediatric granule sachet, 0 = tablet) increases the",
     "absorption rate Ka by 1.63-fold over the tablet baseline. Residual error",
-    "is additive on the natural-log concentration scale (equivalent to",
-    "proportional in linear space). Dose is encoded as pyronaridine base in",
+    "is additive on the natural-log concentration scale (lognormal).",
+    "Dose is encoded as pyronaridine base in",
     "mg (paper Methods: pyronaridine tetraphosphate doses are multiplied by",
     "0.57 prior to modeling)."
   )
@@ -49,7 +49,7 @@ Ayyoub_2016_pyronaridine <- function() {
         "time-varying weight). Used for fixed-exponent allometric scaling",
         "centred on the 20 kg cohort-median reference: cl_typ = exp(lcl) *",
         "(WT/20)^0.75; vc_typ = exp(lvc) * (WT/20); q_typ = exp(lq) * (WT/20)^0.75;",
-        "vp_typ = exp(lvp) * (WT/20) * (AGE/7)^e_age_vp. Allometric exponents",
+        "vp_typ = exp(lvp) * (WT/20) * (AGE/7)^cov_age_vp. Allometric exponents",
         "(0.75 on CL/F and Q/F; 1.00 on V2/F and V3/F) were FIXED in the source",
         "analysis (Ayyoub 2016 Methods 'Base model development' p. 1453,",
         "Results 'Population pharmacokinetic model' p. 1454)."
@@ -84,8 +84,8 @@ Ayyoub_2016_pyronaridine <- function() {
         "20+ kg patients in studies SP-C-004-06 / SP-C-005-06 / SP-C-006-06,",
         "and either form in the phase II study SP-C-003-05). Linear",
         "(additive-multiplier) effect on Ka centred on the tablet reference:",
-        "ka_typ = exp(lka) * (1 + e_form_granule_ka * FORM_GRANULE), with",
-        "e_form_granule_ka = 1.63 (Ayyoub 2016 Results p. 1454 'Ka (hours) =",
+        "ka_typ = exp(lka) * (1 + cov_form_granule_ka * FORM_GRANULE), with",
+        "cov_form_granule_ka = 1.63 (Ayyoub 2016 Results p. 1454 'Ka (hours) =",
         "[17.9 * (1 + formulation * 1.63)] * exp(eta)'; note the published",
         "headline 'Ka (hours)' is a typesetting error -- the structural value",
         "is 17.9 day^-1, matching Table 2 'K_a (day^-1) 17.9')."
@@ -140,17 +140,17 @@ Ayyoub_2016_pyronaridine <- function() {
     # Fixed-exponent allometric scaling on body weight (Ayyoub 2016 Methods
     # 'Base model development' p. 1453: exponents fixed at 0.75 on clearance
     # parameters and 1.0 on volume parameters; reference weight 20 kg).
-    e_wt_cl_q  <- fixed(0.75)
+    cov_wt_cl_q  <- fixed(0.75)
     label("Allometric WT exponent shared across CL/F and Q/F (unitless)")  # Ayyoub 2016 Methods p. 1453: fixed at the theoretical 0.75
-    e_wt_vc_vp <- fixed(1.00)
+    cov_wt_vc_vp <- fixed(1.00)
     label("Allometric WT exponent shared across V2/F and V3/F (unitless)")  # Ayyoub 2016 Methods p. 1453: fixed at the theoretical 1.00
 
     # Covariate effects retained after backward elimination (P < 0.001).
     # Age on V3/F: power covariate centred on the 7 yr cohort median.
-    e_age_vp <- 0.624
+    cov_age_vp <- 0.624
     label("Power-covariate exponent of AGE on V3/F; reference age 7 yr (unitless)")  # Ayyoub 2016 Table 2: theta_6 = 0.624 (%RSE 38.6); Results p. 1454
     # Formulation on Ka: linear additive-multiplier effect centred on tablet.
-    e_form_granule_ka <- 1.63
+    cov_form_granule_ka <- 1.63
     label("Additive-multiplier effect of pediatric granule formulation on Ka (unitless)")  # Ayyoub 2016 Table 2: theta_7 = 1.63 (%RSE 37.8); Results p. 1454
 
     # Inter-individual variability. Ayyoub 2016 Methods (p. 1453) writes
@@ -169,13 +169,9 @@ Ayyoub_2016_pyronaridine <- function() {
     # Residual variability. The source paper modelled natural-log
     # concentrations with additive residual on the log scale (Methods
     # p. 1453: 'ln Cij = ln Cpred,ij + eps_ij' with eps ~ N(0, sigma^2)).
-    # By the standing convention, NONMEM
-    # additive-on-log-scale residual maps to nlmixr2 proportional residual
-    # in linear space, with propSd = sqrt(sigma^2) on the log scale
-    # corresponding to ~CV in linear space to first order. Table 2 reports
-    # sigma^2 = 0.195 (%RSE 12.1); propSd = sqrt(0.195) = 0.4416.
-    propSd <- 0.4416
-    label("Proportional residual SD for pyronaridine blood concentration (fraction)")  # Ayyoub 2016 Table 2: RV (additive error) variance = 0.195 (%RSE 12.1); propSd = sqrt(0.195)
+    # Table 2 reports sigma^2 = 0.195 (%RSE 12.1); expSd = sqrt(0.195) = 0.4416.
+    expSd <- 0.4416
+    label("Residual SD on the log scale, pyronaridine blood concentration (unitless)")  # Ayyoub 2016 Table 2: RV (additive error) variance = 0.195 (%RSE 12.1); expSd = sqrt(0.195)
   })
 
   model({
@@ -184,11 +180,11 @@ Ayyoub_2016_pyronaridine <- function() {
     # Ka is shifted by a tablet-vs-granule additive-multiplier; V3/F carries
     # an age-on-volume power effect; CL, V2, Q, V3 all carry the fixed
     # allometric (WT/20) effect (exponent 0.75 on clearances, 1.0 on volumes).
-    ka <- exp(lka + etalka) * (1 + e_form_granule_ka * FORM_GRANULE)
-    cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 20)^e_wt_vc_vp * (AGE / 7)^e_age_vp
-    q  <- exp(lq)           * (WT / 20)^e_wt_cl_q
+    ka <- exp(lka + etalka) * (1 + cov_form_granule_ka * FORM_GRANULE)
+    cl <- exp(lcl + etalcl) * (WT / 20)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 20)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 20)^cov_wt_vc_vp * (AGE / 7)^cov_age_vp
+    q  <- exp(lq)           * (WT / 20)^cov_wt_cl_q
 
     # Micro-constants.
     kel <- cl / vc
@@ -208,6 +204,6 @@ Ayyoub_2016_pyronaridine <- function() {
     # multiply by 1000 in the vignette to compare against the paper's
     # reported ng/mL values (assay LOQ 5.7 ng/mL).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

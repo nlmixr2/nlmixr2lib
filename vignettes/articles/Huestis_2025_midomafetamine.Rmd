@@ -72,17 +72,17 @@ the correlations printed beneath Table 2 give the covariances.
 | `lka` (light breakfast) | log(1.17 1/h) | Table 2 'ka' |
 | `ltlag` | log(0.322 h) | Table 2 'ALAG1' |
 | `ld1` | log(0.304 h) | Table 2 'D1' |
-| `e_wt_cl`, `e_wt_vc` | 1.03, 0.885 | Table 2 'Body weight effect on CL/F', '... on V2/F'; Equation 3 |
-| `e_study_mpkf_cl`, `e_study_mpkf_vc` | -0.36, -0.263 | Table 2 'Study effect on CL/F', '... on V2/F'; Equation 4 |
-| `e_fed_highfat_ka` | -0.484 | Table 2 'Fed status effect on ka'; Equation 4 |
-| `e_fasted_ka` | 1.93 | Table 2 'Fasted status effect on ka'; Equation 4 |
+| `cov_wt_cl`, `cov_wt_vc` | 1.03, 0.885 | Table 2 'Body weight effect on CL/F', '... on V2/F'; Equation 3 |
+| `cov_study_mpkf_cl`, `cov_study_mpkf_vc` | -0.36, -0.263 | Table 2 'Study effect on CL/F', '... on V2/F'; Equation 4 |
+| `cov_fed_highfat_ka` | -0.484 | Table 2 'Fed status effect on ka'; Equation 4 |
+| `cov_fasted_ka` | 1.93 | Table 2 'Fasted status effect on ka'; Equation 4 |
 | `fm` | 0.1 (fixed) | Table 2 'fmet' |
 | `lcl_tenamfetamine` (MDA CLM, 70 kg) | log(34.9 L/h) | Table 2 'CLM' |
 | `lvc_tenamfetamine` (MDA V3) | log(20.8 L) | Table 2 'V3' |
 | `lq_tenamfetamine` (MDA QM, 70 kg) | log(79.6 L/h) | Table 2 'QM' |
 | `lvp_tenamfetamine` (MDA V4, male) | log(213 L) | Table 2 'V4' |
-| `e_wt_cl_tenamfetamine`, `e_wt_q_tenamfetamine` | 0.580, 1.00 | Table 2 'Body weight effect on CLM', '... on QM' |
-| `e_sexf_vp_tenamfetamine` | -0.181 | Table 2 'Sex effect on V4' |
+| `cov_wt_cl_tenamfetamine`, `cov_wt_q_tenamfetamine` | 0.580, 1.00 | Table 2 'Body weight effect on CLM', '... on QM' |
+| `cov_sexf_vp_tenamfetamine` | -0.181 | Table 2 'Sex effect on V4' |
 | `etalcl`, `etalvc` block | 0.305^2, 0.67 x 0.305 x 0.199, 0.199^2 | Table 2 IIV 30.5% / 19.9%; r = 0.67 |
 | `etalka`, `etald1` | 0.602^2, 1.53^2 | Table 2 IIV 60.2%, 153% |
 | MDA IIV block (CLM, QM, V4) | 0.320, 0.468, 0.352 SD; r = 0.82, 0.86, 0.70 | Table 2 and correlations beneath it |

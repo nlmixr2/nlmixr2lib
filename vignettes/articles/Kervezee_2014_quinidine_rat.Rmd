@@ -469,7 +469,7 @@ knitr::kable(
 # Assumptions and deviations
 
 - **Non-canonical parameter names**. The `ini()` block uses paper-specific
-  parameter names (`lclPLDBR_p`, `lclDBRPL_gr`, `lqCsf_a`, ...) reflecting
+  parameter names (`lcl_pldbr_p`, `lcl_dbrpl_gr`, `lq_csf_active`, ...) reflecting
   the passive-vs-Pgp / resting-vs-active split reported in Kervezee 2014
   Table II. The register's canonical parameter names for PBPK compartments
   (`lcl`, `lvc`, `lq`, etc.) do not cover the mechanistic distinction
@@ -482,7 +482,7 @@ knitr::kable(
 - **Paper-specific compartments**. The model declares
   `paper_specific_compartments = c("brain_deep", "brain_ecf", "csf_lv",
   "csf_tfv", "csf_cm", "csf_sas")`. `brain_deep` follows the registered
-  `brain_<region>` namespace (`compartment-names.md`); the four `csf_*`
+  `brain_<region>` namespace (`data-raw/registers/compartments/`); the four `csf_*`
   sub-compartments and `brain_ecf` are paper-anatomical states from the
   Westerhout 2013 backbone that are not yet canonical.
 

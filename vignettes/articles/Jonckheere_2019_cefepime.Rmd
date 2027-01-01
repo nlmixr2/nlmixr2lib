@@ -66,13 +66,13 @@ collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_renal` (CL_renal at 70 kg, eCrCL = 60 mL/min) | log(2.29) | Jonckheere 2019 Table 2 (theta_1) |
-| `e_crcl_cl_renal` (power exponent on eCrCL/60) | 0.943 | Jonckheere 2019 Table 2 (theta_2) |
-| `lcl_nonren` (CL_other at 70 kg) | log(0.795) | Jonckheere 2019 Table 2 (CL_other) |
+| `cov_crcl_cl_renal` (power exponent on eCrCL/60) | 0.943 | Jonckheere 2019 Table 2 (theta_2) |
+| `lcl_nonrenal` (CL_other at 70 kg) | log(0.795) | Jonckheere 2019 Table 2 (CL_other) |
 | `lvc` (V_1 at 70 kg) | log(10.7) | Jonckheere 2019 Table 2 (V_1) and Equation 2 |
 | `lvp` (V_2 at 70 kg) | log(12.2) | Jonckheere 2019 Table 2 (V_2) and Equation 3 |
 | `lq`  (Q_2 at 70 kg) | log(11.0) | Jonckheere 2019 Table 2 (Q_2) and Equation 4 |
-| `e_wt_cl_q` (allometric exponent on CL, Q) | 0.75 | Jonckheere 2019 Discussion paragraph 4 (allometric theory) and Equations 1, 4 |
-| `e_wt_vc_vp` (allometric exponent on V_1, V_2) | 1.00 | Jonckheere 2019 Equations 2, 3 |
+| `cov_wt_cl_q` (allometric exponent on CL, Q) | 0.75 | Jonckheere 2019 Discussion paragraph 4 (allometric theory) and Equations 1, 4 |
+| `cov_wt_vc_vp` (allometric exponent on V_1, V_2) | 1.00 | Jonckheere 2019 Equations 2, 3 |
 | BSV CL_renal | 24.6% CV -> omega^2 = 0.060516 | Jonckheere 2019 Table 2 (CL_renal BSV); see footnote b for omega^2 = CV^2 convention |
 | BSV V_1      | 45.7% CV -> omega^2 = 0.208849 | Jonckheere 2019 Table 2 (V_1 BSV) |
 | BSV CL_other | 69.4% CV -> omega^2 = 0.481636 | Jonckheere 2019 Table 2 (CL_other BSV) |
@@ -391,7 +391,7 @@ reproducing the exact published value.
   Discussion paragraph 4 states "scaling of all PK parameters with
   body weight according to allometric theory" without reporting
   estimated exponents or confidence intervals, indicating these were
-  fixed. The packaged model wraps `e_wt_cl_q` and `e_wt_vc_vp` in
+  fixed. The packaged model wraps `cov_wt_cl_q` and `cov_wt_vc_vp` in
   `fixed()` to mirror this.
 - **Inter-individual correlations not reported.** Jonckheere 2019
   Table 2 reports only diagonal BSV magnitudes for CL_renal, V_1, and

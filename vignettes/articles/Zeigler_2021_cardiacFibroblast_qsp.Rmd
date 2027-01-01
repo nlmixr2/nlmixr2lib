@@ -200,12 +200,12 @@ drug_params <- function(drug, dose = 0.85) {
   comp <- row$binding == "Competitive"
   if (!is.na(row$agonist_targets)) {
     for (tg in strsplit(row$agonist_targets, ";")[[1]]) {
-      if (comp) out[paste0("dcomp_", tg)] <- -dose else out[paste0("dncag_", tg)] <- dose
+      if (comp) out[paste0("dcomp_", tolower(tg))] <- -dose else out[paste0("dncag_", tolower(tg))] <- dose
     }
   }
   if (!is.na(row$antagonist_targets)) {
     for (tg in strsplit(row$antagonist_targets, ";")[[1]]) {
-      if (comp) out[paste0("dcomp_", tg)] <- dose else out[paste0("dncant_", tg)] <- dose
+      if (comp) out[paste0("dcomp_", tolower(tg))] <- dose else out[paste0("dncant_", tolower(tg))] <- dose
     }
   }
   out
@@ -232,12 +232,12 @@ weights from 0.25 to 0.6.
 ```{r static-sim}
 conditions <- list(
   "Control" = character(0),
-  "IL1" = "w_inputIL1",
-  "TGFB" = "w_inputTGFB",
-  "AngII" = "w_inputAngII",
-  "IL1 + NP" = c("w_inputIL1", "w_inputNP"),
-  "TGFB + ET1" = c("w_inputTGFB", "w_inputET1"),
-  "AngII + NE" = c("w_inputNE", "w_inputAngII")
+  "IL1" = "w_input_il1",
+  "TGFB" = "w_input_tgfb",
+  "AngII" = "w_input_angii",
+  "IL1 + NP" = c("w_input_il1", "w_input_np"),
+  "TGFB + ET1" = c("w_input_tgfb", "w_input_et1"),
+  "AngII + NE" = c("w_input_ne", "w_input_angii")
 )
 static_design <- expand.grid(drug = c("none", drugs$drug), condition = names(conditions),
   stringsAsFactors = FALSE)
@@ -481,12 +481,12 @@ ato <- drug_params("Arsenic trioxide")
 mari <- drug_params("Marimastat")
 fig5_sim <- bind_rows(
   mi_readout(c(), "Control"),
-  mi_readout(c(ymax_TGFBmRNA = 0), "TGFBmRNA KD"),
-  mi_readout(c(ymax_MMP2 = 0), "MMP2 KD"),
+  mi_readout(c(ymax_tgfbmrna = 0), "TGFBmRNA KD"),
+  mi_readout(c(ymax_mmp2 = 0), "MMP2 KD"),
   mi_readout(mari, "Marimastat"),
   mi_readout(ato, "ATO"),
-  mi_readout(c(ato, ymax_TGFBmRNA = 0), "ATO + TGFBmRNA KD"),
-  mi_readout(c(ato, ymax_MMP2 = 0), "ATO + MMP2 KD"),
+  mi_readout(c(ato, ymax_tgfbmrna = 0), "ATO + TGFBmRNA KD"),
+  mi_readout(c(ato, ymax_mmp2 = 0), "ATO + MMP2 KD"),
   mi_readout(c(ato, mari), "ATO + Marimastat")
 )
 # Bar lengths digitised by the maintainers from an enlarged Figure 5b
@@ -557,10 +557,10 @@ is not in the supplement (see Assumptions).
 ent <- drug_params("Entresto")
 fig6_sim <- bind_rows(
   mi_readout(c(), "Control"),
-  mi_readout(c(ymax_PKG = 0), "PKG KD"),
+  mi_readout(c(ymax_pkg = 0), "PKG KD"),
   mi_readout(c(ymax_smad3 = 0), "smad3 KD"),
   mi_readout(ent, "Val/Sac"),
-  mi_readout(c(ent, ymax_PKG = 0), "Val/Sac + PKG KD"),
+  mi_readout(c(ent, ymax_pkg = 0), "Val/Sac + PKG KD"),
   mi_readout(c(ent, ymax_smad3 = 0), "Val/Sac + smad3 KD")
 )
 # Digitised by the maintainers from an enlarged Figure 6b (same reading
@@ -585,7 +585,7 @@ plot_bars(fig6)
 
 ```{r fig6-gate}
 # The collagen I mRNA bars of the two PKG-knockdown arms are not reproduced:
-# with ymax_PKG = 0 the untreated network barely moves (PKG activity is only
+# with ymax_pkg = 0 the untreated network barely moves (PKG activity is only
 # about 0.04 after an MI), whereas Figure 6b shows day-42 collagen I mRNA of
 # about 0.27. Their area-fraction bars are reproduced, as is every bar of the
 # other four arms and of Figure 5b (same knockdown method); the script behind
@@ -826,7 +826,7 @@ stopifnot(
   supplement's `DrugDeepDiveBarGraphs_Entresto.m` is a copy of the arsenic
   trioxide script, so the code behind Figure 6 is not available. The ERK
   overexpression arm is omitted rather than guessed. The collagen I mRNA bars
-  of the PKG-knockdown arms, run as the Methods describe (`ymax_PKG = 0`), do
+  of the PKG-knockdown arms, run as the Methods describe (`ymax_pkg = 0`), do
   not match the published bars: untreated PKG activity after an MI is only
   about 0.04, so removing it leaves collagen I mRNA at the control level
   (day 42: 0.028 simulated, about 0.27 published), and with

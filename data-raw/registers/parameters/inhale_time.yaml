@@ -1,0 +1,10 @@
+names:
+- inhale_time
+type: paper-named-param
+role: Duration of an inhalation exposure window.
+example_models:
+- Boone_2025_vinylchloride_pbpk.R
+- Dobrev_2002_tce_perc_mc_pbpk.R
+- Katz_2024_argon_adultfemale_pbpk.R
+gloss: canonical duration of an inhalation exposure window
+section: Paper-named mechanistic parameters

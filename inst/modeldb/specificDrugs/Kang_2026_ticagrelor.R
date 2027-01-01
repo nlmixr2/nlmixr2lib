@@ -17,7 +17,11 @@ Kang_2026_ticagrelor <- function() {
     "Kang S, Min KL, Yang S, Hahn J, Kim D, Jin BH, Chae SU, Bae SK, Wi J, Chang MJ.",
     "Population Pharmacokinetics of Ticagrelor during Veno-Arterial ECMO in Acute Coronary",
     "Syndrome: Model-Informed Dosing Simulations.",
-    "Clin Pharmacol Ther. 2026;120(1):193-202. doi:10.1002/cpt.70282",
+    "Clin Pharmacol Ther. 2026;120(1):193-202. doi:10.1002/cpt.70282.",
+    "Also presented as Min KL, Kuk RK, Kang S, Hahn J, Wi J, Chang MJ.",
+    "Population pharmacokinetics of ticagrelor and active metabolite during",
+    "veno-arterial extracorporeal membrane oxygenation. PAGE 31 (2023) Abstr",
+    "10378 [www.page-meeting.org/?abstract=10378].",
     sep = " "
   )
   vignette <- "Kang_2026_ticagrelor"
@@ -167,9 +171,9 @@ Kang_2026_ticagrelor <- function() {
     # All three are power-form multipliers raised to an indicator or a scaled
     # continuous covariate, so a value below 1 is a decrement and above 1 an
     # increment.
-    e_ecmo_cl   <- 0.35;  label("Power-form ECMO_STATUS multiplier on CL/F (unitless)")                      # Kang 2026 Table 2: theta ECMO on CL/F = 0.35 (RSE 6.5%; bootstrap median 0.356, 95% CI 0.302-0.433)
-    e_ecmo_vc   <- 2.74;  label("Power-form ECMO_STATUS multiplier on Vd/F (unitless)")                      # Kang 2026 Table 2: theta ECMO on Vd/F = 2.74 (RSE 34.5%; bootstrap median 2.82, 95% CI 1.28-5.30)
-    e_qecmo_vc <- 0.518; label("Power-form multiplier on Vd/F for (Q_ECMO / 3 L/min) (unitless)")           # Kang 2026 Table 2: theta ECMO flow rate on Vd/F = 0.518 (RSE 32%; bootstrap median 0.526, 95% CI 0.248-0.839)
+    cov_ecmo_cl   <- 0.35;  label("Power-form ECMO_STATUS multiplier on CL/F (unitless)")                      # Kang 2026 Table 2: theta ECMO on CL/F = 0.35 (RSE 6.5%; bootstrap median 0.356, 95% CI 0.302-0.433)
+    cov_ecmo_vc   <- 2.74;  label("Power-form ECMO_STATUS multiplier on Vd/F (unitless)")                      # Kang 2026 Table 2: theta ECMO on Vd/F = 2.74 (RSE 34.5%; bootstrap median 2.82, 95% CI 1.28-5.30)
+    cov_qecmo_vc <- 0.518; label("Power-form multiplier on Vd/F for (Q_ECMO / 3 L/min) (unitless)")           # Kang 2026 Table 2: theta ECMO flow rate on Vd/F = 0.518 (RSE 32%; bootstrap median 0.526, 95% CI 0.248-0.839)
 
     # ---- Inter-individual variability ----
     # Exponential (log-normal) IIV on CL/F, Vd/F and CLM/F per Methods
@@ -225,7 +229,7 @@ Kang_2026_ticagrelor <- function() {
 
     # CL/F = 12.2 * 0.35^ECMO (Kang 2026 Results final-model equation;
     # Appendix S2 $PK: CL = THETA(2)*EXP(ETA(1))*THETA(9)**ECMO).
-    cl <- exp(lcl + etalcl) * e_ecmo_cl^ECMO_STATUS
+    cl <- exp(lcl + etalcl) * cov_ecmo_cl^ECMO_STATUS
 
     # Vd/F. Appendix S2 $PK writes
     #   V = THETA(3)*EXP(ETA(2)) * THETA(10)**ECMO * (THETA(11)**(LPM/3))**ECMO
@@ -243,8 +247,8 @@ Kang_2026_ticagrelor <- function() {
     # The paper's "81.3 L OFF-ECMO" is the same 222.8 L divided by the 2.74-fold
     # ECMO effect (222.8 / 2.74 = 81.3), i.e. a matched-flow counterfactual that
     # isolates the volume expansion; see the vignette Errata.
-    vc <- exp(lvc + etalvc) * e_ecmo_vc^ECMO_STATUS *
-          (e_qecmo_vc^(Q_ECMO / 3))^ECMO_STATUS
+    vc <- exp(lvc + etalvc) * cov_ecmo_vc^ECMO_STATUS *
+          (cov_qecmo_vc^(Q_ECMO / 3))^ECMO_STATUS
 
     cl_tam <- exp(lcl_tam + etalcl_tam)
     vc_tam <- exp(lvc_tam)

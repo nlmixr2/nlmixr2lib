@@ -28,6 +28,11 @@ Dogra_2023_covid19vaccine <- function() {
     "infected_cell",
     "virus"
   )
+  paper_specific_parameters <- c(
+    "delta_p",
+    "delta_t",
+    "k_v"
+  )
 
   units <- list(
     time = "day",
@@ -117,7 +122,7 @@ Dogra_2023_covid19vaccine <- function() {
 
     # ---- Vaccine (antigen) parameters -------------------------------------------
     t_np       <- 1;        label("Characteristic time of vaccine-nanoparticle clearance (day)")                                                                                     # Dogra 2023 Table 1 T_NP row (ref 42; NP diameter 100 nm)
-    k_eff      <- 18.95;    label("Michaelis constant for vaccine efficacy vs antibody titer (U/mL)")                                                                                # Dogra 2023 Table 1 K_eff row (estimated; Methods Eq 1)
+    km_vaccine_efficacy      <- 18.95;    label("Michaelis constant for vaccine efficacy vs antibody titer (U/mL)")                                                                                # Dogra 2023 Table 1 K_eff row (estimated; Methods Eq 1)
     v_eff_max  <- 92.47;    label("Maximum theoretical vaccine efficacy (%)")                                                                                                        # Dogra 2023 Table 1 V_eff_max row (estimated; Methods Eq 1)
     ab_escape  <- 1;        label("Antibody-strain binding score; 1 = wild-type, 0.2 = Omicron (unitless)")                                                                                    # Dogra 2023 Table 1 Ab_escape row (ref 61; user overrides for VOCs)
 
@@ -270,6 +275,6 @@ Dogra_2023_covid19vaccine <- function() {
     # for by using the binding score"). See vignette Errata for the OCR
     # ambiguity in the supplement's text.
     ab_effective <- antibody * ab_escape
-    vaccine_efficacy <- v_eff_max * ab_effective / (k_eff + ab_effective)
+    vaccine_efficacy <- v_eff_max * ab_effective / (km_vaccine_efficacy + ab_effective)
   })
 }

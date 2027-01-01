@@ -1,0 +1,27 @@
+names:
+- avi
+role: Avibactam (diazabicyclooctane beta-lactamase inhibitor) sibling-drug suffix,
+  used when avibactam is co-modelled with a partner beta-lactam that is the unsuffixed
+  parent. Drives `central_avi` / `peripheral1_avi` (and, for the oral prodrug, `depot_avi`
+  / `transit<n>_avi`) compartments, `lcl_avi` / `lvc_avi` / `lq_avi` / `lvp_avi` /
+  `lktr_avi` PK parameters, the `cov_<cov>_<param>_avi` covariate-effect forms, and
+  the `propSd_avi` / `addSd_avi` / `expSd_avi` residuals on the `Cc_avi` avibactam
+  plasma concentration.
+source_aliases:
+- alias: AVI
+  note: '`AVI` -- abbreviation in Xie 2025 and Sahasrabudhe 2026 parameter tables
+    (`CL_AVI`, `CL/F-AVI`).'
+  from: bullet
+example_models:
+- Xie_2025_aztreonam_avibactam.R
+- Zazo_2024_ceftazidime_avibactam_control.R
+- Zazo_2024_ceftazidime_avibactam_icu.R
+- Sahasrabudhe_2026_ceftibuten_avibactam.R
+- Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R
+notes: 'Sibling drug, not a metabolite, registered for the same reason as `taz` and
+  `enm`: models already used the suffix without a register entry, which left their
+  `central_avi` / `peripheral1_avi` / `*_avi` residual names flagged. In the oral
+  prodrug case the state holds avibactam-equivalent amounts after the molecular-weight
+  conversion applied by `f(depot_avi)`.'
+gloss: canonical avibactam sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

@@ -1,0 +1,51 @@
+names:
+- CP_BMS911543_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of BMS-911543, a selective small-molecule JAK2 inhibitor
+  developed as Bristol-Myers Squibb development code BMS-911543 and never assigned
+  an INN, supplied directly as a covariate column rather than computed from a coupled
+  PK model. Founding uses are all in-vitro: as the substrate concentration `S` driving
+  the Michaelis-Menten velocity of metabolite-M1 formation in three recombinant CYP
+  incubations, and as the initial inhibitor concentration `I` driving the hyperbolic
+  inactivation-rate term of a CYP1A2 time-dependent-inhibition assay. The column is
+  defined generally, so a plasma or unbound site-of-interaction concentration can
+  use the same name; the per-model `covariateData` entry states which sense is required.
+  Units: equivalent to uM.'
+source_aliases:
+- alias: I
+  note: '`I` (Zhou 2015 Eq. 2, "a specific initial inhibitor concentration") and `BMS-911543
+    Concentration` (Figure 2b x-axis label) -- the inactivation arm.'
+  from: bullet
+example_models:
+- Zhou_2015_bms911543_rcyp1a2.R
+- Zhou_2015_bms911543_rcyp3a4.R
+- Zhou_2015_bms911543_rcyp2j2.R
+- Zhou_2015_bms911543_cyp1a2_tdi.R
+notes: 'Reference: enters either a Michaelis-Menten velocity `vmax * CP_BMS911543_UM
+  / (km + CP_BMS911543_UM)` or the inactivation-rate term `kinact * CP_BMS911543_UM
+  / (ki + CP_BMS911543_UM)`. Set to 0 for the no-substrate or vehicle-control condition,
+  at which both forms collapse to 0 and, in the inactivation model, the relative-activity
+  state stays at 1 for all time. Reference values: 0.1-10 uM across the metabolism
+  assay, and 0, 0.39, 0.78, 1.56, 3.125, 6.25, 12.5, 25.0 uM across the inactivation
+  assay (Zhou 2015 Methods). Specific scope; BMS-911543-specific. Follows the established
+  `CP_<drug>_<units>` family (`CP_RIF_UM`, `CP_GDC_UM`, `CP_CARBAMAZEPINE_UM`, `CP_ABEMACICLIB_UM`),
+  and the same reuse-for-a-non-plasma-matrix pattern that `CP_RIF_UM` and `CP_CARBAMAZEPINE_UM`
+  established for hepatocyte culture medium and `CP_TUVUSERTIB_NGML` for a patch-clamp
+  bath. The name keeps the development code because no INN exists: the compound was
+  discontinued after the phase 1/2a myelofibrosis study. The two senses in the founding
+  paper are NOT interchangeable even though both are buffer concentrations in uM:
+  the metabolism arm was run at 0.25 mg/mL microsomal protein and the inactivation
+  arm at 1.0 mg/mL, so the fractions unbound in incubation differ and only the metabolism
+  arm has a reported one (fumic 0.78, itself a Simcyp prediction rather than a measurement).
+  The sibling model `Zhou_2015_bms911543_hlm.R` does NOT use this column: its incubation
+  protein concentration is reported, so the substrate is carried as an ODE state and
+  dosed rather than supplied as a covariate. A user driving the inactivation model
+  from an in-vivo profile must supply the unbound concentration at the site of enzyme
+  interaction and should note that Zhou 2015 itself found the in-vitro ki of 2.9 uM
+  had to be raised to about 11 uM to reproduce the clinical accumulation.'
+gloss: canonical for the BMS-911543 concentration in an in-vitro enzyme incubation,
+  as the driver of a Michaelis-Menten velocity or of a mechanism-based inactivation
+  rate
+section: Receptor-binding ligand selection and pharmacological-chain inputs

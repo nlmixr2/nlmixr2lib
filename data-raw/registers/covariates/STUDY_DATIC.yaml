@@ -1,0 +1,19 @@
+names:
+- STUDY_DATIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the DATiC study (Optimal Dosing of 1st Line Antituberculosis
+  and Antiretroviral Drugs in Children; NCT01637558; Malawi and South Africa); 0 =
+  record from another study of the pooled analysis (SHINE or DNDi in Galileya 2023).
+  Subject-level (study-fixed) binary indicator.
+reference_category: 0 (SHINE or DNDi).
+example_models: Galileya_2023_pyrazinamide.R
+notes: 'Member of the auto-approved `STUDY_<id>` family; the complement of `STUDY_DNDI_SHINE`
+  in a three-study pool. In DATiC the doses before the sampling day were standard-of-care
+  fixed-dose combinations, while single-drug formulations were given on the sampling
+  day (Galileya 2023 Methods). A study effect: simulations of new patients set it
+  to 0.'
+gloss: canonical for the DATiC paediatric first-line TB and antiretroviral dosing
+  study indicator
+section: Formulation / assay / study

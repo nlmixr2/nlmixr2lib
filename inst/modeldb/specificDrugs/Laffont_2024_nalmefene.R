@@ -7,6 +7,8 @@ Laffont_2024_nalmefene <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot = list(analyte = "nalmefene", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "nalmefene", units = "mg", specimen = "plasma", verified = FALSE),
@@ -40,7 +42,7 @@ Laffont_2024_nalmefene <- function() {
   ini({
     # Structural parameters -- Laffont 2024 Table 1 (IN nalmefene, reference WT = 74.7 kg)
     lcl     <- log(63.7);   label("Apparent clearance (L/h)")                                  # Table 1: CL/F = 63.7 L/h
-    e_wt_cl <- 0.572;       label("Allometric exponent of (WT/74.7) on CL/F (unitless)")             # Table 1: Exponent of (WT/74.7) for CL/F = 0.572
+    cov_wt_cl <- 0.572;       label("Allometric exponent of (WT/74.7) on CL/F (unitless)")             # Table 1: Exponent of (WT/74.7) for CL/F = 0.572
     lvc     <- log(15.2);   label("Apparent central volume of distribution (L)")               # Table 1: Vc/F = 15.2 L
     lq      <- log(81.3);   label("Apparent intercompartmental clearance (L/h)")                # Table 1: Q/F = 81.3 L/h
     lvp     <- log(522);    label("Apparent peripheral volume of distribution (L)")            # Table 1: Vp/F = 522 L
@@ -54,15 +56,15 @@ Laffont_2024_nalmefene <- function() {
     etalvc   ~ log(1 + 2.11^2)                                                                      # Table 1: IIV Vc/F = 211 %CV
     etalinka ~ log(1 + 0.398^2)                                                                     # Table 1: IIV INKA = 39.8 %CV
 
-    # Residual error -- Table 1 reports sigma^2 = 0.111 (33.3 %CV) on the log-additive scale,
-    # which is equivalent to a proportional residual error (NONMEM "additive on log-scale" ==
-    # proportional in linear space); propSd is the SD = sqrt(sigma^2) = 0.333.
+    # Residual error -- Table 1 reports 'Residual variability' sigma^2 = 0.111 (33.3 %CV) and
+    # does not state whether it applies to log-transformed concentrations. Encoded as
+    # proportional with propSd = sqrt(sigma^2) = 0.333.
     propSd <- 0.333; label("Proportional residual error (fraction)")                                # Table 1: sigma^2 = 0.111 (33.3 %CV)
   })
 
   model({
     # Individual PK parameters -- IN nalmefene, rescue setting (no hypercapnic mask, so STDEFF = 0)
-    cl    <- exp(lcl + etalcl) * (WT / 74.7)^e_wt_cl
+    cl    <- exp(lcl + etalcl) * (WT / 74.7)^cov_wt_cl
     vc    <- exp(lvc + etalvc)
     q     <- exp(lq)
     vp    <- exp(lvp)

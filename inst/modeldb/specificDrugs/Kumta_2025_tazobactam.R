@@ -64,7 +64,7 @@ Kumta_2025_tazobactam <- function() {
       description = "Sequential Organ Failure Assessment score",
       units = "points",
       type = "continuous",
-      notes = "Screened and not retained. Cohort median 7.5, range 2-12 (Table 1). No SOFA canonical exists in inst/references/covariate-columns.md; because this entry is documentation-only and the column is never referenced in model(), no register entry was created."
+      notes = "Screened and not retained. Cohort median 7.5, range 2-12 (Table 1). No SOFA canonical exists in data-raw/registers/covariates/; because this entry is documentation-only and the column is never referenced in model(), no register entry was created."
     ),
     ALB = list(
       description = "Serum albumin",

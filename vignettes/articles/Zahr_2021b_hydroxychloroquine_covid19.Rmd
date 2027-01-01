@@ -1,0 +1,466 @@
+---
+title: "Hydroxychloroquine in hospitalised COVID-19 patients, plasma and whole blood (Zahr 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine in hospitalised COVID-19 patients, plasma and whole blood (Zahr 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zahr et al. fitted two independent one-compartment population PK models of
+oral hydroxychloroquine (HCQ) to therapeutic-drug-monitoring samples from
+adults hospitalised with COVID-19: one to plasma concentrations (Table 3)
+and one to whole-blood concentrations (Table 4). Each is packaged as its own
+model file.
+
+* Plasma: `r rxode2::rxode(readModelDb("Zahr_2021b_hydroxychloroquine_plasma"))$description`
+* Blood: `r rxode2::rxode(readModelDb("Zahr_2021b_hydroxychloroquine_blood"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Zahr_2021b_hydroxychloroquine_plasma"))$reference`
+* Article: <https://doi.org/10.1016/j.therap.2021.01.056> (open access,
+  PMC7842207)
+
+This is a different analysis from `Zahr_2021_hydroxychloroquine`, the same
+first author's 2021 model of whole-blood HCQ in children with lupus
+(Pharmaceuticals 2021).
+
+The paper also describes a CRP time-course model and Kaplan-Meier analyses
+of time to negative SARS-CoV-2 PCR. Neither is packaged: the CRP model's HCQ
+effect parameters could not be estimated ("All attempts gave non-significant
+values for fHCQ, or Cp50"), so no estimates are printed, and the
+Kaplan-Meier comparisons are not a parametric model.
+
+# Population
+
+104 consecutive patients hospitalised with RT-PCR-confirmed COVID-19 in one
+Paris centre (31 in intensive care, 73 in medical wards) contributed 149
+plasma samples; 96 to 98 of them also contributed whole-blood samples (135
+samples). Table 2 of the paper: age 63.0 +/- 14.4 years (25-99), body weight
+79 +/- 16 kg (40-150), 32% female, platelets 313 +/- 134 x 10^9/L (52-753).
+Patients took oral hydroxychloroquine sulfate (Plaquenil), usually 200 mg
+three times a day, 200-800 mg/day for 1 to 11 days. Samples were taken
+16.2 +/- 30 h after a dose. Plasma HCQ was 193 +/- 152 ng/mL, whole-blood
+HCQ 586 +/- 457 ng/mL and the blood/plasma ratio 4.0 +/- 2.3.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Zahr_2021b_hydroxychloroquine_plasma"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Plasma model | Blood model | Source location |
+|---|---|---|---|
+| One-compartment, first-order absorption | | | Methods, "Pharmacokinetic-dynamic modelling" |
+| `lka` (fixed) | log(1.15) | log(0.75) | Table 3 / Table 4 'ka, h-1'; Methods |
+| `lcl` | log(45.9) | log(14.7) | Table 3 / Table 4 'CL/F' |
+| `lvc` | log(6690) | log(1990) | Table 3 / Table 4 'V/F, L' (blood printed 1.990; Table 1 gives 1990) |
+| `cov_wt_cl` (fixed) | 0.75 | 0.75 | Table 3 / Table 4 'beta, CL/F*(BW/70)^beta' |
+| `cov_wt_vc` (fixed) | 1 | 1 | Table 3 / Table 4 'beta, V/F*(BW/70)^beta' |
+| `cov_plt_vc` | -- | -0.726 | Table 4 'beta, V/F*(PLAT/300,000)^beta' |
+| `etalcl` | 0.69^2 | fixed(0) | Table 3 'eta CL/F' = 0.69 (SD); Table 4 blank |
+| `etalvc` | 0.61^2 | fixed(0) | Table 3 'eta V/F' = 0.61 (SD); Table 4 blank |
+| Residual error | `addSd` = 64.1 ng/mL | `propSd` = 0.272 | Table 3 'sigma, ng/mL'; Table 4 'sigma, proportional' |
+| CL/F = CL/F_pop x (BW/70)^0.75 | yes | yes | Table 3 and 4 footnotes |
+| V/F = V/F_pop x (BW/70) [x (PLAT/300,000)^-0.726] | yes | yes | Table 3 and 4 footnotes |
+
+# Typical-patient curves
+
+The paper's Figures 3A, 4 and 5A are typical-value curves for the plasma
+model. They are reproduced here with the random effects removed.
+
+```{r typical-setup}
+mod_p <- readModelDb("Zahr_2021b_hydroxychloroquine_plasma")
+mod_b <- readModelDb("Zahr_2021b_hydroxychloroquine_blood")
+mod_p_typ <- rxode2::zeroRe(mod_p)
+mod_b_typ <- rxode2::zeroRe(mod_b)
+
+# Dose records (labelled mg of hydroxychloroquine sulfate) into the depot,
+# plus an hourly observation grid on the central compartment.
+make_regimen <- function(times, amts, regimen, id, t_end, WT = 79, PLT = 300) {
+  dose <- tibble(id = id, time = times, amt = amts, evid = 1L, cmt = "depot")
+  obs <- tibble(id = id, time = seq(0, t_end, by = 0.5), amt = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(regimen = regimen, WT = WT, PLT = PLT)
+}
+```
+
+## Figure 4: candidate loading regimens
+
+```{r figure-4}
+fig4_regs <- list(
+  "1600 mg day 1, then 400 mg/12 h" = list(t = c(0, 12, seq(24, 72, 12)), a = c(800, 800, rep(400, 5))),
+  "1600 mg day 1, then 200 mg/8 h" = list(t = c(0, 12, seq(24, 72, 8)), a = c(800, 800, rep(200, 7))),
+  "1200 mg day 1, then 400 mg/12 h" = list(t = c(0, 8, 16, seq(24, 72, 12)), a = c(rep(400, 3), rep(400, 5))),
+  "1800 mg day 1, then 200 mg/8 h" = list(t = c(0, 8, 16, seq(24, 72, 8)), a = c(rep(600, 3), rep(200, 7)))
+)
+ev_fig4 <- bind_rows(lapply(seq_along(fig4_regs), function(i) {
+  make_regimen(fig4_regs[[i]]$t, fig4_regs[[i]]$a, names(fig4_regs)[i], id = i, t_end = 72)
+}))
+sim_fig4 <- rxode2::rxSolve(mod_p_typ, events = ev_fig4, keep = "regimen") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_fig4$Cc))
+
+ggplot(sim_fig4, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 240, linetype = "dashed") +
+  labs(
+    x = "Time (h)", y = "Plasma HCQ (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 4 of Zahr 2021 (typical 79 kg patient; dashed line: EC50 240 ng/mL)."
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+The maintainers read three values off Figure 4: the plateau after a first
+800 mg dose (about 102 ng/mL at 10 h), after a first 400 mg dose (about
+51 ng/mL at 7 h), and the 72 h value of the 1600 mg then 200 mg/8 h regimen
+(about 275 ng/mL). The typical patient reproduces all three. These are
+deterministic solves, so a 10% tolerance is ample; a wrong volume, dose
+unit or weight scaling moves them by far more.
+
+```{r figure-4-check}
+fig4_digitised <- tibble(
+  regimen = c(
+    "1600 mg day 1, then 400 mg/12 h", "1200 mg day 1, then 400 mg/12 h",
+    "1600 mg day 1, then 200 mg/8 h"
+  ),
+  time = c(10, 7, 72),
+  figure = c(102, 51, 275)
+)
+fig4_cmp <- fig4_digitised |>
+  left_join(sim_fig4 |> select(regimen, time, Cc), by = c("regimen", "time")) |>
+  mutate(pct_diff = 100 * (Cc - figure) / figure)
+knitr::kable(fig4_cmp, digits = 1, caption = "Figure 4 values digitised by the maintainers vs the packaged model.")
+stopifnot(all(abs(fig4_cmp$pct_diff) < 10))
+```
+
+## Figure 3A: regimens of the major COVID-19 trials
+
+```{r figure-3a}
+fig3_regs <- list(
+  "RECOVERY: 2.4 g load, then 400 mg/12 h" = list(t = c(0, 6, 12, 18, seq(24, 240, 12)), a = c(800, 800, 400, 400, rep(400, 19))),
+  "SANOFI: 1.2 g load, then 200 mg/8 h" = list(t = c(0, 12, seq(24, 240, 8)), a = c(600, 600, rep(200, 28))),
+  "IHU Marseille: 200 mg/8 h" = list(t = seq(0, 240, 8), a = rep(200, 31)),
+  "DISCOVERY: 800 mg load, then 400 mg/24 h" = list(t = c(0, 12, seq(24, 240, 24)), a = c(400, 400, rep(400, 10))),
+  "DISCOVERY as plotted: 800 mg load, then 200 mg/24 h" = list(t = c(0, 12, seq(24, 240, 24)), a = c(400, 400, rep(200, 10)))
+)
+ev_fig3 <- bind_rows(lapply(seq_along(fig3_regs), function(i) {
+  make_regimen(fig3_regs[[i]]$t, fig3_regs[[i]]$a, names(fig3_regs)[i], id = i, t_end = 240)
+}))
+sim_fig3 <- rxode2::rxSolve(mod_p_typ, events = ev_fig3, keep = "regimen") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_fig3$Cc))
+
+ggplot(sim_fig3, aes(time / 24, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 240, linetype = "dashed") +
+  labs(
+    x = "Time (days)", y = "Plasma HCQ (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 3A of Zahr 2021 (typical 79 kg patient)."
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Figure 3A's day-10 troughs, read off the figure by the maintainers, are
+about 560 ng/mL (RECOVERY), 410 (SANOFI) and 385 (IHU Marseille); the model
+gives the values below. The DISCOVERY curve in the figure ends near
+140 ng/mL and climbs by about 25 ng/mL per daily dose, which is what a
+200 mg daily maintenance dose gives, not the 400 mg of the caption (see
+Assumptions and deviations).
+
+```{r figure-3a-check}
+fig3_cmp <- tibble(
+  regimen = names(fig3_regs)[c(1, 2, 3, 5)],
+  figure = c(560, 410, 385, 140)
+) |>
+  left_join(
+    sim_fig3 |> filter(time == 239.5) |> select(regimen, Cc),
+    by = "regimen"
+  ) |>
+  mutate(pct_diff = 100 * (Cc - figure) / figure)
+knitr::kable(fig3_cmp, digits = 1, caption = "Figure 3A day-10 troughs digitised by the maintainers vs the packaged model.")
+stopifnot(all(abs(fig3_cmp$pct_diff) < 10))
+```
+
+## Figure 5A: body-weight quartiles
+
+```{r figure-5a}
+ev_fig5 <- bind_rows(
+  make_regimen(seq(0, 240, 8), rep(200, 31), "WT 58 kg", id = 1, t_end = 240, WT = 58),
+  make_regimen(seq(0, 240, 8), rep(200, 31), "WT 103 kg", id = 2, t_end = 240, WT = 103)
+)
+sim_fig5 <- rxode2::rxSolve(mod_p_typ, events = ev_fig5, keep = "regimen") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_fig5$Cc))
+
+ggplot(sim_fig5, aes(time / 24, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 240, linetype = "dashed") +
+  labs(
+    x = "Time (days)", y = "Plasma HCQ (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 5A of Zahr 2021 (200 mg every 8 h, no loading dose)."
+  )
+
+fig5_cmp <- tibble(regimen = c("WT 58 kg", "WT 103 kg"), figure = c(475, 287)) |>
+  left_join(sim_fig5 |> filter(time == 239.5) |> select(regimen, Cc), by = "regimen") |>
+  mutate(pct_diff = 100 * (Cc - figure) / figure)
+knitr::kable(fig5_cmp, digits = 1, caption = "Figure 5A day-10 troughs digitised by the maintainers vs the packaged model.")
+stopifnot(all(abs(fig5_cmp$pct_diff) < 15))
+```
+
+The model runs about 6-8% above both Figure 5A curves. The caption gives the
+weights only as "<58 kg" and ">103 kg"; the quartile limits are used here,
+and lighter or heavier representative weights would move the curves.
+
+# Target attainment
+
+The Results state that day-1 loading doses of at least 1600 mg followed by at
+least 600 mg/day put at least 40% (95% CI 30-50%) of patients above the
+240 ng/mL EC50 at 48 h and at least 60% (95% CI 49.5-69.0%) at 72 h,
+"assuming a distribution of body weights generally similar to that of our
+population". The check below simulates 200 patients per regimen with
+between-subject variability, weights drawn from Table 2 (normal, mean 79,
+SD 16 kg, truncated to 40-150 kg), and reads the individual predicted
+concentration (no residual error) at 48 and 72 h.
+
+```{r target-attainment}
+rxode2::rxSetSeed(20210056)
+set.seed(20210056)
+n_per_arm <- 200L
+ta_events <- bind_rows(lapply(seq_along(fig4_regs), function(i) {
+  wt <- pmin(pmax(rnorm(n_per_arm, 79, 16), 40), 150)
+  bind_rows(lapply(seq_len(n_per_arm), function(j) {
+    reg <- fig4_regs[[i]]
+    bind_rows(
+      tibble(time = reg$t, amt = reg$a, evid = 1L, cmt = "depot"),
+      tibble(time = c(48, 72), amt = 0, evid = 0L, cmt = "central")
+    ) |>
+      mutate(id = (i - 1L) * n_per_arm + j, WT = wt[j], regimen = names(fig4_regs)[i])
+  }))
+})) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(ta_events[, c("id", "time", "evid", "amt")])))
+
+sim_ta <- rxode2::rxSolve(mod_p, events = ta_events, keep = "regimen") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ta$Cc))
+
+ta <- sim_ta |>
+  group_by(regimen, time) |>
+  summarise(pct_above_240 = 100 * mean(Cc > 240), .groups = "drop") |>
+  pivot_wider(names_from = time, values_from = pct_above_240, names_prefix = "h")
+ta |>
+  rename("Regimen" = regimen, "% > 240 ng/mL at 48 h" = h48, "% > 240 ng/mL at 72 h" = h72) |>
+  knitr::kable(digits = 1, caption = "Simulated fraction of patients above the SARS-CoV-2 EC50.")
+```
+
+The best regimen (1600 mg on day 1, then 400 mg every 12 h) reaches the
+paper's figures. The bounds below are the paper's own confidence limits,
+widened to admit the binomial noise of 200 simulated patients (SE about 3.5
+percentage points).
+
+```{r target-attainment-check}
+best <- ta |> filter(regimen == "1600 mg day 1, then 400 mg/12 h")
+stopifnot(
+  best$h72 > 49.5, best$h72 < 75,
+  best$h48 > 30, best$h48 < 65
+)
+```
+
+# Stochastic simulation of the usual regimen (Figure 2)
+
+Figure 2 shows prediction-corrected VPCs pooling the observed regimens. The
+simulation below gives the plasma and blood percentile bands for the usual
+regimen, 200 mg every 8 h, in 200 virtual patients per matrix, with the
+residual error included. Plasma concentrations in the cohort were 12-795
+ng/mL and blood concentrations 50-2792 ng/mL (Table 2).
+
+```{r vpc}
+rxode2::rxSetSeed(20210057)
+set.seed(20210057)
+n_vpc <- 200L
+vpc_cov <- tibble(
+  id = seq_len(n_vpc),
+  WT = pmin(pmax(rnorm(n_vpc, 79, 16), 40), 150),
+  PLT = pmin(pmax(rnorm(n_vpc, 313, 134), 52), 753)
+)
+vpc_events <- vpc_cov |>
+  tidyr::crossing(
+    bind_rows(
+      tibble(time = seq(0, 192, 8), amt = 200, evid = 1L, cmt = "depot"),
+      tibble(time = seq(4, 196, 8), amt = 0, evid = 0L, cmt = "central")
+    )
+  ) |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- bind_rows(
+  rxode2::rxSolve(mod_p, events = vpc_events) |> as.data.frame() |> mutate(matrix = "Plasma"),
+  rxode2::rxSolve(mod_b, events = vpc_events) |> as.data.frame() |> mutate(matrix = "Whole blood")
+)
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$sim))
+
+sim_vpc |>
+  group_by(matrix, time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "HCQ (ng/mL)",
+    caption = "Median and 90% interval, 200 mg every 8 h; compare Figure 2A (plasma) and 2B (blood) of Zahr 2021."
+  )
+```
+
+The blood band is narrow because the blood model carries no between-subject
+variability (see Assumptions and deviations); Figure 2B shows a wider band.
+
+## Blood/plasma ratio
+
+The two models were fitted separately, so their ratio is a cross-check. For
+the typical 79 kg patient with 313 x 10^9/L platelets on 200 mg every 8 h,
+the ratio of the typical blood to the typical plasma concentration over the
+first 8 days lies inside the observed mean +/- SD of 4.0 +/- 2.3 (Table 2).
+
+```{r ratio}
+ev_ratio <- make_regimen(seq(0, 192, 8), rep(200, 25), "200 mg/8 h", id = 1, t_end = 196, PLT = 313)
+ratio <- tibble(
+  time = rxode2::rxSolve(mod_p_typ, events = ev_ratio)$time,
+  plasma = rxode2::rxSolve(mod_p_typ, events = ev_ratio)$Cc,
+  blood = rxode2::rxSolve(mod_b_typ, events = ev_ratio)$Cc
+) |>
+  filter(time >= 24) |>
+  mutate(ratio = blood / plasma)
+summary(ratio$ratio)
+stopifnot(all(ratio$ratio > 4.0 - 2.3), all(ratio$ratio < 4.0 + 2.3))
+```
+
+# PKNCA validation: half-life
+
+Table 1 lists the derived elimination half-lives, 102 h in plasma and
+93.8 h in blood. A single 400 mg dose to the typical 70 kg patient with
+300 x 10^9/L platelets (the reference values of both models), sampled for
+40 days, gives the terminal half-life through PKNCA.
+
+```{r pknca}
+ev_nca <- bind_rows(
+  make_regimen(0, 400, "Plasma", id = 1, t_end = 960, WT = 70, PLT = 300),
+  make_regimen(0, 400, "Whole blood", id = 2, t_end = 960, WT = 70, PLT = 300)
+)
+# A single-subject solve returns no id column, so it is added back here.
+sim_nca <- bind_rows(
+  rxode2::rxSolve(mod_p_typ, events = ev_nca |> filter(id == 1), keep = "regimen") |>
+    as.data.frame() |>
+    mutate(id = 1L),
+  rxode2::rxSolve(mod_b_typ, events = ev_nca |> filter(id == 2), keep = "regimen") |>
+    as.data.frame() |>
+    mutate(id = 2L)
+) |>
+  rename(treatment = regimen)
+stopifnot(!anyNA(sim_nca$Cc), all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+
+conc_df <- sim_nca |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_df <- ev_nca |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment = regimen)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "Plasma", 102,
+  "Whole blood", 93.8
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs published (Table 1) half-life. * differs from reference by >20%.")
+
+hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life") |>
+  left_join(published, by = "treatment")
+stopifnot(all(abs(hl$PPORRES - hl$half.life) / hl$half.life < 0.05))
+```
+
+# Assumptions and deviations
+
+- **Plasma residual error: additive, 64.1 ng/mL.** Table 3 prints the row as
+  'sigma, ng/mL = 64.1'. The Methods say "the residual variability was
+  described by a proportional model", and the Table 3 footnote and the
+  abbreviation list define sigma as the "proportional residual variability".
+  The maintainers encoded the printed table: a residual expressed in ng/mL
+  is additive by its units, and the blood row of Table 4 is labelled
+  differently on purpose ('sigma, proportional = 0.272'). Read as a
+  proportional error the number would need both its unit and its scale
+  changed (to 0.641). None of the paper's typical-value figures or
+  target-attainment claims involves the residual error, so they cannot
+  decide it.
+- **Blood V/F = 1990 L.** Table 4 prints 'V/F, L = 1.990'. Table 1 lists
+  the blood COVID-19 V/F as 1990 L, and 1990 L with CL/F = 14.7 L/h gives
+  the Table 1 half-life of 93.8 h, so the printed value is 1990 with a
+  thousands separator.
+- **Blood between-subject variability fixed to zero.** The Methods say
+  between-subject variability was estimated on CL/F and V/F, but the Table 4
+  eta cells are blank. With no values to use, both are `fixed(0)`. The
+  blood model therefore gives typical-patient predictions plus a 27.2%
+  proportional residual error, which understates the spread in Figure 2B.
+- **Omega is a standard deviation.** Monolix reports the random-effect
+  standard deviation; Table 3's 0.69 (CL/F) and 0.61 (V/F) are squared to
+  give the variances. With this reading the simulated attainment of the best
+  loading regimen matches the paper's 48 h and 72 h figures (above).
+- **Dose is the labelled milligram of hydroxychloroquine sulfate.** Patients
+  took Plaquenil, labelled in mg of the sulfate salt, and the figures dose in
+  those labelled mg. The Figure 4 plateau of about 102 ng/mL after a first
+  800 mg dose reproduces with V/F = 6690 x 79/70 L and no salt correction.
+- **Platelet normaliser.** Table 4 normalises platelets to 300,000 (per uL),
+  the same as 300 x 10^9/L, the unit of the canonical `PLT` column.
+- **Absorption rate constants fixed.** The data did not inform absorption,
+  and ka was fixed to 1.15 1/h (plasma) and 0.75 1/h (blood) from the
+  literature (the paper's reference 23).
+- **Table 1 vs Table 3.** Table 1 lists the plasma COVID-19 V/F and CL/F as
+  6696 L and 45.5 L/h; Table 3 gives 6690 L and 45.9 L/h. The model uses
+  Table 3, the parameter table of the final model.
+- **Number of blood patients.** The Table 4 title says 98 patients and the
+  Table 1 footnote 96 patients (135 samples); `population$n_subjects` uses
+  98.
+- **Figure 3A DISCOVERY curve.** The caption gives DISCOVERY as an 800 mg
+  loading dose then 400 mg every 24 h. The plotted curve rises by about
+  50 ng/mL with each of two 400 mg doses on day 1 and then by about
+  25 ng/mL per daily dose, ending near 140 ng/mL at day 10. That is what a
+  200 mg daily maintenance dose gives (the model reproduces it); 400 mg/24 h
+  gives about 255 ng/mL. Both are plotted above.
+- **Figure 5A weights.** The caption gives the two curves only as
+  "WT <58 kg" and ">103 kg"; the limits themselves are used. The model is
+  6-8% above both curves.
+- **Virtual cohorts.** Weights are drawn from a normal distribution with the
+  Table 2 mean and SD, truncated to the observed range; platelets likewise.
+  The paper does not give the weight distribution it used for the
+  target-attainment simulation.
+- **Errata.** No correction notice for this article was found (checked
+  2026-12-26).

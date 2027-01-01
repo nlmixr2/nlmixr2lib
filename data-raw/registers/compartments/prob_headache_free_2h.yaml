@@ -1,0 +1,27 @@
+names:
+- prob_headache_free_2h
+role: Probability (0..1) of being free of headache 2 hours after a single dose taken
+  to treat a migraine attack -- the standard primary efficacy endpoint of acute migraine
+  trials. In the founding model this is a STUDY-ARM response rate in a landmark model-based
+  network meta-analysis, not an individual patient's probability.
+source_aliases:
+- alias: HF2
+  note: '`HF2` (''headache free at two hours'') -- Mawdsley 2016 (Supplementary Material
+    trial table, columns `HF2_<arm>_ITT` / `HF2_<arm>_PP`).'
+  from: header
+example_models:
+- Li_2020_ubrogepant.R
+- Li_2020_ubrogepant_placebodelinked.R
+- Mawdsley_2016_triptans_mbma.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex` rather than by enumeration; this entry documents what
+  the endpoint means. Distinct from headache RELIEF at 2 hours (pain reduced from
+  moderate/severe to mild or none), a weaker and more frequent endpoint that the same
+  trials also report (`HR2` in the founding trial table) -- the two must not be pooled;
+  relief is [[prob_headache_relief_2h]]. Distinct from the count outputs `ms_headache_days`
+  and `migraine_days`, which are prophylaxis endpoints (attack frequency), not acute-treatment
+  response. The founding model's likelihood is BINOMIAL on each arm's responder count,
+  so its additive residual is a placeholder; a simulation that wants an arm's observed
+  rate should draw `rbinom(1, N_arm, prob_headache_free_2h) / N_arm`.
+gloss: canonical headache-free-at-2-hours probability output
+section: Paper-specific PD-endpoint output states

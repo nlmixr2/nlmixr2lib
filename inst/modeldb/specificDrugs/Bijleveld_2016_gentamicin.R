@@ -42,7 +42,7 @@ Bijleveld_2016_gentamicin <- function() {
       reference_category = NULL,
       notes = paste(
         "Median 40 weeks (range 36-42) in the cohort (Table 1). Time-fixed",
-        "per subject. Enters CL as a power function (GA/40)^e_ga_cl where",
+        "per subject. Enters CL as a power function (GA/40)^cov_ga_cl where",
         "40 weeks is the cohort median used as the reference."
       ),
       source_name = "GA"
@@ -197,20 +197,20 @@ Bijleveld_2016_gentamicin <- function() {
     # were normalized for a body weight of 70 kg using fixed exponents
     # according to the 3/4 rule', citing West et al. The paper also tested
     # estimating the exponents but the fit did not improve).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Bijleveld 2016 Methods/Results: fixed 0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Bijleveld 2016 Methods/Results: fixed 1
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Bijleveld 2016 Methods/Results: fixed 0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Bijleveld 2016 Methods/Results: fixed 1
 
     # Gestational-age power effect on CL (Bijleveld 2016 Table 2 Final
     # Model footer: theta_CLGA = 3.00, CV 16%). Enters as
-    # (GA / 40 weeks)^e_ga_cl where 40 weeks is the cohort median.
-    e_ga_cl <- 3.00;  label("Power exponent of (GA/40 wk) on CL (unitless)") # Bijleveld 2016 Table 2 Final model: theta_CLGA = 3.00
+    # (GA / 40 weeks)^cov_ga_cl where 40 weeks is the cohort median.
+    cov_ga_cl <- 3.00;  label("Power exponent of (GA/40 wk) on CL (unitless)") # Bijleveld 2016 Table 2 Final model: theta_CLGA = 3.00
 
     # Study-day-5 (post-rewarming, > 96 h PNA) multiplicative effect on CL
     # (Bijleveld 2016 Table 2 Final Model footer: theta_SD5 = 1.29, CV 12%).
     # When the SD5 indicator is 1 (PNA > 96 h), CL is multiplied by 1.29
     # (i.e. a 29% increase). When the indicator is 0, the factor reduces
-    # to 1 via e_sd5_cl^0 = 1.
-    e_sd5_cl <- 1.29; label("Multiplicative CL factor when PNA > 96 h (unitless)") # Bijleveld 2016 Table 2 Final model: theta_SD5 = 1.29
+    # to 1 via cov_sd5_cl^0 = 1.
+    cov_sd5_cl <- 1.29; label("Multiplicative CL factor when PNA > 96 h (unitless)") # Bijleveld 2016 Table 2 Final model: theta_SD5 = 1.29
 
     # Inter-individual variability (Bijleveld 2016 Table 2 Final Model
     # column). Reported as %CV; for log-normal eta the variance on the
@@ -249,10 +249,10 @@ Bijleveld_2016_gentamicin <- function() {
 
     # Individual PK parameters (Bijleveld 2016 Table 2 Final Model footer
     # TVCL/TVVc/TVQ/TVVp equations).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q   * (e_sd5_cl)^sd5_ind * (GA / 40)^e_ga_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q   * (cov_sd5_cl)^sd5_ind * (GA / 40)^cov_ga_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc
