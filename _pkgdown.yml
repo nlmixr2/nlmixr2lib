@@ -3312,6 +3312,8 @@ navbar:
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Cinacalcet (Chen 2019)"
         href: articles/Chen_2019_cinacalcet.html
+      - text: "Cinacalcet (FDA 2017)"
+        href: articles/FDA_2017_cinacalcet.html
       - text: "Cinacalcet ca mbma (Wang 2025)"
         href: articles/Wang_2025_cinacalcet_secondary_hyperparathyroidism.html
       - text: "Cinacalcet p mbma (Wang 2025)"
@@ -18361,6 +18363,7 @@ articles:
   - articles/FDA_2017_abatacept
   - articles/FDA_2017_amphetamine
   - articles/FDA_2017_buprenorphine
+  - articles/FDA_2017_cinacalcet
   - articles/FDA_2017_daptomycin
   - articles/FDA_2017_eslicarbazepine
   - articles/FDA_2017_fosphenytoin
