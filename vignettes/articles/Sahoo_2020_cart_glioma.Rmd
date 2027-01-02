@@ -1,0 +1,348 @@
+---
+title: "CARRGO: CAR-T killing of glioma cells (Sahoo 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CARRGO: CAR-T killing of glioma cells (Sahoo 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: [J R Soc Interface 2020;17(162):20190734](https://doi.org/10.1098/rsif.2019.0734)
+* Model: `r rxode2::rxode(readModelDb("Sahoo_2020_cart_glioma_invitro"))$description`
+
+Sahoo et al. (2020) model the killing of glioma cells by IL13Ralpha2-targeted
+chimeric antigen receptor (CAR) T-cells as a Lotka-Volterra predator-prey
+system, the **CARRGO** model (Chimeric Antigen Receptor T-cell treatment
+Response in GliOma). Cancer cells and CAR-T cells are co-cultured in an
+xCELLigence real-time cytotoxicity assay, which reports adherent cell density as
+a dimensionless *cell index* (CI) linearly related to cell number. Two states
+evolve (Equations 3.1, 3.2):
+
+$$\frac{dX}{dt} = \rho X\left(1 - \frac{X}{K}\right) - \kappa_1 X Y, \qquad
+  \frac{dY}{dt} = \kappa_2 X Y - \theta Y,$$
+
+where `X` (`tumor`) is the cancer-cell index, `Y` (`cart`) is the CAR-T-cell
+index, `rho` is the cancer-cell net growth rate, `K` the carrying capacity,
+`kappa1` the CAR-T killing rate, `kappa2` the *net* per-encounter rate of CAR-T
+proliferation and exhaustion, and `theta` the CAR-T death rate. `kappa2` is the
+one parameter the authors allow to be negative: positive values mean CAR-T
+proliferation dominates, negative values mean exhaustion dominates.
+
+The packaged model is the representative **PBT138-H** glioma line treated at an
+effector-to-target (E:T) ratio of 1:20 (Figures 3a, 4)  - a successful-killing
+case. It is a deterministic mechanistic model: the parameters are the
+assay-specific fits, there is no between-subject variability and no residual
+error, so there is no PK concentration and no NCA. Validation is structural,
+reproducing the paper's own dynamical-system analysis (the phase-plane regimes
+of Figure 1, which carry exact reported constants) and the dose-dependent trends
+of Figure 4.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Sahoo_2020_cart_glioma_invitro")()$population
+str(pop, max.level = 1)
+```
+
+The assay seeds 12,500 PBT138-H cancer cells per well, adds IL13BBzeta CAR-T
+cells about 24 h later at E:T ratios of 1:5, 1:10 and 1:20, and records cell
+index every 15 min over ~4 days (electronic supplementary material, Table S1).
+The CARRGO model is fit to the window from CAR-T addition up to 80% of the
+maximum cell index, where the CI-to-cell-number relation is linear.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+The cancer-cell net growth rate `rho` and carrying capacity `K` come from the
+untreated logistic growth curve (Figure 3a); the killing, net
+proliferation/exhaustion and death rates come from the Figure 4 bar charts for
+PBT138-H at E:T 1:20; the initial counts come from the Figure 3a treated curve
+and the 1:20 E:T ratio.
+
+| Equation / parameter | Symbol | Value | Source |
+|----------------------|--------|-------|--------|
+| Cancer-cell net growth rate | `rho` (`lkgrow_tumor`) | 0.72 /day | Figure 3a caption (PBT138-H logistic fit) |
+| Carrying capacity | `K` (`ltsmax`) | 2.76 CI | back-solved from the Figure 3a logistic fit |
+| CAR-T killing rate | `kappa1` (`lkkill`) | 5.3 /day (per CI) | Figure 4 top-left, 1:20 (digitised) |
+| Net proliferation/exhaustion | `kappa2` (`knet_cart`) | 0.05 /day (per CI) | Figure 4 middle-left, 1:20 (digitised) |
+| CAR-T death rate | `theta` (`lkdeath`) | 1.8e-4 /day | Figure 4 bottom-left, 1:20 (digitised) |
+| Initial cancer-cell index | `X0` (`tumor0`) | 1.2 CI | Figure 3a treated curve at fitting start |
+| Initial CAR-T-cell index | `Y0` (`cart0`) | 0.06 CI | E:T 1:20 of the seeded cancer cells |
+
+The carrying capacity `K` and the digitised Figure 4 rates are approximate; the
+phase-plane validation below is insensitive to their exact values because it
+depends on the **signs** and on the dimensionless constants $A=\theta/\rho$ and
+$B=\kappa_2 K/\rho$, not on the individual magnitudes (see Assumptions).
+
+# Dynamical-system regimes (Figure 1)
+
+Sahoo et al. non-dimensionalise the model ($\tau=t\rho$, $x=X/K$,
+$y=(\kappa_1/\rho)Y$) to
+
+$$\frac{dx}{d\tau} = x(1-x) - xy, \qquad \frac{dy}{d\tau} = Bxy - Ay,
+  \qquad A=\frac{\theta}{\rho},\; B=\frac{\kappa_2 K}{\rho}.$$
+
+`A` and `B` select three regimes (Figure 1), each with exact reported constants.
+We reproduce all three from the packaged dimensional model by overriding
+`kappa2` and `theta` to hit the reported `(A, B)` while keeping `rho` and `K`
+fixed.
+
+```{r regimes}
+mod <- readModelDb("Sahoo_2020_cart_glioma_invitro")
+rho <- 0.72
+K <- 2.76
+kappa1 <- 5.3
+
+solve_case <- function(B, A, tend = 200) {
+  kappa2 <- B * rho / K
+  theta <- A * rho
+  ev <- rxode2::et(seq(0, tend, by = 0.1)) |>
+    rxode2::et(amt = 0, cmt = "tumor", time = 0)
+  d <- as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    params = c(knet_cart = kappa2, lkdeath = log(theta + 1e-12)),
+    atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+  ))
+  stopifnot(!anyNA(d$tumor), !anyNA(d$cart))
+  stopifnot(all(d$tumor >= -1e-6 * max(d$tumor)),
+            all(d$cart >= -1e-6 * max(d$cart)))
+  d
+}
+
+# Figure 1a: Case 1 successful treatment (A = 0, B = 0.2).
+c1 <- solve_case(B = 0.2, A = 0)
+# Figure 1b: Case 2 treatment failure (A = 0, B = -0.2).
+c2 <- solve_case(B = -0.2, A = 0)
+# Figure 1c: Case 3 pseudo-failure / pseudo-response coexistence
+# (A = 0.14, B = 1.6). Third stationary point P3 = (A/B, 1 - A/B) in scaled
+# variables; in CI units X* = (A/B) * K, Y* = (1 - A/B) * rho / kappa1.
+c3 <- solve_case(B = 1.6, A = 0.14)
+x3_star <- (0.14 / 1.6) * K
+y3_star <- (1 - 0.14 / 1.6) * rho / kappa1
+```
+
+Case 1 (`B > 0`, `A = 0`) eliminates the cancer cells and leaves residual CAR-T
+cells; case 2 (`B < 0`) lets the cancer cells grow to carrying capacity while
+CAR-T cells die out; case 3 (`A`, `B > 0`, `A <= B`) settles at the coexistence
+equilibrium `P3`.
+
+```{r regimes-gate}
+X_end <- function(d) d$tumor[d$time == max(d$time)]
+Y_end <- function(d) d$cart[d$time == max(d$time)]
+
+stopifnot(
+  # Case 1: cancer cells eliminated, CAR-T cells persist (Figure 1a).
+  X_end(c1) < 0.01 * K,
+  Y_end(c1) > 0,
+  # Case 2: cancer cells reach the carrying capacity, CAR-T cells die out
+  # (Figure 1b).
+  X_end(c2) > 0.95 * K,
+  Y_end(c2) < 1e-3,
+  # Case 3: coexistence at P3 (Figure 1c). The packaged model converges to
+  # the exact stationary point derived from A and B.
+  abs(X_end(c3) - x3_star) / x3_star < 0.02,
+  abs(Y_end(c3) - y3_star) / y3_star < 0.02
+)
+```
+
+```{r regimes-plot, echo = FALSE}
+plot_df <- rbind(
+  data.frame(time = c1$time, x = c1$tumor, case = "Case 1: success (B = 0.2)"),
+  data.frame(time = c2$time, x = c2$tumor, case = "Case 2: failure (B = -0.2)"),
+  data.frame(time = c3$time, x = c3$tumor, case = "Case 3: coexistence (A = 0.14, B = 1.6)")
+)
+ggplot(plot_df, aes(time, x, colour = case)) +
+  geom_line() +
+  labs(x = expression(tau == t * rho ~ "(arb.)"), y = "cancer-cell index",
+       colour = NULL, title = "CARRGO phase-plane regimes (Figure 1)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Representative killing curve (Figure 3a)
+
+The packaged PBT138-H 1:20 parameters fall in the case-1 regime. Its
+dimensionless constants are close to Figure 1a's `A = 0`, `B = 0.2`:
+
+```{r rep-constants}
+# Packaged PBT138-H 1:20 values (Figures 3a, 4).
+rho_rep <- 0.72
+K_rep <- 2.76
+kappa2_rep <- 0.05
+theta_rep <- 1.8e-4
+A_rep <- theta_rep / rho_rep
+B_rep <- kappa2_rep * K_rep / rho_rep
+c(A = A_rep, B = B_rep)
+```
+
+Over the ~90 h assay window (3.75 days after CAR-T addition) the model shows the
+transient cancer-cell progression the authors describe (Figure 3a, grey region)
+before the eventual response, and the CAR-T population expands:
+
+```{r fig3a}
+ev3 <- rxode2::et(seq(0, 20, by = 0.05)) |>
+  rxode2::et(amt = 0, cmt = "tumor", time = 0)
+rep_sim <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev3, atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+))
+stopifnot(!anyNA(rep_sim$Cc))
+stopifnot(all(rep_sim$Cc >= -1e-6 * max(rep_sim$Cc)))
+
+peak_idx <- which.max(rep_sim$Cc)
+peak_day <- rep_sim$time[peak_idx]
+x_end <- rep_sim$Cc[rep_sim$time == 20]
+```
+
+```{r fig3a-gate}
+stopifnot(
+  # Representative parameters sit in the Figure 1a success regime.
+  A_rep < 0.01, abs(B_rep - 0.2) < 0.03,
+  # Transient progression: the cancer-cell index first rises above its start
+  # (grey-region pseudo-progression) before responding.
+  peak_day > 0, peak_day < 3,
+  max(rep_sim$Cc) > rep_sim$Cc[1],
+  # Eventual response: the cancer cells are driven far below the start.
+  x_end < 0.3 * rep_sim$Cc[1],
+  # CAR-T cells expand over the window.
+  rep_sim$cart[rep_sim$time == 20] > rep_sim$cart[1]
+)
+```
+
+```{r fig3a-plot, echo = FALSE}
+ggplot(rep_sim, aes(time)) +
+  geom_line(aes(y = Cc, colour = "cancer cells (X)")) +
+  geom_line(aes(y = cart, colour = "CAR-T cells (Y)")) +
+  scale_colour_manual(values = c("cancer cells (X)" = "#1b9e77",
+                                 "CAR-T cells (Y)" = "#d95f02")) +
+  labs(x = "time after CAR-T addition (days)", y = "cell index",
+       colour = NULL,
+       title = "PBT138-H, E:T 1:20: transient progression then response (Fig. 3a)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Dose-dependent trends (Figure 4)
+
+Sahoo et al. report that the killing rate `kappa1` *decreases* and the net
+proliferation/exhaustion rate `kappa2` *increases* with CAR-T dose (the E:T
+ratio 1:5 is a higher dose than 1:20). The consequence is a larger dimensionless
+`B`  - a stronger, faster eventual response  - at the higher doses. The packaged
+default is the 1:20 arm; the other two arms' digitised rates reproduce the
+reported direction.
+
+```{r fig4}
+# Figure 4, PBT138-H (digitised): E:T 1:5 is the highest dose.
+dose_tab <- data.frame(
+  ET = c("1:20", "1:10", "1:5"),
+  kappa1 = c(5.3, 4.1, 2.9),
+  kappa2 = c(0.05, 0.25, 1.1),
+  theta = c(1.8e-4, 1.8e-4, 1.0e-4)
+)
+dose_tab$B <- dose_tab$kappa2 * K / rho
+
+# Cumulative cancer-cell burden over 40 days (lower = stronger response).
+ev40 <- rxode2::et(seq(0, 40, by = 0.05)) |>
+  rxode2::et(amt = 0, cmt = "tumor", time = 0)
+run_arm <- function(kappa1, kappa2, theta) {
+  d <- as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev40,
+    params = c(lkkill = log(kappa1), knet_cart = kappa2, lkdeath = log(theta)),
+    atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+  ))
+  stopifnot(!anyNA(d$Cc))
+  sum(d$Cc) * 0.05
+}
+dose_tab$burden <- vapply(seq_len(nrow(dose_tab)), function(i) {
+  run_arm(dose_tab$kappa1[i], dose_tab$kappa2[i], dose_tab$theta[i])
+}, numeric(1))
+dose_tab
+```
+
+```{r fig4-gate}
+stopifnot(
+  # kappa1 decreases, kappa2 (and B) increase with dose (1:20 -> 1:5).
+  all(diff(dose_tab$kappa1) < 0),
+  all(diff(dose_tab$kappa2) > 0),
+  all(diff(dose_tab$B) > 0),
+  # Stronger response (lower cumulative cancer-cell burden) at higher doses.
+  all(diff(dose_tab$burden) < 0)
+)
+```
+
+```{r fig4-plot, echo = FALSE}
+dose_tab |>
+  dplyr::rename("Killing rate kappa1" = kappa1,
+                "Proliferation/exhaustion kappa2" = kappa2) |>
+  dplyr::select(ET, `Killing rate kappa1`, `Proliferation/exhaustion kappa2`, B) |>
+  knitr::kable(caption = "PBT138-H dose dependence (Figure 4, digitised).")
+```
+
+# In vivo human application (Figure 6)
+
+The same CARRGO structure was fit retrospectively to MRI-derived tumour volumes
+from one recurrent-glioma patient treated with IL13Ralpha2 BBzeta CAR-T cells
+(Brown et al. 2016). Cancer-cell number was estimated from tumour volume using a
+20 micron cell diameter. For the two responding lesions (T6, T7) the fitted
+rates were `kappa1 = 6e-9`, `kappa2 = 3e-11` /(cell*day) and `theta = 1e-6`
+/day, with growth rates `rho = 0.06` (T6) and `0.07` (T7) /day; the
+non-responding lesion (T9) had `kappa1 = 9e-8`, `kappa2 = -2e-13` (net
+exhaustion), `theta = 5e-5` and a faster `rho = 0.2` /day. These lesion
+parameters and the carrying capacity are reported only to one significant figure
+(`K ~ O(10^9)` cells), and the absolute infused CAR-T dose comes from Brown et
+al. 2016, which is not among the packaged sources; the in vivo lesion model is
+therefore described here but not packaged as a separate model file. Note the
+sign pattern matches the in vitro result: the responding lesions have positive
+`kappa2` (case 1), the non-responding lesion has negative `kappa2` (case 2), and
+the faster-growing lesion is the one that fails.
+
+# Assumptions and deviations
+
+* **Cell index is dimensionless.** The xCELLigence cell index is a dimensionless
+  impedance measure linearly related to cell number, so all populations and the
+  carrying capacity are encoded as `unitless` and the per-encounter rates
+  `kappa1`, `kappa2` as `1/day` (their formal Table 1 unit is day^-1 cell^-1,
+  i.e. day^-1 per cell index). This is a naming convention only; the equations
+  are unchanged.
+* **Digitised parameters.** `kappa1`, `kappa2` and `theta` are read from the
+  Figure 4 bar charts and `X0` from the Figure 3a treated curve; `K` is
+  back-solved from the Figure 3a logistic fit (initial ~1.25, plateau ~2.55 at
+  +90 h, `rho = 0.72`). The paper tabulates no numeric parameter values (the
+  authors provide the raw xCELLigence time series instead, electronic
+  supplementary material). The validation therefore leans on the exactly
+  reported dimensionless constants of Figure 1 (`A`, `B`) and on the reported
+  *direction* of the Figure 4 dose trends, both of which are robust to the
+  digitisation.
+* **Initial CAR-T count.** `Y0 = 0.06` CI is the 1:20 E:T ratio applied to the
+  seeded cancer-cell index (`X0 / 20`); CAR-T cells contribute little to the
+  measured cell index (electronic supplementary material, Figure S1), so their
+  CI scale follows the cancer-cell calibration. The killing curve is validated
+  qualitatively (transient progression, then response) rather than against an
+  exact time-to-clearance, which depends on this scaling and on the digitised
+  `kappa1`.
+* **No variability, no residual error.** The CARRGO fit minimises RMSE with no
+  stochastic error model (Matlab `fmincon`), so there is no IIV and no residual
+  error; `addSd` is `fixed(0)`.
+* **Representative arm.** PBT138-H at E:T 1:20 is packaged as the representative
+  successful-killing example (Figure 3a). The 1:10 and 1:5 arms and the other
+  cell lines (PBT030, HT1080 at high/medium/low antigen) differ only in the
+  parameter values; the Figure 4 chunk reproduces the dose trend from their
+  digitised rates.
+* **In vivo lesion model not packaged.** See the Figure 6 section: the lesion
+  carrying capacity is reported to one significant figure and the infused dose
+  is in an upstream reference not on disk.
+
+# Session information
+
+```{r session}
+sessionInfo()
+```
