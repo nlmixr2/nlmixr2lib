@@ -2,32 +2,7 @@
 
 # development version
 
-- Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
-
-- The naming registers are now package data. `compartmentRegister`,
-  `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
-  `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
-  each entry compiled from one YAML file under `data-raw/registers/`. A
-  register entry is therefore added or changed in one small file instead of in
-  a document that every branch edits at once.
-
-- `checkNamingRegisters()` reads the YAML registers (or, without `root`, the
-  compiled ones of the installed package) and returns `file`, the entry file,
-  instead of `line`. The markdown registers `covariate-columns.md`,
-  `parameter-names.md` and `compartment-names.md` are gone from
-  `inst/references/`; the entries they held are in `data-raw/registers/`.
-
-- `checkModelConventions()` called with no argument no longer errors in an
-  installed copy of the package. It read the model registry from the namespace,
-  where an installed package does not keep lazy-loaded data.
-
-- Add Chia 2022 anifrolumab Week-52 BICLA and SRI(4) exposure-response models ([doi:10.1093/rheumatology/keab704](https://doi.org/10.1093/rheumatology/keab704)) -- adults with moderate-to-severe systemic lupus erythematosus (registers `prob_bicla`).
-
-- Add Balevic 2022 hydroxychloroquine and desethylhydroxychloroquine ([doi:10.1136/lupus-2022-000811](https://doi.org/10.1136/lupus-2022-000811)) -- children and adolescents with paediatric systemic lupus erythematosus.
-
-- Add Panetta 2021 oral sorafenib pediatric population PK and grade >= 2 hand-foot skin reaction (HFSR) Cox exposure-toxicity models ([doi:10.1111/cts.13069](https://doi.org/10.1111/cts.13069)) -- pediatric and young-adult solid-tumor patients (ANGIO1 study, N = 35 PK; N = 45 HFSR).
-
-- Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
+- Add Ng 2022 dabrafenib, dab-SiR and encorafenib Krogh-cylinder tumor-penetration QSP models ([doi:10.1126/sciadv.abl6339](https://doi.org/10.1126/sciadv.abl6339)) -- mouse BRAF V600E solid tumor xenograft and allograft models.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 - Restore the Comisar 2025 adult-only rimegepant model ([doi:10.1002/psp4.70051](https://doi.org/10.1002/psp4.70051)) as `Comisar_2025a_rimegepant`; the combined pediatric-plus-adult rimegepant model ([doi:10.1111/cts.70360](https://doi.org/10.1111/cts.70360)), which had been added under the same file name, is now `Comisar_2025b_rimegepant`.
