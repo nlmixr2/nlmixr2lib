@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kastl 2023 DTPA decorporation of americium ([doi:10.1007/s00411-023-01046-z](https://doi.org/10.1007/s00411-023-01046-z)) -- radiation-protection biokinetic QSP model in male Sprague-Dawley rats.
+- Add Shen 2026 Ad5-nCoV and CoronaVac booster neutralizing-antibody waning, power-law models for the prototype, Delta, Omicron BA.1 and BA.4/5 titers ([doi:10.1080/21645515.2026.2614833](https://doi.org/10.1080/21645515.2026.2614833)) -- adults in China primed with two doses of CoronaVac.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
