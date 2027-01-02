@@ -1,0 +1,33 @@
+names:
+- FIO2
+type: continuous
+scope: general
+units: '%'
+description: 'Fraction of inspired oxygen, the oxygen content of the gas a subject
+  breathes, expressed as a percent (room air is about 21%; 100% is pure oxygen).
+  Set by the breathing circuit, ventilator or face mask and read continuously by
+  the anaesthesia / respiratory monitor, so it is usually time-varying. It is the
+  exposure of a controlled-desaturation study, where a hypoxic gas mixture lowers
+  it to drive arterial saturation down, and a routine ventilation setting in
+  critical-care and anaesthesia data. A quantity of the inspired gas, not of the
+  blood: distinct from arterial, peripheral (pulse-oximetry) and tissue oxygen
+  saturation (`STO2`), and from the inspired oxygen partial pressure (mmHg),
+  which also depends on barometric pressure. Document in each model''s
+  `covariateData[[FIO2]]$notes` how the value was sampled and any transform the
+  source data set applied.'
+source_aliases:
+- alias: FiO2
+  note: '`FiO2` -- the universal clinical abbreviation; Kang 2020 Methods and Figure
+    1.'
+  from: bullet
+- alias: CP
+  note: '`CP` in the Kang 2020 NONMEM data set holds `100 - FiO2` (the paper''s
+    "processed FiO2"), not FiO2 itself: transform `100 - FIO2` inside `model()`.'
+  from: bullet
+example_models: Kang_2020_oxygen.R
+notes: 'Percent, 0-100; convert a fraction (0.21) by multiplying by 100. Kang 2020
+  enters it as `100 - FIO2`, so that the inhibitory "concentration" of a turnover
+  model rises as the inspired oxygen falls. General scope because FiO2 is recorded
+  in most anaesthesia, intensive-care and respiratory data sets.'
+gloss: canonical for fraction of inspired oxygen
+section: Vital signs

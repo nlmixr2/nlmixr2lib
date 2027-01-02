@@ -1,0 +1,326 @@
+---
+title: "Inspired oxygen and SpO2 (Kang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inspired oxygen and SpO2 (Kang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kang_2020_oxygen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kang_2020_oxygen"))$description`
+* Article: [J Dent Anesth Pain Med 2020;20(2):73-81](https://doi.org/10.17245/jdapm.2020.20.2.73) (open access, PMC7193063)
+
+Kang et al. pooled the data of two controlled desaturation studies, which are
+run to certify the accuracy of pulse oximeters, and described the time course
+of peripheral oxygen saturation (SpO2) as an indirect-response (turnover)
+model in which the fraction of inspired oxygen (FiO2) acts like a drug
+concentration. Because a turnover model is conventionally written for a
+response that falls as the concentration rises, the authors entered the
+exposure as "processed FiO2" = 100 - FiO2 (%), which inhibits the production
+of SpO2 through a sigmoidal Imax function:
+
+$$\frac{dSpO_2}{dt} = k_{in}\left(1 - \frac{I_{max}\,(100-FiO_2)^\gamma}{IC_{50}^\gamma + (100-FiO_2)^\gamma}\right) - k_{out}\,SpO_2,\qquad k_{in} = k_{out}\cdot SpO_{2,baseline}$$
+
+with the baseline fixed at 100%. The packaged model takes the raw FiO2 (%) as
+the time-varying covariate `FIO2` and forms 100 - FIO2 inside `model()`. There
+are no dosing events: the whole input is the covariate.
+
+# Population
+
+Twenty healthy volunteers (24 enrolled, 4 excluded for FiO2 file-storage
+errors) from two controlled desaturation studies at Asan Medical Center,
+Seoul (Table 1): age 23.7 +/- 4.2 years, weight 66.9 +/- 10.8 kg, height
+173.1 +/- 7.7 cm, 15 men and 5 women, 18 Asian and 2 African volunteers
+(complexion light/medium/dark 2/16/2). Each volunteer breathed a hypoxic
+mixture of medical air, oxygen, nitrogen and carbon dioxide through a
+breathing circuit in two rounds of induced hypoxia (arterial saturation
+plateaus over 70-100%), with room air between the rounds. FiO2 was updated
+every 10 s and SpO2 every 1 s; points every 20 s were analysed, 2899 SpO2
+observations in all. Age, sex and race were screened and none was retained.
+
+```{r population}
+readModelDb("Kang_2020_oxygen")()$population
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(spo2) <- kin * inh - kout * spo2` | n/a | Equation 1; Appendix `$DES` `DADT(1) = KIN*FIO2 - KOUT*A(1)` |
+| `kin <- kout * rbase` | n/a | Equation 2; Appendix `$PK` `KIN = KOUT*BRSPO` |
+| `inh <- 1 - imax * ratio_ic50 / (1 + ratio_ic50)`, `ratio_ic50 <- (pfio2 / ic50)^hill` | n/a | Equation 4; Appendix `$DES` (algebraically identical ratio form) |
+| `pfio2 <- 100 - FIO2` | n/a | Methods 3 ("Processed FiO2 was defined as 100 minus FiO2"); Appendix `$INPUT` `CP: 100 - FiO2 (%)` |
+| `spo2(0) <- rbase` | n/a | Appendix `$PK` `IF(A_0FLG.EQ.1) A_0(1)=BRSPO` |
+| `lkout` | log(0.942) 1/min | Table 2 `kout` = 0.942 (RSE 8.6%) |
+| `lrbase` | fixed(log(100)) % | Table 2 `SpO2_baseline` = 100 (-); Methods 3; Appendix `100 FIX` |
+| `limax` | log(0.802) | Table 2 `Imax` = 0.802 (RSE 4.2%) |
+| `lic50` | log(85.3) % | Table 2 `IC50` = 85.3 (RSE 3.0%) |
+| `lhill` | log(27.3) | Table 2 `gamma` = 27.3 (RSE 13.0%) |
+| `etalkout` | 0.2073 | Table 2 CV 48.0%; log(1 + 0.480^2) |
+| `etalimax` | 0.2289 | Table 2 CV 50.8%; log(1 + 0.508^2) |
+| `etalic50` | 0.1804 | Table 2 CV 44.5%; log(1 + 0.445^2) |
+| `etalhill` | 0.0830 | Table 2 CV 29.4%; log(1 + 0.294^2) |
+| `addSd` | 5.727 % | Table 2 `sigma` = 32.8 read as the `$SIGMA` variance (Appendix: `W = 1`, `Y = IPRED + W*EPS(1)`, `$SIGMA 40`); sqrt(32.8) |
+
+# Structural check: steady state against its closed form
+
+At a constant FiO2 the turnover model settles to
+`SpO2_ss = rbase * (1 - imax * r / (1 + r))`. Solving the typical-value model
+to steady state across a grid of FiO2 values checks the ODE, the
+processed-FiO2 transform and the parameter back-transforms together. Both
+sides use the same parameters, so the difference is pure integration error
+and a tight bound is appropriate.
+
+```{r steady-state}
+mod <- readModelDb("Kang_2020_oxygen")
+mod_typ <- rxode2::zeroRe(mod)
+
+fio2_grid <- c(100, 50, 21, 20, 18, 14.7, 12, 10)
+ev_ss <- tidyr::expand_grid(id = seq_along(fio2_grid), time = c(0, 30)) |>
+  mutate(FIO2 = fio2_grid[id], evid = 0, cmt = "spo2")
+sim_ss <- rxode2::rxSolve(mod_typ, ev_ss, covsInterpolation = "locf",
+                          returnType = "data.frame")
+stopifnot(!anyNA(sim_ss$spo2))
+
+ss_closed <- function(fio2, imax = 0.802, ic50 = 85.3, hill = 27.3) {
+  r <- ((100 - fio2) / ic50)^hill
+  100 * (1 - imax * r / (1 + r))
+}
+ss_tab <- sim_ss |>
+  filter(time == 30) |>
+  transmute(FIO2, processed = 100 - FIO2, ode = spo2, closed = ss_closed(FIO2),
+            rel_err = (ode - closed) / closed)
+ss_tab |>
+  dplyr::rename("FiO2 (%)" = FIO2, "100 - FiO2 (%)" = processed,
+                "SpO2 ODE at 30 min (%)" = ode, "SpO2 closed form (%)" = closed,
+                "Relative error" = rel_err) |>
+  knitr::kable(digits = c(1, 1, 3, 3, 8))
+
+# 30 min is about 28 half-lives of kout (t1/2 = log(2)/0.942 = 0.74 min), so
+# any remaining difference is LSODA tolerance, not an unfinished approach.
+stopifnot(max(abs(ss_tab$rel_err)) < 1e-4)
+# At pure oxygen the inhibition vanishes and SpO2 stays at its baseline.
+stopifnot(abs(ss_tab$ode[ss_tab$FIO2 == 100] - 100) < 1e-4)
+# At 100 - FiO2 = IC50 the inhibition is Imax / 2: SpO2 = 100 * (1 - 0.401).
+stopifnot(abs(ss_tab$ode[ss_tab$FIO2 == 14.7] - 59.9) < 1e-3)
+```
+
+Two features of the published estimates are visible here. With a Hill
+coefficient of 27.3 the relationship is nearly a switch: SpO2 falls from about
+98% to about 35% as FiO2 drops from 25% to 10%. And the typical subject
+breathing room air (FiO2 20-21%) sits at 88-91% rather than near 100%,
+because processed FiO2 of 79-80 already lies on the shoulder of the curve.
+
+# Replicate Figure 2B: typical-value time course for volunteer ID4
+
+Figure 1B prints the processed-FiO2 record of volunteer ID4 and Figure 2B the
+observed SpO2 with the population (typical-value) and individual predictions
+for the same volunteer. The FiO2 record and the population-prediction line
+below were digitised by the maintainers from those two panels (step
+plateaus, to about +/- 0.5 unit of processed FiO2 and +/- 2% SpO2).
+
+```{r id4-driver}
+# Figure 1B, volunteer ID4: processed FiO2 (100 - FiO2) plateaus by time (min).
+fio2_id4 <- tibble::tribble(
+  ~start, ~processed,
+   0.0, 80.5,   # room air before the first round
+   1.2, 88.5,   # first hypoxic round
+   7.0, 89.5,
+   8.0, 91.0,
+  10.5, 81.0,   # room air between rounds
+  11.0, 79.5,
+  14.5, 85.5,   # second hypoxic round
+  15.0, 86.0,
+  17.5, 88.5,
+  22.0, 90.5,
+  26.5, 35.0,   # switch to oxygen (transition sample)
+  26.8, 10.0    # near-pure oxygen to end of record
+) |>
+  mutate(FIO2 = 100 - processed)
+
+# Figure 2B blue line (population prediction), read at selected times.
+fig2b_pred <- tibble::tribble(
+  ~time, ~spo2,
+   0.0, 100, 2.0, 88, 3.0, 83, 5.0, 81, 7.0, 80, 9.0, 77, 9.8, 72,
+  11.5, 95, 14.0, 97, 16.0, 90, 18.0, 83, 20.0, 81, 22.0, 79, 24.0, 78,
+  26.0, 76, 28.0, 95
+)
+
+obs_times <- seq(0, 28, by = 0.1)
+fio2_at <- function(t) fio2_id4$FIO2[findInterval(t, fio2_id4$start)]
+ev_id4 <- tibble(id = 1L, time = obs_times, evid = 0, cmt = "spo2",
+                 FIO2 = fio2_at(obs_times))
+sim_id4 <- rxode2::rxSolve(mod_typ, ev_id4, covsInterpolation = "locf",
+                           returnType = "data.frame")
+stopifnot(!anyNA(sim_id4$spo2))
+```
+
+```{r figure-2b, fig.width = 7, fig.height = 4}
+ggplot(sim_id4, aes(time, spo2)) +
+  geom_line(aes(colour = "Packaged model, typical value")) +
+  geom_point(data = fig2b_pred, aes(colour = "Figure 2B population prediction (digitised)")) +
+  scale_colour_manual(values = c("Packaged model, typical value" = "black",
+                                 "Figure 2B population prediction (digitised)" = "blue")) +
+  coord_cartesian(ylim = c(0, 105)) +
+  labs(x = "Time (min)", y = "SpO2 (%)", colour = NULL,
+       title = "Volunteer ID4, typical-value SpO2",
+       caption = "Replicates the population-prediction line of Figure 2B of Kang 2020, driven by the Figure 1B FiO2 record.") +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-2b-table}
+cmp_2b <- fig2b_pred |>
+  left_join(sim_id4 |> mutate(time = round(time, 1)) |> select(time, model = spo2),
+            by = "time") |>
+  mutate(diff = model - spo2)
+stopifnot(!anyNA(cmp_2b$model))
+cmp_2b |>
+  dplyr::rename("Time (min)" = time, "Figure 2B PRED (%)" = spo2,
+                "Packaged model (%)" = model, "Difference (points)" = diff) |>
+  knitr::kable(digits = 1)
+```
+
+**This panel is not reproduced.** The packaged model follows the shape of
+Figure 2B (fast fall within about 2 min of the hypoxic gas, recovery within
+about 1 min of room air or oxygen, the deeper dip at the end of each round),
+but during both hypoxic rounds its typical value lies about 30-45 points
+below the published population prediction, and between the rounds about 10
+points below it. The gap follows from the printed estimates alone: at
+processed FiO2 88.5 (FiO2 11.5%) the closed form above gives
+`r round(ss_closed(11.5), 1)`%, while Figure 2B shows about 80%. The
+published line corresponds instead to a curve shifted to about 6-7 units of
+processed FiO2 higher, near an IC50 of 92, which is inside the bootstrap
+interval of Table 2 (82.7-99.4) but far from the point estimate. The
+estimates of Table 2 are repeated in the Abstract and the Discussion (the
+"potency of FiO2 ... was 14.7%" is 100 - 85.3), so the packaged model keeps
+them and does not adjust IC50 to match the figure. The magnitude is pinned
+below so that a change to the model or to its parameters is noticed.
+
+```{r figure-2b-gate}
+hyp <- cmp_2b |> filter(time >= 3, time <= 9 | (time >= 18 & time <= 26))
+# Typical-value model is 30-50 points below the Figure 2B line during the
+# hypoxic rounds: a deterministic property of the Table 2 estimates.
+stopifnot(all(hyp$diff < -30), all(hyp$diff > -50))
+```
+
+# Replicate Figure 3: predictive check
+
+Figure 3 shows the 5th, 50th and 95th percentiles of SpO2 simulated from the
+final model over all 20 volunteers' FiO2 records: the median runs at about
+75-80% during the hypoxic period, the 5th percentile at about 35-40%, and the
+95th percentile at about 100%. The individual FiO2 records are not published
+apart from ID4's, so the check below gives 200 virtual volunteers ID4's
+record, with between-subject variability and residual error.
+
+```{r vpc}
+rxode2::rxSetSeed(2020)
+n_sub <- 200
+ev_vpc <- tidyr::expand_grid(id = seq_len(n_sub), time = seq(0, 28, by = 0.5)) |>
+  mutate(evid = 0, cmt = "spo2", FIO2 = fio2_at(time))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, covsInterpolation = "locf",
+                           returnType = "data.frame")
+stopifnot(!anyNA(sim_vpc$spo2), !anyNA(sim_vpc$sim))
+
+vpc <- sim_vpc |>
+  group_by(time) |>
+  summarise(Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50),
+            Q95 = quantile(sim, 0.95), .groups = "drop")
+```
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50), colour = "red") +
+  geom_line(aes(y = Q05), colour = "blue", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "blue", linetype = "dashed") +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  labs(x = "Time (min)", y = "SpO2 (%)",
+       title = "Predictive check, 200 virtual volunteers on the ID4 FiO2 record",
+       caption = "Compare with Figure 3 of Kang 2020 (red: median; blue dashed: 5th and 95th percentiles).")
+```
+
+```{r vpc-summary}
+hyp_vpc <- vpc |> filter(time >= 3, time <= 9 | (time >= 18 & time <= 26))
+# P(0.802 * exp(eta) > 1) for eta ~ N(0, 0.2289), in closed form.
+pct_imax_gt1 <- 100 * pnorm(log(0.802), sd = sqrt(0.2289))
+vpc_tab <- tibble(
+  Quantity = c("Median SpO2, hypoxic rounds (%)",
+               "5th percentile SpO2, hypoxic rounds (%)",
+               "95th percentile SpO2, hypoxic rounds (%)",
+               "Share of subjects with individual Imax > 1 (%)"),
+  `Packaged model` = c(median(hyp_vpc$Q50), median(hyp_vpc$Q05),
+                       median(hyp_vpc$Q95), pct_imax_gt1),
+  `Figure 3 (read by eye)` = c("75-80", "35-40", "about 100", "not reported")
+)
+knitr::kable(vpc_tab, digits = 1)
+
+# Centre and robust quantiles only (cohort extremes are not reproducible
+# across rxode2 builds). The median gate is wide because the model's median
+# depends on the one FiO2 record used; the 95th percentile must sit at the
+# unperturbed baseline, where the subjects with a high IC50 stay.
+stopifnot(
+  median(hyp_vpc$Q50) > 30, median(hyp_vpc$Q50) < 85,
+  median(hyp_vpc$Q95) > 95, median(hyp_vpc$Q95) < 115,
+  # The lower band falls far below the published one: individual Imax > 1
+  # drives SpO2 negative. Pinned so the disagreement stays visible.
+  median(hyp_vpc$Q05) < 0
+)
+```
+
+The upper band agrees with Figure 3. The median lies about 25 points below
+the published one, the same direction as the typical-value offset against
+Figure 2B above. The lower band falls well below 0% where Figure 3 shows
+about 35%.
+The cause is the log-normal IIV on Imax written in the authors' control
+stream (`IMAX = TH3*EXP(ETA(3))`) combined with a CV of 50.8%: about a third
+of simulated subjects get an individual Imax above 1, so their SpO2
+production is driven below zero during deep hypoxia. The bootstrap interval
+of Imax in Table 2 (0.30-1.06) also reaches past 1. The packaged model keeps
+the published structure; users who simulate deep hypoxia should be aware that
+individual predictions can leave the physical 0-100% range.
+
+# Assumptions and deviations
+
+* **Residual error.** Table 2 prints `sigma = 32.8` without a square. The
+  authors' control stream (`W = 1`, `Y = IPRED + W*EPS(1)`, `$SIGMA 40`)
+  estimates a variance, and an SD of 32.8% would put the baseline 90%
+  prediction interval at 46-154%, far from the spread of Figures 2-3. The
+  value is read as the variance: `addSd = sqrt(32.8) = 5.727%`.
+* **IIV scale.** Table 2 gives the IIV only as CV (%), with log-normal
+  random effects. The variances use `omega^2 = log(1 + CV^2)`, the convention
+  of the other models from this research group in the library
+  (`Shin_2014_sevoflurane`, `Bang_2019_propofol_sm10`, `Kim_2022_remimazolam`).
+  The control-stream initial values (all 0.2) are hand-set and do not
+  discriminate; reading CV = 100 * omega instead would raise each variance by
+  10-13%.
+* **Baseline.** The baseline SpO2 is fixed at 100% with no IIV (`$OMEGA 0 FIX`
+  on it in the Appendix), so the model carries no eta on `lrbase`.
+* **Covariate form.** The data column `CP` holds processed FiO2; the packaged
+  model takes raw FiO2 (`FIO2`, %) and computes `100 - FIO2` internally, so
+  data sets with FiO2 as recorded can be used directly. FiO2 as a fraction
+  (0.21) must be multiplied by 100.
+* **Figure 2B not reproduced.** The typical-value prediction with the Table 2
+  estimates lies 30-45 points below the published population prediction
+  during hypoxia (see above), and the predictive-check median about 25 points
+  below Figure 3's. The estimates are kept as printed.
+* **Figure 3 lower band not reproduced.** The log-normal IIV on Imax lets
+  about a third of subjects exceed Imax = 1 and produces negative SpO2 in
+  deep hypoxia, where Figure 3's 5th percentile stays near 35%.
+* **FiO2 records.** Only ID4's FiO2 record is published (Figure 1B); the
+  predictive check reuses it for every virtual volunteer, so it reflects one
+  desaturation protocol rather than the pooled 20 records of Figure 3.
+* **No NCA.** There is no dose, so PKNCA does not apply; the validation is the
+  steady-state closed-form check and the figure comparisons above.

@@ -1,0 +1,20 @@
+names:
+- spo2
+role: Peripheral oxygen saturation (%, pulse oximetry) indirect-response turnover
+  state and PD output. In Kang 2020 `spo2` turns over via a zero-order production
+  `kin = kout * rbase` and first-order loss `kout`, with production inhibited by a
+  sigmoidal Imax function of `100 - FIO2`; the state both carries the ODE and is the
+  single observation variable.
+source_aliases:
+- alias: SpO2
+  note: '`SpO2` -- the clinical abbreviation; Kang 2020 Equations 1-2 and Table 2.'
+  from: bullet
+example_models:
+- Kang_2020_oxygen.R
+notes: Holds a saturation (percent of haemoglobin oxygenated, 0-100), not a drug
+  concentration. Peripheral (pulse-oximetry) saturation is a different measurement
+  from arterial blood-gas saturation (SaO2, CO-oximetry) and from tissue saturation
+  (`STO2` covariate); a model that predicts SaO2 should register its own state rather
+  than reuse `spo2`. Sibling of the vital-sign outputs `hr`, `sbp`, `dbp` and `map`.
+gloss: canonical peripheral oxygen saturation PD state
+section: Paper-specific PD-endpoint output states
