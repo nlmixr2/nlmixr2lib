@@ -30,7 +30,10 @@ articleStateDoses <- rbind(
       "CFeERYrnd",
       paste0("CFeERYage", 1:10)
     ),
-    reason = "signed boluses that remove ~10% of each circulating red-cell state (and the iron it carries) to model a blood donation / phlebotomy (Kiss; Figure 4)"
+    reason = paste(
+      "signed boluses that remove ~10% of each circulating red-cell state (and the iron it carries)",
+      "to model a blood donation / phlebotomy (Kiss; Figure 4)"
+    )
   ),
   data.frame(
     model = "Decrane_2023_oxyfluorfen_rat",

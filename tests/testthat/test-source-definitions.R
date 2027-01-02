@@ -12,7 +12,9 @@
 
 test_that("no function is defined twice in the package source", {
   dir <- file.path(.sourceTreeRoot(), "R")
-  .skipIfNoSourceTree(dir, "R/")
+  # An installed package has an R/ directory too, holding the lazy-load
+  # database and no source, so the gate is a source file, not the directory.
+  .skipIfNoSourceTree(file.path(dir, "modeldb.R"), "package source")
   files <- list.files(dir, pattern = "[.]R$", full.names = TRUE)
   expect_gt(length(files), 10L)
   defined <- lapply(files, .topLevelFunctionNames)
