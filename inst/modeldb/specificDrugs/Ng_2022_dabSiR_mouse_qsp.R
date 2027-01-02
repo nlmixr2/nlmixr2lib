@@ -37,126 +37,726 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
   compartmentData <- list(
     central = list(analyte = "dab-SiR (unbound)", units = "uM", specimen = "plasma", verified = TRUE),
     plasma_bound = list(analyte = "dab-SiR (albumin-bound)", units = "uM", specimen = "plasma", verified = TRUE),
-    tumor_unbound_1 = list(analyte = "dab-SiR (unbound interstitial), radial shell 1 (center 22.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_2 = list(analyte = "dab-SiR (unbound interstitial), radial shell 2 (center 36.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_3 = list(analyte = "dab-SiR (unbound interstitial), radial shell 3 (center 50.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_4 = list(analyte = "dab-SiR (unbound interstitial), radial shell 4 (center 64.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_5 = list(analyte = "dab-SiR (unbound interstitial), radial shell 5 (center 79.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_6 = list(analyte = "dab-SiR (unbound interstitial), radial shell 6 (center 93.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_7 = list(analyte = "dab-SiR (unbound interstitial), radial shell 7 (center 107.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_8 = list(analyte = "dab-SiR (unbound interstitial), radial shell 8 (center 121.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_9 = list(analyte = "dab-SiR (unbound interstitial), radial shell 9 (center 136.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_10 = list(analyte = "dab-SiR (unbound interstitial), radial shell 10 (center 150.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_11 = list(analyte = "dab-SiR (unbound interstitial), radial shell 11 (center 164.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_12 = list(analyte = "dab-SiR (unbound interstitial), radial shell 12 (center 178.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_13 = list(analyte = "dab-SiR (unbound interstitial), radial shell 13 (center 193.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_14 = list(analyte = "dab-SiR (unbound interstitial), radial shell 14 (center 207.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_15 = list(analyte = "dab-SiR (unbound interstitial), radial shell 15 (center 221.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_16 = list(analyte = "dab-SiR (unbound interstitial), radial shell 16 (center 235.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_17 = list(analyte = "dab-SiR (unbound interstitial), radial shell 17 (center 250.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_18 = list(analyte = "dab-SiR (unbound interstitial), radial shell 18 (center 264.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_19 = list(analyte = "dab-SiR (unbound interstitial), radial shell 19 (center 278.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_unbound_20 = list(analyte = "dab-SiR (unbound interstitial), radial shell 20 (center 292.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_1 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 1 (center 22.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_2 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 2 (center 36.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_3 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 3 (center 50.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_4 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 4 (center 64.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_5 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 5 (center 79.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_6 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 6 (center 93.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_7 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 7 (center 107.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_8 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 8 (center 121.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_9 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 9 (center 136.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_10 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 10 (center 150.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_11 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 11 (center 164.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_12 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 12 (center 178.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_13 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 13 (center 193.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_14 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 14 (center 207.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_15 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 15 (center 221.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_16 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 16 (center 235.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_17 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 17 (center 250.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_18 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 18 (center 264.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_19 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 19 (center 278.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_lipid_20 = list(analyte = "dab-SiR (neutral-lipid phase), radial shell 20 (center 292.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_1 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 1 (center 22.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_2 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 2 (center 36.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_3 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 3 (center 50.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_4 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 4 (center 64.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_5 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 5 (center 79.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_6 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 6 (center 93.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_7 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 7 (center 107.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_8 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 8 (center 121.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_9 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 9 (center 136.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_10 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 10 (center 150.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_11 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 11 (center 164.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_12 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 12 (center 178.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_13 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 13 (center 193.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_14 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 14 (center 207.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_15 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 15 (center 221.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_16 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 16 (center 235.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_17 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 17 (center 250.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_18 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 18 (center 264.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_19 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 19 (center 278.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_albumin_20 = list(analyte = "dab-SiR (interstitial albumin-bound), radial shell 20 (center 292.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_1 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 1 (center 22.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_2 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 2 (center 36.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_3 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 3 (center 50.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_4 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 4 (center 64.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_5 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 5 (center 79.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_6 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 6 (center 93.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_7 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 7 (center 107.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_8 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 8 (center 121.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_9 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 9 (center 136.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_10 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 10 (center 150.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_11 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 11 (center 164.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_12 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 12 (center 178.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_13 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 13 (center 193.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_14 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 14 (center 207.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_15 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 15 (center 221.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_16 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 16 (center 235.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_17 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 17 (center 250.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_18 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 18 (center 264.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_19 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 19 (center 278.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_cellular_albumin_20 = list(analyte = "dab-SiR (cellular albumin-bound), radial shell 20 (center 292.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_1 = list(analyte = "free BRAF V600E target, radial shell 1 (center 22.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_2 = list(analyte = "free BRAF V600E target, radial shell 2 (center 36.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_3 = list(analyte = "free BRAF V600E target, radial shell 3 (center 50.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_4 = list(analyte = "free BRAF V600E target, radial shell 4 (center 64.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_5 = list(analyte = "free BRAF V600E target, radial shell 5 (center 79.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_6 = list(analyte = "free BRAF V600E target, radial shell 6 (center 93.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_7 = list(analyte = "free BRAF V600E target, radial shell 7 (center 107.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_8 = list(analyte = "free BRAF V600E target, radial shell 8 (center 121.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_9 = list(analyte = "free BRAF V600E target, radial shell 9 (center 136.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_10 = list(analyte = "free BRAF V600E target, radial shell 10 (center 150.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_11 = list(analyte = "free BRAF V600E target, radial shell 11 (center 164.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_12 = list(analyte = "free BRAF V600E target, radial shell 12 (center 178.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_13 = list(analyte = "free BRAF V600E target, radial shell 13 (center 193.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_14 = list(analyte = "free BRAF V600E target, radial shell 14 (center 207.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_15 = list(analyte = "free BRAF V600E target, radial shell 15 (center 221.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_16 = list(analyte = "free BRAF V600E target, radial shell 16 (center 235.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_17 = list(analyte = "free BRAF V600E target, radial shell 17 (center 250.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_18 = list(analyte = "free BRAF V600E target, radial shell 18 (center 264.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_19 = list(analyte = "free BRAF V600E target, radial shell 19 (center 278.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_target_20 = list(analyte = "free BRAF V600E target, radial shell 20 (center 292.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_1 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 1 (center 22.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_2 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 2 (center 36.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_3 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 3 (center 50.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_4 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 4 (center 64.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_5 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 5 (center 79.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_6 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 6 (center 93.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_7 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 7 (center 107.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_8 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 8 (center 121.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_9 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 9 (center 136.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_10 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 10 (center 150.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_11 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 11 (center 164.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_12 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 12 (center 178.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_13 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 13 (center 193.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_14 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 14 (center 207.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_15 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 15 (center 221.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_16 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 16 (center 235.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_17 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 17 (center 250.12 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_18 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 18 (center 264.38 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_19 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 19 (center 278.62 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE),
-    tumor_complex_20 = list(analyte = "dab-SiR-BRAF V600E bound complex, radial shell 20 (center 292.88 um from capillary axis)", units = "uM", specimen = "tumor", verified = TRUE)
+    tumor_unbound_1 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 1 (center 22.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_2 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 2 (center 36.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_3 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 3 (center 50.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_4 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 4 (center 64.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_5 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 5 (center 79.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_6 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 6 (center 93.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_7 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 7 (center 107.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_8 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 8 (center 121.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_9 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 9 (center 136.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_10 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 10 (center 150.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_11 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 11 (center 164.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_12 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 12 (center 178.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_13 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 13 (center 193.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_14 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 14 (center 207.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_15 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 15 (center 221.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_16 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 16 (center 235.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_17 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 17 (center 250.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_18 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 18 (center 264.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_19 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 19 (center 278.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_unbound_20 = list(
+      analyte = "dab-SiR (unbound interstitial), radial shell 20 (center 292.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_1 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 1 (center 22.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_2 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 2 (center 36.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_3 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 3 (center 50.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_4 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 4 (center 64.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_5 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 5 (center 79.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_6 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 6 (center 93.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_7 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 7 (center 107.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_8 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 8 (center 121.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_9 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 9 (center 136.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_10 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 10 (center 150.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_11 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 11 (center 164.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_12 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 12 (center 178.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_13 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 13 (center 193.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_14 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 14 (center 207.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_15 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 15 (center 221.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_16 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 16 (center 235.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_17 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 17 (center 250.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_18 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 18 (center 264.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_19 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 19 (center 278.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_lipid_20 = list(
+      analyte = "dab-SiR (neutral-lipid phase), radial shell 20 (center 292.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_1 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 1 (center 22.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_2 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 2 (center 36.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_3 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 3 (center 50.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_4 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 4 (center 64.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_5 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 5 (center 79.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_6 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 6 (center 93.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_7 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 7 (center 107.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_8 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 8 (center 121.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_9 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 9 (center 136.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_10 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 10 (center 150.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_11 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 11 (center 164.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_12 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 12 (center 178.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_13 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 13 (center 193.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_14 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 14 (center 207.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_15 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 15 (center 221.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_16 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 16 (center 235.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_17 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 17 (center 250.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_18 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 18 (center 264.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_19 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 19 (center 278.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_albumin_20 = list(
+      analyte = "dab-SiR (interstitial albumin-bound), radial shell 20 (center 292.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_1 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 1 (center 22.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_2 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 2 (center 36.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_3 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 3 (center 50.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_4 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 4 (center 64.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_5 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 5 (center 79.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_6 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 6 (center 93.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_7 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 7 (center 107.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_8 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 8 (center 121.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_9 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 9 (center 136.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_10 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 10 (center 150.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_11 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 11 (center 164.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_12 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 12 (center 178.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_13 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 13 (center 193.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_14 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 14 (center 207.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_15 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 15 (center 221.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_16 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 16 (center 235.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_17 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 17 (center 250.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_18 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 18 (center 264.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_19 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 19 (center 278.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_cellular_albumin_20 = list(
+      analyte = "dab-SiR (cellular albumin-bound), radial shell 20 (center 292.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_1 = list(
+      analyte = "free BRAF V600E target, radial shell 1 (center 22.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_2 = list(
+      analyte = "free BRAF V600E target, radial shell 2 (center 36.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_3 = list(
+      analyte = "free BRAF V600E target, radial shell 3 (center 50.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_4 = list(
+      analyte = "free BRAF V600E target, radial shell 4 (center 64.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_5 = list(
+      analyte = "free BRAF V600E target, radial shell 5 (center 79.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_6 = list(
+      analyte = "free BRAF V600E target, radial shell 6 (center 93.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_7 = list(
+      analyte = "free BRAF V600E target, radial shell 7 (center 107.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_8 = list(
+      analyte = "free BRAF V600E target, radial shell 8 (center 121.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_9 = list(
+      analyte = "free BRAF V600E target, radial shell 9 (center 136.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_10 = list(
+      analyte = "free BRAF V600E target, radial shell 10 (center 150.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_11 = list(
+      analyte = "free BRAF V600E target, radial shell 11 (center 164.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_12 = list(
+      analyte = "free BRAF V600E target, radial shell 12 (center 178.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_13 = list(
+      analyte = "free BRAF V600E target, radial shell 13 (center 193.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_14 = list(
+      analyte = "free BRAF V600E target, radial shell 14 (center 207.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_15 = list(
+      analyte = "free BRAF V600E target, radial shell 15 (center 221.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_16 = list(
+      analyte = "free BRAF V600E target, radial shell 16 (center 235.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_17 = list(
+      analyte = "free BRAF V600E target, radial shell 17 (center 250.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_18 = list(
+      analyte = "free BRAF V600E target, radial shell 18 (center 264.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_19 = list(
+      analyte = "free BRAF V600E target, radial shell 19 (center 278.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_target_20 = list(
+      analyte = "free BRAF V600E target, radial shell 20 (center 292.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_1 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 1 (center 22.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_2 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 2 (center 36.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_3 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 3 (center 50.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_4 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 4 (center 64.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_5 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 5 (center 79.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_6 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 6 (center 93.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_7 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 7 (center 107.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_8 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 8 (center 121.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_9 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 9 (center 136.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_10 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 10 (center 150.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_11 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 11 (center 164.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_12 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 12 (center 178.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_13 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 13 (center 193.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_14 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 14 (center 207.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_15 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 15 (center 221.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_16 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 16 (center 235.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_17 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 17 (center 250.12 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_18 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 18 (center 264.38 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_19 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 19 (center 278.62 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    tumor_complex_20 = list(
+      analyte = "dab-SiR-BRAF V600E bound complex, radial shell 20 (center 292.88 um from capillary axis)",
+      units = "uM",
+      specimen = "tumor",
+      verified = TRUE
+    )
   )
   population <- list(
     species = "mouse (BRAF V600E xenograft and allograft models)",
