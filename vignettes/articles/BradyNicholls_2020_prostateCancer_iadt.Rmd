@@ -1,0 +1,512 @@
+---
+title: "Intermittent androgen deprivation and prostate cancer stem-like cells (Brady-Nicholls 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intermittent androgen deprivation and prostate cancer stem-like cells (Brady-Nicholls 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("BradyNicholls_2020_prostateCancer_iadt"))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1038/s41467-020-15424-4>
+* Authors' code: <https://github.com/reneebrady/IADT_PCaSC> (MATLAB)
+
+Brady-Nicholls and colleagues model serum prostate-specific antigen (PSA) in
+men with biochemically recurrent prostate cancer treated with intermittent
+androgen deprivation therapy (IADT). Three ODEs (Methods, Eq. 1):
+
+* **Prostate cancer stem-like cells** (`stem_cells`, S) divide at rate
+  `kprol_stem` (lambda). A division is symmetric (two stem cells) with
+  probability `self_renewal * S/(S + D)` -- the self-renewal probability ps
+  damped by negative feedback from differentiated cells -- and otherwise
+  produces one stem cell and one differentiated cell. Stem cells are
+  androgen independent.
+* **Differentiated cells** (`differentiated_cells`, D) come from asymmetric
+  divisions and die at rate `kkill_adt` (alpha) while ADT is on
+  (`TRT_ADT = 1`).
+* **PSA** (`PSA`, P) is secreted by differentiated cells only, at rate
+  `kin_psa` (rho) per cell, and decays at rate `kdeg_psa` (phi).
+
+The docetaxel extension (Methods, Eq. 2) adds a kill of both cell types while
+`TRT_DOCETAXEL = 1` and, as in the authors' simulation code, a further fractional
+kill at each docetaxel dose, given here as an rxode2 multiply event
+(`evid = 6`, `amt = 1`) into each cell state and scaled by `f()`.
+
+The model was calibrated by particle-swarm optimisation of least-squares PSA
+error: rho and phi are population-uniform, and ps and alpha were fitted to
+each patient. There is no population variance model, so the packaged model
+is deterministic, and its `ini()` holds the training-cohort medians of ps and
+alpha. To simulate a particular patient, override `self_renewal`,
+`kkill_adt` and the baseline PSA `PSA_BL`.
+
+# Population
+
+The data are from the Bruchovsky prospective Phase II IADT trial in 109 men
+with biochemically recurrent prostate cancer (Methods, IADT clinical trial
+data). Each cycle was 4 weeks of cyproterone acetate followed by leuprolide
+plus cyproterone acetate, 36 weeks in total; treatment paused when PSA was
+below 4 ug/L at both 24 and 32 weeks and resumed when PSA rose above
+10 ug/L, with PSA measured every 4 weeks. Of the 79 men who completed more
+than one cycle, 70 were analysed (Supplementary Figure 1), split into a
+training cohort (n = 35; 27 responsive, 8 resistant) and a testing cohort
+(n = 35; 28 responsive, 7 resistant). Disease was predominantly stage T2b
+and T3, with Gleason scores 2-9 (Discussion). The paper does not tabulate
+age or baseline PSA.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `d/dt(stem_cells)`, `d/dt(differentiated_cells)`, `d/dt(PSA)` | -- | Methods Eq. 1; authors' code `modelBasic.m` |
+| Docetaxel kill terms `- kkill_docetaxel_* * TRT_DOCETAXEL * state` | -- | Methods Eq. 2; `modelBasic.m` in the simulation folders |
+| `kprol_stem` (lambda) | ln(2) 1/day, set | Results para. 1; Methods, Mathematical model training |
+| `self_renewal` (ps) | 0.0278, training median | Results para. 1 |
+| `kkill_adt` (alpha) | 0.0360 1/day, training median | Results para. 1 |
+| `kin_psa` (rho) | 1.87e-4 ug/L/day per cell | Results para. 1 |
+| `kdeg_psa` (phi) | 0.0856 1/day | Results para. 1 |
+| `bl_stem_cells`, `bl_differentiated_cells` | 10, 1000 cells | authors' code `load_global.m` (`S_I`, `D_I`) |
+| `PSA(0) <- PSA_BL` | patient's first PSA | authors' code (`Init(3) = PSAd(1)`) |
+| `kkill_docetaxel_stem` (betaS) | 0.0027 1/day | Methods, Modeling concurrent docetaxel |
+| `kkill_docetaxel_differentiated` (betaD) | 0.008 1/day | Methods, Modeling concurrent docetaxel |
+| `fsurv_docetaxel_stem`, `fsurv_docetaxel_differentiated` | 0.98, 0.90 per dose | authors' code `Chemo.m` |
+
+The population values agree with the authors' deposited fit
+(`rhovarphi.mat`: rho = 1.868e-4, phi = 0.08561).
+
+# Simulation helpers
+
+The published treatment protocols switch ADT on and off on PSA thresholds
+checked every 4 weeks (every 2 weeks while waiting for a PSA decline). The
+switch depends only on the simulated PSA, so each protocol is run as a
+sequence of short `rxSolve()` calls, each starting from the state the
+previous one ended in (`bl_stem_cells`, `bl_differentiated_cells` and
+`PSA_BL` carry the state forward). The helpers below follow the authors'
+protocol functions (`ContinuousADT.m`, `Bruchovsky2.m`, `Chemo.m`):
+
+* progression is three consecutive 4-weekly PSA rises of more than
+  0.25 ug/L to above 4 ug/L while on treatment, or PSA above 4 ug/L at both
+  24 and 32 weeks into a treatment cycle;
+* simulations stop at progression or at 10 years (3650 days).
+
+```{r helpers}
+eos_day <- 3650
+
+run_chunk <- function(state, days, adt, doc, theta, doc_dose = FALSE) {
+  ev <- data.frame(
+    id = 1, time = seq(0, days, by = 1), evid = 0, cmt = "PSA", amt = 0
+  )
+  if (doc_dose) {
+    dose <- data.frame(
+      id = 1, time = 0, evid = 6,
+      cmt = c("stem_cells", "differentiated_cells"), amt = 1
+    )
+    ev <- rbind(dose, ev)
+  }
+  ev$TRT_ADT <- adt
+  ev$TRT_DOCETAXEL <- doc
+  ev$PSA_BL <- state[["P"]]
+  th <- c(
+    theta,
+    bl_stem_cells = state[["S"]],
+    bl_differentiated_cells = state[["D"]]
+  )
+  r <- as.data.frame(rxode2::rxSolve(mod, params = th, events = ev))
+  stopifnot(!anyNA(r$PSA), !anyNA(r$stem_cells), !anyNA(r$differentiated_cells))
+  data.frame(
+    time = state[["t"]] + r$time,
+    S = r$stem_cells, D = r$differentiated_cells, P = r$PSA,
+    adt = adt, doc = doc
+  )
+}
+
+new_traj <- function(psa0) {
+  data.frame(time = 0, S = 10, D = 1000, P = psa0, adt = 1, doc = 0)
+}
+
+last_state <- function(tr) {
+  n <- nrow(tr)
+  c(t = tr$time[n], S = tr$S[n], D = tr$D[n], P = tr$P[n])
+}
+
+append_chunk <- function(tr, ch) rbind(tr, ch[-1, ])
+
+week_rule <- function(tr, beg) {
+  i1 <- which(tr$time >= beg + 168)[1]
+  i2 <- which(tr$time >= beg + 224)[1]
+  !is.na(i1) && !is.na(i2) && tr$P[i1] > 4 && tr$P[i2] > 4
+}
+
+rising <- function(ch) {
+  n <- nrow(ch)
+  ch$P[n] > 4 && (ch$P[n] - ch$P[1]) > 0.25
+}
+
+# Continuous ADT from day 0 (ContinuousADT.m).
+continuous_adt <- function(theta, psa0) {
+  tr <- new_traj(psa0)
+  n_rise <- 0
+  prog <- FALSE
+  while (last_state(tr)[["t"]] < eos_day && !prog) {
+    ch <- run_chunk(last_state(tr), 28, 1, 0, theta)
+    tr <- append_chunk(tr, ch)
+    n_rise <- if (rising(ch)) n_rise + 1 else 0
+    if (n_rise == 3) prog <- TRUE
+    if (!prog && last_state(tr)[["t"]] > 224 && week_rule(tr, 0)) prog <- TRUE
+  }
+  list(traj = tr, ttp = last_state(tr)[["t"]], progressed = prog)
+}
+
+# IADT without the 36-week induction (Bruchovsky2.m): treat until PSA < 4,
+# stop until PSA >= 10, then 36-week cycles. With `thres`, treatment stops
+# instead once PSA falls below `thres` times its value at the start of the
+# cycle (the PSA-decline triggers of Figure 6).
+iadt_protocol <- function(theta, psa0, thres = NULL) {
+  tr <- new_traj(psa0)
+  n_rise <- 0
+  prog <- FALSE
+  stop_level <- if (is.null(thres)) 4 else thres * psa0
+  step1 <- if (is.null(thres)) 28 else 14
+  while (last_state(tr)[["P"]] > stop_level && last_state(tr)[["t"]] < eos_day && !prog) {
+    ch <- run_chunk(last_state(tr), step1, 1, 0, theta)
+    tr <- append_chunk(tr, ch)
+    if (!is.null(thres)) {
+      n_rise <- if (rising(ch)) n_rise + 1 else 0
+      if (n_rise == 3) prog <- TRUE
+    }
+  }
+  if (!prog && week_rule(tr, 0)) prog <- TRUE
+  while (last_state(tr)[["t"]] < eos_day && !prog) {
+    while (last_state(tr)[["P"]] < 10 && last_state(tr)[["t"]] < eos_day) {
+      tr <- append_chunk(tr, run_chunk(last_state(tr), 28, 0, 0, theta))
+    }
+    beg <- last_state(tr)[["t"]]
+    tx_on <- 0
+    lvl <- if (is.null(thres)) -Inf else thres * last_state(tr)[["P"]]
+    while (tx_on < 252 && !prog && last_state(tr)[["t"]] < eos_day && last_state(tr)[["P"]] > lvl) {
+      ch <- run_chunk(last_state(tr), 28, 1, 0, theta)
+      tr <- append_chunk(tr, ch)
+      if (rising(ch)) {
+        n_rise <- n_rise + 1
+      } else if (!is.null(thres)) {
+        n_rise <- 0
+      }
+      if (n_rise >= 3) prog <- TRUE
+      tx_on <- tx_on + 28
+    }
+    if (!prog && week_rule(tr, beg)) prog <- TRUE
+  }
+  list(traj = tr, ttp = last_state(tr)[["t"]], progressed = prog)
+}
+
+# Six 21-day cycles of docetaxel with ADT, then IADT (DOCSims.m, Chemo.m).
+iadt_induction_doc <- function(theta, psa0, n_cycles = 6) {
+  tr <- new_traj(psa0)
+  n_rise <- 0
+  prog <- FALSE
+  for (k in seq_len(n_cycles)) {
+    tr <- append_chunk(tr, run_chunk(last_state(tr), 21, 1, 1, theta, doc_dose = TRUE))
+  }
+  while (last_state(tr)[["t"]] <= 252) {
+    tr <- append_chunk(tr, run_chunk(last_state(tr), 28, 1, 0, theta))
+  }
+  if (week_rule(tr, 0)) prog <- TRUE
+  while (last_state(tr)[["t"]] < eos_day && !prog) {
+    while (last_state(tr)[["P"]] < 10 && last_state(tr)[["t"]] < eos_day) {
+      tr <- append_chunk(tr, run_chunk(last_state(tr), 28, 0, 0, theta))
+    }
+    beg <- last_state(tr)[["t"]]
+    tx_on <- 0
+    while (tx_on < 252 && !prog && last_state(tr)[["t"]] < eos_day) {
+      ch <- run_chunk(last_state(tr), 28, 1, 0, theta)
+      tr <- append_chunk(tr, ch)
+      if (rising(ch)) n_rise <- n_rise + 1
+      if (n_rise >= 3) prog <- TRUE
+      tx_on <- tx_on + 28
+    }
+    if (!prog && week_rule(tr, beg)) prog <- TRUE
+  }
+  list(traj = tr, ttp = last_state(tr)[["t"]], progressed = prog)
+}
+```
+
+# Individual patients
+
+The paper prints ps, but not alpha or baseline PSA, for the patients it
+shows. The values below come from the per-patient estimates in the authors'
+code deposit (`PARS.mat`) and the first PSA of each patient's record in the
+public Bruchovsky data set; the deposited ps reproduce every ps the paper
+prints (091: 0.0201, 033: 0.1118, 029: 0.0052, 101: 0.1349).
+
+```{r patients}
+patients <- data.frame(
+  patient = c("091", "033", "054", "036"),
+  response = c("responsive", "resistant", "resistant", "resistant"),
+  self_renewal = c(0.02009, 0.1118, 0.1146, 0.06009),
+  kkill_adt = c(0.08713, 0.04605, 0.02984, 0.04388),
+  PSA_BL = c(6.8, 35.6, 11.2, 9.6)
+)
+theta_of <- function(id) {
+  row <- patients[patients$patient == id, ]
+  c(self_renewal = row$self_renewal, kkill_adt = row$kkill_adt)
+}
+psa0_of <- function(id) patients$PSA_BL[patients$patient == id]
+knitr::kable(patients, digits = 4)
+```
+
+## Responsive vs resistant dynamics (Figure 1a-b)
+
+Figure 1 contrasts a continuous responder (patient 091, low ps) with a
+patient who became resistant (patient 033, high ps). Simulating both under
+IADT without induction shows the mechanism: a higher self-renewal
+probability makes the stem-like population grow faster, and the PSA response
+to each cycle shortens.
+
+```{r fig1, fig.height = 6}
+fig1 <- bind_rows(
+  iadt_protocol(theta_of("091"), psa0_of("091"))$traj |> mutate(patient = "091 (ps = 0.020)"),
+  iadt_protocol(theta_of("033"), psa0_of("033"))$traj |> mutate(patient = "033 (ps = 0.112)")
+)
+fig1_long <- bind_rows(
+  fig1 |> transmute(time, patient, value = P, panel = "PSA (ug/L)"),
+  fig1 |> transmute(time, patient, value = S, panel = "PCaSC (cells)")
+)
+ggplot(fig1_long, aes(time / 30, value, colour = patient)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (months)", y = NULL, colour = "Patient") +
+  theme_bw()
+```
+
+*Replicates the mechanism of Figure 1a-b of Brady-Nicholls 2020 (model
+fits to observed PSA there; protocol simulations here).*
+
+# Reproducing the published protocol simulations
+
+## Patient 054: continuous ADT, IADT without induction, PSA-decline triggers (Figures 5g, 6f)
+
+The paper reports for patient 054 that continuous ADT would progress after
+24 months, that IADT without the induction period would add 5 months to the
+49 months achieved on the trial (54 months), and that stopping treatment at
+a 90% or 50% PSA decline would delay resistance to 53 and 104 months, while a
+30% decline trigger keeps him on protocol beyond 120 months.
+
+```{r p054}
+th54 <- theta_of("054")
+p54 <- psa0_of("054")
+sim54 <- list(
+  continuous = continuous_adt(th54, p54),
+  no_induction = iadt_protocol(th54, p54),
+  decline_90 = iadt_protocol(th54, p54, thres = 0.1),
+  decline_50 = iadt_protocol(th54, p54, thres = 0.5),
+  decline_30 = iadt_protocol(th54, p54, thres = 0.7)
+)
+ttp54 <- data.frame(
+  protocol = c(
+    "Continuous ADT", "IADT without induction", "90% PSA-decline trigger",
+    "50% PSA-decline trigger", "30% PSA-decline trigger"
+  ),
+  sim_days = vapply(sim54, function(x) x$ttp, numeric(1)),
+  progressed = vapply(sim54, function(x) x$progressed, logical(1)),
+  paper_months = c("24", "49 + 5 = 54", "53", "104", "> 120"),
+  code_days = c(728, 1624, 1596, 3122, 3654)
+)
+ttp54$sim_months <- ttp54$sim_days / 30
+ttp54 |>
+  select(protocol, sim_months, progressed, paper_months, sim_days, code_days) |>
+  rename(
+    "Protocol" = protocol, "Simulated TTP (months)" = sim_months,
+    "Progressed" = progressed, "Paper (months)" = paper_months,
+    "Simulated TTP (days)" = sim_days, "Authors' saved result (days)" = code_days
+  ) |>
+  knitr::kable(digits = 1, row.names = FALSE)
+```
+
+`Authors' saved result` is the time to progression the authors' own code
+stored for this patient (`TTP.mat`, `TTP_Threshold.mat`); months are days / 30,
+as in the authors' figures.
+
+```{r p054-check}
+stopifnot(
+  abs(ttp54$sim_months[1] - 24) <= 1,
+  abs(ttp54$sim_months[2] - 54) <= 1,
+  abs(ttp54$sim_months[3] - 53) <= 1,
+  abs(ttp54$sim_months[4] - 104) <= 1,
+  ttp54$sim_months[5] > 120, !ttp54$progressed[5],
+  all(ttp54$progressed[1:4]),
+  # One 4-weekly PSA check is the resolution of the protocol.
+  all(abs(ttp54$sim_days - ttp54$code_days) <= 28)
+)
+```
+
+```{r fig6f}
+fig6 <- bind_rows(lapply(names(sim54), function(nm) {
+  sim54[[nm]]$traj |> mutate(protocol = nm)
+}))
+ggplot(fig6, aes(time / 30, P, colour = protocol)) +
+  geom_line() +
+  labs(x = "Time (months)", y = "PSA (ug/L)", colour = "Protocol") +
+  theme_bw()
+```
+
+*Replicates Figures 5g and 6f of Brady-Nicholls 2020 (patient 054).*
+
+## Patient 036: induction docetaxel (Figure 7c)
+
+For patient 036, who developed resistance after 55 months on IADT, the paper
+reports that six cycles of docetaxel with ADT before IADT delay progression
+by a further 19 months (74 months). Each 21-day cycle starts with a dose
+(multiply events into both cell states) and keeps `TRT_DOCETAXEL = 1` and
+ADT on for the whole cycle.
+
+```{r p036}
+th36 <- theta_of("036")
+doc36 <- iadt_induction_doc(th36, psa0_of("036"))
+ttp36 <- data.frame(
+  protocol = c("IADT with induction docetaxel", "IADT without induction", "Continuous ADT"),
+  sim_days = c(
+    doc36$ttp,
+    iadt_protocol(th36, psa0_of("036"))$ttp,
+    continuous_adt(th36, psa0_of("036"))$ttp
+  ),
+  paper_months = c("55 + 19 = 74", "--", "--"),
+  code_days = c(2226, 2352, 1092)
+)
+ttp36$sim_months <- ttp36$sim_days / 30
+ttp36 |>
+  select(protocol, sim_months, paper_months, sim_days, code_days) |>
+  rename(
+    "Protocol" = protocol, "Simulated TTP (months)" = sim_months,
+    "Paper (months)" = paper_months, "Simulated TTP (days)" = sim_days,
+    "Authors' saved result (days)" = code_days
+  ) |>
+  knitr::kable(digits = 1, row.names = FALSE)
+stopifnot(
+  doc36$progressed,
+  abs(ttp36$sim_months[1] - 74) <= 1.5,
+  all(abs(ttp36$sim_days - ttp36$code_days) <= 28)
+)
+```
+
+```{r fig7c}
+ggplot(doc36$traj, aes(time / 30, P)) +
+  geom_line() +
+  geom_vline(xintercept = 126 / 30, linetype = "dashed") +
+  labs(x = "Time (months)", y = "PSA (ug/L)") +
+  theme_bw()
+```
+
+*Replicates the docetaxel arm of Figure 7c of Brady-Nicholls 2020 (dashed
+line: end of the six docetaxel cycles).*
+
+The docetaxel arm ends 28 days (one PSA check) before the authors' saved
+result. The rising-PSA test compares the end of each 4-week window with its
+start; the authors' code compares it with the first internal solver step of
+the window, and for this patient one window falls on the 0.25 ug/L boundary.
+
+# Structural checks
+
+## Stem-cell fraction
+
+For the stem fraction s = S/(S + D), the model implies
+ds/dt = alpha Tx s (1 - s) - (1 - ps) lambda s^2 (derived in the peer-review
+record and consistent with Supplementary Figure 5). Solving that scalar ODE
+with the same parameters must reproduce the fraction from the full model, a
+check on the transcription of the ODEs rather than on any data.
+
+```{r stem-fraction}
+frac_mod <- rxode2::rxode2({
+  d/dt(sfrac) <- kkill_adt * TRT_ADT * sfrac * (1 - sfrac) -
+    (1 - self_renewal) * kprol_stem * sfrac^2
+  sfrac(0) <- 10 / 1010
+})
+ev_frac <- data.frame(id = 1, time = seq(0, 1500, by = 5), evid = 0, cmt = "PSA", amt = 0)
+ev_frac$TRT_ADT <- as.integer(ev_frac$time < 252 | (ev_frac$time >= 700 & ev_frac$time < 952))
+ev_frac$TRT_DOCETAXEL <- 0
+ev_frac$PSA_BL <- 10
+full <- as.data.frame(rxode2::rxSolve(mod, events = ev_frac))
+ini_vals <- c(self_renewal = 0.0278, kkill_adt = 0.0360, kprol_stem = log(2))
+ev_frac2 <- ev_frac
+ev_frac2$cmt <- "sfrac"
+scalar <- as.data.frame(rxode2::rxSolve(frac_mod, params = ini_vals, events = ev_frac2))
+frac_full <- full$stem_cells / (full$stem_cells + full$differentiated_cells)
+stopifnot(!anyNA(frac_full), !anyNA(scalar$sfrac))
+max_rel_err <- max(abs(frac_full - scalar$sfrac) / scalar$sfrac)
+max_rel_err
+stopifnot(max_rel_err < 1e-4)
+
+ggplot(data.frame(time = full$time, frac = frac_full, adt = ev_frac$TRT_ADT), aes(time, frac)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "Stem-cell fraction S/(S + D)") +
+  theme_bw()
+```
+
+*The stem fraction rises towards a steady state while ADT is on and decays
+when it is off (Supplementary Figure 5), at the training-median ps and alpha.*
+
+## PSA quasi-steady state
+
+PSA turns over quickly (half-life ln(2)/phi = `r round(log(2) / 0.0856, 1)`
+days) relative to the cell populations, so after the initial washout PSA
+tracks rho D / phi.
+
+```{r psa-qss}
+late <- full[full$time >= 100, ]
+qss_rel <- (late$PSA - 1.87e-4 * late$differentiated_cells / 0.0856) / late$PSA
+stopifnot(median(abs(qss_rel)) < 0.15)
+median(abs(qss_rel))
+```
+
+NCA is not applicable: the model has no drug exposure, and treatment enters
+as on/off switches.
+
+# Assumptions and deviations
+
+* **Patient-specific parameters.** ps and alpha were fitted to each patient
+  with no population variance model, and the paper gives only medians and
+  95% confidence intervals of the median (Results). The packaged model holds
+  the training-cohort medians and no between-subject variability; it carries
+  no residual error because the fit was unweighted least squares and no
+  residual magnitude is reported.
+* **Initial conditions from the authors' code.** S(0) = 10 and D(0) = 1000
+  cells for every patient and P(0) equal to the patient's first PSA are not
+  stated in the paper; they come from the authors' code (`load_global.m`,
+  and `Init(3) = PSAd(1)` in every driver).
+* **Docetaxel follows the authors' code.** The paper describes each
+  docetaxel cycle as a single day with TxD = 1 followed by three weeks with
+  TxD = 0, with betaS = 0.0027 and betaD = 0.008 chosen so that about three
+  times more differentiated cells die. The code that produced Figures 7-8
+  keeps TxD = 1 (with ADT on) through every 21-day cycle and, at the start of
+  each cycle, also removes 2% of stem-like cells and 10% of differentiated
+  cells (`Chemo.m`, citing the DU145 line). The model follows the code: the
+  betaS / betaD terms act while `TRT_DOCETAXEL = 1`, and each dose is a
+  multiply event scaled by `fsurv_docetaxel_stem` and
+  `fsurv_docetaxel_differentiated`.
+* **Errata in Eq. 2.** The printed docetaxel term in dD/dt is
+  `- betaD TxD S`; the code, and the paper's own description ("death of each
+  cell type"), use `- betaD TxD D`, which the model follows.
+* **The alpha-ps relationship is not packaged.** For forecasting the paper
+  links alpha to ps by an exponential curve refitted in every treatment
+  cycle, whose coefficients it does not print; the calibration and the
+  published protocol simulations use the separately fitted per-patient alpha,
+  as the model does.
+* **Protocol simulations** are reproduced with the authors' rules from
+  their code. Where the paper text differs (it describes IADT without
+  induction as treating until PSA < 4 ug/L; the code treats each later cycle
+  for 36 weeks) the code is followed, because it produced the figures.
+* **Units.** PSA in ug/L (= ng/mL), time in days, cell numbers
+  dimensionless.
