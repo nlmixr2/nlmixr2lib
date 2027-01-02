@@ -46,8 +46,8 @@ Kastl_2023_dtpa_rat_qsp <- function() {
     ),
     dosing = paste(
       "Contents are tracked as the percentage of injected activity (% IA)",
-      "of each species: dose 100 into am_blood1 for Am-citrate and 100",
-      "into dtpa_blood for the DTPA treatment. The experimental doses were",
+      "of each species: dose 100 into blood1_americium for Am-citrate and 100",
+      "into blood_dtpa for the DTPA treatment. The experimental doses were",
       "9.42 kBq Am-citrate and 300 umol/kg DTPA. The second-order",
       "chelation term kR*(Am content)*(DTPA content) (Table 3) is printed",
       "with kR in 1/(d*mol) for contents in moles, but the fitted kR",
@@ -261,8 +261,8 @@ Kastl_2023_dtpa_rat_qsp <- function() {
     "faeces_chelate"
   )
 
-  # All transfer coefficients (k_am_*, k_dtpa_*) and chelation rate
-  # constants (kr1/kr2/kr3) are model-specific mechanistic constants.
+  # All transfer coefficients (k_<from>_<to>_americium, k_<from>_<to>_dtpa) and chelation rate
+  # constants (kchelation_*) are model-specific mechanistic constants.
   paper_specific_parameters <- c(
     "k_blood1_liver1_americium",
     "k_blood1_blood2_americium",
@@ -321,7 +321,7 @@ Kastl_2023_dtpa_rat_qsp <- function() {
       "experiments (DTPA on day 1, 3 or 7 after contamination). kR2",
       "(kidney/blood site) could not be given a single value across the",
       "three experiments; the default is the Experiment A value, with the",
-      "Experiment B and C values given in the kr2 comment and exercised",
+      "Experiment B and C values given in the kchelation_kidney_blood comment and exercised",
       "in the vignette."
     )
   )

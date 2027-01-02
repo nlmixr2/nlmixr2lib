@@ -13,7 +13,7 @@ Suryavanshi_2007_hiv_recombination_qsp <- function() {
     "Poisson crossover recombination (Equations 5a-5f), and optional CFP/YFP/GFP",
     "reporter probabilities (Equations 9a-9b via cfp_yfp_reporter = 1).",
     "Deterministic: viral-dynamics parameters are drawn from in vitro HIV",
-    "studies (Dixit & Perelson), and the recombination rate rho_recomb = 8.3e-4",
+    "studies (Dixit & Perelson), and the recombination rate f_recombination_site = 8.3e-4",
     "crossovers/bp (~8 crossovers per 9700-nt genome, 95% CI 6-10) was estimated",
     "from single-round infection data (Rhodes 2005); no IIV and no residual",
     "error. Time in days; states in cell counts, cell-entry densities",
@@ -349,11 +349,11 @@ Suryavanshi_2007_hiv_recombination_qsp <- function() {
     # 3. Age-structured singly infected cell densities on the transformed age
     #    coordinate y = 1 - exp(-a / t_cd4) in [0, 1] (a in [0, Inf)).
     #    Along characteristics of Eqs. 2a, 3, and 4a:
-    #      du_i/dt + ((1 - y)/t_cd4) * du_i/dy = -(delta + k_inf0*(1 - y)*Vtot) * u_i
+    #      du_i/dt + ((1 - y)/t_cd4) * du_i/dy = -(kdeath_infected + kinfect*(1 - y)*Vtot) * u_i
     #      u_i(t, y = 0) = phi_i(t),  u_i(0, y) = 0
     #    The superinfection kernel integral reduces without singularity to:
-    #      sec_i(t) = int_0^Inf k_inf0 * exp(-a/t_cd4) * u_i(t, a) da
-    #               = k_inf0 * t_cd4 * int_0^1 u_i(t, y) dy
+    #      sec_i(t) = int_0^Inf kinfect * exp(-a/t_cd4) * u_i(t, a) da
+    #               = kinfect * t_cd4 * int_0^1 u_i(t, y) dy
     grid(y, from = 0, to = 1, n = n_age)
     d/dt(u1[y]) <- -((1 - y) / t_cd4) * dy(u1) - (kdeath_infected + kinfect * (1 - y) * Vtot) * u1[y]
     d/dt(u2[y]) <- -((1 - y) / t_cd4) * dy(u2) - (kdeath_infected + kinfect * (1 - y) * Vtot) * u2[y]

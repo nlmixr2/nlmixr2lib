@@ -151,7 +151,7 @@ sim_all$scenario <- factor(sim_all$scenario, levels = scenarios$scenario)
 ```
 
 ```{r mass-balance}
-# Mass balance: because kb is held at 0, the excess volume in both fluid spaces
+# Mass balance: because kel_background is held at 0, the excess volume in both fluid spaces
 # plus the cumulative urine must equal the infused volume at every time after the
 # 30-min infusion ends (states track excess fluid in mL, urine tracks what left).
 mass_check <- sim_all |>

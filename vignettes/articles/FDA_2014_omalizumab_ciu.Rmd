@@ -134,7 +134,7 @@ ref_cov <- data.frame(
 )
 
 # Multi-endpoint model: observation rows carry dvid = 1 and no cmt, which
-# returns every output column (Cc, totalIgE, freeIgE).
+# returns every output column (Cc, IgE_total, IgE_unbound).
 make_events <- function(id, dose, n_dose, obs_times, cov) {
   dose_rows <- data.frame(
     id = id, time = 0, amt = dose, evid = 1L, cmt = "depot",

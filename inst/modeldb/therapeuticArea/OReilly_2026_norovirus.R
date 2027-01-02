@@ -8,14 +8,14 @@ OReilly_2026_norovirus <- function() {
     "exponentially on the log2 scale; both boosts decline with antigenic",
     "distance between the infecting and the measured variant, and successive",
     "boosts are suppressed by immune imprinting. Encoded with two",
-    "paper-specific states per measured variant: ab_long (permanent,",
-    "d/dt = 0) and ab_short (d/dt = -kwane_short * ab_short). Each infection",
+    "paper-specific states per measured variant: antibody_long (permanent,",
+    "d/dt = 0) and antibody_short (d/dt = -kwane_short * antibody_short). Each infection",
     "is a unit bolus into both states, scaled by bioavailability to",
-    "s(k) * mu_long * exp(-sigma_long * d) and",
-    "s(k) * mu_short * exp(-sigma_short * d) respectively, where d is the",
+    "s(k) * boost_long * exp(-slope_crossreactivity_long * d) and",
+    "s(k) * boost_short * exp(-slope_crossreactivity_short * d) respectively, where d is the",
     "antigenic distance to the measured variant and",
-    "s(k) = max(0, 1 - tau * N_prior). The observed titre is ab_long +",
-    "ab_short. Primary model: exponential waning, Debbink antigenic map",
+    "s(k) = max(0, 1 - slope_imprint * N_prior). The observed titre is antibody_long +",
+    "antibody_short. Primary model: exponential waning, Debbink antigenic map",
     "(Table 1). No IIV (serosolver fixes one parameter set for the whole",
     "population)."
   )
@@ -39,8 +39,8 @@ OReilly_2026_norovirus <- function() {
   # Each infection is delivered to both antibody states at the same time.
   dosing <- c("antibody_long", "antibody_short")
 
-  # ab_long holds the permanent long-term antibody boost (does not wane);
-  # ab_short holds the transient short-term boost that wanes exponentially.
+  # antibody_long holds the permanent long-term antibody boost (does not wane);
+  # antibody_short holds the transient short-term boost that wanes exponentially.
   # Both are measured-variant-specific: the antigenic distance to the
   # measured variant scales the boost that each infection deposits.
   paper_specific_compartments <- c("antibody_long", "antibody_short")
@@ -78,7 +78,7 @@ OReilly_2026_norovirus <- function() {
       notes = paste(
         "Single-paper column; not a canonical register entry. The symbol",
         "delta_{k,j} in Eq for A_{i,j,t}; drives the cross-reactivity gradients",
-        "exp(-sigma_long * d) and exp(-sigma_short * d). Distances are ACMacs",
+        "exp(-slope_crossreactivity_long * d) and exp(-slope_crossreactivity_short * d). Distances are ACMacs",
         "multidimensional-scaling output from the Debbink (main) or Kendra",
         "(sensitivity) challenge data; see O'Reilly 2026 Materials and methods",
         "'Antigenic cartography'."
@@ -91,7 +91,7 @@ OReilly_2026_norovirus <- function() {
         "infection record, i.e. N_k - 1 where N_k is the rank of this infection",
         "in the individual's infection history (0 at the first infection, 1 at",
         "the second, ...). Time-varying: increments with each infection record.",
-        "Drives immune imprinting s(k) = max(0, 1 - tau * N_PRIOR_INFECTIONS)."
+        "Drives immune imprinting s(k) = max(0, 1 - slope_imprint * N_PRIOR_INFECTIONS)."
       ),
       units = "(count)",
       type = "continuous",
@@ -99,7 +99,7 @@ OReilly_2026_norovirus <- function() {
       notes = paste(
         "Single-paper column; not a canonical register entry. Spelled-out",
         "sibling of the registered count covariate N_PRIOR_LINES. The paper's",
-        "(N_k - 1) in the immune-suppression term s(k) = max(0, 1 - tau",
+        "(N_k - 1) in the immune-suppression term s(k) = max(0, 1 - slope_imprint",
         "(N_k - 1)); see O'Reilly 2026 Antibody kinetics model."
       ),
       source_name = "N_k - 1 (antigenic seniority index)"
@@ -144,9 +144,9 @@ OReilly_2026_norovirus <- function() {
     boost_short <- 4.60
     label("Short-term (transient) homotypic antibody boost per infection, on the log2 IC50 blockade scale (unitless)") # Table 1 'mu_short' = 4.60 (4.30, 4.90)
     slope_crossreactivity_long <- 1.81
-    label("Long-term cross-reactivity gradient; boost scales as exp(-sigma_long * antigenic distance) (unitless)") # Table 1 'sigma_long' = 1.81 (1.19, 2.56)
+    label("Long-term cross-reactivity gradient; boost scales as exp(-slope_crossreactivity_long * antigenic distance) (unitless)") # Table 1 'sigma_long' = 1.81 (1.19, 2.56)
     slope_crossreactivity_short <- 0.0163
-    label("Short-term cross-reactivity gradient; boost scales as exp(-sigma_short * antigenic distance) (unitless)") # Table 1 'sigma_short' = 0.0163 (0.00445, 0.0281)
+    label("Short-term cross-reactivity gradient; boost scales as exp(-slope_crossreactivity_short * antigenic distance) (unitless)") # Table 1 'sigma_short' = 0.0163 (0.00445, 0.0281)
     slope_imprint <- 0.0630
     label("Immune imprinting: proportional decrease in boost per successive infection (fraction)") # Table 1 'tau' = 0.0630 (0.0125, 0.122)
     kwane_short <- 0.500
@@ -158,7 +158,7 @@ OReilly_2026_norovirus <- function() {
 
   model({
     # Immune imprinting / antigenic seniority: each successive infection's
-    # overall boost is suppressed by tau per prior infection (Eq s(k)).
+    # overall boost is suppressed by slope_imprint per prior infection (Eq s(k)).
     s_k <- max(0, 1 - slope_imprint * N_PRIOR_INFECTIONS)
 
     # Cross-reactivity gradients: boosting declines with antigenic distance to

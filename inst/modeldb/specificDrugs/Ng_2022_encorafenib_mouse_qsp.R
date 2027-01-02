@@ -1,7 +1,7 @@
 Ng_2022_encorafenib_mouse_qsp <- function() {
   description <- paste(
     "QSP. Preclinical (mouse). One-dimensional cylindrical Krogh-cylinder spatial PK/PD model of intravenous bolus unlabeled parent encorafenib (10 mg/kg; y1(0) = 160 uM)",
-    "penetrating from a tumor capillary (r_cap = 15 um) into poorly vascularized tumor interstitium (r_krogh = 300 um)",
+    "penetrating from a tumor capillary (r_capillary = 15 um) into poorly vascularized tumor interstitium (r_krogh = 300 um)",
     "with plasma and interstitial albumin binding, neutral-lipid partitioning, cellular albumin macropinocytosis and catabolism,",
     "and reversible BRAF V600E target engagement (Ng 2022, Fig. 4A and Tables S2-S4).",
     "Encoded with rxode2 native method-of-lines PDE syntax (grid() on normalized radial coordinate u in [0, 1], default nr = 20 shells, 122 ODE states).",
@@ -814,10 +814,10 @@ Ng_2022_encorafenib_mouse_qsp <- function() {
     k_off_alb <- k_on_alb * (kd_alb / alb_conc)
     k_lr <- k_lipid_uptake / (10^log_dow)
     k_on <- kon_target * 1e-6
-    # Exact cylindrical inner-face area ratio 2*pi*r_cap / (2*pi*r_1) for cell 1
+    # Exact cylindrical inner-face area ratio 2*pi*r_capillary / (2*pi*r_1) for cell 1
     area_ratio <- r_capillary / (r_capillary + 0.5 * l_rad / nr)
 
-    # Normalized radial grid u = (r - r_cap) / (r_krogh - r_cap) in [0, 1]
+    # Normalized radial grid u = (r - r_capillary) / (r_krogh - r_capillary) in [0, 1]
     grid(u, from = 0, to = 1, n = nr)
 
     # Blood PK compartments (Table S2, y1 = central unbound, y3 = plasma_bound)
@@ -851,7 +851,7 @@ Ng_2022_encorafenib_mouse_qsp <- function() {
 
     tumor_target[u](0) <- rbase_target
 
-    # Capillary-wall Robin boundary conditions at u = 0 (r = r_cap; Fig. 4A, inward-flux sign)
+    # Capillary-wall Robin boundary conditions at u = 0 (r = r_capillary; Fig. 4A, inward-flux sign)
     # Outer boundary u = 1 (r = r_krogh) defaults to zero flux (dC/dr = 0)
     flux(tumor_unbound, u = 0) <- area_ratio * (p_ub / l_rad) * (central - tumor_unbound[u = 0] / void_frac_unbound)
     flux(tumor_albumin, u = 0) <- area_ratio * (p_alb / l_rad) * (plasma_bound - tumor_albumin[u = 0] / void_frac_albumin)

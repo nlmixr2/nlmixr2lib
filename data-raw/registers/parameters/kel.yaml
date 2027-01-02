@@ -30,6 +30,7 @@ example_models:
 - Wilson_2015_sunitinib_irinotecan_mouse.R
 - Xia_2024_warfarin.R
 - Baklouti_2026_amoxicillin.R
+- Li_2017_crystalloid_sheep.R
 former_names:
 - name: cb
   now: kel

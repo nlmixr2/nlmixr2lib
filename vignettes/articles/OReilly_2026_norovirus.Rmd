@@ -65,13 +65,13 @@ the measured variant `j`, and $\omega$ is the acute-waning rate.
 
 The packaged model encodes this as two paper-specific states per measured
 variant: `antibody_long` (permanent long-term boost, `d/dt = 0`) and `antibody_short`
-(transient boost, `d/dt = -kwane_short * ab_short`). Each infection is a unit
+(transient boost, `d/dt = -kwane_short * antibody_short`). Each infection is a unit
 bolus into both states, scaled by bioavailability to
 $s(k)\,\mu_{\text{long}}\,e^{-\sigma_{\text{long}}\delta}$ and
 $s(k)\,\mu_{\text{short}}\,e^{-\sigma_{\text{short}}\delta}$ respectively, where
 $\delta$ (`ANTIGENIC_DISTANCE`) and $N_k - 1$ (`N_PRIOR_INFECTIONS`) are
-per-infection covariates. The observed titre is `nab_activity = ab_long +
-ab_short`.
+per-infection covariates. The observed titre is `nab_activity = antibody_long +
+antibody_short`.
 
 # Source trace
 
@@ -136,7 +136,7 @@ mod_t <- rxode2::zeroRe(mod) # typical-value prediction (no observation error)
 pars <- mod_t$theta
 build_history <- function(measured, infections) {
   # infections: data.frame(year, variant, rank) for one individual.
-  # Two dose rows per infection (ab_long, ab_short) carrying the antigenic
+  # Two dose rows per infection (antibody_long, antibody_short) carrying the antigenic
   # distance to `measured` and the prior-infection count (rank - 1).
   doses <- infections[rep(seq_len(nrow(infections)), each = 2L), ]
   doses$cmt <- rep(c("antibody_long", "antibody_short"), times = nrow(infections))

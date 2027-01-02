@@ -81,6 +81,6 @@
     - inst/modeldb/specificDrugs/Ng_2022_dabSiR_mouse_qsp.R
     - inst/modeldb/specificDrugs/Ng_2022_encorafenib_mouse_qsp.R
   action_when_ready: >-
-    Raise the rxode2 requirement in DESCRIPTION from `>= 5.1.8` to that release
+    Raise the rxode2 requirement in DESCRIPTION from `> 5.1.8` to that release
     before nlmixr2lib is next submitted to CRAN, and remove this entry. Until
     then these four models load only with the development rxode2.

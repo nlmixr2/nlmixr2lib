@@ -119,10 +119,10 @@ Every state and rate term is dimensionally consistent in units of `day`,
 
 | Equation / quantity | LHS units | RHS terms and units | Consistent |
 |---|---|---|---|
-| `rl = rho_recomb * l_sep` | `events` (dimensionless) | `(events/site) * (sites)` | Yes |
-| `phi_i = k_inf0 * target * psi_i` | `cells/day` | `(1/(virion*day)) * cells * virions` | Yes |
+| `rl = f_recombination_site * l_sep` | `events` (dimensionless) | `(events/site) * (sites)` | Yes |
+| `phi_i = kinfect * target * psi_i` | `cells/day` | `(1/(virion*day)) * cells * virions` | Yes |
 | `d/dt(u_i[y])` | `cells/day^2` | `(1/day) * (cells/day) / 1` and `(1/day + (1/(virion*day))*virions) * (cells/day)` | Yes |
-| `sec_i = k_inf0 * t_cd4 * integrate(u_i, y)` | `cells/(virion*day)` | `(1/(virion*day)) * day * (cells/day) * 1` | Yes |
+| `sec_i = kinfect * t_cd4 * integrate(u_i, y)` | `cells/(virion*day)` | `(1/(virion*day)) * day * (cells/day) * 1` | Yes |
 | `d/dt(target)` | `cells/day` | `(1/day) * cells - (1/(virion*day)) * cells * virions` | Yes |
 | `d/dt(infected_i)` | `cells/day` | `cells/day - (1/day)*cells - virions * (cells/(virion*day))` | Yes |
 | `d/dt(infected_ij)` | `cells/day` | `(cells/(virion*day)) * virions - (1/day) * cells` | Yes |
@@ -139,7 +139,7 @@ ui$iniDf |>
     Status = ifelse(.data$fix, "fixed", "estimated"),
     Label = .data$label
   ) |>
-  knitr::kable(caption = "Model parameters in ini(). All viral-dynamics parameters are fixed literature values from in vitro HIV studies (Dixit & Perelson); rho_recomb was fitted to single-round infection data (Rhodes 2005, Fig. 5A).")
+  knitr::kable(caption = "Model parameters in ini(). All viral-dynamics parameters are fixed literature values from in vitro HIV studies (Dixit & Perelson); f_recombination_site was fitted to single-round infection data (Rhodes 2005, Fig. 5A).")
 ```
 
 # Conservation, symmetry, and grid convergence
@@ -204,7 +204,7 @@ checks_tbl <- tibble::tibble(
     "Total infected cells T* vs reduced 3-ODE model",
     "Total viral load V vs reduced 3-ODE model",
     "Invariance of T* to 10x change in t_cd4 (0.28 -> 2.8 d)",
-    "Invariance of T* to change in rho_recomb (8.3e-4 -> 1e-3)",
+    "Invariance of T* to change in f_recombination_site (8.3e-4 -> 1e-3)",
     "Symmetry T1 vs T2",
     "Symmetry T3 vs T4",
     "Symmetry T12 vs 2*T11",

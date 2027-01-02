@@ -47,7 +47,7 @@ Shen_2026_ad5ncov_prototype <- function() {
       description = "Age at enrolment",
       units = "years",
       type = "continuous",
-      notes = "Enters linearly and uncentred (the intercept bint is at age 0).",
+      notes = "Enters linearly and uncentred (the intercept rbase is at age 0).",
       source_name = "age"
     ),
     AD5_NEUTRALIZING_TITER_BL = list(
