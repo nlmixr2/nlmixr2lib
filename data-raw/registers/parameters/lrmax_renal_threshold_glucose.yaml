@@ -1,0 +1,20 @@
+names:
+- lrmax_renal_threshold_glucose
+type: paper-named-param
+role: 'Log of the minimum renal threshold for glucose excretion (mmol/L) reached at saturating
+  SGLT2 inhibition, in the output''s own units. A member of the `lrmax_<output>` family:
+  the source estimates the attained level, not the decrement, so the inhibitory term is
+  written `renal_threshold_glucose = rbase - (rbase - rmax) * C / (C + EC50)`. Inside
+  `model()` the bare name is `rmax_renal_threshold_glucose`.'
+source_aliases:
+- alias: RTG,min
+  note: '`RTG,min` -- Sha 2015 Methods Emax equation and Results (3.20 mmol/L).'
+  from: bullet
+example_models:
+- Sha_2015_canagliflozin_dapagliflozin.R
+notes: 'Do not encode the source''s `RTG,min` as a decrement such as `limax`: 3.20 mmol/L
+  is the threshold left at full inhibition, not the amount removed from the untreated
+  value.'
+gloss: canonical log-transformed floor of the renal threshold for glucose excretion under
+  maximal SGLT2 inhibition
+section: Paper-named mechanistic parameters

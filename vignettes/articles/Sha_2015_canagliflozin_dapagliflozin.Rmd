@@ -1,0 +1,504 @@
+---
+title: "Canagliflozin and dapagliflozin renal threshold for glucose (Sha 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Canagliflozin and dapagliflozin renal threshold for glucose (Sha 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20150201)
+```
+
+# Model and source
+
+Sha et al. (2015) compared the highest approved doses of two SGLT2 inhibitors,
+canagliflozin 300 mg and dapagliflozin 10 mg, once daily for 4 days in a
+randomised, double-blind, two-period crossover in 54 healthy adults. The
+primary endpoint was the 24-h mean renal threshold for glucose excretion
+(RTG), the plasma glucose level above which glucose spills into the urine.
+Pharmacokinetics were summarised by non-compartmental analysis only; the one
+model in the paper is an exposure-response fit of RTG against the
+IC50-normalised unbound plasma concentration:
+
+* `Drug = fu * (AUC over the interval / interval duration) / IC50`, with
+  `fu` = 0.01 (canagliflozin) or 0.09 (dapagliflozin) and IC50 = 4.4 nmol/L
+  (canagliflozin) or 1.1 nmol/L (dapagliflozin);
+* `RTG = 10 - (10 - RTGmin) * Drug / (Drug + EC50)`, with the untreated
+  RTG fixed at 10 mmol/L.
+
+Fitting each drug separately gave parameters that did not differ, so the
+authors fitted RTGmin and EC50 to both drugs together by naive pooled
+nonlinear regression (MATLAB `nlinfit`). The packaged model is that pooled fit.
+
+```{r model-meta}
+mod <- readModelDb("Sha_2015_canagliflozin_dapagliflozin")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1111/dom.12418> (open access, PMC6680204)
+
+The model has no dose events and no compartments. An observation row carries
+the total plasma drug concentration `CINH` (nmol/L) and the drug indicator
+`TRT_CANAGLIFLOZIN` (1 = canagliflozin, 0 = dapagliflozin), and the model
+returns `renal_threshold_glucose` (mmol/L). To reproduce the paper's analysis,
+`CINH` is the mean concentration over the urine-collection interval for which
+RTG is wanted.
+
+# Population
+
+Fifty-four healthy White adults (47 men, 7 women) completed both periods: mean
+age 36.1 years (SD 8.1), weight 78.9 kg (SD 8.5), BMI 24.5 kg/m^2 (SD 1.6) and
+eGFR 96.8 mL/min/1.73 m^2 (SD 14.7) (Sha 2015 Table 1). On day 4 of each
+period the dose was taken 20 min before a mixed-meal tolerance test (time 0),
+and urine was collected over 0-2, 2-4, 4-10, 10-14 and 14-24 h; one RTG value
+per interval was derived from urinary glucose, plasma glucose and creatinine
+clearance.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Normalised exposure `fu * AUC/time / IC50` | -- | Methods 'Pharmacokinetics/Pharmacodynamics', first equation |
+| Emax equation for RTG | -- | Methods 'Pharmacokinetics/Pharmacodynamics', second equation |
+| `rbase` (untreated RTG) | 10 mmol/L, fixed | Methods, text after the Emax equation |
+| `lrmax_renal_threshold_glucose` (RTGmin) | log(3.20 mmol/L) | Results 'Pharmacokinetics/Pharmacodynamics' (95% CI 3.08-3.32) |
+| `lec50` (EC50, multiple of IC50) | log(0.33) | Results 'Pharmacokinetics/Pharmacodynamics' (95% CI 0.28-0.39) |
+| `fu_canagliflozin` | 0.01, fixed | Methods 'Pharmacokinetics/Pharmacodynamics' (citing ref 12) |
+| `fu_dapagliflozin` | 0.09, fixed | Methods 'Pharmacokinetics/Pharmacodynamics' (citing ref 7) |
+| `ic50_canagliflozin` | 4.4 nmol/L, fixed | Methods 'Pharmacokinetics/Pharmacodynamics' (citing ref 11) |
+| `ic50_dapagliflozin` | 1.1 nmol/L, fixed | Methods 'Pharmacokinetics/Pharmacodynamics' (citing ref 13) |
+| `addSd` | 0 | not reported (naive pooled fit) |
+| Day-4 NCA (Cmax, AUCtau, tmax) | see PK section | Results 'Pharmacokinetics' |
+| Interval RTG by drug | digitised | Figure 3B |
+| 24-h mean RTG by drug | 3.79 and 4.17 mmol/L | Results 'Pharmacodynamics' and Table 3 |
+
+# Closed-form checks
+
+The model is algebraic, so three points of the curve are known exactly: the
+untreated value with no drug, the midpoint `(10 + 3.20) / 2 = 6.6` mmol/L at
+`Drug = EC50`, and RTGmin at saturation. The normalisation also makes the two
+drugs interchangeable: a canagliflozin concentration and a dapagliflozin
+concentration with the same `fu * C / IC50` must give the same RTG.
+
+```{r closed-form}
+rtg_at <- function(cinh, trt) {
+  d <- data.frame(id = seq_along(cinh), time = 0, evid = 0L, CINH = cinh, TRT_CANAGLIFLOZIN = trt)
+  as.data.frame(rxode2::rxSolve(mod, d))$renal_threshold_glucose
+}
+# CINH giving Drug = EC50 for each drug: EC50 * IC50 / fu
+c50_cana <- 0.33 * 4.4 / 0.01
+c50_dapa <- 0.33 * 1.1 / 0.09
+chk <- c(
+  no_drug_cana = rtg_at(0, 1),
+  no_drug_dapa = rtg_at(0, 0),
+  ec50_cana = rtg_at(c50_cana, 1),
+  ec50_dapa = rtg_at(c50_dapa, 0),
+  saturating = rtg_at(1e9, 1)
+)
+chk
+stopifnot(
+  abs(chk[["no_drug_cana"]] - 10) < 1e-9,
+  abs(chk[["no_drug_dapa"]] - 10) < 1e-9,
+  abs(chk[["ec50_cana"]] - 6.6) < 1e-9,
+  abs(chk[["ec50_dapa"]] - 6.6) < 1e-9,
+  abs(chk[["saturating"]] - 3.20) < 1e-6
+)
+```
+
+# Replicating the Figure 4 model curve
+
+Figure 4 of the paper plots RTG against the IC50-normalised unbound
+concentration on a log axis from 0.1 to 100, with the pooled model fit drawn
+through the individual interval values. The curve below is the packaged model
+evaluated over that range, driven through canagliflozin concentrations (the
+dapagliflozin curve is identical by construction, as checked above).
+
+```{r figure4-curve}
+norm_grid <- 10^seq(-1, 2, length.out = 121)
+curve <- data.frame(
+  conc_norm = norm_grid,
+  rtg = rtg_at(norm_grid * 4.4 / 0.01, 1)
+)
+# Reading the published curve: about 8.5 mmol/L at 0.1, near 3.3 at 100.
+stopifnot(
+  abs(curve$rtg[1] - (10 - 6.8 * 0.1 / 0.43)) < 1e-9,
+  curve$rtg[1] > 8.3, curve$rtg[1] < 8.6,
+  curve$rtg[nrow(curve)] > 3.2, curve$rtg[nrow(curve)] < 3.3
+)
+ggplot(curve, aes(conc_norm, rtg)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(
+    x = "IC50-normalised unbound drug concentration", y = "RTG (mmol/L)",
+    caption = "Replicates the model-fit line of Figure 4 of Sha 2015."
+  )
+```
+
+# Exposure: same-drug population PK models
+
+The paper printed no PK model, so the day-4 concentrations that drive RTG are
+simulated with two population PK models already in the library: Goeyvaerts
+2026 for canagliflozin (adult structural parameters, over-encapsulated tablet
+lag time, as in this study) and van der Walt 2013 for dapagliflozin (healthy
+adults and patients). Each virtual subject takes four once-daily doses, as in
+each study period.
+
+## Virtual cohort
+
+```{r cohort}
+n_per_drug <- 100L
+make_cohort <- function(n, id0) {
+  tibble(
+    id = id0 + seq_len(n),
+    WT = pmin(pmax(rnorm(n, 78.9, 8.5), 55), 105),
+    AGE = pmin(pmax(rnorm(n, 36.1, 8.1), 18), 55),
+    BMI = pmin(pmax(rnorm(n, 24.5, 1.6), 20), 27),
+    EGFR = pmax(rnorm(n, 96.8, 14.7), 60),
+    SEXF = rbinom(n, 1, 7 / 54)
+  ) |>
+    mutate(
+      height_m = sqrt(WT / BMI),
+      # DuBois body surface area to de-normalise eGFR into mL/min.
+      bsa = 0.007184 * WT^0.425 * (100 * height_m)^0.725,
+      CRCL = EGFR * bsa / 1.73
+    )
+}
+cohort_cana <- make_cohort(n_per_drug, 0L)
+cohort_dapa <- make_cohort(n_per_drug, 1000L)
+summary(bind_rows(cohort_cana, cohort_dapa)[, c("WT", "AGE", "CRCL", "SEXF")])
+```
+
+## Simulation
+
+Doses are at 0, 24, 48 and 72 h; the meal test of day 4 starts 20 min after
+the last dose, at 72 h 20 min. Concentrations are read every 5 min over the
+day-4 dosing interval, on a grid that includes every urine-interval boundary.
+
+```{r simulate-pk}
+t_dose4 <- 72
+t_meal <- t_dose4 + 4 / 12 # 20 min after the dose
+obs_times <- t_dose4 + (0:300) / 12
+make_events <- function(cohort, amt, rate) {
+  doses <- tidyr::crossing(cohort, time = c(0, 24, 48, 72)) |>
+    mutate(evid = 1L, amt = amt, rate = rate, cmt = "depot", dvid = NA_integer_)
+  # Both PK models have a second endpoint; dvid = 1 is the parent Cc.
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = NA_character_, dvid = 1L)
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+ev_cana <- make_events(cohort_cana, 300, -2) |>
+  mutate(
+    DOSE_CANA_MGD = 300, FORM_CANAGLIFLOZIN_OVERENCAP = 1L, STUDY_PHASE3 = 0L,
+    CONMED_INSULIN = 0L, TRT_CANAGLIFLOZIN = 1L
+  )
+ev_dapa <- make_events(cohort_dapa, 10, 0) |>
+  mutate(HEPIMP_SEV = 0L, HEPIMP_MODSEV = 0L)
+
+sim_cana <- rxode2::rxSolve(readModelDb("Goeyvaerts_2026_canagliflozin"), events = ev_cana,
+                            returnType = "data.frame")
+sim_dapa <- rxode2::rxSolve(readModelDb("vanderWalt_2013_dapagliflozin"), events = ev_dapa,
+                            returnType = "data.frame")
+# Cc is the individual prediction; molecular weights 444.5 (canagliflozin)
+# and 408.9 g/mol (dapagliflozin) convert ng/mL to nmol/L.
+pk <- bind_rows(
+  sim_cana |> transmute(id, time, Cc, treatment = "Canagliflozin 300 mg", mw = 444.5),
+  sim_dapa |> transmute(id, time, Cc, treatment = "Dapagliflozin 10 mg", mw = 408.9)
+) |>
+  mutate(conc_nm = Cc * 1000 / mw)
+stopifnot(!anyNA(pk$Cc), all(pk$Cc >= -1e-6 * max(pk$Cc)))
+```
+
+## Day-4 NCA against the paper
+
+```{r pknca}
+conc_df <- pk |> select(id, time, Cc, treatment)
+dose_df <- bind_rows(
+  ev_cana |> filter(evid == 1) |> mutate(treatment = "Canagliflozin 300 mg"),
+  ev_dapa |> filter(evid == 1) |> mutate(treatment = "Dapagliflozin 10 mg")
+) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 72, end = 96, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_ind <- as.data.frame(nca$result) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Sha 2015 Results 'Pharmacokinetics': mean Cmax and AUCtau,ss (umol/L,
+# umol*h/L) converted to ng/mL with the molecular weight; tmax is the median,
+# post-dose (the 1-h and 15-min samples after the meal start).
+published <- tibble::tribble(
+  ~treatment,             ~cmax,         ~auclast,       ~tmax,
+  "Canagliflozin 300 mg", 6.14 * 444.5,  53.9 * 444.5,   1.33,
+  "Dapagliflozin 10 mg",  0.452 * 408.9, 1.44 * 408.9,   0.58
+)
+sim_summary <- nca_ind |>
+  group_by(treatment) |>
+  summarise(cmax = mean(cmax), auclast = mean(auclast), tmax = median(tmax), .groups = "drop")
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "h*ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, row.names = FALSE,
+             caption = "Day-4 simulated NCA (mean Cmax and AUC0-24, median tmax) versus Sha 2015. * differs by >20%.")
+```
+
+The canagliflozin model reproduces the observed exposure closely. The
+dapagliflozin model, pooled from healthy adults and several patient
+populations, gives a mean AUC and Cmax slightly under 20% below what these
+healthy volunteers had. Its median tmax is later than the paper's because the
+paper's value is the 15-min-after-meal sample (0.58 h after the dose) of a
+sparse schedule, while the simulation reads a 5-min grid. Neither PK model
+is adjusted, and the dapagliflozin shortfall carries into the RTG predictions
+below.
+
+```{r pknca-check}
+ratio <- sim_summary |>
+  left_join(published, by = "treatment", suffix = c("_sim", "_pub")) |>
+  mutate(cmax_ratio = cmax_sim / cmax_pub, auc_ratio = auclast_sim / auclast_pub)
+ratio
+# Structural check on the exposure engines: a wrong dose or unit would be off
+# by a factor of 2 or more.
+stopifnot(all(ratio$auc_ratio > 0.6 & ratio$auc_ratio < 1.4))
+```
+
+# Interval RTG and the 24-h mean
+
+For each subject and urine interval, the interval-mean concentration is the
+AUC over the interval divided by its length, exactly as the paper computed
+its regressor. That concentration is passed to the packaged model as `CINH`.
+
+```{r interval-auc}
+urine <- data.frame(
+  interval = c("0-2", "2-4", "4-10", "10-14", "14-24"),
+  from = c(0, 2, 4, 10, 14),
+  to = c(2, 4, 10, 14, 24)
+)
+# Boundaries on the 5-min grid, relative to the meal start.
+int_pknca <- data.frame(
+  start = t_dose4 + (4 + 12 * urine$from) / 12,
+  end = t_dose4 + (4 + 12 * urine$to) / 12,
+  auclast = TRUE
+)
+conc_nm_obj <- PKNCA::PKNCAconc(pk |> select(id, time, conc_nm, treatment),
+                                conc_nm ~ time | treatment + id)
+nca_int <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_nm_obj, dose_obj, intervals = int_pknca))
+interval_conc <- as.data.frame(nca_int$result) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(
+    from = round((start - t_meal) * 12) / 12,
+    to = round((end - t_meal) * 12) / 12,
+    CINH = PPORRES / (end - start)
+  ) |>
+  left_join(urine, by = c("from", "to")) |>
+  select(treatment, id, interval, from, to, CINH)
+stopifnot(nrow(interval_conc) == 2 * n_per_drug * nrow(urine), !anyNA(interval_conc$CINH))
+
+pd_in <- interval_conc |>
+  mutate(row = row_number(), time = 0, evid = 0L,
+         TRT_CANAGLIFLOZIN = as.integer(treatment == "Canagliflozin 300 mg"))
+pd_out <- rxode2::rxSolve(mod, pd_in |> transmute(id = row, time, evid, CINH, TRT_CANAGLIFLOZIN),
+                          returnType = "data.frame")
+pd <- pd_in |>
+  mutate(
+    rtg = pd_out$renal_threshold_glucose,
+    fu = ifelse(TRT_CANAGLIFLOZIN == 1, 0.01, 0.09),
+    ic50 = ifelse(TRT_CANAGLIFLOZIN == 1, 4.4, 1.1),
+    conc_norm = fu * CINH / ic50
+  )
+stopifnot(!anyNA(pd$rtg))
+```
+
+## Replicating Figure 4
+
+```{r figure4}
+pd_fig <- pd |>
+  mutate(period = ifelse(from < 14, "daytime (0-14 h)", "overnight (14-24 h)"))
+ggplot(pd_fig, aes(conc_norm, rtg, colour = treatment, shape = period)) +
+  geom_point(alpha = 0.6) +
+  geom_line(data = curve, aes(conc_norm, rtg), inherit.aes = FALSE, linewidth = 1) +
+  scale_shape_manual(values = c(1, 16)) +
+  scale_x_log10(limits = c(0.1, 100)) +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(
+    x = "IC50-normalised unbound drug concentration", y = "RTG (mmol/L)",
+    colour = NULL, shape = NULL,
+    caption = paste("Replicates Figure 4 of Sha 2015 with simulated subjects;",
+                    "points carry no residual variability, so they lie on the curve.")
+  )
+```
+
+The paper notes that the median overnight normalised concentration was about
+85% higher with canagliflozin than with dapagliflozin. The simulation gives a
+larger ratio: the dapagliflozin PK model falls further overnight than these
+volunteers' concentrations did.
+
+```{r overnight}
+overnight <- pd |>
+  filter(interval == "14-24") |>
+  group_by(treatment) |>
+  summarise(median_norm = median(conc_norm), .groups = "drop")
+overnight
+overnight_ratio <- overnight$median_norm[1] / overnight$median_norm[2]
+overnight_ratio
+# Direction: canagliflozin clearly higher overnight.
+stopifnot(overnight_ratio > 1.3)
+```
+
+A check that does not depend on the dapagliflozin PK model takes the
+simulated canagliflozin overnight median, which rests on a well-matched
+exposure, divides it by the paper's 1.85, and passes the result through the
+model as a dapagliflozin exposure. The predicted RTG should land on the
+dapagliflozin 14-24 h value of Figure 3B (4.63 mmol/L, digitised).
+
+```{r overnight-paper-ratio}
+dapa_overnight_norm <- overnight$median_norm[overnight$treatment == "Canagliflozin 300 mg"] / 1.85
+# Convert the normalised value back to a total dapagliflozin CINH (nmol/L).
+rtg_dapa_overnight <- rtg_at(dapa_overnight_norm * 1.1 / 0.09, 0)
+c(normalised = dapa_overnight_norm, rtg = rtg_dapa_overnight)
+stopifnot(abs(rtg_dapa_overnight - 4.63) < 0.3)
+```
+
+## Interval means (Figure 3B) and 24-h mean RTG (Table 3)
+
+Figure 3B shows the mean RTG over 0-4, 4-10, 10-14 and 14-24 h; the 0-4 h
+value is taken here as the time-weighted mean of the 0-2 and 2-4 h values.
+The 24-h mean RTG is the time-weighted mean over the five urine intervals.
+
+```{r interval-rtg}
+per_subject <- pd |>
+  mutate(fig_interval = ifelse(interval %in% c("0-2", "2-4"), "0-4", interval),
+         dur = to - from)
+fig3b_sim <- per_subject |>
+  group_by(treatment, id, fig_interval) |>
+  summarise(rtg = sum(rtg * dur) / sum(dur), .groups = "drop") |>
+  group_by(treatment, fig_interval) |>
+  summarise(rtg_sim = mean(rtg), .groups = "drop")
+
+# Figure 3B, digitised by the maintainers (mean, mmol/L).
+fig3b_pub <- tibble::tribble(
+  ~treatment,             ~fig_interval, ~rtg_pub,
+  "Canagliflozin 300 mg", "0-4",         3.33,
+  "Canagliflozin 300 mg", "4-10",        3.41,
+  "Canagliflozin 300 mg", "10-14",       3.92,
+  "Canagliflozin 300 mg", "14-24",       4.13,
+  "Dapagliflozin 10 mg",  "0-4",         3.45,
+  "Dapagliflozin 10 mg",  "4-10",        3.80,
+  "Dapagliflozin 10 mg",  "10-14",       4.30,
+  "Dapagliflozin 10 mg",  "14-24",       4.63
+)
+fig3b <- fig3b_sim |>
+  left_join(fig3b_pub, by = c("treatment", "fig_interval")) |>
+  mutate(fig_interval = factor(fig_interval, levels = c("0-4", "4-10", "10-14", "14-24")),
+         diff = rtg_sim - rtg_pub) |>
+  arrange(treatment, fig_interval)
+fig3b |>
+  dplyr::rename("Drug" = treatment, "Interval (h)" = fig_interval,
+                "Simulated RTG (mmol/L)" = rtg_sim, "Figure 3B (mmol/L)" = rtg_pub,
+                "Difference (mmol/L)" = diff) |>
+  knitr::kable(digits = 2, caption = "Mean interval RTG: simulation versus Figure 3B of Sha 2015.")
+
+fig3b |>
+  pivot_longer(c(rtg_sim, rtg_pub), names_to = "source", values_to = "rtg") |>
+  mutate(source = ifelse(source == "rtg_sim", "simulated", "Figure 3B")) |>
+  ggplot(aes(fig_interval, rtg, colour = treatment, linetype = source, group = interaction(treatment, source))) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Time interval (h)", y = "RTG (mmol/L)", colour = NULL, linetype = NULL,
+       caption = "Replicates Figure 3B of Sha 2015.")
+```
+
+```{r mean24}
+mean24 <- per_subject |>
+  group_by(treatment, id) |>
+  summarise(rtg24 = sum(rtg * dur) / 24, .groups = "drop") |>
+  group_by(treatment) |>
+  summarise(rtg24_sim = mean(rtg24), .groups = "drop") |>
+  mutate(rtg24_pub = c(3.79, 4.17))
+mean24 |>
+  dplyr::rename("Drug" = treatment, "Simulated 24-h mean RTG (mmol/L)" = rtg24_sim,
+                "Table 3 LS mean (mmol/L)" = rtg24_pub) |>
+  knitr::kable(digits = 2, caption = "24-h mean RTG on day 4: simulation versus Table 3 of Sha 2015.")
+diff24 <- mean24$rtg24_sim[1] - mean24$rtg24_sim[2]
+diff24
+```
+
+Canagliflozin, whose PK model matches the observed exposure, reproduces every
+Figure 3B interval to within about 0.15 mmol/L and the Table 3 24-h mean to
+within a few hundredths. Dapagliflozin matches over 0-4 and 4-10 h, while
+concentrations are high, and then overshoots: 10-14 h by about 0.4 and
+14-24 h by about 0.6 mmol/L, and the 24-h mean by about 0.4 mmol/L. This
+follows from the lower, faster-falling overnight dapagliflozin exposure in
+the PK model. It is not a property of the Emax model, since the
+paper-ratio check above, which bypasses that PK model, lands on the
+published overnight value. The simulated canagliflozin-minus-dapagliflozin
+difference in 24-h mean RTG (about -0.7 mmol/L) is therefore larger than the
+published -0.39 mmol/L.
+
+```{r pd-check}
+cana3b <- fig3b[fig3b$treatment == "Canagliflozin 300 mg", ]
+dapa3b <- fig3b[fig3b$treatment == "Dapagliflozin 10 mg", ]
+stopifnot(
+  # Canagliflozin (well-matched exposure): every interval and the 24-h mean
+  # close to the paper. A wrong fu, IC50 or EC50 moves these by 1 mmol/L or more.
+  all(abs(cana3b$diff) < 0.3),
+  abs(mean24$rtg24_sim[1] - 3.79) < 0.2,
+  # Dapagliflozin while concentrations are high (0-4 and 4-10 h).
+  all(abs(dapa3b$diff[dapa3b$fig_interval %in% c("0-4", "4-10")]) < 0.35),
+  # Later dapagliflozin intervals sit above the paper (PK-model underexposure),
+  # by less than 1 mmol/L.
+  all(dapa3b$diff[dapa3b$fig_interval %in% c("10-14", "14-24")] > 0),
+  all(dapa3b$diff < 1),
+  # Canagliflozin gives the lower 24-h mean RTG, as the primary endpoint found.
+  diff24 < -0.2
+)
+```
+
+# Assumptions and deviations
+
+* **No PK model in the paper.** Sha 2015 summarised PK by NCA only, so the
+  day-4 concentrations are simulated with Goeyvaerts 2026 (canagliflozin) and
+  van der Walt 2013 (dapagliflozin), with parameter uncertainty and residual
+  error left out (individual predictions). Their agreement with the paper's
+  NCA is shown above; the dapagliflozin exposure is lower than observed,
+  especially overnight, and nothing was adjusted to close the gap. The
+  dapagliflozin RTG over 10-24 h and the dapagliflozin 24-h mean are
+  therefore over-predicted. Melin 2022 was also tried as the dapagliflozin
+  model and gave a lower Cmax, so van der Walt 2013 was kept.
+* **Cohort.** Weight, age, BMI and eGFR are drawn from normal distributions
+  with the Table 1 means and SDs, truncated to the eligibility limits; 7/54
+  are female. Creatinine clearance for the dapagliflozin model is eGFR
+  de-normalised with a DuBois body surface area, with height from weight and
+  BMI. The cohort is 100 virtual subjects per drug rather than one crossover
+  cohort of 54, since the PD model has no subject-level random effects.
+* **Regressor timing.** The interval-mean concentration uses the simulated
+  profile on a 5-min grid from the start of the meal test (20 min after the
+  dose), matching the urine-collection intervals; the paper's AUCs came from
+  its sparser PK samples.
+* **Interval weighting.** The paper calls the 24-h mean RTG a weighted
+  average of the interval values without naming the weights; interval
+  duration is used here. Figure 3B plots a 0-4 h value although urine was
+  collected over 0-2 and 2-4 h; the two are combined by duration.
+* **Figure 3B values** were digitised by the maintainers from the published
+  figure and carry about 0.05 mmol/L reading error.
+* **No residual error or IIV.** The fit was naive pooled and the paper gives
+  no residual variance, so `addSd` is a zero placeholder and the model has no
+  random effects; the scatter in the published Figure 4 is not reproduced.
+* **Molecular weights** (canagliflozin 444.5, dapagliflozin 408.9 g/mol) are
+  used to convert the paper's molar NCA values to ng/mL and the simulated
+  ng/mL to nmol/L; the paper does not state them.

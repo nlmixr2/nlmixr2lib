@@ -1,0 +1,21 @@
+names:
+- renal_threshold_glucose
+role: Renal threshold for glucose excretion (RTG, mmol/L), the plasma glucose concentration
+  above which the tubular glucose transporters saturate and glucose appears in the urine,
+  used as a PD output. It is not measured directly but derived from urinary glucose excretion,
+  plasma glucose and glomerular filtration rate under a threshold approximation, one value
+  per urine-collection interval; it is the primary pharmacodynamic measure of renal SGLT2
+  inhibition because, unlike urinary glucose excretion, it does not depend on the filtered
+  glucose load. Distinct from urinary glucose excretion outputs (an amount or rate of glucose
+  in urine) and from a model-internal threshold variable that feeds a urinary glucose
+  excretion observation. Spelled out rather than the acronym `rtg`, following the 2026-10-08
+  maintainer ruling that new PD output names are spelled out.
+source_aliases:
+- alias: RTG
+  note: '`RTG`, `RT_G`, `RTG (mmol/l)` -- Sha 2015 Methods Emax equation and Figure 3B /
+    Figure 4 axis labels; the usual abbreviation in the SGLT2-inhibitor literature.'
+  from: bullet
+example_models:
+- Sha_2015_canagliflozin_dapagliflozin.R
+gloss: canonical renal threshold for glucose excretion PD output
+section: Lab values and endogenous biomarker compartments
