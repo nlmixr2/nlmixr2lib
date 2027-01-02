@@ -187,7 +187,7 @@ public; only the simulation envelope can be shown here.
 
 ```{r figure-3-pk, fig.width = 8, fig.height = 5}
 pk_vpc <- sim |>
-  dplyr::filter(time > 0) |>
+  dplyr::filter(time > 0, time <= 28) |>
   dplyr::group_by(time) |>
   dplyr::summarise(
     Cperi_Q05 = quantile(Cperi, 0.05, na.rm = TRUE),
@@ -213,7 +213,7 @@ pk_long <- pk_vpc |>
   )
 
 ggplot(pk_long, aes(hours, Q50)) +
-  geom_ribbon(aes(ymin = Q05, ymax = Q95), slope = 0.25, fill = "steelblue") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
   geom_line(colour = "steelblue") +
   facet_wrap(~compartment, scales = "free_y") +
   scale_y_log10() +
@@ -237,9 +237,9 @@ anc_vpc <- sim |>
   dplyr::mutate(day = time / 24)
 
 ggplot(anc_vpc, aes(day, ANC_Q50)) +
-  geom_ribbon(aes(ymin = ANC_Q05, ymax = ANC_Q95), slope = 0.25, fill = "firebrick") +
+  geom_ribbon(aes(ymin = ANC_Q05, ymax = ANC_Q95), alpha = 0.25, fill = "firebrick") +
   geom_line(colour = "firebrick") +
-  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", slope = 0.4) +
+  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", alpha = 0.4) +
   labs(x = "Time (days)", y = "ANC (10^9 cells/L)",
        title = "Replicates Figure 3 lower panel of Valenzuela 2011",
        caption = paste("Dashed lines at ANC = 0.5 (grade 4) and 1.0 (grade 3).",
@@ -286,7 +286,7 @@ sim_f4$day <- sim_f4$time / 24
 ggplot(sim_f4 |> dplyr::filter(time > 0),
        aes(day, ANC, colour = factor(Cperi_init), group = id)) +
   geom_line() +
-  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", slope = 0.4) +
+  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", alpha = 0.4) +
   scale_colour_viridis_d(name = "Initial Cperi (mg/L)") +
   labs(x = "Time (days)", y = "ANC (10^9 cells/L)",
        title = "Replicates Figure 4 upper-left panel of Valenzuela 2011",
@@ -310,8 +310,11 @@ subject); PKNCA needs a treatment grouping in the formula so summaries
 can be compared per cohort.
 
 ```{r pknca-plasma}
+# Retain time = 0 (pre-dose Cc = 0) to anchor AUC0-inf and floor tiny negative
+# ODE solver noise in the 28-day tail at 0 (time grid kept intact).
 sim_nca_plasma <- sim |>
-  dplyr::filter(!is.na(Cc), time > 0) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, BSA) |>
   dplyr::mutate(treatment = "HIO_360mgm2")
 
@@ -339,8 +342,11 @@ knitr::kable(summary(nca_plasma),
 ```
 
 ```{r pknca-peritoneum}
+# Retain time = 0 (bolus initial concentration Cperi(0) = dose / vd) and floor
+# tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_peri <- sim |>
-  dplyr::filter(!is.na(Cperi), time > 0) |>
+  dplyr::filter(!is.na(Cperi)) |>
+  dplyr::mutate(Cperi = pmax(Cperi, 0)) |>
   dplyr::select(id, time, Cperi, BSA) |>
   dplyr::mutate(treatment = "HIO_360mgm2") |>
   dplyr::rename(Cc = Cperi)        # PKNCA conc column reuse
