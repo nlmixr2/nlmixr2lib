@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Luo 2026 hepatitis B vaccine anti-HBs decline after a single 60 ug booster ([doi:10.3390/vaccines14040345](https://doi.org/10.3390/vaccines14040345)) -- Chinese university students seronegative for all five HBV markers.
+- Add Knopp 2026 nicotine ([doi:10.1038/s41598-026-53537-w](https://doi.org/10.1038/s41598-026-53537-w)) -- healthy adult exclusive cigarette smokers using oral nicotine pouches; an in vitro-to-clinical buccal absorption predictor driven by in vitro dissolution and saliva pH.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
