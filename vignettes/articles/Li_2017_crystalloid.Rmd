@@ -85,13 +85,13 @@ carries a trailing provenance comment in the model file under
 | `lvc` ($V_c$) | 1700 mL (1.70 L) | Table 4 `tvVc` |
 | `k12` | 6.4e-3 /min | Table 4 `tvk12` ($6.4\times10^{-3}$) |
 | `k21` | -4.1e-3 /min (negative) | Table 4 `tvk21` ($-4.1\times10^{-3}$) |
-| `k10` | 0.50e-3 /min | Table 4 `tvk10` ($0.50\times10^{-3}$) |
-| `kb` | fixed 0 | Eq 1 term; reported in no table |
+| `kel` | 0.50e-3 /min | Table 4 `tvk10` ($0.50\times10^{-3}$) |
+| `kel_background` | fixed 0 | Eq 1 term; reported in no table |
 | `cov_score_adrenergic_alpha1_k12` | 0.45 | Table 4 `tvk12`, Alpha1 stimulation |
-| `cov_score_adrenergic_alpha1_k10` | 1.93 | Table 4 `tvk10`, Alpha1 stimulation |
+| `cov_score_adrenergic_alpha1_kel` | 1.93 | Table 4 `tvk10`, Alpha1 stimulation |
 | `cov_score_adrenergic_beta1_vc` | 0.12 | Table 4 `tvVc`, Beta1 stimulation |
 | `cov_score_adrenergic_beta1_k12` | -0.32 | Table 4 `tvk12`, Beta1 stimulation |
-| `cov_score_adrenergic_beta1_k10` | -0.33 | Table 4 `tvk10`, Beta1 stimulation |
+| `cov_score_adrenergic_beta1_kel` | -0.33 | Table 4 `tvk10`, Beta1 stimulation |
 | `e0`, `emax`, `ec50` (Emax $\Delta$SV) | 13, 49, 9 | Table 4 `tvE0`, `tvEmax`, `tvE50`; Eq 3 |
 | `addSd` | fixed 0 | residual SD not tabulated |
 
@@ -304,7 +304,7 @@ groups, consistent with the modelled $V_c$ expansion curves above.
   $tvk_{21} = -4.1\times10^{-3}$ /min, a negative value. The micro-constants are
   therefore estimated on the linear (non-log) scale rather than the usual log
   scale; `checkModelConventions()` emits the expected "should be log-transformed"
-  warnings for the bare `k10`, `k12`, `k21`, `kb`, which do not apply when a rate
+  warnings for the bare `kel`, `k12`, `k21`, `kel_background`, which do not apply when a rate
   constant can be negative. A consequence of the negative $k_{21}$ is that the
   strong-$\alpha_1$ groups (phenylephrine, esmolol) drive the central excess
   slightly below zero at late times; the paper's Figure 4 shows $V_c$ hugging

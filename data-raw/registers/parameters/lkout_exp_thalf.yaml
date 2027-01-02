@@ -1,5 +1,5 @@
 names:
-- kout_exp_thalf
+- lkout_exp_thalf
 type: paper-named-param
 role: 'Half-life (time) with which the exponentially decaying change in an
   indirect-response elimination rate `kout` relaxes toward its asymptote in the
@@ -13,7 +13,7 @@ source_aliases:
   from: bullet
 example_models:
 - FDA_2019_glucagon_pkpd.R
-notes: 'Companion to [[kout_exp_famp]]. Mirrors the registered [[lcl_exp_thalf]]
+notes: 'Companion to [[lkout_exp_famp]]. Mirrors the registered [[lcl_exp_thalf]]
   half-life form: use it where the source estimated the half-life so the printed
   estimate keeps its published value, converting to a rate inside `model()` via
   `log(2) / kout_exp_thalf`. The founding source reported no random effect on it,

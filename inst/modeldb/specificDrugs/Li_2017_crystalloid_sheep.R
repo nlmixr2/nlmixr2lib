@@ -62,9 +62,9 @@ Li_2017_crystalloid_sheep <- function() {
     label("Central-to-peripheral distribution rate constant k12 (1/min)") # Table 4 tvk12 = 6.4e-3 /min
     k21 <- -0.0041
     label("Peripheral-to-central return rate constant k21, negative in this shock model (1/min)") # Table 4 tvk21 = -4.1e-3 /min
-    k10 <- 0.00050
+    kel <- 0.00050
     label("Urinary elimination rate constant k10 (1/min)") # Table 4 tvk10 = 0.50e-3 /min
-    kb <- fixed(0)
+    kel_background <- fixed(0)
     label("Background central loss rate constant kb, unreported and confounded with k10, held at 0 (1/min)") # eq 1 term; reported in no table (see Errata)
 
     # Linear covariate effects (main paper Table 4). Values are the Table 4 final
@@ -72,13 +72,13 @@ Li_2017_crystalloid_sheep <- function() {
     # the Errata for the eq 4 transcription discrepancies.
     cov_score_adrenergic_alpha1_k12 <- 0.45
     label("Linear slope of the alpha1-adrenergic score on k12 (unitless)") # Table 4: tvk12, Alpha1 stimulation = 0.45
-    cov_score_adrenergic_alpha1_k10 <- 1.93
+    cov_score_adrenergic_alpha1_kel <- 1.93
     label("Linear slope of the alpha1-adrenergic score on k10 (unitless)") # Table 4: tvk10, Alpha1 stimulation = 1.93
     cov_score_adrenergic_beta1_vc <- 0.12
     label("Linear slope of the beta1-adrenergic score on Vc (unitless)") # Table 4: tvVc, Beta1 stimulation = 0.12
     cov_score_adrenergic_beta1_k12 <- -0.32
     label("Linear slope of the beta1-adrenergic score on k12 (unitless)") # Table 4: tvk12, Beta1 stimulation = -0.32
-    cov_score_adrenergic_beta1_k10 <- -0.33
+    cov_score_adrenergic_beta1_kel <- -0.33
     label("Linear slope of the beta1-adrenergic score on k10 (unitless)") # Table 4: tvk10, Beta1 stimulation = -0.33
 
     # Coupled Emax model for the change in stroke volume driven by plasma dilution
@@ -104,14 +104,14 @@ Li_2017_crystalloid_sheep <- function() {
     k12cov <- k12 *
       (1 + cov_score_adrenergic_alpha1_k12 * SCORE_ADRENERGIC_ALPHA1) *
       (1 + cov_score_adrenergic_beta1_k12 * SCORE_ADRENERGIC_BETA1)
-    k10cov <- k10 *
-      (1 + cov_score_adrenergic_alpha1_k10 * SCORE_ADRENERGIC_ALPHA1) *
-      (1 + cov_score_adrenergic_beta1_k10 * SCORE_ADRENERGIC_BETA1)
+    k10cov <- kel *
+      (1 + cov_score_adrenergic_alpha1_kel * SCORE_ADRENERGIC_ALPHA1) *
+      (1 + cov_score_adrenergic_beta1_kel * SCORE_ADRENERGIC_BETA1)
 
     # Two-volume kinetic ODE system. States are the EXCESS fluid volumes (mL) above
     # baseline: central = vc - Vc (plasma), peripheral1 = vt - Vt (interstitium). The
     # baselines cancel, so Vt is never needed. urine accumulates the eliminated volume.
-    d/dt(central) <- -(k10cov + kb + k12cov) * central + k21 * peripheral1
+    d/dt(central) <- -(k10cov + kel_background + k12cov) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12cov * central - k21 * peripheral1
     d/dt(urine) <- k10cov * central
 

@@ -327,5 +327,13 @@ former_names:
   now: kel_icb
   models: 1
   step: greek-fused
+- name: k10
+  now: kel
+  models: 1
+  step: merged-after-naming
+- name: kb
+  now: kel_background
+  models: 1
+  step: merged-after-naming
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

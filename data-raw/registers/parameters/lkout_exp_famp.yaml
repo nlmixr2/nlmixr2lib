@@ -1,5 +1,5 @@
 names:
-- kout_exp_famp
+- lkout_exp_famp
 type: paper-named-param
 role: 'Dimensionless amplitude of an exponentially decaying multiplicative change in
   an indirect-response elimination rate `kout` over time after an event, `kout(t) =
@@ -17,7 +17,7 @@ source_aliases:
   from: bullet
 example_models:
 - FDA_2019_glucagon_pkpd.R
-notes: 'Companion to [[kout_exp_thalf]]; the two together describe an exponentially
+notes: 'Companion to [[lkout_exp_thalf]]; the two together describe an exponentially
   waning multiplicative perturbation of an indirect-response elimination rate, the
   elimination-rate analogue of the `cl_exp_` / `emax_exp_` families. Carried on the
   log scale as `lkout_exp_famp` (the `l` prefix is resolved to this entry) so a printed

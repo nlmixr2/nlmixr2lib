@@ -733,5 +733,9 @@ former_names:
   now: rbase_virus
   models: 1
   step: incoming-models
+- name: bint
+  now: rbase
+  models: 4
+  step: merged-after-naming
 gloss: canonical baseline-value parameter
 section: Paper-named mechanistic parameters

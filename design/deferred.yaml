@@ -60,3 +60,27 @@
     fixed rxode2 build, regenerate the model database, merge the branch, and
     remove this entry. The branch also restores the register example-model
     lines these models held.
+
+- id: pde-models-need-rxode2-release
+  title: Require the rxode2 release that carries the PDE syntax
+  status: open
+  created_at: "2027-01-02"
+  revisit_by: "2027-03-01"
+  upstream_package: rxode2
+  upstream_fix:
+    cran_version_checked: "5.1.8"
+    released_on_cran: false
+  trigger: >-
+    A CRAN rxode2 release parses the one-dimensional PDE syntax (`grid()`,
+    gridded states `d/dt(u[y])`, `integrate()`, `flux()`). rxode2 5.1.8 reports
+    a syntax error on `grid()`; the development build does not.
+  affected_files:
+    - DESCRIPTION
+    - inst/modeldb/therapeuticArea/Suryavanshi_2007_hiv_recombination_qsp.R
+    - inst/modeldb/specificDrugs/Ng_2022_dabrafenib_mouse_qsp.R
+    - inst/modeldb/specificDrugs/Ng_2022_dabSiR_mouse_qsp.R
+    - inst/modeldb/specificDrugs/Ng_2022_encorafenib_mouse_qsp.R
+  action_when_ready: >-
+    Raise the rxode2 requirement in DESCRIPTION from `>= 5.1.8` to that release
+    before nlmixr2lib is next submitted to CRAN, and remove this entry. Until
+    then these four models load only with the development rxode2.

@@ -24272,3 +24272,5 @@ merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	k_off_target	koff_t
 merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	ldelta	lkdeath_infected	d/dt(infected) <- ... - delta*infected: death rate of infected cells
 merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	rho_recomb	f_recombination_site	rl <- rho*l: crossovers per nucleotide position, as in the Arora 2009 models (same value)
 merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	k_inf0	kinfect	phi <- k0*target*virus: second-order infection rate constant
+merged-after-naming		Li_2017_crystalloid_sheep	parameter	k10	kel	d/dt(central) <- ... - k10*central: the elimination rate constant from the central compartment, which the library names kel
+merged-after-naming		Li_2017_crystalloid_sheep	parameter	kb	kel_background	background first-order loss from the central compartment, in parallel with kel; a bare kb has meant bile, bone and elimination constants elsewhere
