@@ -650,15 +650,10 @@ probeCommonForm <- function(lin, ode) {
     identical(target[[3]][[1]], as.name("dt"))
 }
 
-# The state a `d/dt()` target declares: `x` for `d/dt(x)`, and `C` for the
-# gridded PDE state `d/dt(C[x])` of an rxode2 `grid()` model, which rxode2
-# expands into the cell states C_1 ... C_n.
+# Name of the state inside `d/dt(x)` or a gridded PDE state `d/dt(C[u])`.
 .ddtStateName <- function(target) {
-  s <- target[[3]][[2]]
-  if (is.call(s) && identical(s[[1]], as.name("["))) {
-    s <- s[[2]]
-  }
-  as.character(s)
+  inner <- target[[3]][[2]]
+  if (is.name(inner)) as.character(inner) else deparse1(inner)
 }
 
 # Split an expression into signed additive terms, the same decomposition

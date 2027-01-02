@@ -1,7 +1,7 @@
 names:
 - SCORE_ADRENERGIC_ALPHA1
 type: continuous
-scope: specific
+scope: general
 units: (score)
 description: 'Strength with which the vasoactive drug given during an experiment stimulates
   alpha1-adrenergic receptors, as an activity code assigned per drug (Hahn 2026 Table
@@ -13,12 +13,18 @@ source_aliases:
   note: '`Alpha1` -- the Phoenix PML covariate symbol in Hahn 2026 Supplementary File
     1; same activity-code quantity, no value transformation.'
   from: bullet
-example_models: Hahn_2026_crystalloid_sheep.R
-notes: 'Reference: continuous; entered as a centred linear deviation `(SCORE_ADRENERGIC_ALPHA1
-  - ref)`. Reference value observed: 0.94 (Hahn 2026 all-experiment mean, Table 3).
-  Member of the `SCORE_<instrument>` family; see [[SCORE_ADRENERGIC_BETA1]] for the
-  shared activity-code scheme and the rationale for scoring receptor stimulation strength
-  rather than naming the specific drug. Scope specific until a second paper ratifies
-  the column.'
+example_models:
+- Hahn_2026_crystalloid_sheep.R
+- Li_2017_crystalloid_sheep.R
+notes: 'Continuous activity-code score, entered either centred or raw depending on
+  the model. `Hahn_2026_crystalloid_sheep.R` centres it on the all-experiment mean
+  (0.94, Table 3); the primary `Li_2017_crystalloid_sheep.R` enters the raw Table 1
+  grade with the control group (score 0) as the reference, matching that paper''s
+  printed linear covariate equations. The Li 2017 Table 1 grid and the Hahn 2026
+  Table 1 grid are the same activity-code scheme (both derived from the same source,
+  0 = no effect to +3 = strong). Member of the `SCORE_<instrument>` family; see
+  [[SCORE_ADRENERGIC_BETA1]] for the shared activity-code scheme and the rationale
+  for scoring receptor stimulation strength rather than naming the specific drug.
+  Ratified to general scope by the second (Li 2017) model.'
 gloss: canonical for alpha1-adrenergic receptor stimulation strength
 section: Critical-illness severity
