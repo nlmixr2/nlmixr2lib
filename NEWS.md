@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shen 2026 Ad5-nCoV and CoronaVac booster neutralizing-antibody waning, power-law models for the prototype, Delta, Omicron BA.1 and BA.4/5 titers ([doi:10.1080/21645515.2026.2614833](https://doi.org/10.1080/21645515.2026.2614833)) -- adults in China primed with two doses of CoronaVac.
+- Add Porcari 2026 hyperpolarized [1-13C]pyruvate to lactate kinetics ([doi:10.1002/mrm.70175](https://doi.org/10.1002/mrm.70175)) -- healthy female BALB/cJ mouse brain, 15-120 s IV infusions.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
