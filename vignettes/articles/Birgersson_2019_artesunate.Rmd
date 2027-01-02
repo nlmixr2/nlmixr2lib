@@ -219,8 +219,10 @@ sim |>
 Single-dose, dense-sampling NCA. The treatment grouping variable carries the pregnancy strata so the per-arm Cmax / Tmax / AUC can be summarized side-by-side. Non-compartmental analysis is run separately for artesunate (`Cc`) and dihydroartemisinin (`Cc_dihydroart`).
 
 ```{r pknca-art}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_art <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment) |>
   dplyr::group_by(id, time, treatment) |>
   dplyr::summarise(Cc = mean(Cc), .groups = "drop")
@@ -251,6 +253,7 @@ nca_art <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_art, dose_obj,
 ```{r pknca-dha}
 sim_nca_dihydroart <- sim |>
   dplyr::filter(!is.na(Cc_dihydroart)) |>
+  dplyr::mutate(Cc_dihydroart = pmax(Cc_dihydroart, 0)) |>
   dplyr::select(id, time, Cc_dihydroart, treatment) |>
   dplyr::group_by(id, time, treatment) |>
   dplyr::summarise(Cc_dihydroart = mean(Cc_dihydroart), .groups = "drop")
