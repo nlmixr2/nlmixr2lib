@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Niehus 2020 ESBL blaCTX-M within-host resistance dynamics (`Niehus_2020_esbl`, [doi:10.7554/eLife.49206](https://doi.org/10.7554/eLife.49206)) -- ESBL-positive hospital inpatients; deterministic skeleton of the antibiotic-effect model for gut blaCTX-M / 16S rRNA abundance.
+
 - Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
 
 - Add Ng 2022 dabrafenib, dab-SiR and encorafenib Krogh-cylinder tumor-penetration QSP models ([doi:10.1126/sciadv.abl6339](https://doi.org/10.1126/sciadv.abl6339)) -- mouse BRAF V600E solid tumor xenograft and allograft models.

@@ -1,0 +1,21 @@
+names:
+- CONMED_AMIKACIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered amikacin (aminoglycoside antibacterial,
+  eliminated almost entirely by glomerular filtration) during the observation interval,
+  0 = no concomitant amikacin. Time-varying when comedication start / stop events
+  are captured (e.g. a daily treatment flag); time-fixed at the analysis baseline
+  in sources that record comedication only as a per-record flag.
+reference_category: 0 (no concomitant amikacin).
+example_models:
+- Niehus_2020_esbl.R
+- vanDonge_2021_creatinine_antibiotics.R
+notes: Named-drug member of the `CONMED_<INN>` family. Used both as a potential competitor
+  for renal elimination in a creatinine / antibacterial popPK model (vanDonge 2021)
+  and as a daily treatment indicator driving within-host resistance-gene selection
+  (Niehus 2020). Use the class-level `CONMED_ABX` for sources that pool all antibacterials;
+  register sibling named canonicals for other aminoglycosides screened by name.
+gloss: canonical for concomitant amikacin coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

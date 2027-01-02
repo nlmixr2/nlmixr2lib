@@ -1,0 +1,298 @@
+---
+title: "Within-host ESBL (blaCTX-M) resistance dynamics (Niehus 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Within-host ESBL (blaCTX-M) resistance dynamics (Niehus 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Niehus et al. (2020) fit a Bayesian hidden-state model to within-patient qPCR
+time series of the blaCTX-M extended-spectrum beta-lactamase (ESBL) resistance
+gene and of the 16S rRNA gene (a proxy for total bacterial load), measured in
+833 rectal swabs from 133 ESBL-positive hospital inpatients in Serbia, Italy
+and Romania. The model has no pharmacokinetics: antibiotic concentrations in
+the gut are not modelled. Instead each antibiotic treatment enters as a daily
+on/off indicator that shifts the dynamics of two log10-scale abundances.
+
+The dynamic skeleton (Niehus 2020, Materials and methods "Dynamic within-host
+model", Eq. 4) describes, on the log10 scale, the expected day-to-day change in
+two quantities:
+
+- `log16s`, the log10 16S rRNA copy number (total bacterial load);
+- `logratio`, the log10 of the blaCTX-M / 16S ratio (relative resistance).
+
+Their sum is the log10 blaCTX-M copy number, so
+blaCTX-M = 16S x (blaCTX-M / 16S). For each quantity the expected daily change
+is a constant neutral drift plus the summed effects of the antibiotics given
+that day:
+
+$$\Delta \log_{10} x_{b} = a_{b} + \sum_{z} c_{z,b}\, y_{z,t},$$
+
+where $a_{b}$ is the neutral (no-treatment) drift, $c_{z,b}$ is the daily effect
+of antibiotic $z$ on quantity $b \in \{\text{16S},\ \text{ratio}\}$, and
+$y_{z,t}$ is 1 on days antibiotic $z$ is given. Exponentiating, each day's
+change is a multiplicative factor $10^{a_b + \sum c_{z,b}}$, so the reported
+"daily effect" of an antibiotic is $10^{c_{z,b}} - 1$ as a percent. The authors
+fitted the antibiotic effects $c_{z,b}$ and the neutral drifts by MCMC in Stan,
+with a Markov process-noise term (dropped here) carrying the stochastic
+fluctuations.
+
+`Niehus_2020_esbl` encodes the **deterministic typical-value trajectory** of
+this model: the two log10 states follow the drift-plus-treatment ODE with
+daily-constant antibiotic covariates (the continuous integral over a day equals
+the paper's discrete daily step), and the outputs are the blaCTX-M copy number
+(`ctxm`), the 16S copy number (`bacterial_load`) and the relative resistance
+(`rel_resistance`). A blaCTX-M copy number below the detection threshold of 0.25
+(Niehus 2020) marks loss of detectable carriage.
+
+```{r model}
+mod <- modellib("Niehus_2020_esbl")
+mod
+```
+
+# Population
+
+```{r population}
+tibble::tibble(
+  Field = c("Species", "Subjects", "Swabs", "Age", "Female", "Setting", "Period"),
+  Value = c(
+    "human",
+    "133 ESBL-positive inpatients",
+    "833 rectal swabs, 3361 qPCR measurements",
+    "23-88 years (median 59)",
+    "46%",
+    "3 hospitals (Serbia, Italy, Romania), SATURN consortium",
+    "January 2011 to December 2012"
+  )
+) |>
+  knitr::kable()
+```
+
+# Source trace
+
+Every structural value in the model file is traced to the source below. The
+antibiotic effects are point estimates read from Figure 4 (and, for five
+drugs, the exact percentages quoted in the Results); the neutral drift and the
+baselines are reconstructed as described under Assumptions and deviations.
+
+```{r source-trace}
+tibble::tribble(
+  ~Quantity, ~Source,
+  "Dynamic model structure (Eq. 4)", "Materials and methods, 'Dynamic within-host model'",
+  "Antibiotic daily effects on blaCTX-M and 16S", "Figure 4; Results 'Dynamic antibiotic effect model' (5 drugs quoted exactly)",
+  "Baseline blaCTX-M and 16S abundance", "Figure 2 (per-patient posterior means, log10 copy number)",
+  "Detection threshold 0.25 copies; 30-day median untreated carriage", "Materials and methods, 'Dynamic within-host model' (calibrated to Arcilla 2017)",
+  "Treated patient counts per antibiotic", "Figure 4 (n per drug); Table 2"
+) |>
+  knitr::kable()
+```
+
+# The fitted antibiotic effects
+
+The ten antibiotic-by-route treatments that occurred in five or more patients,
+with their daily multiplicative effect on absolute blaCTX-M abundance and on
+the blaCTX-M/16S relative resistance (positive = selects for resistance). These
+are the model's `eff_*` parameters converted back to percent daily change,
+$10^{c} - 1$.
+
+```{r effect-table}
+drug_lab <- c(
+  amc = "Amoxicillin-clavulanate (iv)", ptz = "Piperacillin-tazobactam (iv)",
+  cxm = "Cefuroxime (iv)", cro = "Ceftriaxone (iv)", mem = "Meropenem (iv)",
+  ipm = "Imipenem (iv)", cipiv = "Ciprofloxacin (iv)", cipor = "Ciprofloxacin (oral)",
+  amk = "Amikacin (iv)", mtz = "Metronidazole (iv)"
+)
+ini_vals <- as.data.frame(rxode2::rxode2(mod)$iniDf)
+get_val <- function(nm) ini_vals$est[match(nm, ini_vals$name)]
+eff_tab <- tibble::tibble(
+  Antibiotic = unname(drug_lab),
+  `blaCTX-M daily %` = round((10^(vapply(names(drug_lab), function(d) get_val(paste0("eff_", d, "_load")) + get_val(paste0("eff_", d, "_relres")), numeric(1))) - 1) * 100, 1),
+  `16S daily %` = round((10^(vapply(names(drug_lab), function(d) get_val(paste0("eff_", d, "_load")), numeric(1))) - 1) * 100, 1),
+  `relative resistance daily %` = round((10^(vapply(names(drug_lab), function(d) get_val(paste0("eff_", d, "_relres")), numeric(1))) - 1) * 100, 1)
+)
+knitr::kable(eff_tab)
+```
+
+Cefuroxime (+21%/day) and ceftriaxone (+10%/day) increase blaCTX-M; meropenem,
+piperacillin-tazobactam and oral ciprofloxacin decrease it (all about
+-8%/day), reproducing the signs and magnitudes in Figure 4 and the Results.
+
+# Simulating within-host dynamics
+
+A single typical patient is simulated deterministically (no process noise, no
+between-patient variability). Antibiotic exposure is an on/off covariate; each
+scenario switches one antibiotic on for a clinically typical course length.
+
+```{r eventbuilder}
+covs <- c(
+  "CONMED_AMOXICILLIN_CLAVULANATE", "CONMED_PIPERACILLIN_TAZOBACTAM",
+  "CONMED_CEFUROXIME", "CONMED_CEFTRIAXONE", "CONMED_MEROPENEM",
+  "CONMED_IMIPENEM", "CONMED_CIPROFLOXACIN_IV", "CONMED_CIPROFLOXACIN_OR",
+  "CONMED_AMIKACIN", "CONMED_METRONIDAZOLE"
+)
+make_events <- function(active = character(0), tstart = 0, tdur = 0, tmax = 60) {
+  d <- data.frame(id = 1L, time = 0:tmax, amt = 0, evid = 0L)
+  for (cv in covs) d[[cv]] <- 0
+  for (cv in active) {
+    d[[cv]] <- as.integer(d$time >= tstart & d$time < tstart + tdur)
+  }
+  d
+}
+
+scenarios <- list(
+  "No treatment" = make_events(),
+  "Cefuroxime (8 d)" = make_events("CONMED_CEFUROXIME", 0, 8),
+  "Ceftriaxone (14 d)" = make_events("CONMED_CEFTRIAXONE", 0, 14),
+  "Meropenem (14 d)" = make_events("CONMED_MEROPENEM", 0, 14),
+  "Piperacillin-tazobactam (8 d)" = make_events("CONMED_PIPERACILLIN_TAZOBACTAM", 0, 8),
+  "Oral ciprofloxacin (7 d)" = make_events("CONMED_CIPROFLOXACIN_OR", 0, 7)
+)
+
+sim <- dplyr::bind_rows(lapply(names(scenarios), function(nm) {
+  s <- rxode2::rxSolve(mod, scenarios[[nm]], returnType = "data.frame")
+  s$scenario <- nm
+  s
+}))
+# No solver failures expected for a deterministic linear-drift model.
+stopifnot(!anyNA(sim$ctxm))
+stopifnot(all(sim$ctxm >= -1e-6 * max(sim$ctxm)))
+```
+
+## Untreated carriage: the 30-day calibration
+
+Without treatment the model declines from the baseline (about 200 blaCTX-M
+copies) to the detection threshold in about a month, the median carriage
+duration the authors calibrated the threshold to (Arcilla 2017).
+
+```{r untreated}
+untr <- dplyr::filter(sim, scenario == "No treatment")
+ext_day <- untr$time[which(untr$ctxm < 0.25)[1]]
+cat("Untreated detectable carriage duration:", ext_day, "days\n")
+stopifnot(abs(ext_day - 30) <= 3)
+```
+
+## Antibiotic selection: direction of effect
+
+The carriage-duration ordering reproduces Figure 5: cefuroxime and ceftriaxone
+prolong detectable blaCTX-M carriage (positive selection), while meropenem,
+piperacillin-tazobactam and oral ciprofloxacin shorten it (negative selection).
+
+```{r carriage-durations}
+carriage <- sim |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    carriage_days = {
+      below <- which(ctxm < 0.25)
+      if (length(below)) time[below[1]] else NA_real_
+    },
+    .groups = "drop"
+  )
+knitr::kable(carriage)
+
+untreated_days <- carriage$carriage_days[carriage$scenario == "No treatment"]
+prolong <- c("Cefuroxime (8 d)", "Ceftriaxone (14 d)")
+shorten <- c("Meropenem (14 d)", "Piperacillin-tazobactam (8 d)", "Oral ciprofloxacin (7 d)")
+# Positive-selection antibiotics prolong carriage; negative-selection ones shorten it.
+stopifnot(all(carriage$carriage_days[carriage$scenario %in% prolong] > untreated_days))
+stopifnot(all(carriage$carriage_days[carriage$scenario %in% shorten] < untreated_days))
+```
+
+```{r traj-plot}
+ggplot(sim, aes(time, ctxm, colour = scenario)) +
+  geom_hline(yintercept = 0.25, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Day", y = "blaCTX-M copy number (log scale)",
+    colour = NULL,
+    title = "Deterministic within-host blaCTX-M trajectories",
+    subtitle = "Dashed line: detection threshold (0.25 copies)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Load versus relative resistance
+
+The carbapenems and piperacillin-tazobactam act on both the total bacterial
+load (16S) and the relative resistance, so they suppress blaCTX-M partly by
+reducing overall biomass. Cefuroxime and ceftriaxone act mainly on the relative
+resistance.
+
+```{r relres-plot}
+sim |>
+  dplyr::filter(scenario %in% c("No treatment", "Cefuroxime (8 d)", "Meropenem (14 d)")) |>
+  tidyr::pivot_longer(c(rel_resistance, bacterial_load), names_to = "quantity", values_to = "value") |>
+  dplyr::mutate(quantity = dplyr::recode(quantity,
+    rel_resistance = "Relative resistance (blaCTX-M/16S)",
+    bacterial_load = "16S bacterial load"
+  )) |>
+  ggplot(aes(time, value, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  facet_wrap(~quantity, scales = "free_y") +
+  labs(x = "Day", y = NULL, colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+This model reproduces the paper's antibiotic-selection estimates (Figure 4) but
+reconstructs the supporting dynamical parameters, which the paper reports only
+graphically or not at all. The Stan model code and data are deposited at
+`datadryad.org/doi:10.5061/dryad.8vf034t`; the file downloads require a browser
+session and the fitted posteriors are not stored there (they are regenerated by
+running the model).
+
+- **Deterministic typical-value reduction.** The paper's model is a Bayesian
+  random walk with Markov process noise. The packaged model keeps the fitted
+  drift and antibiotic effects and drops the process noise, so it is the
+  expected trajectory, not the stochastic carriage-duration distribution of
+  Figure 5. Consequently the carriage-duration *percentages* here are smaller
+  than the paper's (which are stochastic medians with a long right tail); only
+  the direction and relative ordering of the antibiotic effects are validated
+  against the paper.
+- **Neutral drift back-solved.** The fitted neutral (no-treatment) drift is not
+  reported numerically. `drift_relres` (-0.0967 log10/day) is back-solved so the
+  untreated blaCTX-M trajectory falls from the baseline to the 0.25-copy
+  threshold in 30 days, the calibration target the authors state (Arcilla 2017).
+- **16S neutral drift held at 0.** The 16S and ratio neutral drifts are not
+  separately identifiable from the untreated blaCTX-M decline. The 16S load is
+  held at carrying capacity (`drift_load = 0`, consistent with the stable
+  per-patient 16S means in Figure 2), so the whole untreated decline is carried
+  by the relative-resistance drift.
+- **Baselines from Figure 2.** `base_load` (4.2) and `base_relres` (-1.9) are
+  read from the per-patient posterior means in Figure 2 (16S about 4.2, blaCTX-M
+  about 2.3 on the log10 copy-number scale).
+- **Figure-digitised effects.** The effects for cefuroxime, ceftriaxone,
+  piperacillin-tazobactam, meropenem and oral ciprofloxacin use the exact
+  percentages quoted in the Results. The effects for amoxicillin-clavulanate,
+  imipenem, intravenous ciprofloxacin, amikacin and metronidazole are read from
+  Figure 4 and carry wide credible intervals that span zero (the paper
+  describes them as showing no clear effect, except imipenem, which it ties to
+  meropenem).
+- **Base-10 log scale.** The paper works in base-10 logs (its worked example
+  uses powers of 10, and "five orders of magnitude" spans 1.5 to 6.5 on the log
+  scale). The states are log10 copy numbers.
+- **No residual error or between-patient variability.** The packaged model is a
+  typical-value simulation, matching how the paper presents the deterministic
+  predictions of Figure 5 (left-hand side).
+
+# Reference
+
+Niehus R, van Kleef E, Mo Y, Turlej-Rogacka A, Lammens C, Carmeli Y, Goossens
+H, Tacconelli E, Carevic B, Preotescu L, Malhotra-Kumar S, Cooper BS. (2020).
+Quantifying antibiotic impact on within-patient dynamics of extended-spectrum
+beta-lactamase resistance. eLife 9:e49206. doi:10.7554/eLife.49206.
