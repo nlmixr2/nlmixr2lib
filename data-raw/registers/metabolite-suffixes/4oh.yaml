@@ -1,0 +1,15 @@
+names:
+- 4oh
+role: '4-hydroxy metabolite of the parent drug: 4-hydroxy duloxetine (4-HD) for duloxetine
+  (Ngo 2020). Member of the positional-hydroxy family (`2oh` / `3oh` / `5oh` / `7oh`
+  / `8oh` / `9oh` / `11oh`); the parent drug of the model disambiguates.'
+example_models:
+- Ngo_2020_duloxetine_rat.R
+- Ngo_2020_duloxetine_human.R
+notes: Suffix starts with a digit; the convention check matches on `endsWith(name,
+  "_<metab>")` rather than treating the metabolite name as an R identifier. Distinct
+  from `4ohctx` (4-hydroxycyclophosphamide) and `4ohdcf` (a diclofenac metabolite),
+  which are full abbreviated metabolite names rather than bare positional-hydroxy
+  suffixes.
+gloss: canonical 4-hydroxy metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

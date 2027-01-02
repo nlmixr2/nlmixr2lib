@@ -1,0 +1,610 @@
+---
+title: "Propolis + duloxetine interaction (Ngo 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propolis + duloxetine interaction (Ngo 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20200320)
+```
+
+# Model and source
+
+Ngo 2020 contributes **two** model files to `nlmixr2lib`, and this single
+vignette validates both:
+
+* `Ngo_2020_duloxetine_rat` -- the population PK fit in rats, in its native
+  per-kilogram form, where the propolis effect was actually estimated.
+* `Ngo_2020_duloxetine_human` -- the same structure with the disposition
+  parameters extrapolated to a 70 kg human, which is what the paper uses to
+  predict the clinical drug-drug interaction.
+
+Both describe duloxetine (DLX) and its major metabolite 4-hydroxy duloxetine
+(4-HD) jointly, and both carry a propolis (PPL) dose covariate that inhibits the
+CYP1A2-mediated conversion of DLX to 4-HD.
+
+* Citation: `r rxode2::rxode(readModelDb("Ngo_2020_duloxetine_human"))$reference`
+* Article: <https://doi.org/10.3390/ijms21051862>
+
+```{r load-models}
+mod_human <- rxode2::rxode(readModelDb("Ngo_2020_duloxetine_human"))
+mod_rat   <- rxode2::rxode(readModelDb("Ngo_2020_duloxetine_rat"))
+```
+
+# Population
+
+Duloxetine is a serotonin-noradrenaline reuptake inhibitor, rapidly and
+extensively metabolised by CYP1A2 (and to a lesser extent CYP2D6) to 4-HD, which
+is pharmacologically inactive. Propolis, a honeybee resin sold as a health
+supplement, inhibits CYP1A2, so a pharmacokinetic interaction is expected when
+the two are taken together.
+
+**No human PK data were fitted.** The entire parameter set descends from 18
+Sprague-Dawley rats (three groups of six) that received a single oral DLX
+40 mg/kg dose with 0, 500 or 1500 mg/kg co-administered propolis, with plasma DLX
+and 4-HD sampled over 24 h (Ngo 2020 Section 4.2). Those estimates were
+extrapolated to a 70 kg human -- volumes by simple allometry, clearances by
+liver-blood-flow scaling -- and used to simulate clinical DLX/propolis regimens.
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Ngo_2020_duloxetine_human"))$meta$population
+str(pop, max.level = 1)
+```
+
+# Model structure
+
+Both models share the structure of Ngo 2020 Figure 1: a joint one-compartment
+disposition model for DLX and 4-HD with first-order absorption and first-order
+elimination, in which DLX is converted to 4-HD by **two** routes.
+
+| Route | Where | Kinetics |
+|---|---|---|
+| Pre-systemic (first-pass) | at the depot, on absorption | fraction `Fpm` of the absorbed dose becomes 4-HD; the complementary `1 - Fpm` reaches DLX central |
+| Systemic | in plasma | DLX is cleared to 4-HD by the metabolic-formation clearance `CLpm` (and non-metabolically by `CLp`) |
+
+Propolis inhibits **both** routes through Michaelis-Menten / Imax terms in the
+co-administered propolis dose (Ngo 2020 Equations 1-2), with the dose in mg/kg:
+
+$$\mathrm{CLpm} = \mathrm{TVCLpm}\times\left(1 - I_{\max,\mathrm{CLpm}}\,
+  \frac{D_{\mathrm{PPL}}}{D_{\mathrm{PPL}} + \mathrm{ID50_{CLpm}}}\right),\qquad
+  \mathrm{Fpm} = \mathrm{TVFpm}\times\left(1 - I_{\max,\mathrm{Fpm}}\,
+  \frac{D_{\mathrm{PPL}}}{D_{\mathrm{PPL}} + \mathrm{ID50_{Fpm}}}\right)$$
+
+with `imax_cl_met` = 1.00 (systemic conversion fully blocked at high propolis
+dose), `ed50_cl_met` = 276 mg/kg, `imax_fm` = 0.147 and `ed50_fm` = 538 mg/kg.
+Raising the propolis dose lowers both `Fpm` and `CLpm`, so **more** DLX and
+**less** 4-HD appear -- the interaction the paper reports.
+
+The `ID50` values are in mg/kg (the rat dosing unit), so the human model receives
+the clinical daily propolis dose divided by the 70 kg reference body weight: the
+0, 5000 and 15,000 mg/day regimens enter as 0, 71.43 and 214.29 mg/kg.
+
+```{r dosing-helper}
+# One DLX regimen -> a depot dosing record plus observations, carrying the
+# constant propolis-dose covariate (in mg/kg). For the human model the dose goes
+# to `depot`, which has a 2 h enteric-coating lag built into the model.
+dlx_events <- function(dose, ndose, ii, obs_times, dppl, wt = NULL) {
+  rep_args <- if (ndose > 1) list(ii = ii, addl = ndose - 1) else list()
+  # The model has two endpoints (Cc for DLX and Cc_4oh for 4-HD), both already
+  # defined by the `Cc ~ ...` / `Cc_4oh ~ ...` lines in the model file, so a
+  # multi-endpoint solve needs each observation mapped to an endpoint. Sampling
+  # the `Cc` endpoint suffices: rxode2 returns BOTH output columns (Cc and
+  # Cc_4oh) at every sampled time, because each is an algebraic function of the
+  # states. (Leaving the observation `cmt` unset fails for a multi-endpoint
+  # model; naming the ODE state `central` maps to no endpoint.)
+  ev <- do.call(rxode2::et, c(list(amt = dose, cmt = "depot"), rep_args)) |>
+    rxode2::et(obs_times, cmt = "Cc")
+  d <- as.data.frame(ev)
+  d$DOSE_PROPOLIS_MGKG <- dppl
+  if (!is.null(wt)) d$WT <- wt
+  d
+}
+
+# Propolis daily mg -> mg/kg for the 70 kg human (Ngo 2020 Section 4.6).
+ppl_mgkg <- function(mg_per_day) mg_per_day / 70
+```
+
+# Source trace
+
+Every value in both model files, with its location in Ngo 2020.
+
+```{r source-trace, echo = FALSE}
+src <- tibble::tribble(
+  ~Quantity,                         ~`Rat value`,    ~`Human value`,  ~`Source location`,
+  "Ka",                              "1.35 1/h",      "0.687 1/h",     "Table 2 (rat); Table 3 / Eq. 4 (human)",
+  "Tlag (enteric coat)",             "--",            "2 h (fixed)",   "Discussion; FDA Cymbalta label [17]",
+  "CLp (non-metabolic)",             "1.97 L/h/kg",   "34.1 L/h",      "Table 2 (rat); Table 3 / Eq. 12 LBF",
+  "CLpm (systemic formation)",       "1.26 L/h/kg",   "21.8 L/h",      "Table 2 (rat); Table 3 / Eq. 12 LBF",
+  "Vp (DLX central)",                "14.6 L/kg",     "1022 L",        "Table 2 (rat); Table 3 / Eq. 11 allometry",
+  "CLm (4-HD clearance)",            "12.3 L/h/kg",   "212 L/h",       "Table 2 (rat); Table 3 / Eq. 12 LBF",
+  "Vm (4-HD volume)",                "84.2 L/kg",     "5894 L",        "Table 2 (rat); Table 3 allometry",
+  "Fpm (pre-systemic fraction)",     "0.589",         "same",          "Table 2; Eq. 8",
+  "Imax on CLpm",                    "1.00 (fixed)",  "same",          "Table 2; Eq. 1 / 9",
+  "ID50 on CLpm",                    "276 mg/kg",     "same",          "Table 2; Eq. 1",
+  "Imax on Fpm",                     "0.147",         "same",          "Table 2; Eq. 2",
+  "ID50 on Fpm",                     "538 mg/kg",     "same",          "Table 2; Eq. 2",
+  "IIV CLp",                         "7.90 % CV",     "same",          "Table 2; Section 4.6",
+  "Proportional error (DLX)",        "19.9 %",        "same",          "Table 2",
+  "Proportional error (4-HD)",       "24.0 %",        "same",          "Table 2",
+  "BW human / BW rat",               "--",            "70 kg",         "Section 4.5, Eq. 11",
+  "LBF rat / LBF human",             "85 mL/min/kg",  "21 mL/min/kg",  "Section 4.5, Eq. 12 (Ward & Smith [27])"
+)
+knitr::kable(src, caption = "Source trace for Ngo_2020_duloxetine_rat and Ngo_2020_duloxetine_human.")
+```
+
+## The extrapolation reproduces exactly
+
+Ngo 2020 Equations 11 (allometry, exponent 1.00) and 12 (liver-blood-flow
+scaling) are arithmetic, so the human column of Table 3 can be recomputed from
+the rat column of Table 2 and checked to the printed precision.
+
+```{r check-extrapolation}
+bw_human <- 70                                # Ngo 2020 Section 4.5
+lbf_human <- 21; lbf_rat <- 85               # mL/min/kg, Ngo 2020 Eq. 12
+
+extrap <- tibble::tibble(
+  Parameter = c("CLp", "CLpm", "CLm", "Vp", "Vm"),
+  Rat       = c(1.97, 1.26, 12.3, 14.6, 84.2),
+  Method    = c("LBF", "LBF", "LBF", "allometry", "allometry"),
+  Published = c(34.1, 21.8, 212, 1022, 5894)
+) |>
+  dplyr::mutate(
+    Recomputed = ifelse(
+      Method == "LBF",
+      Rat * (lbf_human / lbf_rat) * bw_human,   # Eq. 12, per-kg -> absolute
+      Rat * bw_human                            # Eq. 11 (exponent 1.00)
+    ),
+    `% diff` = 100 * (Recomputed - Published) / Published
+  )
+knitr::kable(extrap, digits = c(0, 2, 0, 0, 1, 2))
+
+stopifnot(all(abs(extrap$`% diff`) < 0.5))
+```
+
+Both scaling routes reproduce the published human values to better than 0.5 %,
+confirming the transcription of the rat estimates, the 70 kg reference weight,
+and the liver-blood-flow constants simultaneously.
+
+# Human single-dose replication (Ngo 2020 Table 4)
+
+This is the first structural check. With variability switched off, the model must
+reproduce the paper's predicted single-dose DLX `Cmax`, `AUC(0-t)` and terminal
+half-life for 40 and 60 mg.
+
+```{r single-dose}
+nca_window <- function(d, t0, t1) {
+  w <- d[d$time >= t0 & d$time <= t1, ]
+  list(
+    cmax = max(w$Cc),
+    tmax = w$time[which.max(w$Cc)] - t0,
+    auc  = sum(diff(w$time) * (utils::head(w$Cc, -1) + utils::tail(w$Cc, -1)) / 2)
+  )
+}
+
+grid_sd <- sort(unique(c(seq(0, 96, by = 0.02))))
+tv_human <- rxode2::zeroRe(mod_human)
+
+sd <- lapply(c(40, 60), function(dose) {
+  s <- rxode2::rxSolve(tv_human, dlx_events(dose, 1, 24, grid_sd, 0),
+                       omega = NA, sigma = NA, returnType = "data.frame")
+  stopifnot(!anyNA(s$Cc))
+  w <- nca_window(s, 0, 96)
+  tibble::tibble(dose = dose, cmax = w$cmax, auc = w$auc)
+}) |> dplyr::bind_rows()
+
+published_sd <- tibble::tibble(
+  dose = c(40, 60),
+  cmax = c(12.9, 19.4),    # Ngo 2020 Table 4 single-dose
+  auc  = c(294, 441)
+)
+
+sd_cmp <- dplyr::inner_join(sd, published_sd, by = "dose",
+                            suffix = c("_sim", "_pub")) |>
+  dplyr::transmute(
+    `DLX dose (mg)` = dose,
+    `Cmax sim` = cmax_sim, `Cmax pub` = cmax_pub,
+    `Cmax % diff` = 100 * (cmax_sim - cmax_pub) / cmax_pub,
+    `AUC sim` = auc_sim, `AUC pub` = auc_pub,
+    `AUC % diff` = 100 * (auc_sim - auc_pub) / auc_pub
+  )
+knitr::kable(sd_cmp, digits = 1,
+             caption = "Single-dose DLX, typical value vs Ngo 2020 Table 4. Cmax in ng/mL, AUC(0-t) over 96 h in ng*h/mL.")
+
+stopifnot(
+  # A mis-transcribed clearance, dose, absorption split or unit conversion moves
+  # these by tens of percent.
+  all(abs(sd_cmp$`Cmax % diff`) < 2),
+  all(abs(sd_cmp$`AUC % diff`) < 2)
+)
+```
+
+## Two exact internal identities
+
+Because DLX disposition is one-compartment and does not depend on the metabolite,
+two closed-form quantities can be checked tightly against the model's own solve.
+
+The **terminal half-life** is $\ln 2 \times V_p / (CLp + CLpm)$, where `CLpm`
+carries the propolis inhibition. This pins the clearance and volume values and
+the propolis dose conversion at once.
+
+```{r identity-thalf}
+thalf_theory <- function(dppl) {
+  clpm <- 21.8 * (1 - 1.00 * dppl / (dppl + 276))
+  log(2) * 1022 / (34.1 + clpm)
+}
+thalf <- tibble::tibble(
+  `PPL (mg/day)` = c(0, 5000, 15000),
+  `t1/2 theory` = vapply(ppl_mgkg(c(0, 5000, 15000)), thalf_theory, numeric(1)),
+  `t1/2 published` = c(12.7, 13.8, 15.3)   # Ngo 2020 Table 4
+)
+knitr::kable(thalf, digits = 2,
+             caption = "DLX terminal half-life (h) vs Ngo 2020 Table 4.")
+
+stopifnot(all(abs(thalf$`t1/2 theory` - thalf$`t1/2 published`) < 0.1))
+```
+
+The **steady-state AUC over one dosing interval** equals
+$\mathrm{Dose}\times(1 - \mathrm{Fpm}) / (CLp + CLpm)$ (in ng\*h/mL after the
+mg -> ng/mL conversion), independent of the absorption rate or the dosing
+frequency. Both `Fpm` and `CLpm` fall as propolis rises, so this single
+expression captures the whole AUC interaction.
+
+```{r identity-aucss}
+auc_ss_theory <- function(dose, dppl) {
+  fpm  <- 0.589 * (1 - 0.147 * dppl / (dppl + 538))
+  clpm <- 21.8  * (1 - 1.00  * dppl / (dppl + 276))
+  dose * (1 - fpm) / (34.1 + clpm) * 1000
+}
+aucss <- tidyr::expand_grid(dose = c(40, 60), ppl = c(0, 5000, 15000)) |>
+  dplyr::mutate(
+    theory = mapply(function(d, p) auc_ss_theory(d, ppl_mgkg(p)), dose, ppl),
+    # Ngo 2020 Table 4 AUCss (identical for once- and twice-daily, since AUCss
+    # is over one interval and scales with the per-interval dose... -- see note).
+    published = c(294, 328, 376, 441, 492, 561)
+  )
+knitr::kable(aucss, digits = 1,
+             caption = "Steady-state AUC over one dosing interval (ng*h/mL) vs Ngo 2020 Table 4 (once-daily rows).")
+
+stopifnot(all(abs(aucss$theory - aucss$published) / aucss$published < 0.01))
+```
+
+# Human steady-state replication of the interaction (Table 4, Figure 6)
+
+The full simulation reproduces the steady-state `Cmax,ss` and `AUCss` for every
+DLX/propolis scenario of Table 4, and therefore the percentage increases that
+are the paper's headline result.
+
+```{r steady-state}
+ss_metrics <- function(dose, ii, dppl_mg) {
+  ndose <- ceiling(10 * 24 / ii)
+  grid <- sort(unique(c(seq(0, ii, by = 0.02),
+                        seq(9 * 24, 9 * 24 + ii, by = 0.02))))
+  s <- rxode2::rxSolve(tv_human, dlx_events(dose, ndose, ii, grid, ppl_mgkg(dppl_mg)),
+                       omega = NA, sigma = NA, returnType = "data.frame")
+  stopifnot(!anyNA(s$Cc))
+  w <- nca_window(s, 9 * 24, 9 * 24 + ii)
+  tibble::tibble(cmax = w$cmax, auc = w$auc)
+}
+
+scen <- tidyr::expand_grid(
+  schedule = c("Once daily", "Twice daily"),
+  dose = c(40, 60),
+  ppl = c(0, 5000, 15000)
+) |>
+  dplyr::mutate(ii = ifelse(schedule == "Once daily", 24, 12))
+
+ss_sim <- scen |>
+  dplyr::rowwise() |>
+  dplyr::mutate(m = list(ss_metrics(dose, ii, ppl))) |>
+  tidyr::unnest(m) |>
+  dplyr::ungroup()
+
+# Ngo 2020 Table 4 Cmax,ss (ng/mL).
+ss_sim$cmax_pub <- c(18.2, 19.7, 21.9, 27.3, 29.6, 32.8,
+                     28.7, 31.6, 35.7, 43.0, 47.4, 53.6)
+
+ss_sim |>
+  dplyr::transmute(
+    Schedule = schedule, `DLX (mg)` = dose, `PPL (mg/day)` = ppl,
+    `Cmax,ss sim` = cmax, `Cmax,ss pub` = cmax_pub,
+    `% diff` = 100 * (cmax - cmax_pub) / cmax_pub
+  ) |>
+  knitr::kable(digits = 1,
+               caption = "Steady-state Cmax,ss vs Ngo 2020 Table 4 (ng/mL).")
+
+stopifnot(all(abs(100 * (ss_sim$cmax - ss_sim$cmax_pub) / ss_sim$cmax_pub) < 2))
+```
+
+```{r ddi-percent}
+ddi <- ss_sim |>
+  dplyr::group_by(schedule, dose) |>
+  dplyr::mutate(
+    `Cmax increase sim (%)` = 100 * (cmax / cmax[ppl == 0] - 1),
+    `AUC increase sim (%)`  = 100 * (auc  / auc[ppl == 0]  - 1)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::filter(ppl > 0) |>
+  dplyr::transmute(Schedule = schedule, `DLX (mg)` = dose, `PPL (mg/day)` = ppl,
+                   `Cmax increase sim (%)`, `AUC increase sim (%)`)
+knitr::kable(ddi, digits = 1,
+             caption = "Propolis effect on DLX steady-state exposure (simulated).")
+
+# Published increases (Ngo 2020 Table 4 / Section 2.5): AUC +11.6 % and +28.0 %
+# for both schedules; Cmax +8.35 % / +20.2 % (once daily) and +10.2 % / +24.6 %
+# (twice daily).
+pub_cmax_inc <- c(8.35, 20.2, 8.35, 20.2, 10.2, 24.6, 10.2, 24.6)
+pub_auc_inc  <- rep(c(11.6, 28.0), 4)
+stopifnot(
+  all(abs(ddi$`Cmax increase sim (%)` - pub_cmax_inc) < 1),
+  all(abs(ddi$`AUC increase sim (%)`  - pub_auc_inc)  < 1)
+)
+```
+
+# Figure 2: propolis inhibition curves
+
+Ngo 2020 Figure 2 plots the predicted conversion fractions `Fpm` and the relative
+`CLpm` against the co-administered propolis dose. These are the two Imax curves
+evaluated directly.
+
+```{r figure2, fig.cap = "Replicates Figure 2 of Ngo 2020: propolis inhibition of the pre-systemic fraction Fpm and the systemic formation clearance CLpm (expressed relative to its propolis-free value), against propolis dose in mg/kg."}
+dose_grid <- seq(0, 1500, by = 10)
+inh <- tibble::tibble(
+  dose = dose_grid,
+  Fpm = 0.589 * (1 - 0.147 * dose / (dose + 538)),
+  `CLpm / TVCLpm` = 1 - 1.00 * dose / (dose + 276)
+) |>
+  tidyr::pivot_longer(-dose, names_to = "quantity", values_to = "value")
+
+ggplot(inh, aes(dose, value, colour = quantity)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Propolis dose (mg/kg)", y = "Value", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+# Virtual cohort and 4-HD profiles (Figure 5)
+
+The only inter-individual variability in the model is a 7.90 % CV on the
+non-metabolic DLX clearance, so the cohort band is tight. 200 subjects per arm is
+ample.
+
+```{r cohort}
+n_sub <- 200                                   # per arm; cap is 200
+grid_pop <- seq(0, 48, by = 0.25)
+
+sim_pop <- lapply(c(40, 60), function(dose) {
+  ev <- dlx_events(dose, 1, 24, grid_pop, 0)
+  s <- rxode2::rxSolve(mod_human, ev, nSub = n_sub, returnType = "data.frame")
+  s$dose <- dose
+  s
+}) |>
+  dplyr::bind_rows()
+stopifnot(!anyNA(sim_pop$Cc), !anyNA(sim_pop$Cc_4oh))
+
+band <- sim_pop |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(
+    DLX = mean(Cc), `4-HD` = mean(Cc_4oh), .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(DLX, `4-HD`), names_to = "analyte", values_to = "conc")
+```
+
+```{r figure5, fig.cap = "Replicates Figure 5 of Ngo 2020: mean extrapolated DLX and 4-HD plasma profiles after a single 40 or 60 mg oral DLX dose in humans."}
+ggplot(band, aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~dose, labeller = labeller(dose = \(x) paste(x, "mg DLX"))) +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+NCA on the single-dose DLX cohort, grouped by DLX dose, computed with `PKNCA`.
+
+```{r pknca}
+# PKNCA reserves the column name `dose`, so the DLX dose level is carried as
+# `doselvl` for grouping.
+conc_nca <- sim_pop |>
+  dplyr::mutate(id = paste(dose, sim.id), doselvl = dose) |>
+  dplyr::select(id, doselvl, time, Cc) |>
+  dplyr::group_by(id) |>
+  # Keep the time-zero row and the post-peak tail; never filter time > 0.
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+stopifnot(!anyNA(conc_nca$Cc), all(conc_nca$Cc >= -1e-6 * max(conc_nca$Cc)))
+
+dose_nca <- conc_nca |>
+  dplyr::distinct(id, doselvl) |>
+  dplyr::mutate(time = 0, amt = doselvl)
+
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | doselvl + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | doselvl + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 48,
+                         cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE)
+))
+summary(res)
+```
+
+## Comparison against the published NCA
+
+```{r nca-comparison}
+sim_nca <- as.data.frame(res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(doselvl, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+  dplyr::mutate(group = paste(doselvl, "mg")) |>
+  dplyr::select(group, PPTESTCD, PPORRES)
+
+ref_nca <- tibble::tibble(
+  group   = c("40 mg", "60 mg"),
+  cmax    = c(12.9, 19.4),      # Ngo 2020 Table 4
+  auclast = c(294, 441)
+)
+
+tbl <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, ref_nca,
+  by    = "group",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL")
+)
+knitr::kable(tbl, digits = 1,
+             caption = "Simulated cohort means vs Ngo 2020 Table 4 (single-dose).")
+attr(tbl, "footnote")
+```
+
+```{r assert-nca}
+nca_chk <- ref_nca |>
+  tidyr::pivot_longer(-group, names_to = "PPTESTCD", values_to = "Reference") |>
+  dplyr::inner_join(sim_nca, by = c("group", "PPTESTCD")) |>
+  dplyr::mutate(`% diff` = 100 * (PPORRES - Reference) / Reference)
+
+pct <- abs(nca_chk$`% diff`)
+stopifnot(
+  # Centre: cohort means track the typical-value Table 4 numbers; IIV is small.
+  stats::median(pct) < 5,
+  stats::quantile(pct, 0.9) < 10
+)
+```
+
+# The rat model
+
+The rat model is the same structure with the per-kilogram estimates, no
+enteric-coating lag, and the propolis effect as it was actually estimated. Because
+both the dose (mg/kg) and the disposition parameters (L/h/kg, L/kg) scale linearly
+with body weight, the predicted concentration profile is **independent of the
+rat's weight**.
+
+```{r rat-profiles, fig.cap = "Rat DLX and 4-HD typical-value profiles after a single 40 mg/kg oral DLX dose with 0, 500 or 1500 mg/kg propolis. Propolis raises DLX and lowers 4-HD, as in Ngo 2020 Figure 4."}
+wt_rat <- 0.25                                    # reasonable SD-rat default
+t_obs_rat <- seq(0, 24, by = 0.1)
+tv_rat <- rxode2::zeroRe(mod_rat)
+
+rat <- lapply(c(0, 500, 1500), function(dppl) {
+  s <- rxode2::rxSolve(
+    tv_rat, dlx_events(40 * wt_rat, 1, 24, t_obs_rat, dppl, wt = wt_rat),
+    omega = NA, sigma = NA, returnType = "data.frame"
+  )
+  stopifnot(!anyNA(s$Cc))
+  s$ppl <- dppl
+  s
+}) |> dplyr::bind_rows()
+
+rat_long <- rat |>
+  dplyr::select(time, ppl, DLX = Cc, `4-HD` = Cc_4oh) |>
+  tidyr::pivot_longer(c(DLX, `4-HD`), names_to = "analyte", values_to = "conc")
+
+ggplot(rat_long, aes(time, conc, colour = factor(ppl))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)",
+       colour = "Propolis (mg/kg)") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+```{r rat-ddi-direction}
+# The mechanism, checked rather than asserted in prose: propolis must raise DLX
+# Cmax and lower 4-HD Cmax monotonically.
+rat_cmax <- rat |>
+  dplyr::group_by(ppl) |>
+  dplyr::summarise(dlx = max(Cc), hd = max(Cc_4oh), .groups = "drop") |>
+  dplyr::arrange(ppl)
+knitr::kable(rat_cmax, digits = 0,
+             caption = "Rat Cmax (ng/mL) by propolis dose: DLX rises, 4-HD falls.")
+
+stopifnot(
+  all(diff(rat_cmax$dlx) > 0),   # DLX Cmax increases with propolis
+  all(diff(rat_cmax$hd)  < 0)    # 4-HD Cmax decreases with propolis
+)
+```
+
+```{r rat-weight-invariance}
+# Weight-invariance of the per-kilogram parameterisation, checked: doubling the
+# rat's weight and its mg/kg dose leaves the profile unchanged (relative scale,
+# since the solver tolerance sets the floor).
+rat_prof <- function(wt) {
+  s <- rxode2::rxSolve(
+    tv_rat, dlx_events(40 * wt, 1, 24, seq(0, 24, by = 0.5), 0, wt = wt),
+    omega = NA, sigma = NA, returnType = "data.frame"
+  )
+  s$Cc
+}
+rel_diff <- with(list(a = rat_prof(0.25), b = rat_prof(0.50)),
+                 max(abs(a - b) / pmax(a, 1e-8)))
+rel_diff
+stopifnot(rel_diff < 1e-4)
+```
+
+# Assumptions and deviations
+
+* **No human data were fitted.** Every human disposition parameter is an
+  allometric or liver-blood-flow transform of a rat estimate, `Ka` is a
+  prediction from a literature human `Tmax`, and the propolis effects, IIV and
+  residual error are assumed identical to the rat fit (Ngo 2020 Section 4.6).
+  Treat the human model as a published extrapolation, not a human popPK fit. The
+  RSE figures in Ngo 2020 Table 2 describe the *rat* estimates; the additional,
+  unquantified error of the interspecies scaling is not represented anywhere.
+* **Propolis dose enters in mg/kg.** The `ID50` values (276 and 538 mg/kg) were
+  estimated against the rat mg/kg doses, so the human daily propolis regimen must
+  be divided by 70 kg before it reaches the model. Supplying mg/day directly
+  would under-predict the interaction by a factor of 70. This conversion is the
+  one non-obvious step in using the human model and is encoded in the
+  `ppl_mgkg()` helper above.
+* **Mass-based 1:1 conversion, no molecular-weight correction.** The 4-HD
+  compartment receives DLX converted at the pre-systemic and systemic routes
+  without a DLX/4-HD molecular-weight ratio, matching the paper's apparent
+  parameterisation (`CLm/Fm`, `Vm/Fm`). The 4-HD concentrations are therefore in
+  DLX-equivalent mass units; the paper reports no numeric 4-HD targets, only the
+  profiles of Figures 4-5.
+* **`Fpm` uses a log transform, not a logit.** `lfm <- log(0.589)` keeps the
+  canonical `fm` name. Neither model places an eta on it, so the inhibited
+  fraction stays in `[0, 1]`; a user adding IIV to `Fpm` should switch to a logit
+  transform first.
+* **`Imax` on `CLpm` is fixed at 1.00.** Ngo 2020 Table 2 prints a blank RSE and
+  a degenerate bootstrap 95 % CI `[1.00, 1.00]` across 1000 replicates for
+  `Emax_CLpm`, which identifies it as held constant (complete inhibition of
+  systemic conversion at high propolis dose). It is encoded with `fixed()`.
+* **Body weight enters the rat model as a unit conversion.** Ngo 2020 reports the
+  rat parameters per kilogram, so `WT` multiplies them with an exponent of
+  exactly 1 -- the meaning of the printed units, not an estimated allometric
+  relationship, and consistent with the exponent 1.00 Equation 11 uses. The human
+  model carries no `WT` covariate because its parameters are already absolute for
+  a 70 kg subject.
+* **The 2 h enteric-coating lag is human-only and fixed.** Ngo 2020 takes the
+  median 2 h absorption lag from the FDA Cymbalta label (reference [17]); it is a
+  literature constant, so it is `fixed()`. The rat formulation had no such coating
+  and no lag.
+
+# Errata
+
+* **`Ka` disagrees between Table 3 (0.687 1/h) and the Discussion (0.697 1/h).**
+  Both models use the Table 3 value, which is self-consistent with the other
+  printed quantities: solving Ngo 2020 Equation 4,
+  `Tmax = (ln Ka - ln Ke)/(Ka - Ke)`, with the Table 3 `Ke = 0.0547` 1/h and the
+  stated `Tmax = 4 h` gives `Ka = 0.687`, whereas 0.697 does not close the
+  equation. The two values differ by 1.5 % and move no result in this vignette.
+* **Table 3 prints "CLm/Fm" twice; the second row is `Vm/Fm`.** Table 3 lists
+  `CLm/Fm = 212 L/h` and then a second `CLm/Fm = 5894 L/h`. The second value has
+  volume units and equals the rat `Vm/Fm` (84.2 L/kg) times 70 kg, so it is the
+  apparent 4-HD volume, mislabelled. The model uses 5894 L as `Vm/Fm`.
+* **AUCss is reported per dosing interval, so it is identical for once- and
+  twice-daily dosing at the same per-dose amount.** Ngo 2020 Table 4 gives the
+  same `AUCss` (294, 328, 376 for 40 mg) for both schedules, because `AUCss` is
+  taken over one interval and the per-interval dose is the same; only `Cmax,ss`
+  differs with schedule. The vignette's AUC identity is checked against the
+  once-daily rows, which apply equally to the twice-daily interval.
+* **One twice-daily 60 mg AUCss cell reads 564 rather than 561.** Ngo 2020
+  Table 4 prints `AUCss = 561` for once-daily 60 mg + 15,000 mg propolis but
+  `564` for the corresponding twice-daily cell, though the two should match
+  (AUCss is per interval). The model reproduces 561; the 564 is taken as a
+  typographical slip of 0.5 %.
+```
+

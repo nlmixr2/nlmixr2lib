@@ -1,0 +1,25 @@
+names:
+- DOSE_PROPOLIS_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The co-administered propolis (PPL) dose on the current dose record, expressed
+  as the equivalent amount of natural propolis normalised to body weight (mg/kg). Per-dose-record
+  covariate.
+example_models:
+- Ngo_2020_duloxetine_rat.R
+- Ngo_2020_duloxetine_human.R
+notes: 'Well-formed member of the auto-approved `DOSE_<AGENT>_<UNITS>` family (cf.
+  `DOSE_CARBOPLATIN_MGKG`, `DOSE_RIFAMPICIN_MGKG`). Drives the two Michaelis-Menten
+  / Imax inhibition terms by which propolis, a CYP1A2 inhibitor, reduces duloxetine
+  metabolism to 4-hydroxy duloxetine (Ngo 2020 Equations 1-2): on the systemic formation
+  clearance CLpm (`imax_cl_met = 1.00`, `ed50_cl_met = 276 mg/kg`) and on the pre-systemic
+  conversion fraction Fpm (`imax_fm = 0.147`, `ed50_fm = 538 mg/kg`). The ID50 values
+  are in mg/kg (rat units), so in the human model the clinical daily propolis regimen
+  (0, 5000 or 15,000 mg/day) is supplied here after dividing by the 70 kg reference
+  body weight (0, 71.43 or 214.29 mg/kg); supplying the mg/day figure directly would
+  under-predict the interaction by a factor of 70. In the rat model the three groups
+  received 0, 500 or 1500 mg/kg directly. The dose is the equivalent amount of natural
+  propolis (Ngo 2020 Section 4.2), not a weight of any single flavonoid constituent.'
+gloss: canonical for administered propolis dose per kilogram of body weight
+section: Per-paper additions
