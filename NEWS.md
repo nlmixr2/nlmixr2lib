@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2019 nasal glucagon (BAQSIMI) sponsor population PK / glucose indirect-response PD model (`FDA_2019_glucagon_pkpd`) and adult dose-response Emax model (`FDA_2019_glucagon_dr`), from the [NDA 210134 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/480_210134%20glucagon%20clinpharm%20prea.pdf) -- paediatric and adult patients with type 1 / type 2 diabetes (registers `GLU_BL`, `kout_exp_famp`, `kout_exp_thalf`, `glucosecfb`).
+- Add Kastl 2023 DTPA decorporation of americium ([doi:10.1007/s00411-023-01046-z](https://doi.org/10.1007/s00411-023-01046-z)) -- radiation-protection biokinetic QSP model in male Sprague-Dawley rats.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
