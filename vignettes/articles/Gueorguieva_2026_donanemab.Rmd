@@ -608,7 +608,7 @@ cd_subj <- data.frame(
   id = seq_len(n_cd),
   WT = pmin(pmax(rnorm(n_cd, 73.7, 15), 31.8), 157),
   AGE = pmin(pmax(rnorm(n_cd, 73.9, 6), 59), 86),
-  T_DIAG_AD = pmin(rgamma(n_cd, shape_richards = 1.5, rate = 1.5 / 1.4), 22.7),
+  T_DIAG_AD = pmin(rgamma(n_cd, shape = 1.5, rate = 1.5 / 1.4), 22.7),
   APOE4_CARRIER = rbinom(n_cd, 1, 0.662),
   SCORE_MMSE_HIGH = rbinom(n_cd, 1, 0.2),
   TAUPET_LOW = as.integer(tau_grp == "low"),
