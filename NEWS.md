@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jayakumar 2016 rifapentine exposure-response model for the sputum Xpert MTB/RIF cycle threshold ([doi:10.1128/JCM.01313-16](https://doi.org/10.1128/JCM.01313-16)) -- adults with smear-positive pulmonary tuberculosis (TBTC Study 29X).
+- Add Wu 2016 GSK2647544 population PK and Lp-PLA2 inhibition PK/PD model (`Wu_2016_GSK2647544`, [doi:10.5414/CP202565](https://doi.org/10.5414/CP202565)) -- healthy male volunteers.
 
 - Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 
