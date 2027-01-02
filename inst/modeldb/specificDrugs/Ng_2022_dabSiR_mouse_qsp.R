@@ -23,23 +23,16 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
   paper_specific_compartment_pattern <- "^(plasma_bound|tumor_unbound_|tumor_lipid_|tumor_albumin_|tumor_cellular_albumin_|tumor_target_|tumor_complex_)"
   paper_specific_parameters <- c(
     "nr",
-    "r_cap",
-    "r_krogh",
-    "d_unbound",
-    "d_albumin",
-    "p_unbound",
-    "p_albumin",
-    "eps_unbound",
-    "eps_albumin",
+    "diffusivity_unbound",
+    "diffusivity_albumin",
+    "permeability_unbound",
+    "permeability_albumin",
     "k_lipid_uptake",
     "log_dow",
     "f_neutral_lipid",
     "alb_conc",
-    "kon_albumin",
     "k_macropinocytosis",
-    "k_catabolism",
-    "k_bind_target",
-    "k_off_target"
+    "k_catabolism"
   )
   compartmentData <- list(
     central = list(analyte = "dab-SiR (unbound)", units = "uM", specimen = "plasma", verified = TRUE),
@@ -175,7 +168,7 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
   ini({
     # Spatial discretization and Krogh-cylinder geometry (Table S3)
     nr <- fixed(20); label("Number of radial Krogh-cylinder shells; numerical grid not printed in source (unitless)") # Method-of-lines shell count (not printed in Ng 2022; converged within ~1% of nr = 50)
-    r_cap <- fixed(15); label("Tumor capillary radius (um)") # Table S3, row R_cap = 15 um
+    r_capillary <- fixed(15); label("Tumor capillary radius (um)") # Table S3, row R_cap = 15 um
     r_krogh <- fixed(300); label("Krogh cylinder outer radius for poorly vascularized tumor (um)") # Table S3, row R_krogh = 300 um
 
     # Systemic PK and plasma protein binding (Tables S3 and S4)
@@ -185,12 +178,12 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
     kon_albumin <- fixed(1e6); label("Second-order drug-albumin association rate constant (1/(M*s))") # Table S3, row k_on,ALB = 10^6 M^-1 s^-1 * [ALB]
 
     # Interstitial transport and vascular permeability (Table S3)
-    d_unbound <- fixed(64e-7); label("Effective interstitial diffusivity of unbound drug (cm^2/s)") # Table S3, row D_eff,ub = 64 x 10^-7 cm^2 s^-1
-    d_albumin <- fixed(1e-7); label("Effective interstitial diffusivity of albumin-bound drug (cm^2/s)") # Table S3, row D_eff,ALB = 1 x 10^-7 cm^2 s^-1
-    p_unbound <- fixed(3e-4); label("Tumor vascular permeability of unbound drug (cm/s)") # Table S3, row P_ub = 3 x 10^-4 cm s^-1
-    p_albumin <- fixed(2e-7); label("Tumor vascular permeability of albumin-bound drug (cm/s)") # Table S3, row P_ALB = 2 x 10^-7 cm s^-1
-    eps_unbound <- fixed(0.4); label("Tumor interstitial void fraction for unbound drug (fraction)") # Table S3, row eps_unbound = 0.4
-    eps_albumin <- fixed(0.2); label("Tumor interstitial void fraction for albumin-bound drug (fraction)") # Table S3, row eps_bound = 0.2
+    diffusivity_unbound <- fixed(64e-7); label("Effective interstitial diffusivity of unbound drug (cm^2/s)") # Table S3, row D_eff,ub = 64 x 10^-7 cm^2 s^-1
+    diffusivity_albumin <- fixed(1e-7); label("Effective interstitial diffusivity of albumin-bound drug (cm^2/s)") # Table S3, row D_eff,ALB = 1 x 10^-7 cm^2 s^-1
+    permeability_unbound <- fixed(3e-4); label("Tumor vascular permeability of unbound drug (cm/s)") # Table S3, row P_ub = 3 x 10^-4 cm s^-1
+    permeability_albumin <- fixed(2e-7); label("Tumor vascular permeability of albumin-bound drug (cm/s)") # Table S3, row P_ALB = 2 x 10^-7 cm s^-1
+    void_frac_unbound <- fixed(0.4); label("Tumor interstitial void fraction for unbound drug (fraction)") # Table S3, row eps_unbound = 0.4
+    void_frac_albumin <- fixed(0.2); label("Tumor interstitial void fraction for albumin-bound drug (fraction)") # Table S3, row eps_bound = 0.2
 
     # Neutral-lipid partitioning and cellular albumin trafficking (Tables S3 and S4)
     k_lipid_uptake <- fixed(10); label("Partitioning rate constant into neutral lipid (1/min)") # Table S3, row k_lu = 10 min^-1
@@ -200,8 +193,8 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
     k_catabolism <- fixed(0.004); label("Drug release rate constant from cellular albumin-drug complex (1/min)") # Table S3, row k_catab = 0.004 min^-1
 
     # On-target BRAF V600E binding kinetics (Tables S3 and S4)
-    k_bind_target <- fixed(1.1e7); label("Second-order drug-BRAF association rate constant (1/(M*min))") # Table S3, row k_bind = 1.1 x 10^7 M^-1 min^-1; Table S4, col dab-SiR
-    k_off_target <- fixed(0.3); label("Drug-BRAF dissociation rate constant (1/min)") # Table S3, row k_off = 0.3 min^-1; Table S4, col dab-SiR, row k_off = 0.3 min^-1
+    kon_target <- fixed(1.1e7); label("Second-order drug-BRAF association rate constant (1/(M*min))") # Table S3, row k_bind = 1.1 x 10^7 M^-1 min^-1; Table S4, col dab-SiR
+    koff_target <- fixed(0.3); label("Drug-BRAF dissociation rate constant (1/min)") # Table S3, row k_off = 0.3 min^-1; Table S4, col dab-SiR, row k_off = 0.3 min^-1
     lrbase_target <- fixed(log(1)); label("Baseline BRAF target concentration in tumor (uM)") # Table S3, row [target] = 1 uM
 
     # Residual error (deterministic QSP; no residual error reported)
@@ -211,18 +204,18 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
     # Derived rate constants and unit conversions (all ODEs in uM, um, min)
     kel <- exp(lkel)
     rbase_target <- exp(lrbase_target)
-    l_rad <- r_krogh - r_cap
-    d_ub <- d_unbound * 60 * 1e8
-    d_alb <- d_albumin * 60 * 1e8
-    p_ub <- p_unbound * 60 * 1e4
-    p_alb <- p_albumin * 60 * 1e4
+    l_rad <- r_krogh - r_capillary
+    d_ub <- diffusivity_unbound * 60 * 1e8
+    d_alb <- diffusivity_albumin * 60 * 1e8
+    p_ub <- permeability_unbound * 60 * 1e4
+    p_alb <- permeability_albumin * 60 * 1e4
     k_on_alb <- kon_albumin * (alb_conc * 1e-6) * 60
     kd_alb <- alb_conc * fu / (1 - fu)
     k_off_alb <- k_on_alb * (kd_alb / alb_conc)
     k_lr <- k_lipid_uptake / (10^log_dow)
-    k_on <- k_bind_target * 1e-6
+    k_on <- kon_target * 1e-6
     # Exact cylindrical inner-face area ratio 2*pi*r_cap / (2*pi*r_1) for cell 1
-    area_ratio <- r_cap / (r_cap + 0.5 * l_rad / nr)
+    area_ratio <- r_capillary / (r_capillary + 0.5 * l_rad / nr)
 
     # Normalized radial grid u = (r - r_cap) / (r_krogh - r_cap) in [0, 1]
     grid(u, from = 0, to = 1, n = nr)
@@ -234,18 +227,18 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
     # Cylindrical Krogh-cylinder tumor reaction-diffusion PDEs (Table S2, y5-y10)
     d/dt(tumor_unbound[u]) <- d_ub * (
       d2u(tumor_unbound) / (l_rad^2) +
-        (1 / ((r_cap + l_rad * u) * l_rad)) * du(tumor_unbound, "central")
+        (1 / ((r_capillary + l_rad * u) * l_rad)) * du(tumor_unbound, "central")
     ) -
       f_neutral_lipid * (k_lipid_uptake * tumor_unbound[u] - k_lr * tumor_lipid[u]) -
       k_on_alb * tumor_unbound[u] + k_off_alb * tumor_albumin[u] +
       k_catabolism * tumor_cellular_albumin[u] + k_off_alb * tumor_cellular_albumin[u] -
-      k_on * tumor_unbound[u] * tumor_target[u] + k_off_target * tumor_complex[u]
+      k_on * tumor_unbound[u] * tumor_target[u] + koff_target * tumor_complex[u]
 
     d/dt(tumor_lipid[u]) <- k_lipid_uptake * tumor_unbound[u] - k_lr * tumor_lipid[u]
 
     d/dt(tumor_albumin[u]) <- d_alb * (
       d2u(tumor_albumin) / (l_rad^2) +
-        (1 / ((r_cap + l_rad * u) * l_rad)) * du(tumor_albumin, "central")
+        (1 / ((r_capillary + l_rad * u) * l_rad)) * du(tumor_albumin, "central")
     ) +
       k_on_alb * tumor_unbound[u] - k_off_alb * tumor_albumin[u] -
       k_macropinocytosis * tumor_albumin[u]
@@ -253,15 +246,15 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
     d/dt(tumor_cellular_albumin[u]) <- k_macropinocytosis * tumor_albumin[u] -
       k_catabolism * tumor_cellular_albumin[u] - k_off_alb * tumor_cellular_albumin[u]
 
-    d/dt(tumor_target[u]) <- -k_on * tumor_unbound[u] * tumor_target[u] + k_off_target * tumor_complex[u]
-    d/dt(tumor_complex[u]) <- k_on * tumor_unbound[u] * tumor_target[u] - k_off_target * tumor_complex[u]
+    d/dt(tumor_target[u]) <- -k_on * tumor_unbound[u] * tumor_target[u] + koff_target * tumor_complex[u]
+    d/dt(tumor_complex[u]) <- k_on * tumor_unbound[u] * tumor_target[u] - koff_target * tumor_complex[u]
 
     tumor_target[u](0) <- rbase_target
 
     # Capillary-wall Robin boundary conditions at u = 0 (r = r_cap; Fig. 4A, inward-flux sign)
     # Outer boundary u = 1 (r = r_krogh) defaults to zero flux (dC/dr = 0)
-    flux(tumor_unbound, u = 0) <- area_ratio * (p_ub / l_rad) * (central - tumor_unbound[u = 0] / eps_unbound)
-    flux(tumor_albumin, u = 0) <- area_ratio * (p_alb / l_rad) * (plasma_bound - tumor_albumin[u = 0] / eps_albumin)
+    flux(tumor_unbound, u = 0) <- area_ratio * (p_ub / l_rad) * (central - tumor_unbound[u = 0] / void_frac_unbound)
+    flux(tumor_albumin, u = 0) <- area_ratio * (p_alb / l_rad) * (plasma_bound - tumor_albumin[u = 0] / void_frac_albumin)
 
     # Derived observables: total/unbound plasma, proximal/distal/volume-averaged tumor drug and BRAF occupancy
     Cc <- central + plasma_bound
@@ -271,14 +264,14 @@ Ng_2022_dabSiR_mouse_qsp <- function() {
     Ctumor_dist <- tumor_unbound[u = 1] + f_neutral_lipid * tumor_lipid[u = 1] +
       tumor_albumin[u = 1] + tumor_cellular_albumin[u = 1] + tumor_complex[u = 1]
     Ctumor_mean <- integrate(
-      (r_cap + l_rad * u) * (tumor_unbound + f_neutral_lipid * tumor_lipid +
+      (r_capillary + l_rad * u) * (tumor_unbound + f_neutral_lipid * tumor_lipid +
         tumor_albumin + tumor_cellular_albumin + tumor_complex),
       u
-    ) * l_rad / (0.5 * (r_krogh^2 - r_cap^2))
+    ) * l_rad / (0.5 * (r_krogh^2 - r_capillary^2))
     occ_prox <- tumor_complex[u = 0] / rbase_target
     occ_dist <- tumor_complex[u = 1] / rbase_target
-    occ_mean <- integrate((r_cap + l_rad * u) * (tumor_complex / rbase_target), u) *
-      l_rad / (0.5 * (r_krogh^2 - r_cap^2))
+    occ_mean <- integrate((r_capillary + l_rad * u) * (tumor_complex / rbase_target), u) *
+      l_rad / (0.5 * (r_krogh^2 - r_capillary^2))
 
     Cc ~ prop(propSd)
   })

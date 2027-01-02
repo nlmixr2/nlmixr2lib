@@ -134,8 +134,8 @@ Every state and rate term is dimensionally consistent in units of `day`,
 ui$iniDf |>
   dplyr::transmute(
     Parameter = .data$name,
-    Value = signif(ifelse(grepl("^l", .data$name) & .data$name %in% c("ldelta", "lkel_virus"), exp(.data$est), .data$est), 6),
-    Scale = ifelse(.data$name %in% c("ldelta", "lkel_virus"), "log in ini()", "natural"),
+    Value = signif(ifelse(grepl("^l", .data$name) & .data$name %in% c("lkdeath_infected", "lkel_virus"), exp(.data$est), .data$est), 6),
+    Scale = ifelse(.data$name %in% c("lkdeath_infected", "lkel_virus"), "log in ini()", "natural"),
     Status = ifelse(.data$fix, "fixed", "estimated"),
     Label = .data$label
   ) |>
@@ -156,7 +156,7 @@ $$
 
 Consequently, $T(t)$, $T^*(t)$, and $V(t)$ must be completely invariant to
 changes in both the CD4 down-modulation timescale `t_cd4` and the recombination
-rate `rho_recomb`. In addition, for symmetric initial conditions
+rate `f_recombination_site`. In addition, for symmetric initial conditions
 $V_{11}(0) = V_{22}(0) = V_0$, the subpopulation symmetries noted in the
 Figure 3 caption ($T_1 = T_2$, $T_{11} = T_{22}$, $T_3 = T_4$, $T_{33} =
 T_{44}$, $T_{12} = 2 T_{11}$, $T_{34} = 2 T_{33}$, $V_{11} = V_{22}$, $V_{33} =
@@ -170,7 +170,7 @@ sim_base <- rxode2::rxSolve(ui, ev, method = "dop853", rtol = 1e-8, atol = 1e-10
   as.data.frame()
 sim_td <- rxode2::rxSolve(ui, ev, params = c(t_cd4 = 2.8), method = "dop853", rtol = 1e-8, atol = 1e-10) |>
   as.data.frame()
-sim_rho <- rxode2::rxSolve(ui, ev, params = c(rho_recomb = 1e-3), method = "dop853", rtol = 1e-8, atol = 1e-10) |>
+sim_rho <- rxode2::rxSolve(ui, ev, params = c(f_recombination_site = 1e-3), method = "dop853", rtol = 1e-8, atol = 1e-10) |>
   as.data.frame()
 
 stopifnot(
@@ -534,7 +534,7 @@ sim_f6_base <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1),
 sim_f6_td <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1, t_cd4 = 2.8),
                              method = "dop853", rtol = 1e-8, atol = 1e-10) |>
   as.data.frame()
-sim_f6_rho <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1, rho_recomb = 1e-3),
+sim_f6_rho <- rxode2::rxSolve(ui, ev_dense, params = c(cfp_yfp_reporter = 1, f_recombination_site = 1e-3),
                               method = "dop853", rtol = 1e-8, atol = 1e-10) |>
   as.data.frame()
 
@@ -607,7 +607,7 @@ ggplot(f6b_df, aes(p12_det, p4_det, colour = Curve)) +
   implements the general two-locus recombination probabilities of Equations
   5a-5f (Figures 2-4). Setting `cfp_yfp_reporter = 1` activates Equations 9a-9b
   for $R_3(12)$ and $R_4(12)$ (Figure 6) without duplicating the model file.
-* **Deterministic forward QSP model.** Only `rho_recomb` was estimated from
+* **Deterministic forward QSP model.** Only `f_recombination_site` was estimated from
   experimental data (Rhodes et al. 2005 single-round assay, Eq. 8, 95% CI 6-10
   crossovers per 9,700-nt genome); all other parameters are fixed literature
   values from in vitro HIV studies (Dixit & Perelson 2004/2005). No

@@ -51,25 +51,25 @@ Every parameter in `ini()` is fixed (`fixed()`) to its published value in Supple
 param_trace <- tibble::tribble(
   ~parameter, ~dabrafenib, ~dab_sir, ~encorafenib, ~units, ~source,
   "nr", "20", "20", "20", "unitless", "Method-of-lines shell count (not printed in Ng 2022; default 20 verified converged vs 40)",
-  "r_cap", "15", "15", "15", "um", "Table S3, row R_cap",
+  "r_capillary", "15", "15", "15", "um", "Table S3, row R_cap",
   "r_krogh", "300", "300", "300", "um", "Table S3, row R_krogh (poorly vascularized tumor)",
   "lkel (kel)", "log(0.03)", "log(0.004)", "log(0.012)", "1/min", "Table S3 (dab-SiR) and Table S4, row k_el,1",
   "fu", "0.004", "0.004", "0.014", "fraction", "Table S3 (f_u,dab) and Table S4, row f_u",
   "alb_conc", "500", "500", "500", "uM", "Table S3, row k_on,ALB note [ALB] = 500 uM",
   "kon_albumin", "1e6", "1e6", "1e6", "1/(M*s)", "Table S3, row k_on,ALB = 10^6 M^-1 s^-1 * [ALB]",
-  "d_unbound", "64e-7", "64e-7", "64e-7", "cm^2/s", "Table S3, row D_eff,ub",
-  "d_albumin", "1e-7", "1e-7", "1e-7", "cm^2/s", "Table S3, row D_eff,ALB",
-  "p_unbound", "3e-4", "3e-4", "3e-4", "cm/s", "Table S3, row P_ub",
-  "p_albumin", "2e-7", "2e-7", "2e-7", "cm/s", "Table S3, row P_ALB",
-  "eps_unbound", "0.4", "0.4", "0.4", "fraction", "Table S3, row eps_unbound",
-  "eps_albumin", "0.2", "0.2", "0.2", "fraction", "Table S3, row eps_bound",
+  "diffusivity_unbound", "64e-7", "64e-7", "64e-7", "cm^2/s", "Table S3, row D_eff,ub",
+  "diffusivity_albumin", "1e-7", "1e-7", "1e-7", "cm^2/s", "Table S3, row D_eff,ALB",
+  "permeability_unbound", "3e-4", "3e-4", "3e-4", "cm/s", "Table S3, row P_ub",
+  "permeability_albumin", "2e-7", "2e-7", "2e-7", "cm/s", "Table S3, row P_ALB",
+  "void_frac_unbound", "0.4", "0.4", "0.4", "fraction", "Table S3, row eps_unbound",
+  "void_frac_albumin", "0.2", "0.2", "0.2", "fraction", "Table S3, row eps_bound",
   "k_lipid_uptake", "10", "10", "10", "1/min", "Table S3, row k_lu",
   "log_dow", "3.65", "4.65", "2.6", "unitless", "Table S3 (dab-SiR) and Table S4, row log D_o:w",
   "f_neutral_lipid", "0.073", "0.073", "0.073", "fraction", "Table S3, row F_nl",
   "k_macropinocytosis", "0.001", "0.001", "0.001", "1/min", "Table S3, row k_mac",
   "k_catabolism", "0.004", "0.004", "0.004", "1/min", "Table S3, row k_catab",
-  "k_bind_target", "1.1e7", "1.1e7", "9.6e5", "1/(M*min)", "Table S3 (dab-SiR) and Table S4, row k_bind",
-  "k_off_target", "0.006", "0.3", "0.0004", "1/min", "Table S3 (dab-SiR) and Table S4, row k_off",
+  "kon_target", "1.1e7", "1.1e7", "9.6e5", "1/(M*min)", "Table S3 (dab-SiR) and Table S4, row k_bind",
+  "koff_target", "0.006", "0.3", "0.0004", "1/min", "Table S3 (dab-SiR) and Table S4, row k_off",
   "lrbase_target (rbase_target)", "log(1)", "log(1)", "log(1)", "uM", "Table S3, row [target] = 1 uM",
   "IV bolus y1(0)", "70", "70", "160", "uM", "Table S2 (bolus IC) and Table S4, row y1(t=0)",
   "propSd", "0", "0", "0", "fraction", "Deterministic QSP; no residual error reported"
@@ -326,14 +326,14 @@ sens_specs <- list(
   list(label = "r_krogh = 100 um", mods = list(r_krogh = 100)),
   list(label = "No lipid partitioning", mods = list(k_lipid_uptake = 0)),
   list(label = "log D_o:w = 4.8", mods = list(log_dow = 4.8)),
-  list(label = "D_eff = 2e-8 cm^2/s", mods = list(d_unbound = 2e-8)),
+  list(label = "D_eff = 2e-8 cm^2/s", mods = list(diffusivity_unbound = 2e-8)),
   list(label = "No albumin binding", mods = list(kon_albumin = 0)),
   list(label = "10x fu", mods = list(fu = 0.04)),
   list(label = "k_mac = 0", mods = list(k_macropinocytosis = 0)),
-  list(label = "1/15th k_off & k_on", mods = list(k_bind_target = 1.1e7 / 15, k_off_target = 0.006 / 15)),
-  list(label = "15x k_off & k_on", mods = list(k_bind_target = 1.1e7 * 15, k_off_target = 0.006 * 15)),
-  list(label = "1/15th k_off", mods = list(k_off_target = 0.006 / 15)),
-  list(label = "15x k_on", mods = list(k_bind_target = 1.1e7 * 15)),
+  list(label = "1/15th k_off & k_on", mods = list(kon_target = 1.1e7 / 15, koff_target = 0.006 / 15)),
+  list(label = "15x k_off & k_on", mods = list(kon_target = 1.1e7 * 15, koff_target = 0.006 * 15)),
+  list(label = "1/15th k_off", mods = list(koff_target = 0.006 / 15)),
+  list(label = "15x k_on", mods = list(kon_target = 1.1e7 * 15)),
   list(label = "4x slower t1/2", mods = list(lkel = log(0.03 / 4)))
 )
 
@@ -568,7 +568,7 @@ tumor_tbl |>
    * Table S5 and Figure 4F-H state in their captions that they compare against IV dabrafenib (Figure 4C), whereas Table S5's published baseline values (max proximal occupancy 0.57, max distal 0.17, distal/proximal peak ratio 0.22) correspond to the oral dabrafenib profile in Figure 4D rather than the IV profile in Figure 4C (whose heatmap reaches ~0.9-1.0 proximal occupancy).
    * Because the authors' MATLAB scripts were not published, the packaged models implement the printed equations and parameter values of Tables S2-S4 verbatim without tuning.
 2. **Capillary-wall Robin boundary-condition sign and cylindrical inner-face area factor:** Figure 4A prints $\partial C_i/\partial r|_{r_{cap}} = P_i (C_{pl,i} - \varepsilon_i^{-1} C_i) / D_i$ without the leading minus sign required by Fick's law for inward diffusive flux ($J_{in} = -D_i \partial C_i/\partial r|_{r_{cap}} = P_i(C_{pl,i} - \varepsilon_i^{-1} C_i)$). The packaged models apply the physically inward flux via `rxode2::flux()` scaled by the exact cylindrical inner-face area ratio $r_{cap} / (r_{cap} + \Delta r / 2)$ so mass balance is independent of mesh resolution.
-3. **Method-of-lines spatial grid (`nr = 20`):** Ng et al. (2022) solved the radial PDE by the method of lines in MATLAB R2017a without reporting the node count $N$, spacing, or boundary stencil. The packaged models discretize the normalized radial coordinate $u = (r - r_{cap}) / (r_{krogh} - r_{cap}) \in [0, 1]$ into `nr = fixed(20)` uniform shells ($\Delta r = 14.25\text{ um}$ at $R_{krogh} = 300\text{ um}$), verified above to agree within 2% of `nr = 40`. Users can change `nr`, `r_cap`, or `r_krogh` via `rxode2::ini()`.
+3. **Method-of-lines spatial grid (`nr = 20`):** Ng et al. (2022) solved the radial PDE by the method of lines in MATLAB R2017a without reporting the node count $N$, spacing, or boundary stencil. The packaged models discretize the normalized radial coordinate $u = (r - r_{cap}) / (r_{krogh} - r_{cap}) \in [0, 1]$ into `nr = fixed(20)` uniform shells ($\Delta r = 14.25\text{ um}$ at $R_{krogh} = 300\text{ um}$), verified above to agree within 2% of `nr = 40`. Users can change `nr`, `r_capillary`, or `r_krogh` via `rxode2::ini()`.
 4. **Albumin dissociation equilibrium and total-drug observable:** Table S3 reports $K_{D,ALB} = 2\text{ uM}$ ("from $f_u$ and $[\text{ALB}]$") for $f_u = 0.004$ and $[\text{ALB}] = 500\text{ uM}$. The models compute $K_{D,ALB} = [\text{ALB}] f_u / (1 - f_u)$ (`2.008 uM` for dabrafenib/dab-SiR; `7.099 uM` for encorafenib) so that equilibrium plasma unbound fraction matches Table S4's $f_u$ exactly. Total tumor drug concentration is computed as $y_5 + F_{nl} y_6 + y_7 + y_8 + y_{10}$ (weighting lipid-phase concentration $y_6$ by the neutral-lipid volume fraction $F_{nl} = 0.073$, matching the $-F_{nl}(k_{lu} y_5 - k_{lr} y_6)$ term in $dy_5/dt$). Interstitial albumin binding uses Table S2's printed $k_{on,ALB}$ in both blood and tissue.
 5. **Omitted oral, spherical-tumor, and in vitro cell-culture sub-models:** Four additional columns in Table S4 (mouse and human oral dabrafenib and encorafenib, used in Figures 4D-E, 8A-B, and S10C-D) could not be packaged because Table S2's oral absorption parameters (`k_abs1`, `k_abs2`, `T_max`, Gaussian dosing pulse mean $\mu$, `D_1`, and the units of `V_p`) are omitted from Tables S3-S4 (which instead list `k_el,1` and `k_el,2` without a mapping to Table S2). Likewise, the spherical avascular outer-boundary scaling (Figures 5A and 8A) and homogeneous cell-culture ODEs (Figure 6E) are not printed. Only the three completely parameterized IV-bolus Krogh-cylinder models are included.
 6. **Deterministic model and `rxode2` PDE requirement:** No inter-individual variability or residual error was estimated (`propSd = fixed(0)`). Native `grid()` PDE syntax requires `rxode2` PDE support (`>= 5.1.8.9000`).

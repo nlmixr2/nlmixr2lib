@@ -24242,3 +24242,33 @@ merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_urine_pct	urine_a
 merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_faeces_pct	faeces_americium_pct	place then species
 merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	dtpa_urine_pct	urine_dtpa_pct	place then species
 merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	dtpa_blood_pct	blood_dtpa_pct	place then species
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	eps_unbound	void_frac_unbound	tumour interstitial void fraction for unbound drug, as void_frac elsewhere
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	eps_albumin	void_frac_albumin	tumour interstitial void fraction for albumin-bound drug
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	d_unbound	diffusivity_unbound	interstitial diffusivity, as diffusivity_<x> elsewhere; a bare d_ says nothing
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	d_albumin	diffusivity_albumin	interstitial diffusivity of albumin-bound drug
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	p_unbound	permeability_unbound	vascular permeability, as permeability_<x> elsewhere; p_ reads as the registered p
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	p_albumin	permeability_albumin	vascular permeability of albumin-bound drug
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	r_cap	r_capillary	capillary radius, as the other Krogh-cylinder models name it
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	k_bind_target	kon_target	second-order drug-target association constant: the kon_ family
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	k_off_target	koff_target	drug-target dissociation constant: the koff_ family
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	eps_unbound	void_frac_unbound	tumour interstitial void fraction for unbound drug, as void_frac elsewhere
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	eps_albumin	void_frac_albumin	tumour interstitial void fraction for albumin-bound drug
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	d_unbound	diffusivity_unbound	interstitial diffusivity, as diffusivity_<x> elsewhere; a bare d_ says nothing
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	d_albumin	diffusivity_albumin	interstitial diffusivity of albumin-bound drug
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	p_unbound	permeability_unbound	vascular permeability, as permeability_<x> elsewhere; p_ reads as the registered p
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	p_albumin	permeability_albumin	vascular permeability of albumin-bound drug
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	r_cap	r_capillary	capillary radius, as the other Krogh-cylinder models name it
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	k_bind_target	kon_target	second-order drug-target association constant: the kon_ family
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	k_off_target	koff_target	drug-target dissociation constant: the koff_ family
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	eps_unbound	void_frac_unbound	tumour interstitial void fraction for unbound drug, as void_frac elsewhere
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	eps_albumin	void_frac_albumin	tumour interstitial void fraction for albumin-bound drug
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	d_unbound	diffusivity_unbound	interstitial diffusivity, as diffusivity_<x> elsewhere; a bare d_ says nothing
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	d_albumin	diffusivity_albumin	interstitial diffusivity of albumin-bound drug
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	p_unbound	permeability_unbound	vascular permeability, as permeability_<x> elsewhere; p_ reads as the registered p
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	p_albumin	permeability_albumin	vascular permeability of albumin-bound drug
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	r_cap	r_capillary	capillary radius, as the other Krogh-cylinder models name it
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	k_bind_target	kon_target	second-order drug-target association constant: the kon_ family
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	k_off_target	koff_target	drug-target dissociation constant: the koff_ family
+merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	ldelta	lkdeath_infected	d/dt(infected) <- ... - delta*infected: death rate of infected cells
+merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	rho_recomb	f_recombination_site	rl <- rho*l: crossovers per nucleotide position, as in the Arora 2009 models (same value)
+merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	k_inf0	kinfect	phi <- k0*target*virus: second-order infection rate constant
