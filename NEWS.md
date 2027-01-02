@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2017 two-volume crystalloid fluid volume-kinetic model in septic sheep (`Li_2017_crystalloid_sheep`, [PLoS One 12(2):e0172361](https://doi.org/10.1371/journal.pone.0172361)) -- 25 anaesthetised septic sheep given 20 mL/kg Ringer's lactate over 30 min with one of five vasoactive drugs, with graded adrenergic alpha1-/beta1-receptor-stimulation scores (`SCORE_ADRENERGIC_ALPHA1`, `SCORE_ADRENERGIC_BETA1`, now general scope) as covariates on the micro-rate constants and a coupled Emax stroke-volume sub-model (registers bare parameters `k10` and `kb`).
+- Add Mollard 2017 bevacizumab + paclitaxel tumor growth models in mice with constant (schedule-dependent) and dynamic quality of the vasculature (`Mollard_2017_bevacizumab_paclitaxel_staticq_mouse`, `Mollard_2017_bevacizumab_paclitaxel_dynamicq_mouse`, [doi:10.18632/oncotarget.15484](https://doi.org/10.18632/oncotarget.15484)).
 
 - Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 
