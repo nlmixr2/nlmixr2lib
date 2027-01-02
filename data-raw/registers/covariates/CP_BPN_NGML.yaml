@@ -24,6 +24,7 @@ example_models:
 - Laffont_2022_buprenorphine_opioidUse.R
 - Laffont_2022_buprenorphine_craving.R
 - Laffont_2022_buprenorphine_hydromorphoneReinforcement.R
+- Schmith_2019_buprenorphine_QT.R
 notes: 'Reference: enters as the Hill term of an Imax inhibition expression, e.g.
   `1 - imax * CP_BPN_NGML^hill / (ic50^hill + CP_BPN_NGML^hill)` (Walsh 2024). Reference
   values observed: the observed BPN plasma concentration range across the Walsh 2024

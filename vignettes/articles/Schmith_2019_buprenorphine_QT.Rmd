@@ -1,0 +1,453 @@
+---
+title: "Buprenorphine concentration-QT (Schmith 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Buprenorphine concentration-QT (Schmith 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20190301)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schmith_2019_buprenorphine_QT"))$reference`
+* Article: <https://doi.org/10.1002/cpt.1406>
+
+Schmith et al. (2019) pooled 11,925 time-matched buprenorphine plasma
+concentrations and 12-lead ECGs from 1,114 adults with opioid use disorder
+(OUD) in five studies of BUP-XR, the monthly subcutaneous buprenorphine depot
+(RBP-6000, SUBLOCADE). Subjects in these studies often received other
+medicines that change heart rate or QT, so the model accounts for them before
+estimating a buprenorphine effect. It was fitted in NONMEM 7.3 to the
+uncorrected QT interval (Equations 1-3):
+
+$$
+QT = \left[\mathrm{QTcAbs} + C_{bup}\cdot \mathrm{SLP}_{bup}\right]\cdot\left(\frac{RR}{1000}\right)^{\alpha},
+\qquad \alpha = 0.333 + 0.00151\cdot \mathrm{COWS}
+$$
+
+where QTcAbs is the QTc in the absence of buprenorphine. QTcAbs is 400 ms
+multiplied by one fractional factor `(1 + theta * X)` per retained binary
+covariate (female sex, central ECG reading, Holter-extracted ECG, and
+concomitant hydroxyzine, methadone, codeine, oxycodone, phencyclidine,
+barbiturates and cocaine), plus 0.324 ms per year of age. QTcAbs and the
+concentration slope carry additive between-subject variability; the residual
+error is additive.
+
+This is a PD-only model: the buprenorphine concentration (`CP_BPN_NGML`,
+ng/mL), the RR interval (`RR`, ms), the COWS score (`SCORE_COWS`) and all
+covariate indicators are columns of the data. The BUP-XR population PK model
+of the same development program, `Jones_2021_buprenorphine`, is used below to
+generate concentrations from a dose.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- readModelDb("Schmith_2019_buprenorphine_QT")
+```
+
+Five studies (Table 1): four phase I studies (single doses of 20-300 mg, and
+repeated 50-300 mg every 28 days) and the phase III study RB-US-13-0001
+(300 mg x 6, or 300 mg x 2 then 100 mg x 4, every 28 days, or placebo). The
+median age was 36 years (19-65) and 70% were men (Results). Most subjects had
+a sublingual buprenorphine induction before BUP-XR, so there was no drug-free
+baseline. Covariate use by study is in Table S1; across all studies the
+proportion of subjects with any use was 20.9% hydroxyzine, 13.7% methadone,
+46.5% codeine, 24.4% oxycodone, 3.95% phencyclidine, 2.51% barbiturates and
+40.8% cocaine. About 40% of the phase III ECGs were Holter extractions, and
+only the phase III ECGs were centrally read.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Observation equation `qt = [QTcAbs + C * SLP] * (RR/1000)^alpha` | | Equations 1 and 3 |
+| Fractional covariate form `THETA(1) * (1 + theta * X)` | | Equation 2 |
+| `e0` (QTcAbs) | 400 ms | Table 2 |
+| `lqt_rr_exponent` (alpha) | log(0.333), fixed | Table 2, Methods (Fridericia) |
+| `cov_score_cows_qt_rr_exponent` | 0.00151 per point | Table 2 |
+| `cov_sexf_e0` | 0.0189 | Table 2 |
+| `cov_age_e0` | 0.324 ms/year | Table 2 |
+| `cov_read_central_e0` | -0.021 | Table 2 |
+| `cov_ecg_holter_e0` | -0.00423 | Table 2 |
+| `cov_conmed_hydroxyzine_e0` | 0.00423 | Table 2 |
+| `cov_conmed_methadone_e0` | 0.0153 | Table 2 |
+| `cov_conmed_codeine_e0` | 0.00327 | Table 2 |
+| `cov_conmed_oxycodone_e0` | -0.00378 | Table 2 |
+| `cov_conmed_phencyclidine_e0` | 0.00861 | Table 2 |
+| `cov_conmed_barbiturate_e0` | 0.0124 | Table 2 |
+| `cov_conmed_cocaine_e0` | 0.00428 | Table 2 |
+| `slope` | -0.0507 ms/(ng/mL) | Table 2 |
+| `etae0` | 14.3^2 ms^2 | Table 2 ('IIV on QTcAbs', SD per Table S2 '+/- msec') |
+| `etaslope` | 0.767^2 | Table 2 ('IIV on concentration-related slope', SD per Table S2) |
+| `addSd` | 10.6 ms | Table 2 ('RE') |
+
+# Model
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Schmith_2019_buprenorphine_QT"))
+mod_typ <- rxode2::zeroRe(mod)
+
+covariate_cols <- c(
+  "SEXF", "READ_SITE", "ECG_HOLTER", "CONMED_HYDROXYZINE", "CONMED_METHADONE",
+  "CONMED_CODEINE", "CONMED_OXYCODONE", "CONMED_PHENCYCLIDINE",
+  "CONMED_BARBITURATE", "CONMED_COCAINE"
+)
+
+# Algebraic model: no dosing records; every input is a column. The reference
+# record is male, site-read (READ_SITE = 1), non-Holter, no comedication.
+pd_events <- function(n, ...) {
+  ev <- data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    CP_BPN_NGML = 0, RR = 1000, SCORE_COWS = 0, AGE = 0
+  )
+  for (nm in covariate_cols) ev[[nm]] <- 0
+  ev$READ_SITE <- 1
+  args <- list(...)
+  for (nm in names(args)) ev[[nm]] <- rep_len(args[[nm]], n)
+  ev
+}
+
+solve_typ <- function(ev) {
+  as.data.frame(rxode2::rxSolve(mod_typ, events = ev))
+}
+```
+
+# Structural checks
+
+## Covariate effects in ms
+
+The Results section states each retained covariate effect in ms. With every
+other covariate at its reference and age set to 0, each fractional effect is
+`400 * theta`. The model reproduces every printed value to its printed
+precision, and the age effect between 18 and 70 years is `0.324 * 52`.
+
+```{r covariate-effects}
+ref_qt <- solve_typ(pd_events(1))$qt
+stopifnot(isTRUE(all.equal(ref_qt, 400, tolerance = 1e-12)))
+
+effect_of <- function(col, value) {
+  args <- list(1, value)
+  names(args) <- c("n", col)
+  solve_typ(do.call(pd_events, args))$qt - ref_qt
+}
+
+eff <- data.frame(
+  covariate = c(
+    "Female sex", "Central reading", "Holter ECG", "Hydroxyzine", "Methadone",
+    "Codeine", "Oxycodone", "Phencyclidine", "Barbiturates", "Cocaine"
+  ),
+  model = c(
+    effect_of("SEXF", 1), effect_of("READ_SITE", 0), effect_of("ECG_HOLTER", 1),
+    effect_of("CONMED_HYDROXYZINE", 1), effect_of("CONMED_METHADONE", 1),
+    effect_of("CONMED_CODEINE", 1), effect_of("CONMED_OXYCODONE", 1),
+    effect_of("CONMED_PHENCYCLIDINE", 1), effect_of("CONMED_BARBITURATE", 1),
+    effect_of("CONMED_COCAINE", 1)
+  ),
+  published = c(7.6, -8.4, -1.7, 1.7, 6.1, 1.3, -1.5, 3.4, 5, 1.7)
+)
+age_effect <- diff(solve_typ(pd_events(2, AGE = c(18, 70)))$qt)
+eff <- rbind(eff, data.frame(covariate = "Age 70 vs 18 years", model = age_effect, published = 16.8))
+
+# Each printed value is the model value rounded to 0.1 ms (barbiturates to 1 ms).
+stopifnot(all(abs(eff$model - eff$published) <= c(rep(0.05, 8), 0.5, 0.05, 0.05)))
+
+eff |>
+  dplyr::rename(
+    "Covariate" = covariate,
+    "Model (ms)" = model,
+    "Published, Results (ms)" = published
+  ) |>
+  knitr::kable(digits = 2, caption = "Change in QTcAbs for each retained covariate.")
+```
+
+## Heart-rate correction exponent
+
+The Results and Discussion give alpha = 0.341 at a COWS score of 5 and 0.363 at
+20. The exponent the model applies is recovered from the QT at two RR values.
+
+```{r alpha}
+alpha_at <- function(cows) {
+  q <- solve_typ(pd_events(2, RR = c(800, 1000), SCORE_COWS = cows))$qt
+  log(q[1] / q[2]) / log(0.8)
+}
+alpha_tab <- data.frame(
+  COWS = c(0, 5, 20),
+  model = sapply(c(0, 5, 20), alpha_at),
+  published = c(0.333, 0.341, 0.363)
+)
+stopifnot(all(abs(alpha_tab$model - alpha_tab$published) < 6e-4))
+alpha_tab |>
+  dplyr::rename("COWS score" = COWS, "Model alpha" = model, "Published alpha" = published) |>
+  knitr::kable(digits = 4)
+```
+
+## Uncentred age
+
+Table S2 reports that removing the age term raised QTcAbs in men from 400 to
+411 ms. With the uncentred age term, a man of the median age of 36 years has
+a model QTcAbs of `r sprintf("%.1f", solve_typ(pd_events(1, AGE = 36))$qt)` ms,
+which matches; a centred age term would have left QTcAbs near 400 ms.
+
+# Predicted drug effect (Table 3 and Figure 3)
+
+The buprenorphine effect on QTc is `slope * C`. Table 3 gives the mean
+predicted change in QTc at the geometric-mean steady-state Cmax of the
+100 mg and 300 mg maintenance doses and at twice the 300 mg Cmax. The table is
+computed from the bootstrap, so the model's point estimate (the NONMEM
+estimate) differs from it in the second decimal. The 90% interval below is a
+normal approximation from the printed RSE (168.8%); the paper's interval is
+from the bootstrap.
+
+```{r table3}
+cmax <- c(3.44, 8.12, 16.2)
+dq <- solve_typ(pd_events(3, CP_BPN_NGML = cmax))$qt - ref_qt
+se_slope <- 0.0507 * 1.688
+t3 <- data.frame(
+  dose = c("100 mg", "300 mg", "2 x 300 mg"),
+  cmax = cmax,
+  model_mean = dq,
+  pub_mean = c(-0.17, -0.40, -0.79),
+  model_upper = (-0.0507 + qnorm(0.95) * se_slope) * cmax,
+  pub_upper = c(0.29, 0.66, 1.32)
+)
+stopifnot(
+  isTRUE(all.equal(dq, -0.0507 * cmax, tolerance = 1e-10)),
+  all(abs(t3$model_mean - t3$pub_mean) < 0.05),
+  all(abs(t3$model_upper / t3$pub_upper - 1) < 0.15),
+  all(t3$model_upper < 10)
+)
+t3 |>
+  dplyr::rename(
+    "Maintenance dose" = dose,
+    "Geometric mean Cmax (ng/mL)" = cmax,
+    "Mean delta QTc, model (ms)" = model_mean,
+    "Mean delta QTc, Table 3 (ms)" = pub_mean,
+    "Upper 90% CI, normal approx. (ms)" = model_upper,
+    "Upper 90% CI, Table 3 (ms)" = pub_upper
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r figure3, fig.width = 7, fig.height = 4}
+conc_grid <- seq(0, 24, by = 0.5)
+fig3 <- data.frame(
+  conc = conc_grid,
+  dqtc = solve_typ(pd_events(length(conc_grid), CP_BPN_NGML = conc_grid))$qt - ref_qt
+) |>
+  mutate(
+    lower = (-0.0507 - qnorm(0.95) * se_slope) * conc,
+    upper = (-0.0507 + qnorm(0.95) * se_slope) * conc
+  )
+ggplot(fig3, aes(conc, dqtc)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey85") +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  geom_vline(xintercept = cmax, colour = c("orange", "red", "blue")) +
+  labs(
+    x = "Buprenorphine concentration (ng/mL)", y = "Delta QTc (ms)",
+    caption = "Replicates Figure 3 of Schmith 2019 (band: normal approximation to the 90% CI)."
+  ) +
+  coord_cartesian(ylim = c(-12, 12))
+```
+
+# Driving the model from a dose
+
+Concentrations for the two phase III regimens are simulated with the
+typical-value BUP-XR PK model `Jones_2021_buprenorphine` (70 kg, BMI
+24.8 kg/m^2, no sublingual run-in), six injections 28 days apart. The
+steady-state Cmax after the sixth injection is compared with the
+geometric-mean Cmax used in Table 3.
+
+```{r pk-driver}
+pk_mod <- rxode2::zeroRe(rxode2::rxode(readModelDb("Jones_2021_buprenorphine")))
+tau <- 28 * 24
+
+pk_events <- function(amts, regimen) {
+  inj_times <- (seq_along(amts) - 1) * tau
+  doses <- data.frame(
+    time = rep(inj_times, each = 2), evid = 1L, amt = rep(amts, each = 2),
+    cmt = rep(c("depot_fast1", "depot_slow1"), length(amts))
+  )
+  obs <- data.frame(time = seq(0, 6 * tau, by = 6), evid = 0L, amt = NA_real_, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(id = 1L, WT = 70, BMI = 24.8, DOSE_BPN_SL_MG = 0, FORM_BPN_FILM = 1, regimen = regimen) |>
+    arrange(time, desc(evid))
+}
+pk <- bind_rows(
+  as.data.frame(rxode2::rxSolve(pk_mod, pk_events(c(300, 300, 100, 100, 100, 100), "300/100 mg"))) |>
+    mutate(regimen = "300/100 mg"),
+  as.data.frame(rxode2::rxSolve(pk_mod, pk_events(rep(300, 6), "300/300 mg"))) |>
+    mutate(regimen = "300/300 mg")
+)
+stopifnot(!anyNA(pk$Cc), all(pk$Cc >= -1e-6 * max(pk$Cc)))
+
+ss <- pk |>
+  filter(time >= 5 * tau) |>
+  group_by(regimen) |>
+  summarise(cmax = max(Cc), .groups = "drop")
+ss$table3 <- c(3.44, 8.12)
+ss |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Typical Cmax after injection 6, Jones 2021 model (ng/mL)" = cmax,
+    "Geometric mean Cmax, Table 3 (ng/mL)" = table3
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+## PKNCA of the driving concentrations
+
+```{r pknca}
+conc_df <- pk |>
+  filter(time >= 5 * tau) |>
+  mutate(time_rel = time - 5 * tau, id = 1L) |>
+  select(id, regimen, time = time_rel, Cc)
+dose_df <- data.frame(id = 1L, regimen = c("300/100 mg", "300/300 mg"), time = 0, amt = c(100, 300))
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id),
+  intervals = data.frame(start = 0, end = tau, cmax = TRUE, tmax = TRUE, cav = TRUE)
+))
+nca_tab <- as.data.frame(nca$result) |>
+  select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(all(is.finite(nca_tab$cmax)), all(is.finite(nca_tab$cav)))
+nca_tab |>
+  dplyr::rename(
+    "Regimen" = regimen, "AUC0-tau (ng*h/mL)" = auclast, "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax, "Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The introduction of the paper gives steady-state average concentrations of
+3.21 and 6.54 ng/mL for the two regimens; Cavg above is for the typical
+subject of the PK model only. The typical Cmax is above the geometric-mean
+Cmax of Table 3, which is an observed summary pooled from two studies with
+sparse sampling around the peak. These concentrations only drive the
+illustration below; the QT model itself takes concentrations as data.
+
+## Virtual cohort
+
+200 subjects per regimen, each with the typical concentration profile of
+their regimen, QT sampled every 2 days during the sixth dosing interval.
+Subject-level covariates are drawn to resemble the phase III study: age
+uniform on 19-65 years, 30% women, all ECGs centrally read, 40% of ECGs
+Holter-extracted, COWS uniform on 0-7, RR normally distributed around 900 ms
+(SD 100 ms, limited to 600-1300 ms), and each comedication indicator present
+for the whole interval with the overall prevalence of Table S1.
+
+```{r cohort}
+n_per_arm <- 200L
+prev <- c(
+  CONMED_HYDROXYZINE = 0.209, CONMED_METHADONE = 0.137, CONMED_CODEINE = 0.465,
+  CONMED_OXYCODONE = 0.244, CONMED_PHENCYCLIDINE = 0.0395,
+  CONMED_BARBITURATE = 0.0251, CONMED_COCAINE = 0.408
+)
+make_subjects <- function(n, regimen, id_offset) {
+  subj <- data.frame(
+    id = id_offset + seq_len(n), regimen = regimen,
+    AGE = runif(n, 19, 65), SEXF = rbinom(n, 1, 0.3), READ_SITE = 0
+  )
+  for (nm in names(prev)) subj[[nm]] <- rbinom(n, 1, prev[[nm]])
+  subj
+}
+subjects <- bind_rows(
+  make_subjects(n_per_arm, "300/100 mg", 0L),
+  make_subjects(n_per_arm, "300/300 mg", n_per_arm)
+)
+obs_times <- seq(5 * tau, 6 * tau, by = 48)
+conc_at <- pk |>
+  filter(time %in% obs_times) |>
+  select(regimen, time, CP_BPN_NGML = Cc)
+stopifnot(nrow(conc_at) == 2 * length(obs_times))
+
+ev_cohort <- tidyr::crossing(subjects, time = obs_times) |>
+  left_join(conc_at, by = c("regimen", "time")) |>
+  mutate(
+    evid = 0L, amt = 0,
+    ECG_HOLTER = rbinom(n(), 1, 0.4),
+    SCORE_COWS = runif(n(), 0, 7),
+    RR = pmin(pmax(rnorm(n(), 900, 100), 600), 1300)
+  ) |>
+  arrange(id, time)
+stopifnot(!anyNA(ev_cohort$CP_BPN_NGML))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events = ev_cohort, keep = c("regimen", "RR", "CP_BPN_NGML")))
+stopifnot(!anyNA(sim$qt))
+sim <- sim |> mutate(QTcF = qt / (RR / 1000)^(1 / 3))
+```
+
+```{r cohort-plot, fig.width = 7, fig.height = 4}
+ggplot(sim, aes(CP_BPN_NGML, QTcF)) +
+  geom_point(alpha = 0.15) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black") +
+  facet_wrap(~regimen) +
+  labs(
+    x = "Buprenorphine concentration (ng/mL)", y = "QTcF (ms)",
+    caption = "Compare with Figure 2 of Schmith 2019 (observed QTcF against concentration)."
+  )
+```
+
+```{r cohort-check}
+cohort_tab <- sim |>
+  group_by(regimen) |>
+  summarise(
+    median_qtcf = median(QTcF),
+    p05 = quantile(QTcF, 0.05),
+    p95 = quantile(QTcF, 0.95),
+    .groups = "drop"
+  )
+# Figure 2 regression intercepts are 412-413 ms. The simulated centre depends
+# on the assumed covariate mix, so the tolerance is several ms.
+stopifnot(all(abs(cohort_tab$median_qtcf - 412.5) < 8))
+cohort_tab |>
+  dplyr::rename("Regimen" = regimen, "Median QTcF (ms)" = median_qtcf, "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated QTcF is centred near the 412-413 ms intercepts of the observed
+regressions in Figure 2 and shows no relationship with concentration, as the
+paper found.
+
+# Assumptions and deviations
+
+* **How the covariate factors combine.** Equation 2 prints only the sex
+  effect, `THETA(1) * (1 + SLPsex * SEX)`. The model multiplies one such factor
+  per binary covariate, which reproduces each ms effect stated in the Results
+  (`400 * theta`). A sum of fractions instead of a product differs by the
+  cross terms: about 0.1 ms for any two covariates and at most 1.6 ms with all
+  ten present at once.
+* **Where the age term enters.** Table 2 gives age in ms/year, not as a
+  fraction, and the paper does not show whether it is added to THETA(1) before
+  the fractional factors or after them. The model adds it after the factors
+  (`400 * factors + 0.324 * AGE`), which matches the stated ms effects, all
+  computed on 400 ms. The other reading scales the age term by the same
+  factors, which changes QTcAbs by at most about 7% of the age term (1.5 ms
+  at 65 years with every QT-raising covariate present).
+  That age is uncentred is shown by Table S2 (see above).
+* **Orientation of the central-reading indicator.** The paper codes central
+  reading as 1. The library's `READ_SITE` codes site (non-central) reading as
+  1, so the model applies the printed -0.021 to `1 - READ_SITE`, keeping the
+  400 ms reference (non-central) and every printed estimate unchanged.
+* **Random effects and residual error.** Table 2 prints the IIV and residual
+  error as single numbers; Table S2 labels them '+/- msec', so they are
+  standard deviations and the variances are their squares. The between-subject
+  SD of the slope (0.767 ms/(ng/mL)) is much larger than the slope itself, as
+  printed.
+* **Concentrations in this article.** The paper's VPCs used observed
+  concentrations; here they come from the typical-value Jones 2021 PK model,
+  and the subject covariates are drawn from the summaries above rather than
+  from the study data. The cohort section illustrates the model; the checks
+  against the paper are in the sections before it.
+* No erratum was found for the article (Europe PMC, checked 2027-01-02).

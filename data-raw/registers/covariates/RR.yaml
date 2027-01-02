@@ -13,6 +13,7 @@ source_aliases:
 example_models:
 - Davis_2008_maraviroc.R
 - Zhou_2022_simurosertib_QTcP.R
+- Schmith_2019_buprenorphine_QT.R
 notes: 'Reference: continuous; the reference is read from the model equations Davis
   2008 used observed RR intervals from the ECG recorder over each post-dose measurement
   period (Methods ''Pharmacokinetics and pharmacodynamics''). The model normalises

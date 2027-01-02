@@ -1,0 +1,19 @@
+names:
+- SCORE_COWS
+type: continuous
+scope: general
+units: (score)
+description: Clinical Opioid Withdrawal Scale (COWS) total score, 0-48 points; higher
+  values = more severe opioid withdrawal (5-12 mild, 13-24 moderate, 25-36 moderately
+  severe, above 36 severe). Clinician-rated from 11 signs and symptoms; usually time-varying.
+source_aliases:
+- alias: COWS
+  note: '`COWS` -- Schmith 2019 Table 2 ''COWS on alpha (slope)'', used in `Schmith_2019_buprenorphine_QT.R`.'
+  from: bullet
+example_models: Schmith_2019_buprenorphine_QT.R
+notes: 'Reference: read from the model equation. Schmith 2019 uses it uncentred as
+  a linear additive effect on the QT-RR correction exponent (alpha = 0.333 + 0.00151
+  * COWS). Distinct from a modelled COWS PD output (an observation of withdrawal severity),
+  which is an endpoint rather than a covariate column.'
+gloss: canonical for Clinical Opioid Withdrawal Scale total score
+section: Disease severity scores

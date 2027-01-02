@@ -1,0 +1,23 @@
+names:
+- ECG_HOLTER
+type: binary
+scope: general
+units: (binary)
+description: 1 = the 12-lead ECG of the record was extracted from a continuous Holter
+  recording; 0 = a standard (computerized, non-Holter) resting 12-lead ECG. Per-observation
+  indicator of ECG acquisition modality in concentration-QT and heart-rate models
+  that pool both kinds of recording.
+reference_category: 0 (standard non-Holter 12-lead ECG).
+source_aliases:
+- alias: Holter vs. computerized
+  note: '`Holter vs. computerized` / `Holter vs non-Holter` -- Schmith 2019 Table 2
+    and Table S2, used in `Schmith_2019_buprenorphine_QT.R`.'
+  from: bullet
+example_models: Schmith_2019_buprenorphine_QT.R
+notes: The `ECG_` prefix names what the indicator is a modality of and leaves room
+  for other ECG-acquisition indicators under one prefix. Distinct from [[READ_SITE]],
+  which records who read the ECG (site vs central), not how it was recorded. In Schmith
+  2019 Holter extractions were taken in triplicate on dosing days of one phase III
+  study and shifted the QTc baseline by -0.423% (-1.7 ms).
+gloss: canonical for the Holter-extracted vs standard 12-lead ECG indicator
+section: Formulation / assay / study

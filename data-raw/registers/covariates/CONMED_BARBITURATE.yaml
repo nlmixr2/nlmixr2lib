@@ -1,0 +1,22 @@
+names:
+- CONMED_BARBITURATE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking a barbiturate (any agent of the class, prescribed
+  or illicit) at the observation; 0 = not. Time-varying when the record spans start
+  / stop of use; may be derived from concomitant-medication records, urine drug screens
+  or self report.
+reference_category: 0 (no barbiturate).
+source_aliases:
+- alias: Barbiturates
+  note: '`Barbiturates` -- Schmith 2019 Table 2 ''Barbiturates on QTcAbs'', used in
+    `Schmith_2019_buprenorphine_QT.R`.'
+  from: bullet
+example_models: Schmith_2019_buprenorphine_QT.R
+notes: Class-level indicator in the singular-noun form of `CONMED_OPIOID` / `CONMED_NSAID`;
+  use a `CONMED_<INN>` indicator instead when a paper resolves the individual barbiturate
+  (phenobarbital, butalbital). In Schmith 2019 barbiturate use raised the QTc baseline
+  by 1.24% (+5 ms).
+gloss: canonical for concomitant barbiturate use indicator
+section: Concomitant / prior medication
