@@ -1,0 +1,27 @@
+names:
+- SINGLE_CENTER
+type: binary
+scope: general
+units: (binary)
+description: Binary study-design indicator in a clinical trial or model-based meta-analysis.
+  1 = single-center trial (1 study site), 0 = multi-center trial (>1 study sites).
+reference_category: 0 (multi-center trial).
+source_aliases:
+- alias: Center
+  note: '`Center` -- Cheng 2020 Equation 10 (`Center` = 1 for single-center trials,
+    0 for multi-center trials).'
+  from: bullet
+- alias: Centre
+  note: '`Centre` -- Cheng 2020 Table S1 column header (`Single` vs `Multi`) and Table
+    1 parameter label (`theta_Centre on Emax`).'
+  from: bullet
+example_models:
+- Cheng_2020_antidepressants_mbma.R
+notes: Study-level trial-design indicator, sibling of `N_ARM` and `YEAR_PUB`. Reference
+  category 0 (multi-center) reflects both the majority of modern clinical trials (81.4%
+  of antidepressant arms in the founding model) and the additive single-center shift
+  of Cheng 2020 Equation 10 (+10.2% on Emax,drug). Distinct from `SITEN`, which is
+  an opaque integer site/center nesting identifier rather than a single-vs-multi-center
+  design flag.
+gloss: canonical for binary single-center (vs multi-center) trial design indicator
+section: Formulation / assay / study

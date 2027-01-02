@@ -1,0 +1,499 @@
+---
+title: "Antidepressants in acute adult major depression MBMA (Cheng 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antidepressants in acute adult major depression MBMA (Cheng 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cheng_2020_antidepressants_mbma"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cheng_2020_antidepressants_mbma"))$description`
+* Article: [Int J Neuropsychopharmacol. 2020;23(2):76-87](https://doi.org/10.1093/ijnp/pyz062) (open access, PMCID PMC7094001)
+
+# Population
+
+Cheng et al. (2020) conducted a longitudinal model-based meta-analysis (MBMA)
+of placebo-controlled randomized trials in adults with acute major depressive
+disorder (MDD), extending the Cipriani et al. (2018) network meta-analysis
+database with intermediate time-course measurements extracted from the original
+publications (1,109 of 1,682 total observations, 65.9%, added beyond the
+end-of-treatment database). The analysis included **230 placebo-controlled
+trials** comprising **585 arms** (355 active antidepressant arms with 40,455
+patients and 230 placebo arms with 23,891 patients; **64,346 patients** in
+total) across **19 antidepressants**: agomelatine (10 arms), amitriptyline
+(26), bupropion (23), citalopram (17), desvenlafaxine (13), duloxetine (22),
+escitalopram (20), fluoxetine (36), fluvoxamine (7), levomilnacipran (8),
+mirtazapine (15), nefazodone (13), paroxetine (44), reboxetine (11),
+sertraline (21), trazodone (6), venlafaxine (27), vilazodone (12), and
+vortioxetine (24).
+
+Across included arms (Cheng 2020 Results and Table S1), arm sample size ranged
+from 7 to 357 patients (median 103), treatment duration ranged from 4 to 12
+weeks (median 8 weeks), arm-mean age ranged from 31.9 to 56 years (median 41
+years), percentage of female participants ranged from 10% to 100% (median 63%),
+and standardized baseline depression severity (percentage of the rating scale's
+maximum score across HAMD-17/21/22/24/31, MADRS, and IDS-SR) ranged from 0.24
+to 0.85 (median 0.44). Among the 355 active drug arms, 289 (81.4%) were from
+multi-center trials (43 single-center, 23 missing), 281 were non-inpatient
+(outpatients only or mixed inpatient/outpatient; 21 inpatient-only, 53 missing),
+257 (72.4%) were industry-sponsored, 181 (51.0%) used fixed dosing, and 208
+(58.6%) included a placebo run-in. By Cochrane risk-of-bias grading (Table S2),
+8.3% of trials were rated high quality and 91.7% moderate quality.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Cheng_2020_antidepressants_mbma"))$population`.
+
+# Model structure
+
+The modelled endpoint is the **study-arm mean percentage change from baseline**
+in depression rating scale score (`depression_pctcfb`, negative = clinical
+improvement). Using percentage change rather than raw point change places the
+HAMD versions, MADRS, and IDS-SR on a common relative scale.
+
+Cheng et al. (2020) decompose the response of an arm $j$ in study $i$ at
+week $m$ into an additive placebo time course (Formula 1) and a pure
+antidepressant time course (Formula 2), plus an arm-size-weighted residual
+error normalized to a 100-patient arm (Formula 3):
+
+$$E_{\text{placebo},i,m} = -\frac{(E_{\max,\text{placebo}} + \eta_{1,i}) \cdot t_m}{(ET_{50,\text{placebo}} + \eta_{2,i}) + t_m}$$
+
+$$E_{\text{drug},i,j,m} = -\text{ON\_TREATMENT}_{i,j} \cdot \frac{E_{\max,\text{drug},i,j} \cdot t_m}{(ET_{50,\text{drug}} + \eta_{\text{drug},i,j}) + t_m}$$
+
+$$E_{i,j,m} = E_{\text{placebo},i,m} + E_{\text{drug},i,j,m} + \frac{\varepsilon_{i,j,m}}{\sqrt{N_{i,j,m}/100}}$$
+
+After forward inclusion ($p < 0.05$) and backward elimination ($p < 0.01$) in
+NONMEM 7.4 (FOCE-I), two binary study-level covariates were retained on
+$E_{\max,\text{drug}}$ (Formula 10):
+
+$$E_{\max,\text{drug}} = 16.4 + 18.4 \cdot \text{INPATIENT} + 10.2 \cdot \text{SINGLE\_CENTER}$$
+
+Within approved clinical dose ranges, no dose-response relationship was
+identified for any of the 19 antidepressants (Figure 4). All 19 drugs therefore
+share the pooled Stage-1 NONMEM model of Table 1 (`ON_TREATMENT = 1` for active
+drug arms, `0` for placebo arms). The drug-specific parameters in Cheng 2020
+Table 3 were obtained in a separate post-hoc Stage-2 analysis (Stata
+single-arm random-effects meta-analyses of covariate-corrected empirical Bayes
+estimates) and are not part of the NONMEM structural model.
+
+# Source trace
+
+The per-parameter provenance is recorded in inline comments in
+`inst/modeldb/therapeuticArea/Cheng_2020_antidepressants_mbma.R` and collected
+below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Placebo Emax-in-time structure | $-((E_{\max,\text{placebo}} + \eta_1) t) / ((ET_{50,\text{placebo}} + \eta_2) + t)$ | Methods, Formula 1 |
+| Pure drug Emax-in-time structure | $-((E_{\max,\text{drug}} + \eta_{\text{emax}}) t) / ((ET_{50,\text{drug}} + \eta_{\text{et50}}) + t)$ | Methods, Formula 2 |
+| Additive total response & $1/\sqrt{N/100}$ residual | $E_{\text{placebo}} + E_{\text{drug}} + \varepsilon / \sqrt{N/100}$ | Methods, Formula 3 |
+| Covariate equation on $E_{\max,\text{drug}}$ | $16.4 + 18.4 \cdot \text{Type} + 10.2 \cdot \text{Center}$ | Results, Formula 10 |
+| `emax_placebo` | 58.1% (95% CI 54.2-62.0; boot 57.5, 50.5-62.0) | Table 1, `Emax-placebo,%` |
+| `et50_placebo` | 3.83 week (95% CI 3.24-4.42; boot 3.73, 1.14-4.46) | Table 1, `ET50-placebo,wk` |
+| `emax_drug` | 16.4% (95% CI 13.4-19.5; boot 15.8, 0.65-21.7) | Table 1, `Emax-drug,%`; Formula 10 |
+| `et50_drug` | 5.36 week (95% CI 3.55-7.17; boot 5.45, 3.57-9.17) | Table 1, `ET50-drug,week` |
+| `cov_inpatient_emax` | 18.4% (95% CI 7.94-28.9; boot 20.30, 7.71-45.15) | Table 1, `theta Status on Emax,%`; Formula 10 |
+| `cov_single_center_emax` | 10.2% (95% CI 4.26-16.1; boot 11.40, 3.84-36.93) | Table 1, `theta Centre on Emax,%`; Formula 10 |
+| `eta_study_emax_placebo` | $14.2^2 = 201.64$ (SD 14.2%, 95% CI 11.4-17.0) | Table 1, `eta (Emax-placebo),%` |
+| `eta_study_et50_placebo` | $1.68^2 = 2.8224$ (SD 1.68 week, 95% CI 1.31-2.05) | Table 1, `eta (ET50-placebo),%` (unit misprint; see Errata) |
+| `eta_study_et50_drug` | $2.56^2 = 6.5536$ (SD 2.56 week, 95% CI 1.79-3.33) | Table 1, `eta (ET50-drug),%` (unit misprint; see Errata) |
+| `eta(Emax-drug)` | Not reported in Table 1 (omitted; not fabricated) | Omission in Table 1 (see Errata) |
+| `addSd` | 2.54% at `N_ARM = 100` (95% CI 2.33-3.75; boot 2.53, 2.34-2.76) | Table 1, `epsilon ,%`; Formula 3 |
+
+# Virtual cohort and typical-value validation
+
+This MBMA has no dose events and no ODE compartments; each simulated "subject"
+is one study arm evaluated at observation times `evid = 0` over weeks 0-12.
+First, we solve the deterministic typical-value model (`zeroRe()`) across
+placebo and all four `(INPATIENT, SINGLE_CENTER)` active-arm combinations to
+verify exact agreement with Cheng 2020 Formulas 1-3, Formula 10, Table 2, and
+Table 3 (Placebo row).
+
+```{r typical-validation}
+mod <- readModelDb("Cheng_2020_antidepressants_mbma")
+ui <- rxode2::rxode(mod)
+ui_typ <- rxode2::zeroRe(ui)
+
+strata <- tibble::tribble(
+  ~stratum, ~ON_TREATMENT, ~INPATIENT, ~SINGLE_CENTER,
+  "Placebo", 0L, 0L, 0L,
+  "Drug: non-inpatient, multi-center (reference)", 1L, 0L, 0L,
+  "Drug: non-inpatient, single-center", 1L, 0L, 1L,
+  "Drug: inpatient, multi-center", 1L, 1L, 0L,
+  "Drug: inpatient, single-center", 1L, 1L, 1L
+) |>
+  dplyr::mutate(id = dplyr::row_number(), N_ARM = 100L)
+
+ev_typ <- tidyr::expand_grid(strata, time = seq(0, 12, by = 0.5)) |>
+  dplyr::mutate(evid = 0L) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time", "evid")]))
+
+sim_typ <- rxode2::rxSolve(
+  ui_typ,
+  events = ev_typ,
+  keep = c("stratum", "ON_TREATMENT", "INPATIENT", "SINGLE_CENTER", "N_ARM"),
+  returnType = "data.frame"
+)
+
+stopifnot(!anyNA(sim_typ$depression_pctcfb))
+stopifnot(all(sim_typ$depression_pctcfb[sim_typ$time == 0] == 0))
+
+# Verify key time points (weeks 4, 8, 12) against exact closed-form formulas
+# and Cheng 2020 published summaries.
+typ_wk <- sim_typ |>
+  dplyr::filter(time %in% c(4, 8, 12)) |>
+  dplyr::mutate(
+    emax_drug_formula = ifelse(
+      ON_TREATMENT == 1L,
+      16.4 + 18.4 * INPATIENT + 10.2 * SINGLE_CENTER,
+      0
+    ),
+    expected_placebo = -58.1 * time / (3.83 + time),
+    expected_drug = -emax_drug_formula * time / (5.36 + time),
+    expected_total = expected_placebo + expected_drug,
+    abs_err = abs(depression_pctcfb - expected_total)
+  )
+
+stopifnot(nrow(typ_wk) == 15L)
+stopifnot(max(typ_wk$abs_err) < 1e-10)
+
+# Check Table 3 Placebo week-8 efficacy (published: 39.3% reduction, i.e. -39.3%)
+pbo_wk8 <- typ_wk$depression_pctcfb[
+  typ_wk$stratum == "Placebo" & typ_wk$time == 8
+]
+stopifnot(length(pbo_wk8) == 1L, abs(pbo_wk8 - (-39.3)) < 0.05)
+
+# Check reference pure drug onset fractions (week 4 and week 12 vs Emax_drug = 16.4%)
+ref_drug <- typ_wk |>
+  dplyr::filter(stratum == "Drug: non-inpatient, multi-center (reference)")
+frac_wk4 <- 100 * abs(ref_drug$eff_drug[ref_drug$time == 4]) / 16.4
+frac_wk8 <- 100 * abs(ref_drug$eff_drug[ref_drug$time == 8]) / 16.4
+frac_wk12 <- 100 * abs(ref_drug$eff_drug[ref_drug$time == 12]) / 16.4
+ratio_12_4 <- abs(ref_drug$eff_drug[ref_drug$time == 12]) /
+  abs(ref_drug$eff_drug[ref_drug$time == 4])
+
+stopifnot(
+  abs(frac_wk12 - 69.1) < 0.2,
+  abs(ratio_12_4 - 1.62) < 0.02
+)
+
+# Check N_ARM residual SD weighting (Formula 3: 2.54 / sqrt(N_ARM / 100))
+ev_narm <- data.frame(
+  id = c(1L, 2L, 3L),
+  time = c(8, 8, 8),
+  evid = 0L,
+  ON_TREATMENT = 1L,
+  INPATIENT = 0L,
+  SINGLE_CENTER = 0L,
+  N_ARM = c(25L, 100L, 400L)
+)
+sim_narm <- rxode2::rxSolve(ui_typ, events = ev_narm, keep = "N_ARM", returnType = "data.frame")
+stopifnot(
+  !anyNA(sim_narm$sdArm),
+  max(abs(sim_narm$sdArm - 2.54 / sqrt(sim_narm$N_ARM / 100))) < 1e-12
+)
+
+typ_wk |>
+  dplyr::filter(time == 8) |>
+  dplyr::mutate(
+    eff_placebo = round(eff_placebo, 2),
+    eff_drug = round(eff_drug, 2),
+    depression_pctcfb = round(depression_pctcfb, 2),
+    published_ref = c(
+      "Table 3 Placebo: -39.3% (-40.7 to -37.9%)",
+      "Table 2 Overall corrected: -9.44%; Non-inpatients: -9.73%",
+      "Table 2 Single-center uncorrected: -16.7%",
+      "Table 2 Inpatients uncorrected: -21.7%",
+      "Formula 10 combined (Emax,drug = 45.0%)"
+    )
+  ) |>
+  dplyr::select(
+    "Study-arm stratum" = stratum,
+    "Placebo at wk 8 (%)" = eff_placebo,
+    "Pure drug at wk 8 (%)" = eff_drug,
+    "Total at wk 8 (%)" = depression_pctcfb,
+    "Cheng 2020 benchmark" = published_ref
+  ) |>
+  knitr::kable(
+    caption = "Typical-value week-8 predictions from the packaged model compared against Cheng 2020 Table 2 and Table 3."
+  )
+```
+
+At week 8, the typical placebo reduction is `r sprintf("%.2f%%", pbo_wk8)`
+(Cheng 2020 Table 3: `-39.3%`), and the typical pure antidepressant effect in
+the reference stratum (non-inpatient, multi-center) is `-9.82%` (Table 2
+overall covariate-corrected week-8 efficacy: `-9.44%`; non-inpatient subgroup:
+`-9.73%`). The typical pure drug effect reaches `r sprintf("%.1f%%", frac_wk4)`
+of $E_{\max,\text{drug}}$ at week 4, `r sprintf("%.1f%%", frac_wk8)` at week 8,
+and `r sprintf("%.1f%%", frac_wk12)` at week 12 (`r sprintf("%.2f", ratio_12_4)`
+times the week-4 effect, matching the paper's "about 70% at week 12" and
+"about 1.5 times that at week 4").
+
+```{r figure-typical, fig.height = 5}
+plot_typ <- sim_typ |>
+  dplyr::select(time, stratum, Total = depression_pctcfb, `Pure drug` = eff_drug) |>
+  tidyr::pivot_longer(c(Total, `Pure drug`), names_to = "component", values_to = "pct_change") |>
+  dplyr::mutate(
+    stratum = factor(stratum, levels = strata$stratum),
+    component = factor(component, levels = c("Total", "Pure drug"))
+  )
+
+ggplot(plot_typ, aes(time, pct_change, colour = stratum)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~component, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time (week)",
+    y = "Change from baseline (%)",
+    colour = NULL,
+    title = "Typical time-course trajectories by trial setting and site design",
+    caption = "Deterministic typical-value predictions (Formula 1-3 and Formula 10 of Cheng 2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+# Stochastic VPC replication (Cheng 2020 Figure 2)
+
+To check the between-study/between-arm random effects and residual error
+against Cheng 2020 Figure 2, we simulate **200 virtual study arms per stratum**
+at the median arm size (`N_ARM = 103`) across three representative strata:
+Placebo, Reference antidepressant (non-inpatient, multi-center), and Inpatient
+single-center antidepressant.
+
+Because Formulas 1 and 2 add normal random effects directly to $ET_{50}$
+(`3.83 + N(0, 1.68^2)` for placebo; `5.36 + N(0, 2.56^2)` for drug), a small
+fraction of simulated arms draw $ET_{50} \le 0$ (theoretically
+`r sprintf("%.1f%%", 100 * pnorm(-3.83 / 1.68))` for placebo and
+`r sprintf("%.1f%%", 100 * pnorm(-5.36 / 2.56))` for drug, or about 3.0% for an
+active arm requiring both positive). An Emax-in-time curve with $ET_{50} \le 0$
+has a pole at $t = -ET_{50}$ and is outside the model's domain; we verify that
+the solver returns no `NA`s, count and assert the small out-of-domain rate, and
+summarise the valid positive-$ET_{50}$ arms.
+
+```{r figure-2-vpc, fig.height = 4.8}
+set.seed(20200201)
+rxode2::rxSetSeed(20200201)
+
+vpc_strata <- tibble::tribble(
+  ~stratum, ~ON_TREATMENT, ~INPATIENT, ~SINGLE_CENTER,
+  "Placebo", 0L, 0L, 0L,
+  "Active drug (non-inpatient, multi-center)", 1L, 0L, 0L,
+  "Active drug (inpatient, single-center)", 1L, 1L, 1L
+)
+
+n_per_arm <- 200L
+arms_vpc <- vpc_strata |>
+  dplyr::mutate(stratum_idx = dplyr::row_number()) |>
+  tidyr::expand_grid(rep = seq_len(n_per_arm)) |>
+  dplyr::mutate(
+    id = (stratum_idx - 1L) * n_per_arm + rep,
+    N_ARM = 103L
+  )
+
+ev_vpc <- tidyr::expand_grid(
+  arms_vpc,
+  time = c(0, 1, 2, 4, 6, 8, 10, 12)
+) |>
+  dplyr::mutate(evid = 0L) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid")]))
+
+sim_vpc <- rxode2::rxSolve(
+  ui,
+  events = ev_vpc,
+  keep = c("stratum", "ON_TREATMENT"),
+  returnType = "data.frame"
+)
+
+# Assert zero solver failures before domain filtering.
+stopifnot(!anyNA(sim_vpc$depression_pctcfb), !anyNA(sim_vpc$sim))
+
+# Identify arms whose additive ET50 draw is non-positive (pole in t / (ET50 + t)).
+arm_domain <- sim_vpc |>
+  dplyr::distinct(id, stratum, ON_TREATMENT, et50_placebo_i, et50_drug_i) |>
+  dplyr::mutate(
+    valid_et50 = (et50_placebo_i > 0) & (ON_TREATMENT == 0L | et50_drug_i > 0)
+  )
+
+frac_nonpos_et50 <- mean(!arm_domain$valid_et50)
+# Theoretical rate across 1 placebo + 2 active strata is ~2.4% (binomial SE ~0.6%
+# over 600 arms); < 0.08 holds across solver thread counts and still catches a
+# mis-scaled omega (e.g. variance passed as SD gives >25%).
+stopifnot(frac_nonpos_et50 < 0.08)
+
+sim_vpc_valid <- sim_vpc |>
+  dplyr::filter(id %in% arm_domain$id[arm_domain$valid_et50]) |>
+  dplyr::mutate(
+    obs_pct = ifelse(time == 0, 0, sim),
+    stratum = factor(stratum, levels = vpc_strata$stratum)
+  )
+
+vpc_band <- sim_vpc_valid |>
+  dplyr::group_by(stratum, time) |>
+  dplyr::summarise(
+    q025 = stats::quantile(obs_pct, 0.025),
+    q500 = stats::quantile(obs_pct, 0.500),
+    q975 = stats::quantile(obs_pct, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc_band, aes(time, q500)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "#2c7fb8", alpha = 0.25) +
+  geom_line(colour = "#253494", linewidth = 0.9, linetype = "dashed") +
+  geom_line(aes(y = q025), colour = "#2c7fb8", linewidth = 0.6) +
+  geom_line(aes(y = q975), colour = "#2c7fb8", linewidth = 0.6) +
+  facet_wrap(~stratum) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  coord_cartesian(ylim = c(-110, 10)) +
+  labs(
+    x = "Time (week)",
+    y = "Change from baseline (%)",
+    title = "Figure 2 replication -- Simulated 95% prediction intervals (200 arms/stratum, N = 103)",
+    caption = paste0(
+      "Dashed line: median; solid lines and ribbon: 2.5th-97.5th percentiles. ",
+      sprintf("%.1f%%", 100 * frac_nonpos_et50),
+      " of arms drew non-positive additive ET50 and were excluded."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r vpc-placebo-check}
+# Compare simulated Placebo VPC percentiles against Cheng 2020 Figure 2 (Placebo
+# panel: week 4 median ~-30%, 95% PI [-57%, -13%]; week 8 median ~-39%, 95% PI
+# [-65%, -19%]; week 12 median ~-44%, 95% PI [-70%, -21%]).
+pbo_vpc <- vpc_band |>
+  dplyr::filter(stratum == "Placebo", time %in% c(4, 8, 12)) |>
+  dplyr::mutate(
+    fig2_med = c(-30, -39, -44),
+    fig2_lo = c(-57, -65, -70),
+    fig2_hi = c(-13, -19, -21),
+    pi_width = q975 - q025
+  )
+
+# Thread-safe assertions on the Placebo VPC: median within 5 percentage points
+# of Figure 2, and 95% PI width at week 12 between 35% and 65% (variance reading
+# of 14.2 gives width ~19%; SD reading of 14.2 gives width ~48%).
+stopifnot(
+  nrow(pbo_vpc) == 3L,
+  all(abs(pbo_vpc$q500 - pbo_vpc$fig2_med) < 5),
+  pbo_vpc$pi_width[pbo_vpc$time == 12] > 35,
+  pbo_vpc$pi_width[pbo_vpc$time == 12] < 65
+)
+
+pbo_vpc |>
+  dplyr::mutate(
+    q500 = round(q500, 1),
+    q025 = round(q025, 1),
+    q975 = round(q975, 1)
+  ) |>
+  dplyr::select(
+    "Week" = time,
+    "Sim median (%)" = q500,
+    "Fig 2 median (%)" = fig2_med,
+    "Sim 2.5% (%)" = q025,
+    "Fig 2 2.5% (%)" = fig2_lo,
+    "Sim 97.5% (%)" = q975,
+    "Fig 2 97.5% (%)" = fig2_hi
+  ) |>
+  knitr::kable(
+    caption = "Simulated Placebo VPC quantiles compared with Cheng 2020 Figure 2 (Placebo panel)."
+  )
+```
+
+The simulated Placebo 95% prediction interval reproduces Cheng 2020 Figure 2
+across the entire 12-week horizon, confirming both the additive SD reading of
+Table 1 (`14.2%` on `Emax-placebo`, `1.68` weeks on `ET50-placebo`) and the
+arm-size-weighted residual structure (`2.54% / sqrt(N_ARM / 100)`).
+
+# PKNCA
+
+Non-compartmental analysis (`PKNCA`) does not apply to this model: it is an
+algebraic study-arm-level MBMA of depression rating scale percentage change
+over time with no pharmacokinetic concentration, no dose events, and no ODE
+compartments. Model validation is provided by the exact deterministic checks
+against Formulas 1-3, Formula 10, Table 2, and Table 3 (Placebo) and the
+stochastic VPC comparison against Figure 2 above.
+
+# Assumptions and deviations, and Errata
+
+* **Omitted `eta(Emax-drug)` in Cheng 2020 Table 1.** Table 1 prints only three
+  random-effect parameters (`eta(Emax-placebo)`, `eta(ET50-placebo)`, and
+  `eta(ET50-drug)`) and omits `eta(Emax-drug)` altogether. However, the paper's
+  own Stage-2 "Typical Efficacy Analysis" relies on NONMEM Bayesian feedback
+  estimates of per-arm $E_{\max,\text{drug},i}$ that span roughly `-6%` to
+  `+45%` within multi-center trials (Supplementary Figure S2, IQR ~11% to 21%)
+  and yield drug-specific covariate-corrected $E_{\max}$ means from `8.9%`
+  (reboxetine) to `23.5%` (amitriptyline) in Table 3 (implying an empirical
+  Bayes SD of roughly 8-10 percentage points). Because no NONMEM estimate for
+  `eta(Emax-drug)` is reported anywhere in the article or supplement, the
+  maintainers omit it rather than fabricating a variance. Consequently,
+  typical-value predictions and placebo VPC intervals are exact, while
+  stochastic prediction intervals for active antidepressant arms omit
+  between-arm dispersion in $E_{\max,\text{drug}}$.
+* **Unit misprint on `ET50` random effects in Table 1.** Table 1 prints `, %`
+  on both `eta(ET50-placebo)` (`1.68`) and `eta(ET50-drug)` (`2.56`). Formulas
+  1 and 2 add these random effects directly to $ET_{50}$ in weeks, and the
+  Figure 2 Placebo VPC is reproduced quantitatively across weeks 1-12 only when
+  `1.68` is an additive SD in **weeks** (variance $1.68^2 = 2.8224\text{ wk}^2$).
+  Both rows are therefore encoded as additive SDs in weeks (`2.8224` and
+  `6.5536` $\text{week}^2$).
+* **Asymmetric residual-error 95% CI in Table 1.** Table 1 prints
+  `epsilon, % = 2.54 (95% CI 2.33~3.75)` alongside the 991-run bootstrap
+  `2.53 (95% CI 2.34~2.76)`. Because the symmetric Wald CI around `2.54` with
+  lower bound `2.33` has upper bound `2.75`, `3.75` is likely a typographical
+  error for `2.75`. The point estimate `2.54%` is unaffected.
+* **Pooled Stage-1 NONMEM model vs post-hoc Stage-2 Table 3.** In Cheng 2020,
+  all 19 antidepressants share one pooled NONMEM drug effect (Table 1); the
+  drug-specific `Emax,corrected` and `ET50` values in Table 3 were computed
+  post hoc by Stata single-arm random-effects meta-analyses of empirical Bayes
+  estimates. Only the Stage-1 NONMEM model of Table 1 is packaged here.
+* **Additive `ET50` random effects and non-positive draws.** Under Formulas 1
+  and 2, additive normal random effects on $ET_{50}$ produce non-positive
+  values in ~1.2% of placebo draws and ~1.8% of drug draws. The packaged model
+  preserves the published additive equations verbatim without artificial
+  clamping; stochastic simulations should screen out arms with
+  `et50_placebo_i <= 0` or (on active arms) `et50_drug_i <= 0`, as shown in
+  the VPC chunk above.
+* **Study-arm simulation scope.** Random effects represent between-study /
+  between-arm heterogeneity, not between-subject variability. Predictions
+  describe study-arm mean percentage change from baseline and should not be
+  interpreted as individual-patient trajectories.
+* **Covariate encoding.** `INPATIENT` is encoded as an arm-level binary
+  indicator (`1` = inpatients only, `0` = outpatients only or mixed
+  inpatient/outpatient arm) to preserve Formula 10 polarity and avoid
+  misclassifying mixed arms under the subject-level `OUTPATIENT` column.
+  `SINGLE_CENTER` (`1` = single-center trial, `0` = multi-center trial) is
+  registered as a general trial-design covariate.
+* **Screened-but-not-retained covariates.** `AGE`, `SEXF_PCT`, and `YEAR_PUB`
+  are recorded in `covariatesDataExcluded`; additional screened study
+  characteristics without canonical register entries (study sample size,
+  dosing schedule, rating scale type, standardized baseline, funding source,
+  placebo run-in, number of arms) are documented in `population$notes`.
+* **Corrections check.** No published erratum or corrigendum was present in the
+  PMC full-text record for `doi:10.1093/ijnp/pyz062` (PMC7094001) as of
+  2027-01-02.
+
+# Session info
+
+```{r session}
+sessionInfo()
+```
