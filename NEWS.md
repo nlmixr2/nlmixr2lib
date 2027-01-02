@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Borin 2020 revefenacin concentration-QTc model ([doi:10.1002/cpdd.732](https://doi.org/10.1002/cpdd.732)) -- healthy adults in a thorough-QT study of single inhaled 175 and 700 ug doses.
+
 - Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
 
 - Add Ng 2022 dabrafenib, dab-SiR and encorafenib Krogh-cylinder tumor-penetration QSP models ([doi:10.1126/sciadv.abl6339](https://doi.org/10.1126/sciadv.abl6339)) -- mouse BRAF V600E solid tumor xenograft and allograft models.

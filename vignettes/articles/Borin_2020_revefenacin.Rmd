@@ -1,0 +1,209 @@
+---
+title: "Revefenacin concentration-QTc (Borin 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Revefenacin concentration-QTc (Borin 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Borin_2020_revefenacin_ddQTcF")()$reference`
+* Article: <https://doi.org/10.1002/cpdd.732> (open access, PMC7004040)
+
+Revefenacin is a once-daily, lung-selective, long-acting muscarinic
+antagonist given by jet nebulizer for chronic obstructive pulmonary disease.
+Borin et al. (2020) report a thorough QT study (NCT02820311) in healthy adults
+who received single nebulized doses of revefenacin 175 ug (therapeutic) and
+700 ug (supratherapeutic), nebulized placebo and open-label oral moxifloxacin
+400 mg in a 4-way crossover.
+
+The concentration-QTc analysis (Methods, 'Concentration-QTc Analysis') is a
+linear mixed-effects model fitted in NONMEM:
+
+DeltaDeltaQTcF_ij = alpha_i + beta_i * Conc_ij + eps_ij,
+
+with additive inter-individual variability on the intercept and slope
+(Theta_i = TVTheta + eta_Theta,i) and normally distributed residual error.
+Three variants were compared (a fixed intercept, a mean intercept fixed to 0
+with variability, and no intercept); the linear model with a fixed intercept
+was selected. The paper prints its typical intercept (0.3 ms) and slope
+(-0.3 ms per ng/mL), which is what the packaged model
+`Borin_2020_revefenacin_ddQTcF` carries:
+
+DeltaDeltaQTcF = e0 + slope_drug * CONC_REVEFENACIN_NGML.
+
+The model is PD-only: the paper characterises the pharmacokinetics of
+revefenacin and its metabolite THRX-195518 by noncompartmental analysis
+(Table 2), so the user supplies the revefenacin plasma concentration. A
+population PK model of revefenacin and THRX-195518 in COPD is available as
+`Lo_2021_revefenacin`. The output `QTcF` is DeltaDeltaQTcF (ms).
+
+# Population
+
+```{r population}
+mod <- readModelDb("Borin_2020_revefenacin_ddQTcF")
+str(mod()$population[c("n_subjects", "age_range", "weight_range", "sex_female_pct")])
+```
+
+Forty-eight healthy nonsmoking adults (29 women, 19 men) aged 18-54 years
+(mean 34.7) and weighing 57.3-92.7 kg (mean 72.0) enrolled at a single US
+centre; 36 completed all four periods (Results, 'Subjects'). The
+concentration-QTc analysis used the 42 subjects who received placebo. Race is
+not reported.
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Model equation | DeltaDeltaQTcF = alpha + beta * Conc | Methods 'Concentration-QTc Analysis' |
+| Model selection | linear, fixed intercept (model 1) | Results 'C-QTc Analysis' |
+| `e0` | 0.3 ms | Results 'C-QTc Analysis' |
+| `slope_drug` | -0.3 ms per ng/mL (95% CI -1.47 to 0.87) | Results 'C-QTc Analysis' |
+| Mean (SD) revefenacin Cmax | 0.35 (0.17) ng/mL at 175 ug; 1.42 (0.69) ng/mL at 700 ug | Table 2 |
+| Observed concentration range | up to about 3.1 ng/mL | Abstract; Figures 4-5 |
+| IIV on intercept and slope, residual error | not reported | typical-value model, `addSd = fixed(0)` |
+
+```{r predict}
+# Typical-value DeltaDeltaQTcF at a vector of concentrations. The model is
+# algebraic in the concentration column, so each concentration is one
+# observation row at its own solver time.
+predict_ddqtcf <- function(conc) {
+  ev <- data.frame(id = 1L, time = seq_along(conc), evid = 0L, amt = 0,
+                   CONC_REVEFENACIN_NGML = conc)
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  stopifnot(nrow(out) == length(conc), !anyNA(out$QTcF))
+  out$QTcF
+}
+```
+
+# Virtual cohort
+
+No virtual cohort is simulated. The paper reports neither the
+inter-individual variances nor the residual variance, so the packaged model is
+a typical-value model and a stochastic cohort would add no information. The
+checks below evaluate the model at the concentrations the paper reports.
+
+# Simulation and validation
+
+## Figures 4 and 5 -- model-predicted DeltaDeltaQTcF against concentration
+
+The solid black lines of Figures 4 and 5 are the model-predicted mean
+DeltaDeltaQTcF over the observed revefenacin concentration range, 0 to about
+3.1 ng/mL. Read from Figure 5, the line starts at about +0.3 ms and ends at
+about -0.6 ms. The packaged model is evaluated on the same range below. The
+95% and 90% confidence bands of the figures need the covariance of the
+intercept and slope estimates, which the paper does not print, so they are not
+reproduced.
+
+```{r figure5, fig.width = 7, fig.height = 4.5}
+conc_grid <- seq(0, 3.1, length.out = 63)
+line <- data.frame(conc = conc_grid, QTcF = predict_ddqtcf(conc_grid))
+
+cmax <- data.frame(
+  dose = c("175 ug", "700 ug"),
+  conc = c(0.35, 1.42)
+)
+cmax$QTcF <- predict_ddqtcf(cmax$conc)
+
+ggplot(line, aes(conc, QTcF)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = cmax, aes(colour = dose), size = 3) +
+  geom_hline(yintercept = c(5, 10), linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = 0, colour = "grey80") +
+  scale_colour_manual(values = c("175 ug" = "#1f5fa8", "700 ug" = "#c8283c")) +
+  coord_cartesian(ylim = c(-10, 12)) +
+  labs(
+    x = "Revefenacin plasma concentration (ng/mL)",
+    y = "Typical DeltaDeltaQTcF (ms)",
+    colour = "Mean Cmax (Table 2)",
+    caption = "Replicates the mean-predicted line of Figures 4 and 5 of Borin 2020. Dashed lines: 5 and 10 ms."
+  ) +
+  theme_bw()
+```
+
+The model has no free parameter beyond the two printed values, so the checks
+are deterministic and their tolerances cover only rounding and digitisation:
+
+* at zero concentration the prediction equals the printed intercept;
+* at 3.1 ng/mL it equals 0.3 - 0.3 x 3.1 = -0.63 ms, against about -0.6 ms
+  read from Figure 5 (reading uncertainty about 0.1 ms);
+* the paper states that the predicted effect is below 5 ms across the observed
+  range and that an effect above 10 ms is excluded up to about 3 ng/mL.
+
+```{r gate}
+pred_0 <- predict_ddqtcf(0)
+pred_end <- predict_ddqtcf(3.1)
+stopifnot(
+  abs(pred_0 - 0.3) < 1e-10,
+  abs(pred_end - (0.3 - 0.3 * 3.1)) < 1e-10,
+  abs(pred_end - (-0.6)) < 0.1,
+  all(abs(line$QTcF) < 5)
+)
+
+cmax |>
+  mutate(QTcF = round(QTcF, 3)) |>
+  rename(
+    "Dose" = dose,
+    "Mean Cmax (ng/mL)" = conc,
+    "Typical DeltaDeltaQTcF (ms)" = QTcF
+  ) |>
+  knitr::kable(caption = "Typical-value DeltaDeltaQTcF at the Table 2 mean revefenacin Cmax.")
+```
+
+At the mean Cmax of both doses the typical prediction is within 0.2 ms of
+zero, consistent with the by-time analysis of Table 1, where every
+least-squares mean DeltaDeltaQTcF for revefenacin lies between -1.2 and
+1.0 ms.
+
+## Slope uncertainty
+
+The paper prints the 95% confidence interval of the slope (-1.47 to
+0.87 ms per ng/mL) but not that of the intercept or their covariance. Holding
+the intercept at its estimate and taking the upper slope bound gives a rough
+upper envelope at the top of the observed range. It is a sensitivity
+illustration, not the confidence band of Figure 5.
+
+```{r slope-envelope}
+upper_at_max <- 0.3 + 0.87 * 3.1
+upper_at_max
+stopifnot(upper_at_max < 10)
+```
+
+## NCA
+
+Not applicable. The model has no PK component and no dosing compartment; its
+input is the plasma concentration. The paper's noncompartmental results
+(Table 2) are used above only as the concentrations at which the model is
+evaluated.
+
+# Assumptions and deviations
+
+* **Typical-value model.** The source model has additive inter-individual
+  variability on the intercept and slope and a normal residual error, but the
+  variances are not reported. No etas are declared and the residual SD is
+  `fixed(0)`; simulations return the population-mean DeltaDeltaQTcF.
+* **Joint parent + metabolite model not packaged.** The paper also fitted
+  DeltaDeltaQTcF = alpha + beta1 x Conc(revefenacin) + beta2 x
+  Conc(THRX-195518) and reports its slopes, -1.5 ms per ng/mL (95% CI -3.10 to
+  0.06) for revefenacin and 4.8 ms per ng/mL (95% CI 0.68 to 8.92) for
+  THRX-195518, but not its intercept, and Figures 4-5 show only the
+  parent-only model. Nothing the paper prints pins that intercept, so the
+  joint model is not packaged; the slopes are recorded here for reference.
+* **Concentration column.** `CONC_REVEFENACIN_NGML` is the total revefenacin
+  plasma concentration in ng/mL, the units of the printed slope; it is 0 for
+  placebo.
+* **Population descriptors.** Age and weight are reported for the safety set
+  of 48 subjects, not the 42 in the concentration-QTc analysis; the
+  percentage of women (60.4%) is likewise for the 48 enrolled.
+* **Errata.** No correction to the article was found in Europe PMC (checked
+  2027-01-02).
