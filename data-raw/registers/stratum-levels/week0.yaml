@@ -1,0 +1,28 @@
+names:
+- week0
+- week2
+type_qualifier: treatment-duration phase
+role: Subgroup of a parameter estimated separately by how far into active treatment a
+  record falls, split at 2 weeks. `week0` is the start of treatment (week 0); `week2`
+  is at or beyond 2 weeks on treatment. Both levels are ON treatment, so these are distinct
+  from the on/off-treatment indicators (`TRT_PHASE`, `ON_TREATMENT`) and from the
+  intervention-period `before` / `after` levels, where one side is baseline/off. The
+  phase is selected by an elapsed-treatment clock rather than by the level itself; in the
+  founding model `T_FIRSTDOSE` is thresholded inline at 336 h (2 weeks).
+source_aliases:
+- alias: PC0
+  note: '`PC0` (penetration/partition coefficient at the start of treatment, week 0) and
+    `PC>=2` (at or beyond 2 weeks of treatment) -- Tucker 2018 supplement Table S5.'
+  from: header
+- alias: week2
+  note: '`PC>=2` / `>= 2 weeks after treatment initiation and onwards` -- Tucker 2018.'
+  from: header
+example_models:
+- Tucker_2018_rifampicin_brain.R
+notes: Ratified 2026-12-29 alongside the Tucker 2018 11C-rifampin tuberculous-meningitis
+  brain-biodistribution extraction (PMC6360528). The two levels attach to `lkp_brain`
+  (the brain penetration/partition coefficient), which decreases after 2 weeks of
+  antituberculosis treatment. A shared value across both brain regions in the founding
+  paper, so there is no region suffix on the level.
+gloss: treatment-duration phase stratum levels (split at 2 weeks)
+section: Stratum-suffixed parameters

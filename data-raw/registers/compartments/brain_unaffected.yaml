@@ -1,0 +1,14 @@
+names:
+- brain_unaffected
+role: Contralateral unaffected (uninfected) brain compartment for brain-distribution
+  PK models of central-nervous-system infection, holding the drug concentration in the
+  normal-appearing brain tissue opposite an infective/inflammatory lesion. A member of
+  the `brain_<region>` namespace paired with `brain_lesion`; use this name for the healthy
+  reference region rather than a generic `brain_deep`, which carries no affected/unaffected
+  contrast. In a perfusion-limited distribution model it exchanges with plasma through a
+  distribution clearance and a partition/penetration coefficient (`lkp_brain` family);
+  with a fixed unit volume the compartment holds its concentration directly.
+example_models:
+- Tucker_2018_rifampicin_brain.R
+gloss: canonical contralateral unaffected-brain compartment
+section: Brain-region namespace

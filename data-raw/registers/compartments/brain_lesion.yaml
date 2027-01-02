@@ -1,0 +1,13 @@
+names:
+- brain_lesion
+role: Infected brain-lesion compartment for brain-distribution PK models of central-nervous-system
+  infection, holding the drug concentration in a tuberculous (or other infective/inflammatory)
+  brain lesion. A member of the `brain_<region>` namespace for the diseased-tissue
+  region, as distinct from the contralateral `brain_unaffected` region. In a perfusion-limited
+  distribution model it exchanges with plasma through a distribution clearance and a
+  partition/penetration coefficient (`lkp_brain` family); with a fixed unit volume the
+  compartment holds its concentration directly.
+example_models:
+- Tucker_2018_rifampicin_brain.R
+gloss: canonical infected brain-lesion compartment
+section: Brain-region namespace

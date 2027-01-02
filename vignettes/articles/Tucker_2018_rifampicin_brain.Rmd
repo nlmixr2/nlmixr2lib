@@ -1,0 +1,312 @@
+---
+title: "11C-rifampin brain biodistribution in tuberculous meningitis (Tucker 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{11C-rifampin brain biodistribution in tuberculous meningitis (Tucker 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tucker_2018_rifampicin_brain"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tucker_2018_rifampicin_brain"))$description`
+* Article: <https://doi.org/10.1126/scitranslmed.aau0965>
+
+Tucker and colleagues used serial noninvasive dynamic `11C`-rifampin positron
+emission tomography (PET) in rabbits with experimentally induced tuberculous
+meningitis (TBM) to measure rifampin biodistribution into infected brain lesions
+(BL) and contralateral unaffected brain (UB) over six weeks of multidrug
+treatment. The packaged model is the semimechanistic plasma-PK + brain-
+biodistribution model of the paper's supplement (Table S5), which couples a
+one-compartment enzyme-turnover autoinduction plasma model (inherited from
+Smythe 2012) to two perfusion-limited brain compartments. It reproduces the
+central finding that rifampin penetration into brain falls roughly two-fold
+after two weeks of treatment.
+
+# Population
+
+The model was fit to `11C`-rifampin PET (converted from Bq/mL to ng/mL using the
+tracer's molecular weight and specific activity) together with plasma and
+postmortem mass-spectrometry data from nine New Zealand White rabbits with
+*Mycobacterium tuberculosis*-induced TBM, each imaged at one or more of weeks 0,
+2, 3, 4 and 6 of treatment (Tucker 2018, Table S2). Each rabbit received
+30 mg/kg rifampin as a 30-minute intravenous infusion plus a `11C`-rifampin
+microdose. Plasma-PK structural parameters (CL, MTT, Smax, SC50, kENZ) were
+fixed from a previously published oral-rifampin enzyme-turnover model and the
+plasma volume re-estimated; the brain distribution clearance `Q` and the two
+penetration/partition coefficients `PC0` (week 0) and `PC>=2` (two weeks onward)
+were estimated on the PET data with a 1000-run bootstrap (Table S5). A
+first-in-human `11C`-rifampin PET in a patient with TBM confirmed the rabbit
+findings, and the model was scaled allometrically to project intralesional
+rifampin exposures in children (Table S6).
+
+The same information is available programmatically via
+`readModelDb("Tucker_2018_rifampicin_brain")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Tucker_2018_rifampicin_brain.R`. Supplement values
+are reported standardized to 70 kg in mL/min (clearances) and mL (volumes); they
+are converted to the L/h/mg unit system here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 167 mL/min 70kg FIX = 10.02 L/h | Table S5 (from ref 12) |
+| `lvc` (V) | 39500 mL 70kg FIX = 39.5 L | Table S5 (re-estimated) |
+| `lq` (Q) | 1920 mL/min 70kg = 115.2 L/h (RSE 13%) | Table S5 |
+| `lmtt` (MTT) | 0.713 h FIX | Table S3 / ref 12 |
+| `ntr` (N) | 1 FIX | ref 12 |
+| `lemax` (Smax) | 1.04 FIX | Table S5 (from ref 12) |
+| `lec50` (SC50) | 70.5 ng/mL FIX = 0.0705 mg/L | Table S5 (from ref 12) |
+| `lkenz` (kENZ) | 6.2e-5/min FIX = 0.00372/h | Table S5 (from ref 12) |
+| `fu` | 0.25 FIX | Supplement (ref 35) |
+| VUB, VBL | 1 FIX (normalization) | Table S5 |
+| `lkp_brain_week0` (PC0) | 1.55 (RSE 8%; bootstrap 1.31-1.89) | Table S5 |
+| `lkp_brain_week2` (PC>=2) | 0.71 (RSE 15%; bootstrap 0.43-0.90) | Table S5 |
+| `etalcl` (IIV CL) | 177% CV | Table S5 |
+| `etalvc` (IIV V) | 132% CV | Table S5 |
+| `propSd` (plasma) | 54% CV | Table S5 |
+| `propSd_Cbrain_lesion` | 37% CV | Table S5 |
+| `propSd_Cbrain_unaffected` | 33% CV | Table S5 |
+| `d/dt(brain_*)` perfusion | n/a | Supplement ODEs (see Assumptions) |
+
+# Virtual cohort
+
+Original PET data are not publicly released. The cohort below simulates rabbits
+standardized to 70 kg receiving the therapeutic 30 mg/kg (i.e. 2100 mg for a
+70 kg standard) rifampin dose as a 30-minute IV infusion, at two treatment
+phases: week 0 (`T_FIRSTDOSE = 0`) and two weeks onward (`T_FIRSTDOSE = 336` h).
+Two arms of 150 subjects (well under the 200/arm cap) carry the estimated IIV on
+CL and V.
+
+```{r cohort}
+set.seed(20181205)
+model_name <- "Tucker_2018_rifampicin_brain"
+n_per_arm <- 150L
+dose_mg <- 2100 # 30 mg/kg standardized to 70 kg
+inf_dur <- 0.5  # 30-min IV infusion (h)
+obs_times <- seq(0, 0.5, length.out = 61)
+
+make_arm <- function(week, t_firstdose, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  dose_rows <- tibble(
+    id = ids, time = 0, amt = dose_mg, rate = dose_mg / inf_dur,
+    evid = 1L, cmt = "central", dvid = NA_integer_,
+    WT = 70, T_FIRSTDOSE = t_firstdose, week = week
+  )
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(
+      amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L,
+      WT = 70, T_FIRSTDOSE = t_firstdose, week = week
+    )
+  bind_rows(dose_rows, obs_rows)
+}
+
+events <- bind_rows(
+  make_arm("week 0", 0, 0L),
+  make_arm("week >=2", 336, n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode2(readModelDb(model_name))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("week", "T_FIRSTDOSE")) |>
+  as.data.frame()
+
+# Fail loud on any failed solve (never filter / coalesce non-finite output).
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$Cbrain_lesion), !anyNA(sim$Cbrain_unaffected),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Typical-value (zero random effects) reference trajectories.
+mod_typical <- rxode2::zeroRe(mod)
+sim_typical <-
+  rxode2::rxSolve(mod_typical, events = events, keep = c("week", "T_FIRSTDOSE")) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Brain and plasma `11C`-rifampin time-courses
+
+Typical-value `11C`-rifampin concentrations over the 30-minute acquisition, in
+plasma and in the two brain regions, at the two treatment phases. Because the
+paper estimates a single shared penetration coefficient for both regions, the
+typical brain-lesion and unaffected-brain curves coincide (the observed
+region difference lives in the residual error, not the structural model).
+
+```{r fig-timecourse}
+sim_long <- sim_typical |>
+  filter(time > 0) |>
+  select(time, week, Plasma = Cc,
+         `Brain lesion` = Cbrain_lesion,
+         `Unaffected brain` = Cbrain_unaffected) |>
+  tidyr::pivot_longer(c(Plasma, `Brain lesion`, `Unaffected brain`),
+                      names_to = "matrix", values_to = "conc")
+
+ggplot(sim_long, aes(time * 60, conc, colour = matrix)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~week) +
+  labs(x = "Time after dose (min)", y = "11C-rifampin (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+## Figure 3C -- brain/plasma AUC0-30 penetration falls after 2 weeks
+
+The defining result (Tucker 2018 Fig. 3C and figs. S3/S6): rifampin brain/plasma
+AUC0-30 ratios drop roughly two-fold between week 0 and two weeks of treatment.
+Per subject we compute the AUC0-30 ratio by the trapezoidal rule.
+
+```{r fig-ratio}
+auc0_30 <- function(time, conc) {
+  o <- order(time); time <- time[o]; conc <- conc[o]
+  sum(diff(time) * (head(conc, -1) + tail(conc, -1)) / 2)
+}
+
+ratios <- sim |>
+  group_by(id, week) |>
+  summarise(
+    BL = auc0_30(time, Cbrain_lesion) / auc0_30(time, Cc),
+    UB = auc0_30(time, Cbrain_unaffected) / auc0_30(time, Cc),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(BL, UB), names_to = "region", values_to = "ratio")
+
+ggplot(ratios, aes(week, 100 * ratio, fill = region)) +
+  geom_boxplot(position = position_dodge(width = 0.8), alpha = 0.7) +
+  labs(x = NULL, y = "Brain/plasma AUC0-30 ratio (%)", fill = "Region") +
+  theme_bw()
+
+ratio_summary <- ratios |>
+  group_by(week, region) |>
+  summarise(median_pct = 100 * median(ratio), .groups = "drop")
+knitr::kable(ratio_summary, digits = 1,
+             caption = "Simulated brain/plasma AUC0-30 penetration (%).")
+```
+
+The simulated typical penetration is `r round(100 * 0.25 * 1.55, 0)`% at week 0
+and `r round(100 * 0.25 * 0.71, 0)`% at two weeks -- the equilibrium ratio
+`fu * PC` for `PC0 = 1.55` and `PC>=2 = 0.71` -- reproducing the ~2-fold decrease
+the paper reports (penetration falling from ~32% to ~11% in lesions and ~29% to
+~9% in unaffected brain; main text and fig. S3). The model's point estimates sit
+slightly above the observed volume-of-interest medians, consistent with the
+large IIV and wide bootstrap confidence intervals on the partition coefficients.
+
+```{r assert-structure}
+typ <- ratios |>
+  group_by(week) |>
+  summarise(med = median(ratio), .groups = "drop")
+wk0 <- typ$med[typ$week == "week 0"]
+wk2 <- typ$med[typ$week == "week >=2"]
+# Structural checks: mis-transcribing fu, a PC, the dose or a unit moves these.
+stopifnot(
+  abs(wk0 - 0.25 * 1.55) < 0.03,   # week 0 penetration ~= fu * PC0
+  abs(wk2 - 0.25 * 0.71) < 0.03,   # >=2 wk penetration ~= fu * PC>=2
+  wk0 / wk2 > 1.8 && wk0 / wk2 < 2.6 # ~2-fold drop (PC0 / PC>=2 = 2.18)
+)
+```
+
+# PKNCA validation -- plasma exposure
+
+Noncompartmental analysis of the simulated plasma profiles after the single
+30-minute IV infusion, grouped by treatment phase.
+
+```{r pknca}
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+sim_nca <- sim |>
+  select(id, time, Cc, week) |>
+  group_by(id, week) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+# Defensive time-zero record per subject (IV infusion starts at 0).
+sim_nca <- sim_nca |>
+  bind_rows(sim_nca |> group_by(id, week) |> slice_min(time, n = 1) |>
+              mutate(time = 0, Cc = 0) |> ungroup()) |>
+  distinct(id, week, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, week)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | week + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | week + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 0.5,
+                        cmax = TRUE, tmax = TRUE, auclast = TRUE)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(res$result) |>
+  group_by(week, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(nca_summary, digits = 2,
+             caption = "Median simulated plasma NCA parameters by treatment phase.")
+```
+
+Plasma exposure is essentially identical across the two phases (the enzyme pool
+barely moves over a single 30-minute acquisition, and no structural plasma
+parameter differs between weeks), confirming that the modelled penetration
+change is driven by the brain partition coefficient, not by a plasma-PK change.
+
+# Assumptions and deviations
+
+* **Brain perfusion ODE form.** The supplement prints the brain influx term with
+  the *plasma* volume in the denominator
+  (`dC/dt = PC*(Q/V)*(0.25*Cplasma) - (Q/VUB)*C`). With the Table S5 values
+  (`Q = 1920`, `V = 39500`, `VUB = VBL = 1`) that literal form gives a
+  brain/plasma AUC ratio of ~`1e-5`, which cannot reproduce the paper's own
+  reported ~0.3-0.4 ratios. The packaged model uses the physically meaningful
+  perfusion-limited form in which the *receiving* brain volume appears in both
+  the influx and efflux terms, so the pseudo-equilibrium tissue:plasma ratio is
+  `fu * PC` -- exactly the quantity the authors call a "penetration/partition
+  coefficient" and exactly what reproduces Fig. 3C. The printed `Q/V` is read as
+  a typesetting artifact of the supplement (the equation did not decode cleanly
+  in the machine-readable full text). The authors' `mrgsolve` code, which would
+  settle the point directly, is not among the deposited materials.
+* **`fu * PC` vs total-plasma partition.** `PC` multiplies the *unbound* plasma
+  concentration (`0.25 * Cplasma`), so it is an unbound-plasma partition
+  coefficient; the brain:total-plasma ratio the model produces is `fu * PC`. The
+  coefficient is carried under the registered `kp_<tissue>` family as
+  `lkp_brain_week0` / `lkp_brain_week2` (maintainer ratification), with the
+  separate fixed `fu = 0.25`.
+* **Shared penetration coefficient across regions.** The paper estimates one
+  `PC` for both brain lesion and unaffected brain (median lesion and unaffected
+  concentrations did not differ significantly), so the typical brain-lesion and
+  unaffected-brain trajectories coincide; the regional difference is represented
+  only through the separate proportional residual-error terms.
+* **Brain compartment volumes.** `VUB = VBL = 1` are fixed normalization volumes
+  (Table S5), so each brain state holds its concentration directly; their
+  absolute value does not affect the equilibrium ratio, only the (sub-minute)
+  equilibration time.
+* **Allometric scaling.** The paper inherits the plasma-PK weight scaling from
+  its reference oral-rifampin model (which used Anderson-Holford normal-fat-mass
+  scaling) and restates it only as "allometric scaling of CL/F and V/F". The
+  packaged model applies the standard allometric exponents (0.75 on CL and Q,
+  1 on V) normalized to 70 kg; `WT = 70` reproduces the Table S5 standardized
+  values exactly. Pediatric projections (Table S6) additionally assumed 50% oral
+  bioavailability.
+* **Intravenous vs oral route.** The rabbit data are IV (dose into `central`), so
+  the inherited oral transit-absorption chain (`depot` -> `transit1`) and
+  bioavailability (`F = 1`) are inert for the reproduction here; they are
+  retained so the same model supports the paper's oral pediatric projections.
+```
