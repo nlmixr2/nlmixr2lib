@@ -2,7 +2,7 @@
 
 # development version
 
-- Add O'Reilly 2026 norovirus GII.4 multi-variant antibody kinetics ([doi:10.1371/journal.ppat.1014059](https://doi.org/10.1371/journal.ppat.1014059)) -- English children aged 8 months to 7 years, cross-sectional serology 2007-2012.
+- Add Gueorguieva 2026 donanemab PK, amyloid-plaque exposure-response and CDR-SB disease-progression models ([doi:10.1002/alz.72066](https://doi.org/10.1002/alz.72066)) -- adults with early symptomatic Alzheimer's disease (registers `STUDY_TBALZ6`).
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 

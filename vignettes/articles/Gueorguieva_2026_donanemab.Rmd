@@ -1,0 +1,839 @@
+---
+title: "Donanemab PK, amyloid and CDR-SB (Gueorguieva 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Donanemab PK, amyloid and CDR-SB (Gueorguieva 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gueorguieva 2026 updates the donanemab models of Gueorguieva 2025 with
+TRAILBLAZER-ALZ 6 and the long-term extension (LTE) of TRAILBLAZER-ALZ 2,
+which adds up to 130 weeks of off-treatment amyloid data and a delayed-start
+group. It reports three sequential models, packaged here as three files:
+
+1. a two-compartment population PK model (Supplementary Table 1);
+2. an exposure-amyloid plaque indirect-response model driven by the
+   individual PK (Table 3; Supplementary Figure 9A);
+3. a CDR-SB disease-progression model, a Richards logistic ODE with beta
+   regression and a concentration-gated treatment effect (Supplementary
+   Tables 2 and 3; Supplementary Figure 9B).
+
+* Citation: `r rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab"))$reference`
+* PK model: `r rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab"))$description`
+* Amyloid model: `r rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab_amyloid"))$description`
+* CDR-SB model: `r rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab_cdrsb"))$description`
+* Article: <https://doi.org/10.1002/alz.72066> (open access; PMC13845715)
+
+The amyloid and CDR-SB files carry the PK model as a fixed driver, because the
+paper fitted both to concentrations predicted from the individual post hoc PK
+parameters.
+
+# Population
+
+The PK model was fitted to 3606 donanemab-treated participants from five
+studies: phase 1b (n = 46), TRAILBLAZER-ALZ (n = 131), TRAILBLAZER-EXT Part B
+(n = 54), TRAILBLAZER-ALZ 2 including the LTE and safety addendum (n = 2533)
+and TRAILBLAZER-ALZ 6 (n = 842). Mean age was 73.6 years (54-88), mean weight
+74.1 kg (31.8-157), 55.8% were female, 91% White and 66.9% APOE e4 carriers
+(Table 1, PK analysis column). The amyloid model used 3912 participants (2911
+donanemab, 1001 placebo; Table 1, Amyloid PET column). The CDR-SB model used
+2113 TRAILBLAZER-ALZ and TRAILBLAZER-ALZ 2 participants with measurable PK
+(mean age 73.9 years, 55.5% female, 66.2% carriers; baseline tau PET < 1.10
+SUVR 18.5%, 1.10-1.46 30.7%, > 1.46 11.5%, unknown 39.3%; Supplementary
+Table 3).
+
+The standard regimen was 700 mg IV every 4 weeks for three doses, then
+1400 mg every 4 weeks; TRAILBLAZER-ALZ 6 also tested a modified titration of
+350, 700 and 1050 mg before 1400 mg. Dosing was switched to placebo once
+plaque was below 11 Centiloids (CL) on one scan, or below 25 CL on two
+consecutive scans.
+
+The same information is available programmatically via the `population`
+element of each model, e.g.
+`readModelDb("Gueorguieva_2026_donanemab_cdrsb")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl`, `lvc`, `lvp`, `lq` | log(0.028 L/h), log(3.46 L), log(5.61 L), log(0.0233 L/h) | Supplementary Table 1 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.8, 1 (fixed) | Supplementary Table 1 footnotes b-e; Results |
+| `cov_ada_titer_cl` | 0.0406 | Supplementary Table 1 'Effect of titer'; footnote f |
+| `etalcl`, `etalvc`, `etalvp` | 0.0923, 0.0315, 0.465 | Supplementary Table 1 BPV 31.1%, 17.9%, 76.9%; footnote g (omega^2 = log(1 + CV^2)) |
+| `propSd`, `addSd` (PK) | 0.458, 0.0769 ug/mL | Supplementary Table 1, 45.8% and 76.9 ng/mL |
+| `lrbase`, `lrbase_tbalz6` | log(94.4), log(83.6) CL | Table 3, baseline amyloid plaque and 'TRAILBLAZER-ALZ 6 amyloid baseline' |
+| `boxcox_lrbase` | -0.81 | Table 3 |
+| `lthalf` | log(14.2 years) | Table 3, plaque reaccumulation half-life |
+| `lemax`, `lec50` | log(139), log(38.2 ug/mL) | Table 3 |
+| `hill` | 1 (fixed) | Supplementary Figure 9A writes CP^GAM; not in Table 3 (see *Assumptions*) |
+| `scaler_plaque` | 0 (fixed) | Methods: scaler 'centered around 0 CL' |
+| `etalthalf + etalrbase + etascaler_plaque` | 0.392, 0.0791, 0.142, -1.23, -1.22, 292.4 | Table 3 BPV 69.3%, 39.1%, scaler SD 17.1 CL and the three covariances |
+| `addSd`, `propSd` (amyloid) | 4.91 CL, 0.154 | Table 3 |
+| Plaque ODE, TRT, initial condition, PET = A3 - SCALER | n/a | Supplementary Figure 9A |
+| `logitrbase_cdrsb` | -1.38 | Supplementary Table 2 theta Baseline (logit scale) |
+| `lkprog` | -4.75 (log 1/week) | Supplementary Table 2; Figure S9B SL = SL_cov * e^theta2 |
+| `lshape` | log(1) (fixed) | Supplementary Table 2; Figure S9B gamma fixed to 1 |
+| `ltau` | log(27.9) | Supplementary Table 2 Tau |
+| `limax` | log(0.386) | Supplementary Table 2 TRT |
+| `lcthres` | log(0.2 ug/mL) (fixed) | Supplementary Table 2 THRES = 200 (see *Assumptions*) |
+| `cov_taupet_low_imax`, `cov_taupet_high_imax` | 0.82, -1 (fixed) | Supplementary Table 2 'Effect tau group 1 / 2' |
+| `cov_age_kprog`, `cov_taupet_low_kprog`, `cov_taupet_high_kprog`, `cov_score_mmse_high_kprog`, `cov_apoe4_carrier_kprog` | 0.0166, -0.0966, 0.569, -0.164, -0.102 | Supplementary Table 2 effects on slope |
+| `cov_age_logitrbase_cdrsb`, `cov_taupet_low_logitrbase_cdrsb`, `cov_taupet_high_logitrbase_cdrsb`, `cov_t_diag_ad_logitrbase_cdrsb`, `cov_score_mmse_high_logitrbase_cdrsb` | 0.0214, -0.268, 0.341, 0.0634, -0.62 | Supplementary Table 2 effects on baseline |
+| `cov_trtph_delayed_start_logitrbase_cdrsb` | 0.649 | Supplementary Table 2 'Late start on baseline' |
+| `etalogitrbase_cdrsb` | 0.545 | Supplementary Table 2 'Variance of baseline' |
+| Richards ODEs (A4 treated, A5 reference), gating, TVBL_adj, beta likelihood | n/a | Supplementary Figure 9B |
+
+# Exact checks against printed values
+
+These checks evaluate the packaged parameters in closed form, so the
+tolerances only absorb the paper's rounding.
+
+```{r exact-checks}
+est_pk <- with(rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab"))$iniDf, setNames(est, name))
+est_am <- with(rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab_amyloid"))$iniDf, setNames(est, name))
+est_cd <- with(rxode2::rxode(readModelDb("Gueorguieva_2026_donanemab_cdrsb"))$iniDf, setNames(est, name))
+
+# Terminal (beta-phase) half-life of the typical participant, in days
+terminal_half_life_days <- function(wt, titer) {
+  cl <- exp(est_pk[["lcl"]]) * (wt / 72)^est_pk[["cov_wt_cl_q"]] *
+    (1 + est_pk[["cov_ada_titer_cl"]] * log(max(titer, 1)))
+  vc <- exp(est_pk[["lvc"]]) * (wt / 72)^est_pk[["cov_wt_vc_vp"]]
+  vp <- exp(est_pk[["lvp"]]) * (wt / 72)^est_pk[["cov_wt_vc_vp"]]
+  q <- exp(est_pk[["lq"]]) * (wt / 72)^est_pk[["cov_wt_cl_q"]]
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  log(2) / beta / 24
+}
+
+# With gamma = 1 the Richards ODE is the logistic, so the logit of CDR-SB/18
+# rises linearly at the rate SL (per week) off treatment.
+sl_ref <- exp(est_cd[["lkprog"]])
+placebo_logit_gain_76 <- sl_ref * 76
+eff_by_tau <- exp(est_cd[["limax"]]) *
+  (1 + c(est_cd[["cov_taupet_low_imax"]], 0, est_cd[["cov_taupet_high_imax"]]))
+
+exact <- tibble::tibble(
+  Check = c(
+    "Terminal half-life, 72 kg, titer 1:2560 (days)",
+    "Terminal half-life, 72 kg, no ADA (days)",
+    "Typical baseline CDR-SB, reference covariates",
+    "Placebo logit gain over 76 weeks vs delayed-start baseline offset",
+    "Treatment effect, low tau (fraction of progression removed)",
+    "Treatment effect, intermediate or unknown tau",
+    "Treatment effect, high tau"
+  ),
+  Published = c(12.1, NA, NA, est_cd[["cov_trtph_delayed_start_logitrbase_cdrsb"]], NA, 0.386, NA),
+  Packaged = c(
+    terminal_half_life_days(72, 2560),
+    terminal_half_life_days(72, 1),
+    18 * plogis(est_cd[["logitrbase_cdrsb"]]),
+    placebo_logit_gain_76,
+    eff_by_tau
+  )
+)
+knitr::kable(exact, digits = 3)
+
+stopifnot(
+  # 12.55 days with the 2026 estimates; the 12.1 days of the Results is the
+  # value of the 2025 model (see the text below), so a 5% band is used.
+  abs(terminal_half_life_days(72, 2560) / 12.1 - 1) < 0.05,
+  abs(placebo_logit_gain_76 - est_cd[["cov_trtph_delayed_start_logitrbase_cdrsb"]]) < 0.02,
+  abs(eff_by_tau[3]) < 1e-12
+)
+```
+
+At the paper's reference titer of 1:2560 the packaged typical terminal
+half-life is `r round(terminal_half_life_days(72, 2560), 2)` days, 3.7% above
+the 12.1 days quoted in the Results. The sentence quoting it, including the
+1:2560 reference titer, is the one Gueorguieva 2025 gives for its own model,
+whose estimates reproduce 12.1 days exactly; the 2026 estimates (higher CL
+and V2, lower titer effect) do not. Without antidrug antibodies the packaged
+half-life is about 14.6 days. The delayed-start baseline offset, estimated
+separately (0.649 on the logit scale), equals the 76 weeks of placebo
+progression the model predicts for the reference participant (0.657). That
+identifies the offset as the placebo-period progression of the delayed-start
+participants and supports simulating them from a new time origin at LTE entry,
+as done below. The treatment effect removes 38.6% of the progression rate in
+the reference tau groups, 70% with low tau and none with high tau.
+
+# Population PK: standard and modified titration
+
+Table 2 compares the exposure of the standard and modified TRAILBLAZER-ALZ 6
+regimens. The same 200 virtual participants receive both regimens, so the
+geometric mean ratio (GMR) reflects the regimen only. Weight is drawn from a
+normal distribution with mean 74.1 kg and SD 15 kg, truncated to the
+observed range. The observed titer time courses are not published, so two
+scenarios bracket them: ADA-negative and a constant 1:2560 titer.
+
+```{r pk-cohort}
+rxode2::rxSetSeed(2026)
+set.seed(2026)
+wk <- 168 # hours per week
+dose_weeks <- seq(0, 72, by = 4)
+regimen_amt <- list(
+  Standard = c(700, 700, 700, rep(1400, length(dose_weeks) - 3)),
+  Modified = c(350, 700, 1050, rep(1400, length(dose_weeks) - 3))
+)
+n_pk <- 200
+pk_subj <- data.frame(id = seq_len(n_pk), WT = pmin(pmax(rnorm(n_pk, 74.1, 15), 31.8), 157))
+pk_obs_times <- sort(unique(c(seq(0, 76 * wk, by = 24), 68 * wk + c(0.5, 1, 2, 4, 8))))
+
+make_pk_events <- function(regimen, titer) {
+  doses <- tidyr::expand_grid(id = pk_subj$id, k = seq_along(dose_weeks)) |>
+    mutate(time = dose_weeks[k] * wk, amt = regimen_amt[[regimen]][k], evid = 1L, dur = 0.5) |>
+    select(-k)
+  obs <- tidyr::expand_grid(id = pk_subj$id, time = pk_obs_times) |>
+    mutate(amt = 0, evid = 0L, dur = 0)
+  bind_rows(doses, obs) |>
+    mutate(
+      WT = pk_subj$WT[id], cmt = "central", ADA_TITER = titer, regimen = regimen,
+      scenario = ifelse(titer == 1, "ADA-negative", "titer 1:2560")
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+mod_pk <- readModelDb("Gueorguieva_2026_donanemab")
+ui_pk <- rxode2::rxode(mod_pk)
+pk_etas <- as.data.frame(matrix(rnorm(n_pk * 3), n_pk) %*% chol(ui_pk$omega))
+names(pk_etas) <- colnames(ui_pk$omega)
+pk_etas$id <- pk_subj$id
+mod_pk_ipred <- rxode2::zeroRe(ui_pk, which = "omega")
+solve_pk <- function(regimen, titer) {
+  withCallingHandlers(
+    rxode2::rxSolve(
+      mod_pk_ipred, make_pk_events(regimen, titer),
+      params = pk_etas, keep = c("regimen", "scenario"), returnType = "data.frame"
+    ),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+sim_pk <- bind_rows(
+  solve_pk("Standard", 1), solve_pk("Modified", 1),
+  solve_pk("Standard", 2560), solve_pk("Modified", 2560)
+)
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+```
+
+The individual PK predictions are used (residual error is not added), as in
+the paper's exposure estimates from post hoc parameters.
+
+```{r pk-figure, fig.width = 7, fig.height = 4}
+sim_pk |>
+  filter(time %% wk == 0) |>
+  group_by(scenario, regimen, week = time / wk) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(week, Q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Serum donanemab (ug/mL)", colour = NULL, fill = NULL,
+    caption = "Median and 90% interval of 200 virtual participants (daily samples)."
+  ) +
+  theme_bw()
+```
+
+## PKNCA: exposure metrics of Table 2
+
+AUC over weeks 0-12, the average concentration from week 12 onward (weeks
+12-76, the Table 2 footnote definition) and the trough at steady state (weeks
+68-72) are computed with PKNCA.
+
+```{r pknca}
+nca_conc <- sim_pk |> select(id, time, Cc, regimen, scenario)
+nca_dose <- bind_rows(
+  make_pk_events("Standard", 1), make_pk_events("Modified", 1),
+  make_pk_events("Standard", 2560), make_pk_events("Modified", 2560)
+) |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen, scenario)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | scenario + regimen + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | scenario + regimen + id)
+intervals <- data.frame(
+  start = c(0, 12 * wk, 68 * wk),
+  end = c(12 * wk, 76 * wk, 72 * wk),
+  auclast = c(TRUE, FALSE, FALSE),
+  cav = c(FALSE, TRUE, FALSE),
+  cmin = c(FALSE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+# cav also computes auclast over weeks 12-76 as its dependency; keep only the
+# parameter each interval was requested for.
+nca_df <- as.data.frame(nca_res) |>
+  filter(
+    (PPTESTCD == "auclast" & start == 0) |
+      (PPTESTCD == "cav" & start == 12 * wk) |
+      (PPTESTCD == "cmin" & start == 68 * wk)
+  )
+stopifnot(!anyDuplicated(nca_df[, c("id", "scenario", "regimen", "PPTESTCD")]))
+stopifnot(!anyNA(nca_df$PPORRES))
+
+# Table 2 reports geometric means, so the simulated values are aggregated the
+# same way before the comparison.
+nca_gm <- nca_df |>
+  group_by(scenario, regimen, PPTESTCD) |>
+  summarise(PPORRES = exp(mean(log(PPORRES))), .groups = "drop")
+table2 <- data.frame(
+  regimen = c("Standard", "Modified"),
+  auclast = c(64300, 62100),
+  cav = c(59.6, 59.7),
+  cmin = c(10.2, 10.6)
+)
+reference <- bind_rows(
+  mutate(table2, scenario = "ADA-negative"),
+  mutate(table2, scenario = "titer 1:2560")
+)
+tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_gm, reference,
+  by = c("scenario", "regimen"),
+  units = c(auclast = "h*ug/mL", cav = "ug/mL", cmin = "ug/mL")
+)
+knitr::kable(tbl, caption = "Geometric means vs Table 2 (AUC weeks 0-12, Cav weeks 12-76, Ctrough weeks 68-72)")
+attr(tbl, "footnote")
+
+gmr <- nca_df |>
+  select(id, scenario, regimen, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = regimen, values_from = PPORRES) |>
+  group_by(scenario, PPTESTCD) |>
+  summarise(GMR = exp(mean(log(Modified / Standard))), .groups = "drop") |>
+  left_join(data.frame(PPTESTCD = c("auclast", "cav", "cmin"), `Table 2 GMR` = c(0.966, 1.002, 1.039), check.names = FALSE), by = "PPTESTCD")
+knitr::kable(gmr, digits = 3, caption = "Modified / standard geometric mean ratio")
+
+gm_at <- function(sc, rg, p) nca_gm$PPORRES[nca_gm$scenario == sc & nca_gm$regimen == rg & nca_gm$PPTESTCD == p]
+gmr_at <- function(sc, p) gmr$GMR[gmr$scenario == sc & gmr$PPTESTCD == p]
+stopifnot(
+  # The sampled-titer exposure of Table 2 lies between the two titer scenarios.
+  gm_at("titer 1:2560", "Standard", "cav") < 59.6, gm_at("ADA-negative", "Standard", "cav") > 59.6,
+  gm_at("titer 1:2560", "Standard", "auclast") < 64300,
+  abs(gm_at("ADA-negative", "Standard", "auclast") / 64300 - 1) < 0.1,
+  # Exposure after the titration is the same for both regimens (Table 2).
+  abs(gmr_at("ADA-negative", "cav") - 1) < 0.05,
+  abs(gmr_at("ADA-negative", "cmin") - 1) < 0.05
+)
+```
+
+The AUC over weeks 0-12 of the ADA-negative scenario is within about 6% of
+Table 2, as expected early in treatment, before antidrug antibodies peak
+(about week 12, Results). The steady-state Cav and Ctrough of Table 2 lie
+between the ADA-negative and 1:2560 scenarios, since most treated
+participants developed antibodies. The modified / standard GMRs agree with
+Table 2: about 0.97 for AUC over weeks 0-12, where the modified titration
+puts more of the same 2100 mg later in the window, and 1.00 for Cav and
+Ctrough once both regimens are at 1400 mg. Table 2's Ctrough GMR of 1.039 is
+a comparison between different participants on their observed doses (3123 and
+3015 mg over weeks 0-12), not the same participants on the planned doses.
+
+# Amyloid plaque
+
+## Virtual cohort and treatment completion
+
+The simulation follows the TRAILBLAZER-ALZ 2 design: 700 mg for three doses,
+then 1400 mg every 4 weeks to week 72, with a switch to placebo at week 24, 52
+or 76 when the individual predicted plaque meets the completion criteria
+(below 11 CL, or 11-25 CL on two consecutive scans). Random effects are drawn
+once from the correlated Table 3 block and reused in both simulation stages,
+so a participant's plaque decides their own dosing. The cohort is
+ADA-negative; a 1:2560 titer is run as a sensitivity scenario.
+
+```{r amyloid-cohort}
+mod_am <- readModelDb("Gueorguieva_2026_donanemab_amyloid")
+ui_am <- rxode2::rxode(mod_am)
+om_am <- ui_am$omega
+
+n_am <- 200
+draw_am <- function(n, id_offset, study_tbalz6 = 0) {
+  e <- as.data.frame(matrix(rnorm(n * ncol(om_am)), n) %*% chol(om_am))
+  names(e) <- colnames(om_am)
+  e$id <- id_offset + seq_len(n)
+  e$WT <- pmin(pmax(rnorm(n, 73.8, 15), 31.8), 157)
+  e$STUDY_TBALZ6 <- study_tbalz6
+  e
+}
+rxode2::rxSetSeed(2027)
+set.seed(2027)
+etas_tb2 <- draw_am(n_am, 0L)
+etas_pbo <- draw_am(n_am, 1000L)
+etas_tb6 <- draw_am(n_am, 2000L, study_tbalz6 = 1)
+
+mod_am_ipred <- rxode2::zeroRe(ui_am)
+solve_am <- function(events, params) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_am_ipred, events, params = params, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+make_am_events <- function(p, stop_week, end_week, titer, amt_first3 = c(700, 700, 700), step_week = 4) {
+  obs <- sort(unique(c(seq(0, end_week, by = step_week), 24, 52, 76, 154, 260)))
+  obs <- obs[obs <= end_week] * wk
+  bind_rows(lapply(seq_len(nrow(p)), function(i) {
+    dw <- dose_weeks[dose_weeks < stop_week[i]]
+    bind_rows(
+      data.frame(
+        id = rep(p$id[i], length(dw)), time = dw * wk, evid = rep(1L, length(dw)),
+        amt = c(amt_first3, rep(1400, length(dose_weeks)))[seq_along(dw)], dur = rep(0.5, length(dw))
+      ),
+      data.frame(id = p$id[i], time = obs, evid = 0L, amt = 0, dur = 0)
+    )
+  })) |>
+    mutate(
+      cmt = ifelse(evid == 1L, "central", "plaque"),
+      WT = p$WT[match(id, p$id)],
+      STUDY_TBALZ6 = p$STUDY_TBALZ6[match(id, p$id)],
+      ADA_TITER = titer
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+# Two consecutive scans of 11-25 CL
+two_scans <- function(a, b) a >= 11 & a < 25 & b >= 11 & b < 25
+
+completion_week <- function(p24, p52, p76) {
+  ifelse(p24 < 11, 24,
+    ifelse(p52 < 11 | two_scans(p24, p52), 52,
+      ifelse(p76 < 11 | two_scans(p52, p76), 76, Inf)
+    )
+  )
+}
+
+# Individual predicted plaque at week w, in the row order of p
+plaque_at_week <- function(sim, p, w) {
+  x <- sim[sim$time == w * wk, ]
+  x$plaque[match(p$id, x$id)]
+}
+
+simulate_trial <- function(p, titer, end_week, amt_first3 = c(700, 700, 700), step_week = 4) {
+  stage1 <- solve_am(make_am_events(p, rep(Inf, nrow(p)), 76, titer, amt_first3), p)
+  stop_week <- completion_week(
+    plaque_at_week(stage1, p, 24), plaque_at_week(stage1, p, 52), plaque_at_week(stage1, p, 76)
+  )
+  stage2 <- solve_am(make_am_events(p, stop_week, end_week, titer, amt_first3, step_week), p)
+  stage2$stop_week <- stop_week[match(stage2$id, p$id)]
+  stage2
+}
+```
+
+```{r amyloid-simulate}
+sim_tb2 <- simulate_trial(etas_tb2, titer = 1, end_week = 260) |> mutate(scenario = "ADA-negative")
+sim_tb2_ada <- simulate_trial(etas_tb2, titer = 2560, end_week = 260) |> mutate(scenario = "titer 1:2560")
+sim_pbo <- solve_am(make_am_events(etas_pbo, rep(-Inf, n_am), 76, 1), etas_pbo)
+stopifnot(!anyNA(sim_tb2$plaque), !anyNA(sim_tb2_ada$plaque), !anyNA(sim_pbo$plaque))
+
+# Placebo plaque stays exactly at the individual baseline: both sides use the
+# same drawn parameters, so the only difference is solver error.
+stopifnot(max(abs(sim_pbo$plaque - sim_pbo$rbase)) < 1e-6)
+
+bind_rows(sim_tb2, sim_tb2_ada) |>
+  distinct(scenario, id, stop_week) |>
+  count(scenario, `Completion week` = ifelse(is.finite(stop_week), stop_week, "not completed")) |>
+  knitr::kable()
+```
+
+## Stability after completing treatment
+
+The paper's headline simulation (Results; Figure 1E) follows participants who
+met the completion criteria at week 52: 89.7% stayed below 24.1 CL to week 154
+and 67.5% to week 260. The observed TRAILBLAZER-ALZ 2 LTE proportions stable at
+week 154 were about 90%, 83% and 70% for completion by weeks 24, 52 and 76.
+
+```{r stability}
+stability <- bind_rows(sim_tb2, sim_tb2_ada) |>
+  filter(is.finite(stop_week), time %in% (c(154, 260) * wk)) |>
+  group_by(scenario, `Completion week` = stop_week, week = time / wk) |>
+  summarise(n = n(), `Simulated stable (%)` = 100 * mean(plaque < 24.1), .groups = "drop") |>
+  left_join(
+    data.frame(
+      `Completion week` = c(24, 52, 76, 52),
+      week = c(154, 154, 154, 260),
+      `Published (%)` = c(90, 89.7, 70, 67.5),
+      Source = c("observed", "simulated", "observed", "simulated"),
+      check.names = FALSE
+    ),
+    by = c("Completion week", "week")
+  )
+knitr::kable(stability, digits = 1)
+
+stable_at <- function(sc, cw, w) {
+  stability$`Simulated stable (%)`[stability$scenario == sc & stability$`Completion week` == cw & stability$week == w]
+}
+stopifnot(
+  abs(stable_at("ADA-negative", 52, 154) - 89.7) < 10,
+  abs(stable_at("ADA-negative", 52, 260) - 67.5) < 15,
+  stable_at("ADA-negative", 52, 260) < stable_at("ADA-negative", 52, 154)
+)
+```
+
+The week-52 completers of the 200-participant cohort number only about 60, so
+these percentages carry Monte-Carlo noise of about 5 percentage points; the
+tolerances above are set from that, not from the extremes of one draw. The
+ordering by completion week of the observed proportions is reproduced.
+
+```{r figure-1e, fig.width = 7, fig.height = 4}
+sim_tb2 |>
+  filter(stop_week == 52) |>
+  group_by(week = time / wk) |>
+  summarise(Q05 = quantile(plaque, 0.05), Q50 = median(plaque), Q95 = quantile(plaque, 0.95), .groups = "drop") |>
+  ggplot(aes(week, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 24.1, linetype = "dashed") +
+  labs(
+    x = "Time (weeks)", y = "Amyloid plaque (CL)",
+    title = "Completed treatment at week 52, then off treatment",
+    caption = "Replicates Figure 1E of Gueorguieva 2026. Median and 90% interval; dashed line 24.1 CL."
+  ) +
+  theme_bw()
+```
+
+## Reaccumulation rate
+
+```{r reaccumulation}
+rate <- sim_tb2 |>
+  filter(stop_week == 24, time %in% (c(24, 154) * wk)) |>
+  group_by(id) |>
+  summarise(rate = diff(plaque) / (130 / 52.1775), .groups = "drop")
+med_traj <- sim_tb2 |>
+  filter(stop_week == 24, time %in% (c(24, 154) * wk)) |>
+  group_by(week = time / wk) |>
+  summarise(med = median(plaque), .groups = "drop")
+```
+
+For the virtual participants who completed treatment at week 24, individual
+reaccumulation rates over weeks 24-154 have a median of
+`r round(median(rate$rate), 1)` CL/year, and the median plaque rises from
+`r round(med_traj$med[1], 1)` to `r round(med_traj$med[2], 1)` CL, staying
+below 11 CL to week 154 as the paper reports for the observed participants
+(Figure 1C). The paper quotes a median reaccumulation rate of 2.4 CL/year
+(95% CI 2.2, 2.6) without stating the time window or how the rate was computed.
+Because plaque returns towards each participant's own baseline with a 14.2-year
+half-life, the rate falls with time off treatment, so a window reaching well
+beyond week 154 gives a lower average rate than the one above. The rate is
+therefore shown, not asserted.
+
+## Time to amyloid clearance and TRAILBLAZER-ALZ 6 regimens
+
+Figure 2 shows the percentage of participants below 24.1 CL over time, with
+most below it by week 52. The TRAILBLAZER-ALZ 6 comparison gives the same 200
+virtual participants (typical baseline 83.6 CL) the standard and modified
+titrations; the Discussion reports similar plaque reduction at weeks 24, 52 and
+76.
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+sim_tb6_std <- simulate_trial(etas_tb6, 1, 76) |> mutate(regimen = "Standard")
+sim_tb6_mod <- simulate_trial(etas_tb6, 1, 76, amt_first3 = c(350, 700, 1050)) |> mutate(regimen = "Modified")
+stopifnot(!anyNA(sim_tb6_std$plaque), !anyNA(sim_tb6_mod$plaque))
+
+clearance <- bind_rows(
+  mutate(filter(sim_tb2, time <= 76 * wk), trial = "TRAILBLAZER-ALZ 2, standard"),
+  mutate(sim_tb6_std, trial = "TRAILBLAZER-ALZ 6, standard"),
+  mutate(sim_tb6_mod, trial = "TRAILBLAZER-ALZ 6, modified")
+) |>
+  group_by(trial, week = time / wk) |>
+  summarise(pct = 100 * mean(plaque < 24.1), .groups = "drop")
+
+ggplot(clearance, aes(week, pct, colour = trial)) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "Participants < 24.1 CL (%)", colour = NULL,
+    caption = "Compare Figure 2 of Gueorguieva 2026. 200 virtual participants per trial."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+clearance_tbl <- clearance |>
+  filter(week %in% c(24, 52, 76)) |>
+  pivot_wider(names_from = trial, values_from = pct)
+knitr::kable(clearance_tbl, digits = 1)
+
+pct_at <- function(tr, w) clearance$pct[clearance$trial == tr & clearance$week == w]
+stopifnot(
+  pct_at("TRAILBLAZER-ALZ 2, standard", 52) > 50,
+  all(abs(sapply(c(24, 52, 76), function(w) {
+    pct_at("TRAILBLAZER-ALZ 6, modified", w) - pct_at("TRAILBLAZER-ALZ 6, standard", w)
+  })) < 15)
+)
+```
+
+# CDR-SB disease progression
+
+## Virtual cohort and scenarios
+
+Covariates are drawn to match Supplementary Table 3: age normal with mean
+73.9 years and SD 6 years (59-86), time since diagnosis gamma-distributed with
+mean 1.4 years, APOE e4 carriers 66.2%, and tau PET categories 18.5% low,
+11.5% high and 70.0% intermediate or unknown. The cut-point of the baseline
+MMSE category is not printed; 20% of the cohort is placed in the higher
+category (see *Assumptions*). The cohort is ADA-negative.
+
+Three scenarios follow Figure 4, each with the same virtual participants on
+placebo for comparison: early start continuing donanemab to week 152, early
+start completing treatment at week 52, and delayed start. Delayed-start
+participants are simulated from LTE entry (week 76 of the parent study) with
+`TRTPH_DELAYED_START = 1`, since the delayed-start baseline applies at time 0.
+The CDR-SB random effect is drawn once per participant and reused across
+scenarios.
+
+```{r cdrsb-cohort}
+mod_cd <- readModelDb("Gueorguieva_2026_donanemab_cdrsb")
+ui_cd <- rxode2::rxode(mod_cd)
+om_cd <- ui_cd$omega
+
+rxode2::rxSetSeed(2028)
+set.seed(2028)
+n_cd <- 200
+tau_grp <- sample(c("low", "ref", "high"), n_cd, replace = TRUE, prob = c(0.185, 0.70, 0.115))
+cd_subj <- data.frame(
+  id = seq_len(n_cd),
+  WT = pmin(pmax(rnorm(n_cd, 73.7, 15), 31.8), 157),
+  AGE = pmin(pmax(rnorm(n_cd, 73.9, 6), 59), 86),
+  T_DIAG_AD = pmin(rgamma(n_cd, shape = 1.5, rate = 1.5 / 1.4), 22.7),
+  APOE4_CARRIER = rbinom(n_cd, 1, 0.662),
+  SCORE_MMSE_HIGH = rbinom(n_cd, 1, 0.2),
+  TAUPET_LOW = as.integer(tau_grp == "low"),
+  TAUPET_HIGH = as.integer(tau_grp == "high"),
+  ADA_TITER = 1
+)
+cd_etas <- as.data.frame(matrix(rnorm(n_cd * ncol(om_cd)), n_cd) %*% chol(om_cd))
+names(cd_etas) <- colnames(om_cd)
+cd_etas$id <- cd_subj$id
+
+mod_cd_ipred <- rxode2::zeroRe(ui_cd, which = "omega")
+cd_obs_weeks <- seq(0, 154, by = 2)
+make_cd_events <- function(dose_wk, delayed, end_week = 154) {
+  doses <- tidyr::expand_grid(id = cd_subj$id, k = seq_along(dose_wk)) |>
+    mutate(time = dose_wk[k] * wk, amt = c(700, 700, 700, rep(1400, 100))[k], evid = 1L, dur = 0.5, cmt = "central") |>
+    select(-k)
+  obs <- tidyr::expand_grid(id = cd_subj$id, time = cd_obs_weeks[cd_obs_weeks <= end_week] * wk) |>
+    mutate(amt = 0, evid = 0L, dur = 0, cmt = "cdrsb")
+  bind_rows(doses, obs) |>
+    left_join(cd_subj, by = "id") |>
+    mutate(TRTPH_DELAYED_START = delayed) |>
+    arrange(id, time, desc(evid))
+}
+solve_cd <- function(events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_cd_ipred, events, params = cd_etas, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+cd_runs <- list(
+  "Early start, placebo" = solve_cd(make_cd_events(numeric(0), 0)),
+  "Early start, continued" = solve_cd(make_cd_events(seq(0, 152, by = 4), 0)),
+  "Early start, completed at week 52" = solve_cd(make_cd_events(seq(0, 48, by = 4), 0)),
+  "Delayed start, placebo" = solve_cd(make_cd_events(numeric(0), 1, end_week = 78)),
+  "Delayed start, donanemab" = solve_cd(make_cd_events(seq(0, 76, by = 4), 1, end_week = 78))
+)
+sim_cd <- bind_rows(cd_runs, .id = "scenario")
+stopifnot(!anyNA(sim_cd$cdrsb), all(sim_cd$cdrsb > 0 & sim_cd$cdrsb < 18))
+```
+
+## Closed-form checks of the ODE
+
+With the shape fixed to 1 the Richards ODE is the logistic, so on placebo the
+logit of CDR-SB/18 rises linearly from the individual logit baseline at the
+rate SL, and the reference state (the paper's PRED) does the same from the
+typical baseline. While the serum concentration stays above the threshold,
+the treated slope is SL x (1 - EFF). These checks compare the solver with
+those closed forms for the same drawn parameters, so the tolerance is
+numerical.
+
+```{r cdrsb-closed-form}
+pbo <- cd_runs[["Early start, placebo"]]
+err_pbo <- with(pbo, qlogis(cdrsb / 18) - (lbl + kprog * time))
+err_ref <- with(pbo, qlogis(cdrsb_placebo / 18) - (tvbl_adj + kprog * time))
+cont_window <- cd_runs[["Early start, continued"]] |>
+  filter(time >= 4 * wk, time <= 148 * wk)
+cont <- cont_window |>
+  filter(time %in% (c(4, 148) * wk)) |>
+  group_by(id) |>
+  summarise(
+    slope = diff(qlogis(cdrsb / 18)) / diff(time),
+    expected = kprog[1] * (1 - eff[1]),
+    .groups = "drop"
+  )
+stopifnot(
+  max(abs(err_pbo)) < 1e-4,
+  max(abs(err_ref)) < 1e-4,
+  all(cont_window$Cc > 0.2),
+  max(abs(cont$slope / cont$expected - 1)) < 1e-3
+)
+```
+
+Between the first dose and week 148 the trough never falls to the 0.2 ug/mL
+threshold on continued treatment, so the treatment effect is on throughout.
+
+## Figure 4: treated vs model-predicted placebo
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+cfb <- sim_cd |>
+  group_by(scenario, id) |>
+  mutate(cfb = cdrsb - cdrsb[time == 0]) |>
+  ungroup() |>
+  mutate(
+    group = sub(",.*", "", scenario),
+    arm = ifelse(grepl("placebo", scenario), "Placebo", sub(".*, ", "", scenario)),
+    week = time / wk + ifelse(group == "Delayed start", 76, 0)
+  )
+cfb_med <- cfb |>
+  group_by(group, arm, week) |>
+  summarise(med = median(cfb), .groups = "drop")
+
+ggplot(cfb_med, aes(week, med, colour = arm)) +
+  geom_line() +
+  facet_wrap(~group, scales = "free_x") +
+  labs(
+    x = "Time (weeks from the start of the parent study)",
+    y = "Median CDR-SB change from baseline", colour = NULL,
+    caption = paste(
+      "Compare Figure 4 of Gueorguieva 2026. 200 virtual participants; the",
+      "delayed-start baseline is LTE entry at week 76."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+diff_tbl <- cfb |>
+  filter(week %in% c(76, 154)) |>
+  select(group, arm, id, week, cfb) |>
+  pivot_wider(names_from = arm, values_from = cfb) |>
+  pivot_longer(c(continued, `completed at week 52`, donanemab), names_to = "treated", values_to = "cfb_trt") |>
+  filter(!is.na(cfb_trt)) |>
+  group_by(group, treated, week) |>
+  summarise(
+    `Median placebo CFB` = median(Placebo),
+    `Median treated CFB` = median(cfb_trt),
+    `Median difference` = median(cfb_trt - Placebo),
+    .groups = "drop"
+  )
+knitr::kable(diff_tbl, digits = 2)
+
+base_med <- median(cd_runs[["Early start, placebo"]]$cdrsb[cd_runs[["Early start, placebo"]]$time == 0])
+pbo76 <- median(cd_runs[["Early start, placebo"]]$cdrsb[cd_runs[["Early start, placebo"]]$time == 76 * wk])
+d76 <- diff_tbl$`Median difference`[diff_tbl$group == "Early start" & diff_tbl$treated == "continued" & diff_tbl$week == 76]
+stopifnot(
+  base_med > 3, base_med < 4.5,
+  pbo76 - base_med > 0.8, pbo76 - base_med < 2.5,
+  d76 < -0.3, d76 > -1.5
+)
+```
+
+The virtual cohort starts at a median CDR-SB of `r round(base_med, 2)`
+(Supplementary Figure 3: observed median about 4 at baseline) and reaches
+`r round(pbo76, 2)` on placebo at week 76 (observed placebo median about 5).
+Early-start participants separate from placebo by a median of
+`r round(-d76, 2)` points at week 76 while on treatment. The separation keeps
+widening while donanemab continues. After completion at week 52 the treated
+participants return to the placebo rate of progression a few weeks after the
+last dose, once the concentration falls below the threshold, so the
+separation then grows only slightly, through the steepening of the logistic
+curve. At week 154 the delayed-start participants, treated from week 76,
+separate from their own placebo projection by about half as much as the
+early-start participants who continued treatment, which is the paper's finding
+that earlier treatment confers greater benefit (Figure 4).
+
+# Assumptions and deviations
+
+* **Terminal half-life.** The Results quote a 12.1-day terminal half-life
+  for a typical participant (72 kg, 1:2560 titer). The packaged Supplementary
+  Table 1 estimates give 12.55 days; 12.1 days is what the Gueorguieva 2025
+  estimates give for the same participant, so the sentence appears to carry
+  over the earlier value. The table estimates are used unchanged.
+* **Amyloid Hill coefficient.** Supplementary Figure 9A writes the treatment
+  effect as EMAX x CP^GAM / (CP^GAM + EC50^GAM), but Table 3 reports only Emax
+  and EC50 and the Figure 9 legend describes the effect through Emax and EC50
+  alone. GAM is held at 1. With it, the simulated week-52 completers reproduce
+  the paper's 89.7% (week 154) and 67.5% (week 260) stability percentages.
+* **Amyloid IIV.** Table 3 gives CV% for the half-life and baseline without
+  stating the conversion. The PK table's footnote defines CV% = 100 x
+  sqrt(exp(OMEGA) - 1) for log-normal effects, so the same conversion is used
+  (omega^2 = log(1 + CV^2)); the printed covariances are taken as omega-scale
+  values. The resulting 3 x 3 block is positive definite (correlations 0.33,
+  -0.11 and -0.19). The Box-Cox baseline follows the Petersson (2009) form, as
+  in Gueorguieva_2025_donanemab_amyloid.
+* **Amyloid state.** The paper's state A3 carries the scaler (A3 = plaque +
+  SCALER, PET = A3 - SCALER). The packaged state is the PET value itself,
+  which gives the same trajectories with the observation on the state.
+* **TRAILBLAZER-ALZ 6 baseline.** Table 3 lists 'TRAILBLAZER-ALZ 6 amyloid
+  baseline = 83.6' under the covariate effects. It is read as a separate typical
+  baseline for that study, selected by `STUDY_TBALZ6`, and the Box-Cox random
+  effect is applied around it as around 94.4.
+* **CDR-SB threshold units.** THRES = 200 is printed without units. It is read
+  as 200 ng/mL (0.2 ug/mL): the PK residual error is also reported in ng/mL,
+  and 200 ug/mL would lie above the steady-state Cav (about 60 ug/mL) for most
+  of each dosing interval, leaving almost no treatment effect, which the
+  separation from placebo in Figure 4 and Supplementary Figure 3 rules out. At
+  0.2 ug/mL the effect is on throughout dosing and for a few weeks after the
+  last dose.
+* **CDR-SB covariate forms.** Supplementary Figure 9B writes SL_cov as the
+  product of four factors and EFF_cov as EFF_TAUGRP without printing the
+  factors. Each categorical factor is taken as the linear form 1 + theta x
+  indicator, which matches 'age modeled linearly and centered at 74 years' and
+  the fixed 'Effect tau group 2 = -1', which then sets the treatment effect to 0.
+* **Tau groups.** 'Tau group 1' is read as low tau (SUVR < 1.10) and 'tau
+  group 2' as high tau (> 1.46), with intermediate and unknown tau as the
+  reference: the signs of the baseline and slope effects (lower and slower for
+  group 1, higher and faster for group 2) and the zero treatment effect in
+  group 2 agree with that reading and with the Discussion.
+* **Baseline MMSE category.** The cut-point is not printed. The negative
+  effects on baseline and slope identify the 1-level as the higher-MMSE
+  (milder) group. The virtual cohort puts 20% of participants in it: a larger
+  share would put the median baseline CDR-SB well below the observed median of
+  about 4 in Supplementary Figure 3, because the reference-category baseline
+  is already 3.62.
+* **APOE.** 'APOE genotype grouping' is coded as carrier vs non-carrier
+  (`APOE4_CARRIER`).
+* **Time since diagnosis.** Supplementary Figure 9B writes ADDIAG_c, a
+  centred value, and Supplementary Table 2 names the effect 'BLADDIAG1 on
+  baseline (time since Alzheimer's disease diagnosis)'; its abbreviation list
+  calls BLADDIAG a category. It is encoded as the continuous time since
+  diagnosis centred at the population mean of 1.4 years (Supplementary
+  Table 3); the centring value is not printed.
+* **Delayed start.** The delayed-start offset applies to the initial
+  condition, so delayed-start participants are simulated from a new time
+  origin at LTE entry. The offset matches 76 weeks of model-predicted placebo
+  progression (see *Exact checks*).
+* **Covariates and the reference trajectory.** The reference state
+  `cdrsb_placebo` (the paper's PRED, A5) uses the individual covariates with no
+  drug effect and no baseline random effect, as printed.
+* **ADA titer encoding.** The paper does not say how ADA-negative records were
+  coded in ln(titer(t)). The model treats any titer below 1 as 1. The observed
+  titer time courses are not published, so the simulations bracket them with
+  ADA-negative and 1:2560 scenarios.
+* **Infusion duration.** Not stated; the simulations use 30 minutes.
+* **Virtual cohorts.** Weights and ages are normal draws matched to the
+  published means and ranges, with assumed SDs; the time since diagnosis is a
+  gamma draw with the published mean. Cohorts are capped at 200 per arm,
+  against 1000 to 11,000 in the paper's simulations, so proportions carry
+  Monte-Carlo noise of a few percentage points.
+* **Values read from figures.** The Supplementary Figure 3 medians were read
+  from the published image by the maintainers and are approximate.
+* **Not reproduced.** The AUC and Ctrough comparisons by titer group (Figure
+  S5E-G) need the unpublished titer time courses. The observed-data panels of
+  Figures 1 and 3 need the individual data.
+* **Literature check.** No erratum or correction was found for this article
+  as of 2027-01-01.
