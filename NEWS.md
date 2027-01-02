@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Knopp 2026 nicotine ([doi:10.1038/s41598-026-53537-w](https://doi.org/10.1038/s41598-026-53537-w)) -- healthy adult exclusive cigarette smokers using oral nicotine pouches; an in vitro-to-clinical buccal absorption predictor driven by in vitro dissolution and saliva pH.
+- Add Sbarra 2026 tetanus antitoxin IgG waning model ([doi:10.1093/infdis/jiag255](https://doi.org/10.1093/infdis/jiag255)) -- Ugandan children aged 6 months to 10 years, with faster antibody decay in the high-malaria-transmission district.
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
