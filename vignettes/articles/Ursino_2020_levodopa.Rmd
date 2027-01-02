@@ -1,0 +1,641 @@
+---
+title: "Levodopa motor response and basal ganglia model in Parkinson disease (Ursino 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levodopa motor response and basal ganglia model in Parkinson disease (Ursino 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ursino_2020_levodopa_stable"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0229729> (open access, with S1--S3 supporting files)
+* Published MATLAB code and patient parameter files: <http://modeldb.yale.edu/261624>
+* Clinical test protocol: <http://dx.doi.org/10.17504/protocols.io.bbq8imzw>
+
+Ursino 2020 extends Baston 2016 by fitting an integrated three-stage levodopa
+model automatically (via Nelder-Mead optimization) to 26 patients with Parkinson
+disease (13 stable responders and 13 fluctuating responders):
+
+1. a two-compartment plasma levodopa pharmacokinetic model with fixed volumes
+   (`V1 = 12 L`, `V2 = 32 L`), asymmetric inter-compartmental clearances
+   (`k21`, `k12`), total body clearance (`ketot`), a patient-specific oral lag
+   time (`Delay_levodopa`), and a 30-minute constant zero-order oral input into
+   the central compartment;
+2. a brain effect compartment (`k31/V3 = 0.01 1/min`, removal rate `ke3/V3`),
+   a pure delay `T`, and an additive Hill law (`D = D0 + Dmax * c3_delay^ND / (Dc50^ND + c3_delay^ND)`)
+   producing the striatal dopaminergic input `D`; and
+3. an updated 4-channel basal ganglia neurocomputational firing-rate network
+   (`tau = 10 ms`, `tau_L = 50 ms`, epoch-100 Parkinson-type cortico-striatal
+   synapses) whose alternating action selection yields the alternate finger
+   tapping frequency.
+
+Because the paper compares the two clinical responder classes (Figure 6) rather
+than tabulating all 26 individual fits in the article, the package ships the
+group-median pharmacokinetic-pharmacodynamic model for each responder class
+(from the authors' ModelDB 261624 parameter files) alongside the shared basal
+ganglia network:
+
+| Model | Scope | Role |
+|---|---|---|
+| `Ursino_2020_levodopa_stable` | Group 1 (stable, n = 13 medians) | Levodopa PK + effect compartment + Hill law |
+| `Ursino_2020_levodopa_fluctuating` | Group 2 (fluctuating, n = 13 medians) | Levodopa PK + effect compartment + Hill law |
+| `Ursino_2020_basalGanglia` | Shared across all 26 patients | 4-channel basal ganglia neurocomputational network |
+
+Individual patients from Figures 4 and 5 are also reproduced below by passing
+their ModelDB 261624 parameter vectors into the same PK/PD structure.
+
+# Population
+
+Twenty-six patients with Parkinson disease referred to the Institute of
+Neurological Sciences of Bologna for therapeutic drug monitoring within the
+BoProPark study (Table 2 of Ursino 2020):
+
+* **Group 1 (stable responders, n = 13; 8 male / 5 female):** age 63 +/- 9 years,
+  weight 78 +/- 18 kg, symptom duration 1.8 +/- 0.7 years, Hoehn and Yahr median
+  1.5 (IQR 1--2), UPDRS 15 +/- 5, levodopa therapy duration 0.6 +/- 0.4 years,
+  daily levodopa 208 +/- 27 mg/d, LEDD 240 +/- 67 mg/d. No clinically
+  appreciable diurnal motor fluctuations; tapping frequency did not return to
+  within 15% of baseline during the 4-h test.
+* **Group 2 (fluctuating responders, n = 13; 7 male / 6 female):** age 65 +/- 9
+  years, weight 73 +/- 13 kg, symptom duration 6.1 +/- 2.9 years, Hoehn and Yahr
+  median 2 (IQR 2--2.5), UPDRS 29 +/- 8, levodopa therapy duration 4.4 +/- 2.7
+  years, daily levodopa 381 +/- 103 mg/d, LEDD 455 +/- 125 mg/d. Predictable
+  wearing-off motor fluctuations; tapping returned to within 15% of baseline
+  within the 4-h test.
+
+After a 12-h washout of levodopa and concomitant antiparkinsonian drugs, each
+patient received a single fasting oral dose of levodopa/benserazide 100/25 mg.
+Venous plasma levodopa was sampled pre-dose, every 15 min to 90 min, and every
+30 min to 180 min; alternate finger tapping (taps in 60 s between two buttons
+20 cm apart, most affected hand) was recorded up to 240 min.
+
+The same demographics are stored programmatically in each model's `population`
+metadata (`readModelDb("Ursino_2020_levodopa_stable")()$population` and
+`readModelDb("Ursino_2020_levodopa_fluctuating")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as trailing comments next to each `ini()`
+entry in the three model files. The table below collects the structural
+equations and parameter sources in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment plasma PK (`central`, `peripheral1`) | -- | S1 Equations 25--26; `Cost_levodopa.m`, `Calculate_levodopa.m` |
+| `lvc`, `lvp` (`V1`, `V2`) | 12 L, 32 L (fixed) | `Calculate_levodopa.m` (`V1 = 12`, `V2 = 32`) |
+| `ld1` (oral zero-order duration) | 30 min (fixed) | `Cost_levodopa.m` (`300` steps at `dt = 0.1 min`, rate `3.33 mg/min`) |
+| `lcl` (`ketot`), `lq_c_p1` (`k21`), `lq_p1_c` (`k12`), `ltlag` (`Delay_levodopa`) | Group 1 / Group 2 medians | ModelDB 261624 `parametri_pazienteG*S*_max.mat` (n = 13 per group; Figure 6) |
+| Effect compartment `d/dt(effect) = kin_effect * Cc - ke0 * effect` | -- | S1 Equation 27 divided by `V3 = 2 L` |
+| `lkin_effect` (`k31/V3`) | 0.01 1/min (fixed) | `Calculate_levodopa.m` (`k31 = 0.02 L/min`, `V3 = 2 L`) |
+| `lke0` (`ke3/V3`), `tdelay` (`T`) | Group 1 / Group 2 medians | ModelDB 261624 `parametri_pazienteG*S*_max.mat` (Figure 6; Equation 1 / S1 Equation 28) |
+| `le0` (`D0`), `lemax` (`Dmax`), `lec50` (`Dc50`), `hill` (`ND`) | Group 1 / Group 2 medians | Equation 2 (S1 Equation 29); `Generic_patient.m`; ModelDB 261624 (Figure 6) |
+| Basal ganglia neuron dynamics (`tau`, `tau_L`, `a`, `u0`) | 10 ms, 50 ms, 4, 1 | S1 Table S1; `BG_model_function_tapping_mauro_3.m` (`tauL = 5 * tau = 50 ms`) |
+| Basal ganglia dopamine/ACh gains and tonic inputs | `alpha = 0.75`, `beta = -1`, `gamma = -0.5`, `theta_G = 0.35`, `I_E = 1`, `I_I = 3`, `I_H = 1` | S1 Table S1; `BG_model_function_tapping_mauro_3.m` |
+| 4-channel network ODEs and epoch-100 synapses | 30 states (`Nc = 4`); exact epoch-100 matrices | S1 Equations 1--22, Table S2; `BG_model_function_tapping_mauro_3.m` & `W_tot_new_W0e5_D1e0.mat` |
+
+# Group-median levodopa PK/PD profiles (Figure 6 contrast)
+
+The authors' ModelDB 261624 deposit includes the steady-state dopaminergic
+input-to-tapping curve (`curva_tapping_3.mat`, plotted as Figure 3 of Ursino
+2020), generated by running the 4-channel basal ganglia network across tonic
+dopaminergic input `D` from `0.25` to `1.00`. Below we tabulate 30 knots from
+`curva_tapping_3.mat` (interpolating the curve to within 1.6 taps/min across the
+entire active range) and map the group-median simulations through it.
+
+```{r fig3-curve}
+fig3 <- data.frame(
+  D = c(
+    0.250, 0.405, 0.406, 0.410, 0.415, 0.420, 0.425, 0.430, 0.435, 0.440,
+    0.445, 0.450, 0.460, 0.470, 0.480, 0.490, 0.500, 0.520, 0.540, 0.560,
+    0.580, 0.600, 0.650, 0.700, 0.750, 0.800, 0.850, 0.900, 0.950, 1.000
+  ),
+  taps_per_min = c(
+    0.00, 0.00, 78.55, 85.74, 94.79, 103.97, 115.81, 126.02, 136.15, 146.13,
+    154.84, 162.56, 174.98, 184.45, 191.82, 197.76, 202.63, 210.01, 215.44, 219.70,
+    223.13, 225.90, 231.21, 234.65, 237.15, 238.76, 240.10, 240.87, 241.45, 241.74
+  )
+)
+
+tapping_from_d <- function(d) {
+  ifelse(d < 0.406, 0, stats::approx(fig3$D[fig3$D >= 0.406], fig3$taps_per_min[fig3$D >= 0.406], xout = d, rule = 2)$y)
+}
+
+ggplot(fig3, aes(D, taps_per_min)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Dopaminergic input D (unitless)",
+    y = "Tapping frequency (cycles/min)",
+    title = "Figure 3 - Basal ganglia steady-state D-to-tapping relationship"
+  )
+```
+
+Replicates Figure 3 of Ursino 2020: tapping arrests below `D = 0.406`, jumps to
+`78.6 cycles/min` at threshold, and saturates at `241.7 cycles/min` for `D = 1`.
+
+```{r group-sim}
+groups <- tibble::tribble(
+  ~model,                              ~group_label,
+  "Ursino_2020_levodopa_stable",       "Group 1 (stable, median)",
+  "Ursino_2020_levodopa_fluctuating",  "Group 2 (fluctuating, median)"
+)
+
+simulate_group <- function(model_name, times = seq(0, 240, by = 1)) {
+  mod <- rxode2::rxode2(readModelDb(model_name))
+  ev <- rxode2::et(time = 0, amt = 100, rate = -2, cmt = "central") |>
+    rxode2::et(times, cmt = "central")
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev, method = "dop853"))
+  stopifnot(
+    !anyNA(out$Cc),
+    !anyNA(out$Ce_delay),
+    !anyNA(out$dopaminergic_input),
+    all(out$Cc >= -1e-6 * max(out$Cc))
+  )
+  out
+}
+
+group_sims <- groups |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(simulate_group(model))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(sim) |>
+  dplyr::mutate(tapping = tapping_from_d(dopaminergic_input))
+```
+
+```{r fig-group-pk, fig.height = 4.5}
+group_sims |>
+  dplyr::select(group_label, time, Cc, Ce_delay) |>
+  tidyr::pivot_longer(c(Cc, Ce_delay), names_to = "series", values_to = "conc") |>
+  dplyr::mutate(series = dplyr::recode(
+    series,
+    Cc = "Plasma levodopa (Cc)",
+    Ce_delay = "Delayed effect-site concentration (Ce_delay)"
+  )) |>
+  ggplot(aes(time, conc, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~group_label) +
+  scale_colour_manual(values = c(
+    "Plasma levodopa (Cc)" = "#1f78b4",
+    "Delayed effect-site concentration (Ce_delay)" = "#33a02c"
+  )) +
+  labs(
+    x = "Time (min)",
+    y = "Levodopa concentration (ug/mL)",
+    colour = NULL,
+    title = "Group-median plasma and delayed effect-site levodopa profiles"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r fig-group-tapping, fig.height = 4.2}
+ggplot(group_sims, aes(time, tapping, colour = group_label)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(
+    "Group 1 (stable, median)" = "#1f78b4",
+    "Group 2 (fluctuating, median)" = "#e31a1c"
+  )) +
+  labs(
+    x = "Time (min)",
+    y = "Tapping frequency (taps/min)",
+    colour = NULL,
+    title = "Group-median alternate finger tapping response after 100 mg oral levodopa"
+  ) +
+  theme(legend.position = "bottom")
+
+group_summary <- group_sims |>
+  dplyr::group_by(model, group_label) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    tap_base = tapping[time == 0],
+    tap_peak = max(tapping),
+    tap_240 = tapping[time == 240],
+    frac_rise_240 = (tap_240 - tap_base) / (tap_peak - tap_base),
+    .groups = "drop"
+  )
+
+group_summary |>
+  dplyr::transmute(
+    Group = group_label,
+    "Cmax (ug/mL)" = round(cmax, 2),
+    "Tmax (min)" = tmax,
+    "Baseline tapping (taps/min)" = round(tap_base, 1),
+    "Peak tapping (taps/min)" = round(tap_peak, 1),
+    "240-min tapping (taps/min)" = round(tap_240, 1),
+    "Fraction of rise at 240 min" = round(frac_rise_240, 2)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Stable median retains most of its motor improvement at 4 h; fluctuating returns near baseline.
+  group_summary$frac_rise_240[group_summary$model == "Ursino_2020_levodopa_stable"] > 0.80,
+  group_summary$frac_rise_240[group_summary$model == "Ursino_2020_levodopa_fluctuating"] < 0.20
+)
+```
+
+The group-median models reproduce the paper's central clinical finding: plasma
+levodopa exposure is comparable between groups, whereas the 4.4-fold faster
+effect-site removal (`ke3` median `0.0543` vs `0.0124 L/min`) and steeper Hill
+exponent (`ND` median `2.16` vs `0.64`) in the fluctuating group drive a rapid
+wearing-off back to baseline within 4 h (only 5% of the peak motor rise remains
+at 240 min, vs 93% in the stable group).
+
+## Mass balance (PKNCA)
+
+Because plasma disposition is linear with total body clearance `ketot`, `AUC0-inf`
+after a `100 mg` zero-order oral dose must equal `100 / ketot`. We verify mass
+balance using `PKNCA` on a 24-h (`1440 min`) simulation.
+
+```{r pknca}
+long_times <- c(0, seq(1, 90, by = 1), seq(95, 1440, by = 5))
+long_sims <- groups |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(simulate_group(model, times = long_times))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(sim) |>
+  dplyr::mutate(
+    id = match(model, groups$model),
+    treatment = group_label
+  )
+
+stopifnot(
+  !anyNA(long_sims$Cc),
+  all(long_sims$Cc >= -1e-6 * max(long_sims$Cc))
+)
+
+sim_nca <- long_sims |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, treatment, time, Cc) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- groups |>
+  dplyr::mutate(id = dplyr::row_number(), treatment = group_label, time = 0, amt = 100) |>
+  dplyr::select(id, treatment, time, amt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ketot_vec <- vapply(
+  groups$model,
+  function(m) {
+    ini <- rxode2::rxode(readModelDb(m))$iniDf
+    exp(ini$est[ini$name == "lcl"])
+  },
+  numeric(1)
+)
+
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    ketot = ketot_vec[match(treatment, groups$group_label)],
+    auc_expected = 100 / ketot,
+    pct_diff = 100 * (aucinf.obs - auc_expected) / auc_expected
+  )
+
+nca_wide |>
+  dplyr::transmute(
+    Group = treatment,
+    "Cmax (ug/mL)" = signif(cmax, 3),
+    "Tmax (min)" = tmax,
+    "t1/2 (min)" = signif(half.life, 3),
+    "AUC0-inf (ug*min/mL)" = signif(aucinf.obs, 4),
+    "Dose / ketot (ug*min/mL)" = signif(auc_expected, 4),
+    "Difference (%)" = round(pct_diff, 2)
+  ) |>
+  knitr::kable()
+
+stopifnot(max(abs(nca_wide$pct_diff)) < 1)
+```
+
+Ursino 2020 does not publish an NCA summary table, so no published NCA comparison
+table is available; mass balance holds to well under 1%.
+
+# Individual exemplar fits (Figures 4 and 5, Table 3)
+
+Figures 4 and 5 of Ursino 2020 illustrate model fits to clinical observations in
+four representative patients: Group 1 (stable) Patients 5 and 6 (Figure 4) and
+Group 2 (fluctuating) Patients 2 and 12 (Figure 5). Below we pass each patient's
+ModelDB 261624 parameter vector into `Ursino_2020_levodopa_stable` and compare
+simulated profiles and coefficients of determination (`R2_LD`, `R2_tapping`)
+against the clinical data from ModelDB 261624 and the published values in
+Table 3.
+
+```{r exemplar-fits, fig.height = 6}
+exemplars <- tibble::tribble(
+  ~patient, ~panel, ~dLD, ~k12, ~k21, ~ketot, ~T_del, ~ke3, ~Dmax, ~Dc50, ~ND, ~D0, ~r2_ld_tab3, ~r2_tap_tab3,
+  "Group 1, Patient 5 (Fig 4)",  "Figure 4 (stable)",       1.0, 4.43386, 1.96012, 0.460330, 28.74540, 0.0311457, 0.0831988, 1.620370,  0.22322, 0.435713, 0.9287, 0.9242,
+  "Group 1, Patient 6 (Fig 4)",  "Figure 4 (stable)",      10.2, 3.24064, 2.29696, 0.824626,  8.69119, 0.0159527, 0.0395273, 1.166070,  0.64121, 0.425342, 0.8932, 0.8794,
+  "Group 2, Patient 2 (Fig 5)",  "Figure 5 (fluctuating)",  1.0, 1.99506, 1.41871, 0.585734,  0.87630, 0.0184087, 0.0112902, 0.638852, 11.79980, 0.422772, 0.9902, 0.9026,
+  "Group 2, Patient 12 (Fig 5)", "Figure 5 (fluctuating)", 11.1, 2.03795, 1.47951, 0.416514,  3.22556, 0.1193160, 0.0247837, 0.118527,  2.16471, 0.419560, 0.9893, 0.8695
+)
+
+obs_ld <- tibble::tribble(
+  ~patient, ~time, ~obs,
+  "Group 1, Patient 5 (Fig 4)",    0, 0.00, "Group 1, Patient 5 (Fig 4)",   15, 2.45, "Group 1, Patient 5 (Fig 4)",   30, 3.07,
+  "Group 1, Patient 5 (Fig 4)",   45, 1.67, "Group 1, Patient 5 (Fig 4)",   60, 1.45, "Group 1, Patient 5 (Fig 4)",   75, 1.35,
+  "Group 1, Patient 5 (Fig 4)",   90, 1.06, "Group 1, Patient 5 (Fig 4)",  120, 0.74, "Group 1, Patient 5 (Fig 4)",  150, 0.50,
+  "Group 1, Patient 5 (Fig 4)",  180, 0.38,
+  "Group 1, Patient 6 (Fig 4)",    0, 0.00, "Group 1, Patient 6 (Fig 4)",   15, 0.51, "Group 1, Patient 6 (Fig 4)",   30, 2.17,
+  "Group 1, Patient 6 (Fig 4)",   45, 1.39, "Group 1, Patient 6 (Fig 4)",   60, 0.81, "Group 1, Patient 6 (Fig 4)",   75, 0.75,
+  "Group 1, Patient 6 (Fig 4)",   90, 0.63, "Group 1, Patient 6 (Fig 4)",  120, 0.39, "Group 1, Patient 6 (Fig 4)",  150, 0.31,
+  "Group 1, Patient 6 (Fig 4)",  180, 0.20,
+  "Group 2, Patient 2 (Fig 5)",    0, 0.00, "Group 2, Patient 2 (Fig 5)",   15, 1.90, "Group 2, Patient 2 (Fig 5)",   30, 2.44,
+  "Group 2, Patient 2 (Fig 5)",   45, 1.50, "Group 2, Patient 2 (Fig 5)",   60, 1.07, "Group 2, Patient 2 (Fig 5)",   75, 0.84,
+  "Group 2, Patient 2 (Fig 5)",   90, 0.64, "Group 2, Patient 2 (Fig 5)",  120, 0.45, "Group 2, Patient 2 (Fig 5)",  150, 0.36,
+  "Group 2, Patient 2 (Fig 5)",  180, 0.24,
+  "Group 2, Patient 12 (Fig 5)",   0, 0.00, "Group 2, Patient 12 (Fig 5)",  15, 0.78, "Group 2, Patient 12 (Fig 5)",  30, 2.17,
+  "Group 2, Patient 12 (Fig 5)",  45, 2.12, "Group 2, Patient 12 (Fig 5)",  60, 1.71, "Group 2, Patient 12 (Fig 5)",  75, 1.40,
+  "Group 2, Patient 12 (Fig 5)",  90, 1.17, "Group 2, Patient 12 (Fig 5)", 120, 0.75, "Group 2, Patient 12 (Fig 5)", 150, 0.56,
+  "Group 2, Patient 12 (Fig 5)", 180, 0.45
+)
+
+obs_tap <- tibble::tribble(
+  ~patient, ~time, ~obs,
+  "Group 1, Patient 5 (Fig 4)",    0, 131, "Group 1, Patient 5 (Fig 4)",   15, 142, "Group 1, Patient 5 (Fig 4)",   30, 154,
+  "Group 1, Patient 5 (Fig 4)",   45, 172, "Group 1, Patient 5 (Fig 4)",   60, 179, "Group 1, Patient 5 (Fig 4)",   75, 187,
+  "Group 1, Patient 5 (Fig 4)",   90, 184, "Group 1, Patient 5 (Fig 4)",  120, 183, "Group 1, Patient 5 (Fig 4)",  150, 189,
+  "Group 1, Patient 5 (Fig 4)",  180, 189, "Group 1, Patient 5 (Fig 4)",  210, 187, "Group 1, Patient 5 (Fig 4)",  240, 194,
+  "Group 1, Patient 6 (Fig 4)",    0, 108, "Group 1, Patient 6 (Fig 4)",   15, 125, "Group 1, Patient 6 (Fig 4)",   30, 131,
+  "Group 1, Patient 6 (Fig 4)",   45, 138, "Group 1, Patient 6 (Fig 4)",   60, 146, "Group 1, Patient 6 (Fig 4)",   75, 144,
+  "Group 1, Patient 6 (Fig 4)",   90, 147, "Group 1, Patient 6 (Fig 4)",  120, 150, "Group 1, Patient 6 (Fig 4)",  150, 148,
+  "Group 1, Patient 6 (Fig 4)",  180, 150, "Group 1, Patient 6 (Fig 4)",  210, 142, "Group 1, Patient 6 (Fig 4)",  240, 145,
+  "Group 2, Patient 2 (Fig 5)",    0, 112, "Group 2, Patient 2 (Fig 5)",   15, 112, "Group 2, Patient 2 (Fig 5)",   30, 107,
+  "Group 2, Patient 2 (Fig 5)",   45, 116, "Group 2, Patient 2 (Fig 5)",   60, 129, "Group 2, Patient 2 (Fig 5)",   75, 133,
+  "Group 2, Patient 2 (Fig 5)",   90, 134, "Group 2, Patient 2 (Fig 5)",  120, 130, "Group 2, Patient 2 (Fig 5)",  150, 131,
+  "Group 2, Patient 2 (Fig 5)",  180, 110, "Group 2, Patient 2 (Fig 5)",  210, 109, "Group 2, Patient 2 (Fig 5)",  240, 109,
+  "Group 2, Patient 12 (Fig 5)",   0,  95, "Group 2, Patient 12 (Fig 5)",  15, 114, "Group 2, Patient 12 (Fig 5)",  30, 139,
+  "Group 2, Patient 12 (Fig 5)",  45, 138, "Group 2, Patient 12 (Fig 5)",  60, 150, "Group 2, Patient 12 (Fig 5)",  75, 153,
+  "Group 2, Patient 12 (Fig 5)",  90, 143, "Group 2, Patient 12 (Fig 5)", 120, 143, "Group 2, Patient 12 (Fig 5)", 150, 134,
+  "Group 2, Patient 12 (Fig 5)", 180, 133, "Group 2, Patient 12 (Fig 5)", 210, 111, "Group 2, Patient 12 (Fig 5)", 240, 107
+)
+
+mod_pkpd <- rxode2::rxode2(readModelDb("Ursino_2020_levodopa_stable"))
+ev_ex <- rxode2::et(time = 0, amt = 100, rate = -2, cmt = "central") |>
+  rxode2::et(seq(0, 240, by = 1), cmt = "central")
+
+ex_sims <- exemplars |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list({
+    p <- c(
+      lcl = log(ketot),
+      lq_c_p1 = log(k21),
+      lq_p1_c = log(k12),
+      ltlag = log(dLD),
+      lke0 = log(ke3 / 2),
+      tdelay = T_del,
+      le0 = log(D0),
+      lemax = log(Dmax),
+      lec50 = log(Dc50),
+      hill = ND
+    )
+    out <- as.data.frame(rxode2::rxSolve(mod_pkpd, params = p, events = ev_ex, method = "dop853"))
+    stopifnot(!anyNA(out$Cc), !anyNA(out$dopaminergic_input))
+    out$tapping <- tapping_from_d(out$dopaminergic_input)
+    out
+  })) |>
+  dplyr::ungroup() |>
+  dplyr::select(patient, panel, r2_ld_tab3, r2_tap_tab3, sim) |>
+  tidyr::unnest(sim)
+
+p_ld <- ggplot(ex_sims |> dplyr::filter(time <= 180), aes(time, Cc, colour = patient)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = obs_ld, aes(time, obs, colour = patient), size = 1.8) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time (min)",
+    y = "Plasma levodopa (ug/mL)",
+    colour = NULL,
+    title = "Figures 4 and 5 (left panels) - Exemplar plasma levodopa fits"
+  ) +
+  theme(legend.position = "bottom")
+print(p_ld)
+
+p_tap <- ggplot(ex_sims, aes(time, tapping, colour = patient)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = obs_tap, aes(time, obs, colour = patient), size = 1.8) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time (min)",
+    y = "Tapping frequency (taps/min)",
+    colour = NULL,
+    title = "Figures 4 and 5 (right panels) - Exemplar alternate finger tapping fits"
+  ) +
+  theme(legend.position = "bottom")
+print(p_tap)
+
+r2_calc <- function(pred, obs) 1 - sum((pred - obs)^2) / sum((obs - mean(obs))^2)
+
+r2_ld <- obs_ld |>
+  dplyr::inner_join(ex_sims |> dplyr::select(patient, time, Cc), by = c("patient", "time")) |>
+  dplyr::group_by(patient) |>
+  dplyr::summarise(r2_ld_sim = r2_calc(Cc, obs), .groups = "drop")
+
+r2_tap <- obs_tap |>
+  dplyr::inner_join(ex_sims |> dplyr::select(patient, time, tapping), by = c("patient", "time")) |>
+  dplyr::group_by(patient) |>
+  dplyr::summarise(r2_tap_sim = r2_calc(tapping, obs), .groups = "drop")
+
+r2_tbl <- exemplars |>
+  dplyr::select(patient, r2_ld_tab3, r2_tap_tab3) |>
+  dplyr::left_join(r2_ld, by = "patient") |>
+  dplyr::left_join(r2_tap, by = "patient")
+
+r2_tbl |>
+  dplyr::transmute(
+    Patient = patient,
+    "R2_LD (Table 3)" = round(r2_ld_tab3, 4),
+    "R2_LD (rxode2)" = round(r2_ld_sim, 4),
+    "R2_tapping (Table 3)" = round(r2_tap_tab3, 4),
+    "R2_tapping (rxode2)" = round(r2_tap_sim, 4)
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # rxode2 dop853 (100 mg exact) vs MATLAB dt = 0.1 min forward Euler (99.9 mg) agrees closely with Table 3.
+  max(abs(r2_tbl$r2_ld_sim - r2_tbl$r2_ld_tab3)) < 0.03,
+  max(abs(r2_tbl$r2_tap_sim - r2_tbl$r2_tap_tab3)) < 0.03
+)
+```
+
+All four exemplar fits closely replicate Figures 4 and 5 and agree with the
+published `R2_LD` and `R2_tapping` values in Table 3 within 0.03 (small
+differences reflect exact adaptive `dop853` integration at 100 mg vs the
+authors' `dt = 0.1 min` forward Euler integration at `3.33 * 30 = 99.9 mg`).
+
+# Basal ganglia network (Figure 3)
+
+`Ursino_2020_basalGanglia` encodes the 4-channel, 30-state basal ganglia
+network with the faster membrane dynamics (`tau = 10 ms`, `tau_L = 50 ms`) and
+epoch-100 Parkinson-type cortico-striatal weights used in Ursino 2020. Starting
+from the tonic initial condition of `BG_model_function_tapping_mauro_3.m`
+(`u_gpe = 1`, `u_gpi = 3`, `u_chi = 1 - 0.5 * D`, all other states 0), we
+present stimulus 1 (`stim1 = 1, stim2 = stim3 = stim4 = 0`) and measure the
+first action-selection time (`y_cortex1 > 0.9`) across tonic dopaminergic
+inputs `D`.
+
+```{r bg-network}
+bg <- rxode2::rxode2(readModelDb("Ursino_2020_basalGanglia"))
+bg_states <- c(
+  paste0("u_lat", 1:4), paste0("u_cortex", 1:4), paste0("u_go", 1:4),
+  paste0("u_nogo", 1:4), paste0("u_gpe", 1:4), paste0("u_gpi", 1:4),
+  "u_stn", paste0("u_thal", 1:4), "u_chi"
+)
+
+init_tonic <- function(d) {
+  x <- stats::setNames(rep(0, length(bg_states)), bg_states)
+  x[paste0("u_gpe", 1:4)] <- 1
+  x[paste0("u_gpi", 1:4)] <- 3
+  x["u_chi"] <- 1 - 0.5 * d
+  x
+}
+
+first_selection <- function(d, threshold = 0.9) {
+  r <- as.data.frame(rxode2::rxSolve(
+    bg,
+    params = c(d_input = d, stim1 = 1, stim2 = 0, stim3 = 0, stim4 = 0),
+    events = rxode2::et(seq(0, 500, by = 0.5)),
+    inits = init_tonic(d)
+  ))
+  stopifnot(!anyNA(r$y_cortex1))
+  hit <- which(r$y_cortex1 >= threshold)[1]
+  t_sel <- if (is.na(hit)) NA_real_ else r$time[hit]
+  r$d_input <- d
+  list(trace = r, t_select = t_sel)
+}
+
+d_grid <- c(0.35, 0.40, 0.41, 0.425, 0.45, 0.50, 0.60, 0.80, 1.00)
+bg_runs <- lapply(d_grid, first_selection)
+t_sel_vec <- vapply(bg_runs, `[[`, numeric(1), "t_select")
+
+bg_tbl <- data.frame(
+  D = d_grid,
+  t_select_ms = t_sel_vec
+)
+bg_tbl |>
+  dplyr::rename(
+    "Dopaminergic input D" = D,
+    "First action selection time (ms)" = t_select_ms
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Below threshold (D = 0.35) action selection fails (bradykinetic arrest).
+  is.na(t_sel_vec[1]),
+  # Above threshold (D >= 0.40), selection latency strictly decreases with D.
+  !anyNA(t_sel_vec[-1]),
+  all(diff(t_sel_vec[-1]) < 0)
+)
+
+plot_ds <- c(0.35, 0.41, 0.45, 0.60, 0.80)
+dplyr::bind_rows(lapply(bg_runs[match(plot_ds, d_grid)], `[[`, "trace")) |>
+  dplyr::filter(time <= 300) |>
+  dplyr::mutate(D = factor(d_input)) |>
+  ggplot(aes(time, y_cortex1, colour = D)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after stimulus onset (ms)",
+    y = "Motor cortex neuron 1 activity (y_cortex1)",
+    colour = "D",
+    title = "Basal ganglia action-selection dynamics across dopaminergic input D"
+  )
+```
+
+At low dopamine (`D = 0.35`), cortical neuron 1 stalls near half-activation and
+fails to select the movement (akinesia/bradykinesia). As `D` increases from
+`0.40` to `1.00`, disinhibition through the Go/NoGo balance speeds action
+selection monotonically from `255.5 ms` down to `92.0 ms`, reproducing the
+sigmoidal saturation of Figure 3.
+
+# Assumptions and deviations
+
+* **Group-median PK/PD models vs 26 individual fits.** Ursino 2020 fitted each
+  of 26 patients (13 stable, 13 fluctuating) independently by Nelder-Mead
+  minimization and summarized the two clinical classes in Figure 6 without
+  printing a parameter table in the article. The maintainers extracted all 26
+  minimum-cost parameter sets from the authors' ModelDB 261624 MATLAB archive
+  (`parametri_pazienteG1S*_max.mat`, `parametri_pazienteG2S*_max.mat`) and
+  packaged the Group 1 and Group 2 medians as `Ursino_2020_levodopa_stable` and
+  `Ursino_2020_levodopa_fluctuating`. Any individual patient (such as the four
+  exemplars in Figures 4 and 5 above) can be simulated by overriding `params`
+  on either model.
+* **No between-subject variability or residual error.** Each patient was fitted
+  deterministically by least squares (plasma) and least squares plus weighted
+  maximum error (tapping), so no population random effects or residual error
+  models exist to encode.
+* **Differences between the published text/tables and the authors' ModelDB
+  261624 MATLAB code (the published code was followed in every case):**
+  * *Lateral inhibition time constant `tau_L`:* S1 Table S1 prints
+    `tau / tau_L = 10 [ms] / 5 [ms]`, whereas `BG_model_function_tapping_mauro_3.m`
+    sets `tau = 10` and `tauL = 5 * tau` (`50 ms`). The code's `50 ms` is used.
+  * *Number of basal ganglia action channels `Nc`:* S1 text states `N = 2` ("As
+    in Baston et al. (2016) we use N = 2"), whereas `BG_model_function_tapping_mauro_3.m`
+    runs `Nc = 4` channels (with channels 3 and 4 receiving zero stimulus but
+    still contributing cortical excitation, lateral inhibition, and tonic GPe
+    inhibition onto the STN). Simulating with `Nc = 2` shifts the Figure 3
+    bifurcation below `D = 0.40` (`124 taps/min` at `D = 0.40`), whereas
+    `Nc = 4` reproduces `curva_tapping_3.mat` (Figure 3) to within 0.13
+    taps/min across the entire curve. The code's 4-channel structure is used.
+  * *Cortical conflict energy `E`:* S1 Equation 17 writes the double sum over
+    ordered pairs `i != j`, whereas `BG_model_function_tapping_mauro_3.m`
+    accumulates `for i = 1:Nc; for j = i:Nc` minus `sum(C^2)`, giving unordered
+    pairs `i < j`. The code's unordered sum is used.
+  * *Epoch-100 cortico-striatal weights:* S1 Table S2 reports 2-decimal
+    symmetric averages (`0.53`, `0.40`, `0.46`, `0.42`, `0.45`), whereas the
+    code loads the exact asymmetric epoch-100 matrices from
+    `W_tot_new_W0e5_D1e0.mat` (with `Wgc(3,3) = Wgc(4,4) = 0`,
+    `Wnc(3,3) = Wnc(4,4) = 0`, and `Wgs(3,3) = Wgs(4,4) = Wns(3,3) = Wns(4,4) = 0.5`).
+    Because the network sits close to a bifurcation at `D = 0.406`, the exact
+    epoch-100 weights from `W_tot_new_W0e5_D1e0.mat` are encoded.
+  * *Figure 6 y-axis units:* Figure 6 labels `K12` with `min` and `Ketot` with
+    `dimensionless`, contradicting S1 Equations 25--26 and Methods (`L/min`).
+    All PK transfer constants in Equations 25--26 are clearances in `L/min`.
+  * *Oral zero-order input magnitude:* `Cost_levodopa.m` and
+    `Calculate_levodopa.m` apply `3.33 mg/min` for 300 steps of `dt = 0.1 min`
+    (`99.9 mg` over 30 min). The packaged models encode `dur(central) <- d1`
+    with `d1 = 30 min` so a nominal `100 mg` dose (`rate = -2`) delivers
+    `3.333 mg/min` (0.1% difference).
+* **Pure delay `T` and solver.** Equation 1 (`c3_delay(t) = c3(t - T)`) is
+  encoded with rxode2's `delay(effect, tdelay)`, requiring `method = "dop853"`
+  (with zero pre-dose history matching the 12-h washout).
+* **Tapping-frequency mapping.** During alternating finger tapping,
+  `BG_model_function_tapping_mauro_3.m` alternates stimuli with a discrete
+  cortical hold (`T_alto = 35 ms`) and cortical clamp/reset (`T_reset = 55 ms`).
+  Because rxode2 ODEs do not express a continuous 55-ms state clamp natively,
+  `Ursino_2020_basalGanglia` encodes the continuous 4-channel ODEs (verified on
+  single-action selection above), while PK/PD tapping time courses map `D(t)`
+  through the authors' `curva_tapping_3.mat` curve (Figure 3).
+* **Errata.** No published erratum or correction linked to PMID 32126124 / DOI
+  `10.1371/journal.pone.0229729` was found in PubMed or Europe PMC (checked
+  January 2027).
