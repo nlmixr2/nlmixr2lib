@@ -603,10 +603,16 @@ for (i in seq_len(nrow(dara_arms))) {
   t_end <- dara_arms$t_end[i]
   kNR <- (10^dara_arms$bli0[i]) / 3 # radiance per 10^7 cells (04-Impure-drug-Hetero.nb)
 
+  # Each arm is solved only over the window it is used for: its plotted
+  # follow-up, and day 100 for the 600 nCi blood-decay benchmark. Past the
+  # follow-up a low-dose tumour regrows exponentially without bound, and the
+  # solver's error test starts to fail there (days 77 to 99 at 25 and 50 nCi).
+  t_stop <- if (d_nCi == 600) max(t_end, 100) else t_end
+
   # Dose administered on day 1 (day 9 post-inoculation; day 0 = first BLI)
   ev_i <- rxode2::et(amt = d_nCi * nCpm, time = 1, cmt = "central") |>
     rxode2::et(amt = d_nCi * nCpm, time = 1, cmt = "inert_antibody") |>
-    rxode2::et(time = seq(0, max(t_end, 100), by = 0.2), cmt = "central")
+    rxode2::et(time = seq(0, t_stop, by = 0.2), cmt = "central")
 
   s_i <- rxode2::rxSolve(
     ui_het,
