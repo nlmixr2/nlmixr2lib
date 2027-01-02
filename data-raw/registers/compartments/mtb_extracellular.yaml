@@ -1,0 +1,13 @@
+names:
+- mtb_extracellular
+role: Extracellular Mycobacterium tuberculosis bacillary load (CFU) in location-stratified
+  intracellular-versus-extracellular tuberculosis PD models. Distinct from phenotypic
+  MTP states (`fbugs`, `sbugs`, `nbugs`) and spatial granuloma cores (`caseum<n>`).
+source_aliases:
+- alias: exTB
+  note: '`exTB` -- Aljayyoussi 2019 Eq. 5 and Fig. 1.'
+  from: bullet
+example_models:
+- Aljayyoussi_2019_rifampicin_ethambutol.R
+gloss: canonical extracellular M. tuberculosis bacillary load
+section: Multistate Tuberculosis Pharmacometric (MTP) bacterial states

@@ -1,0 +1,14 @@
+names:
+- mtb_intracellular
+role: Intracellular (macrophage-resident) Mycobacterium tuberculosis bacillary load
+  (CFU) in location-stratified intracellular-versus-extracellular tuberculosis PD
+  models. Distinct from phenotypic MTP states (`fbugs`, `sbugs`, `nbugs`) and generic
+  `bacteria`.
+source_aliases:
+- alias: inTB
+  note: '`inTB` -- Aljayyoussi 2019 Eq. 6 and Fig. 1.'
+  from: bullet
+example_models:
+- Aljayyoussi_2019_rifampicin_ethambutol.R
+gloss: canonical intracellular (macrophage) M. tuberculosis bacillary load
+section: Multistate Tuberculosis Pharmacometric (MTP) bacterial states

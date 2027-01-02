@@ -1,0 +1,676 @@
+---
+title: "Rifampicin and ethambutol intracellular PD (Aljayyoussi 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin and ethambutol intracellular PD (Aljayyoussi 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Aljayyoussi et al. (2019) applied the intracellular pharmacodynamic (PDi)
+platform to predict clinical sputum culture conversion in pulmonary tuberculosis
+patients receiving standard (10 mg/kg) and escalated (up to 35 mg/kg and a
+hypothetical 70 mg/kg) oral rifampicin regimens. Each drug follows a
+one-compartment first-order oral PK model whose plasma concentration is scaled
+by a constant epithelial lining fluid (ELF)-to-plasma penetration ratio. ELF
+drug concentrations drive Emax killing of two location-stratified
+*Mycobacterium tuberculosis* populations -- extracellular (`mtb_extracellular`,
+95% of initial burden) and macrophage-resident intracellular
+(`mtb_intracellular`, 5% of initial burden) -- using the highest instantaneous
+kill rate across co-administered drugs at each time point.
+
+The packaged model (`Aljayyoussi_2019_rifampicin_ethambutol`) implements the
+two drugs whose PK and PD parameters are fully reported in the paper and its
+supplement (rifampicin and ethambutol). Isoniazid and pyrazinamide are omitted
+because their absorption rate constants (`ka`) are not reported in the source
+(see **Assumptions and deviations**).
+
+* Citation: `r rxode2::rxode(readModelDb("Aljayyoussi_2019_rifampicin_ethambutol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Aljayyoussi_2019_rifampicin_ethambutol"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics11060278>
+* Open-access full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6630509/>
+* Supplementary material: <https://www.mdpi.com/1999-4923/11/6/278/s1>
+
+# Population
+
+This is a translational simulation study rather than a primary clinical fit.
+Human PK geometric-mean parameters (`CL/F` and `V/F`) were taken from the
+multi-arm, multi-stage PanACEA pulmonary tuberculosis trial reported by Boeree
+et al. (2017) (comparator arms in Table 1: n = 123 patients on standard HRZE
+containing 10 mg/kg rifampicin, and n = 63 patients on high-dose RIF35HZE
+containing 35 mg/kg rifampicin for the first 12 weeks; ethambutol 15-20 mg/kg
+daily during the 8-week intensive phase). ELF-to-plasma penetration ratios were
+drawn from clinical bronchoalveolar lavage studies (Conte et al.; reviewed by
+Kiem and Schentag 2008). Intracellular (THP-1 macrophage) and extracellular
+*M. tuberculosis* growth and Emax kill parameters were carried over from
+Aljayyoussi et al. (2017), with an assumed initial bacillary burden of
+1e7 CFU (range 1e5-1e8 CFU; 95% extracellular, 5% intracellular) and a
+negative culture-conversion threshold of 1 CFU/mL (MGIT sensitivity).
+
+The same metadata are stored programmatically in the model object
+(`rxode2::rxode(readModelDb("Aljayyoussi_2019_rifampicin_ethambutol"))$population`).
+
+# Source trace
+
+Every `ini()` parameter carries an inline source comment in
+`inst/modeldb/specificDrugs/Aljayyoussi_2019_rifampicin_ethambutol.R`. The
+table below collects all structural equations and parameter values for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One-compartment oral PK (`d/dt(depot_*)`, `d/dt(central_*)`) | Eqs. 1-2 | Methods Section 2.1, Fig. 1 |
+| Plasma concentration `Cc_* = central_* / vc_* * 1000` (ng/mL) | Eq. 3 | Methods Section 2.1 (dose in mg/kg, V/F in L/kg) |
+| ELF concentration `Celf_* = Cc_* * ratio_elf_plasma_*` (ng/mL) | Eq. 4 | Methods Section 2.1; multiplier direction verified against Fig. 4 and Supp. Fig. 2 |
+| Bacterial growth and kill ODEs (`mtb_extracellular`, `mtb_intracellular`) | Eqs. 5-6 | Methods Section 2.1, Fig. 1 (multiplicative bacterial state restored; see Deviations) |
+| Combination max-kill rule (`max(kill_rif, kill_emb)`) | Text | Methods Section 2.1 ("highest kill rate at that given time point") |
+| `lka_rif` | `fixed(log(0.92))` (1/h) | Supplement Table 3, `Ka (RIF)` |
+| `lcl_rif_dose10mgkg` | `fixed(log(0.41))` (L/h/kg) | Supplement Table 1, Rifampicin `CL/F` 10 mg/kg |
+| `lcl_rif_dose20mgkg` | `fixed(log(0.29))` (L/h/kg) | Supplement Table 1, Rifampicin `CL/F` 20 mg/kg |
+| `lcl_rif_dose35mgkg` | `fixed(log(0.21))` (L/h/kg) | Supplement Table 1, Rifampicin `CL/F` 35 mg/kg (also used for 70 mg/kg, Section 2.3) |
+| `lvc_rif_dose10mgkg` | `fixed(log(1.0))` (L/kg) | Supplement Table 1, Rifampicin `V/F` 10 mg/kg |
+| `lvc_rif_dose20mgkg` | `fixed(log(0.87))` (L/kg) | Supplement Table 1, Rifampicin `V/F` 20 mg/kg |
+| `lvc_rif_dose35mgkg` | `fixed(log(0.75))` (L/kg) | Supplement Table 1, Rifampicin `V/F` 35 mg/kg |
+| `lratio_elf_plasma_rif` | `fixed(log(0.26))` (unitless) | Supplement Table 1, Rifampicin `Plasma:ELF ratio` (ELF/plasma multiplier) |
+| `lka_emb` | `fixed(log(2.3))` (1/h) | Supplement Table 3, `Ka (EMB)` |
+| `lcl_emb` | `fixed(log(0.78))` (L/h/kg) | Supplement Table 1, Ethambutol `CL/F` |
+| `lvc_emb` | `fixed(log(10.3))` (L/kg) | Supplement Table 1, Ethambutol `V/F` |
+| `lratio_elf_plasma_emb` | `fixed(log(1.03))` (unitless) | Supplement Table 1, Ethambutol `Plasma:ELF ratio` (ELF/plasma multiplier) |
+| `lkgrow_extracellular` | `fixed(log(0.0769))` (1/h) | Supplement Table 1, Control Extracellular `Kg max` (0.0769-0.045, 9.0 h doubling) |
+| `lkgrow_intracellular` | `fixed(log(0.033))` (1/h) | Supplement Table 1, Control Intracellular `Kg max` (21.0 h doubling) |
+| `lrbase_extracellular` | `fixed(log(9.5e6))` (CFU) | Methods Section 2.1: 95% of 1e7 initial CFU |
+| `lrbase_intracellular` | `fixed(log(5.0e5))` (CFU) | Methods Section 2.1: 5% of 1e7 initial CFU |
+| `lemax_extracellular_rif` | `fixed(log(0.178))` (1/h) | Supplement Table 1, Rifampicin Extracellular `Emax` |
+| `lec50_extracellular_rif` | `fixed(log(5.60))` (ng/mL) | Supplement Table 1, Rifampicin Extracellular `EC50` |
+| `lemax_intracellular_rif` | `fixed(log(0.055))` (1/h) | Supplement Table 1, Rifampicin Intracellular `Emax` |
+| `lec50_intracellular_rif` | `fixed(log(18.4))` (ng/mL) | Supplement Table 1, Rifampicin Intracellular `EC50` |
+| `lemax_extracellular_emb` | `fixed(log(0.142))` (1/h) | Supplement Table 1, Ethambutol Extracellular `Emax` |
+| `lec50_extracellular_emb` | `fixed(log(264))` (ng/mL) | Supplement Table 1, Ethambutol Extracellular `EC50` |
+| `lemax_intracellular_emb` | `fixed(log(0.053))` (1/h) | Supplement Table 1, Ethambutol Intracellular `Emax` |
+| `lec50_intracellular_emb` | `fixed(log(79.5))` (ng/mL) | Supplement Table 1, Ethambutol Intracellular `EC50` |
+| `addSd_rif`, `addSd_Celf_rif`, `addSd_emb`, `addSd_Celf_emb`, `addSd_cfu` | `fixed(0)` | Not reported (deterministic simulation model) |
+
+# Virtual cohort and simulation
+
+Because inter-individual PK variability is not tabulated in the source, the
+packaged model produces deterministic typical-value trajectories. We build two
+multi-arm event tables with disjoint subject IDs:
+
+1. **Steady-state PK cohort (days 7-8, 0.1 h grid, Section 2.3):** once-daily
+   oral dosing for 8 days (`t = 0, 24, ..., 168 h`) across four rifampicin
+   regimens (10, 20, 35, and 70 mg/kg) co-administered with ethambutol
+   17.5 mg/kg (midpoint of the 15-20 mg/kg clinical range in Section 3.1).
+2. **Longitudinal PD cohort (12 weeks / 2016 h, 24 h grid):** daily dosing of
+   rifampicin 10, 20, 35, and 70 mg/kg plus ethambutol 17.5 mg/kg, alongside
+   rifampicin 10 mg/kg monotherapy to illustrate ethambutol's trough-filling
+   contribution.
+
+```{r cohort}
+mod <- readModelDb("Aljayyoussi_2019_rifampicin_ethambutol")
+
+make_pk_arm <- function(id_val, treatment, rif_dose, emb_dose = 17.5) {
+  doses_rif <- tibble::tibble(
+    id = id_val,
+    time = seq(0, 168, by = 24),
+    evid = 1L,
+    amt = rif_dose,
+    cmt = "depot_rif",
+    dvid = NA_integer_,
+    DOSE_RIFAMPICIN_MGKG = rif_dose,
+    treatment = treatment
+  )
+  doses_emb <- tibble::tibble(
+    id = id_val,
+    time = seq(0, 168, by = 24),
+    evid = 1L,
+    amt = emb_dose,
+    cmt = "depot_emb",
+    dvid = NA_integer_,
+    DOSE_RIFAMPICIN_MGKG = rif_dose,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(168, 192, by = 0.1),
+    evid = 0L,
+    amt = 0,
+    cmt = NA_character_,
+    dvid = 1L,
+    DOSE_RIFAMPICIN_MGKG = rif_dose,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses_rif, doses_emb, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(
+  make_pk_arm(1L, "RIF 10 mg/kg", 10),
+  make_pk_arm(2L, "RIF 20 mg/kg", 20),
+  make_pk_arm(3L, "RIF 35 mg/kg", 35),
+  make_pk_arm(4L, "RIF 70 mg/kg", 70)
+)
+# Check unique observation rows and no duplicate (id, time, cmt, evid) records
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "cmt", "evid")]))
+
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = events_pk,
+  keep = c("treatment", "DOSE_RIFAMPICIN_MGKG"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_pk$Cc_rif),
+  !anyNA(sim_pk$Celf_rif),
+  !anyNA(sim_pk$Cc_emb),
+  !anyNA(sim_pk$Celf_emb),
+  all(sim_pk$Cc_rif >= -1e-6 * max(sim_pk$Cc_rif)),
+  all(sim_pk$Celf_rif >= -1e-6 * max(sim_pk$Celf_rif)),
+  all(sim_pk$Cc_emb >= -1e-6 * max(sim_pk$Cc_emb))
+)
+```
+
+```{r simulate-pd}
+make_pd_arm <- function(id_val, regimen, rif_dose, emb_dose, n_days = 84L) {
+  dose_times <- seq(0, (n_days - 1L) * 24, by = 24)
+  doses_rif <- tibble::tibble(
+    id = id_val,
+    time = dose_times,
+    evid = 1L,
+    amt = rif_dose,
+    cmt = "depot_rif",
+    dvid = NA_integer_,
+    DOSE_RIFAMPICIN_MGKG = rif_dose,
+    regimen = regimen
+  )
+  parts <- list(doses_rif)
+  if (emb_dose > 0) {
+    parts[[length(parts) + 1L]] <- tibble::tibble(
+      id = id_val,
+      time = dose_times,
+      evid = 1L,
+      amt = emb_dose,
+      cmt = "depot_emb",
+      dvid = NA_integer_,
+      DOSE_RIFAMPICIN_MGKG = rif_dose,
+      regimen = regimen
+    )
+  }
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(0, n_days * 24, by = 24),
+    evid = 0L,
+    amt = 0,
+    cmt = NA_character_,
+    dvid = 5L,
+    DOSE_RIFAMPICIN_MGKG = rif_dose,
+    regimen = regimen
+  )
+  parts[[length(parts) + 1L]] <- obs
+  dplyr::bind_rows(parts) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pd <- dplyr::bind_rows(
+  make_pd_arm(11L, "RIF 10 mg/kg + EMB", 10, 17.5),
+  make_pd_arm(12L, "RIF 20 mg/kg + EMB", 20, 17.5),
+  make_pd_arm(13L, "RIF 35 mg/kg + EMB", 35, 17.5),
+  make_pd_arm(14L, "RIF 70 mg/kg + EMB", 70, 17.5),
+  make_pd_arm(15L, "RIF 10 mg/kg alone", 10, 0)
+)
+stopifnot(!anyDuplicated(events_pd[, c("id", "time", "cmt", "evid")]))
+
+sim_pd <- rxode2::rxSolve(
+  mod,
+  events = events_pd,
+  keep = c("regimen", "DOSE_RIFAMPICIN_MGKG"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_pd$mtb_extracellular),
+  !anyNA(sim_pd$mtb_intracellular),
+  !anyNA(sim_pd$cfu),
+  all(sim_pd$cfu >= -1e-6 * max(sim_pd$cfu))
+)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Steady-state rifampicin ELF exposure
+
+Figure 4 of Aljayyoussi et al. (2019) plots steady-state rifampicin ELF
+concentrations (in ug/mL) over 24 h on days 7-8 at 10, 35, and 70 mg/kg,
+overlaid with the intracellular `EC50` (18.4 ng/mL = 0.0184 ug/mL) and `EC90`
+(165.1 ng/mL = 0.1651 ug/mL; `9 * EC50 = 165.6 ng/mL`). Because PK variability
+is not tabulated, the solid lines below show the typical-value steady-state
+profiles from the packaged model.
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+fig4_df <- sim_pk |>
+  dplyr::filter(
+    time >= 168,
+    treatment %in% c("RIF 10 mg/kg", "RIF 35 mg/kg", "RIF 70 mg/kg")
+  ) |>
+  dplyr::mutate(
+    tad = time - 168,
+    celf_ugml = pmax(Celf_rif / 1000, 1e-6),
+    treatment = factor(
+      treatment,
+      levels = c("RIF 10 mg/kg", "RIF 35 mg/kg", "RIF 70 mg/kg")
+    )
+  )
+
+ggplot(fig4_df, aes(tad, celf_ugml, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.0184, linetype = "dotted", colour = "grey30") +
+  geom_hline(yintercept = 0.1651, linetype = "dotted", colour = "grey30") +
+  annotate("text", x = 23.8, y = 0.023, label = "RIF EC50 (0.0184 ug/mL)",
+           hjust = 1, size = 3, colour = "grey20") +
+  annotate("text", x = 23.8, y = 0.21, label = "RIF EC90 (0.1651 ug/mL)",
+           hjust = 1, size = 3, colour = "grey20") +
+  scale_y_log10(limits = c(1e-3, 100), breaks = c(1e-3, 1e-2, 0.1, 1, 10, 100)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  scale_colour_manual(values = c("black", "#d95f02", "#1f78b4")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed")) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Predicted rifampicin ELF concentration (ug/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 4 -- Steady-state rifampicin ELF profiles (typical values)",
+    caption = paste(
+      "Replicates Figure 4 of Aljayyoussi 2019 (typical-value steady-state profiles;",
+      "5th-95th percentile ribbons omitted because PK variability is not tabulated)."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-check}
+# Quantitative checks against Figure 4 and Supplement Figure 2:
+# 1. Exact ELF/plasma penetration ratios (0.26 for RIF, 1.03 for EMB)
+pos_rif <- sim_pk$Cc_rif > 1e-3
+pos_emb <- sim_pk$Cc_emb > 1e-3
+stopifnot(
+  max(abs(sim_pk$Celf_rif[pos_rif] / sim_pk$Cc_rif[pos_rif] - 0.26)) < 1e-6,
+  max(abs(sim_pk$Celf_emb[pos_emb] / sim_pk$Cc_emb[pos_emb] - 1.03)) < 1e-6
+)
+
+# 2. Steady-state peak and trough ELF concentrations vs Figure 4
+ss_summary <- sim_pk |>
+  dplyr::filter(time >= 168) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    plasma_cmax_ugml = max(Cc_rif) / 1000,
+    elf_cmax_ugml = max(Celf_rif) / 1000,
+    elf_c24_ngml = Celf_rif[which.max(time)],
+    hours_above_ec50 = mean(Celf_rif >= 18.4) * 24,
+    .groups = "drop"
+  )
+
+ss_summary |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Plasma Cmax (ug/mL)" = plasma_cmax_ugml,
+    "ELF Cmax (ug/mL)" = elf_cmax_ugml,
+    "ELF C24 (ng/mL)" = elf_c24_ngml,
+    "Time > EC50 (h)" = hours_above_ec50
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state rifampicin exposure metrics (day 7-8).")
+
+r10 <- ss_summary[ss_summary$treatment == "RIF 10 mg/kg", ]
+r35 <- ss_summary[ss_summary$treatment == "RIF 35 mg/kg", ]
+r70 <- ss_summary[ss_summary$treatment == "RIF 70 mg/kg", ]
+stopifnot(
+  nrow(r10) == 1L, nrow(r35) == 1L, nrow(r70) == 1L,
+  # Figure 4 & Supp Fig 2 peaks: ~1.36 / ~7.22 / ~14.44 ug/mL ELF
+  abs(r10$elf_cmax_ugml - 1.36) < 0.05,
+  abs(r35$elf_cmax_ugml - 7.22) < 0.10,
+  abs(r70$elf_cmax_ugml - 14.44) < 0.20,
+  # Section 3.4: typical 10 mg/kg patient drops well below EC50 (18.4 ng/mL)
+  # before 24 h, whereas 35 mg/kg and 70 mg/kg remain above EC50 throughout 24 h
+  r10$elf_c24_ngml < 1.0,
+  r35$elf_c24_ngml > 18.4 && r35$elf_c24_ngml < 25.0,
+  abs(r70$elf_c24_ngml / r35$elf_c24_ngml - 2.0) < 1e-4
+)
+```
+
+## Supplementary Figure 2 -- Steady-state rifampicin plasma exposure
+
+```{r figure-s2, fig.width = 7, fig.height = 4.5}
+figs2_df <- sim_pk |>
+  dplyr::filter(
+    time >= 168,
+    treatment %in% c("RIF 10 mg/kg", "RIF 35 mg/kg", "RIF 70 mg/kg")
+  ) |>
+  dplyr::mutate(
+    tad = time - 168,
+    cc_ugml = pmax(Cc_rif / 1000, 1e-6),
+    treatment = factor(
+      treatment,
+      levels = c("RIF 10 mg/kg", "RIF 35 mg/kg", "RIF 70 mg/kg")
+    )
+  )
+
+ggplot(figs2_df, aes(tad, cc_ugml, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.0184, linetype = "dotted", colour = "grey30") +
+  geom_hline(yintercept = 0.1651, linetype = "dotted", colour = "grey30") +
+  scale_y_log10(limits = c(1e-3, 100), breaks = c(1e-3, 1e-2, 0.1, 1, 10, 100)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  scale_colour_manual(values = c("black", "#d95f02", "#1f78b4")) +
+  scale_linetype_manual(values = c("solid", "solid", "dashed")) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Predicted rifampicin plasma concentration (ug/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Supplementary Figure 2 -- Steady-state rifampicin plasma profiles",
+    caption = "Replicates Supplementary Figure 2 of Aljayyoussi 2019 (typical values)."
+  ) +
+  theme_bw()
+```
+
+## Bacterial burden trajectories and dose-response plateau
+
+The PDi pharmacodynamic layer predicts exponential bacillary clearance driven
+by the maximum instantaneous kill rate across rifampicin and ethambutol.
+Ethambutol (`CL/F = 0.78 L/h/kg`, `V/F = 10.3 L/kg`, half-life ~9.2 h, ELF
+trough ~351 ng/mL vs intracellular `EC50 = 79.5 ng/mL`) sustains intracellular
+killing through the trough of the 10 mg/kg rifampicin dosing interval, whereas
+rifampicin 10 mg/kg alone allows intracellular regrowth during the second half
+of the dosing interval. Escalating rifampicin from 10 to 35 mg/kg accelerates
+typical-value culture conversion (`cfu < 1`), while doubling further from 35 to
+70 mg/kg provides only a small incremental gain (matching the plateau in
+Figure 2c and Figure 3 of Aljayyoussi 2019).
+
+```{r figure-pd, fig.width = 7, fig.height = 4.5}
+pd_plot_df <- sim_pd |>
+  dplyr::mutate(
+    day = time / 24,
+    cfu_floor = pmax(cfu, 1e-2)
+  )
+
+ggplot(pd_plot_df, aes(day, cfu_floor, colour = regimen)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey30") +
+  annotate("text", x = 82, y = 2.5, label = "MGIT threshold (1 CFU)",
+           hjust = 1, size = 3, colour = "grey20") +
+  scale_y_log10(limits = c(1e-2, 1e8)) +
+  labs(
+    x = "Treatment day",
+    y = "Total M. tuberculosis burden (CFU)",
+    colour = NULL,
+    title = "Typical-value PDi bacterial clearance across rifampicin doses",
+    caption = "Illustrates the PDi dose-response plateau (Figures 2-3 of Aljayyoussi 2019) and ethambutol trough protection."
+  ) +
+  theme_bw()
+```
+
+```{r pd-check}
+conv_tbl <- sim_pd |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    day_conversion = {
+      idx <- which(cfu < 1)
+      if (length(idx) == 0L) NA_real_ else time[idx[1]] / 24
+    },
+    cfu_day56 = cfu[which.min(abs(time - 56 * 24))],
+    .groups = "drop"
+  )
+
+conv_tbl |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Typical time to < 1 CFU (days)" = day_conversion,
+    "Total CFU at week 8" = cfu_day56
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value culture-conversion times (< 1 CFU) across regimens.")
+
+t10 <- conv_tbl$day_conversion[conv_tbl$regimen == "RIF 10 mg/kg + EMB"]
+t20 <- conv_tbl$day_conversion[conv_tbl$regimen == "RIF 20 mg/kg + EMB"]
+t35 <- conv_tbl$day_conversion[conv_tbl$regimen == "RIF 35 mg/kg + EMB"]
+t70 <- conv_tbl$day_conversion[conv_tbl$regimen == "RIF 70 mg/kg + EMB"]
+t10_alone <- conv_tbl$day_conversion[conv_tbl$regimen == "RIF 10 mg/kg alone"]
+
+stopifnot(
+  !is.na(t10), !is.na(t20), !is.na(t35), !is.na(t70),
+  # Faster clearance with dose escalation, with small incremental gain from 35 to 70 mg/kg
+  t10 > t20,
+  t20 > t35,
+  t35 >= t70,
+  (t35 - t70) <= 3,
+  # Rifampicin 10 mg/kg monotherapy fails to clear within 12 weeks (trough regrowth)
+  is.na(t10_alone)
+)
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis (days 7-8, `start = 168 h`,
+`end = 192 h`) is performed with `PKNCA` for both rifampicin plasma (`Cc_rif`)
+and rifampicin ELF (`Celf_rif`) across all four dose groups, and for ethambutol
+plasma (`Cc_emb`) at 17.5 mg/kg. Because the PK sub-model is a linear
+one-compartment oral model within each dose band, steady-state `AUC0-24` must
+equal `Dose / (CL/F) * 1000` (in `ng*h/mL`), and `t1/2` must equal
+`ln(2) * (V/F) / (CL/F)`.
+
+```{r pknca}
+# Prepare rifampicin plasma concentrations for steady-state interval [168, 192] h
+sim_nca_rif <- sim_pk |>
+  dplyr::filter(time >= 168, time <= 192) |>
+  dplyr::mutate(Cc = pmax(Cc_rif, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df_rif <- events_pk |>
+  dplyr::filter(evid == 1L, cmt == "depot_rif", time == 168) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_rif <- PKNCA::PKNCAconc(
+  sim_nca_rif,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_rif <- PKNCA::PKNCAdose(
+  dose_df_rif,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_ss <- data.frame(
+  start = 168,
+  end = 192,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_rif <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_rif, dose_obj_rif, intervals = intervals_ss))
+
+# Theoretical steady-state reference values from Supplement Table 1
+ref_rif <- tibble::tribble(
+  ~treatment,     ~dose, ~cl,  ~vc,
+  "RIF 10 mg/kg", 10,    0.41, 1.0,
+  "RIF 20 mg/kg", 20,    0.29, 0.87,
+  "RIF 35 mg/kg", 35,    0.21, 0.75,
+  "RIF 70 mg/kg", 70,    0.21, 0.75
+) |>
+  dplyr::mutate(
+    auclast = dose / cl * 1000,
+    half.life = log(2) * vc / cl
+  ) |>
+  dplyr::select(treatment, auclast, half.life)
+
+cmp_rif <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_rif,
+  reference = ref_rif,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_rif,
+  caption = "Steady-state rifampicin plasma PKNCA vs. theoretical values from Supplement Table 1. * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert exact agreement (< 1%) between PKNCA and analytic steady-state formulas
+rif_res <- as.data.frame(nca_rif$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "half.life", "cmax", "tmax", "cmin")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(ref_rif, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(
+  nrow(rif_res) == 4L,
+  !anyNA(rif_res$auclast_sim),
+  !anyNA(rif_res$half.life_sim),
+  max(abs(rif_res$auclast_sim / rif_res$auclast_ref - 1)) < 0.01,
+  max(abs(rif_res$half.life_sim / rif_res$half.life_ref - 1)) < 0.01
+)
+```
+
+```{r pknca-emb}
+# Steady-state ethambutol plasma PKNCA check (17.5 mg/kg daily, RIF 10 mg/kg arm)
+sim_nca_emb <- sim_pk |>
+  dplyr::filter(time >= 168, time <= 192, treatment == "RIF 10 mg/kg") |>
+  dplyr::mutate(
+    Cc = pmax(Cc_emb, 0),
+    treatment = "EMB 17.5 mg/kg"
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df_emb <- events_pk |>
+  dplyr::filter(evid == 1L, cmt == "depot_emb", time == 168, treatment == "RIF 10 mg/kg") |>
+  dplyr::mutate(treatment = "EMB 17.5 mg/kg") |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_emb <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca_emb, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df_emb, amt ~ time | treatment + id, doseu = "mg/kg"),
+  intervals = intervals_ss
+))
+
+ref_emb <- tibble::tibble(
+  treatment = "EMB 17.5 mg/kg",
+  auclast = 17.5 / 0.78 * 1000,
+  half.life = log(2) * 10.3 / 0.78
+)
+
+cmp_emb <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_emb,
+  reference = ref_emb,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_emb,
+  caption = "Steady-state ethambutol plasma PKNCA vs. theoretical values from Supplement Table 1. * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+emb_res <- as.data.frame(nca_emb$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "half.life")) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+stopifnot(
+  abs(emb_res$auclast / ref_emb$auclast - 1) < 0.01,
+  abs(emb_res$half.life / ref_emb$half.life - 1) < 0.01
+)
+```
+
+# Assumptions and deviations
+
+1. **Isoniazid (INH) and pyrazinamide (PZA) omitted because `ka` is unreported.**
+   Supplement Table 1 lists `V/F`, `CL/F`, ELF ratio, `Emax`, and `EC50` for all
+   four HRZE drugs, but omits `ka` for all four. Supplement Table 3 reports
+   `ka` only for rifampicin (`0.92 /h`) and ethambutol (`2.3 /h`). Because
+   Aljayyoussi's `ka(EMB) = 2.3 /h` differs from the cited Jonsson et al. (2011)
+   ethambutol popPK value (`0.474 /h`), `ka(INH)` and `ka(PZA)` cannot be
+   reliably inferred from the cited literature. The maintainers decided to ship
+   the rifampicin + ethambutol sub-model with no invented parameter values;
+   Section 4 of Aljayyoussi et al. (2019) notes that treatment outcome is driven
+   by rifampicin and ethambutol while INH and PZA have a negligible effect on
+   predicted culture conversion. For reference, the remaining Supplement Table 1
+   values for the two omitted drugs are:
+   - Isoniazid: `V/F = 2.1 L/kg`, `CL/F = 0.45 L/h/kg`, `Plasma:ELF ratio = 3.53`,
+     intracellular `Emax = 0.041 /h`, `EC50 = 32.1 ng/mL`, extracellular
+     `Emax = 0.710, 0.055 /h`, `EC50 = 790 ng/mL`.
+   - Pyrazinamide: `V/F = 0.71 L/kg`, `CL/F = 0.070 L/h/kg`,
+     `Plasma:ELF ratio = 19.2`, intracellular `Emax = 0.043 /h`,
+     `EC50 = 45.5 ng/mL`, extracellular `Emax = NA`, `EC50 = NA`.
+2. **Deterministic typical-value predictions (no IIV or residual error).**
+   Section 2.1 states that log-normal PK variability for the Pmetrics Monte Carlo
+   simulations was taken from external reports (Wilkins et al. 2008, 2011;
+   Jonsson et al. 2011), and Section 3.3 refers to separate PK parameters for
+   intermediate rifampicin doses (15, 25, 30, 40, 50, 60 mg/kg), but neither the
+   variability magnitudes nor the intermediate-dose PK parameters are tabulated
+   in the paper or supplement. All parameters are therefore `fixed()` at their
+   published point estimates, no random effects are declared, and residual error
+   SDs are fixed to 0. Consequently, stochastic Kaplan-Meier curves (Figure 2),
+   Cox hazard ratios (Table 1, Figure 3), and 5th-95th percentile ribbons
+   (Figure 4) cannot be reproduced without the unreported variability table.
+3. **Multiplicative bacterial state restored in Equations (5)-(6).**
+   Printed Equations (5) and (6) (and Figure 1) write
+   `d(exTB)/dt = kg_ex * exTB - E_exmax * conc_ELF / (EC50_ex + conc_ELF)` and
+   analogously for `inTB`, omitting the multiplicative `* exTB` / `* inTB` factor
+   on the kill term despite `Emax` having units `1/h` in Supplement Table 1.
+   Without multiplying by the bacterial state, the kill term (`<= 0.178`) cannot
+   offset growth (`0.0769 * 9.5e6 = 7.3e5 CFU/h`) and the bacterial count diverges
+   exponentially. The packaged model restores the multiplicative form
+   `(kgrow - kill) * mtb`, matching dimensional consistency and Equation 2 of
+   Aljayyoussi et al. (2017).
+4. **ELF-to-plasma penetration ratio direction (Equation 4 and Supplement Table 1).**
+   Equation (4) prints `ELF conc. = Plasma conc. / (Plasma/ELF Ratio)` and
+   Supplement Table 1 labels the row `Plasma:ELF ratio` (`0.26` for rifampicin).
+   Direct comparison of Figure 4 (rifampicin ELF steady-state Cmax ~1.36 ug/mL
+   at 10 mg/kg and ~7.2 ug/mL at 35 mg/kg) with Supplementary Figure 2 (plasma
+   Cmax ~5.2 ug/mL at 10 mg/kg and ~27.8 ug/mL at 35 mg/kg) confirms that `0.26`
+   is the ELF/plasma multiplier (`C_ELF = C_plasma * 0.26`). The packaged model
+   multiplies plasma concentration by `ratio_elf_plasma`.
+5. **Supplement Table 1 vs. Supplement Table 3 discrepancies.**
+   Supplement Table 3 (sensitivity analysis) lists different values for several
+   parameters (`Ke (RIF) = 0.185 /h`, `V/F (EMB) = 135`, `Ke (EMB) = 0.31 /h`,
+   `EC50 (EMB) = 168`, and initial burdens `5.0e6` intracellular + `9.5e7`
+   extracellular = `1e8` CFU) than Supplement Table 1 and Methods Section 2.1.
+   The packaged model uses Supplement Table 1 PK/PD values (which reproduce
+   Figure 4 and Supplementary Figure 2) and Methods Section 2.1's `1e7` CFU
+   initial burden (95:5 split). For Control extracellular `Kg max`
+   (`0.0769-0.045 /h (9.0 h)`), `0.0769 /h` is used because it matches the
+   stated 9.0 h doubling time (`ln(2) / 9.0 = 0.0770 /h`).
+6. **Secondary Svensson et al. (2018) PK sensitivity analysis not packaged.**
+   Supplementary Figure S1 and Table S2 report a sensitivity analysis replacing
+   the Boeree et al. (2017) PK parameters with the Svensson et al. (2018)
+   auto-induction nonlinear rifampicin PK model. This secondary sensitivity
+   analysis is excluded from the packaged model; the primary Boeree-based PDi
+   model is implemented here.
+7. **New canonical compartments.**
+   The location-stratified *M. tuberculosis* states `mtb_extracellular` and
+   `mtb_intracellular` were ratified as canonical compartments in
+   `data-raw/registers/compartments/` alongside this model.
+8. **Errata check.**
+   No published erratum or corrigendum for Aljayyoussi et al. (2019)
+   (`doi:10.3390/pharmaceutics11060278`) was present in the article metadata or
+   supplement as of 2027-01-02.

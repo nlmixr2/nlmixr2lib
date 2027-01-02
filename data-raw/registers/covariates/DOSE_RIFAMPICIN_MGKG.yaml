@@ -10,6 +10,7 @@ description: Oral rifampicin dose of the treatment or dose group, normalised to 
 example_models:
 - Ernest_2023_rifampicin_mouse.R
 - TeBrake_2021_rifampicin_tolerability_dose.R
+- Aljayyoussi_2019_rifampicin_ethambutol.R
 notes: 'Reference: continuous; the reference is read from the model equations. 10
   mg/kg -- selects the relative bioavailability estimated per PK dose level (Ernest
   2023 Table 1 ''F10mg/kg (fixed)'', ''F15mg/kg'' 0.743, ''F20mg/kg'' 0.845, ''F40mg/kg''
