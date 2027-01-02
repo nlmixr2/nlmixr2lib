@@ -1,0 +1,507 @@
+---
+title: "Bisphenol A and bisphenol S toxicokinetics in pigs (Gayrard 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bisphenol A and bisphenol S toxicokinetics in pigs (Gayrard 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gayrard et al. (2019) dosed bisphenol A (BPA) and bisphenol S (BPS) intravenously
+and orally in piglets and built a single nine-compartment semi-physiological
+toxicokinetic structure, fitted separately to the BPA/BPA-glucuronide (BPAG) data
+and to the BPS/BPS-glucuronide (BPSG) data. The structure is identical for the two
+compounds, so nlmixr2lib ships it as two model files that share one structure and
+one vignette.
+
+* BPA model: `r rxode2::rxode(readModelDb("Gayrard_2019_bisphenolA_pig"))$description`
+* BPS model: `r rxode2::rxode(readModelDb("Gayrard_2019_bisphenolS_pig"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Gayrard_2019_bisphenolA_pig"))$reference`
+* Article: <https://doi.org/10.1289/EHP4599>
+
+The structure (Gayrard 2019 Figure 1). An oral dose enters the gut lumen, which
+drains by three competing first-order routes: unabsorbed faecal loss
+(`k_gut_lumen_feces`, K10), direct portal absorption to a liver link compartment
+(`k_gut_lumen_liver`, K12), and enterocyte gut-wall glucuronidation
+(`k_gut_lumen_enterocyte`, K110) whose product reaches the glucuronide central
+compartment (`k_enterocyte_central_bpag/bpsg`, K105). The parent exchanges
+bilaterally between plasma and liver (K23/K32) and plasma and a peripheral tissue
+(K34/K43); the hepatic first-pass step (`k_liver_central_bpag/bpsg`, K25) converts
+parent to glucuronide. The glucuronide has its own two-compartment disposition
+(K56/K65). Parent and glucuronide are renally excreted into tracked urine states
+(K30, K50). All amounts are per kilogram of body weight, matching the per-kg doses.
+
+```{r load-models}
+ui_bpa <- rxode2::rxode2(readModelDb("Gayrard_2019_bisphenolA_pig"))
+ui_bps <- rxode2::rxode2(readModelDb("Gayrard_2019_bisphenolS_pig"))
+```
+
+# Population
+
+The model was built from five intravenous/oral crossover experiments in 27 Large
+White piglets (11 males, 16 females), body weight 8.75-27.82 kg, age 28-42 d, from
+three farms in southern France (Gayrard 2019 Methods, "Animals" and "Experimental
+Design and Dosing", Table 1). BPA was given intravenously at 21.9 umol/kg and
+orally at 438 umol/kg (Exp. 1-2); BPS intravenously at 20 umol/kg and orally at
+40 umol/kg (Exp. 4); BPSG directly intravenously at 2.23 umol/kg (Exp. 3); and a
+BPA+BPS cocktail intravenously at 20 umol/kg and orally at 200 umol/kg (Exp. 5).
+Plasma parent and glucuronide concentrations and cumulative urinary parent and
+glucuronide amounts were fitted simultaneously by nonlinear mixed-effects modelling
+in Phoenix NLME 8.0, on a molar basis. The pig is used as a translational model for
+human oral toxicokinetics because of its gastrointestinal similarity to humans.
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Gayrard_2019_bisphenolA_pig")()$population`.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()` entry.
+The primary parameters come from Gayrard 2019 Tables S3 (BPA) and S4 (BPS); the
+between-subject variances from Tables S5 (BPA) and S6 (BPS); the secondary
+parameters this vignette reproduces from Tables 4 (BPA) and 5 (BPS) via
+Equations 6-12; and the structure from Figure 1.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Volumes `vc`, `vc_<glucuronide>` | Table S3 / S4 (tvVBPA, tvVBPAG / tvVBPS, tvVBPSG) |
+| Rate constants K10, K12, K110, K105, K23, K32, K25, K34, K43, K56, K65, K30, K50 | Table S3 (BPA) / Table S4 (BPS) |
+| Between-subject variances (7 retained parameters) | Table S5 (BPA) / Table S6 (BPS) |
+| Residual error (proportional + additive, 4 outputs) | Table S3 (BPA) / Table S4 (BPS) |
+| `d/dt(...)` nine-compartment structure | Figure 1 and its legend |
+| Fraction absorbed `Fabs` (Eq 8) | Tables 4 / 5 |
+| Fraction gut-wall glucuronidated `Fgutwall` (Eq 9) | Tables 4 / 5 |
+| Fraction reaching liver `Fliver` (Eq 10) | Tables 4 / 5 |
+| Hepatic first-pass (Eq 11) | Tables 4 / 5 |
+| Oral bioavailability (Eq 12) | Tables 4 / 5 |
+| Renal clearances (Eq 6, 7) | Tables 4 / 5 |
+
+# Reproducing the published secondary parameters (Tables 4 and 5)
+
+The model's headline outputs are the derived secondary parameters of Gayrard 2019
+Tables 4 and 5: the fractions absorbed, gut-wall-glucuronidated, reaching the
+liver, undergoing hepatic first-pass, the oral bioavailability (Equations 8-12),
+and the renal clearances (Equations 6-7). These are algebraic functions of the
+packaged typical-value rate constants and volumes, so reproducing the published
+values confirms the primary parameters were transcribed correctly.
+
+```{r secondary}
+secondary <- function(ui, metab) {
+  th <- ui$theta
+  k <- function(nm) exp(th[[nm]])
+  K10 <- k("lk_gut_lumen_feces")
+  K12 <- k("lk_gut_lumen_liver")
+  K110 <- k("lk_gut_lumen_enterocyte")
+  K23 <- k("lk_liver_central")
+  K25 <- k(gsub("bpag", metab, "lk_liver_central_bpag"))
+  K30 <- k("lk_central_urine")
+  K50 <- k(gsub("bpag", metab, "lk_central_bpag_urine_bpag"))
+  VBP <- exp(th[["lvc"]])
+  VBPG <- exp(th[[gsub("bpag", metab, "lvc_bpag")]])
+  Sabs <- K12 + K110 + K10
+  data.frame(
+    Fabs = (K12 + K110) / Sabs,
+    Fgutwall = K110 / Sabs,
+    Fliver = K12 / Sabs,
+    hepatic_firstpass = K25 / (K25 + K23),
+    bioavailability = (K12 / Sabs) * (1 - K25 / (K25 + K23)),
+    renal_cl_parent = K30 * VBP,
+    renal_cl_glucuronide = K50 * VBPG
+  )
+}
+
+sec_bpa <- secondary(ui_bpa, "bpag")
+sec_bps <- secondary(ui_bps, "bpsg")
+
+# Published values: Gayrard 2019 Table 4 (BPA) and Table 5 (BPS), median column
+# where a median is given (Fabs, fractions, bioavailability); renal clearances
+# from the mean column.
+published_sec <- tibble::tribble(
+  ~quantity,                ~bpa_pub, ~bps_pub,
+  "Fabs",                   0.766,    0.989,
+  "Fgutwall",               0.340,    0.00014,
+  "Fliver",                 0.403,    0.989,
+  "hepatic_firstpass",      0.989,    0.408,
+  "bioavailability",        0.005,    0.574,
+  "renal_cl_parent",        0.0020,   0.00035,
+  "renal_cl_glucuronide",   0.277,    0.243
+)
+
+cmp_sec <- published_sec |>
+  dplyr::mutate(
+    bpa_model = as.numeric(sec_bpa[1, quantity]),
+    bps_model = as.numeric(sec_bps[1, quantity])
+  ) |>
+  dplyr::select(quantity, bpa_pub, bpa_model, bps_pub, bps_model)
+
+cmp_sec |>
+  dplyr::rename(
+    "Secondary parameter" = quantity,
+    "BPA published" = bpa_pub, "BPA model" = bpa_model,
+    "BPS published" = bps_pub, "BPS model" = bps_model
+  ) |>
+  knitr::kable(
+    digits = 5,
+    caption = "Model-derived vs. published secondary parameters (Gayrard 2019 Tables 4 and 5)."
+  )
+```
+
+The fractions, hepatic first-pass and oral bioavailability reproduce the published
+values closely: BPA oral bioavailability is ~0.4% against the reported 0.5%, and
+BPS ~55% against 57.4%, capturing the roughly 100-fold difference in systemic
+availability that is the paper's central finding. The renal clearances are computed
+from typical-value point estimates, whereas the paper reports the bootstrap mean of
+the K x V product; the two differ for the very small BPA renal clearance but agree
+for the glucuronides.
+
+```{r secondary-assert}
+# Fractions, hepatic first-pass and bioavailability are deterministic algebraic
+# functions of the primary parameters (no cohort draw), so tight bounds are
+# appropriate. Bounds are relative to the published value.
+reldiff <- function(model, pub) abs(model - pub) / pub
+
+stopifnot(
+  reldiff(sec_bpa$Fabs, 0.766) < 0.05,
+  reldiff(sec_bpa$Fliver, 0.403) < 0.10,
+  reldiff(sec_bpa$hepatic_firstpass, 0.989) < 0.02,
+  reldiff(sec_bpa$bioavailability, 0.005) < 0.20,
+  reldiff(sec_bps$Fabs, 0.989) < 0.02,
+  reldiff(sec_bps$hepatic_firstpass, 0.408) < 0.10,
+  reldiff(sec_bps$bioavailability, 0.574) < 0.05
+)
+# Fgutwall: BPA ~0.34-0.37 (sizeable), BPS ~0.00015 (negligible) -- the
+# qualitative contrast the paper draws.
+stopifnot(
+  sec_bpa$Fgutwall > 0.30, sec_bpa$Fgutwall < 0.40,
+  sec_bps$Fgutwall < 0.001
+)
+# Glucuronide renal clearances agree with the reported means within 15%.
+stopifnot(
+  reldiff(sec_bpa$renal_cl_glucuronide, 0.277) < 0.15,
+  reldiff(sec_bps$renal_cl_glucuronide, 0.243) < 0.15
+)
+```
+
+# Simulation helpers
+
+```{r sim-helpers}
+# Build a single-subject or multi-subject event table for this multi-output
+# model. Doses use the named ODE state; observation rows carry cmt = NA and
+# dvid = 1L so rxode2 returns every algebraic output (pattern 2 / 5b of the
+# extraction skill's known-failure patterns). useLinCmt = FALSE is passed on
+# every solve.
+make_events <- function(dose, cmt, times, n = 1L, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dosing <- data.frame(id = ids, time = 0, amt = dose, evid = 1L,
+                       cmt = cmt, dvid = NA_integer_)
+  obs <- do.call(rbind, lapply(ids, function(i) {
+    data.frame(id = i, time = times, amt = NA_real_, evid = 0L,
+               cmt = NA_character_, dvid = 1L)
+  }))
+  dplyr::arrange(rbind(dosing, obs), id, time)
+}
+
+solve_typical <- function(ui, dose, cmt, times) {
+  rxode2::rxSolve(rxode2::zeroRe(ui), make_events(dose, cmt, times),
+                  useLinCmt = FALSE, returnType = "data.frame")
+}
+```
+
+# Figure 2 - plasma concentration-time profiles after IV and oral dosing
+
+Gayrard 2019 Figure 2 plots dose-normalised plasma concentrations of parent and
+glucuronide after intravenous (2A/2B) and oral (2C/2D) dosing. The typical-value
+curves below reproduce the shapes: a rapid parent decline after IV, an early
+glucuronide peak, and for oral dosing the ~100-fold lower BPA parent exposure
+relative to BPS.
+
+```{r figure-2}
+tg <- c(seq(0, 2, 0.05), seq(2.25, 12, 0.25), seq(13, 48, 1))
+
+prof <- function(ui, metab, dose, cmt, route, drug) {
+  s <- solve_typical(ui, dose, cmt, tg)
+  mcol <- paste0("Cc_", metab)
+  dplyr::bind_rows(
+    data.frame(time = s$time, conc_dose = s$Cc / dose, analyte = drug),
+    data.frame(time = s$time, conc_dose = s[[mcol]] / dose,
+               analyte = paste0(drug, " glucuronide"))
+  ) |>
+    dplyr::mutate(route = route, drug = drug)
+}
+
+fig2 <- dplyr::bind_rows(
+  prof(ui_bpa, "bpag", 21.9, "central", "IV", "BPA"),
+  prof(ui_bpa, "bpag", 438, "gut_lumen", "Oral", "BPA"),
+  prof(ui_bps, "bpsg", 20, "central", "IV", "BPS"),
+  prof(ui_bps, "bpsg", 40, "gut_lumen", "Oral", "BPS")
+)
+stopifnot(!anyNA(fig2$conc_dose), all(is.finite(fig2$conc_dose)))
+
+fig2 |>
+  dplyr::filter(conc_dose > 1e-6) |>
+  ggplot(aes(time, conc_dose, colour = analyte)) +
+  geom_line() +
+  facet_grid(drug ~ route) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration / dose (umol/L per umol/kg)",
+    colour = NULL,
+    title = "Figure 2 - dose-normalised plasma profiles (typical value)",
+    caption = "Replicates Figure 2 of Gayrard 2019 (IV: 2A/2B; oral: 2C/2D)."
+  )
+```
+
+A stochastic visual-predictive-style envelope (100 subjects per arm) confirms the
+between-subject variability structure solves cleanly across the full parameter
+distribution.
+
+```{r figure-2-vpc}
+rxode2::rxSetSeed(20190718)
+tg_vpc <- c(seq(0, 4, 0.25), seq(5, 24, 1))
+
+vpc_arm <- function(ui, dose, cmt, drug, route, n = 100L) {
+  ev <- make_events(dose, cmt, tg_vpc, n = n)
+  old <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+  s <- rxode2::rxSolve(ui, ev, useLinCmt = FALSE, returnType = "data.frame")
+  options(old)
+  failed <- unique(s$id[is.na(s$Cc)])
+  stopifnot(length(failed) / n < 0.05)
+  s <- s[!s$id %in% failed, ]
+  stopifnot(!anyNA(s$Cc))
+  dplyr::group_by(s, time) |>
+    dplyr::summarise(
+      lo = quantile(Cc / dose, 0.2), mid = quantile(Cc / dose, 0.5),
+      hi = quantile(Cc / dose, 0.8), .groups = "drop"
+    ) |>
+    dplyr::mutate(drug = drug, route = route)
+}
+
+vpc <- dplyr::bind_rows(
+  vpc_arm(ui_bpa, 21.9, "central", "BPA", "IV"),
+  vpc_arm(ui_bpa, 438, "gut_lumen", "BPA", "Oral"),
+  vpc_arm(ui_bps, 20, "central", "BPS", "IV"),
+  vpc_arm(ui_bps, 40, "gut_lumen", "BPS", "Oral")
+)
+
+vpc |>
+  dplyr::filter(mid > 1e-6) |>
+  ggplot(aes(time, mid)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_grid(drug ~ route) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Parent plasma / dose (umol/L per umol/kg)",
+    title = "Parent plasma VPC-style envelope (20th-50th-80th percentiles)",
+    caption = "200-1000 replicates per animal in Gayrard 2019 Figures S6/S8."
+  )
+```
+
+# Figure 3 - urinary glucuronide recovery and mass balance
+
+Gayrard 2019 Figure 3 and the Results text report the cumulative fraction of the
+dose recovered in urine as glucuronide by 24 h: BPAG ~62% after oral BPA and ~97%
+after IV BPA; BPSG ~87% after oral BPS and ~77% after IV BPS. The authors note that
+the model's *population* urinary predictions were imperfect ("distributed
+vertically... did not adequately predict these population values"), so the 24-h
+snapshot is not expected to match the observed fractions exactly -- the slow BPAG
+peripheral return (K65 = 0.015 1/h) in particular delays complete urinary recovery
+well beyond 24 h. What the model does reproduce cleanly is the underlying *mass
+balance*: parent urinary excretion is negligible, and essentially all of the
+absorbed parent eventually appears in urine as glucuronide.
+
+```{r figure-3}
+urine_recovery <- function(ui, metab, dose, cmt, tend = 24) {
+  s <- solve_typical(ui, dose, cmt, seq(0, tend, by = if (tend > 100) 2 else 0.5))
+  c(
+    parent = tail(s$Aurine, 1) / dose,
+    glucuronide = tail(s[[paste0("Aurine_", metab)]], 1) / dose
+  )
+}
+
+scenarios <- list(
+  list(lbl = "BPA oral -> BPAG", ui = ui_bpa, metab = "bpag", dose = 438, cmt = "gut_lumen", pub24 = 0.622),
+  list(lbl = "BPA IV -> BPAG",   ui = ui_bpa, metab = "bpag", dose = 21.9, cmt = "central",  pub24 = 0.970),
+  list(lbl = "BPS oral -> BPSG", ui = ui_bps, metab = "bpsg", dose = 40,   cmt = "gut_lumen", pub24 = 0.865),
+  list(lbl = "BPS IV -> BPSG",   ui = ui_bps, metab = "bpsg", dose = 20,   cmt = "central",  pub24 = 0.768)
+)
+
+recov <- do.call(rbind, lapply(scenarios, function(s) {
+  r24 <- urine_recovery(s$ui, s$metab, s$dose, s$cmt, tend = 24)
+  rinf <- urine_recovery(s$ui, s$metab, s$dose, s$cmt, tend = 600)
+  data.frame(
+    Scenario = s$lbl,
+    model_24h = round(100 * r24[["glucuronide"]], 1),
+    published_24h = round(100 * s$pub24, 1),
+    model_asymptotic = round(100 * rinf[["glucuronide"]], 1),
+    parent_urine_pct = signif(100 * rinf[["parent"]], 2)
+  )
+}))
+
+recov |>
+  dplyr::rename(
+    "Glucuronide, model 24 h (%)" = model_24h,
+    "Glucuronide, published 24 h (%)" = published_24h,
+    "Glucuronide, model asymptotic (%)" = model_asymptotic,
+    "Parent in urine, asymptotic (%)" = parent_urine_pct
+  ) |>
+  knitr::kable(caption = "Urinary recovery: glucuronide (24 h and asymptotic) and parent. Published 24-h values from Gayrard 2019 Figure 3 / Results.")
+```
+
+```{r figure-3-assert}
+# Robust mass-balance checks (deterministic typical value), not the 24-h snapshot
+# the authors flag as imperfectly predicted:
+# 1. Parent urinary excretion is negligible (paper: 0.044% BPA, 0.027% BPS of the
+#    IV dose). The model puts < 1% of every dose into urine as parent.
+# 2. After IV, essentially the whole dose is recovered as glucuronide (the parent
+#    is cleared almost entirely by glucuronidation, and glucuronide leaves only
+#    renally).
+# 3. After oral dosing, the glucuronide urinary recovery approaches the fraction
+#    absorbed Fabs (the unabsorbed fraction is lost faecally); this ties Figure 3
+#    back to the Fabs of Tables 4/5.
+inf <- function(ui, metab, dose, cmt) urine_recovery(ui, metab, dose, cmt, tend = 600)
+stopifnot(
+  inf(ui_bpa, "bpag", 21.9, "central")[["parent"]] < 0.01,
+  inf(ui_bps, "bpsg", 20, "central")[["parent"]] < 0.01,
+  inf(ui_bpa, "bpag", 21.9, "central")[["glucuronide"]] > 0.95,
+  inf(ui_bps, "bpsg", 20, "central")[["glucuronide"]] > 0.95,
+  abs(inf(ui_bpa, "bpag", 438, "gut_lumen")[["glucuronide"]] - sec_bpa$Fabs) < 0.05,
+  abs(inf(ui_bps, "bpsg", 40, "gut_lumen")[["glucuronide"]] - sec_bps$Fabs) < 0.05
+)
+```
+
+# PKNCA validation of the IV plasma profiles (Table 2)
+
+Gayrard 2019 Table 2 reports noncompartmental parameters after IV dosing. The most
+robust of these is the plasma clearance (`Cl`), which the compartmental model
+reproduces closely. Cmax is reported by the paper as the first observed
+post-injection sample, which for an IV bolus underestimates the true initial
+concentration; the model's mechanistically-correct back-extrapolated C0 therefore
+reads higher and is flagged below (not tuned).
+
+```{r pknca}
+nca_iv <- function(ui, dose) {
+  vc <- exp(ui$theta[["lvc"]])
+  tg_nca <- c(0.033, 0.083, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24, 36, 48)
+  s <- solve_typical(ui, dose, "central", tg_nca)
+  stopifnot(!anyNA(s$Cc), all(s$Cc >= -1e-6 * max(s$Cc)))
+  conc <- data.frame(id = 1L, time = s$time, Cc = s$Cc) |>
+    dplyr::filter(time > 0)
+  # IV bolus: anchor the time-zero concentration at the known C0 = dose / Vc.
+  conc <- dplyr::bind_rows(data.frame(id = 1L, time = 0, Cc = dose / vc), conc) |>
+    dplyr::arrange(time)
+  conc <- conc |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+  co <- PKNCA::PKNCAconc(conc, Cc ~ time | id, concu = "umol/L", timeu = "h")
+  do <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = dose),
+                         amt ~ time | id, doseu = "umol/kg")
+  iv <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                   auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+                   cl.obs = TRUE)
+  res <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(co, do, intervals = iv)))
+  r <- as.data.frame(res$result)
+  g <- function(p) r$PPORRES[r$PPTESTCD == p][1]
+  data.frame(
+    cmax = g("cmax") / dose, auclast = g("auclast") / dose,
+    cl.obs = g("cl.obs"), half.life = g("half.life")
+  )
+}
+
+nca_bpa <- nca_iv(ui_bpa, 21.9)
+nca_bps <- nca_iv(ui_bps, 20)
+```
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~drug, ~cmax,  ~auclast, ~cl.obs,
+  "BPA", 0.48,   0.34,     3.41,
+  "BPS", 2.12,   1.11,     0.95
+)
+
+nca_tbl <- dplyr::bind_rows(
+  dplyr::mutate(nca_bpa, drug = "BPA"),
+  dplyr::mutate(nca_bps, drug = "BPS")
+) |>
+  dplyr::left_join(published_nca, by = "drug", suffix = c("_model", "_pub")) |>
+  dplyr::transmute(
+    Drug = drug,
+    "Cmax/dose pub" = cmax_pub, "Cmax/dose model" = round(cmax_model, 3),
+    "AUClast/dose pub" = auclast_pub, "AUClast/dose model" = round(auclast_model, 3),
+    "Cl pub (L/kg/h)" = cl.obs_pub, "Cl model (L/kg/h)" = round(cl.obs_model, 3),
+    "t1/2 model (h)" = round(half.life, 2)
+  )
+
+knitr::kable(
+  nca_tbl,
+  caption = "IV NCA: model vs. Gayrard 2019 Table 2 (dose-normalised Cmax and AUC0-tlast, plasma clearance)."
+)
+```
+
+Plasma clearance is reproduced within the published variability (BPA 3.41 +/- 1.23
+L/kg/h; BPS 0.95 +/- 0.24 L/kg/h), and the ~3.5-fold lower BPS clearance -- a
+central conclusion of the paper -- is captured. AUC0-tlast/dose agrees within the
+reported spread. The dose-normalised Cmax is higher than the paper's value because
+the paper's NCA Cmax is the first observed post-injection sample rather than the
+back-extrapolated IV C0; this is a property of the noncompartmental Cmax, not a
+transcription difference, and is not tuned.
+
+```{r nca-assert}
+reldiff <- function(model, pub) abs(model - pub) / pub
+# Clearance: the robust, AUC-based NCA quantity. BPA within its SD (~36% CV);
+# BPS within a few percent.
+stopifnot(
+  reldiff(nca_bpa$cl.obs, 3.41) < 0.20,
+  reldiff(nca_bps$cl.obs, 0.95) < 0.10,
+  # 3.5-fold clearance contrast between BPA and BPS is preserved.
+  nca_bpa$cl.obs / nca_bps$cl.obs > 3.0,
+  nca_bpa$cl.obs / nca_bps$cl.obs < 4.5,
+  # AUClast/dose within the published spread.
+  reldiff(nca_bpa$auclast, 0.34) < 0.25,
+  reldiff(nca_bps$auclast, 1.11) < 0.10
+)
+```
+
+# Assumptions and deviations
+
+- **Two model files, one structure.** Gayrard 2019 fitted one nine-compartment
+  structure separately to the BPA/BPAG data (Tables S3, S5) and to the BPS/BPSG
+  data (Tables S4, S6). The maintainers ship the two fits as
+  `Gayrard_2019_bisphenolA_pig` and `Gayrard_2019_bisphenolS_pig`, identical in
+  structure and differing only in parameter values and in the metabolite suffix
+  (`bpag` vs `bpsg`).
+- **Per-kilogram parameterisation.** All volumes are in L/kg and all doses in
+  umol/kg, exactly as the paper reports them; the model carries no body-weight
+  covariate because every quantity is already normalised to body weight. Body
+  weight (8.75-27.82 kg) is recorded in the population metadata for reference only.
+- **BPS gut-wall glucuronidation rate (K110).** Table S4 rounds the typical value
+  of K110 to 0.000 1/h, which cannot be placed on the log scale. The maintainers
+  recovered the value from the paper's own reported secondary parameter
+  `Fgutwall = K110 / (K12 + K110 + K10) = 0.00015` (Table 5), giving
+  K110 = 0.000309 1/h. This preserves the paper's finding that BPS undergoes
+  essentially no gut-wall glucuronidation while keeping the rate strictly positive.
+- **Bootstrap vs point-estimate secondary parameters.** Gayrard 2019 reports the
+  secondary parameters (Tables 4 and 5) as bootstrap means/medians of nonlinear
+  functions of the primary parameters. This vignette recomputes them from the
+  packaged typical-value point estimates, so the very small BPA renal clearance
+  (model 0.0027 vs. reported bootstrap mean 0.0020 L/kg/h) differs by the expected
+  bootstrap-mean-of-a-product effect; the fractions, hepatic first-pass, oral
+  bioavailability and glucuronide renal clearances agree closely.
+- **Noncompartmental Cmax.** The paper's IV Cmax (Table 2) is the first observed
+  post-injection concentration and underestimates the true IV bolus peak; the
+  model's back-extrapolated C0 = dose/Vc is higher. The difference is a property of
+  the observed-Cmax definition, not a modelling discrepancy, and no parameter was
+  adjusted to close it.
+- **No correction notice.** As of 2027-01-02 no erratum or corrigendum to Gayrard
+  2019 (doi:10.1289/EHP4599) was found.
+```

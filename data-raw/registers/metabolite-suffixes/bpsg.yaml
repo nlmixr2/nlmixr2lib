@@ -1,0 +1,11 @@
+names:
+- bpsg
+role: Bisphenol S glucuronide (BPSG), the major phase II glucuronide conjugate of
+  bisphenol S formed by UDP-glucuronosyltransferase (predominantly hepatic, with
+  negligible gut-wall glucuronidation). Drives the metabolite compartments
+  `central_bpsg` / `peripheral1_bpsg` / `urine_bpsg`, the metabolite central volume
+  `vc_bpsg`, and the `propSd_bpsg` / `addSd_bpsg` residuals.
+example_models:
+- Gayrard_2019_bisphenolS_pig.R
+gloss: canonical bisphenol S glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

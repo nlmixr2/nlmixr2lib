@@ -1,0 +1,10 @@
+names:
+- bpag
+role: Bisphenol A glucuronide (BPAG), the major phase II glucuronide conjugate of
+  bisphenol A formed by UDP-glucuronosyltransferase in the gut wall and liver. Drives
+  the metabolite compartments `central_bpag` / `peripheral1_bpag` / `urine_bpag`, the
+  metabolite central volume `vc_bpag`, and the `propSd_bpag` / `addSd_bpag` residuals.
+example_models:
+- Gayrard_2019_bisphenolA_pig.R
+gloss: canonical bisphenol A glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes
