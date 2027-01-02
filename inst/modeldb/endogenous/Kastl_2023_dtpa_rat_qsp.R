@@ -68,160 +68,160 @@ Kastl_2023_dtpa_rat_qsp <- function() {
 
   # Am-citrate enters the first blood compartment; the DTPA treatment
   # dose enters the DTPA blood compartment. All other states start at 0.
-  dosing <- c("am_blood1", "dtpa_blood")
+  dosing <- c("blood1_americium", "blood_dtpa")
 
   compartmentData <- list(
-    am_blood1 = list(
+    blood1_americium = list(
       analyte = "Americium in fast blood-plasma pool (Blood1)",
       units = "% injected activity (Am)",
       specimen = "plasma",
       verified = TRUE
     ),
-    am_blood2 = list(
+    blood2_americium = list(
       analyte = "Americium in slow blood-plasma pool (Blood2)",
       units = "% injected activity (Am)",
       specimen = "plasma",
       verified = TRUE
     ),
-    am_liver1 = list(
+    liver1_americium = list(
       analyte = "Americium in liver exchange pool (Liver1)",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_liver2 = list(
+    liver2_americium = list(
       analyte = "Americium in liver retention pool (Liver2); feeds faeces",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_st0 = list(
+    soft_tissue0_americium = list(
       analyte = "Americium in fast soft-tissue pool (ST0)",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_st1 = list(
+    soft_tissue1_americium = list(
       analyte = "Americium in slow soft-tissue pool (ST1)",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_skeleton1 = list(
+    skeleton1_americium = list(
       analyte = "Americium in skeleton exchange pool (Skeleton1)",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_skeleton2 = list(
+    skeleton2_americium = list(
       analyte = "Americium in skeleton retention pool (Skeleton2)",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_kidney = list(
+    kidney_americium = list(
       analyte = "Americium in kidney",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    am_upath = list(
+    urinary_path_americium = list(
       analyte = "Americium in the urinary path (transit to urine)",
       units = "% injected activity (Am)",
       specimen = "not applicable",
       verified = TRUE
     ),
-    am_urine = list(
+    urine_americium = list(
       analyte = "Americium cumulatively excreted in urine as free Am",
       units = "% injected activity (Am)",
       specimen = "urine",
       verified = TRUE
     ),
-    am_faeces = list(
+    faeces_americium = list(
       analyte = "Americium cumulatively excreted in faeces as free Am",
       units = "% injected activity (Am)",
       specimen = "faeces",
       verified = TRUE
     ),
-    dtpa_blood = list(
+    blood_dtpa = list(
       analyte = "DTPA in blood",
       units = "% injected activity (DTPA)",
       specimen = "plasma",
       verified = TRUE
     ),
-    dtpa_ecf_fast = list(
+    ecf_fast_dtpa = list(
       analyte = "DTPA in fast-exchanging extracellular fluid (ECF-Fast)",
       units = "% injected activity (DTPA)",
       specimen = "lymph",
       verified = TRUE
     ),
-    dtpa_ecf_slow = list(
+    ecf_slow_dtpa = list(
       analyte = "DTPA in slow-exchanging extracellular fluid (ECF-Slow)",
       units = "% injected activity (DTPA)",
       specimen = "lymph",
       verified = TRUE
     ),
-    dtpa_hep = list(
+    hepatocytes_dtpa = list(
       analyte = "DTPA in hepatocytes; feeds faeces via bile",
       units = "% injected activity (DTPA)",
       specimen = "tissue",
       verified = TRUE
     ),
-    dtpa_ubladder = list(
+    urinary_bladder_dtpa = list(
       analyte = "DTPA in the urinary bladder",
       units = "% injected activity (DTPA)",
       specimen = "urine",
       verified = TRUE
     ),
-    dtpa_urine = list(
+    urine_dtpa = list(
       analyte = "DTPA cumulatively excreted in urine",
       units = "% injected activity (DTPA)",
       specimen = "urine",
       verified = TRUE
     ),
-    dtpa_faeces = list(
+    faeces_dtpa = list(
       analyte = "DTPA cumulatively excreted in faeces",
       units = "% injected activity (DTPA)",
       specimen = "faeces",
       verified = TRUE
     ),
-    chel_blood = list(
+    blood_chelate = list(
       analyte = "Am-DTPA chelate in blood (carries Am)",
       units = "% injected activity (Am)",
       specimen = "plasma",
       verified = TRUE
     ),
-    chel_ecf_fast = list(
+    ecf_fast_chelate = list(
       analyte = "Am-DTPA chelate in fast-exchanging ECF",
       units = "% injected activity (Am)",
       specimen = "lymph",
       verified = TRUE
     ),
-    chel_ecf_slow = list(
+    ecf_slow_chelate = list(
       analyte = "Am-DTPA chelate in slow-exchanging ECF",
       units = "% injected activity (Am)",
       specimen = "lymph",
       verified = TRUE
     ),
-    chel_hep = list(
+    hepatocytes_chelate = list(
       analyte = "Am-DTPA chelate in hepatocytes; feeds faeces via bile",
       units = "% injected activity (Am)",
       specimen = "tissue",
       verified = TRUE
     ),
-    chel_ubladder = list(
+    urinary_bladder_chelate = list(
       analyte = "Am-DTPA chelate in the urinary bladder",
       units = "% injected activity (Am)",
       specimen = "urine",
       verified = TRUE
     ),
-    chel_urine = list(
+    urine_chelate = list(
       analyte = "Am cumulatively excreted in urine as Am-DTPA chelate",
       units = "% injected activity (Am)",
       specimen = "urine",
       verified = TRUE
     ),
-    chel_faeces = list(
+    faeces_chelate = list(
       analyte = "Am cumulatively excreted in faeces as Am-DTPA chelate",
       units = "% injected activity (Am)",
       specimen = "faeces",
@@ -233,71 +233,71 @@ Kastl_2023_dtpa_rat_qsp <- function() {
   # pools of the radiation-protection biokinetic model); none is a canonical
   # PK compartment. Same mechanism as Lehmann_2023_retrorsine_rat_pbtk.
   paper_specific_compartments <- c(
-    "am_blood1",
-    "am_blood2",
-    "am_liver1",
-    "am_liver2",
-    "am_st0",
-    "am_st1",
-    "am_skeleton1",
-    "am_skeleton2",
-    "am_kidney",
-    "am_upath",
-    "am_urine",
-    "am_faeces",
-    "dtpa_blood",
-    "dtpa_ecf_fast",
-    "dtpa_ecf_slow",
-    "dtpa_hep",
-    "dtpa_ubladder",
-    "dtpa_urine",
-    "dtpa_faeces",
-    "chel_blood",
-    "chel_ecf_fast",
-    "chel_ecf_slow",
-    "chel_hep",
-    "chel_ubladder",
-    "chel_urine",
-    "chel_faeces"
+    "blood1_americium",
+    "blood2_americium",
+    "liver1_americium",
+    "liver2_americium",
+    "soft_tissue0_americium",
+    "soft_tissue1_americium",
+    "skeleton1_americium",
+    "skeleton2_americium",
+    "kidney_americium",
+    "urinary_path_americium",
+    "urine_americium",
+    "faeces_americium",
+    "blood_dtpa",
+    "ecf_fast_dtpa",
+    "ecf_slow_dtpa",
+    "hepatocytes_dtpa",
+    "urinary_bladder_dtpa",
+    "urine_dtpa",
+    "faeces_dtpa",
+    "blood_chelate",
+    "ecf_fast_chelate",
+    "ecf_slow_chelate",
+    "hepatocytes_chelate",
+    "urinary_bladder_chelate",
+    "urine_chelate",
+    "faeces_chelate"
   )
 
   # All transfer coefficients (k_am_*, k_dtpa_*) and chelation rate
   # constants (kr1/kr2/kr3) are model-specific mechanistic constants.
   paper_specific_parameters <- c(
-    "k_am_b1_liv1",
-    "k_am_b1_b2",
-    "k_am_b1_st0",
-    "k_am_b1_sk1",
-    "k_am_b1_kidney",
-    "k_am_b1_up",
-    "k_am_b2_b1",
-    "k_am_b2_liv1",
-    "k_am_b2_st0",
-    "k_am_b2_sk1",
-    "k_am_b2_up",
-    "k_am_liv1_b1",
-    "k_am_liv1_liv2",
-    "k_am_liv2_fae",
-    "k_am_st0_b1",
-    "k_am_st0_b2",
-    "k_am_st0_st1",
-    "k_am_st1_b2",
-    "k_am_sk1_b1",
-    "k_am_sk1_sk2",
-    "k_am_kidney_b1",
-    "k_am_kidney_b2",
-    "k_am_up_ur",
-    "k_dtpa_bl_ub",
-    "k_dtpa_bl_eff",
-    "k_dtpa_eff_bl",
-    "k_dtpa_eff_esl",
-    "k_dtpa_eff_hepatic",
-    "k_dtpa_esl_bl",
-    "k_dtpa_hepatic_fae",
-    "k_dtpa_ub_ur",
-    "kr1",
-    "kr2",
-    "kr3"
+    "k_blood1_liver1_americium",
+    "k_blood1_blood2_americium",
+    "k_blood1_soft_tissue0_americium",
+    "k_blood1_skeleton1_americium",
+    "k_blood1_kidney_americium",
+    "k_blood1_urinary_path_americium",
+    "k_blood2_blood1_americium",
+    "k_blood2_liver1_americium",
+    "k_blood2_soft_tissue0_americium",
+    "k_blood2_skeleton1_americium",
+    "k_blood2_urinary_path_americium",
+    "k_liver1_blood1_americium",
+    "k_liver1_liver2_americium",
+    "k_liver2_faeces_americium",
+    "k_soft_tissue0_blood1_americium",
+    "k_soft_tissue0_blood2_americium",
+    "k_soft_tissue0_soft_tissue1_americium",
+    "k_soft_tissue1_blood2_americium",
+    "k_skeleton1_blood1_americium",
+    "k_skeleton1_skeleton2_americium",
+    "k_kidney_blood1_americium",
+    "k_kidney_blood2_americium",
+    "k_urinary_path_urine_americium",
+    "k_blood_urinary_bladder_dtpa",
+    "k_blood_ecf_fast_dtpa",
+    "k_ecf_fast_blood_dtpa",
+    "k_ecf_fast_ecf_slow_dtpa",
+    "k_ecf_fast_hepatocytes_dtpa",
+    "k_ecf_slow_blood_dtpa",
+    "k_hepatocytes_faeces_dtpa",
+    "k_urinary_bladder_urine_dtpa",
+    "kchelation_liver1_ecf_slow",
+    "kchelation_kidney_blood",
+    "kchelation_liver1_hepatocytes"
   )
 
   population <- list(
@@ -337,78 +337,78 @@ Kastl_2023_dtpa_rat_qsp <- function() {
     # =====================================================================
 
     # ---- Am model transfer coefficients (1/d); Table 2 ------------------
-    k_am_b1_liv1 <- fixed(7.1e4)
+    k_blood1_liver1_americium <- fixed(7.1e4)
     label("Am Blood1 -> Liver1 (1/day)") # Table 2 'Blood1 -> Liver1' = (7.1 +/- 0.2) * 10^4
-    k_am_b1_b2 <- fixed(5.4e4)
+    k_blood1_blood2_americium <- fixed(5.4e4)
     label("Am Blood1 -> Blood2 (1/day)") # Table 2 'Blood1 -> Blood2' = (5.4 +/- 0.3) * 10^4
-    k_am_b1_st0 <- fixed(2.5e-2)
+    k_blood1_soft_tissue0_americium <- fixed(2.5e-2)
     label("Am Blood1 -> ST0 (1/day)") # Table 2 'Blood1 -> ST0' = (2.5 +/- 0.2) * 10^-2
-    k_am_b1_sk1 <- fixed(1.7e-1)
+    k_blood1_skeleton1_americium <- fixed(1.7e-1)
     label("Am Blood1 -> Skeleton1 (1/day)") # Table 2 'Blood1 -> Skeleton1' = (1.7 +/- 1.4) * 10^-1
-    k_am_b1_kidney <- fixed(3.6e4)
+    k_blood1_kidney_americium <- fixed(3.6e4)
     label("Am Blood1 -> Kidney (1/day)") # Table 2 'Blood1 -> Kidney' = (3.6 +/- 0.4) * 10^4
-    k_am_b1_up <- fixed(1.73e4)
+    k_blood1_urinary_path_americium <- fixed(1.73e4)
     label("Am Blood1 -> Urinary Path (1/day)") # Table 2 'Blood1 -> Urinary Path' = (1.73 +/- 0.17) * 10^4
-    k_am_b2_b1 <- fixed(5.4)
+    k_blood2_blood1_americium <- fixed(5.4)
     label("Am Blood2 -> Blood1 (1/day)") # Table 2 'Blood2 -> Blood1' = 5.4 +/- 0.6
-    k_am_b2_liv1 <- fixed(6.7e-1)
+    k_blood2_liver1_americium <- fixed(6.7e-1)
     label("Am Blood2 -> Liver1 (1/day)") # Table 2 'Blood2 -> Liver1' = (6.7 +/- 0.5) * 10^-1
-    k_am_b2_st0 <- fixed(6.0e1)
+    k_blood2_soft_tissue0_americium <- fixed(6.0e1)
     label("Am Blood2 -> ST0 (1/day)") # Table 2 'Blood2 -> ST0' = (6.0 +/- 0.2) * 10^1
-    k_am_b2_sk1 <- fixed(4.26e1)
+    k_blood2_skeleton1_americium <- fixed(4.26e1)
     label("Am Blood2 -> Skeleton1 (1/day)") # Table 2 'Blood2 -> Skeleton1' = (4.26 +/- 0.02) * 10^1
-    k_am_b2_up <- fixed(5e-1)
+    k_blood2_urinary_path_americium <- fixed(5e-1)
     label("Am Blood2 -> Urinary Path (1/day)") # Table 2 'Blood2 -> Urinary Path' = (5 +/- 3) * 10^-1
-    k_am_liv1_b1 <- fixed(7.0e-2)
+    k_liver1_blood1_americium <- fixed(7.0e-2)
     label("Am Liver1 -> Blood1 (1/day)") # Table 2 'Liver1 -> Blood1' = (7.0 +/- 0.9) * 10^-2
-    k_am_liv1_liv2 <- fixed(1.35e-1)
+    k_liver1_liver2_americium <- fixed(1.35e-1)
     label("Am Liver1 -> Liver2 (1/day)") # Table 2 'Liver1 -> Liver2' = (1.35 +/- 0.05) * 10^-1
-    k_am_liv2_fae <- fixed(5.1e-1)
+    k_liver2_faeces_americium <- fixed(5.1e-1)
     label("Am Liver2 -> Faeces (1/day)") # Table 2 'Liver2 -> Faeces' = (5.1 +/- 0.2) * 10^-1
-    k_am_st0_b1 <- fixed(3.6e-3)
+    k_soft_tissue0_blood1_americium <- fixed(3.6e-3)
     label("Am ST0 -> Blood1 (1/day)") # Table 2 'ST0 -> Blood1' = (3.6 +/- 5.3) * 10^-3
-    k_am_st0_b2 <- fixed(18.1)
+    k_soft_tissue0_blood2_americium <- fixed(18.1)
     label("Am ST0 -> Blood2 (1/day)") # Table 2 'ST0 -> Blood2' = 18.1 +/- 1.8
-    k_am_st0_st1 <- fixed(9.4)
+    k_soft_tissue0_soft_tissue1_americium <- fixed(9.4)
     label("Am ST0 -> ST1 (1/day)") # Table 2 'ST0 -> ST1' = 9.4 +/- 1.0
-    k_am_st1_b2 <- fixed(2.81)
+    k_soft_tissue1_blood2_americium <- fixed(2.81)
     label("Am ST1 -> Blood2 (1/day)") # Table 2 'ST1 -> Blood2' = 2.81 +/- 0.02
-    k_am_sk1_b1 <- fixed(2.18e-1)
+    k_skeleton1_blood1_americium <- fixed(2.18e-1)
     label("Am Skeleton1 -> Blood1 (1/day)") # Table 2 'Skeleton1 -> Blood1' = (2.18 +/- 0.11) * 10^-1
-    k_am_sk1_sk2 <- fixed(1.1)
+    k_skeleton1_skeleton2_americium <- fixed(1.1)
     label("Am Skeleton1 -> Skeleton2 (1/day)") # Table 2 'Skeleton1 -> Skeleton2' = 1.1 +/- 0.2
-    k_am_kidney_b1 <- fixed(2.93e-2)
+    k_kidney_blood1_americium <- fixed(2.93e-2)
     label("Am Kidney -> Blood1 (1/day)") # Table 2 'Kidney -> Blood1' = (2.93 +/- 0.17) * 10^-2
-    k_am_kidney_b2 <- fixed(6.3e-2)
+    k_kidney_blood2_americium <- fixed(6.3e-2)
     label("Am Kidney -> Blood2 (1/day)") # Table 2 'Kidney -> Blood2' = (6.3 +/- 0.4) * 10^-2
-    k_am_up_ur <- fixed(2.32)
+    k_urinary_path_urine_americium <- fixed(2.32)
     label("Am Urinary Path -> Urine (1/day)") # Table 2 'Urinary Path -> Urine' = 2.32 +/- 0.15
 
     # ---- DTPA model transfer coefficients (1/d); Table 1 ----------------
     # The same coefficients govern the Am-DTPA chelate (identical structure).
-    k_dtpa_bl_ub <- fixed(2.85e2)
+    k_blood_urinary_bladder_dtpa <- fixed(2.85e2)
     label("DTPA Blood -> Urinary Bladder (1/day)") # Table 1 'Blood -> Urinary Bladder' = (2.85 +/- 0.06) * 10^2
-    k_dtpa_bl_eff <- fixed(1.15e3)
+    k_blood_ecf_fast_dtpa <- fixed(1.15e3)
     label("DTPA Blood -> ECF-Fast (1/day)") # Table 1 'Blood -> ECF-Fast exchange' = (1.15 +/- 0.05) * 10^3
-    k_dtpa_eff_bl <- fixed(3.1e2)
+    k_ecf_fast_blood_dtpa <- fixed(3.1e2)
     label("DTPA ECF-Fast -> Blood (1/day)") # Table 1 'ECF-Fast exchange -> Blood' = (3.1 +/- 0.2) * 10^2
-    k_dtpa_eff_esl <- fixed(1.20e1)
+    k_ecf_fast_ecf_slow_dtpa <- fixed(1.20e1)
     label("DTPA ECF-Fast -> ECF-Slow (1/day)") # Table 1 'ECF-Fast exchange -> ECF-Slow exchange' = (1.20 +/- 0.08) * 10^1
-    k_dtpa_eff_hepatic <- fixed(9.7e-2)
+    k_ecf_fast_hepatocytes_dtpa <- fixed(9.7e-2)
     label("DTPA ECF-Fast -> Hepatocytes (1/day)") # Table 1 'ECF-Fast exchange -> Hepatocytes' = (9.7 +/- 1.0) * 10^-2
-    k_dtpa_esl_bl <- fixed(8.0e-1)
+    k_ecf_slow_blood_dtpa <- fixed(8.0e-1)
     label("DTPA ECF-Slow -> Blood (1/day)") # Table 1 'ECF-Slow exchange -> Blood' = (8.0 +/- 0.5) * 10^-1
-    k_dtpa_hepatic_fae <- fixed(9.48e-1)
+    k_hepatocytes_faeces_dtpa <- fixed(9.48e-1)
     label("DTPA Hepatocytes -> Faeces (1/day)") # Table 1 'Hepatocytes -> Faeces' = (9.48 +/- 0.22) * 10^-1
-    k_dtpa_ub_ur <- fixed(1.5e2)
+    k_urinary_bladder_urine_dtpa <- fixed(1.5e2)
     label("DTPA Urinary Bladder -> Urine (1/day)") # Table 1 'Urinary Bladder -> Urine' = (1.5 +/- 0.4) * 10^2
 
     # ---- Chelation rate constants (1/d per content unit); Table 3 -------
-    kr1 <- fixed(7.2e-2)
+    kchelation_liver1_ecf_slow <- fixed(7.2e-2)
     label("Chelation kR1: DTPA ECF-Slow chelates Am Liver1 (1/day)") # Table 3 kR1 = (7.2 +/- 0.08) * 10^-2, Exp A,B,C
-    kr2 <- fixed(2.02)
+    kchelation_kidney_blood <- fixed(2.02)
     label("Chelation kR2: DTPA Blood chelates Am Kidney (1/day)") # Table 3 kR2 = 2.02 +/- 0.06 (Exp A); 2.43 (B); 3.34 (C)
-    kr3 <- fixed(16.04)
+    kchelation_liver1_hepatocytes <- fixed(16.04)
     label("Chelation kR3: DTPA Hepatocytes chelates Am Liver1 (1/day)") # Table 3 kR3 = 16.04 +/- 0.31, Exp A,B,C
   })
 
@@ -422,75 +422,75 @@ Kastl_2023_dtpa_rat_qsp <- function() {
     # carry no -kR*x*y term. This makes the Am decorporation independent of
     # the (tracer) Am amount, so both species are dosed at 100 (% IA). See
     # the vignette for the confirmation against Table 4 / Table 5.
-    chel1 <- kr1 * am_liver1 * dtpa_ecf_slow # DTPA[ECF-Slow] chelates Am[Liver1]
-    chel2 <- kr2 * am_kidney * dtpa_blood # DTPA[Blood] chelates Am[Kidney]
-    chel3 <- kr3 * am_liver1 * dtpa_hep # DTPA[Hepatocytes] chelates Am[Liver1]
+    chel1 <- kchelation_liver1_ecf_slow * liver1_americium * ecf_slow_dtpa # DTPA[ECF-Slow] chelates Am[Liver1]
+    chel2 <- kchelation_kidney_blood * kidney_americium * blood_dtpa # DTPA[Blood] chelates Am[Kidney]
+    chel3 <- kchelation_liver1_hepatocytes * liver1_americium * hepatocytes_dtpa # DTPA[Hepatocytes] chelates Am[Liver1]
 
     # ---- Americium model (Fig. 4 / Table 2) -----------------------------
-    d/dt(am_blood1) <- -(k_am_b1_liv1 + k_am_b1_b2 + k_am_b1_st0 + k_am_b1_sk1 +
-      k_am_b1_kidney + k_am_b1_up) * am_blood1 +
-      k_am_b2_b1 * am_blood2 + k_am_liv1_b1 * am_liver1 +
-      k_am_st0_b1 * am_st0 + k_am_sk1_b1 * am_skeleton1 + k_am_kidney_b1 * am_kidney
-    d/dt(am_blood2) <- -(k_am_b2_b1 + k_am_b2_liv1 + k_am_b2_st0 + k_am_b2_sk1 +
-      k_am_b2_up) * am_blood2 +
-      k_am_b1_b2 * am_blood1 + k_am_st0_b2 * am_st0 + k_am_st1_b2 * am_st1 +
-      k_am_kidney_b2 * am_kidney
-    d/dt(am_liver1) <- -(k_am_liv1_b1 + k_am_liv1_liv2) * am_liver1 +
-      k_am_b1_liv1 * am_blood1 + k_am_b2_liv1 * am_blood2 - chel1 - chel3
-    d/dt(am_liver2) <- -k_am_liv2_fae * am_liver2 + k_am_liv1_liv2 * am_liver1
-    d/dt(am_st0) <- -(k_am_st0_b1 + k_am_st0_b2 + k_am_st0_st1) * am_st0 +
-      k_am_b1_st0 * am_blood1 + k_am_b2_st0 * am_blood2
-    d/dt(am_st1) <- -k_am_st1_b2 * am_st1 + k_am_st0_st1 * am_st0
-    d/dt(am_skeleton1) <- -(k_am_sk1_b1 + k_am_sk1_sk2) * am_skeleton1 +
-      k_am_b1_sk1 * am_blood1 + k_am_b2_sk1 * am_blood2
-    d/dt(am_skeleton2) <- k_am_sk1_sk2 * am_skeleton1 # terminal retention
-    d/dt(am_kidney) <- -(k_am_kidney_b1 + k_am_kidney_b2) * am_kidney +
-      k_am_b1_kidney * am_blood1 - chel2
-    d/dt(am_upath) <- -k_am_up_ur * am_upath +
-      k_am_b1_up * am_blood1 + k_am_b2_up * am_blood2
-    d/dt(am_urine) <- k_am_up_ur * am_upath # cumulative free-Am urine
-    d/dt(am_faeces) <- k_am_liv2_fae * am_liver2 # cumulative free-Am faeces
+    d/dt(blood1_americium) <- -(k_blood1_liver1_americium + k_blood1_blood2_americium + k_blood1_soft_tissue0_americium + k_blood1_skeleton1_americium +
+      k_blood1_kidney_americium + k_blood1_urinary_path_americium) * blood1_americium +
+      k_blood2_blood1_americium * blood2_americium + k_liver1_blood1_americium * liver1_americium +
+      k_soft_tissue0_blood1_americium * soft_tissue0_americium + k_skeleton1_blood1_americium * skeleton1_americium + k_kidney_blood1_americium * kidney_americium
+    d/dt(blood2_americium) <- -(k_blood2_blood1_americium + k_blood2_liver1_americium + k_blood2_soft_tissue0_americium + k_blood2_skeleton1_americium +
+      k_blood2_urinary_path_americium) * blood2_americium +
+      k_blood1_blood2_americium * blood1_americium + k_soft_tissue0_blood2_americium * soft_tissue0_americium + k_soft_tissue1_blood2_americium * soft_tissue1_americium +
+      k_kidney_blood2_americium * kidney_americium
+    d/dt(liver1_americium) <- -(k_liver1_blood1_americium + k_liver1_liver2_americium) * liver1_americium +
+      k_blood1_liver1_americium * blood1_americium + k_blood2_liver1_americium * blood2_americium - chel1 - chel3
+    d/dt(liver2_americium) <- -k_liver2_faeces_americium * liver2_americium + k_liver1_liver2_americium * liver1_americium
+    d/dt(soft_tissue0_americium) <- -(k_soft_tissue0_blood1_americium + k_soft_tissue0_blood2_americium + k_soft_tissue0_soft_tissue1_americium) * soft_tissue0_americium +
+      k_blood1_soft_tissue0_americium * blood1_americium + k_blood2_soft_tissue0_americium * blood2_americium
+    d/dt(soft_tissue1_americium) <- -k_soft_tissue1_blood2_americium * soft_tissue1_americium + k_soft_tissue0_soft_tissue1_americium * soft_tissue0_americium
+    d/dt(skeleton1_americium) <- -(k_skeleton1_blood1_americium + k_skeleton1_skeleton2_americium) * skeleton1_americium +
+      k_blood1_skeleton1_americium * blood1_americium + k_blood2_skeleton1_americium * blood2_americium
+    d/dt(skeleton2_americium) <- k_skeleton1_skeleton2_americium * skeleton1_americium # terminal retention
+    d/dt(kidney_americium) <- -(k_kidney_blood1_americium + k_kidney_blood2_americium) * kidney_americium +
+      k_blood1_kidney_americium * blood1_americium - chel2
+    d/dt(urinary_path_americium) <- -k_urinary_path_urine_americium * urinary_path_americium +
+      k_blood1_urinary_path_americium * blood1_americium + k_blood2_urinary_path_americium * blood2_americium
+    d/dt(urine_americium) <- k_urinary_path_urine_americium * urinary_path_americium # cumulative free-Am urine
+    d/dt(faeces_americium) <- k_liver2_faeces_americium * liver2_americium # cumulative free-Am faeces
 
     # ---- DTPA model (Fig. 1 / Table 1) ----------------------------------
     # DTPA carries no chelation-loss term (tracer approximation, see above).
-    d/dt(dtpa_blood) <- -(k_dtpa_bl_ub + k_dtpa_bl_eff) * dtpa_blood +
-      k_dtpa_eff_bl * dtpa_ecf_fast + k_dtpa_esl_bl * dtpa_ecf_slow
-    d/dt(dtpa_ecf_fast) <- -(k_dtpa_eff_bl + k_dtpa_eff_esl + k_dtpa_eff_hepatic) * dtpa_ecf_fast +
-      k_dtpa_bl_eff * dtpa_blood
-    d/dt(dtpa_ecf_slow) <- -k_dtpa_esl_bl * dtpa_ecf_slow +
-      k_dtpa_eff_esl * dtpa_ecf_fast
-    d/dt(dtpa_hep) <- -k_dtpa_hepatic_fae * dtpa_hep +
-      k_dtpa_eff_hepatic * dtpa_ecf_fast
-    d/dt(dtpa_ubladder) <- -k_dtpa_ub_ur * dtpa_ubladder + k_dtpa_bl_ub * dtpa_blood
-    d/dt(dtpa_urine) <- k_dtpa_ub_ur * dtpa_ubladder # cumulative DTPA urine
-    d/dt(dtpa_faeces) <- k_dtpa_hepatic_fae * dtpa_hep # cumulative DTPA faeces
+    d/dt(blood_dtpa) <- -(k_blood_urinary_bladder_dtpa + k_blood_ecf_fast_dtpa) * blood_dtpa +
+      k_ecf_fast_blood_dtpa * ecf_fast_dtpa + k_ecf_slow_blood_dtpa * ecf_slow_dtpa
+    d/dt(ecf_fast_dtpa) <- -(k_ecf_fast_blood_dtpa + k_ecf_fast_ecf_slow_dtpa + k_ecf_fast_hepatocytes_dtpa) * ecf_fast_dtpa +
+      k_blood_ecf_fast_dtpa * blood_dtpa
+    d/dt(ecf_slow_dtpa) <- -k_ecf_slow_blood_dtpa * ecf_slow_dtpa +
+      k_ecf_fast_ecf_slow_dtpa * ecf_fast_dtpa
+    d/dt(hepatocytes_dtpa) <- -k_hepatocytes_faeces_dtpa * hepatocytes_dtpa +
+      k_ecf_fast_hepatocytes_dtpa * ecf_fast_dtpa
+    d/dt(urinary_bladder_dtpa) <- -k_urinary_bladder_urine_dtpa * urinary_bladder_dtpa + k_blood_urinary_bladder_dtpa * blood_dtpa
+    d/dt(urine_dtpa) <- k_urinary_bladder_urine_dtpa * urinary_bladder_dtpa # cumulative DTPA urine
+    d/dt(faeces_dtpa) <- k_hepatocytes_faeces_dtpa * hepatocytes_dtpa # cumulative DTPA faeces
 
     # ---- Am-DTPA chelate model (same structure as DTPA; carries Am) -----
     # The chelate is created in the DTPA site where chelation occurred:
     # chel2 -> blood, chel1 -> ECF-Slow, chel3 -> hepatocytes.
-    d/dt(chel_blood) <- -(k_dtpa_bl_ub + k_dtpa_bl_eff) * chel_blood +
-      k_dtpa_eff_bl * chel_ecf_fast + k_dtpa_esl_bl * chel_ecf_slow + chel2
-    d/dt(chel_ecf_fast) <- -(k_dtpa_eff_bl + k_dtpa_eff_esl + k_dtpa_eff_hepatic) * chel_ecf_fast +
-      k_dtpa_bl_eff * chel_blood
-    d/dt(chel_ecf_slow) <- -k_dtpa_esl_bl * chel_ecf_slow +
-      k_dtpa_eff_esl * chel_ecf_fast + chel1
-    d/dt(chel_hep) <- -k_dtpa_hepatic_fae * chel_hep +
-      k_dtpa_eff_hepatic * chel_ecf_fast + chel3
-    d/dt(chel_ubladder) <- -k_dtpa_ub_ur * chel_ubladder + k_dtpa_bl_ub * chel_blood
-    d/dt(chel_urine) <- k_dtpa_ub_ur * chel_ubladder # cumulative chelate urine
-    d/dt(chel_faeces) <- k_dtpa_hepatic_fae * chel_hep # cumulative chelate faeces
+    d/dt(blood_chelate) <- -(k_blood_urinary_bladder_dtpa + k_blood_ecf_fast_dtpa) * blood_chelate +
+      k_ecf_fast_blood_dtpa * ecf_fast_chelate + k_ecf_slow_blood_dtpa * ecf_slow_chelate + chel2
+    d/dt(ecf_fast_chelate) <- -(k_ecf_fast_blood_dtpa + k_ecf_fast_ecf_slow_dtpa + k_ecf_fast_hepatocytes_dtpa) * ecf_fast_chelate +
+      k_blood_ecf_fast_dtpa * blood_chelate
+    d/dt(ecf_slow_chelate) <- -k_ecf_slow_blood_dtpa * ecf_slow_chelate +
+      k_ecf_fast_ecf_slow_dtpa * ecf_fast_chelate + chel1
+    d/dt(hepatocytes_chelate) <- -k_hepatocytes_faeces_dtpa * hepatocytes_chelate +
+      k_ecf_fast_hepatocytes_dtpa * ecf_fast_chelate + chel3
+    d/dt(urinary_bladder_chelate) <- -k_urinary_bladder_urine_dtpa * urinary_bladder_chelate + k_blood_urinary_bladder_dtpa * blood_chelate
+    d/dt(urine_chelate) <- k_urinary_bladder_urine_dtpa * urinary_bladder_chelate # cumulative chelate urine
+    d/dt(faeces_chelate) <- k_hepatocytes_faeces_dtpa * hepatocytes_chelate # cumulative chelate faeces
 
     # ---- Outputs (% of injected activity) -------------------------------
     # States are tracked in % of injected activity (each species dosed at
     # 100 into its entry compartment), so these outputs are already % IA.
     # Total excreted/retained Am counts free Am plus Am carried as chelate.
-    am_plasma_pct <- am_blood1 + am_blood2
-    am_liver_pct <- am_liver1 + am_liver2
-    am_skeleton_pct <- am_skeleton1 + am_skeleton2
-    am_kidney_pct <- am_kidney
-    am_urine_pct <- am_urine + chel_urine
-    am_faeces_pct <- am_faeces + chel_faeces
-    dtpa_urine_pct <- dtpa_urine
-    dtpa_blood_pct <- dtpa_blood
+    plasma_americium_pct <- blood1_americium + blood2_americium
+    liver_americium_pct <- liver1_americium + liver2_americium
+    skeleton_americium_pct <- skeleton1_americium + skeleton2_americium
+    kidney_americium_pct <- kidney_americium
+    urine_americium_pct <- urine_americium + urine_chelate
+    faeces_americium_pct <- faeces_americium + faeces_chelate
+    urine_dtpa_pct <- urine_dtpa
+    blood_dtpa_pct <- blood_dtpa
   })
 }

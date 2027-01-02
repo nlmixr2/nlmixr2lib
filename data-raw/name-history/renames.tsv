@@ -24174,3 +24174,71 @@ merged-after-naming		Knopp_2026_nicotine	parameter	faspan	fa_span	span of the fr
 merged-after-naming		Knopp_2026_nicotine	parameter	fapHslope	slope_ph_fa	logistic slope of the fraction absorbed on buccal pH
 merged-after-naming		Knopp_2026_nicotine	parameter	fapH50	ph50_fa	buccal pH at the half-maximal fraction absorbed
 merged-after-naming		Porcari_2026_pyruvate_mouse	parameter	lkmet	lkmet_pyruvate_lactate	d/dt(lactate) <- kmet*pyruvate: conversion constants are kmet_<from>_<to>
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_blood1	blood1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_blood2	blood2_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_liver1	liver1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_liver2	liver2_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_st0	soft_tissue0_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_st1	soft_tissue1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_skeleton1	skeleton1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_skeleton2	skeleton2_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_kidney	kidney_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_upath	urinary_path_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_urine	urine_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_faeces	faeces_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_blood	blood_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_blood	blood_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_ecf_fast	ecf_fast_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_ecf_fast	ecf_fast_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_ecf_slow	ecf_slow_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_ecf_slow	ecf_slow_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_hep	hepatocytes_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_hep	hepatocytes_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_ubladder	urinary_bladder_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_ubladder	urinary_bladder_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_urine	urine_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_urine	urine_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_faeces	faeces_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_faeces	faeces_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_liv1	k_blood1_liver1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_b2	k_blood1_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_st0	k_blood1_soft_tissue0_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_sk1	k_blood1_skeleton1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_kidney	k_blood1_kidney_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_up	k_blood1_urinary_path_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_b1	k_blood2_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_liv1	k_blood2_liver1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_st0	k_blood2_soft_tissue0_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_sk1	k_blood2_skeleton1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_up	k_blood2_urinary_path_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_liv1_b1	k_liver1_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_liv1_liv2	k_liver1_liver2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_liv2_fae	k_liver2_faeces_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st0_b1	k_soft_tissue0_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st0_b2	k_soft_tissue0_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st0_st1	k_soft_tissue0_soft_tissue1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st1_b2	k_soft_tissue1_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_sk1_b1	k_skeleton1_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_sk1_sk2	k_skeleton1_skeleton2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_kidney_b1	k_kidney_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_kidney_b2	k_kidney_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_up_ur	k_urinary_path_urine_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_bl_ub	k_blood_urinary_bladder_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_bl_eff	k_blood_ecf_fast_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_eff_bl	k_ecf_fast_blood_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_eff_esl	k_ecf_fast_ecf_slow_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_eff_hepatic	k_ecf_fast_hepatocytes_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_esl_bl	k_ecf_slow_blood_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_hepatic_fae	k_hepatocytes_faeces_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_ub_ur	k_urinary_bladder_urine_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	kr1	kchelation_liver1_ecf_slow	chel1 <- kr1*am_liver1*dtpa_ecf_slow: chelation of liver-1 americium by slow-ECF DTPA
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	kr2	kchelation_kidney_blood	chel2 <- kr2*am_kidney*dtpa_blood: chelation of kidney americium by blood DTPA
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	kr3	kchelation_liver1_hepatocytes	chel3 <- kr3*am_liver1*dtpa_hep: chelation of liver-1 americium by hepatocyte DTPA
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_plasma_pct	plasma_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_liver_pct	liver_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_skeleton_pct	skeleton_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_kidney_pct	kidney_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_urine_pct	urine_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_faeces_pct	faeces_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	dtpa_urine_pct	urine_dtpa_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	dtpa_blood_pct	blood_dtpa_pct	place then species

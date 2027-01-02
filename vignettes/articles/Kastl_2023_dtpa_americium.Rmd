@@ -99,22 +99,22 @@ approximation), which makes the Am decorporation independent of the Am amount.
 # Dose each species at 100 (% IA) into its entry compartment. DTPA is an
 # optional single i.v. treatment on day `tdtpa`; kR2 (kidney site) is
 # experiment-specific (Table 3), supplied as a parameter override.
-simulate <- function(dtpa = NA, tdtpa = 1, kr2 = NA, tmax = 14, by = 0.25) {
-  ev <- rxode2::et(amt = 100, cmt = "am_blood1", time = 0)
+simulate <- function(dtpa = NA, tdtpa = 1, kchelation_kidney_blood = NA, tmax = 14, by = 0.25) {
+  ev <- rxode2::et(amt = 100, cmt = "blood1_americium", time = 0)
   if (!is.na(dtpa)) {
-    ev <- rxode2::et(ev, amt = dtpa, cmt = "dtpa_blood", time = tdtpa)
+    ev <- rxode2::et(ev, amt = dtpa, cmt = "blood_dtpa", time = tdtpa)
   }
   ev <- rxode2::et(ev, seq(0, tmax, by = by))
-  pars <- if (!is.na(kr2)) c(kr2 = kr2) else c()
+  pars <- if (!is.na(kchelation_kidney_blood)) c(kchelation_kidney_blood = kchelation_kidney_blood) else c()
   rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame",
                   atol = 1e-10, rtol = 1e-8)
 }
 
 am_states <- c(
-  "am_blood1", "am_blood2", "am_liver1", "am_liver2", "am_st0", "am_st1",
-  "am_skeleton1", "am_skeleton2", "am_kidney", "am_upath", "am_urine", "am_faeces",
-  "chel_blood", "chel_ecf_fast", "chel_ecf_slow", "chel_hep", "chel_ubladder",
-  "chel_urine", "chel_faeces"
+  "blood1_americium", "blood2_americium", "liver1_americium", "liver2_americium", "soft_tissue0_americium", "soft_tissue1_americium",
+  "skeleton1_americium", "skeleton2_americium", "kidney_americium", "urinary_path_americium", "urine_americium", "faeces_americium",
+  "blood_chelate", "ecf_fast_chelate", "ecf_slow_chelate", "hepatocytes_chelate", "urinary_bladder_chelate",
+  "urine_chelate", "faeces_chelate"
 )
 ```
 
@@ -125,8 +125,8 @@ states (free Am plus Am carried as chelate) must stay at the injected 100% IA at
 all times. This is a known-answer check on the coupling between the substructures.
 
 ```{r mass-balance}
-s <- simulate(dtpa = 100, tdtpa = 1, kr2 = 2.02)
-stopifnot(!anyNA(s$am_liver_pct))
+s <- simulate(dtpa = 100, tdtpa = 1, kchelation_kidney_blood = 2.02)
+stopifnot(!anyNA(s$liver_americium_pct))
 total_am <- rowSums(s[, am_states])
 stopifnot(all(abs(total_am - 100) < 1e-6))
 range(total_am)
@@ -142,9 +142,9 @@ cumulative urinary and faecal excretion (Tables A2/A3, Fig. 5).
 ctl <- simulate(dtpa = NA, tmax = 14)
 at <- function(df, t, col) df[[col]][which.min(abs(df$time - t))]
 
-liver_d14 <- at(ctl, 14, "am_liver_pct")
-plasma_d1 <- at(ctl, 1, "am_plasma_pct")
-plasma_d7 <- at(ctl, 7, "am_plasma_pct")
+liver_d14 <- at(ctl, 14, "liver_americium_pct")
+plasma_d1 <- at(ctl, 1, "plasma_americium_pct")
+plasma_d7 <- at(ctl, 7, "plasma_americium_pct")
 round(c(liver_d14 = liver_d14, plasma_d1 = plasma_d1, plasma_d7 = plasma_d7), 3)
 
 # Structural: a mis-transcribed liver transfer coefficient moves day-14 liver
@@ -159,7 +159,7 @@ stopifnot(
 
 ```{r fig-control-excretion}
 ctl |>
-  select(time, Urine = am_urine_pct, Faeces = am_faeces_pct) |>
+  select(time, Urine = urine_americium_pct, Faeces = faeces_americium_pct) |>
   pivot_longer(-time, names_to = "route", values_to = "pct") |>
   ggplot(aes(time, pct, colour = route)) +
   geom_line(linewidth = 0.8) +
@@ -173,7 +173,7 @@ ctl |>
 ```{r fig-control-plasma}
 ctl |>
   filter(time <= 7) |>
-  ggplot(aes(time, am_plasma_pct)) +
+  ggplot(aes(time, plasma_americium_pct)) +
   geom_line(linewidth = 0.8) +
   scale_y_log10() +
   labs(
@@ -190,13 +190,13 @@ fit it: cumulative urinary excretion reaches ~93% IA by 24 h (Table A5) and the
 blood clearance is very fast (Table A4).
 
 ```{r dtpa-model}
-dev <- rxode2::et(amt = 100, cmt = "dtpa_blood", time = 0)
+dev <- rxode2::et(amt = 100, cmt = "blood_dtpa", time = 0)
 dev <- rxode2::et(dev, c(seq(0, 0.1, by = 0.002), seq(0.15, 2, by = 0.05)))
 ds <- rxode2::rxSolve(mod, dev, returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
-stopifnot(!anyNA(ds$dtpa_urine_pct))
+stopifnot(!anyNA(ds$urine_dtpa_pct))
 min_per_day <- function(x) x / 1440
 
-urine_24h <- at(ds, min_per_day(1440), "dtpa_urine_pct")
+urine_24h <- at(ds, min_per_day(1440), "urine_dtpa_pct")
 round(c(urine_24h = urine_24h), 2)
 # Table A5: ~93% IA in urine by 24 h.
 stopifnot(abs(urine_24h - 93) < 6)
@@ -206,7 +206,7 @@ stopifnot(abs(urine_24h - 93) < 6)
 ds |>
   mutate(minutes = time * 1440) |>
   filter(minutes <= 1440) |>
-  select(minutes, Urine = dtpa_urine_pct, Blood = dtpa_blood_pct) |>
+  select(minutes, Urine = urine_dtpa_pct, Blood = blood_dtpa_pct) |>
   pivot_longer(-minutes, names_to = "matrix", values_to = "pct") |>
   ggplot(aes(minutes, pct)) +
   geom_line(linewidth = 0.8) +
@@ -229,19 +229,19 @@ liver (Table 4) and skeleton (Table 5) relative to control on day 14.
 exps <- data.frame(
   exp = c("A", "B", "C"),
   tdtpa = c(1, 3, 7),
-  kr2 = c(2.02, 2.43, 3.34),
+  kchelation_kidney_blood = c(2.02, 2.43, 3.34),
   liver_paper = c(81, 84, 85),
   skel_paper = c(18, 15, 9)
 )
-skel_ctl_d14 <- at(ctl, 14, "am_skeleton_pct")
+skel_ctl_d14 <- at(ctl, 14, "skeleton_americium_pct")
 
 sims <- lapply(seq_len(nrow(exps)), function(i) {
-  simulate(dtpa = 100, tdtpa = exps$tdtpa[i], kr2 = exps$kr2[i])
+  simulate(dtpa = 100, tdtpa = exps$tdtpa[i], kchelation_kidney_blood = exps$kchelation_kidney_blood[i])
 })
 
 decorp <- exps
-decorp$liver_model <- vapply(sims, function(s) 100 * (1 - at(s, 14, "am_liver_pct") / liver_d14), numeric(1))
-decorp$skel_model <- vapply(sims, function(s) 100 * (1 - at(s, 14, "am_skeleton_pct") / skel_ctl_d14), numeric(1))
+decorp$liver_model <- vapply(sims, function(s) 100 * (1 - at(s, 14, "liver_americium_pct") / liver_d14), numeric(1))
+decorp$skel_model <- vapply(sims, function(s) 100 * (1 - at(s, 14, "skeleton_americium_pct") / skel_ctl_d14), numeric(1))
 decorp <- decorp[, c("exp", "tdtpa", "liver_model", "liver_paper", "skel_model", "skel_paper")]
 
 decorp |>
@@ -272,7 +272,7 @@ authors could not resolve.
 amurine <- bind_rows(lapply(seq_len(nrow(exps)), function(i) {
   s <- sims[[i]]
   data.frame(time = s$time, exp = exps$exp[i],
-             urine = s$am_urine_pct, faeces = s$am_faeces_pct)
+             urine = s$urine_americium_pct, faeces = s$faeces_americium_pct)
 }))
 
 amurine |>
@@ -331,7 +331,7 @@ stopifnot(urine_d14$u[urine_d14$exp == "A"] > urine_d14$u[urine_d14$exp == "C"])
   paper's model column but under-predicts the observed reduction, exactly as the
   paper reports; skeletal and faecal data were down-weighted in the original fit
   because of their large uncertainties.
-- **Blood observable.** `dtpa_blood_pct` is the DTPA blood compartment; the
+- **Blood observable.** `blood_dtpa_pct` is the DTPA blood compartment; the
   early-time blood points (minutes after injection) are approximate because the
   fast blood/ECF exchange makes the exact "blood" pool definition sensitive. The
   24-hour urinary recovery, on which the DTPA model was fit, matches the data.
