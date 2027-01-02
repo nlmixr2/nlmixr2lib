@@ -1,0 +1,760 @@
+---
+title: "Hydroxychloroquine (Garcia-Cremades 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine (Garcia-Cremades 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation:
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(
+  paste0(
+    "    * ",
+    rxode2::rxode(readModelDb("GarciaCremades_2020_hydroxychloroquine"))$reference,
+    collapse = "\n"
+  )
+)
+```
+
+* Description: `r rxode2::rxode(readModelDb("GarciaCremades_2020_hydroxychloroquine"))$description`
+* Article: [Clin Pharmacol Ther. 2020;108(2):253-263](https://doi.org/10.1002/cpt.1856)
+* Correction: [Clin Pharmacol Ther. 2025;118(3):744-745](https://doi.org/10.1002/cpt.3755)
+* Upstream PK source: [Lim et al., Antimicrob Agents Chemother. 2009;53(4):1468-1475](https://doi.org/10.1128/AAC.00339-08)
+* Upstream PK-QTc source: [Ursing et al., Antimicrob Agents Chemother. 2020;64(3):e01846-19](https://doi.org/10.1128/AAC.01846-19)
+
+# Population
+
+Garcia-Cremades et al. (2020) integrated four historical and emerging data
+sources to evaluate oral hydroxychloroquine (HCQ) dosing strategies for
+patients with PCR-confirmed SARS-CoV-2 infection (COVID-19):
+
+1. **Clinical PK/PD development cohort (n = 36)**: A non-randomized open-label
+   French study (Gautret et al. 2020, ref 6) contributing daily nasopharyngeal
+   swab PCR cycle thresholds (CT) over 6 days across 16 supportive-care
+   controls (69 swabs), 14 patients receiving HCQ sulfate 200 mg three times
+   daily (TID; 93 swabs), and 6 patients receiving HCQ 200 mg TID plus
+   azithromycin (40 swabs), together with sparse serum HCQ concentrations on
+   days 2, 4, or 6. Viral load was transformed from CT as `1 / log2(CT)`, with
+   assay LLOQ corresponding to `CT = 35` (`0.1950`).
+2. **External clinical validation cohort (n = 80)**: An observational cohort
+   receiving HCQ 200 mg TID plus azithromycin for 10 days (Gautret et al.
+   2020b, ref 14), bringing the total clinical COVID-19 dataset to 116 patients
+   (Methods, "Data", p. 254).
+3. **Upstream HCQ population PK model**: Fixed from Lim et al. (2009, ref 15),
+   a two-compartment oral model with absorption lag fitted to healthy and
+   *Plasmodium vivax* malaria-infected subjects in South Korea. Plasma and
+   serum HCQ concentrations were treated as comparable.
+4. **Upstream PK-QTc safety relationship**: A linear concentration-QTc slope
+   established for high-dose chloroquine in children with *P. falciparum*
+   malaria (Ursing et al. 2020, ref 19; point estimate 0.006 ms/nM, 95% CI
+   0.004-0.009 ms/nM), applied at its conservative upper 95% confidence bound
+   (0.009 ms/nM) and validated against adult single-dose chloroquine QTc data
+   (Mzayek et al. 2007, ref 20). Safety simulations assumed a baseline QTc of
+   394 +/- 30 ms SD (Methods, "PK/PD-corrected QT simulations", p. 255).
+
+Age, sex, baseline viral load, clinical status, time from symptom onset to
+inclusion, and concomitant azithromycin were screened as covariates on the
+clinical viral-kinetics parameters and none were retained in the final model
+(Methods p. 255; Results p. 257). The clinical development cohort paper
+(Gautret et al. 2020) was retracted in December 2024
+([doi:10.1016/j.ijantimicag.2024.107416](https://doi.org/10.1016/j.ijantimicag.2024.107416));
+see **Assumptions and deviations** for the June 2025 Correction and provenance
+details.
+
+The same information is available programmatically via
+`readModelDb("GarciaCremades_2020_hydroxychloroquine")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/GarciaCremades_2020_hydroxychloroquine.R`. The
+table below summarizes every parameter and structural equation.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lfdepot` (salt factor) | `log(310 / 400)` = `log(0.775)` (fixed) | 400 mg HCQ sulfate = 310 mg HCQ free base; verified against Fig 5a and Fig 6d |
+| `lka` | `log(1.15)` 1/h (fixed) | Lim et al. (2009) Table 3 (`ka = 1.15 h^-1`; cited as ref 15) |
+| `ltlag` | `log(0.389)` h (fixed) | Lim et al. (2009) Table 3 (`ALAG = 0.389 h`) |
+| `lcl` | `log(10.9)` L/h (fixed) | Lim et al. (2009) Table 3 (`CL/F = 10.9 L/h`) |
+| `lvc` | `log(437)` L (fixed) | Lim et al. (2009) Table 3 (`Vc/F = 437 L`) |
+| `lq` | `log(45.1)` L/h (fixed) | Lim et al. (2009) Table 3 (`Q/F = 45.1 L/h`) |
+| `lvp` | `log(1390)` L (fixed) | Lim et al. (2009) Table 3 (`Vp/F = 1390 L`) |
+| `etaltlag` | `0.0359` (fixed) | Lim et al. (2009) Table 3 (`ALAG` IIV `omega^2 = 0.0359`) |
+| `etalcl` | `0.161` (fixed) | Lim et al. (2009) Table 3 (`CL/F` IIV `omega^2 = 0.161`) |
+| `etalvc` | `0.232` (fixed) | Lim et al. (2009) Table 3 (`Vc/F` IIV `omega^2 = 0.232`) |
+| `etalvp` | `0.715` (fixed) | Lim et al. (2009) Table 3 (`Vp/F` IIV `omega^2 = 0.715`) |
+| `lpopmax` (`MAXvirus`) | `log(0.256)` (fixed) | Garcia-Cremades 2020 Table S1 (`MAXvirus = 0.256 FIX`; `CT = 15.0`) |
+| `lvirus0` | `log(1 / log2(27.13))` = `log(0.2100)` (fixed) | Garcia-Cremades 2020 Results p. 259 (median baseline `CT = 27.13`) |
+| `lkgrow` (`kg`) | `log(0.018)` 1/h | Garcia-Cremades 2020 Table S1 (`0.018`, RSE 41.29%; printed `d-1`, verified `1/h`) |
+| `lkdeath` (`kd`) | `log(0.00305)` 1/h | Garcia-Cremades 2020 Table S1 (`0.00305`, RSE 29.58%; printed `d-1`, verified `1/h`) |
+| `ldrug_slope` (`sl`) | `log(0.00434)` L/(mg*h) | Garcia-Cremades 2020 Table S1 (`0.00434`, RSE 56.58%; printed `d-1`, verified on total `Cc` in mg/L) |
+| `etalkgrow` | `log(0.5975^2 + 1)` = `0.3053` | Garcia-Cremades 2020 Table S1 (`IIV Kg = 59.75%`, RSE 47.71%) |
+| `propSd` | `0.0435` | Garcia-Cremades 2020 Table S1 (`Proportional error = 4.35%`, RSE 13.81%) |
+| `e0` | `394` ms (fixed) | Garcia-Cremades 2020 Methods p. 255 (baseline QTc = `394 +/- 30` ms SD) |
+| `etae0` | `30^2` = `900` ms^2 (fixed) | Garcia-Cremades 2020 Methods p. 255 (baseline QTc SD = 30 ms) |
+| `slope` | `0.009` ms/nM (fixed) | Garcia-Cremades 2020 Methods p. 255; Ursing et al. (2020) upper 95% CI |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt oral with lag | Lim et al. (2009) Table 3; Garcia-Cremades 2020 Fig 1 |
+| `Cc_uM`, `Cc_nM` | `Cc * 1000 / 335.87` (uM), `Cc * 1e6 / 335.87` (nM) | Hydroxychloroquine free-base MW = 335.87 g/mol |
+| `d/dt(viral_load)` | `kgrow*VL*(1 - VL/popmax) - kdeath*VL - edrug*VL` | Garcia-Cremades 2020 Methods p. 255 Eqs. 1-2 (without unreported Eq. 3 `IR`) |
+| `QTc` | `(e0 + etae0) + slope * max(Cc_nM, 0)` | Garcia-Cremades 2020 Methods p. 255; Fig 1 |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Below we build
+self-contained virtual cohorts with disjoint subject IDs across arms (capped at
+200 participants per arm). Because the model has no retained patient covariates,
+dosing is into `cmt = "depot"` and observations are requested on
+`cmt = "central"` (which returns every algebraic observable, including `Cc`,
+`Cc_uM`, `viral_load`, `dQTc`, and `QTc`).
+
+```{r cohort}
+set.seed(202008)
+
+mod <- readModelDb("GarciaCremades_2020_hydroxychloroquine")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Helper: build a multi-dose oral event table for one regimen with disjoint IDs.
+make_regimen_events <- function(n, dose_mg, ii_h, n_doses, obs_times,
+                                regimen_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_times <- seq(0, by = ii_h, length.out = n_doses)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = as.numeric(dose_mg),
+      cmt = "depot",
+      regimen = regimen_label
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      regimen = regimen_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Cohort 1: Typical BID regimens for Figure 5a (200, 400, 600, 800 mg BID x 7 days)
+bid_doses <- c(200, 400, 600, 800)
+ev_fig5a <- dplyr::bind_rows(lapply(seq_along(bid_doses), function(i) {
+  make_regimen_events(
+    n = 1L,
+    dose_mg = bid_doses[[i]],
+    ii_h = 12,
+    n_doses = 14L,
+    obs_times = seq(0, 168, by = 1),
+    regimen_label = paste0(bid_doses[[i]], " mg BID x 7d"),
+    id_offset = as.integer(i - 1L)
+  )
+}))
+stopifnot(!anyDuplicated(ev_fig5a[, c("id", "time", "evid")]))
+
+# Cohort 2: 21-day persistence with IIV (Figure 5c: 400 mg BID x 5 days, n = 200)
+ev_fig5c <- make_regimen_events(
+  n = 200L,
+  dose_mg = 400,
+  ii_h = 12,
+  n_doses = 10L,
+  obs_times = seq(0, 504, by = 6),
+  regimen_label = "400 mg BID x 5d",
+  id_offset = 0L
+)
+stopifnot(!anyDuplicated(ev_fig5c[, c("id", "time", "evid")]))
+
+# Cohort 3: Clinical VPC for Figure 3c (200 mg TID x 6 days = 144 h, n = 200)
+# Baseline CT drawn from median 27.13 (2.5-97.5% range 15.00-34.35; Results p. 259)
+n_vpc <- 200L
+ct0_vpc <- pmin(pmax(rnorm(n_vpc, mean = 27.13, sd = 4.94), 15.0), 34.9)
+vl0_vpc <- 1 / log2(ct0_vpc)
+params_vpc <- data.frame(lvirus0 = log(vl0_vpc))
+ev_fig3c <- make_regimen_events(
+  n = n_vpc,
+  dose_mg = 200,
+  ii_h = 8,
+  n_doses = 18L,
+  obs_times = seq(0, 144, by = 6),
+  regimen_label = "200 mg TID x 6d",
+  id_offset = 0L
+)
+stopifnot(!anyDuplicated(ev_fig3c[, c("id", "time", "evid")]))
+
+# Cohort 4: Multi-regimen efficacy & QTc safety grid (Figures 6b, 6c, 6d)
+# 200 virtual patients per regimen across 200, 400, 600, 800 mg BID for 5, 7, 10 days
+reg_grid <- tidyr::crossing(
+  dose_mg = c(200, 400, 600, 800),
+  days = c(5L, 7L, 10L)
+) |>
+  dplyr::mutate(
+    regimen = paste0(dose_mg, " mg BID x ", days, "d"),
+    n_doses = days * 2L
+  )
+
+n_reg <- 150L
+ev_fig6 <- dplyr::bind_rows(lapply(seq_len(nrow(reg_grid)), function(i) {
+  make_regimen_events(
+    n = n_reg,
+    dose_mg = reg_grid$dose_mg[[i]],
+    ii_h = 12,
+    n_doses = reg_grid$n_doses[[i]],
+    obs_times = seq(0, reg_grid$days[[i]] * 24, by = 4),
+    regimen_label = reg_grid$regimen[[i]],
+    id_offset = as.integer((i - 1L) * n_reg)
+  )
+}))
+stopifnot(!anyDuplicated(ev_fig6[, c("id", "time", "evid")]))
+
+# Baseline CT distribution for the regimen grid (same distribution per arm)
+ct0_fig6 <- pmin(pmax(rnorm(nrow(reg_grid) * n_reg, mean = 27.13, sd = 4.94), 15.0), 34.9)
+params_fig6 <- data.frame(lvirus0 = log(1 / log2(ct0_fig6)))
+```
+
+# Simulation
+
+All solves pass `addlKeepsCov = FALSE` explicitly because the model uses an
+absorption lag `alag(depot)`, and every output is checked for absence of `NA`
+and numerical non-negativity.
+
+```{r simulate}
+sim_fig5a <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig5a,
+  keep = c("regimen"),
+  addlKeepsCov = FALSE
+) |> as.data.frame()
+
+sim_fig5c <- rxode2::rxSolve(
+  mod,
+  events = ev_fig5c,
+  keep = c("regimen"),
+  addlKeepsCov = FALSE
+) |> as.data.frame()
+
+sim_fig3c <- rxode2::rxSolve(
+  mod,
+  events = ev_fig3c,
+  params = params_vpc,
+  keep = c("regimen"),
+  addlKeepsCov = FALSE
+) |> as.data.frame()
+
+sim_fig6 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig6,
+  params = params_fig6,
+  keep = c("regimen"),
+  addlKeepsCov = FALSE
+) |> as.data.frame()
+
+for (df in list(sim_fig5a, sim_fig5c, sim_fig3c, sim_fig6)) {
+  stopifnot(
+    !anyNA(df$Cc),
+    !anyNA(df$Cc_uM),
+    !anyNA(df$viral_load),
+    !anyNA(df$QTc),
+    all(df$Cc >= -1e-6 * max(df$Cc)),
+    all(df$viral_load >= -1e-6 * max(df$viral_load))
+  )
+}
+```
+
+# Replicate published figures
+
+## Figure 5a and 5c -- Plasma HCQ PK profiles and 21-day persistence
+
+Figure 5a of Garcia-Cremades et al. (2020) plots typical total plasma HCQ
+concentrations (`uM`) for twice-daily regimens over 7 days against the
+extrapolated clinical `EC50` (`4.7 uM`) and the mean safety threshold (`7.5 uM`,
+associated with > 1% risk of `Delta QTc > 60 ms`). Figure 5c illustrates
+population variability and plasma detectability for up to 21 days.
+
+```{r figure-5a}
+# Replicates Figure 5a of Garcia-Cremades et al. (2020): typical plasma HCQ
+# profiles (uM) for 200, 400, 600, and 800 mg BID x 7 days.
+pk_fig5a_sum <- sim_fig5a |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    cmax_mgl = max(Cc),
+    cmax_uM = max(Cc_uM),
+    max_dQTc = max(dQTc),
+    .groups = "drop"
+  )
+
+# Deterministic assertions against Figure 5a and Figure 6d (typical values):
+# 400 mg BID day-7 peak ~= 5.16 uM (Fig 5a ~5.2 uM), dQTc ~= 46.4 ms;
+# 800 mg BID day-7 peak ~= 10.31 uM (Fig 5a ~10.3 uM).
+cmax_400 <- pk_fig5a_sum$cmax_uM[pk_fig5a_sum$regimen == "400 mg BID x 7d"]
+cmax_800 <- pk_fig5a_sum$cmax_uM[pk_fig5a_sum$regimen == "800 mg BID x 7d"]
+stopifnot(
+  length(cmax_400) == 1L,
+  length(cmax_800) == 1L,
+  abs(cmax_400 - 5.16) < 0.15,
+  abs(cmax_800 - 10.31) < 0.25
+)
+
+ggplot(sim_fig5a, aes(x = time / 24, y = Cc_uM, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 4.7, linetype = "dashed", colour = "steelblue") +
+  geom_hline(yintercept = 7.5, linetype = "dotted", colour = "firebrick") +
+  annotate("text", x = 0.3, y = 5.05, label = "Clinical EC50 (4.7 uM)",
+           hjust = 0, size = 3, colour = "steelblue") +
+  annotate("text", x = 0.3, y = 7.85, label = "QTc threshold (7.5 uM)",
+           hjust = 0, size = 3, colour = "firebrick") +
+  labs(
+    x = "Time (days)",
+    y = "Total plasma HCQ concentration (uM)",
+    colour = "Regimen",
+    title = "Figure 5a -- Typical plasma HCQ profiles by BID dose (7 days)",
+    caption = "Replicates Figure 5a of Garcia-Cremades et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-5c}
+# Replicates Figure 5c of Garcia-Cremades et al. (2020): population PK profile
+# with inter-individual variability over 21 days (400 mg BID x 5 days).
+vpc_fig5c <- sim_fig5c |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_uM, 0.05),
+    Q50 = quantile(Cc_uM, 0.50),
+    Q95 = quantile(Cc_uM, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_fig5c, aes(x = time / 24, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_hline(yintercept = 4.7, linetype = "dashed", colour = "grey30") +
+  labs(
+    x = "Time (days)",
+    y = "Total plasma HCQ concentration (uM)",
+    title = "Figure 5c -- Population plasma HCQ profile over 21 days (400 mg BID x 5d)",
+    caption = "Median and 90% prediction interval (n = 200). Replicates Figure 5c of Garcia-Cremades et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3c -- Clinical viral-load VPC (HCQ 200 mg TID x 6 days)
+
+Figure 3c of Garcia-Cremades et al. (2020) evaluates the clinical viral-kinetics
+model against longitudinal nasopharyngeal viral loads (`1 / log2(CT)`) and the
+proportion of samples below the lower limit of quantification (`CT = 35`,
+`LLOQ = 1 / log2(35) = 0.1950`) over 144 hours of HCQ 200 mg TID.
+
+```{r figure-3c}
+# Replicates Figure 3c of Garcia-Cremades et al. (2020): viral-load VPC and
+# proportion below LLOQ (CT = 35, VL = 0.1950) for HCQ 200 mg TID.
+lloq_vl <- 1 / log2(35)
+
+vpc_3c <- sim_fig3c |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(viral_load, 0.05),
+    Q50 = quantile(viral_load, 0.50),
+    Q95 = quantile(viral_load, 0.95),
+    prop_blq = mean(viral_load < lloq_vl),
+    .groups = "drop"
+  )
+
+# Daily checkpoints matching Figure 3c x-axis (0-144 h)
+vpc_3c_daily <- vpc_3c |>
+  dplyr::filter(time %in% c(24, 48, 72, 96, 120, 144)) |>
+  dplyr::mutate(
+    published_blq = c(0.20, 0.35, 0.50, 0.63, 0.63, 0.68)
+  )
+
+# Broad cohort-safe checks (hold across RNG thread counts; observed ~0.18-0.75
+# against Figure 3c targets 0.20-0.68, median crossing LLOQ at ~72 h):
+stopifnot(
+  vpc_3c_daily$prop_blq[vpc_3c_daily$time == 144] > vpc_3c_daily$prop_blq[vpc_3c_daily$time == 24],
+  abs(vpc_3c_daily$prop_blq[vpc_3c_daily$time == 72] - 0.50) < 0.18,
+  abs(vpc_3c_daily$prop_blq[vpc_3c_daily$time == 144] - 0.68) < 0.18
+)
+
+vpc_3c_daily |>
+  dplyr::mutate(
+    Q50 = round(Q50, 4),
+    prop_blq = round(prop_blq, 2),
+    published_blq = round(published_blq, 2)
+  ) |>
+  dplyr::select(time, Q50, prop_blq, published_blq) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Simulated median VL (1/log2(CT))" = Q50,
+    "Simulated BLQ fraction" = prop_blq,
+    "Published Fig 3c BLQ fraction" = published_blq
+  ) |>
+  knitr::kable(
+    caption = "Figure 3c VPC checkpoints for HCQ 200 mg TID (LLOQ = 0.1950, CT = 35)."
+  )
+
+ggplot(vpc_3c, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "darkorange", alpha = 0.25) +
+  geom_line(colour = "darkorange3", linewidth = 0.9) +
+  geom_hline(yintercept = lloq_vl, linetype = "dashed", colour = "grey30") +
+  annotate("text", x = 4, y = lloq_vl - 0.004,
+           label = "LLOQ (CT = 35, VL = 0.195)", hjust = 0, size = 3) +
+  labs(
+    x = "Time (h)",
+    y = "Viral load (1 / log2(CT))",
+    title = "Figure 3c -- Viral-load VPC for HCQ 200 mg TID (6 days)",
+    caption = "Median and 90% prediction interval (n = 200). Replicates Figure 3c of Garcia-Cremades et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figures 6b, 6c, and 6d -- Regimen efficacy and QTc prolongation safety
+
+Figures 6b-d evaluate the proportion of patients remaining PCR-positive
+(`viral_load >= 1 / log2(35)`) and the predicted peak QTc prolongation (`dQTc`)
+across twice-daily HCQ regimens of 200-800 mg for 5, 7, and 10 days.
+
+```{r figure-6}
+# Replicates Figures 6b, 6c, and 6d of Garcia-Cremades et al. (2020):
+# end-of-treatment % PCR-positive and peak Delta QTc by dosing regimen.
+reg_meta <- reg_grid |> dplyr::select(regimen, dose_mg, days)
+
+subj_fig6 <- sim_fig6 |>
+  dplyr::left_join(reg_meta, by = "regimen") |>
+  dplyr::group_by(id, regimen, dose_mg, days) |>
+  dplyr::summarise(
+    cmax_uM = max(Cc_uM),
+    end_vl = viral_load[which.max(time)],
+    pcr_pos_end = end_vl >= lloq_vl,
+    max_dQTc = max(dQTc),
+    max_QTc = max(QTc),
+    .groups = "drop"
+  )
+
+sum_fig6 <- subj_fig6 |>
+  dplyr::group_by(dose_mg, days, regimen) |>
+  dplyr::summarise(
+    pct_pcr_pos = 100 * mean(pcr_pos_end),
+    med_cmax_uM = median(cmax_uM),
+    med_dQTc = median(max_dQTc),
+    pct_dQTc_gt60 = 100 * mean(max_dQTc > 60),
+    pct_QTc_gt500 = 100 * mean(max_QTc > 500),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dose_mg, days)
+
+# Broad cohort-safe trend checks (higher doses clear virus faster and prolong QTc more):
+stopifnot(
+  sum_fig6$pct_pcr_pos[sum_fig6$regimen == "800 mg BID x 10d"] <
+    sum_fig6$pct_pcr_pos[sum_fig6$regimen == "200 mg BID x 5d"],
+  sum_fig6$med_dQTc[sum_fig6$regimen == "800 mg BID x 10d"] >
+    sum_fig6$med_dQTc[sum_fig6$regimen == "200 mg BID x 5d"]
+)
+
+sum_fig6 |>
+  dplyr::mutate(
+    pct_pcr_pos = round(pct_pcr_pos, 1),
+    med_cmax_uM = round(med_cmax_uM, 2),
+    med_dQTc = round(med_dQTc, 1),
+    pct_dQTc_gt60 = round(pct_dQTc_gt60, 1),
+    pct_QTc_gt500 = round(pct_QTc_gt500, 1)
+  ) |>
+  dplyr::select(regimen, pct_pcr_pos, med_cmax_uM, med_dQTc, pct_dQTc_gt60, pct_QTc_gt500) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "PCR-positive at EOT (%)" = pct_pcr_pos,
+    "Median peak HCQ (uM)" = med_cmax_uM,
+    "Median peak dQTc (ms)" = med_dQTc,
+    "dQTc > 60 ms (%)" = pct_dQTc_gt60,
+    "Peak QTc > 500 ms (%)" = pct_QTc_gt500
+  ) |>
+  knitr::kable(
+    caption = "Simulated efficacy and QTc prolongation safety across HCQ BID regimens (n = 150 per regimen; baseline QTc 394 +/- 30 ms SD)."
+  )
+
+ggplot(subj_fig6, aes(x = factor(dose_mg), y = max_dQTc, fill = factor(days))) +
+  geom_boxplot(outlier.alpha = 0.25) +
+  geom_hline(yintercept = 60, linetype = "dashed", colour = "firebrick") +
+  annotate("text", x = 0.6, y = 64, label = "Delta QTc = 60 ms threshold",
+           hjust = 0, size = 3, colour = "firebrick") +
+  labs(
+    x = "Hydroxychloroquine BID dose (mg)",
+    y = "Predicted peak Delta QTc (ms)",
+    fill = "Duration (days)",
+    title = "Figure 6d -- Predicted peak Delta QTc by HCQ dose and treatment duration",
+    caption = "Replicates Figure 6d of Garcia-Cremades et al. (2020) using slope = 0.009 ms/nM."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We validate the embedded two-compartment HCQ PK backbone (Lim et al. 2009
+Table 3, fixed inline with sulfate-to-free-base salt factor `310/400 = 0.775`)
+via PKNCA on both a single 400 mg HCQ sulfate oral dose (310 mg free base) and
+the Day-7 BID dosing intervals from Figure 5a.
+
+```{r pknca}
+# Single-dose 400 mg HCQ sulfate (310 mg free base): typical-value and stochastic (n = 100)
+sd_times <- c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12,
+  18, 24, 36, 48, 72, 96, 120, 168, 240, 336, 504, 720, 1008
+)
+
+ev_sd_typ <- make_regimen_events(
+  n = 1L, dose_mg = 400, ii_h = 24, n_doses = 1L,
+  obs_times = sd_times, regimen_label = "400 mg SD (typical)", id_offset = 0L
+)
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_sd_typ, keep = c("regimen"),
+  rtol = 1e-10, atol = 1e-12, addlKeepsCov = FALSE
+) |> as.data.frame()
+if (is.null(sim_sd_typ$id)) sim_sd_typ$id <- 1L
+stopifnot(!anyNA(sim_sd_typ$Cc), all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc)))
+
+sim_sd_nca <- sim_sd_typ |>
+  dplyr::mutate(Cc = pmax(Cc, 0), treatment = as.character(regimen)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd <- PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | treatment + id)
+dose_sd <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 400, treatment = "400 mg SD (typical)"),
+  amt ~ time | treatment + id
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd))
+
+# Stochastic single-dose cohort (n = 100) for population NCA summary
+ev_sd_pop <- make_regimen_events(
+  n = 100L, dose_mg = 400, ii_h = 24, n_doses = 1L,
+  obs_times = sd_times, regimen_label = "400 mg SD (n=100)", id_offset = 0L
+)
+sim_sd_pop <- rxode2::rxSolve(
+  mod, events = ev_sd_pop, keep = c("regimen"), addlKeepsCov = FALSE
+) |> as.data.frame()
+stopifnot(!anyNA(sim_sd_pop$Cc), all(sim_sd_pop$Cc >= -1e-6 * max(sim_sd_pop$Cc)))
+
+sim_sd_pop_nca <- sim_sd_pop |>
+  dplyr::mutate(Cc = pmax(Cc, 0), treatment = as.character(regimen)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_pop_nca <- dplyr::bind_rows(
+  sim_sd_pop_nca,
+  sim_sd_pop_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd_pop <- PKNCA::PKNCAconc(sim_sd_pop_nca, Cc ~ time | treatment + id)
+dose_sd_pop <- PKNCA::PKNCAdose(
+  ev_sd_pop |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(treatment = as.character(regimen)) |>
+    dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+nca_sd_pop_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_pop, dose_sd_pop, intervals = intervals_sd)
+)
+```
+
+## Comparison against analytical and published PK reference values
+
+Garcia-Cremades et al. (2020) did not tabulate separate single-dose NCA values
+beyond noting the long terminal elimination half-life (~123 h in Discussion p.
+260; analytical two-compartment terminal half-life of Lim 2009 Table 3 is
+133.1 h) and plotting Day-7 BID peaks in Figure 5a. Below we compare the
+typical-value PKNCA output against the exact analytical two-compartment values
+for 400 mg HCQ sulfate (310 mg free base: `AUCinf = 310 / 10.9 = 28.44 mg*h/L`,
+`t1/2,beta = 133.1 h`).
+
+```{r nca_compare}
+# Exact analytical two-compartment terminal half-life and AUCinf for Lim 2009 Table 3
+cl_tv <- 10.9
+vc_tv <- 437
+q_tv  <- 45.1
+vp_tv <- 1390
+k10_tv <- cl_tv / vc_tv
+k12_tv <- q_tv / vc_tv
+k21_tv <- q_tv / vp_tv
+ksum_tv <- k10_tv + k12_tv + k21_tv
+beta_tv <- (ksum_tv - sqrt(ksum_tv^2 - 4 * k10_tv * k21_tv)) / 2
+thalf_analytic <- log(2) / beta_tv
+aucinf_analytic <- (400 * 310 / 400) / cl_tv
+
+published_ref <- tibble::tibble(
+  treatment  = "400 mg SD (typical)",
+  aucinf.obs = aucinf_analytic,
+  half.life  = thalf_analytic
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sd_res,
+  reference     = published_ref,
+  by            = "treatment",
+  units         = c(aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp,
+  caption = "Typical-value PKNCA vs. analytical two-compartment targets for 400 mg HCQ sulfate (310 mg free base; Lim 2009 Table 3).",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic PKNCA verification (< 2% deviation from exact analytical targets)
+nca_sd_df <- as.data.frame(nca_sd_res)
+auc_sim <- nca_sd_df$PPORRES[nca_sd_df$PPTESTCD == "aucinf.obs"]
+thalf_sim <- nca_sd_df$PPORRES[nca_sd_df$PPTESTCD == "half.life"]
+stopifnot(
+  abs(auc_sim / aucinf_analytic - 1) < 0.02,
+  abs(thalf_sim / thalf_analytic - 1) < 0.02
+)
+
+# Population NCA summary (n = 100 stochastic cohort)
+as.data.frame(nca_sd_pop_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    Median = round(median(PPORRES), 3),
+    Q05 = round(quantile(PPORRES, 0.05), 3),
+    Q95 = round(quantile(PPORRES, 0.95), 3),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Parameter = dplyr::recode(
+      PPTESTCD,
+      cmax = "Cmax (mg/L)",
+      tmax = "Tmax (h)",
+      aucinf.obs = "AUC0-inf (mg*h/L)",
+      half.life = "Terminal t1/2 (h)"
+    )
+  ) |>
+  dplyr::select(Parameter, Median, Q05, Q95) |>
+  dplyr::rename(
+    "NCA parameter" = Parameter,
+    "Simulated median" = Median,
+    "5th percentile" = Q05,
+    "95th percentile" = Q95
+  ) |>
+  knitr::kable(
+    caption = "Stochastic single-dose PKNCA summary for 400 mg HCQ sulfate (n = 100)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Upstream HCQ population PK fixed inline (Lim et al. 2009)**:
+  Garcia-Cremades et al. (2020) did not reprint the PK parameter estimates in
+  the main paper or supplement, stating that plasma profiles were simulated
+  using the published two-compartment oral popPK model of Lim et al. (2009,
+  ref 15; `Antimicrob Agents Chemother 53(4):1468-1475`,
+  `doi:10.1128/AAC.00339-08`). The maintainers transcribed the Lim et al.
+  (2009) Table 3 parameter estimates (`ka = 1.15 h^-1`, `ALAG = 0.389 h` with
+  `omega^2 = 0.0359`, `CL/F = 10.9 L/h` with `omega^2 = 0.161`, `Vc/F = 437 L`
+  with `omega^2 = 0.232`, `Q/F = 45.1 L/h`, `Vp/F = 1390 L` with
+  `omega^2 = 0.715`) inline as `fixed()` together with the hydroxychloroquine
+  sulfate-to-free-base salt factor (`lfdepot = fixed(log(310 / 400))`, since
+  400 mg HCQ sulfate provides 310 mg HCQ free base). Simulating these values
+  reproduces Figure 5a and Figure 6d accurately (typical Day-7 peak 5.16 uM vs
+  ~5.2 uM and Delta QTc 46.4 ms vs ~46 ms for 400 mg BID; 10.31 uM vs ~10.3 uM
+  for 800 mg BID).
+- **Table S1 unit-label erratum (`(d-1)` printed; `1/h` and `L/(mg*h)` used)**:
+  In Supplement Table S1 (`CPT-108-253-s001.pdf`), the clinical model prints
+  `kg (d-1) = 0.018`, `kd (d-1) = 0.00305`, and `sl (d-1) = 0.00434`, with no
+  concentration unit listed for `sl`. Multiple internal lines of evidence show
+  that `(d-1)` is a unit-label misprint for the hourly NONMEM timescale:
+  (i) the upstream PK model (Lim 2009) and Figure 3c both operate in hours
+  (`0-144 h`), (ii) the in vitro SARS-CoV-1 rates in the same Table S1 are
+  `kg = 0.577 d^-1` and `kd = 0.0631 d^-1`, closely matching
+  `0.018 h^-1 = 0.432 d^-1` and `0.00305 h^-1 = 0.0732 d^-1`, and
+  (iii) simulating literal `d^-1` with `Cc` in `uM` fails to reproduce the
+  Figure 3c VPC (144 h BLQ fraction ~0.32 vs observed 0.68, median never
+  reaches LLOQ), whereas interpreting `kg` and `kd` in `1/h` and `sl` in
+  `L/(mg*h)` acting on total plasma `Cc` (`central / vc` in `mg/L`) closely
+  reproduces the Figure 3c VPC across all 6 daily checkpoints (simulated BLQ
+  0.18-0.73 vs published 0.20-0.68, median crossing LLOQ at 72 h). Accordingly,
+  the printed Table S1 numerical values are kept verbatim and only the unit
+  labels are corrected (`1/h` for `kg`/`kd`, `L/(mg*h)` on total plasma `Cc`
+  for `sl`). Note that in the extended regimen table (Table S2), applying `sl`
+  to unbound plasma `Cc` (`fu = 0.5`, i.e. halving the effective slope) gives
+  end-of-treatment `% PCR+` values closer to Table S2 while underpredicting
+  clearance in Figure 3c; users comparing against Table S2 should keep this
+  factor-of-two sensitivity in mind.
+- **Omitted delayed immune-response term (Equation 3, parameter `IE`)**:
+  Methods Equation 3 introduces an empirical delayed immune-response term
+  `IR = IE * exp(0.5 * TIME)` used during external validation beyond day 6
+  (Figure 6a, extended curve), but the numerical value of `IE` is not reported
+  anywhere in the main article, Tables S1-S4, Figures 1-7, Figures S1-S4, or
+  the June 2025 Correction. The packaged model therefore implements the
+  original clinical viral-kinetics structure (Equations 1-2, matching Figure 3c,
+  Figure 6a original curve, Figures 6b-d, and Tables S2-S3) without `IR`.
+- **Omitted in vitro translational Emax sub-model**: The translational in vitro
+  simulations (Figure 2) combine Table S1 Vero-cell SARS-CoV-1 growth/death
+  rates (`MAXvirus = 0.29`, `kg = 0.577 d^-1`, `kd = 0.0631 d^-1`) with
+  digitized Yao et al. (2020) four-parameter Hill curves whose `Bottom`, `Top`,
+  and `HillSlope` estimates are not printed in Garcia-Cremades et al. (2020).
+  Because assuming unprinted Hill/Emax parameters would invent structure, the
+  in vitro translational sub-model is not packaged separately.
+- **Baseline viral load initialization (`lvirus0`)**: The packaged model sets
+  `viral_load(0) <- exp(lvirus0)` with `lvirus0` fixed to
+  `log(1 / log2(27.13))` (`0.2100`), the median baseline CT (`27.13`) assumed
+  in the authors' clinical simulations (Results p. 259). For cohort simulations
+  incorporating baseline viral-load variability (`CT` 2.5-97.5% range
+  `15.00-34.35`), per-subject `lvirus0` values are supplied through
+  `rxSolve(..., params = data.frame(lvirus0 = log(vl0)))` as shown above.
+- **Gautret et al. (2020) retraction and June 2025 Correction**: The clinical
+  COVID-19 dataset used to fit the viral-kinetics parameters (`kg`, `kd`, `sl`,
+  `IIV kg`, `propSd`; Gautret et al. 2020, `Int J Antimicrob Agents 56:105949`,
+  ref 6) was retracted in December 2024
+  ([doi:10.1016/j.ijantimicag.2024.107416](https://doi.org/10.1016/j.ijantimicag.2024.107416),
+  PMCID: PMC11718083). Garcia-Cremades et al. subsequently published a June
+  2025 Correction (`Clin Pharmacol Ther 118(3):744-745`,
+  [doi:10.1002/cpt.3755](https://doi.org/10.1002/cpt.3755), PMCID: PMC12587333)
+  confirming that their modeling paper remains published and leaving Table S1
+  unchanged (while noting an updated clinical EC50 of 5.3 uM vs 4.7 uM in the
+  2020 text). The embedded PK backbone (Lim et al. 2009) and PK-QTc safety
+  model (Ursing et al. 2020 / Mzayek et al. 2007) do not depend on Gautret et
+  al. (2020), whereas the clinical viral-kinetics parameters do; users should
+  interpret clinical viral-load predictions in light of that source retraction.
+- **Lagged-dose event tables**: The model includes an absorption lag
+  `alag(depot)` with time-invariant parameters and no covariates. All
+  `rxSolve()` calls pass `addlKeepsCov = FALSE` explicitly, and event tables
+  sort same-time dose rows ahead of observation rows.
