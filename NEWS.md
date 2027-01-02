@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2019 ustekinumab population PK (the sponsor's model) and Week-8 and Week-44 exposure-response models for clinical remission, clinical response and endoscopic healing (seven fitted by the sponsor, one by the FDA reviewer), from the [Multidisciplinary Review of BLA 761044 SUPPL-3](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2021/761044Orig1s003.pdf) -- adults with moderately to severely active ulcerative colitis (UNIFI).
+- Add FDA 2019 nasal glucagon (BAQSIMI) sponsor population PK / glucose indirect-response PD model (`FDA_2019_glucagon_pkpd`) and adult dose-response Emax model (`FDA_2019_glucagon_dr`), from the [NDA 210134 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/480_210134%20glucagon%20clinpharm%20prea.pdf) -- paediatric and adult patients with type 1 / type 2 diabetes (registers `GLU_BL`, `kout_exp_famp`, `kout_exp_thalf`, `glucosecfb`).
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
