@@ -65,3 +65,15 @@ jobs:
       # Resolves names against data-raw/registers/.
       - name: Test lookup-canonical.R
         run: Rscript .claude/skills/extract-literature-model/scripts/test-lookup-canonical.R
+
+      # check-format.sh shells out to air, and its test asserts the formatted
+      # and unformatted verdicts, so the version here is the one format-check
+      # pins. Without air the test silently drops to the two cases that do not
+      # need it, which would leave the gate's real behaviour unexercised.
+      - name: Install air
+        run: |
+          curl -LsSf https://github.com/posit-dev/air/releases/download/0.11.0/air-installer.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Test check-format.sh
+        run: bash .claude/skills/extract-literature-model/scripts/test-check-format.sh

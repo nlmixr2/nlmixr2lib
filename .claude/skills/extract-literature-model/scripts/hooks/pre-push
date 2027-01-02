@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Refuse a push whose changed R files are not air-formatted.
+#
+# Enabled by pointing core.hooksPath at this directory; the ingestion queue's
+# setup_worktree.sh does that for every task worktree, and a developer can do
+# it by hand:
+#
+#   git config core.hooksPath .claude/skills/extract-literature-model/scripts/hooks
+#
+# core.hooksPath lives in the shared config, so one setting covers every
+# worktree of the repository.
+#
+# A hook cannot be the only gate -- `--no-verify` skips it and CI still has the
+# final say -- but it turns "the task forgot" from something a reviewer finds
+# into something the task is told at the moment it pushes.
+set -uo pipefail
+
+hook_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+check=$hook_dir/../check-format.sh
+
+if [ ! -x "$check" ] && [ ! -f "$check" ]; then
+  # A missing check is reported, never treated as a pass: a gate that vanishes
+  # silently is worse than no gate, because the branch looks checked.
+  echo "pre-push: cannot find check-format.sh next to this hook; refusing" >&2
+  exit 1
+fi
+
+bash "$check"
+status=$?
+
+if [ "$status" -eq 3 ]; then
+  # Environment problem (no air on PATH, not a repository). Refuse rather than
+  # wave it through: "could not check" is not "clean".
+  echo "pre-push: the format check could not run; refusing the push" >&2
+  exit 1
+fi
+
+exit "$status"
