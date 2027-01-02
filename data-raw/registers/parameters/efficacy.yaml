@@ -1,9 +1,11 @@
 names:
 - efficacy
+- llogitefficacy
 type: paper-named-param
-role: 'Fraction, between 0 and 1, by which a treatment blocks one step of a viral life cycle or of another mechanistic process: infection `(1 - efficacy) * kinfect * target * virus`, production `(1 - efficacy) * prod_virus * infected`. Suffixed with the drug, or with the step blocked when a model has several (`efficacy_remdesivir`, `efficacy_production`). Logit form `logitefficacy`, `logitefficacy_<x>`.'
+role: 'Fraction, between 0 and 1, by which a treatment blocks one step of a viral life cycle or of another mechanistic process: infection `(1 - efficacy) * kinfect * target * virus`, production `(1 - efficacy) * prod_virus * infected`. Suffixed with the drug, or with the step blocked when a model has several (`efficacy_remdesivir`, `efficacy_production`). Logit form `logitefficacy`, `logitefficacy_<x>`; `llogitefficacy` is the log of the logit, for a fit that puts a log-normal distribution on logit(efficacy) (Monolix parameter `logitepsilon` with its default log-normal law), as in `Cento_2017_hcv_viral_kinetics`.'
 example_models:
 - Canini_2017_daclatasvir_asunaprevir.R
+- Cento_2017_hcv_viral_kinetics.R
 - Chhetri_2022_covid19_qsp.R
 - Deng_2025_mpxv_id_macaque_qsp.R
 - Deng_2025_mpxv_ir_macaque_qsp.R

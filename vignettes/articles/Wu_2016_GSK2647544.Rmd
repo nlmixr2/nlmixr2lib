@@ -1,0 +1,508 @@
+---
+title: "GSK2647544 (Wu 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GSK2647544 (Wu 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wu_2016_GSK2647544"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wu_2016_GSK2647544"))$description`
+* Article: [Int J Clin Pharmacol Ther 54(12):935-949](https://doi.org/10.5414/CP202565) ([PMC5299597](https://pmc.ncbi.nlm.nih.gov/articles/PMC5299597/))
+
+GSK2647544 is a brain-penetrant, selective inhibitor of lipoprotein-associated
+phospholipase A2 (Lp-PLA2) that was under investigation for Alzheimer's
+disease. Wu et al. (2016) report a single-ascending-dose first-in-human study
+(study 1) and a repeat-dose / simvastatin drug-drug interaction study
+(study 2). A population PK model and a direct inhibitory Emax PK/PD model were
+fitted in NONMEM 7.2 to the study 1 data and used to choose the study 2
+regimen (Figure 7). No correction notice for the article was found as of
+2027-01-01.
+
+# Population
+
+The population PK and PK/PD analyses used all 27 healthy male subjects of
+study 1 (Results, 'Population PK-PD'), aged 18 to 52 years (mean 32 years);
+24 were White, 2 of mixed race and 1 Asian. Cohort mean body weights were
+71.4 to 82.5 kg and mean BMI 23.0 to 24.5 kg/m^2 (Table 1). Subjects received
+single oral capsule doses of 0.5 to 750 mg, fasted (0.5, 2, 8, 40, 125 and
+250 mg) or after a standard meal (8, 60, 125, 325, 600 and 750 mg), in a
+three-cohort crossover design with placebo. Study 2 (12 men, 9 on active
+drug, 80 mg b.i.d. for 7 days after a meal) was not part of the model fit
+and is used below as an external check.
+
+The same information is available programmatically via
+`readModelDb("Wu_2016_GSK2647544")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 2-compartment, first-order absorption | n/a | Results 'Population PK-PD' |
+| `lka` (Ka) | 0.587 1/h | Table 7 |
+| `lcl` (CL/F) | 48.3 L/h | Table 7 |
+| `lvc` (V1/F) | 181 L | Table 7 |
+| `lq` (Q/F) | 32.7 L/h | Table 7 |
+| `lvp` (V2/F) | 331 L | Table 7 |
+| `etalka` | 0.139 | Table 7, 'Inter-subject variability' |
+| `etalcl` | 0.0273 | Table 7, 'Inter-subject variability' |
+| `etalvc` | 0.0767 | Table 7, 'Inter-subject variability' |
+| IIV on Q/F and V2/F | not estimated | Table 7, footnote 'NE' |
+| `lic50` (IC50) | 11.6 ng/mL | Results 'Population PK-PD' |
+| `lppla2_inhibition <- 100 * Cc / (Cc + ic50)` | n/a | Equation 1 and Methods 'Pharmacodynamic analysis' |
+| `propSd`, `addSd_lppla2_inhibition` | 0 | not reported |
+
+Equation 1 of the paper is
+`Lp-PLA2 activity = E0 x (1 - Cp / (Cp + IC50))`, with E0 the subject's
+observed baseline activity. The paper expresses every PD result as percent
+inhibition relative to baseline, `100 x (baseline - postdose) / baseline`
+(Methods, 'Pharmacodynamic analysis'), which under Equation 1 equals
+`100 x Cp / (Cp + IC50)`; E0 cancels, so the packaged output needs no
+baseline value.
+
+# Virtual cohorts
+
+```{r cohorts}
+mod <- readModelDb("Wu_2016_GSK2647544")
+
+n_per_arm <- 50L
+
+# The model has two endpoints (Cc and lppla2_inhibition). Observation rows
+# sit on the `central` state with `dvid = 1` (the Cc endpoint); rxode2 still
+# returns both Cc and lppla2_inhibition at every observation time.
+
+# Study 1: single oral doses, sampling to 72 h (Methods, PK/PD sampling).
+sd_doses <- c(0.5, 2, 8, 40, 60, 125, 250, 325, 600, 750)
+obs_sd <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24,
+            30, 36, 42, 48, 60, 72)
+
+make_sd <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  dose_rows <- tibble(
+    id = ids, time = 0, amt = dose, evid = 1L, cmt = "depot"
+  )
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_sd) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(treatment = paste(dose, "mg"))
+}
+
+events_sd <- bind_rows(lapply(seq_along(sd_doses), function(i) {
+  make_sd(sd_doses[i], id_offset = (i - 1L) * n_per_arm)
+})) |>
+  arrange(id, time, desc(evid))
+events_sd$treatment <- factor(events_sd$treatment, levels = paste(sd_doses, "mg"))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Study 2: 80 mg b.i.d. for 7 days; the last (13th) dose is the day 7
+# morning dose at 144 h, then sampling to 120 h after it (Figures 3 and 6).
+obs_md <- sort(unique(c(seq(0, 12, by = 0.25), seq(12, 144, by = 2),
+                        144 + seq(0, 12, by = 0.25), 144 + seq(12, 120, by = 1))))
+ids_md <- 5000L + seq_len(n_per_arm)
+events_md <- bind_rows(
+  tibble(id = ids_md, time = 0, amt = 80, evid = 1L, cmt = "depot",
+         ii = 12, addl = 12L),
+  tidyr::expand_grid(id = ids_md, time = obs_md) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, ii = 0, addl = 0L)
+) |>
+  mutate(treatment = "80 mg b.i.d.") |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20161201)
+sim_sd <- rxode2::rxSolve(mod, events = events_sd, keep = "treatment") |>
+  as.data.frame()
+sim_md <- rxode2::rxSolve(mod, events = events_md, keep = "treatment") |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_sd$Cc), !anyNA(sim_sd$lppla2_inhibition),
+  !anyNA(sim_md$Cc), !anyNA(sim_md$lppla2_inhibition)
+)
+```
+
+The residual errors were not reported and are fixed to zero, so `Cc` and
+`lppla2_inhibition` are individual predictions.
+
+# Replicate published figures
+
+## Figure 2: single-dose concentration-time profiles
+
+```{r figure-2}
+sim_sd |>
+  group_by(treatment, time) |>
+  summarise(Cc = median(Cc), .groups = "drop") |>
+  filter(time > 0) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10(limits = c(0.5, NA)) +
+  labs(
+    x = "Time after dose (h)", y = "GSK2647544 (ng/mL)", colour = "Dose",
+    title = "Median simulated plasma concentrations after single doses",
+    caption = "Replicates Figure 2 of Wu 2016 (y axis cut at the 0.5 ng/mL LLQ)."
+  )
+```
+
+## Figure 5: single-dose Lp-PLA2 inhibition
+
+```{r figure-5}
+sim_sd |>
+  group_by(treatment, time) |>
+  summarise(inh = mean(lppla2_inhibition), .groups = "drop") |>
+  ggplot(aes(time, inh, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Lp-PLA2 inhibition (%)", colour = "Dose",
+    title = "Mean simulated % inhibition of plasma Lp-PLA2 activity",
+    caption = "Replicates Figure 5 of Wu 2016."
+  )
+```
+
+As in Figure 5, inhibition peaks 1 to 4 hours after the dose and returns
+toward baseline with the plasma concentration, without temporal dissociation
+(the model is a direct-effect model).
+
+## Figures 3 and 6: 80 mg b.i.d. for 7 days
+
+```{r figure-3-6, fig.height = 6}
+sim_md |>
+  group_by(time) |>
+  summarise(
+    `GSK2647544 (ng/mL)` = median(Cc),
+    `Lp-PLA2 inhibition (%)` = mean(lppla2_inhibition),
+    .groups = "drop"
+  ) |>
+  filter(time > 0) |>
+  tidyr::pivot_longer(-time) |>
+  ggplot(aes(time, value)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time after first dose (h)", y = NULL,
+    title = "80 mg b.i.d. for 7 days (13 doses; last dose at 144 h)",
+    caption = "Replicates Figures 3 (median Cc) and 6 (mean inhibition) of Wu 2016."
+  )
+```
+
+The day 7 trough inhibition (12 h after the 144 h dose) is compared with the
+observed mean of 85.6% (95% CI 81.6-89.7%; Results, 'Pharmacodynamics').
+Study 2 was not used to build the model, so this is an external check.
+
+```{r trough-day7}
+trough_d7 <- sim_md |> filter(time == 156)
+trough_d7_mean <- mean(trough_d7$lppla2_inhibition)
+trough_d7_mean
+# Structural check: a wrong IC50, CL/F or unit factor moves the trough mean by
+# far more than the 7-point window; 7 points allows for the paper's 95% CI
+# (81.6-89.7%) and for the typical-value model's 83.8% being an external
+# prediction.
+stopifnot(abs(trough_d7_mean - 85.6) < 7)
+```
+
+## Figure 7: predicted steady-state trough inhibition versus dose
+
+The paper simulated 1,000 subjects per dose. Because the PK is linear, the
+steady-state trough concentration of each subject is proportional to the dose,
+so one simulation of 200 subjects at 1 mg per administration (once and twice
+daily, 14 days of dosing to reach steady state) gives each subject's trough
+per mg; scaling by dose and applying Equation 1 gives the dose-response curve.
+
+```{r figure-7}
+make_ss <- function(tau, id_offset) {
+  ids <- id_offset + seq_len(200L)
+  n_doses <- as.integer(14 * 24 / tau)
+  t_trough <- n_doses * tau
+  regimen <- if (tau == 24) "Once daily" else "Twice daily"
+  bind_rows(
+    tibble(id = ids, time = 0, amt = 1, evid = 1L, cmt = "depot",
+           ii = tau, addl = n_doses - 1L),
+    tibble(id = ids, time = t_trough, amt = 0, evid = 0L, cmt = "central",
+           dvid = 1L, ii = 0, addl = 0L)
+  ) |>
+    mutate(regimen = regimen)
+}
+events_ss <- bind_rows(make_ss(24, 0L), make_ss(12, 200L)) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+sim_ss <- rxode2::rxSolve(mod, events = events_ss, keep = "regimen") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ss$Cc), all(sim_ss$Cc > 0))
+
+# IC50 taken from the packaged model so the curve uses the shipped value
+ic50 <- exp(rxode2::rxode(mod)$theta[["lic50"]])
+ic50
+dose_grid <- seq(10, 700, by = 10)
+dr <- tidyr::expand_grid(
+  sim_ss |> select(id, regimen, cc_per_mg = Cc),
+  dose = dose_grid
+) |>
+  mutate(inh = 100 * dose * cc_per_mg / (dose * cc_per_mg + ic50))
+
+dr_sum <- dr |>
+  group_by(regimen, dose) |>
+  summarise(
+    Q05 = quantile(inh, 0.05), Q50 = median(inh), Q95 = quantile(inh, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(dr_sum, aes(dose)) +
+  geom_line(aes(y = Q50), colour = "blue") +
+  geom_line(aes(y = Q05), colour = "blue", linetype = "dashed") +
+  geom_line(aes(y = Q95), colour = "blue", linetype = "dashed") +
+  facet_wrap(~regimen) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 10)) +
+  labs(
+    x = "Dose per administration (mg)",
+    y = "Lp-PLA2 inhibition at steady-state trough (%)",
+    title = "Predicted steady-state trough inhibition (median, 5th-95th percentile)",
+    caption = "Replicates Figure 7 of Wu 2016."
+  )
+```
+
+The paper's dose-selection anchors: 250 mg once daily and 71 mg twice daily
+(142 mg per day) each reach 80% median inhibition, and 80 mg twice daily
+reaches about 82% (Results, 'Population PK-PD', and Discussion).
+
+```{r figure-7-anchors}
+anchor_doses <- tibble(
+  regimen = c("Once daily", "Twice daily", "Twice daily"),
+  dose = c(250, 71, 80),
+  published = c(80, 80, 82)
+)
+anchors <- anchor_doses |>
+  left_join(
+    tidyr::expand_grid(
+      sim_ss |> select(id, regimen, cc_per_mg = Cc),
+      dose = anchor_doses$dose |> unique()
+    ) |>
+      mutate(inh = 100 * dose * cc_per_mg / (dose * cc_per_mg + ic50)) |>
+      group_by(regimen, dose) |>
+      summarise(simulated = median(inh), .groups = "drop"),
+    by = c("regimen", "dose")
+  )
+anchors |>
+  rename(
+    "Regimen" = regimen,
+    "Dose per administration (mg)" = dose,
+    "Published median (%)" = published,
+    "Simulated median (%)" = simulated
+  ) |>
+  knitr::kable(digits = 1, caption = "Figure 7 dose-selection anchors.")
+# The typical-value model gives 83.8% at both 250 mg QD and 80 mg BID; a
+# wrong IC50 or CL/F moves these by far more than 6 points.
+stopifnot(all(abs(anchors$simulated - anchors$published) < 6))
+```
+
+The packaged model reproduces the medians of Figure 7 within about 2 to 4
+percentage points, slightly above the paper's values. Its 5th-95th percentile
+band is narrower than the paper's (for 100 mg once daily the paper shows
+roughly 43% to 87%); the paper's simulation included "the between-subject
+variability estimated from PK and PK-PD models", so it evidently carried an
+IIV on IC50 that the paper does not report (see Assumptions and deviations).
+
+# PKNCA validation
+
+Single-dose NCA over 0 to 72 h, one group per dose level, compared with the
+geometric means of Table 4.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+sim_nca <- sim_sd |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_sd |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 4 reports fasted and fed groups separately; the population model has no
+food effect, so each dose level is compared with the fasted geometric mean where
+the paper studied it fasted and with the fed geometric mean otherwise. Doses
+of 0.5 and 2 mg are omitted: their concentrations fell below the 0.5 ng/mL
+LLQ after about 12 h, so the observed half-lives (2.4 and 4.2 h) describe the
+distribution phase, not the terminal phase the model simulates.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~state, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "8 mg", "fasted", 14.6, 2.00, 115, 7.83,
+  "40 mg", "fasted", 77.3, 4.00, 749, 12.3,
+  "60 mg", "fed", 179, 2.00, 1207, 11.2,
+  "125 mg", "fasted", 208, 2.00, 1862, 10.7,
+  "250 mg", "fasted", 370, 3.00, 3695, 11.5,
+  "325 mg", "fed", 736, 2.00, 5198, 12.2,
+  "600 mg", "fed", 1325, 2.00, 9595, 12.3,
+  "750 mg", "fed", 1418, 3.00, 11375, 13.3
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published |> select(-state),
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published (Table 4 geometric mean) NCA. * differs by >20%."
+)
+```
+
+```{r nca-check}
+nca_pct <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = exp(mean(log(PPORRES))), .groups = "drop") |>
+  inner_join(
+    published |>
+      select(treatment, state, aucinf.obs, half.life) |>
+      tidyr::pivot_longer(c(aucinf.obs, half.life), names_to = "PPTESTCD", values_to = "pub"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (sim - pub) / pub)
+nca_pct |>
+  group_by(PPTESTCD) |>
+  summarise(median_pct_diff = median(pct_diff), .groups = "drop")
+# Terminal half-life: reproduced; a mis-transcribed Q/F or V2/F moves it by
+# far more than 20%.
+stopifnot(abs(median(nca_pct$pct_diff[nca_pct$PPTESTCD == "half.life"])) < 20)
+# AUC: the published CL/F gives AUC about one-third above the Table 4
+# geometric means (a known deviation of the published model, see below). The
+# window pins that offset: a dropped mg -> ng/mL factor or a mis-transcribed
+# CL/F moves it far outside 0-60%.
+auc_med <- median(nca_pct$pct_diff[nca_pct$PPTESTCD == "aucinf.obs"])
+stopifnot(auc_med > 0, auc_med < 60)
+```
+
+Terminal half-life (about 13 h simulated against 10.7 to 13.3 h observed
+from 40 mg up) is reproduced. Exposure is not: at most dose levels the
+simulated AUC is about 30 to 40% above the Table 4 geometric means, in both
+fed and fasted groups, with the 40 and 60 mg groups the exceptions. With
+Table 7's CL/F of 48.3 L/h the typical AUC is dose / CL/F, for example
+5,180 ng*h/mL at 250 mg, whereas the observed geometric means imply an
+apparent clearance of about 62 to 68 L/h at 125 mg and above (3,695 ng*h/mL
+at 250 mg fasted). The printed parameters are nevertheless the ones behind the
+paper's own dose-selection simulation: Figure 7's anchors are reproduced
+within 2 to 4 percentage points above. The 8 mg fasted comparison rests on 4
+subjects with a short observed terminal phase (observed half-life 7.8 h).
+Cmax differences partly reflect the same clearance offset and partly the food
+effect (the model has none). Simulated Tmax is the median over a dense grid;
+the observed medians come from nominal samples at 1, 2, 4 and 6 h.
+
+Repeat-dose study 2 (Table 5, not in the model fit):
+
+```{r nca-md}
+md_nca <- sim_md |>
+  filter((time >= 0 & time <= 12) | (time >= 144 & time <= 156)) |>
+  mutate(day = if_else(time <= 12, "Day 1", "Day 7"))
+md_sum <- md_nca |>
+  group_by(id, day) |>
+  summarise(
+    cmax = max(Cc),
+    auc012 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  group_by(day) |>
+  summarise(
+    `Cmax (ng/mL)` = exp(mean(log(cmax))),
+    `AUC0-12 (ng*h/mL)` = exp(mean(log(auc012))),
+    .groups = "drop"
+  ) |>
+  mutate(
+    `Published Cmax (ng/mL)` = c(205, 370),
+    `Published AUC0-12 (ng*h/mL)` = c(1064, 2272)
+  )
+knitr::kable(md_sum, digits = 0,
+             caption = "80 mg b.i.d.: simulated geometric means vs. Table 5 (fed).")
+```
+
+The model predicts day 1 exposure well (AUC0-12 within about 10% of the observed 1,064 ng*h/mL)
+but under-predicts day 7 exposure: observed accumulation was 2.1-fold for
+AUC0-12 (Results, 'Pharmacokinetics'; half-life about 16 h after repeat
+dosing), while the linear model, built on single-dose data only, accumulates
+about 1.5-fold. GSK2647544 is itself a moderate-to-strong CYP3A4 inhibitor
+(study 2), which could slow its own clearance on repeat dosing, but the paper
+does not model this. Because inhibition is near saturation at these
+concentrations, the day 7 trough inhibition is still reproduced (above).
+
+(The day 1 and day 7 AUC0-12 values above use the linear trapezoidal rule on
+the dense simulation grid of a single dosing interval, where it is accurate to
+well under 1%; PKNCA is used for the single-dose comparison above.)
+
+# Assumptions and deviations
+
+- **IIV scale.** Table 7 gives 'Inter-subject variability' as 0.139, 0.0273
+  and 0.0767 on Ka, CL/F and V1/F without saying whether these are variances,
+  standard deviations or CVs. The maintainers read them as the NONMEM omega^2
+  variances: at 100 mg once daily (1,000 simulated subjects), the
+  standard-deviation reading gives a 5th-95th percentile band of trough
+  inhibition of only about 65% to 70%, against roughly 43% to 87% in the
+  paper's Figure 7; the variance reading gives about 55% to 78%, closer but
+  still narrower.
+- **IIV on IC50 not reported.** The paper's Figure 7 simulation used
+  between-subject variability from "PK and PK-PD models", but no IIV for IC50
+  is printed. None is included, so the Figure 7 percentile band is narrower
+  than the paper's; the medians are unaffected to within a few points.
+- **Slope factor.** The Methods define "beta is a slope factor", but
+  Equation 1 has no beta and no value is printed. Equation 1 is implemented as
+  printed (Hill coefficient 1).
+- **Baseline E0.** E0 in Equation 1 is each subject's observed baseline
+  Lp-PLA2 activity (a data item, with units not reported). The model outputs
+  percent inhibition relative to baseline, the scale of every PD result in the
+  paper, in which E0 cancels. The name `lppla2_inhibition` (percent, 0-100)
+  follows `olfaction_inhibition` and was chosen by the maintainers.
+- **Residual error.** Neither the PK nor the PD residual error model is
+  reported; both are fixed to zero.
+- **Food effect.** Fed doses gave 1.3- to 2.2-fold higher exposure than fasted
+  doses (Results), but Table 7 has no food covariate, so the model predicts a
+  single exposure for both states.
+- **Exposure relative to the NCA.** The published CL/F (48.3 L/h) gives
+  single-dose AUCs about 30 to 40% above the Table 4 geometric means at most
+  dose levels, and the model under-predicts day 7 accumulation after 80 mg
+  b.i.d. (study 2, not in the fit). The parameters are used as printed: they
+  reproduce the paper's own Figure 7 dose-selection anchors.
+- **Bioavailability.** Parameters are apparent (CL/F, V/F); the dose enters
+  the depot with F = 1.

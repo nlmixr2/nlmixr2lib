@@ -22,8 +22,14 @@ source_aliases:
 example_models:
 - Jian_2026_peginterferon_alfa_2b_plt_et.R
 - Qin_2025_ropeginterferon_plt.R
+- Shen_2026_ad5ncov_ba1.R
+- Shen_2026_ad5ncov_ba45.R
+- Shen_2026_ad5ncov_delta.R
+- Shen_2026_ad5ncov_prototype.R
 notes: Codified 2026-05-28 per the naming audit (replaces the five legacy names listed
-  above).
+  above). Also the intercept of a response-versus-time regression when it is the response
+  at time zero for the reference covariates, on the scale the model works in (Shen 2026
+  - the log10 neutralising titer at `t = 0`, with uncentred covariates).
 former_names:
 - name: M0
   now: rbase_mcv
@@ -733,5 +739,9 @@ former_names:
   now: rbase_virus
   models: 1
   step: incoming-models
+- name: bint
+  now: rbase
+  models: 4
+  step: merged-after-naming
 gloss: canonical baseline-value parameter
 section: Paper-named mechanistic parameters

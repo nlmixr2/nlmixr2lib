@@ -1,0 +1,547 @@
+---
+title: "Insulin icodec (Kristensen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin icodec (Kristensen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kristensen_2026_icodec"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kristensen_2026_icodec"))$description`
+* Article: [Clin Pharmacokinet. 2026;65(12):1891-1903](https://doi.org/10.1007/s40262-026-01710-9)
+* Open-access full text: [PMC13877665](https://pmc.ncbi.nlm.nih.gov/articles/PMC13877665/)
+
+Kristensen et al. (2026) pooled sparse serum insulin icodec concentrations from
+one phase II trial and four phase III trials (ONWARDS 2, 3, 4 and 6) to
+quantify the effect of intrinsic factors on icodec exposure. The structural
+model is a one-compartment model with first-order absorption (ka fixed at
+0.175 1/h from an earlier frequent-sampling study) and first-order
+elimination. The authors followed a confirmatory (full-model) approach: a base
+model without covariates (ESM Table S2), a full model with every pre-specified
+covariate on CL/F plus body weight on V/F (ESM Table S3), and a reduced model
+keeping only effects whose 90% CI excluded 1 (ESM Table S4). Every result in
+the paper (Figures 1 and 2, the Discussion initiation-dose calculation) uses
+the full model, so the full model is the one packaged here; the reduced model's
+estimates are listed at the end of this article.
+
+# Population
+
+The analysis data set contained 1244 participants and 6939 serum icodec
+concentrations (Results, "Participants and Demographics"). Participants were
+adults with type 2 diabetes (957, 76.9%; insulin-naive in the phase II trial
+and ONWARDS 3, insulin-treated in ONWARDS 2 and 4) or type 1 diabetes (287,
+23.1%; all from ONWARDS 6), treated with once-weekly subcutaneous icodec for 26
+weeks and titrated to a glycaemic target. Up to seven samples were taken per
+participant, mostly in the 16 h before the next dose or in the 8 h after a dose
+(Methods, "Pharmacokinetic Assessment").
+
+Baseline characteristics (Table 4): age 56.1 +/- 12.9 years (71.0% 18-64,
+25.6% 65-74, 3.4% >= 75 years); 41.8% female; body weight 84.1 +/- 18.6 kg
+(5th-95th percentile 55.8-116.2 kg, Discussion); serum albumin 4.5 +/- 0.3 g/dL
+(range 3.2-5.4 g/dL, Discussion); 68.4% White, 10.2% Asian living in Japan,
+5.6% Asian living in mainland China or Taiwan, 9.4% Asian living in other
+countries, 3.9% Black or African American; 13.0% Hispanic or Latino. Peak
+anti-insulin icodec antibody status: 24.3% negative, then 28.0%, 19.0%, 15.4%
+and 13.3% in the first to fourth quartiles of peak titre among the
+antibody-positive participants. Per-trial characteristics are in ESM Table S1.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Kristensen_2026_icodec"))$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source; the table
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `fixed(log(0.175))` 1/h | ESM Table S3 ("Fixed"); Methods, "Population Pharmacokinetic Analysis" |
+| `lcl` (CL/F, reference individual) | `log(0.0450)` L/h | ESM Table S3 |
+| `lvc` (V/F, reference individual) | `log(9.79)` L | ESM Table S3 |
+| `cov_age_65_74_cl`, `cov_age_ge75_cl` | 0.956, 0.905 | ESM Table S3 (age group on CL/F) |
+| `cov_sexm_cl` | 1.00 | ESM Table S3 (male/female) |
+| `cov_t1d_cl` | 0.862 | ESM Table S3 (T1D/T2D) |
+| `cov_region_japan_cl`, `cov_region_china_cl`, `cov_race_asian_cl` (other countries), `cov_race_black_cl` | 0.985, 1.01, 0.937, 0.922 | ESM Table S3 (race on CL/F) |
+| `cov_race_hispanic_cl` | 1.02 | ESM Table S3 (ethnicity on CL/F) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.732, 0.703 | ESM Table S3 (body-weight exponents) |
+| `cov_alb_cl` | 0.25 | ESM Table S3 (serum-albumin exponent) |
+| `cov_ada_peak_titer_quartile_1_cl` .. `_4_cl` | 1.01, 0.999, 0.943, 0.828 | ESM Table S3 (antibody level on CL/F) |
+| `etalcl` | 0.03732 = log(1 + 0.195^2) | ESM Table S3 (IIV CL/F 19.5 CV%) |
+| `etalvc` | 0.06300 = log(1 + 0.255^2) | ESM Table S3 (IIV V/F 25.5 CV%) |
+| `propSd` | 0.277 | ESM Table S3 (proportional error 27.7 CV%) |
+| CL/F and V/F covariate equations | multiplicative `theta^I(category)` and `(X / median)^theta` | Methods equations for (CL/F)i, (V/F)i, E_age ... E_BW,V |
+| Reference individual | White, not Hispanic, antibody-negative female with T2D aged 18-64 y, median WT and ALB | Methods, text after the equations |
+| `wt_ref` = 83.1 kg | median body weight, back-solved | Discussion Cmax values (see "Initiation-dose check") |
+| `alb_ref_gdl` = 4.5 g/dL | median albumin, taken as the mean | Table 4 (mean 4.5 g/dL) |
+| `pmol_per_u` = 6000 | 1 U icodec = 6 nmol | 700 U/mL = 4200 nmol/mL strength (see the model `reference`) |
+| One-compartment ODEs | first-order absorption and elimination | Methods, "Population Pharmacokinetic Analysis" |
+| Residual error | proportional | Methods ("a proportional error model") |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Kristensen_2026_icodec")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+```
+
+```{r helpers}
+# Reference individual of the paper (Methods): White, not Hispanic or Latino,
+# antibody-negative female with T2D aged 18-64 y at the median body weight and
+# serum albumin. ALB is in g/L (4.5 g/dL = 45 g/L).
+ref_covariates <- function(n = 1L) {
+  data.frame(
+    id = seq_len(n),
+    WT = 83.1,
+    ALB = 45,
+    AGE = 50,
+    SEXF = 1,
+    DIS_DIAB_TYPE2 = 1,
+    RACE_ASIAN = 0,
+    REGION_JAPAN = 0,
+    REGION_CHINA = 0,
+    RACE_BLACK = 0,
+    RACE_HISPANIC = 0,
+    ADA_PEAK_TITER_QUARTILE_1 = 0,
+    ADA_PEAK_TITER_QUARTILE_2 = 0,
+    ADA_PEAK_TITER_QUARTILE_3 = 0,
+    ADA_PEAK_TITER_QUARTILE_4 = 0
+  )
+}
+
+# Once-weekly dosing into depot with observations on the central state.
+# Covariates are constant within a subject, so they are merged onto every row.
+weekly_events <- function(cov, dose, n_doses, obs_times) {
+  ids <- cov$id
+  dose_rows <- expand.grid(id = ids, dose_no = seq_len(n_doses)) |>
+    dplyr::mutate(
+      time = (dose_no - 1) * 168,
+      amt = if (length(dose) == 1) dose else dose[match(id, ids)],
+      evid = 1L,
+      cmt = "depot"
+    ) |>
+    dplyr::select(-dose_no)
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(cov, by = "id")
+}
+```
+
+# Initiation-dose check (Discussion)
+
+The Discussion states that, with the full model, the maximum concentration
+after a first 70 U dose is 51,500 pmol/L for an individual at the 5th
+percentile of body weight (55.8 kg) and 30,700 pmol/L at the 95th percentile
+(116.2 kg). These two numbers are the paper's only printed model predictions
+and are reproduced here for otherwise-reference individuals.
+
+```{r cmax-check}
+cov_wt <- ref_covariates(2) |> dplyr::mutate(WT = c(55.8, 116.2))
+ev_first <- weekly_events(cov_wt, dose = 70, n_doses = 1,
+                          obs_times = seq(0, 168, by = 0.1))
+sim_first <- rxode2::rxSolve(mod_typ, events = ev_first, returnType = "data.frame")
+stopifnot(!anyNA(sim_first$Cc))
+
+cmax_first <- sim_first |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(WT = dplyr::first(WT), cmax = max(Cc), tmax = time[which.max(Cc)]) |>
+  dplyr::mutate(published = c(51500, 30700), pct_diff = 100 * (cmax / published - 1))
+
+cmax_first |>
+  dplyr::rename(
+    "Body weight (kg)" = WT, "Simulated Cmax (pmol/L)" = cmax,
+    "tmax (h)" = tmax, "Discussion Cmax (pmol/L)" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  dplyr::select(-id) |>
+  knitr::kable(digits = c(1, 0, 1, 0, 2),
+               caption = "Cmax after a first 70 U dose (Discussion of Kristensen 2026).")
+
+# Typical-value solve against two values the paper rounded to 3-4 significant
+# figures: any transcription error in CL/F, V/F, ka, an exponent or the
+# unit factor moves these by several percent.
+stopifnot(all(abs(cmax_first$pct_diff) < 0.5))
+```
+
+The median body weight that normalises the power terms is not printed. It was
+back-solved independently from each Discussion value with the closed-form
+one-compartment Cmax; both give 83.1 kg, which is the value used in the model.
+
+```{r wt-backsolve}
+cmax_closed <- function(wt, wt_ref, dose_u = 70) {
+  ka <- 0.175
+  cl <- 0.0450 * (wt / wt_ref)^0.732
+  v <- 9.79 * (wt / wt_ref)^0.703
+  k <- cl / v
+  tmax <- log(ka / k) / (ka - k)
+  6000 * dose_u / v * ka / (ka - k) * (exp(-k * tmax) - exp(-ka * tmax))
+}
+wt_ref_solved <- c(
+  from_5th = uniroot(function(r) cmax_closed(55.8, r) - 51500, c(60, 110))$root,
+  from_95th = uniroot(function(r) cmax_closed(116.2, r) - 30700, c(60, 110))$root
+)
+round(wt_ref_solved, 2)
+stopifnot(all(abs(wt_ref_solved - 83.1) < 0.15))
+```
+
+# Replicating Figure 2: covariate effects on steady-state average concentration
+
+Figure 2 shows the ratio of steady-state, dose-normalised average
+concentration (`CAverage = Dose / (CL/F * 168 h)`) versus the reference
+individual. With a multiplicative CL/F model this ratio is `1 / E` for each
+covariate factor `E`. The chunk below simulates ten weekly 230 U doses for the
+typical individual of each test category (all other covariates at reference),
+takes the week-10 AUC over the dosing interval with PKNCA, and checks that the
+simulated ratio equals the closed form.
+
+```{r fig2-categories}
+categories <- tibble::tribble(
+  ~group,            ~category,                  ~col,                          ~value,
+  "Age",             "65-74 vs 18-64 y",         "AGE",                         70,
+  "Age",             ">=75 vs 18-64 y",          "AGE",                         80,
+  "Sex",             "Male vs female",           "SEXF",                        0,
+  "Diabetes type",   "T1D vs T2D",               "DIS_DIAB_TYPE2",              0,
+  "Race",            "Asian (Japan) vs White",   "REGION_JAPAN",                1,
+  "Race",            "Asian (China) vs White",   "REGION_CHINA",                1,
+  "Race",            "Asian (other) vs White",   "RACE_ASIAN",                  1,
+  "Race",            "Black vs White",           "RACE_BLACK",                  1,
+  "Ethnicity",       "Hispanic vs not",          "RACE_HISPANIC",               1,
+  "Body weight",     "5th pct (55.8 kg) vs median", "WT",                       55.8,
+  "Body weight",     "95th pct (116.2 kg) vs median", "WT",                     116.2,
+  "Serum albumin",   "3.2 g/dL (min) vs median", "ALB",                         32,
+  "Serum albumin",   "5.4 g/dL (max) vs median", "ALB",                         54,
+  "Antibody",        "Q1 vs negative",           "ADA_PEAK_TITER_QUARTILE_1",   1,
+  "Antibody",        "Q2 vs negative",           "ADA_PEAK_TITER_QUARTILE_2",   1,
+  "Antibody",        "Q3 vs negative",           "ADA_PEAK_TITER_QUARTILE_3",   1,
+  "Antibody",        "Q4 vs negative",           "ADA_PEAK_TITER_QUARTILE_4",   1
+)
+# Closed-form CAverage ratio = 1 / (CL/F factor), from ESM Table S3.
+categories$expected <- 1 / c(
+  0.956, 0.905, 1.00, 0.862, 0.985, 1.01, 0.937, 0.922, 1.02,
+  (55.8 / 83.1)^0.732, (116.2 / 83.1)^0.732,
+  (3.2 / 4.5)^0.25, (5.4 / 4.5)^0.25,
+  1.01, 0.999, 0.943, 0.828
+)
+
+cov_cat <- ref_covariates(nrow(categories) + 1L)
+for (i in seq_len(nrow(categories))) {
+  cov_cat[i + 1L, categories$col[i]] <- categories$value[i]
+  # Asian participants in Japan or China also carry RACE_ASIAN = 1.
+  if (categories$col[i] %in% c("REGION_JAPAN", "REGION_CHINA")) {
+    cov_cat[i + 1L, "RACE_ASIAN"] <- 1
+  }
+}
+cov_cat$label <- c("Reference", categories$category)
+
+# The ninth dose is given at 1344 h; the week-10 interval is 1344-1512 h.
+tau_grid <- c(0, 1, 2, 4, 8, 12, 16, 20, 24, 36, 48, 72, 96, 120, 144, 168)
+ev_ss <- weekly_events(dplyr::select(cov_cat, -label), dose = 230, n_doses = 9,
+                       obs_times = sort(unique(c(seq(0, 1344, by = 24), 1344 + tau_grid))))
+sim_ss_typ <- rxode2::rxSolve(mod_typ, events = ev_ss, returnType = "data.frame")
+stopifnot(!anyNA(sim_ss_typ$Cc))
+sim_ss_typ$label <- cov_cat$label[sim_ss_typ$id]
+```
+
+```{r fig2-pknca}
+conc_typ <- sim_ss_typ |>
+  dplyr::filter(time >= 1344, time <= 1512) |>
+  dplyr::select(id, label, time, Cc)
+dose_typ <- ev_ss |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(label = cov_cat$label[id]) |>
+  dplyr::select(id, label, time, amt)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | label + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | label + id),
+  intervals = data.frame(start = 1344, end = 1512, auclast = TRUE, cmax = TRUE)
+))
+cav <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::transmute(label, cav = PPORRES / 168)
+cav_ref <- cav$cav[cav$label == "Reference"]
+
+fig2 <- categories |>
+  dplyr::left_join(cav, by = c(category = "label")) |>
+  dplyr::mutate(simulated = cav / cav_ref)
+
+fig2 |>
+  dplyr::select(group, category, simulated, expected) |>
+  dplyr::rename(
+    "Covariate" = group, "Test category" = category,
+    "Simulated CAverage ratio" = simulated, "1 / CL/F factor" = expected
+  ) |>
+  knitr::kable(digits = 3, caption = "Steady-state CAverage ratios versus the reference individual (Figure 2 of Kristensen 2026).")
+
+# Same parameters on both sides: the only difference is trapezoidal error on
+# a smooth 168 h profile, so a tight bound is correct here.
+stopifnot(all(abs(fig2$simulated / fig2$expected - 1) < 0.005))
+```
+
+```{r fig2-plot, fig.height = 6, fig.width = 7}
+ggplot(fig2, aes(x = simulated, y = factor(category, levels = rev(category)))) +
+  annotate("rect", xmin = 0.8, xmax = 1.25, ymin = -Inf, ymax = Inf, alpha = 0.1) +
+  geom_vline(xintercept = c(0.8, 1.25), linetype = "dotted") +
+  geom_vline(xintercept = 1) +
+  geom_point() +
+  facet_grid(group ~ ., scales = "free_y", space = "free_y") +
+  scale_x_log10() +
+  labs(x = "CAverage ratio versus reference (log scale)", y = NULL,
+       caption = "Replicates the point estimates of Figure 2 of Kristensen 2026 (no bootstrap CIs).") +
+  theme_bw() +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+Only body weight falls outside 0.80-1.25, matching the paper's conclusion.
+The paper plots the serum-albumin 5th and 95th percentiles, which are not
+printed; the printed range (3.2-5.4 g/dL) is used instead and still gives
+ratios close to 1.
+
+# Replicating Figure 1: steady-state profiles at 230 U
+
+Figure 1 shows typical-individual steady-state profiles over one weekly
+interval at the median end-of-treatment dose of 230 U. For body weight and
+albumin the paper plots the population quartiles, which are not printed; the
+5th percentile, median and 95th percentile are shown instead.
+
+```{r fig1, fig.height = 7, fig.width = 8}
+fig1_data <- sim_ss_typ |>
+  dplyr::filter(time >= 1344, time <= 1512) |>
+  dplyr::mutate(tau = time - 1344) |>
+  dplyr::left_join(
+    dplyr::bind_rows(tibble::tibble(group = unique(categories$group), category = "Reference"),
+                     dplyr::select(categories, group, category)),
+    by = c(label = "category"),
+    relationship = "many-to-many"
+  )
+
+ggplot(fig1_data, aes(tau, Cc / 1000, colour = label)) +
+  geom_line() +
+  facet_wrap(~group, ncol = 3) +
+  labs(x = "Time after dose at steady state (h)", y = "Serum icodec (nmol/L)",
+       colour = NULL,
+       caption = "Replicates Figure 1 of Kristensen 2026 (typical individuals, 230 U once weekly).") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.text = element_text(size = 7)) +
+  guides(colour = guide_legend(ncol = 3))
+```
+
+# Virtual cohort and simulated variability
+
+A virtual cohort of 200 participants is drawn from the Table 4 marginal
+distributions (independently; the paper reports no joint distribution). All
+receive 230 U once weekly for 10 weeks so that week 10 is at steady state
+(the typical half-life is about 150 h, so five half-lives are about 4.5 weeks).
+
+```{r cohort}
+rxode2::rxSetSeed(20260101)
+n_sub <- 200
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(out <- x < lo | x > hi)) x[out] <- rnorm(sum(out), mean, sd)
+  x
+}
+race_grp <- sample(c("White", "Japan", "China", "AsianOther", "Black"),
+                   n_sub, replace = TRUE,
+                   prob = c(851 + 31, 127, 70, 117, 48) / 1244)
+ada_grp <- sample(0:4, n_sub, replace = TRUE, prob = c(302, 348, 237, 192, 165) / 1244)
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_trunc(n_sub, 84.1, 18.6, 45, 160),
+  ALB = draw_trunc(n_sub, 45, 3, 32, 54),
+  AGE = draw_trunc(n_sub, 56.1, 12.9, 18, 88),
+  SEXF = rbinom(n_sub, 1, 0.418),
+  DIS_DIAB_TYPE2 = rbinom(n_sub, 1, 0.769),
+  RACE_ASIAN = as.integer(race_grp %in% c("Japan", "China", "AsianOther")),
+  REGION_JAPAN = as.integer(race_grp == "Japan"),
+  REGION_CHINA = as.integer(race_grp == "China"),
+  RACE_BLACK = as.integer(race_grp == "Black"),
+  RACE_HISPANIC = rbinom(n_sub, 1, 0.130),
+  ADA_PEAK_TITER_QUARTILE_1 = as.integer(ada_grp == 1),
+  ADA_PEAK_TITER_QUARTILE_2 = as.integer(ada_grp == 2),
+  ADA_PEAK_TITER_QUARTILE_3 = as.integer(ada_grp == 3),
+  ADA_PEAK_TITER_QUARTILE_4 = as.integer(ada_grp == 4)
+)
+cohort$treatment <- ifelse(cohort$DIS_DIAB_TYPE2 == 1, "T2D", "T1D")
+
+obs_grid <- sort(unique(c(seq(0, 1512, by = 12),
+                          1512 + c(0, 1, 2, 4, 8, 12, 16, 20, 24, 36, 48, 72, 96, 120, 144, 168))))
+obs_grid <- obs_grid[obs_grid <= 1680]
+ev_cohort <- weekly_events(dplyr::select(cohort, -treatment), dose = 230,
+                           n_doses = 10, obs_times = obs_grid) |>
+  dplyr::left_join(dplyr::select(cohort, id, treatment), by = "id")
+sim_cohort <- rxode2::rxSolve(mod, events = ev_cohort, returnType = "data.frame",
+                              keep = "treatment")
+stopifnot(!anyNA(sim_cohort$Cc))
+stopifnot(all(sim_cohort$Cc >= -1e-6 * max(sim_cohort$Cc)))
+```
+
+```{r vpc, fig.height = 4, fig.width = 7}
+sim_cohort |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95)
+  ) |>
+  ggplot(aes(time / 168, p50 / 1000)) +
+  geom_ribbon(aes(ymin = p05 / 1000, ymax = p95 / 1000), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time since first dose (weeks)", y = "Serum icodec (nmol/L)",
+       caption = "Median and 5th-95th percentile of IPRED, 230 U once weekly, 200 simulated participants.") +
+  theme_bw()
+```
+
+# PKNCA validation at steady state
+
+Week-10 steady-state NCA by diabetes type (AUClast over the 168 h dosing
+interval is AUCtau,SS). The paper reports no NCA of its own
+data, so the simulated dose-normalised exposures are compared with the
+clinical-pharmacology values the Discussion quotes for White participants in
+the earlier frequent-sampling studies (T1D: AUCtau,SS 12,525 (nmol h/L)/(U/kg),
+Cmax,SS 99.3 (nmol/L)/(U/kg); T2D: 12,748 and 105.8). Those are independent
+studies, so agreement within about 20% is the expectation, not a fit target.
+
+```{r pknca}
+conc_ss <- sim_cohort |>
+  dplyr::filter(time >= 1512, time <= 1680) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, treatment, time, Cc)
+dose_ss <- ev_cohort |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, treatment, time, amt)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id),
+  intervals = data.frame(start = 1512, end = 1680, auclast = TRUE, cmax = TRUE,
+                         tmax = TRUE, cmin = TRUE)
+))
+nca_res <- as.data.frame(nca_ss$result)
+summary(nca_ss)
+```
+
+```{r nca-compare}
+# Dose-normalise per U/kg: AUC [pmol h/L] / 1000 / (230 U / WT kg).
+dn <- nca_res |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::left_join(dplyr::select(cohort, id, WT), by = "id") |>
+  dplyr::mutate(dn = PPORRES / 1000 / (230 / WT)) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = exp(mean(log(dn))), .groups = "drop")
+
+published_dn <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax,
+  "T1D",      12525,   99.3,
+  "T2D",      12748,   105.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = dn,
+  reference = published_dn,
+  by = "treatment",
+  units = c(auclast = "(nmol*h/L)/(U/kg)", cmax = "(nmol/L)/(U/kg)"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated week-10 geometric means versus the White-participant values quoted in the Discussion of Kristensen 2026 (from separate clinical-pharmacology studies). * differs from reference by >20%.")
+
+cmp_chk <- dn |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published_dn, by = "treatment", suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(auc_pct = 100 * (auclast_sim / auclast_pub - 1),
+                cmax_pct = 100 * (cmax_sim / cmax_pub - 1))
+# Centre-of-distribution check against external studies: a unit or CL/F error
+# would move these by far more than 25%.
+stopifnot(abs(median(c(cmp_chk$auc_pct, cmp_chk$cmax_pct))) < 25)
+```
+
+The typical half-life implied by the full model, `log(2) * V/F / (CL/F)`, is
+`r round(log(2) * 9.79 / 0.0450)` h for the reference individual, in line
+with the 155-175 h steady-state half-lives quoted in the Discussion.
+
+# Reduced model (ESM Table S4)
+
+The reduced model keeps only effects whose 90% CI excluded 1 and fixes the
+others to 1. It is not packaged (the paper's results all use the full model);
+its estimates are listed for reference.
+
+| Parameter | Full model (Table S3) | Reduced model (Table S4) |
+|---|---|---|
+| CL/F (L/h) | 0.0450 | 0.0453 |
+| V/F (L) | 9.79 | 9.79 |
+| Age 65-74 / 18-64 y | 0.956 | 0.953 |
+| Age >= 75 / 18-64 y | 0.905 | 0.901 |
+| Male / female | 1.00 | 1.00 (fixed) |
+| T1D / T2D | 0.862 | 0.858 |
+| Asian (Japan) / White | 0.985 | 1.00 (fixed) |
+| Asian (China) / White | 1.01 | 1.00 (fixed) |
+| Asian (other) / White | 0.937 | 0.937 |
+| Black / White | 0.922 | 0.921 |
+| Hispanic / not | 1.02 | 1.00 (fixed) |
+| WT exponent on CL/F | 0.732 | 0.736 |
+| WT exponent on V/F | 0.703 | 0.703 |
+| Albumin exponent on CL/F | 0.25 | 0.247 |
+| Ab Q1 / Ab negative | 1.01 | 1.00 (fixed) |
+| Ab Q2 / Ab negative | 0.999 | 1.00 (fixed) |
+| Ab Q3 / Ab negative | 0.943 | 0.941 |
+| Ab Q4 / Ab negative | 0.828 | 0.827 |
+| IIV CL/F, V/F (CV%) | 19.5, 25.5 | 19.6, 25.5 |
+| Proportional error (CV%) | 27.7 | 27.7 |
+
+# Assumptions and deviations
+
+* **Median body weight (83.1 kg) is back-solved.** The paper normalises the
+  body-weight power terms by the analysis-population median but does not print
+  it (Table 4 gives the mean, 84.1 kg). Solving the closed-form Cmax for the
+  median from each of the two Discussion values (51,500 pmol/L at 55.8 kg and
+  30,700 pmol/L at 116.2 kg) gives 83.1 kg from both, independently.
+* **Median serum albumin is taken as 4.5 g/dL**, the printed mean (Table 4);
+  the median is not printed. With an exponent of 0.25, a 0.1 g/dL error in the
+  reference changes CL/F by about 0.6%.
+* **CL/F-V/F IIV correlation is omitted.** The Methods say the correlation was
+  estimated and needed, but its value is not printed in any table, so the two
+  etas are uncorrelated here. Simulated variability in the shape of the
+  profile (not in CL/F or CAverage) is affected.
+* **IIV variances** are computed from the reported CV% as
+  `omega^2 = log(1 + CV^2)`.
+* **Units.** Doses are in units (U) and concentrations in pmol/L, with
+  1 U = 6 nmol from the 4200 nmol/mL strength of the 700 U/mL formulation (as
+  in the `Lin_2026_icodec_onwards1` model); the Discussion Cmax check
+  confirms the factor.
+* **Serum albumin column.** The paper's albumin is in g/dL; the canonical
+  `ALB` column is g/L and is divided by 10 inside `model()`.
+* **Asian residence groups.** The paper splits Asian race by country of
+  residence. `REGION_JAPAN = 1` marks residence in Japan and `REGION_CHINA = 1`
+  residence in mainland China or Taiwan (the paper pools the two); both require
+  `RACE_ASIAN = 1`. Asian participants living elsewhere have `RACE_ASIAN = 1`
+  with both region flags 0. Small race groups and unreported race were pooled
+  with White, and unreported ethnicity with not Hispanic or Latino, as in the
+  paper.
+* **Antibody peak-titre band.** The four `ADA_PEAK_TITER_QUARTILE_*`
+  indicators carry the authors' own quartile banding of peak titre among
+  antibody-positive participants. The cut-point titres are not printed, so the
+  band cannot be computed from a titre column; it has to be supplied as data.
+  These columns are specific to this model and are defined by its
+  `covariateData` rather than by the shared covariate register, which is why
+  `checkModelConventions()` reports them as unregistered.
+* **Age** enters only through the paper's bands (18-64, 65-74, >= 75 years),
+  derived from `AGE` inside `model()`.
+* **Figure quantities not printed.** The body-weight and albumin quartiles of
+  Figure 1 and the albumin 5th/95th percentiles of Figure 2 are not printed;
+  the 5th/95th body-weight percentiles (Discussion) and the printed albumin
+  range are used instead. The figure images were not used for digitisation.
+* **Virtual cohort.** Covariates are drawn independently from the Table 4
+  marginals; all participants receive 230 U once weekly rather than the
+  titrated doses of the trials.
