@@ -13,6 +13,10 @@ Scire_2019_antimicrobial_resistance_withinhost_qsp <- function() {
     "into central when treatment starts, which in the paper is one day after the",
     "pathogen load first reaches the symptom threshold). Pathogen loads are",
     "counts; a host is infectious above 50 and symptomatic above 100 pathogens.",
+    "The default initial state is the paper's inoculum of 7 sensitive",
+    "pathogens; to start a host with another inoculum (for example 7 resistant",
+    "pathogens, the infection behind the recovery rate gamma_R) set pathogen0 = 0",
+    "and dose the inoculum into pathogen_sensitive or pathogen_resistant.",
     "This is the deterministic skeleton (paper Eq. 1) of the stochastic",
     "within-host layer the paper simulates with tau-leaping; no real drug,",
     "no data were fitted, no between-subject variability or residual error.",
@@ -29,12 +33,12 @@ Scire_2019_antimicrobial_resistance_withinhost_qsp <- function() {
 
   units <- list(
     time = "day",
-    dosing = "dimensionless dose level c (the paper's 'dose' axis, 0 to 1)",
+    dosing = "dimensionless dose level c into central (the paper's 'dose' axis, 0 to 1); pathogen count for an inoculum into a pathogen state",
     concentration = "dimensionless dose level c",
     pathogen = "count (number of pathogens in the host)",
     immune = "arbitrary units of immune response (paper states none)"
   )
-  dosing <- "central"
+  dosing <- c("central", "pathogen_sensitive", "pathogen_resistant")
 
   paper_specific_compartments <- c(
     "pathogen_sensitive",
@@ -66,13 +70,15 @@ Scire_2019_antimicrobial_resistance_withinhost_qsp <- function() {
       analyte = "drug-sensitive (wild-type) pathogen load, P_w",
       units = "count",
       specimen = "not applicable",
-      verified = TRUE
+      verified = TRUE,
+      notes = "Starts at pathogen0 (7). An inoculum may also be dosed here (amount in pathogens) with pathogen0 = 0."
     ),
     pathogen_resistant = list(
       analyte = "drug-resistant (mutant) pathogen load, P_m",
       units = "count",
       specimen = "not applicable",
-      verified = TRUE
+      verified = TRUE,
+      notes = "Starts at 0. A resistant-strain infection is started by dosing the inoculum (amount in pathogens) here with pathogen0 = 0."
     ),
     immune_response = list(
       analyte = "immune response, I",
