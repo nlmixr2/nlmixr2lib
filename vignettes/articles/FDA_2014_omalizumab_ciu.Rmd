@@ -93,9 +93,9 @@ Page numbers are PDF pages of the review package 103976Orig1s5211.
 | `lcl_complex` (CLC) | 0.444 L/day | Review PDF p.256 |
 | `lvc` (VX = VE) | 8.92 L | Review PDF p.256 |
 | `lvc_complex` (VC) | 5.79 L, fixed | Review PDF p.256; fixed per Oh 2023 Table 2 footnote a and Text S1 |
-| `lp_ige` (RE) | 289 ug/day | Review PDF p.256 |
-| `lkd0` (KD0) | 2.12 nM | Review PDF p.256 |
-| `alpha_kd` | 0.12 | Oh 2023 Table 2 (not in the review) |
+| `lkprod_ige` (RE) | 289 ug/day | Review PDF p.256 |
+| `lkd_omalizumab_ige_ref` (KD0) | 2.12 nM | Review PDF p.256 |
+| `pow_kd_omalizumab_ige_ratio` | 0.12 | Oh 2023 Table 2 (not in the review) |
 | `lka` | 0.92 1/day | Review PDF p.256 text |
 | `ltlag` | 0.060 day | Oh 2023 Table 2 (review Figure 5, p.255, names Tlag only) |
 | `cov_wt_cl` | 0.605 (shared by CLX, CLE, CLC) | Review PDF p.256; Text S1 `CLEWT = CLCWT = CLXWT` |
@@ -104,13 +104,13 @@ Page numbers are PDF pages of the review package 103976Orig1s5211.
 | `cov_conmed_h2ra_cl` | -0.0700 | Review PDF p.256 |
 | `cov_immunoglobulin_e_cl_ige` | -0.158 | Review PDF p.256 |
 | `cov_wt_vc` | 0.756 (shared by VX, VE, VC) | Review PDF p.256; Text S1 `VCWT = VXWT` |
-| `cov_wt_p_ige` | 0.514 | Review PDF p.256 |
-| `cov_immunoglobulin_e_p_ige` | 0.838 | Review PDF p.256 |
-| `cov_immunoglobulin_e_kd0` | -0.0780 | Review PDF p.256 |
+| `cov_wt_kprod_ige` | 0.514 | Review PDF p.256 |
+| `cov_immunoglobulin_e_kprod_ige` | 0.838 | Review PDF p.256 |
+| `cov_immunoglobulin_e_kd_omalizumab_ige_ref` | -0.0780 | Review PDF p.256 |
 | IIV CLX, VX, KD | 35%, 29%, 31% | Review PDF p.256 text; Oh 2023 Table 2 |
 | cov(CLX, VX) | 0.080 | Oh 2023 Table 2 |
 | IIV CLE, CLC, VC, ka | 6%, 49%, 47% (fixed), 122% | Oh 2023 Table 2 |
-| `expSd`, `expSd_totalIgE`, `expSd_freeIgE` | 0.24, 0.25, 0.43 | Oh 2023 Table 2 rows 'IIV omalizumab / total IgE / free IgE' (see Assumptions) |
+| `expSd`, `expSd_IgE_total`, `expSd_IgE_unbound` | 0.24, 0.25, 0.43 | Oh 2023 Table 2 rows 'IIV omalizumab / total IgE / free IgE' (see Assumptions) |
 | Binding quadratic, Kd = KD0 (XT/ET)^alpha, ODEs | n/a | Oh 2023 Methods equations and Text S1 `$DES` |
 | Initial total IgE = RE VE / CLE | n/a | Text S1 `A_0(3)` |
 | MW 150 / 190 kDa; 2.42 ng/IU | n/a | Text S1 `$PK` |
@@ -155,11 +155,11 @@ ev_typ <- dplyr::bind_rows(
   mutate(treatment = paste(amt[evid == 1][1], "mg Q4W"), .by = id)
 
 sim_typ <- as.data.frame(rxode2::rxSolve(mod_pk_typ, ev_typ, keep = "treatment"))
-stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$freeIgE))
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$IgE_unbound))
 
 trough_w12 <- sim_typ$Cc[sim_typ$treatment == "300 mg Q4W" & sim_typ$time == 84]
 trough_ss <- sim_typ$Cc[sim_typ$treatment == "300 mg Q4W" & sim_typ$time == 308]
-baseline_ige <- sim_typ$totalIgE[sim_typ$treatment == "300 mg Q4W" & sim_typ$time == 0]
+baseline_ige <- sim_typ$IgE_total[sim_typ$treatment == "300 mg Q4W" & sim_typ$time == 0]
 c(week12_trough_ug_mL = trough_w12, week12_over_steady_state = trough_w12 / trough_ss,
   baseline_total_ige_IU_mL = baseline_ige)
 ```
@@ -182,9 +182,9 @@ stopifnot(
 ```{r figure-typical-profiles}
 sim_typ |>
   filter(time <= 252) |>
-  select(time, treatment, Cc, totalIgE, freeIgE) |>
-  pivot_longer(c(Cc, totalIgE, freeIgE), names_to = "output") |>
-  mutate(output = factor(output, c("Cc", "totalIgE", "freeIgE"),
+  select(time, treatment, Cc, IgE_total, IgE_unbound) |>
+  pivot_longer(c(Cc, IgE_total, IgE_unbound), names_to = "output") |>
+  mutate(output = factor(output, c("Cc", "IgE_total", "IgE_unbound"),
     c("Total omalizumab (ug/mL)", "Total IgE (IU/mL)", "Free IgE (IU/mL)"))) |>
   ggplot(aes(time / 7, value, colour = treatment)) +
   geom_line() +
@@ -306,7 +306,7 @@ ev_cohort <- do.call(rbind, lapply(seq_len(nrow(cohort)), function(i) {
 }))
 
 sim_cohort <- as.data.frame(rxode2::rxSolve(mod_pk, ev_cohort, keep = "treatment"))
-stopifnot(!anyNA(sim_cohort$Cc), !anyNA(sim_cohort$freeIgE))
+stopifnot(!anyNA(sim_cohort$Cc), !anyNA(sim_cohort$IgE_unbound))
 ```
 
 ```{r figure-vpc}

@@ -93,7 +93,7 @@ FDA_2014_omalizumab_tmdd <- function() {
       specimen = "serum",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "IgE (total: free + omalizumab-bound)",
       units = "nmol",
       specimen = "serum",
@@ -118,8 +118,6 @@ FDA_2014_omalizumab_tmdd <- function() {
     notes = "The FDA review does not print the analysis population size. Counts are from Oh 2023 (Results and Table 1): the PK/PD fit used 756 of the 1030 patients in the four studies (773 in the dataset before outlier and baseline-IgE exclusions); demographics in Table 1 are for all 1030. The review names the studies Q4577g, Q4881g, Q4882g and Q4883g; Oh 2023 names them MYSTIQUE, ASTERIA I, ASTERIA II and GLACIAL."
   )
 
-  paper_specific_parameters <- c("alpha_kd")
-
   ini({
     # Reference patient: 80 kg, BMI 30 kg/m^2, baseline IgE 80 IU/mL,
     # anti-FcepsilonRI negative, no H2 antihistamine. All clearances and
@@ -129,9 +127,9 @@ FDA_2014_omalizumab_tmdd <- function() {
     lcl_complex <- log(0.444); label("Apparent clearance of omalizumab-IgE complex, CLC (L/day)") # FDA review p.256, CLC = 0.444*(BWT/80)^0.605
     lvc <- log(8.92); label("Apparent volume of free omalizumab and of free IgE, VX = VE (L)") # FDA review p.256, VX = VE = 8.92*(BWT/80)^0.756
     lvc_complex <- fixed(log(5.79)); label("Apparent volume of omalizumab-IgE complex, VC (L)") # FDA review p.256, VC = 5.79*(BWT/80)^0.756; Oh 2023 Table 2 footnote a 'fixed from phase II estimation'; Text S1 '5.79 FIX'
-    lp_ige <- log(289); label("Apparent IgE synthesis rate, RE (ug/day)") # FDA review p.256, RE = 289*(BWT/80)^0.514*(BIGE/80)^0.838
-    lkd0 <- log(2.12); label("Apparent binding (dissociation) constant at equal molar total omalizumab and total IgE, KD0 (nmol/L)") # FDA review p.256, KD0 = 2.12*(BIGE/80)^-0.0780
-    alpha_kd <- 0.12; label("Exponent of the total-omalizumab to total-IgE molar ratio in KD = KD0*(XT/ET)^alpha (unitless)") # not printed in the FDA review; Oh 2023 Table 2 'Alpha 0.12' and footnote b
+    lkprod_ige <- log(289); label("Apparent IgE synthesis rate, RE (ug/day)") # FDA review p.256, RE = 289*(BWT/80)^0.514*(BIGE/80)^0.838
+    lkd_omalizumab_ige_ref <- log(2.12); label("Apparent binding (dissociation) constant at equal molar total omalizumab and total IgE, KD0 (nmol/L)") # FDA review p.256, KD0 = 2.12*(BIGE/80)^-0.0780
+    pow_kd_omalizumab_ige_ratio <- 0.12; label("Exponent of the total-omalizumab to total-IgE molar ratio in KD = KD0*(XT/ET)^alpha (unitless)") # not printed in the FDA review; Oh 2023 Table 2 'Alpha 0.12' and footnote b
     lka <- log(0.92); label("Absorption rate constant, ka (1/day)") # FDA review p.256 'ka was 0.92 day-1'
     ltlag <- log(0.060); label("Absorption lag time, Tlag (day)") # FDA review p.255 Figure 5 names Tlag without a value; Oh 2023 Table 2 'Lag time, day 0.060'
 
@@ -142,9 +140,9 @@ FDA_2014_omalizumab_tmdd <- function() {
     cov_conmed_h2ra_cl <- -0.0700; label("H2 antihistamine effect on CLX, exp(theta*XH2) (unitless)") # FDA review p.256 e^(-0.0700*XH2)
     cov_immunoglobulin_e_cl_ige <- -0.158; label("Baseline-IgE exponent on CLE (unitless)") # FDA review p.256
     cov_wt_vc <- 0.756; label("Body-weight exponent shared by VX = VE and VC (unitless)") # FDA review p.256; control stream VCWT = VXWT
-    cov_wt_p_ige <- 0.514; label("Body-weight exponent on RE (unitless)") # FDA review p.256
-    cov_immunoglobulin_e_p_ige <- 0.838; label("Baseline-IgE exponent on RE (unitless)") # FDA review p.256
-    cov_immunoglobulin_e_kd0 <- -0.0780; label("Baseline-IgE exponent on KD0 (unitless)") # FDA review p.256
+    cov_wt_kprod_ige <- 0.514; label("Body-weight exponent on RE (unitless)") # FDA review p.256
+    cov_immunoglobulin_e_kprod_ige <- 0.838; label("Baseline-IgE exponent on RE (unitless)") # FDA review p.256
+    cov_immunoglobulin_e_kd_omalizumab_ige_ref <- -0.0780; label("Baseline-IgE exponent on KD0 (unitless)") # FDA review p.256
 
     # Between-subject variability. Oh 2023 Table 2 reports IIV as the square
     # root of the log-normal variance (abbreviations line), so omega^2 = (IIV/100)^2;
@@ -158,15 +156,15 @@ FDA_2014_omalizumab_tmdd <- function() {
     etalcl_complex ~ 0.2401 # Oh 2023 Table 2 CLC IIV 49% (not printed in the FDA review)
     etalvc_complex ~ fixed(0.224) # Oh 2023 Table 2 VC IIV 47% FIX; Text S1 '0.224 FIX ;6 VC'
     etalka ~ 1.4884 # Oh 2023 Table 2 ka IIV 122% (not printed in the FDA review)
-    etalkd0 ~ 0.0961 # KD IIV 31%: FDA review p.256 and Oh 2023 Table 2
+    etalkd_omalizumab_ige_ref ~ 0.0961 # KD IIV 31%: FDA review p.256 and Oh 2023 Table 2
 
     # Residual error: additive on the natural-log scale for each analyte
     # (Text S1 'Y=IPRE+EPS(n) ;Additive error model in log domain'). Oh 2023
     # Table 2 rows 'IIV omalizumab / total IgE / free IgE' (footnote c) are the
     # square roots of these three EPS variances. Not printed in the FDA review.
     expSd <- 0.24; label("Residual SD on the log scale, total omalizumab (unitless)") # Oh 2023 Table 2 'IIV omalizumab (%) 24'
-    expSd_totalIgE <- 0.25; label("Residual SD on the log scale, total IgE (unitless)") # Oh 2023 Table 2 'IIV total IgE (%) 25'
-    expSd_freeIgE <- 0.43; label("Residual SD on the log scale, free IgE (unitless)") # Oh 2023 Table 2 'IIV free IgE (%) 43'
+    expSd_IgE_total <- 0.25; label("Residual SD on the log scale, total IgE (unitless)") # Oh 2023 Table 2 'IIV total IgE (%) 25'
+    expSd_IgE_unbound <- 0.43; label("Residual SD on the log scale, free IgE (unitless)") # Oh 2023 Table 2 'IIV free IgE (%) 43'
   })
 
   model({
@@ -186,8 +184,8 @@ FDA_2014_omalizumab_tmdd <- function() {
     v_ige <- vc # VE = VX
     vc_complex <- exp(lvc_complex + etalvc_complex) * (WT / 80)^cov_wt_vc
     # RE in ug/day converted to nmol/day: ug * 1000 ng/ug / (190000 ng/nmol)
-    p_ige <- exp(lp_ige) * (WT / 80)^cov_wt_p_ige * (bige / 80)^cov_immunoglobulin_e_p_ige * 1000 / (mw_ige * 1000)
-    kd0 <- exp(lkd0 + etalkd0) * (bige / 80)^cov_immunoglobulin_e_kd0
+    kprod_ige <- exp(lkprod_ige) * (WT / 80)^cov_wt_kprod_ige * (bige / 80)^cov_immunoglobulin_e_kprod_ige * 1000 / (mw_ige * 1000)
+    kd_omalizumab_ige_ref <- exp(lkd_omalizumab_ige_ref + etalkd_omalizumab_ige_ref) * (bige / 80)^cov_immunoglobulin_e_kd_omalizumab_ige_ref
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 
@@ -195,8 +193,8 @@ FDA_2014_omalizumab_tmdd <- function() {
     # states from integration noise are floored at zero as in the control
     # stream ('IF (A(2).GE.0) XT = A(2)').
     xt <- max(central, 0)
-    et <- max(total_target, 0)
-    kd <- kd0 * (xt / et)^alpha_kd
+    et <- max(target_total, 0)
+    kd <- kd_omalizumab_ige_ref * (xt / et)^pow_kd_omalizumab_ige_ratio
 
     # Complex amount from the binding quadratic (Text S1 CT)
     s_bind <- kd * vc * v_ige / vc_complex + xt + et
@@ -210,23 +208,23 @@ FDA_2014_omalizumab_tmdd <- function() {
     alag(depot) <- tlag
     d/dt(central) <- ka * depot * 1000 / mw_omalizumab -
       (cl / vc) * free_omalizumab_amt - (cl_complex / vc_complex) * complex_amt
-    d/dt(total_target) <- p_ige - (cl_ige / v_ige) * free_ige_amt -
+    d/dt(target_total) <- kprod_ige - (cl_ige / v_ige) * free_ige_amt -
       (cl_complex / vc_complex) * complex_amt
 
     # Pretreatment total IgE at the model's own steady state (Text S1
     # 'A_0(3) = RE*VE/CLE'), so it follows baseline IgE through RE and CLE
     # rather than being set from the BIGE value itself.
-    total_target(0) <- p_ige * v_ige / cl_ige
+    target_total(0) <- kprod_ige * v_ige / cl_ige
 
     # Outputs. nmol/L * kDa = ng/mL; /1000 gives ug/mL for omalizumab
     # (the review reports troughs in ug/mL); /2.42 gives IU/mL for IgE
     # (Text S1 XTCE, ETCE, EFCE).
     Cc <- mw_omalizumab * (free_omalizumab_amt / vc + complex_amt / vc_complex) / 1000
-    totalIgE <- mw_ige * (free_ige_amt / v_ige + complex_amt / vc_complex) / ige_ng_per_iu
-    freeIgE <- mw_ige * (free_ige_amt / v_ige) / ige_ng_per_iu
+    IgE_total <- mw_ige * (free_ige_amt / v_ige + complex_amt / vc_complex) / ige_ng_per_iu
+    IgE_unbound <- mw_ige * (free_ige_amt / v_ige) / ige_ng_per_iu
 
     Cc ~ lnorm(expSd)
-    totalIgE ~ lnorm(expSd_totalIgE)
-    freeIgE ~ lnorm(expSd_freeIgE)
+    IgE_total ~ lnorm(expSd_IgE_total)
+    IgE_unbound ~ lnorm(expSd_IgE_unbound)
   })
 }

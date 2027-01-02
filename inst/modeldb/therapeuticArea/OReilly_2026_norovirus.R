@@ -37,31 +37,24 @@ OReilly_2026_norovirus <- function() {
   )
 
   # Each infection is delivered to both antibody states at the same time.
-  dosing <- c("ab_long", "ab_short")
+  dosing <- c("antibody_long", "antibody_short")
 
   # ab_long holds the permanent long-term antibody boost (does not wane);
   # ab_short holds the transient short-term boost that wanes exponentially.
   # Both are measured-variant-specific: the antigenic distance to the
   # measured variant scales the boost that each infection deposits.
-  paper_specific_compartments <- c("ab_long", "ab_short")
+  paper_specific_compartments <- c("antibody_long", "antibody_short")
 
-  paper_specific_parameters <- c(
-    "mu_long",
-    "mu_short",
-    "sigma_long",
-    "sigma_short",
-    "tau_imprint",
-    "kwane_short"
-  )
+  paper_specific_parameters <- c("boost_long", "boost_short", "kwane_short")
 
   compartmentData <- list(
-    ab_long = list(
+    antibody_long = list(
       analyte = "long-term (permanent) antibody boost against the measured GII.4 variant",
       units = "log2 IC50 blockade titre",
       specimen = "serum",
       verified = TRUE
     ),
-    ab_short = list(
+    antibody_short = list(
       analyte = "short-term (transient, exponentially waning) antibody boost against the measured GII.4 variant",
       units = "log2 IC50 blockade titre",
       specimen = "serum",
@@ -146,15 +139,15 @@ OReilly_2026_norovirus <- function() {
     # are exposed as typical values without fixed() so downstream users can
     # recalibrate (same convention as the QSP models). The observation error
     # is the only stochastic term.
-    mu_long <- 1.48
+    boost_long <- 1.48
     label("Long-term (permanent) homotypic antibody boost per infection, on the log2 IC50 blockade scale (unitless)") # Table 1 'mu_long' = 1.48 (1.27, 1.72)
-    mu_short <- 4.60
+    boost_short <- 4.60
     label("Short-term (transient) homotypic antibody boost per infection, on the log2 IC50 blockade scale (unitless)") # Table 1 'mu_short' = 4.60 (4.30, 4.90)
-    sigma_long <- 1.81
+    slope_crossreactivity_long <- 1.81
     label("Long-term cross-reactivity gradient; boost scales as exp(-sigma_long * antigenic distance) (unitless)") # Table 1 'sigma_long' = 1.81 (1.19, 2.56)
-    sigma_short <- 0.0163
+    slope_crossreactivity_short <- 0.0163
     label("Short-term cross-reactivity gradient; boost scales as exp(-sigma_short * antigenic distance) (unitless)") # Table 1 'sigma_short' = 0.0163 (0.00445, 0.0281)
-    tau_imprint <- 0.0630
+    slope_imprint <- 0.0630
     label("Immune imprinting: proportional decrease in boost per successive infection (fraction)") # Table 1 'tau' = 0.0630 (0.0125, 0.122)
     kwane_short <- 0.500
     label("Acute (short-term) waning rate of the transient boost, exponential on the log2 scale (1/year)") # Table 1 'omega' = 0.500 (0.439, 0.562)
@@ -166,27 +159,27 @@ OReilly_2026_norovirus <- function() {
   model({
     # Immune imprinting / antigenic seniority: each successive infection's
     # overall boost is suppressed by tau per prior infection (Eq s(k)).
-    s_k <- max(0, 1 - tau_imprint * N_PRIOR_INFECTIONS)
+    s_k <- max(0, 1 - slope_imprint * N_PRIOR_INFECTIONS)
 
     # Cross-reactivity gradients: boosting declines with antigenic distance to
     # the measured variant, exponentially on the log2 scale (exponential model,
     # Eqs d_l and d_s).
-    d_long <- exp(-sigma_long * ANTIGENIC_DISTANCE)
-    d_short <- exp(-sigma_short * ANTIGENIC_DISTANCE)
+    d_long <- exp(-slope_crossreactivity_long * ANTIGENIC_DISTANCE)
+    d_short <- exp(-slope_crossreactivity_short * ANTIGENIC_DISTANCE)
 
     # Long-term boost is permanent; short-term boost wanes exponentially with
     # time since infection (Eq w(k,t) = exp(-omega (t - k))).
-    d/dt(ab_long) <- 0
-    d/dt(ab_short) <- -kwane_short * ab_short
+    d/dt(antibody_long) <- 0
+    d/dt(antibody_short) <- -kwane_short * antibody_short
 
     # Each infection (unit bolus) deposits its scaled long- and short-term
     # boost. Bioavailability carries s(k), the homotypic boost magnitude, and
     # the antigenic cross-reactivity factor.
-    f(ab_long) <- s_k * mu_long * d_long
-    f(ab_short) <- s_k * mu_short * d_short
+    f(antibody_long) <- s_k * boost_long * d_long
+    f(antibody_short) <- s_k * boost_short * d_short
 
     # Predicted antibody landscape A_{i,j,t} against the measured variant.
-    nab_activity <- ab_long + ab_short
+    nab_activity <- antibody_long + antibody_short
     nab_activity ~ add(addSd)
   })
 }

@@ -86,8 +86,8 @@ element of each model, e.g.
 | Plaque ODE, TRT, initial condition, PET = A3 - SCALER | n/a | Supplementary Figure 9A |
 | `logitrbase_cdrsb` | -1.38 | Supplementary Table 2 theta Baseline (logit scale) |
 | `lkprog` | -4.75 (log 1/week) | Supplementary Table 2; Figure S9B SL = SL_cov * e^theta2 |
-| `lshape` | log(1) (fixed) | Supplementary Table 2; Figure S9B gamma fixed to 1 |
-| `ltau` | log(27.9) | Supplementary Table 2 Tau |
+| `lshape_richards` | log(1) (fixed) | Supplementary Table 2; Figure S9B gamma fixed to 1 |
+| `lprecision_cdrsb` | log(27.9) | Supplementary Table 2 Tau |
 | `limax` | log(0.386) | Supplementary Table 2 TRT |
 | `lcthres` | log(0.2 ug/mL) (fixed) | Supplementary Table 2 THRES = 200 (see *Assumptions*) |
 | `cov_taupet_low_imax`, `cov_taupet_high_imax` | 0.82, -1 (fixed) | Supplementary Table 2 'Effect tau group 1 / 2' |
@@ -608,7 +608,7 @@ cd_subj <- data.frame(
   id = seq_len(n_cd),
   WT = pmin(pmax(rnorm(n_cd, 73.7, 15), 31.8), 157),
   AGE = pmin(pmax(rnorm(n_cd, 73.9, 6), 59), 86),
-  T_DIAG_AD = pmin(rgamma(n_cd, shape = 1.5, rate = 1.5 / 1.4), 22.7),
+  T_DIAG_AD = pmin(rgamma(n_cd, shape_richards = 1.5, rate = 1.5 / 1.4), 22.7),
   APOE4_CARRIER = rbinom(n_cd, 1, 0.662),
   SCORE_MMSE_HIGH = rbinom(n_cd, 1, 0.2),
   TAUPET_LOW = as.integer(tau_grp == "low"),

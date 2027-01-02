@@ -67,7 +67,7 @@ Shen_2026_ad5ncov_ba1 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("bint", "bslope", "toffset")
+  paper_specific_parameters <- c("pow_time", "toffset")
 
   population <- list(
     species = "human",
@@ -93,23 +93,23 @@ Shen_2026_ad5ncov_ba1 <- function() {
     # Supplementary Table 1, power-law model, Omicron BA.1. log10 titer scale.
     toffset <- fixed(1)
     label("Offset constant c added to time after the booster and to the prime-boost interval before the log10 transform (day)") # Methods 'Model formulation': 'c, time offset constant (set to 1)'
-    bint <- 1.8560
+    rbase <- 1.8560
     label("Intercept of log10 titer, aerosolized Ad5-nCoV arm, at t = 0 and all covariates 0 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Intercept (beta0)' = 1.8560 (SE 0.1940)
-    bslope <- -0.4857
+    pow_time <- -0.4857
     label("Power-law decay exponent: slope of log10 titer on log10(t + 1), aerosolized Ad5-nCoV arm (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Time (beta1)' = -0.4857 (SE 0.0549)
-    cov_trt_ad5ncov_im_bint <- 0.3193
+    cov_trt_ad5ncov_im_rbase <- 0.3193
     label("Intramuscular Ad5-nCoV shift in the log10 titer intercept, paper beta2 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Vaccine 2 (beta2)' = 0.3193 (SE 0.1340)
-    cov_trt_coronavac_bint <- -1.2735
+    cov_trt_coronavac_rbase <- -1.2735
     label("Three-dose CoronaVac shift in the log10 titer intercept, paper beta3 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Vaccine 3 (beta3)' = -1.2735 (SE 0.1292)
-    cov_trt_ad5ncov_im_bslope <- -0.4467
+    cov_trt_ad5ncov_im_pow_time <- -0.4467
     label("Intramuscular Ad5-nCoV shift in the power-law decay exponent, paper beta4 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Time x Vaccine 2 (beta4)' = -0.4467 (SE 0.0658)
-    cov_trt_coronavac_bslope <- 0.2418
+    cov_trt_coronavac_pow_time <- 0.2418
     label("Three-dose CoronaVac shift in the power-law decay exponent, paper beta5 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Time x Vaccine 3 (beta5)' = 0.2418 (SE 0.0642)
-    cov_age_bint <- -0.0030
+    cov_age_rbase <- -0.0030
     label("Age effect on the log10 titer intercept, paper beta7 (1/year)") # Supp Table 1 Omicron BA.1 Power Law 'Age (beta7)' = -0.0030 (SE 0.0011)
-    cov_ad5_neutralizing_titer_bl_bint <- -0.0503
+    cov_ad5_neutralizing_titer_bl_rbase <- -0.0503
     label("Effect of log10 pre-existing Ad5 neutralizing-antibody titer on the log10 titer intercept, paper beta8 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Pre-existing Ad5 antibody (beta8)' = -0.0503 (SE 0.0155)
-    cov_dur_prime_boost_mo_bint <- 0.8408
+    cov_dur_prime_boost_mo_rbase <- 0.8408
     label("Effect of log10(prime-boost interval + 1) on the log10 titer intercept, paper beta9 (unitless)") # Supp Table 1 Omicron BA.1 Power Law 'Interval (beta9)' = 0.8408 (SE 0.1963)
 
     # The random intercept b0i and residual error were estimated (Supp Table 1
@@ -122,15 +122,15 @@ Shen_2026_ad5ncov_ba1 <- function() {
   model({
     # Methods 'Model formulation', power-law model (sex dropped by backward
     # elimination, Supp Table 1). t is days after the booster dose.
-    log10_titer <- bint +
-      cov_trt_ad5ncov_im_bint * TRT_AD5NCOV_IM +
-      cov_trt_coronavac_bint * TRT_CORONAVAC +
-      cov_age_bint * AGE +
-      cov_ad5_neutralizing_titer_bl_bint * log10(AD5_NEUTRALIZING_TITER_BL) +
-      cov_dur_prime_boost_mo_bint * log10(DUR_PRIME_BOOST_MO + toffset) +
-      (bslope +
-        cov_trt_ad5ncov_im_bslope * TRT_AD5NCOV_IM +
-        cov_trt_coronavac_bslope * TRT_CORONAVAC) *
+    log10_titer <- rbase +
+      cov_trt_ad5ncov_im_rbase * TRT_AD5NCOV_IM +
+      cov_trt_coronavac_rbase * TRT_CORONAVAC +
+      cov_age_rbase * AGE +
+      cov_ad5_neutralizing_titer_bl_rbase * log10(AD5_NEUTRALIZING_TITER_BL) +
+      cov_dur_prime_boost_mo_rbase * log10(DUR_PRIME_BOOST_MO + toffset) +
+      (pow_time +
+        cov_trt_ad5ncov_im_pow_time * TRT_AD5NCOV_IM +
+        cov_trt_coronavac_pow_time * TRT_CORONAVAC) *
         log10(t + toffset)
 
     nab_activity <- 10^log10_titer

@@ -48,16 +48,11 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
   # The JAGS coefficients beta.1[k] and beta.2[k] of the MBNMAdose
   # dpoly(degree = 2) dose-response, one pair per modality agent.
   paper_specific_parameters <- c(
-    "beta1_dancing",
-    "beta2_dancing",
-    "beta1_multicomponent",
-    "beta2_multicomponent",
-    "beta1_taichi",
-    "beta2_taichi",
-    "beta1_walking",
-    "beta2_walking",
-    "beta1_yoga",
-    "beta2_yoga"
+    "slope2_dancing",
+    "slope2_multicomponent",
+    "slope2_taichi",
+    "slope2_walking",
+    "slope2_yoga"
   )
 
   units <- list(
@@ -167,25 +162,25 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
     # D^2 (least-squares residual < 6e-8). The constant 0.1666276 is the S8
     # Table dose-0 row, identical for all five modalities, and is not part of
     # the fitted model (DR = 0 at dose 0; Methods 'E0 = 0'); see the vignette.
-    beta1_dancing <- 1.07031e-3
+    slope_dancing <- 1.07031e-3
     label("Linear coefficient of the dancing dose-response on the depressive-symptom SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S8 Table, Dancing rows
-    beta2_dancing <- -1.17357e-6
+    slope2_dancing <- -1.17357e-6
     label("Quadratic coefficient of the dancing dose-response on the depressive-symptom SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S8 Table, Dancing rows
-    beta1_multicomponent <- 2.12842e-3
+    slope_multicomponent <- 2.12842e-3
     label("Linear coefficient of the multicomponent-exercise dose-response on the depressive-symptom SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S8 Table, Multicomponent exercise rows
-    beta2_multicomponent <- -2.03027e-6
+    slope2_multicomponent <- -2.03027e-6
     label("Quadratic coefficient of the multicomponent-exercise dose-response on the depressive-symptom SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S8 Table, Multicomponent exercise rows
-    beta1_taichi <- -1.18823e-5
+    slope_taichi <- -1.18823e-5
     label("Linear coefficient of the Tai Chi dose-response on the depressive-symptom SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S8 Table, Tai Chi rows
-    beta2_taichi <- 4.04469e-7
+    slope2_taichi <- 4.04469e-7
     label("Quadratic coefficient of the Tai Chi dose-response on the depressive-symptom SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S8 Table, Tai Chi rows
-    beta1_walking <- 1.92659e-3
+    slope_walking <- 1.92659e-3
     label("Linear coefficient of the walking dose-response on the depressive-symptom SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S8 Table, Walking rows
-    beta2_walking <- -2.59722e-6
+    slope2_walking <- -2.59722e-6
     label("Quadratic coefficient of the walking dose-response on the depressive-symptom SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S8 Table, Walking rows
-    beta1_yoga <- -4.82225e-4
+    slope_yoga <- -4.82225e-4
     label("Linear coefficient of the yoga dose-response on the depressive-symptom SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S8 Table, Yoga rows
-    beta2_yoga <- 1.14880e-6
+    slope2_yoga <- 1.14880e-6
     label("Quadratic coefficient of the yoga dose-response on the depressive-symptom SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S8 Table, Yoga rows
 
     # Between-study SD of the relative effect, common to all modalities: S10
@@ -202,12 +197,12 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
   model({
     # One arm receives at most one modality, so at most one term is nonzero;
     # the control arm (all doses 0) gives an SMD of 0.
-    f_dancing <- beta1_dancing * DOSE_DANCING_METMINWK + beta2_dancing * DOSE_DANCING_METMINWK^2
-    f_multicomponent <- beta1_multicomponent * DOSE_MULTICOMPONENT_METMINWK +
-      beta2_multicomponent * DOSE_MULTICOMPONENT_METMINWK^2
-    f_taichi <- beta1_taichi * DOSE_TAICHI_METMINWK + beta2_taichi * DOSE_TAICHI_METMINWK^2
-    f_walking <- beta1_walking * DOSE_WALKING_METMINWK + beta2_walking * DOSE_WALKING_METMINWK^2
-    f_yoga <- beta1_yoga * DOSE_YOGA_METMINWK + beta2_yoga * DOSE_YOGA_METMINWK^2
+    f_dancing <- slope_dancing * DOSE_DANCING_METMINWK + slope2_dancing * DOSE_DANCING_METMINWK^2
+    f_multicomponent <- slope_multicomponent * DOSE_MULTICOMPONENT_METMINWK +
+      slope2_multicomponent * DOSE_MULTICOMPONENT_METMINWK^2
+    f_taichi <- slope_taichi * DOSE_TAICHI_METMINWK + slope2_taichi * DOSE_TAICHI_METMINWK^2
+    f_walking <- slope_walking * DOSE_WALKING_METMINWK + slope2_walking * DOSE_WALKING_METMINWK^2
+    f_yoga <- slope_yoga * DOSE_YOGA_METMINWK + slope2_yoga * DOSE_YOGA_METMINWK^2
 
     active <- 0
     if (DOSE_DANCING_METMINWK + DOSE_MULTICOMPONENT_METMINWK + DOSE_TAICHI_METMINWK +

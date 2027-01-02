@@ -24132,3 +24132,45 @@ greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvl_drug	reflection_vascul
 greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvl_sbcma	reflection_vascular_large_pore_sbcma	Large-pore vascular reflection coefficient (shed BCMA)
 greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvs_drug	reflection_vascular_small_pore_drug	Small-pore vascular reflection coefficient (antibody drug)
 greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvs_sbcma	reflection_vascular_small_pore_sbcma	Small-pore vascular reflection coefficient (shed BCMA)
+merged-after-naming		FDA_2014_omalizumab_tmdd	parameter	lp_ige	lkprod_ige	zero-order IgE production rate; Hayashi_2007_omalizumab names it lkprod_ige
+merged-after-naming		FDA_2014_omalizumab_tmdd	parameter	lkd0	lkd_omalizumab_ige_ref	kd <- kd0 * (xt/et)^alpha: the omalizumab-IgE dissociation constant at the reference ratio, as in Hayashi_2007_omalizumab
+merged-after-naming		FDA_2014_omalizumab_tmdd	parameter	alpha_kd	pow_kd_omalizumab_ige_ratio	kd <- kd0 * (xt/et)^alpha: exponent of the omalizumab:IgE ratio on Kd, as in Hayashi_2007_omalizumab
+merged-after-naming		FDA_2014_omalizumab_tmdd	state	total_target	target_total	binding state in full and last
+merged-after-naming		FDA_2014_omalizumab_tmdd	output	totalIgE	IgE_total	binding state in full and last
+merged-after-naming		FDA_2014_omalizumab_tmdd	output	freeIgE	IgE_unbound	binding state in full and last; unbound, not free
+merged-after-naming		Gueorguieva_2026_donanemab_cdrsb	parameter	lshape	lshape_richards	d/dt(cdrsb) <- kprog*cdrsb*(1-(cdrsb/max)^shape): the Richards shape, as in Conrado_2014_alzheimer and Bhagunde_2026_lecanemab_cdrsb
+merged-after-naming		Gueorguieva_2026_donanemab_cdrsb	parameter	ltau	lprecision_cdrsb	Beta(p*tau, (1-p)*tau): precision of the beta distribution of CDR-SB/18, as in Bhagunde_2026_lecanemab_cdrsb
+merged-after-naming		Cheng_2026_exercise_bdnf_mbma	parameter	beta1_exercise	slope_exercise	smd <- beta1*dose + beta2*dose^2: linear coefficient of the dose-response
+merged-after-naming		Cheng_2026_exercise_bdnf_mbma	parameter	beta2_exercise	slope2_exercise	smd <- beta1*dose + beta2*dose^2: quadratic coefficient, as slope2_<x> elsewhere
+merged-after-naming		Cheng_2026_exercise_depression_mbma	parameter	beta1_exercise	slope_exercise	smd <- beta1*dose + beta2*dose^2: linear coefficient of the dose-response
+merged-after-naming		Cheng_2026_exercise_depression_mbma	parameter	beta2_exercise	slope2_exercise	smd <- beta1*dose + beta2*dose^2: quadratic coefficient, as slope2_<x> elsewhere
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_dancing	slope_dancing	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_dancing	slope2_dancing	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_multicomponent	slope_multicomponent	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_multicomponent	slope2_multicomponent	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_taichi	slope_taichi	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_taichi	slope2_taichi	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_walking	slope_walking	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_walking	slope2_walking	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_yoga	slope_yoga	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_yoga	slope2_yoga	quadratic coefficient of that modality's dose-response
+merged-after-naming		OReilly_2026_norovirus	parameter	mu_long	boost_long	f(ab_long) <- s_k*mu_long*d_long: long-term antibody boost per infection
+merged-after-naming		OReilly_2026_norovirus	parameter	mu_short	boost_short	f(ab_short) <- s_k*mu_short*d_short: short-term antibody boost per infection
+merged-after-naming		OReilly_2026_norovirus	parameter	sigma_long	slope_crossreactivity_long	d_long <- exp(-sigma_long*distance): decline of the log boost per unit of antigenic distance
+merged-after-naming		OReilly_2026_norovirus	parameter	sigma_short	slope_crossreactivity_short	d_short <- exp(-sigma_short*distance): decline of the log boost per unit of antigenic distance
+merged-after-naming		OReilly_2026_norovirus	parameter	tau_imprint	slope_imprint	s_k <- max(0, 1 - tau*n_prior): proportional decrease of the boost per earlier infection; not a time
+merged-after-naming		OReilly_2026_norovirus	state	ab_long	antibody_long	antibody spelled out, as the antibody states elsewhere
+merged-after-naming		OReilly_2026_norovirus	state	ab_short	antibody_short	antibody spelled out, as the antibody states elsewhere
+merged-after-naming		Shen_2026_ad5ncov_ba1	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_ba1	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Shen_2026_ad5ncov_ba45	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_ba45	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Shen_2026_ad5ncov_delta	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_delta	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Shen_2026_ad5ncov_prototype	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_prototype	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Knopp_2026_nicotine	parameter	fa0	fa_min	fa <- fa0 + faspan/(1+exp(-slope*(pH-pH50))): lower asymptote of the fraction absorbed
+merged-after-naming		Knopp_2026_nicotine	parameter	faspan	fa_span	span of the fraction absorbed between its asymptotes
+merged-after-naming		Knopp_2026_nicotine	parameter	fapHslope	slope_ph_fa	logistic slope of the fraction absorbed on buccal pH
+merged-after-naming		Knopp_2026_nicotine	parameter	fapH50	ph50_fa	buccal pH at the half-maximal fraction absorbed
+merged-after-naming		Porcari_2026_pyruvate_mouse	parameter	lkmet	lkmet_pyruvate_lactate	d/dt(lactate) <- kmet*pyruvate: conversion constants are kmet_<from>_<to>

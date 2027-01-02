@@ -66,7 +66,7 @@ Shen_2026_ad5ncov_prototype <- function() {
     )
   )
 
-  paper_specific_parameters <- c("bint", "bslope", "toffset")
+  paper_specific_parameters <- c("pow_time", "toffset")
 
   population <- list(
     species = "human",
@@ -91,23 +91,23 @@ Shen_2026_ad5ncov_prototype <- function() {
     # Supplementary Table 1, power-law model, prototype strain. log10 titer scale.
     toffset <- fixed(1)
     label("Offset constant c added to time after the booster and to the prime-boost interval before the log10 transform (day)") # Methods 'Model formulation': 'c, time offset constant (set to 1)'
-    bint <- 3.6729
+    rbase <- 3.6729
     label("Intercept of log10 titer, aerosolized Ad5-nCoV arm, at t = 0 and all covariates 0 (unitless)") # Supp Table 1 prototype Power Law 'Intercept (beta0)' = 3.6729 (SE 0.2042)
-    bslope <- -0.8977
+    pow_time <- -0.8977
     label("Power-law decay exponent: slope of log10 titer on log10(t + 1), aerosolized Ad5-nCoV arm (unitless)") # Supp Table 1 prototype Power Law 'Time (beta1)' = -0.8977 (SE 0.0410); Table 3 decay rate -0.8977
-    cov_trt_ad5ncov_im_bint <- -1.0405
+    cov_trt_ad5ncov_im_rbase <- -1.0405
     label("Intramuscular Ad5-nCoV shift in the log10 titer intercept, paper beta2 (unitless)") # Supp Table 1 prototype Power Law 'Vaccine 2 (beta2)' = -1.0405 (SE 0.1034)
-    cov_trt_coronavac_bint <- -1.8146
+    cov_trt_coronavac_rbase <- -1.8146
     label("Three-dose CoronaVac shift in the log10 titer intercept, paper beta3 (unitless)") # Supp Table 1 prototype Power Law 'Vaccine 3 (beta3)' = -1.8146 (SE 0.1004)
-    cov_trt_ad5ncov_im_bslope <- 0.1459
+    cov_trt_ad5ncov_im_pow_time <- 0.1459
     label("Intramuscular Ad5-nCoV shift in the power-law decay exponent, paper beta4 (unitless)") # Back-calculated: Table 3 IM decay rate -0.7518 minus beta1 -0.8977 = 0.1459; Supp Table 1 prints -1.0405, a copy of beta2
-    cov_trt_coronavac_bslope <- 0.1611
+    cov_trt_coronavac_pow_time <- 0.1611
     label("Three-dose CoronaVac shift in the power-law decay exponent, paper beta5 (unitless)") # Back-calculated: Table 3 CoronaVac decay rate -0.7366 minus beta1 -0.8977 = 0.1611; Supp Table 1 prints -1.8146, a copy of beta3
-    cov_age_bint <- -0.0039
+    cov_age_rbase <- -0.0039
     label("Age effect on the log10 titer intercept, paper beta7 (1/year)") # Supp Table 1 prototype Power Law 'Age (beta7)' = -0.0039 (SE 0.0013)
-    cov_ad5_neutralizing_titer_bl_bint <- -0.0683
+    cov_ad5_neutralizing_titer_bl_rbase <- -0.0683
     label("Effect of log10 pre-existing Ad5 neutralizing-antibody titer on the log10 titer intercept, paper beta8 (unitless)") # Supp Table 1 prototype Power Law 'Pre-existing Ad5 antibody (beta8)' = -0.0683 (SE 0.0179)
-    cov_dur_prime_boost_mo_bint <- 1.4609
+    cov_dur_prime_boost_mo_rbase <- 1.4609
     label("Effect of log10(prime-boost interval + 1) on the log10 titer intercept, paper beta9 (unitless)") # Supp Table 1 prototype Power Law 'Interval (beta9)' = 1.4609 (SE 0.2287)
 
     # The random intercept b0i, random slope b1i and residual error were
@@ -120,15 +120,15 @@ Shen_2026_ad5ncov_prototype <- function() {
   model({
     # Methods 'Model formulation', power-law model (sex dropped by backward
     # elimination, Supp Table 1). t is days after the booster dose.
-    log10_titer <- bint +
-      cov_trt_ad5ncov_im_bint * TRT_AD5NCOV_IM +
-      cov_trt_coronavac_bint * TRT_CORONAVAC +
-      cov_age_bint * AGE +
-      cov_ad5_neutralizing_titer_bl_bint * log10(AD5_NEUTRALIZING_TITER_BL) +
-      cov_dur_prime_boost_mo_bint * log10(DUR_PRIME_BOOST_MO + toffset) +
-      (bslope +
-        cov_trt_ad5ncov_im_bslope * TRT_AD5NCOV_IM +
-        cov_trt_coronavac_bslope * TRT_CORONAVAC) *
+    log10_titer <- rbase +
+      cov_trt_ad5ncov_im_rbase * TRT_AD5NCOV_IM +
+      cov_trt_coronavac_rbase * TRT_CORONAVAC +
+      cov_age_rbase * AGE +
+      cov_ad5_neutralizing_titer_bl_rbase * log10(AD5_NEUTRALIZING_TITER_BL) +
+      cov_dur_prime_boost_mo_rbase * log10(DUR_PRIME_BOOST_MO + toffset) +
+      (pow_time +
+        cov_trt_ad5ncov_im_pow_time * TRT_AD5NCOV_IM +
+        cov_trt_coronavac_pow_time * TRT_CORONAVAC) *
         log10(t + toffset)
 
     nab_activity <- 10^log10_titer

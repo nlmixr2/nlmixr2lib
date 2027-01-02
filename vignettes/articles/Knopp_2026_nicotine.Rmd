@@ -64,10 +64,10 @@ metadata (`readModelDb("Knopp_2026_nicotine")()$population`).
 |----------------------|-------|-----------------|
 | `lthalf` (elimination half-life) | 120 min (2.0 h) | Eq. 1 / Table 1 "T1/2: 2.0 h" (refs 25-28; also ~2 h in-study) |
 | `lvc` (apparent Vd per kg) | 2.0 L/kg | Eq. 1 / Table 1 "Vd: 2.0 L/kg" (refs 25-28) |
-| `fa0` (lower asymptote of fraction absorbed) | 0.23 | Eq. 2 |
-| `faspan` (span of fraction absorbed) | 0.77 | Eq. 2 |
-| `fapHslope` (logistic slope on pH) | 4.1 | Eq. 2 |
-| `fapH50` (pH at half-maximal fraction absorbed) | 7.8 | Eq. 2 (~ nicotine pKa) |
+| `fa_min` (lower asymptote of fraction absorbed) | 0.23 | Eq. 2 |
+| `fa_span` (span of fraction absorbed) | 0.77 | Eq. 2 |
+| `slope_ph_fa` (logistic slope on pH) | 4.1 | Eq. 2 |
+| `ph50_fa` (pH at half-maximal fraction absorbed) | 7.8 | Eq. 2 (~ nicotine pKa) |
 | `d/dt(central)` one-compartment disposition | n/a | Eq. 1 (convolution kernel) |
 | `f(central) <- fa` (pH-dependent bioavailability) | n/a | Eq. 2 incorporated into Eq. 1 |
 | In vitro dissolution `amt` input | Fig. 1A | digitised by the maintainers from Figure 1A |

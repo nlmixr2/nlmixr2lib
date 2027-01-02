@@ -64,7 +64,7 @@ $\delta_{k,j}$ is the antigenic distance between the infecting variant `k` and
 the measured variant `j`, and $\omega$ is the acute-waning rate.
 
 The packaged model encodes this as two paper-specific states per measured
-variant: `ab_long` (permanent long-term boost, `d/dt = 0`) and `ab_short`
+variant: `antibody_long` (permanent long-term boost, `d/dt = 0`) and `antibody_short`
 (transient boost, `d/dt = -kwane_short * ab_short`). Each infection is a unit
 bolus into both states, scaled by bioavailability to
 $s(k)\,\mu_{\text{long}}\,e^{-\sigma_{\text{long}}\delta}$ and
@@ -80,11 +80,11 @@ map, exponential waning; the paper's primary model).
 
 | Parameter | Value (95% CrI) | Source |
 |-----------|-----------------|--------|
-| `mu_long` ($\mu_{\text{long}}$) | 1.48 (1.27, 1.72) | Table 1 |
-| `mu_short` ($\mu_{\text{short}}$) | 4.60 (4.30, 4.90) | Table 1 |
-| `sigma_long` ($\sigma_{\text{long}}$) | 1.81 (1.19, 2.56) | Table 1 |
-| `sigma_short` ($\sigma_{\text{short}}$) | 0.0163 (0.00445, 0.0281) | Table 1 |
-| `tau_imprint` ($\tau$) | 0.0630 (0.0125, 0.122) | Table 1 |
+| `boost_long` ($\mu_{\text{long}}$) | 1.48 (1.27, 1.72) | Table 1 |
+| `boost_short` ($\mu_{\text{short}}$) | 4.60 (4.30, 4.90) | Table 1 |
+| `slope_crossreactivity_long` ($\sigma_{\text{long}}$) | 1.81 (1.19, 2.56) | Table 1 |
+| `slope_crossreactivity_short` ($\sigma_{\text{short}}$) | 0.0163 (0.00445, 0.0281) | Table 1 |
+| `slope_imprint` ($\tau$) | 0.0630 (0.0125, 0.122) | Table 1 |
 | `kwane_short` ($\omega$) | 0.500 (0.439, 0.562) | Table 1 |
 | `addSd` ($\varepsilon$) | 1.12 (1.07, 1.17) | Table 1 |
 | $A_{i,j,t}$ (antibody landscape) | n/a | "Antibody kinetics model" eq. for $A_{i,j,t}$ |
@@ -139,7 +139,7 @@ build_history <- function(measured, infections) {
   # Two dose rows per infection (ab_long, ab_short) carrying the antigenic
   # distance to `measured` and the prior-infection count (rank - 1).
   doses <- infections[rep(seq_len(nrow(infections)), each = 2L), ]
-  doses$cmt <- rep(c("ab_long", "ab_short"), times = nrow(infections))
+  doses$cmt <- rep(c("antibody_long", "antibody_short"), times = nrow(infections))
   data.frame(
     id = 1L,
     time = doses$year,
@@ -153,10 +153,10 @@ build_history <- function(measured, infections) {
 
 closed_form <- function(measured, infections, t) {
   delta <- antigenic[infections$variant, measured]
-  s_k <- pmax(0, 1 - pars[["tau_imprint"]] * (infections$rank - 1L))
+  s_k <- pmax(0, 1 - pars[["slope_imprint"]] * (infections$rank - 1L))
   sum(s_k * (
-    pars[["mu_long"]] * exp(-pars[["sigma_long"]] * delta) +
-      pars[["mu_short"]] * exp(-pars[["sigma_short"]] * delta) *
+    pars[["boost_long"]] * exp(-pars[["slope_crossreactivity_long"]] * delta) +
+      pars[["boost_short"]] * exp(-pars[["slope_crossreactivity_short"]] * delta) *
         exp(-pars[["kwane_short"]] * (t - infections$year))
   ))
 }
@@ -172,7 +172,7 @@ chk <- lapply(variants, function(j) {
   ev <- rbind(
     build_history(j, infections),
     data.frame(
-      id = 1L, time = sample_year, amt = NA, evid = 0, cmt = "ab_long",
+      id = 1L, time = sample_year, amt = NA, evid = 0, cmt = "antibody_long",
       ANTIGENIC_DISTANCE = 0, N_PRIOR_INFECTIONS = 0
     )
   )
@@ -226,7 +226,7 @@ traj <- lapply(variants, function(j) {
   ev <- rbind(
     build_history(j, infections),
     data.frame(
-      id = 1L, time = grid, amt = NA, evid = 0, cmt = "ab_long",
+      id = 1L, time = grid, amt = NA, evid = 0, cmt = "antibody_long",
       ANTIGENIC_DISTANCE = 0, N_PRIOR_INFECTIONS = 0
     )
   )
@@ -268,7 +268,7 @@ single <- lapply(variants, function(infecting) {
     ev <- rbind(
       build_history(j, inf1),
       data.frame(
-        id = 1L, time = grid0, amt = NA, evid = 0, cmt = "ab_long",
+        id = 1L, time = grid0, amt = NA, evid = 0, cmt = "antibody_long",
         ANTIGENIC_DISTANCE = 0, N_PRIOR_INFECTIONS = 0
       )
     )

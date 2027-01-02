@@ -263,6 +263,8 @@ Gueorguieva_2026_donanemab_cdrsb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lshape_richards", "lprecision_cdrsb")
+
   ini({
     # Donanemab PK driver -- fixed at the Gueorguieva_2026_donanemab
     # estimates (Supplementary Table 1).
@@ -277,8 +279,8 @@ Gueorguieva_2026_donanemab_cdrsb <- function() {
     # CDR-SB disease progression (Supplementary Table 2; Supplementary Figure 9B)
     logitrbase_cdrsb <- -1.38; label("Typical baseline CDR-SB on the logit scale, BL = 18 * expit(.) (unitless)") # Supplementary Table 2: theta Baseline = -1.38 (95% CI -1.42, -1.33), logit scale
     lkprog <- -4.75; label("Log of the typical CDR-SB progression rate SL (1/week)") # Supplementary Table 2: 'theta rate of disease progression (week-1)' = -4.75 (95% CI -4.90, -4.60); Figure S9B SL = SL_cov * e^theta2
-    lshape <- fixed(log(1)); label("Richards shape gamma (unitless)") # Supplementary Table 2: 'theta Shape parameter' = 1; Figure S9B 'gamma = TVSHAPE (fixed to 1)'
-    ltau <- log(27.9); label("Precision of the beta distribution of CDR-SB/18, tau (unitless)") # Supplementary Table 2: Tau = 27.9 (95% CI 25.4, 31.6)
+    lshape_richards <- fixed(log(1)); label("Richards shape gamma (unitless)") # Supplementary Table 2: 'theta Shape parameter' = 1; Figure S9B 'gamma = TVSHAPE (fixed to 1)'
+    lprecision_cdrsb <- log(27.9); label("Precision of the beta distribution of CDR-SB/18, tau (unitless)") # Supplementary Table 2: Tau = 27.9 (95% CI 25.4, 31.6)
     limax <- log(0.386); label("Fractional inhibition of the progression rate while donanemab exceeds the threshold, TRT (fraction)") # Supplementary Table 2: TRT = 0.386 (95% CI 0.27, 0.49); Figure S9B EFF = EFF_cov * theta5
     lcthres <- fixed(log(0.2)); label("Serum donanemab threshold above which the treatment effect applies (ug/mL)") # Supplementary Table 2: THRES = 200, no CI (fixed); read as 200 ng/mL = 0.2 ug/mL (see vignette)
 
@@ -355,19 +357,19 @@ Gueorguieva_2026_donanemab_cdrsb <- function() {
       cov_taupet_high_logitrbase_cdrsb * TAUPET_HIGH +
       cov_trtph_delayed_start_logitrbase_cdrsb * TRTPH_DELAYED_START
     lbl <- tvbl_adj + etalogitrbase_cdrsb
-    shape <- exp(lshape)
+    shape_richards <- exp(lshape_richards)
 
     # Richards generalised logistic growth; A4 treated, A5 reference (PRED)
-    d/dt(cdrsb) <- (1 - trtpkeff) * kprog * cdrsb * (1 - (cdrsb / cdrsb_max)^shape)
-    d/dt(cdrsb_placebo) <- kprog * cdrsb_placebo * (1 - (cdrsb_placebo / cdrsb_max)^shape)
+    d/dt(cdrsb) <- (1 - trtpkeff) * kprog * cdrsb * (1 - (cdrsb / cdrsb_max)^shape_richards)
+    d/dt(cdrsb_placebo) <- kprog * cdrsb_placebo * (1 - (cdrsb_placebo / cdrsb_max)^shape_richards)
     cdrsb(0) <- cdrsb_max * expit(lbl)
     cdrsb_placebo(0) <- cdrsb_max * expit(tvbl_adj)
 
     # Beta regression: Y/18 ~ Beta(p * tau, (1 - p) * tau), p = A4/18
-    tau <- exp(ltau)
+    precision_cdrsb <- exp(lprecision_cdrsb)
     cdrsb_norm <- cdrsb / cdrsb_max
-    alpha_cdrsb <- cdrsb_norm * tau
-    beta_cdrsb <- (1 - cdrsb_norm) * tau
+    alpha_cdrsb <- cdrsb_norm * precision_cdrsb
+    beta_cdrsb <- (1 - cdrsb_norm) * precision_cdrsb
     cdrsb_norm ~ dbeta(alpha_cdrsb, beta_cdrsb)
   })
 }

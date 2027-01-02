@@ -62,7 +62,7 @@ Shen_2026_ad5ncov_ba45 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("bint", "bslope", "toffset")
+  paper_specific_parameters <- c("pow_time", "toffset")
 
   population <- list(
     species = "human",
@@ -89,17 +89,17 @@ Shen_2026_ad5ncov_ba45 <- function() {
     # log10 titer scale.
     toffset <- fixed(1)
     label("Offset constant c added to time after the booster before the log10 transform (day)") # Methods 'Model formulation': 'c, time offset constant (set to 1)'
-    bint <- 3.5671
+    rbase <- 3.5671
     label("Intercept of log10 titer, aerosolized Ad5-nCoV arm, at t = 0 and all covariates 0 (unitless)") # Supp Table 1 Omicron BA.4/5 Power Law 'Intercept (beta0)' = 3.5671 (SE 0.1498)
-    bslope <- -0.5769
+    pow_time <- -0.5769
     label("Power-law decay exponent: slope of log10 titer on log10(t + 1), aerosolized Ad5-nCoV arm (unitless)") # Supp Table 1 Omicron BA.4/5 Power Law 'Time (beta1)' = -0.5769 (SE 0.0293); Table 3 decay rate -0.5770
-    cov_trt_coronavac_bint <- -1.3826
+    cov_trt_coronavac_rbase <- -1.3826
     label("Three-dose CoronaVac shift in the log10 titer intercept, paper beta3 (unitless)") # Supp Table 1 Omicron BA.4/5 Power Law 'Vaccine 3 (beta3)' = -1.3826 (SE 0.1319)
-    cov_trt_coronavac_bslope <- 0.3744
+    cov_trt_coronavac_pow_time <- 0.3744
     label("Three-dose CoronaVac shift in the power-law decay exponent, paper beta5 (unitless)") # Supp Table 1 Omicron BA.4/5 Power Law 'Time x Vaccine 3 (beta5)' = 0.3744 (SE 0.0582)
-    cov_age_bint <- -0.0073
+    cov_age_rbase <- -0.0073
     label("Age effect on the log10 titer intercept, paper beta7 (1/year)") # Supp Table 1 Omicron BA.4/5 Power Law 'Age (beta7)' = -0.0073 (SE 0.0028)
-    cov_ad5_neutralizing_titer_bl_bint <- -0.0797
+    cov_ad5_neutralizing_titer_bl_rbase <- -0.0797
     label("Effect of log10 pre-existing Ad5 neutralizing-antibody titer on the log10 titer intercept, paper beta8 (unitless)") # Supp Table 1 Omicron BA.4/5 Power Law 'Pre-existing Ad5 antibody (beta8)' = -0.0797 (SE 0.0299)
 
     # The random intercept b0i and residual error were estimated (Supp Table 1
@@ -113,11 +113,11 @@ Shen_2026_ad5ncov_ba45 <- function() {
     # Methods 'Model formulation', power-law model (sex and the prime-boost
     # interval dropped by backward elimination, Supp Table 1). t is days
     # after the booster dose.
-    log10_titer <- bint +
-      cov_trt_coronavac_bint * TRT_CORONAVAC +
-      cov_age_bint * AGE +
-      cov_ad5_neutralizing_titer_bl_bint * log10(AD5_NEUTRALIZING_TITER_BL) +
-      (bslope + cov_trt_coronavac_bslope * TRT_CORONAVAC) * log10(t + toffset)
+    log10_titer <- rbase +
+      cov_trt_coronavac_rbase * TRT_CORONAVAC +
+      cov_age_rbase * AGE +
+      cov_ad5_neutralizing_titer_bl_rbase * log10(AD5_NEUTRALIZING_TITER_BL) +
+      (pow_time + cov_trt_coronavac_pow_time * TRT_CORONAVAC) * log10(t + toffset)
 
     nab_activity <- 10^log10_titer
     nab_activity ~ lnorm(expSd)

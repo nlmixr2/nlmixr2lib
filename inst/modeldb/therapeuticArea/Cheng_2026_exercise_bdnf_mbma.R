@@ -44,7 +44,7 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
 
   # The JAGS coefficients beta.1 and beta.2 of the MBNMAdose dpoly(degree = 2)
   # dose-response function; specific to this polynomial parameterisation.
-  paper_specific_parameters <- c("beta1_exercise", "beta2_exercise")
+  paper_specific_parameters <- c("slope2_exercise")
 
   units <- list(
     time = paste0(
@@ -123,9 +123,9 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
     # 0.1655695 + beta1 * D + beta2 * D^2 (least-squares residual < 3e-9).
     # The constant 0.1655695 is the S6 Table dose-0 row and is not part of the
     # fitted model (DR = 0 at dose 0; Methods 'E0 = 0'); see the vignette.
-    beta1_exercise <- 2.50221e-3
+    slope_exercise <- 2.50221e-3
     label("Linear coefficient of the quadratic exercise dose-response on the BDNF SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S6 Table posterior means
-    beta2_exercise <- -2.65652e-6
+    slope2_exercise <- -2.65652e-6
     label("Quadratic coefficient of the exercise dose-response on the BDNF SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S6 Table posterior means
 
     # Between-study SD of the relative effect: S10 Table B,
@@ -148,8 +148,8 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
       active <- 1
     }
 
-    bdnf_smd <- beta1_exercise * DOSE_EXERCISE_METMINWK +
-      beta2_exercise * DOSE_EXERCISE_METMINWK^2 +
+    bdnf_smd <- slope_exercise * DOSE_EXERCISE_METMINWK +
+      slope2_exercise * DOSE_EXERCISE_METMINWK^2 +
       eta_study_reff * active
     bdnf_smd ~ add(addSd_bdnf_smd)
   })

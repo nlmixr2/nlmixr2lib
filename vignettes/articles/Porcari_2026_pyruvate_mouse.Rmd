@@ -67,7 +67,7 @@ about 30%.
 | Backward rate $k_{LP}$ | 0 (omitted) | Methods 2.4.2 ('the backward rate constant, kLP, was set to zero') |
 | Pyruvate input | linearly interpolated forcing function | Methods 2.4.2 ('The continuous pyruvate signal was interpolated') |
 | Normalization | $M = M / (M_{Pyr} + M_{Lac})$ | Methods 2.4.2 |
-| `lkmet` ($k_{PL}$) | log(0.047) 1/s | Results 3.3; Figure 5 caption |
+| `lkmet_pyruvate_lactate` ($k_{PL}$) | log(0.047) 1/s | Results 3.3; Figure 5 caption |
 | `lkdecay` ($R_{1eff}$) | log(0.092) 1/s | Results 3.3; Figure 5 caption |
 | `addSd` | fixed(0) | not reported (unweighted least squares, Methods 2.4.2) |
 | $R_{1eff}$ initial value | 0.045 1/s | Results 3.3; formula in Methods 2.4.2 |
@@ -77,7 +77,7 @@ about 30%.
 ```{r model}
 mod <- readModelDb("Porcari_2026_pyruvate_mouse")
 mod_ui <- rxode2::rxode2(mod)
-kPL <- exp(mod_ui$theta[["lkmet"]])
+kPL <- exp(mod_ui$theta[["lkmet_pyruvate_lactate"]])
 R1eff <- exp(mod_ui$theta[["lkdecay"]])
 c(kPL = kPL, R1eff = R1eff)
 ```
@@ -298,9 +298,9 @@ sim |>
   published. The bootstrap 95% CIs are parameter uncertainty, not
   between-animal variability, so no IIV is encoded.
 - **Natural-scale estimates, log-scale parameters.** The paper reports $k_{PL}$
-  and $R_{1eff}$ on the natural scale; they are stored as `lkmet` and `lkdecay`
+  and $R_{1eff}$ on the natural scale; they are stored as `lkmet_pyruvate_lactate` and `lkdecay`
   and exponentiated in `model()`.
-- **Canonical names.** $k_{PL}$ is the metabolite-formation constant `kmet`,
+- **Canonical names.** $k_{PL}$ is the metabolite-formation constant `kmet_pyruvate_lactate`,
   $R_{1eff}$ the decay constant `kdecay`, and the lactate state the registered
   `lactate` compartment; here it holds a normalized hyperpolarized
   magnetization rather than a concentration. The pyruvate input is the

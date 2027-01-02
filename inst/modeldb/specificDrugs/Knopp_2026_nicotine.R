@@ -53,15 +53,15 @@ Knopp_2026_nicotine <- function() {
     notes = "Randomized 7-way crossover (7x7 Latin square); 34 randomized, 25 completed all procedures. Controlled 30-min single-pouch PK session after overnight abstinence, nicotine sampled 5 min before and 5-120 min after placement. Baseline-adjusted plasma nicotine. See Results 'Clinical study' and Table 1."
   )
 
-  paper_specific_parameters <- c("fa0", "faspan", "fapHslope", "fapH50")
+  paper_specific_parameters <- c("ph50_fa")
 
   ini({
     lthalf <- fixed(log(120)); label("Elimination half-life (min)") # Eq.1 / Table 1 'T1/2: 2.0 h' = 120 min (refs 25-28; T1/2 estimated from the clinical study was also ~2 h)
     lvc <- fixed(log(2.0)); label("Apparent volume of distribution per kg body weight (L/kg)") # Eq.1 / Table 1 'Vd: 2.0 L/kg' (refs 25-28)
-    fa0 <- fixed(0.23); label("Lower asymptote of the fraction absorbed (fraction)") # Eq.2 '0.23'
-    faspan <- fixed(0.77); label("Span of the fraction absorbed between the asymptotes (fraction)") # Eq.2 '0.77'
-    fapHslope <- fixed(4.1); label("Logistic slope of the fraction absorbed on buccal pH (unitless)") # Eq.2 '4.1' (per pH unit; pH is dimensionless)
-    fapH50 <- fixed(7.8); label("Buccal pH at the half-maximal fraction absorbed (unitless)") # Eq.2 '7.8' (pH value, ~ nicotine pKa 7.7-7.9)
+    fa_min <- fixed(0.23); label("Lower asymptote of the fraction absorbed (fraction)") # Eq.2 '0.23'
+    fa_span <- fixed(0.77); label("Span of the fraction absorbed between the asymptotes (fraction)") # Eq.2 '0.77'
+    slope_ph_fa <- fixed(4.1); label("Logistic slope of the fraction absorbed on buccal pH (unitless)") # Eq.2 '4.1' (per pH unit; pH is dimensionless)
+    ph50_fa <- fixed(7.8); label("Buccal pH at the half-maximal fraction absorbed (unitless)") # Eq.2 '7.8' (pH value, ~ nicotine pKa 7.7-7.9)
   })
 
   model({
@@ -72,7 +72,7 @@ Knopp_2026_nicotine <- function() {
     # of the dissolved-nicotine dose entering the central compartment. Nicotine is a
     # weak base (pKa ~7.8): as saliva pH rises the unionised fraction and buccal
     # permeability rise, so more of the dissolved dose is absorbed.
-    fa <- fa0 + faspan / (1 + exp(-fapHslope * (PH_BUCCAL - fapH50)))
+    fa <- fa_min + fa_span / (1 + exp(-slope_ph_fa * (PH_BUCCAL - ph50_fa)))
     f(central) <- fa
     d/dt(central) <- -kel * central
     Cc <- central / vc

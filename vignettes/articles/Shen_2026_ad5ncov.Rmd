@@ -98,8 +98,8 @@ model_arms <- list(
 | Power-law equation, `toffset` c = 1 | Methods, 'Model formulation' (power-law equation and 'c, time offset constant (set to 1)') |
 | Arm coding (Vaccine 1/2/3) | Table 2 |
 | Covariates retained (sex dropped everywhere, interval dropped for BA.4/5) | Supplementary Table 1 and its notes; Results, 'Determinants of neutralizing antibody waning' |
-| `bint`, `bslope`, `cov_*` (all four models) | Supplementary Table 1, Power Law columns, beta0-beta9 of each assay block |
-| Prototype `cov_trt_ad5ncov_im_bslope` = 0.1459, `cov_trt_coronavac_bslope` = 0.1611 | Back-calculated from Table 3 prototype power-law decay rates (-0.7518, -0.7366) minus beta1 (-0.8977); see Assumptions |
+| `rbase`, `pow_time`, `cov_*` (all four models) | Supplementary Table 1, Power Law columns, beta0-beta9 of each assay block |
+| Prototype `cov_trt_ad5ncov_im_pow_time` = 0.1459, `cov_trt_coronavac_pow_time` = 0.1611 | Back-calculated from Table 3 prototype power-law decay rates (-0.7518, -0.7366) minus beta1 (-0.8977); see Assumptions |
 | Random effects (prototype: intercept and slope; others: intercept only) | Methods, 'Model variables'; Supplementary Table 1 footnote (variances not reported) |
 | `expSd` = fixed(0) | Placeholder; only the conditional R^2 is reported (Table 3) |
 | Decay rates and half-lives for comparison | Table 3, power-law rows |
@@ -155,7 +155,7 @@ paper's power-law "half-life" (Methods, 'Half-life estimation') is
 slope_of <- function(key, im, cv) {
   p <- mods[[key]]$theta
   get0 <- function(nm) if (nm %in% names(p)) p[[nm]] else 0
-  p[["bslope"]] + im * get0("cov_trt_ad5ncov_im_bslope") + cv * get0("cov_trt_coronavac_bslope")
+  p[["pow_time"]] + im * get0("cov_trt_ad5ncov_im_pow_time") + cv * get0("cov_trt_coronavac_pow_time")
 }
 table3 <- data.frame(
   model = c(rep("prototype", 3), rep("delta", 2), rep("ba1", 3), rep("ba45", 2)),
@@ -282,7 +282,7 @@ predictions above.
   CoronaVac arms only; a subject from another arm falls to the reference arm
   of the model and is outside its data.
 * **Uncentred covariates.** Age, log10 Ad5 titer and log10(interval + 1) are
-  uncentred, so `bint` is the log10 titer at t = 0 for age 0, an Ad5 titer of
+  uncentred, so `rbase` is the log10 titer at t = 0 for age 0, an Ad5 titer of
   1 and a zero interval, and is not interpretable on its own. The Ad5 titer
   must be strictly positive.
 * **Table 1 age means.** The printed intramuscular-arm mean age (57.77 years)

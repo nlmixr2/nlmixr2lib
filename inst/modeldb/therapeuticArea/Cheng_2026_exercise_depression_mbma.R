@@ -45,7 +45,7 @@ Cheng_2026_exercise_depression_mbma <- function() {
 
   # The JAGS coefficients beta.1 and beta.2 of the MBNMAdose dpoly(degree = 2)
   # dose-response function; specific to this polynomial parameterisation.
-  paper_specific_parameters <- c("beta1_exercise", "beta2_exercise")
+  paper_specific_parameters <- c("slope2_exercise")
 
   units <- list(
     time = paste0(
@@ -127,9 +127,9 @@ Cheng_2026_exercise_depression_mbma <- function() {
     # 0.1646527 + beta1 * D + beta2 * D^2 (least-squares residual < 4e-8).
     # The constant 0.1646527 is the S7 Table dose-0 row and is not part of the
     # fitted model (DR = 0 at dose 0; Methods 'E0 = 0'); see the vignette.
-    beta1_exercise <- 6.20032e-4
+    slope_exercise <- 6.20032e-4
     label("Linear coefficient of the quadratic exercise dose-response on the depressive-symptom SMD per MET-min/week; MET is dimensionless (week/min)") # back-solved from S7 Table posterior means
-    beta2_exercise <- -4.41429e-7
+    slope2_exercise <- -4.41429e-7
     label("Quadratic coefficient of the exercise dose-response on the depressive-symptom SMD per (MET-min/week)^2; MET is dimensionless ((week/min)^2)") # back-solved from S7 Table posterior means
 
     # Between-study SD of the relative effect: S10 Table B,
@@ -152,8 +152,8 @@ Cheng_2026_exercise_depression_mbma <- function() {
       active <- 1
     }
 
-    depression_smd <- beta1_exercise * DOSE_EXERCISE_METMINWK +
-      beta2_exercise * DOSE_EXERCISE_METMINWK^2 +
+    depression_smd <- slope_exercise * DOSE_EXERCISE_METMINWK +
+      slope2_exercise * DOSE_EXERCISE_METMINWK^2 +
       eta_study_reff * active
     depression_smd ~ add(addSd_depression_smd)
   })

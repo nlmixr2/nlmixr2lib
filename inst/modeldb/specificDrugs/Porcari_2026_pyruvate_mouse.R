@@ -87,7 +87,7 @@ Porcari_2026_pyruvate_mouse <- function() {
     # Porcari 2026 Results 3.3 and Figure 5 caption: pooled least-squares fit of the lactate
     # signal across all 12 slab-dynamic datasets; 95% CIs from bootstrapping. The paper reports
     # natural-scale values; the log form is the canonical primary parameter.
-    lkmet <- log(0.047)
+    lkmet_pyruvate_lactate <- log(0.047)
     label("Pyruvate-to-lactate conversion rate constant kPL (1/s)") # Results 3.3 / Fig 5 caption 'kPL = 0.047 s-1 (95% CI = 0.038, 0.078)'
     lkdecay <- log(0.092)
     label("Effective lactate magnetization decay rate R1eff (1/s)") # Results 3.3 / Fig 5 caption 'R1,eff = 0.092 s-1 (95% CI = 0.057, 0.11)'
@@ -103,11 +103,11 @@ Porcari_2026_pyruvate_mouse <- function() {
     # rows (Methods 2.4.2: 'The continuous pyruvate signal was interpolated').
     linear(MAGNETIZATION_PYRUVATE)
 
-    kmet <- exp(lkmet)
+    kmet_pyruvate_lactate <- exp(lkmet_pyruvate_lactate)
     kdecay <- exp(lkdecay)
 
     # Methods 2.4.2: dM_Lac(t)/dt = kPL * M_Pyr(t) - R1eff * M_Lac(t), with kLP = 0.
-    d/dt(lactate) <- kmet * MAGNETIZATION_PYRUVATE - kdecay * lactate
+    d/dt(lactate) <- kmet_pyruvate_lactate * MAGNETIZATION_PYRUVATE - kdecay * lactate
     lactate(0) <- 0
 
     lactate ~ add(addSd)
