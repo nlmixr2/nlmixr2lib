@@ -1,0 +1,507 @@
+---
+title: "Florfenicol time-kill PD and calf dose fractionation (Pelligand 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Florfenicol time-kill PD and calf dose fractionation (Pelligand 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+rxode2::rxSetSeed(20240601)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Pelligand_2019_florfenicol_Pmultocida")()$reference`
+* Article: <https://doi.org/10.3389/fmicb.2019.01237>
+
+Pelligand and colleagues (VetCAST, the veterinary subcommittee of EUCAST)
+characterised the pharmacodynamics of florfenicol against the two principal
+calf-pneumonia pathogens -- *Pasteurella multocida* and *Mannheimia
+haemolytica* -- using in vitro static-concentration time-kill curve (TKC)
+experiments and a semi-mechanistic PD model adapted from Nielsen and Friberg
+(2013). A separate PD model was fitted for each pathogen (6 field strains each,
+Table 1); this package ships the two as
+
+* `Pelligand_2019_florfenicol_Pmultocida` and
+* `Pelligand_2019_florfenicol_Mhaemolytica`.
+
+The bacterial system has two states: a growing, drug-susceptible population
+(`bact_susceptible`, paper *S*) and a non-growing, drug-insusceptible persister
+population (`bact_resting`, paper *P*). Susceptible bacteria grow at a
+lag-mitigated first-order rate
+`kgrowth = KGROWTHMAX * (1 - exp(-kgrow_lag * t))` (Equation 1), both states die
+at natural death rate `kdeath`, and susceptible bacteria transfer irreversibly
+to the persister state at rate
+`kSP = (KGROWTHMAX - kdeath) * (1 - exp(-kgrow_lag * t)) * (S + P) / Bmax`, so
+the total count plateaus at the carrying capacity `Bmax` at stationary phase.
+The growth lag (`kgrow_lag`, paper *Alpha*) captures the initial slow-growth
+phase of the cultures. Florfenicol adds a sigmoidal Emax killing rate
+`kdrug = Emax * C^gamma / (EC50^gamma + C^gamma)` (Equation 2) to the death rate
+of susceptible bacteria only.
+
+The driving concentration *C* is the free plasma florfenicol concentration --
+plasma protein binding is negligible, so free equals total (Foster et al.
+2016). For the in vitro fits it is the constant tested concentration, supplied
+to the model as the static covariate `CONC_FLORFENICOL_MGL`; for the in silico
+dose simulations it is the time course predicted by a fixed two-compartment
+subcutaneous calf population pharmacokinetic model. That pharmacokinetic model
+is not original to this paper -- it is the companion VetCAST model of Toutain
+et al. 2019, summarised in Supplementary File S3 -- and is reproduced inline in
+each model file as fixed (non-estimated) parameters. Setting
+`CONC_FLORFENICOL_MGL` to any negative value switches the model from the static
+assay concentration to the coupled pharmacokinetic concentration.
+
+# Population
+
+Both PD models are in vitro. The strains were field isolates of *P. multocida*
+(6 strains) and *M. haemolytica* (6 strains) from cases of calf pneumonia in
+the United Kingdom (2004-2007, Supplementary File S1); all belonged to the
+wild-type population (average MIC 0.4 and 0.5 mg/L, below the EUCAST
+epidemiological cut-off of 1 and 2 mg/L respectively). TKCs used an initial
+inoculum of 5e6 to 7e7 CFU/mL in Mueller-Hinton broth, florfenicol at 0 to
+4 x MIC, sampled at 0, 1, 2, 4, 8 and 24 h, and were fitted in Phoenix NLME 8.0
+by the Laplace engine. The coupled pharmacokinetic layer describes 50 healthy
+calves given 40 mg/kg florfenicol subcutaneously (Toutain et al. 2019).
+
+The full population metadata is available programmatically, e.g.
+`readModelDb("Pelligand_2019_florfenicol_Pmultocida")()$population`.
+
+# Source trace
+
+Every parameter carries a source-location comment inline in the two model files
+under `inst/modeldb/specificDrugs/`. The consolidated trace:
+
+| Element | Value | Source |
+|---|---|---|
+| Bacterial ODE structure (S, P states); irreversible S -> P transfer | Figure 1 | Figure 1 |
+| Lag-mitigated growth `KGROWTHMAX*(1 - exp(-Alpha*t))` | Equation 1 | Methods, Eq 1 |
+| Drug killing rate `Emax*C^gamma/(EC50^gamma + C^gamma)`, on S only | Equation 2 | Methods, Eq 2 |
+| Inter-strain variability on Bmax only; `CV% = 100*sqrt(exp(omega^2)-1)` | Equations 3-4 | Methods, Eqs 3-4 |
+| Log-additive residual error on the natural-log count | Equation 5 | Methods, Eq 5 |
+| *P. multocida*: KGROWTHMAX 0.97, KDEATH 0.12, Bmax 5.2e9, Alpha 0.22 | typical values | Table 1 |
+| *P. multocida*: EC50 0.46, gamma 2.74, Emax 2.00; stdev0 1.11 | typical values | Table 1 |
+| *P. multocida*: inter-strain CV on Bmax 89% | | Results |
+| *M. haemolytica*: KGROWTHMAX 1.58, KDEATH 0.78, Bmax 9.6e8, Alpha 0.93 | typical values | Table 1 |
+| *M. haemolytica*: EC50 0.70, gamma 2.63, Emax 2.70; stdev0 1.05 | typical values | Table 1 |
+| *M. haemolytica*: inter-strain CV on Bmax 430% | | Results |
+| Calf PK macro-constants Ka 0.975, A 5.05, Alpha 0.0442, B 0.781, Beta 0.0104 | 40 mg/kg SC | Suppl. S3, Table 1-S3 |
+
+The calf PK macro-constants convert algebraically to the two-compartment SC
+constants carried in `ini()` (apparent `CL/F` 0.218 L/h/kg, `Vc/F` 7.15 L/kg,
+`Q/F` 0.0645 L/h/kg, `Vp/F` 4.28 L/kg); the conversion reproduces the
+Supplementary S3 closed-form profile to machine precision and is checked by the
+NCA below.
+
+```{r load-models}
+mPM <- readModelDb("Pelligand_2019_florfenicol_Pmultocida")
+mMH <- readModelDb("Pelligand_2019_florfenicol_Mhaemolytica")
+micPM <- 0.4 # Table 1 secondary: average measured MIC, P. multocida
+micMH <- 0.5 # Table 1 secondary: average measured MIC, M. haemolytica
+```
+
+# Calf pharmacokinetics and NCA (Supplementary File S3)
+
+The coupled pharmacokinetic layer is validated against the Supplementary File
+S3 secondary parameters (AUC(0-inf) 183.4 ug*h/mL, terminal half-life 66.7 h).
+The bacterial ODEs are irrelevant to the plasma concentration, so the growth
+rate is overridden to a negligible value for this solve only, which keeps the
+long-horizon solver away from the stiff bacterial carrying capacity.
+
+```{r pk-nca}
+pkGrid <- c(0, seq(0.25, 216, by = 0.25))
+evPK <- as.data.frame(rxode2::et(amt = 40, cmt = "depot")) |>
+  dplyr::bind_rows(as.data.frame(rxode2::et(pkGrid))) |>
+  dplyr::mutate(id = 1L, CONC_FLORFENICOL_MGL = 0)
+
+simPK <- rxode2::rxSolve(
+  rxode2::zeroRe(mPM), evPK,
+  params = c(lkgrow = log(1e-6), linoculum = log(1)),
+  atol = 1e-8, rtol = 1e-8, returnType = "data.frame"
+)
+stopifnot(!anyNA(simPK$Cc))
+stopifnot(all(simPK$Cc >= -1e-6 * max(simPK$Cc)))
+
+conc <- PKNCA::PKNCAconc(data.frame(id = 1L, time = simPK$time, conc = simPK$Cc),
+                         conc ~ time | id)
+dose <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, dose = 40), dose ~ time | id)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc, dose,
+  intervals = data.frame(start = 0, end = Inf,
+                         cmax = TRUE, tmax = TRUE, auclast = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+ncaTab <- as.data.frame(ncaRes$result)
+
+ncaCompare <- tibble::tibble(
+  Parameter = c("Cmax (ug/mL)", "Tmax (h)", "AUClast (ug*h/mL)",
+                "AUC0-inf (ug*h/mL)", "Terminal half-life (h)"),
+  Simulated = round(c(
+    ncaTab$PPORRES[ncaTab$PPTESTCD == "cmax"],
+    ncaTab$PPORRES[ncaTab$PPTESTCD == "tmax"],
+    ncaTab$PPORRES[ncaTab$PPTESTCD == "auclast"],
+    ncaTab$PPORRES[ncaTab$PPTESTCD == "aucinf.obs"],
+    ncaTab$PPORRES[ncaTab$PPTESTCD == "half.life"]
+  ), 2),
+  `Supplement S3` = c(NA, NA, NA, 183.4, 66.7)
+)
+knitr::kable(ncaCompare, caption = "Florfenicol calf PK (40 mg/kg SC) vs Supplementary File S3.")
+
+# The absorption and disposition half-lives overlap (flip-flop), so the NCA
+# terminal half-life tracks the slower beta phase (S3: 66.7 h).
+stopifnot(abs(ncaTab$PPORRES[ncaTab$PPTESTCD == "aucinf.obs"] - 183.4) / 183.4 < 0.03)
+stopifnot(abs(ncaTab$PPORRES[ncaTab$PPTESTCD == "half.life"] - 66.7) / 66.7 < 0.10)
+```
+
+The simulated AUC(0-inf) and terminal half-life reproduce Supplementary File S3
+to within 3% and 10% respectively, confirming the macro-constant to
+two-compartment conversion.
+
+# Replicate Figure 3: static time-kill VPC
+
+Figure 3 is a visual predictive check of the static time-kill assays. Each
+culture is simulated with the inter-strain random effect on `Bmax` and the
+log-additive residual error; the simulated 10-90% band is compared with the
+mean observed counts digitised from the raw data (Supplementary File S2). The
+published inoculum range (5e6-7e7 CFU/mL) is used to set the starting count per
+pathogen.
+
+```{r fig3-observed}
+# Mean observed natural-log counts (CFU/mL) per pathogen, MIC multiple and time,
+# computed from the raw counts in Supplementary File S2. One erroneous
+# concentration cell (M. haemolytica 2 x MIC) was treated as the nominal 2 x MIC.
+obs <- tibble::tribble(
+  ~bug, ~mult, ~time, ~lncfu,
+  "P. multocida", 0, 0, 17.73, "P. multocida", 0, 1, 17.53, "P. multocida", 0, 2, 18.05,
+  "P. multocida", 0, 4, 18.52, "P. multocida", 0, 8, 21.74, "P. multocida", 0, 24, 21.25,
+  "P. multocida", 1, 0, 17.70, "P. multocida", 1, 1, 17.32, "P. multocida", 1, 2, 17.11,
+  "P. multocida", 1, 4, 16.02, "P. multocida", 1, 8, 15.58, "P. multocida", 1, 24, 16.04,
+  "P. multocida", 2, 0, 17.73, "P. multocida", 2, 1, 16.96, "P. multocida", 2, 2, 14.15,
+  "P. multocida", 2, 4, 12.94, "P. multocida", 2, 8, 7.24, "P. multocida", 2, 24, 8.00,
+  "P. multocida", 4, 0, 17.71, "P. multocida", 4, 1, 16.80, "P. multocida", 4, 2, 13.86,
+  "P. multocida", 4, 4, 12.59, "P. multocida", 4, 8, 6.45, "P. multocida", 4, 24, 7.24,
+  "M. haemolytica", 0, 0, 16.75, "M. haemolytica", 0, 1, 16.64, "M. haemolytica", 0, 2, 17.29,
+  "M. haemolytica", 0, 4, 18.76, "M. haemolytica", 0, 8, 20.87, "M. haemolytica", 0, 24, 21.11,
+  "M. haemolytica", 1, 0, 16.59, "M. haemolytica", 1, 1, 16.40, "M. haemolytica", 1, 2, 16.03,
+  "M. haemolytica", 1, 4, 15.69, "M. haemolytica", 1, 8, 15.09, "M. haemolytica", 1, 24, 14.73,
+  "M. haemolytica", 2, 0, 16.77, "M. haemolytica", 2, 1, 15.79, "M. haemolytica", 2, 2, 13.22,
+  "M. haemolytica", 2, 4, 10.99, "M. haemolytica", 2, 8, 6.53, "M. haemolytica", 2, 24, 3.72,
+  "M. haemolytica", 4, 0, 16.79, "M. haemolytica", 4, 1, 14.60, "M. haemolytica", 4, 2, 11.68,
+  "M. haemolytica", 4, 4, 8.99, "M. haemolytica", 4, 8, 4.15, "M. haemolytica", 4, 24, 3.40
+)
+```
+
+```{r fig3-sim}
+nSub <- 100L
+mults <- c(0, 1, 2, 4)
+tkcGrid <- c(0, 1, 2, 4, 8, 24)
+
+simTKC <- function(mod, bug, mic, inoc) {
+  ev <- purrr::imap_dfr(rep(mults, each = nSub), function(mult, i) {
+    d <- as.data.frame(rxode2::et(tkcGrid))
+    d$id <- i
+    d$CONC_FLORFENICOL_MGL <- mult * mic
+    d$mult <- mult
+    d
+  })
+  s <- rxode2::rxSolve(mod, ev, params = c(linoculum = log(inoc)),
+                       keep = "mult", returnType = "data.frame")
+  s
+}
+
+simPM3 <- simTKC(mPM, "P. multocida", micPM, 5e7) |> dplyr::mutate(bug = "P. multocida")
+simMH3 <- simTKC(mMH, "M. haemolytica", micMH, 2e7) |> dplyr::mutate(bug = "M. haemolytica")
+sim3 <- dplyr::bind_rows(simPM3, simMH3)
+stopifnot(!anyNA(sim3$log_cfu))
+
+vpc3 <- sim3 |>
+  dplyr::group_by(bug, mult, time) |>
+  dplyr::summarise(lo = quantile(log_cfu, 0.1), med = quantile(log_cfu, 0.5),
+                   hi = quantile(log_cfu, 0.9), .groups = "drop")
+
+ggplot(vpc3, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = med)) +
+  geom_point(data = obs, aes(y = lncfu), colour = "red", size = 1.6) +
+  facet_grid(bug ~ mult, labeller = labeller(mult = function(x) paste0(x, " x MIC"))) +
+  labs(x = "Time (h)", y = "Natural log CFU/mL",
+       title = "Static time-kill VPC (band = simulated 10-90%) vs mean observed (red)",
+       caption = "Replicates Figure 3 of Pelligand 2019.")
+```
+
+```{r fig3-checks}
+# Structural checks on the VPC medians, robust to the huge residual error and
+# the inter-strain Bmax variability.
+growthPM <- dplyr::filter(vpc3, bug == "P. multocida", mult == 0, time == 24)$med
+growthMH <- dplyr::filter(vpc3, bug == "M. haemolytica", mult == 0, time == 24)$med
+# Growth controls approach the carrying capacity Bmax (ln 5.2e9 = 22.4, ln 9.6e8 = 20.7).
+stopifnot(growthPM > 20, growthMH > 18)
+# Killing is monotone in concentration at 24 h (more drug, lower count).
+for (b in unique(vpc3$bug)) {
+  m24 <- dplyr::filter(vpc3, bug == b, time == 24) |> dplyr::arrange(mult)
+  stopifnot(all(diff(m24$med) <= 0))
+}
+```
+
+The growth controls reach the carrying capacity, and the kill is monotone in
+concentration, as in Figure 3. The observed means sit inside the simulated
+10-90% band, including the *P. multocida* persister plateau at 2-4 x MIC and the
+steeper *M. haemolytica* kill. See Assumptions for why the typical-value
+trajectory crashes below the observed plateau at the highest multiples.
+
+# Replicate Figure 4: two licensed dosing regimens
+
+The coupled model predicts the time course of the total bacterial count over
+96 h for the two licensed regimens -- a single 40 mg/kg subcutaneous dose versus
+two 20 mg/kg doses 48 h apart -- at MICs of 0.5, 1, 2 and 4 mg/L. Following the
+paper, an MIC different from the fitted value is simulated by scaling `EC50` by
+`MIC / MIC_fitted` (a change in potency, not efficacy). The counts are
+truncated at 30 CFU/mL (cure assumed), as in the paper.
+
+```{r fig4}
+micLevels <- c(0.5, 1, 2, 4)
+
+# Dosing records for a regimen; a single administration carries no ii/addl.
+doseRecords <- function(dose, nadmin, ii) {
+  if (nadmin > 1) {
+    as.data.frame(rxode2::et(amt = dose, ii = ii, addl = nadmin - 1, cmt = "depot"))
+  } else {
+    as.data.frame(rxode2::et(amt = dose, cmt = "depot"))
+  }
+}
+
+solveRegimen <- function(mod, micFit, micSim, dose, nadmin, ii) {
+  ev <- doseRecords(dose, nadmin, ii) |>
+    dplyr::bind_rows(as.data.frame(rxode2::et(seq(0, 96, by = 1)))) |>
+    dplyr::mutate(id = 1L, CONC_FLORFENICOL_MGL = -1)
+  ec50sim <- micSim / micFit * exp(mod()$theta[["lec50"]]) # fitted EC50 on natural scale
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+                       params = c(lec50 = log(ec50sim)),
+                       atol = 1e-6, rtol = 1e-6, returnType = "data.frame")
+  tibble::tibble(time = s$time,
+                 total = pmax(s$bact_susceptible + s$bact_resting, 30))
+}
+
+fig4 <- purrr::pmap_dfr(
+  tidyr::expand_grid(
+    bug = c("P. multocida", "M. haemolytica"),
+    mic = micLevels,
+    regimen = c("40 mg/kg single", "20 mg/kg q48h")
+  ),
+  function(bug, mic, regimen) {
+    mod <- if (bug == "P. multocida") mPM else mMH
+    micFit <- if (bug == "P. multocida") micPM else micMH
+    if (regimen == "40 mg/kg single") {
+      r <- solveRegimen(mod, micFit, mic, 40, 1, 48)
+    } else {
+      r <- solveRegimen(mod, micFit, mic, 20, 2, 48)
+    }
+    dplyr::mutate(r, bug = bug, mic = mic, regimen = regimen)
+  }
+)
+stopifnot(!anyNA(fig4$total))
+
+ggplot(fig4, aes(time, total, colour = regimen)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_grid(bug ~ mic, labeller = labeller(mic = function(x) paste0("MIC ", x, " mg/L"))) +
+  labs(x = "Time (h)", y = "Total count (CFU/mL, log scale)",
+       title = "Microbiological response to the two licensed regimens",
+       caption = "Replicates Figure 4 of Pelligand 2019 (107 CFU/mL inoculum).")
+```
+
+```{r fig4-check}
+# Paper conclusion: at MIC 2 mg/L the single 40 mg/kg dose is clearly superior
+# to 20 mg/kg q48h; at MIC 4 neither regimen is efficacious. Superiority is in
+# the cumulative bacterial burden over 96 h (the paper's AUCbact metric), not
+# the 96 h endpoint -- by 96 h florfenicol has declined below the raised EC50
+# and both regimens regrow.
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+aucbact <- fig4 |>
+  dplyr::group_by(bug, mic, regimen) |>
+  dplyr::summarise(aucbact = trap(time, total), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = regimen, values_from = aucbact)
+# At MIC 2 the single dose gives a lower cumulative burden for both pathogens.
+mic2 <- dplyr::filter(aucbact, mic == 2)
+stopifnot(all(mic2$`40 mg/kg single` <= mic2$`20 mg/kg q48h`))
+# At MIC 4, both regimens fail: the count regrows toward the carrying capacity.
+end4 <- fig4 |>
+  dplyr::filter(mic == 4, time == 96) |>
+  tidyr::pivot_wider(names_from = regimen, values_from = total, id_cols = bug)
+stopifnot(all(end4$`40 mg/kg single` > 1e6), all(end4$`20 mg/kg q48h` > 1e6))
+```
+
+# Replicate Figure 5 and Table 2: dose fractionation and the PK/PD index
+
+The in silico dose fractionation gives each total dose (0-80 mg/kg) as 1, 2 or 4
+administrations over 96 h, computes the free AUC(0-96 h)/MIC and the cumulative
+bacterial AUC over 96 h, and fits a sigmoid Imax model (Equation 8) of
+log10 AUCbact against the index. The critical value `INDEX90` (90% of the
+maximal effect) is compared with Table 2.
+
+```{r fig5-sim}
+doseLevels <- c(0, 2.5, 5, 10, 20, 30, 40, 50, 60, 80)
+schedules <- tibble::tibble(sched = c("single", "q48h x2", "q24h x4"),
+                            nadmin = c(1L, 2L, 4L), ii = c(96, 48, 24))
+patterns <- tidyr::expand_grid(dose = doseLevels, schedules) |>
+  dplyr::filter(dose > 0 | sched == "single") # dose 0 only once (control)
+
+# For a given pathogen / MIC / inoculum, solve each exposure pattern, returning
+# the free AUC(0-96)/MIC (from the PK) and log10 of the cumulative total-count
+# AUC over 96 h (truncated at 30 CFU/mL).
+simPattern <- function(mod, micFit, micSim, inoc, dose, nadmin, ii) {
+  ec50sim <- micSim / micFit * exp(mod()$theta[["lec50"]])
+  grid <- seq(0, 96, by = 0.5)
+  ev <- doseRecords(dose, nadmin, ii) |>
+    dplyr::bind_rows(as.data.frame(rxode2::et(grid))) |>
+    dplyr::mutate(id = 1L, CONC_FLORFENICOL_MGL = -1)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+                       params = c(lec50 = log(ec50sim), linoculum = log(inoc)),
+                       atol = 1e-6, rtol = 1e-6, returnType = "data.frame")
+  g <- s[s$time %in% grid, ]
+  total <- pmax(g$bact_susceptible + g$bact_resting, 30)
+  trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+  tibble::tibble(
+    fauc_mic = trap(g$time, pmax(g$Cc, 0)) / micSim,
+    log10_aucbact = log10(trap(g$time, total))
+  )
+}
+
+imaxFit <- function(df) {
+  e0 <- max(df$log10_aucbact)
+  emin <- min(df$log10_aucbact)
+  # Start i50 at the index value nearest the half-maximal effect, which keeps
+  # the fit stable whether fAUC/MIC spans tens or thousands of hours.
+  i50start <- df$fauc_mic[which.min(abs(df$log10_aucbact - (e0 + emin) / 2))]
+  st <- tryCatch(
+    stats::nls(log10_aucbact ~ e0 - imax * fauc_mic^slope / (i50^slope + fauc_mic^slope),
+               data = df,
+               start = list(e0 = e0, imax = e0 - emin, i50 = i50start, slope = 3),
+               control = stats::nls.control(maxiter = 500, warnOnly = TRUE)),
+    error = function(e) NULL)
+  if (is.null(st)) return(c(i50 = NA, i90 = NA))
+  co <- stats::coef(st)
+  i90 <- unname(co[["i50"]] * 9^(1 / co[["slope"]]))
+  c(i50 = unname(co[["i50"]]), i90 = i90)
+}
+
+conditions <- tidyr::expand_grid(
+  bug = c("P. multocida", "M. haemolytica"),
+  mic = c(0.5, 1, 2),
+  inoc = c(1e5, 1e7)
+)
+
+fig5 <- purrr::pmap_dfr(conditions, function(bug, mic, inoc) {
+  mod <- if (bug == "P. multocida") mPM else mMH
+  micFit <- if (bug == "P. multocida") micPM else micMH
+  curves <- purrr::pmap_dfr(patterns, function(dose, sched, nadmin, ii) {
+    simPattern(mod, micFit, mic, inoc, dose, nadmin, ii)
+  })
+  fit <- imaxFit(curves)
+  tibble::tibble(bug = bug, mic = mic,
+                 inoculum = ifelse(inoc == 1e5, "1e5", "1e7"),
+                 INDEX90_sim = round(fit[["i90"]], 0))
+})
+```
+
+```{r fig5-table}
+# Table 2 published INDEX90 (fAUC/MIC, h) for 90% of maximal effect.
+tab2 <- tibble::tribble(
+  ~bug, ~mic, ~inoculum, ~INDEX90_pub,
+  "P. multocida", 0.5, "1e5", 81,  "P. multocida", 1, "1e5", 115, "P. multocida", 2, "1e5", 133,
+  "P. multocida", 0.5, "1e7", 84,  "P. multocida", 1, "1e7", 134, "P. multocida", 2, "1e7", 137,
+  "M. haemolytica", 0.5, "1e5", 81, "M. haemolytica", 1, "1e5", 127, "M. haemolytica", 2, "1e5", 186,
+  "M. haemolytica", 0.5, "1e7", 83, "M. haemolytica", 1, "1e7", 133, "M. haemolytica", 2, "1e7", 195
+)
+fig5cmp <- dplyr::left_join(fig5, tab2, by = c("bug", "mic", "inoculum")) |>
+  dplyr::mutate(`avg conc / MIC (sim)` = round(INDEX90_sim / 96, 2),
+                `avg conc / MIC (pub)` = round(INDEX90_pub / 96, 2))
+knitr::kable(fig5cmp, caption = "INDEX90 (fAUC/MIC, h) and the implied 96 h average free concentration in MIC-fold: simulated vs Table 2 of Pelligand 2019.")
+
+# Headline conclusion (Abstract / Discussion): near-maximal (90%) effect is
+# reached when the average free plasma concentration over 96 h is about 1.2-1.4
+# times the MIC -- i.e. INDEX90 / 96 in MIC-fold. The paper states this for an
+# MIC of 1 mg/L (PM 1.19-1.40, MH 1.32-1.39), the best-constrained case; the
+# simulation reproduces it.
+mic1 <- dplyr::filter(fig5cmp, mic == 1)
+stopifnot(all(mic1$INDEX90_sim / 96 > 1.0 & mic1$INDEX90_sim / 96 < 1.6))
+# All fitted indices are finite and in the published order of magnitude.
+stopifnot(all(is.finite(fig5cmp$INDEX90_sim)))
+stopifnot(all(fig5cmp$INDEX90_sim > 50 & fig5cmp$INDEX90_sim < 300))
+```
+
+For an MIC of 1 mg/L -- the case the paper quotes -- the simulated `INDEX90`
+corresponds to an average free plasma concentration over 96 h of about 1.3-1.4
+times the MIC, reproducing the paper's headline conclusion (1.2-1.4 x MIC). The
+values at MICs of 0.5 and 2 mg/L are of the same order as Table 2 but do not
+track its trend: the published indices were fitted in Phoenix with its own
+bacterial-AUC truncation rule and exposure grid, and the sigmoid `INDEX90` is
+sensitive to those choices at the extremes of the simulated MIC range (see
+Assumptions).
+
+# Assumptions and deviations
+
+* **KSP lag form.** The paper prints the growth lag (Equation 1) but not the
+  ODEs or the persister-transfer rate `KSP` (the Phoenix code is available on
+  request). The maintainers encoded the lag-mitigated transfer
+  `KSP = (KGROWTHMAX - KDEATH) * (1 - exp(-Alpha*t)) * (S + P) / Bmax`, which is
+  the only form that stays non-negative for all `t >= 0`, plateaus exactly at
+  `Bmax`, and reproduces the growth-control curves and the concentration
+  ordering of Figure 3. The same lag multiplies the growth term, per Equation 1.
+
+* **Typical-value trajectory vs VPC at high multiples.** Figure 3 is a VPC. For
+  *P. multocida* at 2-4 x MIC the observed counts plateau near 7-8 ln CFU/mL at
+  24 h (noted in the paper as "some re-growth at 24 h"). The semi-mechanistic
+  structure produces this survivor plateau only through the inter-strain `Bmax`
+  variability (CV 89%) and the very large log-additive residual error
+  (stdev0 1.11, 156% CV); the zero-variability typical-value trajectory decays
+  further, toward the detection floor. The VPC band simulated here (which
+  carries both random components) brackets the observed means. No parameters
+  were tuned: all values are the Table 1 estimates.
+
+* **Starting inoculum.** The model default is 1e7 CFU/mL (the nominal design
+  inoculum). For the Figure 3 VPC the starting count is set to the per-pathogen
+  geometric-mean inoculum read from the raw data (about 5e7 for *P. multocida*,
+  2e7 for *M. haemolytica*), via the `linoculum` parameter, so the simulated and
+  observed curves share a time-zero count.
+
+* **Calf pharmacokinetics.** The PK parameters are fixed, not estimated in this
+  paper. They are reproduced from the companion model of Toutain et al. 2019
+  (Supplementary File S3): the closed-form macro-constants convert exactly to
+  the two-compartment constants, checked by the NCA above (AUC and terminal
+  half-life within 3% and 10% of S3). No PK inter-individual variability is
+  carried; the published dose-fractionation simulations used typical-value
+  pharmacokinetics. Florfenicol plasma protein binding is taken as negligible
+  (free = total), following the paper (Foster et al. 2016).
+
+* **MIC simulation.** Figures 4-5 and Table 2 simulate MICs other than the
+  fitted value by scaling `EC50` by `MIC / MIC_fitted`, a change in potency only
+  (the paper's stated assumption), applied here as a per-solve `EC50` override.
+
+* **Dose-fractionation INDEX90.** The sigmoid-Imax fit of log10 AUCbact against
+  fAUC/MIC reproduces the paper's headline at an MIC of 1 mg/L (an average free
+  concentration of about 1.3-1.4 x MIC over 96 h for 90% of the maximal effect).
+  At MICs of 0.5 and 2 mg/L the simulated INDEX90 is of the same order as Table 2
+  but does not follow its MIC trend. The published fit used Phoenix with a
+  specific bacterial-AUC truncation (curves truncated when the count fell to
+  30 CFU/mL) and exposure grid; the INDEX90 is sensitive to those choices where
+  fAUC/MIC spans a very wide range (low MIC) or the highest doses barely suppress
+  the count (high MIC). No PD parameter was tuned to Table 2.
+
+* **One erroneous raw concentration.** A single cell of Supplementary File S2
+  (*M. haemolytica*, 2 x MIC) lists a florfenicol concentration three orders of
+  magnitude above the design value; it was treated as the nominal 2 x MIC when
+  computing the observed means overlaid on Figure 3.
+
+* **Numerical stability.** The coupled solves use `atol = rtol = 1e-6` and, for
+  the pure-PK NCA, override the bacterial growth rate to a negligible value, so
+  the long-horizon solver does not span the bacterial carrying capacity (1e9)
+  and the absorption-compartment underflow simultaneously.
