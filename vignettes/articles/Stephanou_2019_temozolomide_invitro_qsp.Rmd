@@ -1,0 +1,282 @@
+---
+title: "Temozolomide pH-dependent DNA-adduct QSP (Stephanou 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Temozolomide pH-dependent DNA-adduct QSP (Stephanou 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Stephanou_2019_temozolomide_invitro_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1002/prp2.454>
+* Upstream structural model (Ballesta 2014): <https://doi.org/10.1038/psp.2014.9>
+
+`r ui$description`
+
+This is a deterministic quantitative systems pharmacology model: there is no
+inter-individual variability and no residual-error model, and the states are
+intracellular reaction concentrations rather than measured plasma levels, so
+PKNCA is not the right validation target. The vignette instead reproduces the
+paper's published non-spatial in-vitro results (Figure 4): the extracellular
+temozolomide (TMZ) decay over extracellular pH, the intracellular DNA-adduct
+build-up in tumor and normal cells, and the cumulative-adduct (AUC)
+therapeutic-index surfaces that define the optimal pH window.
+
+# Population
+
+The non-spatial model describes a single cell bathed in a constant-pH medium.
+Transport, metabolism and the DNA-adduct formation rate were calibrated in
+Ballesta 2014 from TMZ / MTIC / AIC concentration-time data in buffer solutions
+(four pH values) and in U87 human glioma cell culture; the tumor-versus-normal
+intracellular-pH laws were compiled by Stephanou 2019 from four tumor cell types
+and the normal-cell physiological status point.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every `ini()` parameter carries an in-file comment pointing to its source
+(Stephanou 2019 Table 1 / Appendix A, or the Ballesta 2014 cell-culture column
+of Table 1). The table below maps the model equations and key values to their
+location.
+
+| Model element | Source |
+| --- | --- |
+| `d/dt(tmz_extra)`, `d/dt(tmz_intra)` | Eqs 1 (corrected, see Errata), 2 |
+| `d/dt(mtic)`, `d/dt(cation)`, `d/dt(adduct)` | Eqs 3, 4, 5 |
+| `kTe`, `kTi`, `kMi` (pH-dependent rates) | Eqs 6-7 |
+| `pHi` tumor law `0.4928 * pHe + 3.9226` | Eq 12, Figure 3 f(x) |
+| `pHi` normal law `pHe - 0.4` | Figure 3 g(x) |
+| `pT`, `pT2`, `vi_cell`, `vo_medium` | Table 1 (*), Appendix A Eqs A2-A3 |
+| `kT0`, `lambdaT`, `kM0`, `lambdaM`, `kcat` | Table 1; Ballesta 2014 buffer / cell-culture study |
+| `kadd = 1.81` | Ballesta 2014 Table 1 (cell culture); see Errata |
+| `tmz0 = 62` | Table 1 TMZ0 |
+
+# Simulation setup
+
+The system is an initial-value problem: TMZ is applied to the extracellular
+medium (`tmz_extra(0) = 62` umol/L) and the cell starts clean. Each "subject"
+is one combination of extracellular pH (`PH_MEDIUM`) and cell type
+(`CELL_TUMOR`), solved over 10 hours. The adduct state is in umol/L and is
+reported as nmol/L (x 1000), matching the source figures.
+
+```{r events}
+phe_levels <- c(5.8, 6.6, 7.4, 8.2, 9.0)
+grid <- seq(0, 10, by = 0.05)
+
+make_events <- function(combos) {
+  do.call(rbind, lapply(seq_len(nrow(combos)), function(i) {
+    data.frame(
+      id = i,
+      time = grid,
+      evid = 0,
+      PH_MEDIUM = combos$phe[i],
+      CELL_TUMOR = combos$cell[i]
+    )
+  }))
+}
+
+combos <- expand.grid(phe = phe_levels, cell = c(1, 0))
+ev <- make_events(combos)
+sim <- rxode2::rxSolve(ui, ev)
+sim <- dplyr::left_join(
+  as.data.frame(sim),
+  transform(combos, id = seq_len(nrow(combos))),
+  by = "id"
+)
+# No solver failures: every state must be finite.
+stopifnot(!anyNA(sim$adduct), !anyNA(sim$tmz_extra))
+sim$cell_label <- ifelse(sim$cell == 1, "Tumor", "Normal")
+sim$phe_label <- factor(sim$PH_MEDIUM, levels = phe_levels)
+sim$adduct_nM <- sim$adduct * 1000
+```
+
+# Figure 4A: extracellular TMZ decay
+
+Extracellular TMZ is stable at acidic pH and degrades quickly above
+physiological pH (complete degradation in under 2 hours for pH >= 8.2). Because
+the extracellular volume is large, the extracellular profile depends only on
+`PH_MEDIUM`, so the tumor and normal runs coincide here.
+
+```{r fig4a, fig.cap = "Replicates Figure 4A of Stephanou 2019."}
+ggplot(subset(sim, cell == 1), aes(time, tmz_extra, colour = phe_label)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Extracellular TMZ (umol/L)", colour = "pHe") +
+  theme_bw()
+```
+
+# Figure 4B-C: DNA adducts in tumor and normal cells
+
+At a given extracellular pH, tumor cells hold a less acidic intracellular pH
+than normal cells and therefore activate more TMZ into DNA adducts. At
+physiological pH (pHe = 7.4) the DNA-adduct concentration is several-fold higher
+in tumor than in normal cells.
+
+```{r fig4bc, fig.width = 8, fig.cap = "Replicates Figure 4B (tumor) and 4C (normal) of Stephanou 2019."}
+ggplot(sim, aes(time, adduct_nM, colour = phe_label)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~cell_label) +
+  labs(x = "Time (h)", y = "DNA adduct concentration (nmol/L)", colour = "pHe") +
+  theme_bw()
+```
+
+## Quantitative check against the published figure
+
+The digitised 10-hour DNA-adduct concentrations (nmol/L) read from Figure 4B-C
+are reproduced by the packaged model. A mis-transcribed rate, dose or unit would
+move these by tens of percent.
+
+```{r fig4bc_check}
+add10 <- sim %>%
+  dplyr::filter(time == 10) %>%
+  dplyr::select(cell_label, PH_MEDIUM, adduct_nM) %>%
+  tidyr::pivot_wider(names_from = cell_label, values_from = adduct_nM) %>%
+  dplyr::arrange(PH_MEDIUM)
+
+# Figure 4B-C digitised targets (nmol/L at 10 h).
+target_tumor <- c(12.6, 19.4, 12.6, 5.4, 2.3)
+target_normal <- c(0.7, 2.5, 3.8, 3.8, 3.8)
+
+chk <- add10 %>%
+  dplyr::mutate(
+    target_Tumor = target_tumor,
+    target_Normal = target_normal,
+    rel_Tumor = abs(Tumor - target_Tumor) / target_Tumor,
+    rel_Normal = abs(Normal - target_Normal) / target_Normal
+  )
+
+add10 %>%
+  dplyr::rename(
+    "pHe" = PH_MEDIUM,
+    "Tumor (nmol/L)" = Tumor,
+    "Normal (nmol/L)" = Normal
+  ) %>%
+  knitr::kable(digits = 2, caption = "Model DNA adducts at 10 h vs digitised Figure 4B-C.")
+
+# Structural: the packaged model reproduces the digitised figure to within a few
+# percent (the solve and the figure use the same equations).
+stopifnot(
+  all(chk$rel_Tumor < 0.05),
+  all(chk$rel_Normal < 0.06)
+)
+
+# Text claim: DNA adducts are several-fold higher in tumor than normal at
+# physiological pH (pHe = 7.4; the paper states ~3.5-fold).
+ratio_74 <- with(chk[chk$PH_MEDIUM == 7.4, ], Tumor / Normal)
+stopifnot(ratio_74 > 3, ratio_74 < 4)
+```
+
+# Figure 4D-E: cumulative-adduct therapeutic index
+
+The cumulative DNA damage over the exposure (area under the adduct
+concentration-time curve) is larger in tumor than in normal cells across a wide
+pH range. The tumor AUC peaks near physiological pH, and the tumor-minus-normal
+difference - the therapeutic advantage - peaks just below it, defining the
+optimal pH window the paper highlights (6.8-7.5).
+
+```{r fig4de, fig.width = 8, fig.cap = "Replicates Figure 4D (AUC) and 4E (tumor - normal AUC) of Stephanou 2019."}
+phe_fine <- seq(6, 9, by = 0.1)
+combos_fine <- expand.grid(phe = phe_fine, cell = c(1, 0))
+ev_fine <- make_events(combos_fine)
+sim_fine <- rxode2::rxSolve(ui, ev_fine)
+sim_fine <- dplyr::left_join(
+  as.data.frame(sim_fine),
+  transform(combos_fine, id = seq_len(nrow(combos_fine))),
+  by = "id"
+)
+stopifnot(!anyNA(sim_fine$adduct))
+
+trap_auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+auc <- sim_fine %>%
+  dplyr::group_by(cell, phe) %>%
+  dplyr::summarise(auc_nMh = trap_auc(time, adduct * 1000), .groups = "drop") %>%
+  dplyr::mutate(cell_label = ifelse(cell == 1, "Tumor", "Normal"))
+
+auc_wide <- auc %>%
+  dplyr::select(cell_label, phe, auc_nMh) %>%
+  tidyr::pivot_wider(names_from = cell_label, values_from = auc_nMh) %>%
+  dplyr::mutate(diff = Tumor - Normal)
+
+p1 <- ggplot(auc, aes(phe, auc_nMh, colour = cell_label)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "pHe", y = "DNA adduct AUC (nmol/L*h)", colour = NULL) +
+  theme_bw()
+p2 <- ggplot(auc_wide, aes(phe, diff)) +
+  geom_line(linewidth = 0.9, colour = "firebrick") +
+  labs(x = "pHe", y = "Tumor - Normal AUC (nmol/L*h)") +
+  theme_bw()
+print(p1)
+print(p2)
+```
+
+```{r fig4de_check}
+# Tumor AUC peaks near physiological pH (Figure 4D peak ~121 nmol/L*h at
+# pHe ~ 7.0); the tumor-minus-normal advantage peaks just below (Figure 4E peak
+# ~101 nmol/L*h at pHe ~ 6.8).
+peak_tumor <- auc_wide[which.max(auc_wide$Tumor), ]
+peak_diff <- auc_wide[which.max(auc_wide$diff), ]
+
+stopifnot(
+  peak_tumor$phe >= 6.8, peak_tumor$phe <= 7.2,
+  abs(peak_tumor$Tumor - 121) / 121 < 0.1,
+  peak_diff$phe >= 6.6, peak_diff$phe <= 7.0,
+  abs(peak_diff$diff - 101) / 101 < 0.1
+)
+```
+
+# Assumptions and deviations / Errata
+
+* **DNA-adduct formation rate `kadd`.** Stephanou 2019 Table 1 prints
+  `kadd = 0.005` h^-1, but that value is contradicted by the paper's own
+  main-results Figure 4B-E and by the upstream source the table cites. Figure 4
+  (and this vignette's reproduction of it) is matched only by `kadd = 1.81`
+  h^-1, the value reported in Ballesta 2014 Table 1 (cell-culture column, 0.33%
+  CV), so `kadd = 1.81` is used here. The printed `0.005` h^-1 does reproduce
+  Appendix Figure B1(D) (~0.022 nmol/L at 3 h), the cellular-automaton
+  validation plot; the main in-vitro results were produced with the Ballesta
+  1.81 h^-1 value. The maintainers did not correct the value silently - both are
+  recorded here.
+* **Corrected extracellular equation (Eq 1).** As printed, Eq 1 places the
+  conversion and decay terms on the wrong states and makes extracellular TMZ
+  diverge (to ~940 umol/L at 10 h). The physically consistent form - matching
+  the paper's own Eq 9, Figure 2C and Appendix B, and reproducing Figure 4A -
+  is used: `d/dt(tmz_extra) = (pT2/Vo) * tmz_intra - (pT/Vo + kT(pHe)) * tmz_extra`.
+* **Normal-cell intracellular-pH law.** The Methods prose writes the normal-cell
+  coefficients as `(a, b) = (1, 0.4)`, dropping the minus sign; the Figure 3
+  plot and caption give `pHi = 1.0 * pHe - 0.4`, which is what reproduces
+  Figure 4C and is used here. The law is stated valid only for pHe >= 7 (below
+  it, medium acidity is lethal to normal cells); the model computes it linearly
+  at any pHe, matching the normal-cell curves plotted across pHe 5.8-9 in
+  Figure 4C.
+* **Initial TMZ concentration.** The Results text states a 60 umol/L exposure;
+  Table 1 gives `TMZ0 = 62` umol/L, which is the value that reproduces Figure 4
+  and is used here.
+* **Omitted spatial layer.** The full paper couples this non-spatial 5-ODE model
+  to a 200 x 200 two-dimensional diffusion-reaction PDE and a cellular automaton
+  (Eqs 8-11, Figures 5-7), used for the in-vivo solid-tumor scenarios. That
+  spatial layer cannot be expressed in rxode2/nlmixr2 and is omitted; its
+  stationary-oxygen PDE parameters are in any case not numerically reported in
+  the paper. Only the self-contained non-spatial intracellular PK-PD model is
+  packaged here.
+* **Single-paper covariate.** `CELL_TUMOR` is defined by its `covariateData`
+  entry and is not added to the shared covariate register.
+* **No IIV / residual error.** The source reports neither for this non-spatial
+  layer; the model is deterministic.
