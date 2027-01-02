@@ -1,0 +1,451 @@
+---
+title: "Tofacitinib ointment in atopic dermatitis (Purohit 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tofacitinib ointment in atopic dermatitis (Purohit 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Purohit_2019_tofacitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Purohit_2019_tofacitinib"))$description`
+* Article: [J Clin Pharmacol 2019;59(6):811-820](https://doi.org/10.1002/jcph.1360) (open access, PMC6590358)
+* Supplement: Supporting Information (`JCPH-59-811-s001.docx`, Supplementary Table 1: pediatric and adult 5th, 50th, and 95th percentile allometric predictions)
+
+Because topical 2% (20 mg/g) tofacitinib ointment produces flat plasma
+concentration-time profiles across a twice-daily dosing interval, observed
+predose and postdose plasma concentrations represent the steady-state average
+concentration (`Cavg,SS`). Purohit et al. (2019) characterized systemic
+tofacitinib concentrations in adults with a zero-intercept linear mixed-effects
+model (`nlme`) against per-application ointment dose (Equation 5), and
+extrapolated to pediatric subjects (2-17 years) by allometric scaling of
+clearance with body weight (Equations 3 and 4). This is a static algebraic
+model with no ODE compartments and no dosing events: ointment dose per
+application (`DOSE`, mg of 2% ointment) and body weight (`WT`, kg) enter as
+covariates. Setting `WT = 70` kg recovers the fitted adult Equation 5
+identically; varying `WT` reproduces the pediatric and body-size extrapolations
+of Equations 3 and 4.
+
+# Population
+
+The adult linear mixed-effects model was fitted to pharmacokinetic and
+tube-weight ointment-usage data from phase 2a multisite randomized,
+double-blind, vehicle-controlled study A3921214 (NCT02001181) in adults with
+mild (Physician's Global Assessment [PGA] score = 2) or moderate (PGA = 3)
+atopic dermatitis and 2%-20% treatable body surface area (BSA) involvement
+(Methods, Study Design). Sixty-nine patients were randomized 1:1 to 2%
+tofacitinib ointment (n = 35) or matching vehicle (n = 34) applied twice daily
+for 4 weeks at a target application rate of 3 mg/cm^2.
+
+* **Pharmacokinetic sampling** (Methods, Pharmacokinetic Sampling; Results,
+  Plasma Concentrations of Tofacitinib): 136 measurable plasma concentrations
+  (LC-MS LLOQ 0.01 ng/mL, ULOQ 5 ng/mL) were obtained from 34 tofacitinib-arm
+  patients at week 2 and week 4 (predose median time after last dose 11.6 h,
+  range 8.4-23.6 h; postdose 0.6 h, range 0-1.8 h). Approximately 24% of
+  concentrations were >= 1 ng/mL, 64% were 0.1 to < 1 ng/mL, and 11% were
+  0.01 to < 0.1 ng/mL.
+* **Ointment usage and treated BSA** (Results, Ointment Usage and Application
+  Rates): 31 of the 34 PK patients had ointment-usage records from dispensed
+  and returned tube weights (3 missing due to unreturned tubes). Pooled across
+  day 1 to week 2 and week 2 to week 4, median (range) tofacitinib ointment
+  dose per application was 2,284 mg (388-10,981 mg), treated BSA was 978 cm^2
+  (317-3,385 cm^2; 2%-17% BSA), and application rate was 1.7 mg/cm^2
+  (0.4-13.4 mg/cm^2; mean 2.5 mg/cm^2 reported in Methods).
+* **Baseline demographics**: Age, weight, sex, and race distributions are not
+  tabulated in Purohit et al. (2019), which refers to the primary phase 2a
+  trial report (Bissonnette et al., *Br J Dermatol* 2016;175:902-911).
+* **Pediatric extrapolation** (Methods, Extrapolation of Concentrations to
+  Pediatric Populations): Ages 2-17 years using Centers for Disease Control and
+  Prevention (CDC) 5th, 50th, and 95th percentile height and weight charts,
+  Mosteller BSA, adult reference weight 70 kg, adult reference BSA 20,000 cm^2
+  (2.0 m^2), and adult oral tofacitinib clearance 26.7 L/h (which cancels in
+  the adult-to-pediatric clearance ratio).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Purohit_2019_tofacitinib"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Purohit_2019_tofacitinib.R` and collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `e0` (mean intercept, `alpha0`) | `fixed(0)` ng/mL | Table 1, Final Model Parameter Estimates (`alpha0 = 0 (Fixed)`); Model 4 (Final) |
+| `slope` (mean slope, `beta0`) | `0.0003` ng/mL/mg (95% CI 0.0002 to 0.0004) | Table 1, Final Model Parameter Estimates (`beta0`) |
+| `etaslope` (random slope variance, `Omega22^2`) | `4e-08` (ng/mL/mg)^2 (`SD = 0.0002`, 95% CI 0.0001 to 0.0003) | Table 1, Final Model Parameter Estimates (`Omega22 (ng/mL/mg), slope, SD = 0.0002`) |
+| `addSd` (additive residual error SD, `sigma`) | `0.3232` ng/mL (95% CI 0.2784 to 0.3752) | Table 1, Final Model Parameter Estimates (`sigma`) |
+| `cov_wt_cl` (allometric exponent on clearance) | `fixed(0.75)` (unitless) | Methods, Equation 3: `CL_ped = CL_adult * (Weight / 70)^0.75` |
+| Equation 1: ointment dose per application | `(dispensed - returned) / actual doses` (mg) | Methods, Equation 1 (covariate `DOSE`) |
+| Equation 2: application rate | `Ointment dose / Treated BSA` (mg/cm^2) | Methods, Equation 2 |
+| Equations 3-4: pediatric allometric scaling | `Cavg,SS,ped = Cavg,SS,adult * (Dose_ped / Dose_adult) * (WT / 70)^(-0.75)` | Methods, Equations 3 and 4 (assuming equal oral and topical bioavailability in adults and children) |
+| Equation 5: final linear mixed-effects model | `Concn_ij = alpha0 + (beta0 + beta_i) * OintDose_ij + eps_ij` | Results, Equation 5; Table 1 Model 4 (AIC 140.7; visit excluded in Model 3, LRT p = 0.5696) |
+
+# Typical-value verification against published tables
+
+```{r helpers}
+mod <- readModelDb("Purohit_2019_tofacitinib")
+
+# When random effects are zeroed for typical-value replication across multiple
+# scenarios, rxode2 emits a single warning ("multi-subject simulation without
+# 'omega'"); muffle only that warning while preserving any real errors.
+solve_typical <- function(model, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(model), events = events, returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+## Adult extrapolation at higher treated BSA (Table 2)
+
+Table 2 of Purohit et al. (2019) predicts mean adult `Cavg` across 50%-90%
+treated BSA (10,000-18,000 cm^2 for an average 70 kg adult with 20,000 cm^2
+total BSA) and ointment application rates of 1.5, 2, and 3 mg/cm^2.
+
+```{r table-2-check}
+tab2_ref <- tibble::tribble(
+  ~bsa_pct, ~bsa_cm2, ~rate_mg_cm2, ~published_cavg, ~pub_ci_low, ~pub_ci_high,
+  50,       10000,    1.5,           4.5,             3.4,         5.7,
+  60,       12000,    1.5,           5.4,             4.1,         6.9,
+  70,       14000,    1.5,           6.3,             4.7,         8.0,
+  80,       16000,    1.5,           7.2,             5.4,         9.2,
+  90,       18000,    1.5,           8.1,             6.1,        10.3,
+  50,       10000,    2.0,           6.0,             4.5,         7.6,
+  60,       12000,    2.0,           7.2,             5.4,         9.2,
+  70,       14000,    2.0,           8.4,             6.3,        10.7,
+  80,       16000,    2.0,           9.7,             7.2,        12.2,
+  90,       18000,    2.0,          10.9,             8.1,        13.7,
+  50,       10000,    3.0,           9.1,             6.8,        11.5,
+  60,       12000,    3.0,          10.9,             8.1,        13.7,
+  70,       14000,    3.0,          12.7,             9.5,        16.0,
+  80,       16000,    3.0,          14.5,            10.8,        18.3,
+  90,       18000,    3.0,          16.3,            12.2,        20.6
+) |>
+  mutate(
+    id = row_number(),
+    time = 0,
+    evid = 0L,
+    DOSE = bsa_cm2 * rate_mg_cm2,
+    WT = 70
+  )
+
+sim_tab2 <- solve_typical(
+  mod,
+  tab2_ref |> select(id, time, evid, DOSE, WT, bsa_pct, bsa_cm2, rate_mg_cm2),
+  keep = c("bsa_pct", "bsa_cm2", "rate_mg_cm2")
+)
+stopifnot(!anyNA(sim_tab2$Cc), nrow(sim_tab2) == nrow(tab2_ref))
+
+tab2_cmp <- tab2_ref |>
+  mutate(
+    packaged_cavg = sim_tab2$Cc,
+    pct_diff = 100 * (packaged_cavg - published_cavg) / published_cavg
+  )
+
+# All 15 cells match within ~1.1% (Table 1 prints slope rounded to 4 decimals,
+# 0.0003, vs the unrounded ~0.0003025 used inside Table 2).
+stopifnot(all(abs(tab2_cmp$pct_diff) < 2))
+
+tab2_cmp |>
+  select(bsa_pct, bsa_cm2, rate_mg_cm2, DOSE, packaged_cavg, published_cavg, pct_diff) |>
+  rename(
+    "Treated BSA (%)" = bsa_pct,
+    "Treated BSA (cm^2)" = bsa_cm2,
+    "Application rate (mg/cm^2)" = rate_mg_cm2,
+    "Ointment dose (mg)" = DOSE,
+    "Packaged Cavg (ng/mL)" = packaged_cavg,
+    "Purohit 2019 Table 2 (ng/mL)" = published_cavg,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value adult Cavg predictions vs. Purohit 2019 Table 2.")
+```
+
+## Pediatric allometric extrapolation (Table 3)
+
+Table 3 of Purohit et al. (2019) applies Equations 3 and 4 at 50% and 90%
+treated BSA (3 mg/cm^2 application rate) across ages 2-17 years using CDC 50th
+percentile height and weight (male 50th percentile weights reproduce the
+tabulated Mosteller BSAs and predicted `Cavg` values).
+
+```{r table-3-check}
+# CDC 2000 50th-percentile male weights (kg) at ages 2, 4, 6, 8, 10, 12, 17
+# years and adult reference weight 70 kg, paired with the ointment doses
+# printed in Purohit 2019 Table 3 (3 mg/cm^2 application rate).
+tab3_ref <- tibble::tribble(
+  ~bsa_stratum, ~age_label, ~age_yr, ~WT,  ~bsa_cm2, ~DOSE, ~published_cavg,
+  "50% BSA",    "2",         2,      12.7,  2772,     8317,  9.0,
+  "50% BSA",    "4",         4,      16.3,  3408,    10224,  9.2,
+  "50% BSA",    "6",         6,      20.7,  4085,    12256,  9.2,
+  "50% BSA",    "8",         8,      25.6,  4787,    14360,  9.2,
+  "50% BSA",    "10",       10,      32.0,  5562,    16686,  9.0,
+  "50% BSA",    "12",       12,      40.5,  6494,    19482,  8.8,
+  "50% BSA",    "17",       17,      64.4,  8876,    26628,  8.5,
+  "50% BSA",    "Adults",   18,      70.0, 10000,    30000,  9.1,
+  "90% BSA",    "2",         2,      12.7,  4990,    14971, 16.2,
+  "90% BSA",    "4",         4,      16.3,  6135,    18404, 16.6,
+  "90% BSA",    "6",         6,      20.7,  7353,    22060, 16.6,
+  "90% BSA",    "8",         8,      25.6,  8616,    25849, 16.5,
+  "90% BSA",    "10",       10,      32.0, 10011,    30034, 16.3,
+  "90% BSA",    "12",       12,      40.5, 11689,    35068, 15.9,
+  "90% BSA",    "17",       17,      64.4, 15977,    47930, 15.3,
+  "90% BSA",    "Adults",   18,      70.0, 18000,    54000, 16.3
+) |>
+  mutate(id = row_number(), time = 0, evid = 0L)
+
+sim_tab3 <- solve_typical(
+  mod,
+  tab3_ref |> select(id, time, evid, DOSE, WT, bsa_stratum, age_label),
+  keep = c("bsa_stratum", "age_label")
+)
+stopifnot(!anyNA(sim_tab3$Cc), nrow(sim_tab3) == nrow(tab3_ref))
+
+tab3_cmp <- tab3_ref |>
+  mutate(
+    packaged_cavg = sim_tab3$Cc,
+    pct_diff = 100 * (packaged_cavg - published_cavg) / published_cavg
+  )
+
+stopifnot(all(abs(tab3_cmp$pct_diff) < 2))
+
+tab3_cmp |>
+  select(bsa_stratum, age_label, WT, DOSE, packaged_cavg, published_cavg, pct_diff) |>
+  rename(
+    "Stratum" = bsa_stratum,
+    "Age (years)" = age_label,
+    "Reference weight (kg)" = WT,
+    "Ointment dose (mg)" = DOSE,
+    "Packaged Cavg (ng/mL)" = packaged_cavg,
+    "Purohit 2019 Table 3 (ng/mL)" = published_cavg,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Pediatric and adult allometric Cavg predictions vs. Purohit 2019 Table 3 (3 mg/cm^2).")
+```
+
+# Virtual cohort and stochastic simulation
+
+Original individual patient data are not publicly available. To replicate the
+fitted adult dose-concentration relationship (Figure 3B) and evaluate the
+inter-individual random slope (`SD = 0.0002` ng/mL/mg) and additive residual
+error (`SD = 0.3232` ng/mL), we simulate a virtual cohort of 200 adult patients
+(`WT = 70` kg) across the observed phase 2a ointment-dose range (388 to
+10,981 mg per application) and compare the simulated distribution against the
+population prediction line and the 12.4 ng/mL oral tofacitinib 5 mg BID
+10th-percentile threshold.
+
+```{r cohort-sim}
+set.seed(20190601)
+rxode2::rxSetSeed(20190601)
+
+# 200 virtual adults (at the 200/arm cap), each evaluated at a dose spanning
+# the observed adult phase 2a range (388-10,981 mg; median 2,284 mg) plus a
+# dense typical-value grid up to 11,000 mg for Figure 3B.
+n_sub <- 200L
+dose_obs_grid <- seq(400, 11000, length.out = n_sub)
+ev_adult_sto <- tibble(
+  id = seq_len(n_sub),
+  time = 0,
+  evid = 0L,
+  DOSE = dose_obs_grid,
+  WT = 70,
+  cohort = "Adult phase 2a range"
+)
+
+sim_adult_sto <- rxode2::rxSolve(
+  mod,
+  events = ev_adult_sto,
+  keep = c("cohort", "DOSE"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_adult_sto$Cc), !anyNA(sim_adult_sto$sim), nrow(sim_adult_sto) == n_sub)
+
+# Also simulate 200 adults at 50% treated BSA and 3 mg/cm^2 (DOSE = 30,000 mg)
+# to verify the stochastic cohort centre against the Table 2 typical value
+# (9.0 ng/mL from slope = 0.0003; published 9.1 ng/mL).
+ev_50bsa <- tibble(
+  id = seq_len(n_sub),
+  time = 0,
+  evid = 0L,
+  DOSE = 30000,
+  WT = 70,
+  cohort = "Adult 50% BSA (3 mg/cm^2)"
+)
+sim_50bsa <- rxode2::rxSolve(
+  mod,
+  events = ev_50bsa,
+  keep = c("cohort"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_50bsa$Cc), !anyNA(sim_50bsa$sim))
+
+# Theoretical mean is 9.0 ng/mL with population SD = sqrt((30000*0.0002)^2 +
+# 0.3232^2) = 6.01 ng/mL, so SE of the 200-subject mean is ~0.42 ng/mL. A 25%
+# envelope around 9.0 ng/mL (~5.3 SEs) holds across solver thread counts while
+# catching any order-of-magnitude dose or slope error.
+mean_50bsa <- mean(sim_50bsa$Cc)
+stopifnot(abs(mean_50bsa - 9.0) / 9.0 < 0.25)
+```
+
+# Replicate published figures
+
+```{r figure-3b, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3B of Purohit 2019: population prediction from Model 4
+# (Equation 5) vs. ointment dose over the observed phase 2a range, alongside
+# simulated individual observations and the published 95% slope CI band
+# (beta0 = 0.0003, 95% CI 0.0002 to 0.0004 ng/mL/mg).
+fig3b_line <- tibble(
+  id = seq_len(100L),
+  time = 0,
+  evid = 0L,
+  DOSE = seq(0, 11000, length.out = 100L),
+  WT = 70
+)
+fig3b_pred <- solve_typical(mod, fig3b_line, keep = "DOSE") |>
+  mutate(
+    ci_low = 0.0002 * DOSE,
+    ci_high = 0.0004 * DOSE
+  )
+
+ggplot(fig3b_pred, aes(x = DOSE, y = Cc)) +
+  geom_ribbon(aes(ymin = ci_low, ymax = ci_high), alpha = 0.2, fill = "#2b6cb0") +
+  geom_point(
+    data = sim_adult_sto,
+    aes(x = DOSE, y = sim),
+    alpha = 0.45,
+    size = 1.6,
+    colour = "#4a5568"
+  ) +
+  geom_line(colour = "#1a365d", linewidth = 0.9) +
+  labs(
+    x = "2% Tofacitinib Ointment Dose per Application (mg)",
+    y = "Systemic Tofacitinib Concentration (ng/mL)",
+    title = "Figure 3B - Model 4 Prediction vs. Ointment Dose (Adult Phase 2a Range)",
+    caption = paste(
+      "Replicates Figure 3B of Purohit 2019.",
+      "Solid line: typical-value prediction (slope = 0.0003 ng/mL/mg);",
+      "ribbon: Table 1 slope 95% CI (0.0002-0.0004 ng/mL/mg);",
+      "points: 200 simulated adults including random slope and residual error.",
+      sep = "\n"
+    )
+  )
+```
+
+```{r figure-extrapolation, fig.width = 7.5, fig.height = 4.5}
+# Visualizes the adult BSA extrapolation (Table 2) and pediatric allometric
+# extrapolation (Table 3) against the 12.4 ng/mL oral tofacitinib 5 mg BID
+# 10th-percentile concentration threshold.
+p_adult <- tab2_cmp |>
+  mutate(rate_label = paste0(rate_mg_cm2, " mg/cm^2")) |>
+  ggplot(aes(x = bsa_pct, y = packaged_cavg, colour = rate_label)) +
+  geom_hline(yintercept = 12.4, linetype = "dashed", colour = "#c53030") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_point(aes(y = published_cavg), shape = 1, size = 3.2) +
+  labs(
+    x = "Treated BSA (%)",
+    y = "Predicted Mean Cavg (ng/mL)",
+    colour = "Application rate",
+    title = "Adult Extrapolation Across Treated BSA (Table 2)",
+    caption = paste(
+      "Filled points/lines: packaged model; open circles: Purohit 2019 Table 2.",
+      "Dashed line: 12.4 ng/mL (10th percentile Cavg for oral tofacitinib 5 mg BID).",
+      sep = "\n"
+    )
+  )
+print(p_adult)
+```
+
+```{r figure-pediatric, fig.width = 7.5, fig.height = 4.5}
+tab3_plot <- tab3_cmp |>
+  mutate(age_fac = factor(age_label, levels = c("2", "4", "6", "8", "10", "12", "17", "Adults")))
+
+ggplot(tab3_plot, aes(x = age_fac, y = packaged_cavg, colour = bsa_stratum, group = bsa_stratum)) +
+  geom_hline(yintercept = 12.4, linetype = "dashed", colour = "#c53030") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.2) +
+  geom_point(aes(y = published_cavg), shape = 1, size = 3.5) +
+  labs(
+    x = "Age (years)",
+    y = "Predicted Mean Cavg (ng/mL)",
+    colour = "Treated BSA",
+    title = "Pediatric Allometric Extrapolation at 3 mg/cm^2 (Table 3)",
+    caption = paste(
+      "Filled points/lines: packaged model; open circles: Purohit 2019 Table 3.",
+      "Dashed line: 12.4 ng/mL (10th percentile Cavg for oral tofacitinib 5 mg BID).",
+      sep = "\n"
+    )
+  )
+```
+
+# Noncompartmental analysis
+
+This model has no time dimension and no concentration-time profile: it takes
+the per-application ointment dose (`DOSE`, mg) and body weight (`WT`, kg) and
+returns the steady-state average systemic tofacitinib concentration (`Cc`,
+representing `Cavg,SS` under the observed flat topical PK profile). Because no
+time-course concentration profile is generated, PKNCA noncompartmental
+analysis does not apply; validation is performed directly against all 15 adult
+extrapolation cells of Table 2 and all 16 pediatric/adult extrapolation rows of
+Table 3 above.
+
+# Assumptions and deviations
+
+* **Table 1 slope rounding vs. Tables 2 and 3.** Table 1 prints `beta0` to four
+  decimal places (`0.0003` ng/mL/mg). Back-calculation from Table 2 (e.g.,
+  9.1 ng/mL at 30,000 mg and 16.3 ng/mL at 54,000 mg) indicates that the
+  authors generated Tables 2 and 3 from the unrounded estimate of approximately
+  `0.0003025` ng/mL/mg. The packaged model uses the exact published Table 1
+  estimate (`0.0003`), producing a systematic -0.8% difference (all cells within
+  1.1%) relative to Tables 2 and 3.
+* **Unbounded Gaussian random slope and additive residual error.** Equation 5
+  was fitted with `nlme` on untransformed concentrations with a normally
+  distributed random slope (`beta_i ~ N(0, 0.0002^2)`) and additive residual
+  error (`sigma = 0.3232` ng/mL). Because `beta0 / SD = 1.5`, roughly 6.7% of
+  unconstrained individual draws yield a negative individual slope, and low-dose
+  residual draws can be negative. The packaged model reproduces Equation 5
+  faithfully without log-transforming or truncating the random effect; users
+  simulating individual concentrations for safety margins should keep this
+  feature of the published linear mixed-effects fit in mind.
+* **Unified encoding of Equations 3, 4, and 5.** The adult linear mixed-effects
+  model (Equation 5) did not include body weight as an estimated covariate. To
+  make the paper's pediatric and body-size extrapolations (Equations 3 and 4,
+  Table 3, and Supplementary Table 1) executable from the same model, `WT`
+  enters via `(WT / 70)^(-cov_wt_cl)` with `cov_wt_cl = fixed(0.75)`. Setting
+  `WT = 70` kg makes the allometric factor equal to 1 and reproduces Equation 5
+  and Table 2 identically. The adult oral clearance of 26.7 L/h cited in
+  Methods (plaque psoriasis, Ma et al. 2015) cancels identically in the
+  `CL_adult / CL_ped` ratio of Equation 4 and therefore does not appear as a
+  free parameter.
+* **Pediatric reference weights in Table 3 verification.** Purohit et al.
+  (2019) cite CDC 50th percentile height-for-age and weight-for-age charts
+  without tabulating the numerical weights alongside Table 3. CDC 2000 50th
+  percentile male weights (12.7, 16.3, 20.7, 25.6, 32.0, 40.5, and 64.4 kg at
+  ages 2, 4, 6, 8, 10, 12, and 17 years) match the Mosteller BSAs and reproduce
+  every Table 3 `Cavg` value to within 0.6%.
+* **Ointment mass vs. active drug mass.** The covariate `DOSE` carries the mass
+  of 2% tofacitinib **ointment** applied per dose in mg (1 mg ointment =
+  0.02 mg active tofacitinib), matching Equation 5 (`Oint Dose`) and Table 1
+  (`ng/mL/mg` of ointment). When building event tables that also contain an
+  `amt` column, place `amt` before `DOSE` because rxode2 matches event columns
+  case-insensitively.
+* **Excluded visit covariate.** Model 3 of Table 1 tested study visit (week 2
+  vs. week 4) as a categorical covariate (`LRT p = 0.5696`) and excluded it
+  from the final Model 4.
+* **Errata.** No correction or erratum notice was present in the PMC JATS
+  full-text XML source as of 2027-01-02 (offline check without live publisher
+  query).
