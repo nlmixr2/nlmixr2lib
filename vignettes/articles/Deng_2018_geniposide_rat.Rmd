@@ -1,0 +1,757 @@
+---
+title: "Geniposide indirect-response PGE2 in adjuvant arthritic rats (Deng 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Geniposide indirect-response PGE2 in adjuvant arthritic rats (Deng 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Deng_2018_geniposide_rat_60mgkg"))$reference`
+* Article: [Molecules 2018;23(5):987](https://doi.org/10.3390/molecules23050987) (PMCID: PMC6099731, PMID: 29695042)
+* Models packaged (three independent dose-group summaries from Table 4):
+  * `Deng_2018_geniposide_rat_30mgkg` -- 30 mg/kg/day low-dose group (n = 6 rats)
+  * `Deng_2018_geniposide_rat_60mgkg` -- 60 mg/kg/day middle/optimal-dose group (n = 6 rats)
+  * `Deng_2018_geniposide_rat_120mgkg` -- 120 mg/kg/day high-dose group (n = 6 rats)
+* Description (`60 mg/kg` reference model): `r rxode2::rxode(readModelDb("Deng_2018_geniposide_rat_60mgkg"))$description`
+
+Deng et al. (2018) established a knee-joint articular-cavity microdialysis system
+in Freund's complete adjuvant (FCA)-induced adjuvant arthritic (AA) rats to
+quantify unbound geniposide (GE) and prostaglandin E~2~ (PGE~2~) simultaneously
+by UHPLC-MS/MS after 7 days of oral geniposide administration (30, 60, or
+120 mg/kg/day). The authors summarized GE pharmacokinetics non-compartmentally
+(Table 3) and wrote a one-compartment oral PK equation (Equations 6-7) whose
+absorption rate constant (`K01`) was not reported. In contrast, the
+pharmacodynamic indirect-response (IDR) ODE (Equation 8, Dayneka Type I
+inhibition of PGE~2~ production) and all three of its structural parameters
+(`IC50`, `Kin`, `Kout`) are reported for each dose group in Table 4. The three
+models packaged here therefore implement the complete PD-only indirect-response
+layer driven by the time-varying articular-cavity dialysate geniposide
+concentration covariate `CONC_GENIPOSIDE_NGML` (ng/mL, converted inline to
+ug/mL to match `IC50`).
+
+# Population
+
+Specific pathogen-free male Sprague-Dawley rats (body weight 220 +/- 20 g;
+Methods 4.3-4.4) were acclimated for 1 week and randomly assigned to six groups
+of n = 6 rats each (36 rats total): blank control (saline), untreated AA model,
+positive control (*Tripterygium wilfordii* Hook F, GTW 40 mg/kg), and oral
+geniposide at 30 (low), 60 (middle/optimal), or 120 (high) mg/kg/day. Adjuvant
+arthritis was induced by a single intradermal injection of 100 uL FCA into the
+left hind paw. Rats received continuous intragastric gavage for 7 days; on day
+7, under 20% urethane anesthesia (0.6 mL/100 g IP), a 4 mm CMA12 microdialysis
+probe (20,000 Da cutoff) was implanted into the knee-joint articular cavity and
+perfused with Ringer's solution at 1 uL/min (in vivo relative loss ~40% over
+8 h, Figure 1; in vitro recovery 28.05% and release 29.07%, Tables 1-2). After
+1 h of post-implantation stabilization, hourly 60 uL dialysate samples were
+collected over 1-8 h post-dose and split for UHPLC-MS/MS quantification of GE
+(linear range 5-4000 ng/mL, Results 2.1) and PGE~2~ (linear range
+100-10,000 pg/mL, Results 2.2).
+
+The same population details are stored programmatically in each model's
+`population` metadata (e.g.
+`rxode2::rxode(readModelDb("Deng_2018_geniposide_rat_60mgkg"))$population`).
+
+# Source trace
+
+The per-parameter provenance is also recorded inline next to each `ini()` entry
+in `inst/modeldb/specificDrugs/Deng_2018_geniposide_rat_{30,60,120}mgkg.R`.
+Table 4 of Deng et al. (2018) summarizes individual rat fits from Phoenix
+WinNonlin 6.4 (n = 6 per group) as group mean +/- SD (with SE); parameter units
+are omitted in Table 4 and are verified below against Figures 2-5.
+
+```{r source-trace-table, echo = FALSE}
+source_trace <- tibble::tribble(
+  ~item, ~dose_30, ~dose_60, ~dose_120, ~source_location,
+  "Equation: d/dt(pge2) = kin * (1 - cp / (cp + ic50)) - kout * pge2", "Dayneka Type I (Imax = 1)", "Dayneka Type I (Imax = 1)", "Dayneka Type I (Imax = 1)", "Methods 4.8, Eq. 8 (parentheses corrected from printed 'Cp/Cp + IC50')",
+  "Initial condition: pge2(0) = kin / kout (pg/mL)", "539.95", "515.28", "514.68", "Baseline steady state implied by Eq. 8 at Cp = 0; matches AA model baseline in Fig. 3 (~510-540 pg/mL)",
+  "IC50 (ug/mL; stored as lic50 = log(IC50))", "0.74 +/- 0.23 (SE 0.10)*", "2.62 +/- 0.44 (SE 0.18)", "1.81 +/- 0.40 (SE 0.17)", "Table 4 (units omitted; verified as ug/mL against Figs. 2-5)",
+  "Kin (pg/mL/h; stored as lkin = log(Kin))", "523.75 +/- 390.79 (SE 159.54)*", "556.5 +/- 170.94 (SE 69.78)*", "272.78 +/- 103.67 (SE 42.32)", "Table 4 (units omitted; verified as pg/mL/h against Fig. 3)",
+  "Kout (1/h; stored as lkout = log(Kout))", "0.97 +/- 0.72 (SE 0.29)", "1.08 +/- 0.32 (SE 0.13)", "0.53 +/- 0.20 (SE 0.08)", "Table 4 (units omitted; verified as 1/h against Fig. 3)",
+  "addSd_PGE2 (pg/mL)", "fixed(0)", "fixed(0)", "fixed(0)", "Not reported in Table 4 or Methods 4.8 (individual WinNonlin fits)",
+  "CONC_GENIPOSIDE_NGML (ng/mL)", "Cmax 124.479 ng/mL", "Cmax 469.258 ng/mL", "Cmax 805.906 ng/mL", "Table 3 & Fig. 2 (divided by 1000 inside model() to ug/mL)"
+)
+
+source_trace |>
+  dplyr::rename(
+    "Equation / parameter" = item,
+    "30 mg/kg" = dose_30,
+    "60 mg/kg" = dose_60,
+    "120 mg/kg" = dose_120,
+    "Source location" = source_location
+  ) |>
+  knitr::kable(
+    caption = "Source trace for all three Deng 2018 dose-group PD models (* p < 0.05 vs. 120 mg/kg in Table 4)."
+  )
+```
+
+## Dimensional analysis
+
+Every term in the indirect-response ODE is dimensionally consistent once the
+driving dialysate geniposide concentration `CONC_GENIPOSIDE_NGML` (ng/mL) is
+converted to ug/mL (= mg/L) inline via `cp_ge_ugml <- max(CONC_GENIPOSIDE_NGML, 0) / 1000`:
+
+```{r dim-analysis, echo = FALSE}
+dim_tbl <- tibble::tribble(
+  ~symbol, ~expression, ~units, ~notes,
+  "CONC_GENIPOSIDE_NGML", "input covariate", "ng/mL", "Measured dialysate GE concentration (Table 3, Fig. 2)",
+  "cp_ge_ugml", "max(CONC_GENIPOSIDE_NGML, 0) / 1000", "ug/mL", "1 ug/mL = 1000 ng/mL; matches IC50",
+  "ic50", "exp(lic50)", "ug/mL", "Ratio cp_ge_ugml / (cp_ge_ugml + ic50) is dimensionless",
+  "kin", "exp(lkin)", "pg/mL/h", "Zero-order PGE2 production flux",
+  "kout", "exp(lkout)", "1/h", "First-order PGE2 dissipation rate constant",
+  "pge2(0)", "kin / kout", "(pg/mL/h) / (1/h) = pg/mL", "Baseline dialysate PGE2 concentration",
+  "d/dt(pge2)", "kin * (1 - inh) - kout * pge2", "pg/mL/h - (1/h)*(pg/mL) = pg/mL/h", "Matches d[pg/mL]/dt[h]",
+  "PGE2", "pge2", "pg/mL", "Observed dialysate PGE2 concentration (Fig. 3)"
+)
+
+dim_tbl |>
+  dplyr::rename(
+    "Symbol" = symbol,
+    "Expression" = expression,
+    "Units" = units,
+    "Role / verification" = notes
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of the indirect-response PGE2 ODE.")
+```
+
+# Endogenous turnover validation
+
+Because these models contain no dosing compartment and describe an endogenous
+inflammatory biomarker (`pge2`) at steady state prior to drug exposure, we run
+four mechanistic checks across all three models: steady-state hold,
+perturbation recovery, analytical constant-exposure steady state, and symbolic
+flux balance.
+
+```{r load-models}
+model_specs <- tibble::tribble(
+  ~dose_label,  ~dose_mgkg, ~model_name,                          ~ic50_ugml, ~kin_pgmlh, ~kout_1h,
+  "30 mg/kg",   30,         "Deng_2018_geniposide_rat_30mgkg",    0.74,       523.75,     0.97,
+  "60 mg/kg",   60,         "Deng_2018_geniposide_rat_60mgkg",    2.62,       556.50,     1.08,
+  "120 mg/kg",  120,        "Deng_2018_geniposide_rat_120mgkg",   1.81,       272.78,     0.53
+) |>
+  dplyr::mutate(r0_pgml = kin_pgmlh / kout_1h)
+
+models <- lapply(
+  stats::setNames(model_specs$model_name, model_specs$dose_label),
+  function(nm) rxode2::rxode(readModelDb(nm))
+)
+```
+
+## 1. Steady-state hold and symbolic flux balance
+
+With `CONC_GENIPOSIDE_NGML = 0`, the production flux `kin` and elimination flux
+`kout * pge2(0) = kout * (kin / kout) = kin` cancel identically, so `d/dt(pge2) = 0`
+and `PGE2` must remain flat at `R0 = Kin / Kout` over 48 h.
+
+```{r ss-hold-check}
+ev_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 48, by = 0.5),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "pge2",
+  CONC_GENIPOSIDE_NGML = 0
+)
+
+ss_results <- purrr::pmap_dfr(model_specs, function(dose_label, dose_mgkg, model_name, ic50_ugml, kin_pgmlh, kout_1h, r0_pgml) {
+  sim <- rxode2::rxSolve(
+    models[[dose_label]],
+    events = ev_ss,
+    covsInterpolation = "linear",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  stopifnot(!anyNA(sim$PGE2))
+  flux_ss <- kin_pgmlh - kout_1h * r0_pgml
+  max_drift <- max(abs(sim$PGE2 - r0_pgml))
+  tibble::tibble(
+    dose_label = dose_label,
+    r0_pgml = r0_pgml,
+    flux_ss = flux_ss,
+    max_drift = max_drift
+  )
+})
+
+# Numeric ODE solver tolerance check (rtol = 1e-10, atol = 1e-12)
+stopifnot(all(abs(ss_results$flux_ss) < 1e-12))
+stopifnot(all(ss_results$max_drift < 1e-7))
+
+ss_results |>
+  dplyr::mutate(
+    r0_pgml = round(r0_pgml, 2),
+    flux_ss = signif(flux_ss, 3),
+    max_drift = signif(max_drift, 3)
+  ) |>
+  dplyr::rename(
+    "Dose group" = dose_label,
+    "Baseline R0 = Kin/Kout (pg/mL)" = r0_pgml,
+    "Net flux at R0 (pg/mL/h)" = flux_ss,
+    "Max drift over 48 h (pg/mL)" = max_drift
+  ) |>
+  knitr::kable(caption = "Steady-state hold and flux-balance verification (CONC_GENIPOSIDE_NGML = 0).")
+```
+
+## 2. Perturbation recovery and constant-exposure analytical check
+
+Because each model is purely covariate-driven (no dosing compartment) and
+encodes `pge2(0) <- kin / kout` inside `model()`, we verify three closed-form
+analytical trajectories across all three dose-group models using observation
+records (`evid = 0`) only:
+
+1. **Suppression pulse and washout recovery:** holding a saturating pulse
+   `Cp = 100 * IC50` (`99.01%` inhibition) over `[0, 2)` h and dropping to
+   `Cp = 0` for `t >= 2` h (`covsInterpolation = "locf"` for a crisp step)
+   depletes `pge2` well below `R0` and then recovers monotonically back to `R0`
+   as `R(t) = R0 + (R(2) - R0) * exp(-Kout * (t - 2))`.
+2. **Constant `Cp = 0.25 * IC50` steady state (20% inhibition):** converges
+   monotonically to `0.8 * R0` via `R(t) = 0.8 * R0 + 0.2 * R0 * exp(-Kout * t)`.
+3. **Constant `Cp = IC50` steady state (50% inhibition):** converges
+   monotonically to `0.5 * R0` via `R(t) = 0.5 * R0 * (1 + exp(-Kout * t))`.
+
+```{r perturbation-and-ic50-check}
+t_pert <- seq(0, 24, by = 0.25)
+
+pert_df <- purrr::pmap_dfr(model_specs, function(dose_label, dose_mgkg, model_name, ic50_ugml, kin_pgmlh, kout_1h, r0_pgml) {
+  mod <- models[[dose_label]]
+
+  # 1. Downward step-pulse (Cp = 100 * IC50 on [0, 2) h, then Cp = 0)
+  ev_dn <- tibble::tibble(
+    id = 1L,
+    time = t_pert,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "pge2",
+    CONC_GENIPOSIDE_NGML = ifelse(t_pert < 2, ic50_ugml * 1000 * 100, 0)
+  )
+  inh_pulse <- 100 / 101
+  r_ss_pulse <- r0_pgml * (1 - inh_pulse)
+  r_t2 <- r_ss_pulse + (r0_pgml - r_ss_pulse) * exp(-kout_1h * 2)
+  s_pulse <- rxode2::rxSolve(
+    mod, events = ev_dn, covsInterpolation = "locf", rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      scenario = "Suppression pulse [0, 2 h) + washout recovery",
+      analytic = ifelse(
+        time <= 2,
+        r_ss_pulse + (r0_pgml - r_ss_pulse) * exp(-kout_1h * time),
+        r0_pgml + (r_t2 - r0_pgml) * exp(-kout_1h * (time - 2))
+      )
+    )
+
+  # 2. Constant Cp = 0.25 * IC50 (20% inhibition)
+  ev_low <- tibble::tibble(
+    id = 1L,
+    time = t_pert,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "pge2",
+    CONC_GENIPOSIDE_NGML = 0.25 * ic50_ugml * 1000
+  )
+  s_low <- rxode2::rxSolve(
+    mod, events = ev_low, covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      scenario = "Constant Cp = 0.25 x IC50 (20% inhibition)",
+      analytic = 0.8 * r0_pgml + 0.2 * r0_pgml * exp(-kout_1h * time)
+    )
+
+  # 3. Constant Cp = IC50 (50% inhibition)
+  ev_ic50 <- tibble::tibble(
+    id = 1L,
+    time = t_pert,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "pge2",
+    CONC_GENIPOSIDE_NGML = ic50_ugml * 1000
+  )
+  s_ic50 <- rxode2::rxSolve(
+    mod, events = ev_ic50, covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      scenario = "Constant Cp = IC50 (50% inhibition)",
+      analytic = 0.5 * r0_pgml * (1 + exp(-kout_1h * time))
+    )
+
+  dplyr::bind_rows(s_pulse, s_low, s_ic50) |>
+    dplyr::mutate(dose_label = dose_label, r0_pgml = r0_pgml)
+})
+
+stopifnot(!anyNA(pert_df$PGE2))
+max_rel_err <- max(abs(pert_df$PGE2 / pert_df$analytic - 1))
+# Measured relative error under rtol = 1e-10, atol = 1e-12 is ~1e-10
+stopifnot(max_rel_err < 1e-6)
+
+pert_df |>
+  dplyr::mutate(dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg"))) |>
+  ggplot(aes(time, PGE2, color = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(aes(yintercept = r0_pgml), linetype = "dashed", color = "grey40") +
+  facet_wrap(~dose_label) +
+  labs(
+    x = "Time (h)",
+    y = "Dialysate PGE2 (pg/mL)",
+    color = "Verification scenario",
+    title = "Perturbation recovery and constant-IC50 analytical verification",
+    subtitle = sprintf("Max relative error vs. closed-form ODE solution: %.2e", max_rel_err)
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replicate published figures
+
+## Digitized Figure 2 geniposide profiles and Table 3 NCA check
+
+Because the paper omitted the absorption rate constant `K01` from Equation 6,
+the maintainers digitized the mean dialysate geniposide concentration-time
+profiles from Figure 2 (anchoring the exact `Cmax` at `t = 2 h` to Table 3).
+Before using these profiles as the covariate driver `CONC_GENIPOSIDE_NGML`, we
+verify their `Cmax`, `Tmax`, and `AUC0-8` with `PKNCA` against Table 3.
+
+```{r digitize-fig2-pknca}
+fig2_ge <- tibble::tribble(
+  ~treatment,  ~time, ~CONC_GENIPOSIDE_NGML,
+  "30 mg/kg",  0,     0.0,
+  "30 mg/kg",  1,     57.9,
+  "30 mg/kg",  2,     124.479,
+  "30 mg/kg",  3,     55.4,
+  "30 mg/kg",  4,     28.3,
+  "30 mg/kg",  5,     15.5,
+  "30 mg/kg",  6,     13.5,
+  "30 mg/kg",  7,     4.0,
+  "30 mg/kg",  8,     1.0,
+  "60 mg/kg",  0,     0.0,
+  "60 mg/kg",  1,     364.1,
+  "60 mg/kg",  2,     469.258,
+  "60 mg/kg",  3,     420.0,
+  "60 mg/kg",  4,     121.8,
+  "60 mg/kg",  5,     60.9,
+  "60 mg/kg",  6,     45.0,
+  "60 mg/kg",  7,     20.0,
+  "60 mg/kg",  8,     6.0,
+  "120 mg/kg", 0,     0.0,
+  "120 mg/kg", 1,     442.8,
+  "120 mg/kg", 2,     805.906,
+  "120 mg/kg", 3,     456.3,
+  "120 mg/kg", 4,     215.3,
+  "120 mg/kg", 5,     124.2,
+  "120 mg/kg", 6,     55.0,
+  "120 mg/kg", 7,     22.0,
+  "120 mg/kg", 8,     6.0
+) |>
+  dplyr::mutate(
+    id = dplyr::case_when(
+      treatment == "30 mg/kg" ~ 1L,
+      treatment == "60 mg/kg" ~ 2L,
+      treatment == "120 mg/kg" ~ 3L
+    ),
+    Cc = CONC_GENIPOSIDE_NGML
+  )
+
+conc_obj <- PKNCA::PKNCAconc(fig2_ge, Cc ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = 8,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+published_nca <- tibble::tribble(
+  ~treatment,  ~cmax,   ~tmax, ~auclast,
+  "30 mg/kg",  124.479, 2.0,   283.434,
+  "60 mg/kg",  469.258, 2.0,   1477.928,
+  "120 mg/kg", 805.906, 2.0,   2074.373
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "PKNCA verification of the digitized Figure 2 geniposide driving profiles against Table 3 (* differs by >20%).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All three digitized driving profiles agree with Table 3's published `AUC0-t`
+within 6% (and match `Cmax` and `Tmax` exactly), confirming that the covariate
+input faithfully represents the measured dialysate geniposide exposure.
+
+## Figure 3 replication -- PGE~2~ time course and Table 4 unit verification
+
+We now drive each dose-group model with its corresponding digitized Figure 2
+geniposide profile on a fine 0.05 h grid (`covsInterpolation = "linear"`, which
+matches linear interpolation between hourly dialysate points; `"locf"` on the
+same 0.05 h grid agrees to within < 2 pg/mL (< 0.4% of baseline)) and compare the simulated PGE~2~
+trajectories against the digitized Figure 3 observed means (`t = 1..8 h`).
+
+```{r figure-3-sim}
+# Digitized observed PGE2 means (pg/mL, t = 1..8 h) from Figure 3 (cross-checked
+# against the shifted markers in Figure 5; see Assumptions and deviations).
+fig3_obs <- tibble::tribble(
+  ~dose_label, ~time, ~pge2_obs,
+  "30 mg/kg",  1,     513.9,
+  "30 mg/kg",  2,     492.0,
+  "30 mg/kg",  3,     511.0,
+  "30 mg/kg",  4,     503.6,
+  "30 mg/kg",  5,     520.2,
+  "30 mg/kg",  6,     509.2,
+  "30 mg/kg",  7,     522.6,
+  "30 mg/kg",  8,     507.4,
+  "60 mg/kg",  1,     476.5,
+  "60 mg/kg",  2,     458.0,
+  "60 mg/kg",  3,     452.4,
+  "60 mg/kg",  4,     469.6,
+  "60 mg/kg",  5,     484.8,
+  "60 mg/kg",  6,     479.0,
+  "60 mg/kg",  7,     493.8,
+  "60 mg/kg",  8,     490.5,
+  "120 mg/kg", 1,     471.0,
+  "120 mg/kg", 2,     438.4,
+  "120 mg/kg", 3,     421.7,
+  "120 mg/kg", 4,     431.2,
+  "120 mg/kg", 5,     447.3,
+  "120 mg/kg", 6,     456.8,
+  "120 mg/kg", 7,     458.0,
+  "120 mg/kg", 8,     475.9
+)
+
+fine_grid <- seq(0, 8, by = 0.05)
+
+sim_fig3 <- purrr::pmap_dfr(model_specs, function(dose_label, dose_mgkg, model_name, ic50_ugml, kin_pgmlh, kout_1h, r0_pgml) {
+  ge_sub <- fig2_ge |> dplyr::filter(treatment == dose_label)
+  ev <- tibble::tibble(
+    id = 1L,
+    time = fine_grid,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "pge2",
+    CONC_GENIPOSIDE_NGML = stats::approx(
+      ge_sub$time, ge_sub$CONC_GENIPOSIDE_NGML, xout = fine_grid
+    )$y
+  )
+  out <- rxode2::rxSolve(
+    models[[dose_label]],
+    events = ev,
+    covsInterpolation = "linear",
+    keep = "CONC_GENIPOSIDE_NGML",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  stopifnot(!anyNA(out$PGE2))
+  out |> dplyr::mutate(dose_label = dose_label)
+})
+
+# Check interpolation sensitivity (linear vs locf on the 0.05 h grid)
+locf_diff <- purrr::pmap_dbl(model_specs, function(dose_label, ...) {
+  ge_sub <- fig2_ge |> dplyr::filter(treatment == dose_label)
+  ev <- tibble::tibble(
+    id = 1L,
+    time = fine_grid,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "pge2",
+    CONC_GENIPOSIDE_NGML = stats::approx(
+      ge_sub$time, ge_sub$CONC_GENIPOSIDE_NGML, xout = fine_grid
+    )$y
+  )
+  s_locf <- rxode2::rxSolve(
+    models[[dose_label]], events = ev, covsInterpolation = "locf",
+    rtol = 1e-10, atol = 1e-12
+  )
+  s_lin <- sim_fig3 |> dplyr::filter(dose_label == !!dose_label)
+  max(abs(s_locf$PGE2 - s_lin$PGE2))
+})
+# Measured max pointwise diff on 0.05 h grid is <= 1.2 pg/mL (< 0.3% of baseline)
+stopifnot(all(locf_diff < 2.0))
+
+nadir_summary <- sim_fig3 |>
+  dplyr::group_by(dose_label) |>
+  dplyr::summarise(
+    sim_baseline = dplyr::first(PGE2),
+    sim_nadir = min(PGE2),
+    sim_tnadir_h = time[which.min(PGE2)],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    fig3_obs |>
+      dplyr::group_by(dose_label) |>
+      dplyr::summarise(
+        obs_nadir = min(pge2_obs),
+        obs_tnadir_h = time[which.min(pge2_obs)],
+        .groups = "drop"
+      ),
+    by = "dose_label"
+  ) |>
+  dplyr::mutate(
+    nadir_diff_pct = 100 * (sim_nadir - obs_nadir) / obs_nadir
+  )
+
+# Simulated nadirs agree with digitized Figure 3 nadirs within 3% across all 3 arms,
+# and peak inhibition lags GE Tmax (2 h), occurring near 2.7-3.2 h.
+stopifnot(all(abs(nadir_summary$nadir_diff_pct) < 5))
+stopifnot(all(nadir_summary$sim_tnadir_h > 2.0 & nadir_summary$sim_tnadir_h < 3.5))
+
+nadir_summary |>
+  dplyr::mutate(
+    dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg")),
+    sim_baseline = round(sim_baseline, 1),
+    sim_nadir = round(sim_nadir, 1),
+    sim_tnadir_h = round(sim_tnadir_h, 2),
+    obs_nadir = round(obs_nadir, 1),
+    nadir_diff_pct = round(nadir_diff_pct, 2)
+  ) |>
+  dplyr::arrange(dose_label) |>
+  dplyr::rename(
+    "Dose group" = dose_label,
+    "Sim baseline R0 (pg/mL)" = sim_baseline,
+    "Sim nadir (pg/mL)" = sim_nadir,
+    "Sim T_nadir (h)" = sim_tnadir_h,
+    "Fig 3 obs nadir (pg/mL)" = obs_nadir,
+    "Fig 3 obs T_nadir (h)" = obs_tnadir_h,
+    "Nadir diff (%)" = nadir_diff_pct
+  ) |>
+  knitr::kable(caption = "Simulated vs. digitized Figure 3 PGE2 nadirs and lag times (IC50 in ug/mL).")
+```
+
+```{r figure-3-plot}
+# Replicates Figure 3 of Deng 2018: simulated vs. digitized observed PGE2 time course.
+sim_fig3_plot <- sim_fig3 |>
+  dplyr::mutate(dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg")))
+fig3_obs_plot <- fig3_obs |>
+  dplyr::mutate(dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg")))
+
+ggplot(sim_fig3_plot, aes(time, PGE2, color = dose_label)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = fig3_obs_plot, aes(time, pge2_obs, shape = dose_label), size = 2.6) +
+  scale_x_continuous(breaks = 0:8) +
+  coord_cartesian(ylim = c(380, 560)) +
+  labs(
+    x = "Time (h)",
+    y = "Dialysate PGE2 concentration (pg/mL)",
+    color = "Geniposide dose",
+    shape = "Digitized Fig. 3 obs",
+    title = "Figure 3 -- Simulated vs. observed dialysate PGE2 trajectories",
+    caption = "Replicates Figure 3 of Deng 2018 (solid lines: IDR model predictions; points: digitized Figure 3 means)."
+  ) +
+  theme_bw()
+```
+
+### Verification of Table 4 omitted IC~50~ units
+
+Table 4 prints `IC50` (`0.74`, `2.62`, `1.81`) without units. Interpreting
+`IC50` in `ng/mL` (matching Table 3's GE concentration column) causes
+`Cp / (Cp + IC50)` to exceed 99% at `Cmax`, collapsing predicted PGE~2~ to
+12-28 pg/mL -- incompatible with Figure 3 (420-492 pg/mL). Interpreting `IC50`
+in `ug/mL` (`= mg/L = 1000 ng/mL`) reproduces all three Figure 3 nadirs to
+within 1-2%:
+
+```{r ic50-unit-check}
+unit_test <- purrr::pmap_dfr(model_specs, function(dose_label, dose_mgkg, model_name, ic50_ugml, kin_pgmlh, kout_1h, r0_pgml) {
+  ge_sub <- fig2_ge |> dplyr::filter(treatment == dose_label)
+  ev_ng <- tibble::tibble(
+    id = 1L,
+    time = fine_grid,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "pge2",
+    # Scaling input by 1000 tests IC50 as if tabulated in ng/mL instead of ug/mL
+    CONC_GENIPOSIDE_NGML = stats::approx(
+      ge_sub$time, ge_sub$CONC_GENIPOSIDE_NGML, xout = fine_grid
+    )$y * 1000
+  )
+  s_ng <- rxode2::rxSolve(
+    models[[dose_label]], events = ev_ng, covsInterpolation = "linear",
+    rtol = 1e-10, atol = 1e-12
+  )
+  s_ug <- sim_fig3 |> dplyr::filter(dose_label == !!dose_label)
+  obs_n <- fig3_obs |> dplyr::filter(dose_label == !!dose_label) |> dplyr::pull(pge2_obs) |> min()
+  tibble::tibble(
+    dose_label = dose_label,
+    obs_nadir = round(obs_n, 1),
+    nadir_ugml = round(min(s_ug$PGE2), 1),
+    nadir_ngml = round(min(s_ng$PGE2), 1)
+  )
+})
+
+# Confirm the ng/mL reading collapses PGE2 well below 100 pg/mL, ruling it out.
+stopifnot(all(unit_test$nadir_ngml < 50))
+
+unit_test |>
+  dplyr::rename(
+    "Dose group" = dose_label,
+    "Fig 3 obs nadir (pg/mL)" = obs_nadir,
+    "Pred nadir if IC50 in ug/mL (pg/mL)" = nadir_ugml,
+    "Pred nadir if IC50 in ng/mL (pg/mL)" = nadir_ngml
+  ) |>
+  knitr::kable(caption = "Sensitivity test establishing Table 4 IC50 units as ug/mL (= mg/L).")
+```
+
+## Figure 4 replication -- Predicted vs. observed PGE~2~
+
+Pairing the hourly (`t = 1..8 h`) model predictions against the digitized
+Figure 3 observed PGE~2~ means reproduces the tight scatter around the unity
+line across 420-540 pg/mL shown in Figure 4 of Deng et al. (2018) (note that
+Figure 4's printed axis label `ng/mL` is a misprint for `pg/mL`).
+
+```{r figure-4-plot}
+# Replicates Figure 4 of Deng 2018: predicted vs. observed PGE2 around the unity line.
+fig4_df <- sim_fig3 |>
+  dplyr::filter(abs(time - round(time)) < 1e-6, time >= 1) |>
+  dplyr::mutate(time = as.integer(round(time))) |>
+  dplyr::inner_join(fig3_obs, by = c("dose_label", "time")) |>
+  dplyr::mutate(dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg")))
+
+stopifnot(nrow(fig4_df) == 24L)
+rmse_fig4 <- sqrt(mean((fig4_df$PGE2 - fig4_df$pge2_obs)^2))
+# Observed mean vs. typical-value prediction RMSE across all 24 dose-time points (~16 pg/mL)
+stopifnot(rmse_fig4 < 25)
+
+ggplot(fig4_df, aes(pge2_obs, PGE2, color = dose_label, shape = dose_label)) +
+  geom_abline(slope = 1, intercept = 0, color = "firebrick", linewidth = 0.8) +
+  geom_point(size = 2.8) +
+  coord_equal(xlim = c(400, 550), ylim = c(400, 550)) +
+  labs(
+    x = "Observed dialysate PGE2 (pg/mL; digitized Fig. 3 means)",
+    y = "Predicted dialysate PGE2 (pg/mL)",
+    color = "Geniposide dose",
+    shape = "Geniposide dose",
+    title = "Figure 4 -- Predicted vs. observed dialysate PGE2",
+    subtitle = sprintf("24 dose-time means (t = 1-8 h); RMSE = %.1f pg/mL", rmse_fig4),
+    caption = "Replicates Figure 4 of Deng 2018 (printed source axis mislabels pg/mL as ng/mL)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 replication -- Combined PK-PD time course and hysteresis
+
+Plotting the driving dialysate geniposide concentration (left axis, ng/mL)
+together with the simulated and observed dialysate PGE~2~ response (right axis,
+pg/mL) demonstrates the counter-clockwise hysteresis described in Results 2.6:
+geniposide peaks at `t = 2 h`, whereas maximal PGE~2~ suppression occurs at
+`t ~= 2.7-3.2 h`.
+
+```{r figure-5-plot}
+# Replicates Figure 5 of Deng 2018: dual-axis PK-PD time course by dose group.
+# Linear rescaling maps PGE2 [350, 550] pg/mL onto the primary axis [0, 1000] ng/mL.
+pge2_to_pk <- function(y) (y - 350) * 5
+pk_to_pge2 <- function(y) y / 5 + 350
+
+sim_fig5 <- sim_fig3 |>
+  dplyr::mutate(
+    dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg")),
+    pge2_scaled = pge2_to_pk(PGE2)
+  )
+
+obs_fig5 <- fig3_obs |>
+  dplyr::mutate(
+    dose_label = factor(dose_label, levels = c("30 mg/kg", "60 mg/kg", "120 mg/kg")),
+    pge2_scaled = pge2_to_pk(pge2_obs)
+  )
+
+ggplot(sim_fig5, aes(time)) +
+  geom_line(aes(y = CONC_GENIPOSIDE_NGML, color = "GE dialysate (ng/mL)"), linewidth = 0.9) +
+  geom_line(aes(y = pge2_scaled, color = "Simulated PGE2 (pg/mL)"), linewidth = 0.9, linetype = "dashed") +
+  geom_point(data = obs_fig5, aes(y = pge2_scaled, color = "Observed PGE2 (Fig. 3)"), size = 2.0) +
+  facet_wrap(~dose_label) +
+  scale_x_continuous(breaks = seq(0, 8, by = 2)) +
+  scale_y_continuous(
+    name = "Dialysate geniposide concentration (ng/mL)",
+    limits = c(0, 1000),
+    sec.axis = sec_axis(~ pk_to_pge2(.), name = "Dialysate PGE2 concentration (pg/mL)")
+  ) +
+  labs(
+    x = "Time (h)",
+    color = "Profile",
+    title = "Figure 5 -- Combined PK-PD profiles showing PGE2 lag behind GE Cmax",
+    caption = "Replicates Figure 5 of Deng 2018 (corrected for Figure 5's printed 'PEG 2(ng/mL)' label and 1 h PD shift)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **PD-only extraction due to unreported PK `K01`:** Methods 4.8 writes a
+  one-compartment oral PK equation (Equations 6-7) with absorption rate constant
+  `K01`, elimination rate `K10 = CL / V`, and volume `V`. However, `K01` is not
+  reported anywhere in the text, Tables 1-4, or Figures 1-5, and Table 3 reports
+  only non-compartmental (Phoenix 6.4 NCA) estimates per dose group (`V/F` =
+  96.460, 42.364, 55.461 L/kg; `CL/F` = 105.803, 40.529, 57.867 L/h/kg;
+  `t1/2` = 0.636, 0.726, 0.665 h). Moreover, a linear one-compartment oral model
+  without a lag time has a strict upper bound `Tmax <= t1/2 / ln(2) = 0.92-1.05 h`
+  and cannot mathematically produce the observed `Tmax = 2 h`. The maintainers
+  therefore packaged the complete indirect-response PD layer driven by the
+  measured dialysate geniposide concentration covariate `CONC_GENIPOSIDE_NGML`
+  and documented the unreported PK parameters here.
+- **Three independent dose-group model files:** Table 4 reports separate
+  mean +/- SD (and SE) parameter summaries across the n = 6 individually fitted
+  rats in each dose group (30, 60, and 120 mg/kg), with statistically
+  significant differences between dose groups (`IC50` and `Kin`, `p < 0.05` vs.
+  120 mg/kg) and no pooled fit. To replicate the authors' structure faithfully,
+  all three dose-group parameter sets are packaged as separate model files
+  sharing this validation article.
+- **Omitted Table 4 units and Figure 4-5 unit misprints:** Table 4 omits units
+  for `IC50`, `Kin`, and `Kout`. Assay calibration (Results 2.2:
+  100-10,000 pg/mL), Figure 3 (`pg/mL`), baseline ratio `Kin / Kout = 515-540`,
+  and the ODE unit-sensitivity check above establish `IC50` in `ug/mL` (= mg/L),
+  `Kin` in `pg/mL/h`, and `Kout` in `1/h`. Figures 4 and 5 erroneously label
+  the PGE~2~ axis `ng/mL` (and `"PEG 2(ng/mL)"` in Figure 5) despite plotting
+  the same 400-550 pg/mL values.
+- **Prose vs. equation structural discrepancy and typos:** Results 2.6 and
+  Methods 4.8 refer to a "separated effect compartment" and Table 4's caption
+  names "the Emax model", yet no effect compartment or `ke0` is written or
+  estimated. Equation 8 is a direct-concentration-driven Dayneka Type I indirect
+  response model with implicit `Imax = 1`. Equation 8 is implemented faithfully
+  with missing parentheses restored around `Cp + IC50` (printed as
+  `Cp/Cp + IC50`). The Table 4 footnote and Methods 4.8 text also misprint
+  "50% of the maximum stimulation" where Equation 8 describes inhibition.
+- **Figure 5 PD time-axis shift:** Digitizing Figure 5 shows that the published
+  PD curves (`30/60/120 mg/kg-PD`) plot the `t = 2..8 h` Figure 3 PGE~2~ points
+  at `x = 1..7 h` with the baseline placed at `x = 8 h`, creating an apparent
+  nadir at 2 h that contradicts Figure 3, Results 2.6, and the Discussion
+  (which all report maximal PGE~2~ inhibition at 3 h, lagging the 2 h GE peak).
+  Figure 3's aligned hourly time points are used as the observed reference above.
+- **No IIV or residual error reported:** Table 4 reports standard deviations
+  across individually fitted rats rather than NLME population variance
+  components, and no residual-error model or magnitude is reported. Each model
+  is therefore typical-value only with `addSd_PGE2 <- fixed(0)`.
+- **Digitized driving profiles and covariate interpolation:** The Figure 2 GE
+  concentration-time means and Figure 3 PGE~2~ means were digitized by the
+  maintainers from the native-resolution published figures to drive and verify
+  the PD models in this article (no digitized values enter any model's `ini()`).
+  All solves in this article pass `covsInterpolation = "linear"` explicitly on a
+  0.05 h grid; `"locf"` on the same grid differs by < 2 pg/mL (< 0.4% of baseline).
+- **Supplements and errata:** No supplementary material is announced in the
+  published article (JATS XML metadata `pmc-prop-has-supplement = no`), and no
+  correction notice or erratum was present in the PMC record as of 2027-01-02.
