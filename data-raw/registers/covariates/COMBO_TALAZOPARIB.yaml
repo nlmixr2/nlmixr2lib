@@ -1,0 +1,21 @@
+names:
+- COMBO_TALAZOPARIB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed drug is co-administered with talazoparib (a PARP1/2
+  inhibitor), 0 = monotherapy / single-agent dosing.
+reference_category: 0 (single-agent dosing).
+source_aliases:
+- alias: TALAZOPARIB
+  note: '`TALAZOPARIB` -- used in `Bartelink_2017_carboplatin.R` to select the
+    combination-day (day 15, with daily talazoparib from day 2) carboplatin clearance
+    over the single-agent day-1 clearance.'
+  from: bullet
+example_models: Bartelink_2017_carboplatin.R
+notes: Member of the `COMBO_<drug>` co-administration family alongside `COMBO_DURVA`,
+  `COMBO_NIVO` and `COMBO_BELAMAF`. In Bartelink 2017 it acts on carboplatin clearance
+  (5.2 L/h single-agent day 1 versus 5.33 L/h with talazoparib on day 15), a 2.5%
+  difference the authors report as no PARP-inhibitor-platinum PK interaction.
+gloss: canonical for talazoparib combination-therapy indicator
+section: Oncology

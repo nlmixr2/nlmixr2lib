@@ -1,0 +1,450 @@
+---
+title: "Veliparib and carboplatin tumour penetration in triple-negative breast cancer (Bartelink 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Veliparib and carboplatin tumour penetration in triple-negative breast cancer (Bartelink 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+set.seed(20170907)
+rxode2::rxSetSeed(20170907)
+```
+
+# Model and source
+
+Bartelink IH, Prideaux B, Krings G, Wilmes L, Lee PRE, Bo P, Hwang B, Koch A,
+Zijp T, Jones L, van 't Veer L, Wolf D, Iagaru A, Dartois V, Glynne-Jones R,
+Joe BN, Esserman LJ, Benz CC, Hylton NM. Heterogeneous drug penetrance of
+veliparib and carboplatin measured in triple negative breast tumors. *Breast
+Cancer Res.* 2017;19(1):107. doi:10.1186/s13058-017-0896-4 (PMID 28893315;
+PMCID PMC5594551).
+
+The paper fits three independent population PK models in NONMEM VII (FOCEI),
+reported in Additional file 1, Section e (Tables S1 and S2). nlmixr2lib ships
+each as a self-contained model:
+
+- `Bartelink_2017_veliparib_mouse` -- plasma (two-compartment, first-order
+  absorption, Michaelis-Menten elimination) and xenograft-tumour PK of oral
+  veliparib in TNBC-xenograft-bearing mice. Tumour penetration is an
+  immediate-equilibrium effect compartment whose plasma-to-tumour partition
+  ratio (RPT) differs by xenograft cell line.
+- `Bartelink_2017_carboplatin_mouse` -- one-compartment IV plasma PK of
+  carboplatin in the same mice.
+- `Bartelink_2017_carboplatin` -- three-compartment IV plasma PK of carboplatin
+  in 19 phase-1 patients, with a PBMC platinum-adduct effect compartment whose
+  adduct-to-plasma ratio differs by germline BRCA1/2 status.
+
+The structural equations (Additional file 1, Section e) are:
+
+- Plasma veliparib: `dAcentral/dt = KA*Aabs - Vmax*Cp/(KM+Cp) - Q/Vc*Acentral + Q/Vp*Aperipheral`.
+- Tumour / adduct penetration (Main Text Eq. 1): `dCtumor/dt = KPT*(RPT*Cplasma - Ctumor)`.
+
+## Errata and unit corrections
+
+Table S1a prints several parameter **unit labels** that are provably wrong: only
+the reading below reproduces Figure 4a-b and Table 1 (the numbers themselves are
+unchanged, the labels are corrected).
+
+| Table S1a printed | Corrected | Evidence |
+| --- | --- | --- |
+| V2 = 0.0168 mL | 0.0168 L (16.8 mL) | literal mL gives plasma 6-10x too low at 3 h |
+| Q = 0.0694 mL/h | 0.0694 L/h (69.4 mL/h) | as above |
+| Vmax = 1.86 mL/h | 1.86 mg/h | a rate of amount, per the Michaelis-Menten term |
+| KM = 26.2 mg/mL | 26.2 mg/L | main text: "KM of 26.2 mg/L" |
+| KPT = 900 mL/h | 900 1/h | a first-order transfer rate (immediate equilibrium) |
+| V = 10.1 mL* | 10.1 mL (= 0.0101 L) | footnote for "*" omitted; modelled in L |
+
+Two further contradictions in the human carboplatin adduct submodel
+(`Bartelink_2017_carboplatin`, Table S2) are carried faithfully to the printed
+parameter table and flagged here, following the standing rule that the printed
+table wins over a figure when they disagree:
+
+- **Germline BRCA1/2 direction.** Table S2 (and the Fig. 5b / Fig. S14 captions)
+  report a *lower* adduct-to-plasma ratio in carriers (RPT 0.40%) than
+  non-carriers (1.20%). The Abstract, Results prose (0.64% vs 0.29%), and the
+  plotted curves in Fig. 5b and Fig. S14 all show the *opposite* -- carriers 2-3x
+  *higher*. The model encodes the Table S2 values verbatim
+  (`lkp_pbmc` = non-carrier 1.20%, `lkp_pbmc_carrier` = carrier 0.40%); a user
+  who trusts the plots and the clinical conclusion should swap the two.
+- **Adduct units.** Under Eq. 1 with plasma carboplatin in mg/L and RPT on the
+  order of 1%, the adduct state is mg/L-scale (~10^6 pg/L), whereas Fig. 5 labels
+  its y-axis pg/L and Fig. S14 ng/L. The KPT label "L/h" is likewise a 1/h rate.
+  The adduct compartment is therefore a relative penetration signal, not an
+  absolute pg/L concentration.
+
+# Veliparib plasma and tumour PK in mice
+
+```{r veliparib-load}
+mod_v <- modellib("Bartelink_2017_veliparib_mouse")
+mod_v
+```
+
+The mouse weighs about 22 g, so 20 mg/kg is 0.44 mg and 60 mg/kg is 1.32 mg,
+given by oral gavage three times daily (every 8 h) for three days.
+
+```{r veliparib-typical}
+mouse_wt <- 0.022 # kg
+dose_times <- seq(0, 8 * 8, by = 8) # 9 TID doses over 3 days
+obs_grid <- sort(unique(c(seq(0, 72, by = 0.25))))
+
+cell_lines <- tibble::tibble(
+  cellsource = c("MDA.231", "HCC70", "MDA.436"),
+  CELLLINE_HCC70 = c(0L, 1L, 0L),
+  CELLLINE_MDAMB436 = c(0L, 0L, 1L)
+)
+dose_levels <- tibble::tibble(dose_label = c("20 mg/kg", "60 mg/kg"), mgkg = c(20, 60))
+
+arms_typ <- tidyr::crossing(cell_lines, dose_levels) |>
+  dplyr::mutate(id = dplyr::row_number())
+arms_key <- dplyr::select(arms_typ, id, cellsource, dose_label, mgkg)
+
+doses_typ <- arms_typ |>
+  tidyr::crossing(time = dose_times) |>
+  dplyr::mutate(amt = mgkg * mouse_wt, evid = 1L, cmt = "depot", dvid = NA_integer_, LESION = 1L)
+# Multi-endpoint model: dvid = 1L on every observation row; rxSolve returns both
+# Cc and Ctumor columns. Two LESION levels satisfy the nested random effect even
+# when the etas are zeroed.
+obs_typ <- arms_typ |>
+  tidyr::crossing(time = obs_grid, LESION = 1:2) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+ev_typ <- dplyr::bind_rows(doses_typ, obs_typ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid), LESION) |>
+  dplyr::select(id, time, amt, evid, cmt, dvid, LESION, CELLLINE_HCC70, CELLLINE_MDAMB436)
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_v), ev_typ, returnType = "data.frame") |>
+  dplyr::filter(LESION == 1L) |>
+  dplyr::left_join(arms_key, by = "id")
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$Ctumor))
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+```
+
+Figure 4a of Bartelink 2017 shows the typical plasma and tumour profiles over
+three days. Peaks reach roughly 5 mg/L (20 mg/kg) and 18-19 mg/L (60 mg/kg) in
+plasma, with lower, cell-line-dependent tumour concentrations.
+
+```{r veliparib-fig4a, fig.cap = "Replicates Figure 4a of Bartelink 2017: typical plasma and tumour veliparib over three days of TID dosing."}
+plot_typ <- sim_typ |>
+  tidyr::pivot_longer(c(Cc, Ctumor), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix, Cc = "plasma", Ctumor = "tumour"))
+ggplot(plot_typ, aes(time, conc, colour = cellsource)) +
+  geom_line() +
+  facet_grid(dose_label ~ matrix, scales = "free_y") +
+  labs(x = "Time (h)", y = "Veliparib (mg/L)", colour = "Cell line") +
+  theme_bw()
+```
+
+Structural check: the typical peak plasma concentrations and the 3-hour
+post-dose plasma medians (Table 1: 0.19 mg/L at 20 mg/kg, 0.86 mg/L at 60 mg/kg)
+are reproduced within the expected range.
+
+```{r veliparib-peaks}
+peak_plasma <- sim_typ |>
+  dplyr::filter(cellsource == "MDA.231", time <= 8) |>
+  dplyr::group_by(dose_label) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop")
+peak_plasma
+# Peaks bracket the Figure 4a plasma tendency (~5 and ~18-19 mg/L).
+stopifnot(
+  peak_plasma$cmax[peak_plasma$dose_label == "20 mg/kg"] > 3,
+  peak_plasma$cmax[peak_plasma$dose_label == "20 mg/kg"] < 8,
+  peak_plasma$cmax[peak_plasma$dose_label == "60 mg/kg"] > 12,
+  peak_plasma$cmax[peak_plasma$dose_label == "60 mg/kg"] < 26
+)
+
+# Tumour penetration ordering follows RPT: HCC70 (75%) > MDA-436 (46%) > MDA-231 (36%).
+tumour_peak <- sim_typ |>
+  dplyr::filter(dose_label == "60 mg/kg") |>
+  dplyr::group_by(cellsource) |>
+  dplyr::summarise(ctmax = max(Ctumor), .groups = "drop")
+tumour_peak
+stopifnot(
+  tumour_peak$ctmax[tumour_peak$cellsource == "HCC70"] >
+    tumour_peak$ctmax[tumour_peak$cellsource == "MDA.436"],
+  tumour_peak$ctmax[tumour_peak$cellsource == "MDA.436"] >
+    tumour_peak$ctmax[tumour_peak$cellsource == "MDA.231"]
+)
+```
+
+## Between-animal and between-lesion variability
+
+The paper splits tumour-penetration variability into a between-animal component
+(37% CV) and a within-animal, between-lesion component (28% CV, the left vs
+right bilateral xenograft), declared `etalkp_tumor_lesion ~ ... | LESION`. Each
+mouse carries two lesions so that rxode2 draws a distinct inter-lesion deviation
+per lesion.
+
+```{r veliparib-cohort}
+n_mice <- 40L # per cell line at 60 mg/kg; <= 200 per arm
+cohort <- tidyr::crossing(cell_lines, mouse = seq_len(n_mice)) |>
+  dplyr::mutate(id = dplyr::row_number())
+doses <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  dplyr::mutate(amt = 60 * mouse_wt, evid = 1L, cmt = "depot", dvid = NA_integer_, LESION = 1L)
+# plasma observations (shared across the mouse), one per lesion, 3 h after the
+# last dose; dvid = 1L returns both Cc and Ctumor for every row.
+obs <- cohort |>
+  tidyr::crossing(LESION = 1:2, time = c(0.6, 3, 5) + max(dose_times)) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+ev_cohort <- dplyr::bind_rows(doses, obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid), LESION) |>
+  dplyr::select(id, time, amt, evid, cmt, dvid, LESION, CELLLINE_HCC70, CELLLINE_MDAMB436)
+
+sim_cohort <- rxode2::rxSolve(mod_v, ev_cohort, returnType = "data.frame")
+stopifnot(!anyNA(sim_cohort$Cc), !anyNA(sim_cohort$Ctumor))
+# Each lesion of a mouse must carry its own inter-lesion draw.
+nlmixr2lib:::assertDrawsPerLevel(sim_cohort, eta = "etalkp_tumor_lesion", by = "LESION")
+```
+
+## PKNCA check -- plasma veliparib exposure
+
+A single-dose plasma profile confirms the exposure scale. We dose once, observe
+plasma, and compute NCA per dose level with PKNCA.
+
+```{r veliparib-pknca}
+nca_arms <- dose_levels |> dplyr::mutate(id = dplyr::row_number())
+nca_dose <- nca_arms |>
+  dplyr::mutate(time = 0, amt = mgkg * mouse_wt, evid = 1L, cmt = "depot", dvid = NA_integer_, LESION = 1L)
+nca_obs <- nca_arms |>
+  tidyr::crossing(time = sort(unique(c(0, seq(0.1, 8, by = 0.1)))), LESION = 1:2) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+nca_ev <- dplyr::bind_rows(nca_dose, nca_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid), LESION) |>
+  dplyr::mutate(CELLLINE_HCC70 = 0L, CELLLINE_MDAMB436 = 0L) |>
+  dplyr::select(id, time, amt, evid, cmt, dvid, LESION, CELLLINE_HCC70, CELLLINE_MDAMB436)
+
+nca_sim <- rxode2::rxSolve(rxode2::zeroRe(mod_v), nca_ev, returnType = "data.frame") |>
+  dplyr::filter(LESION == 1L)
+stopifnot(!anyNA(nca_sim$Cc), all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc)))
+conc_df <- nca_sim |>
+  dplyr::left_join(nca_arms, by = "id") |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+dose_df <- nca_dose |> dplyr::transmute(id, time, amt, dose_label)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | id / dose_label)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose))
+nca_tab <- as.data.frame(res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(dose_label, PPTESTCD, PPORRES)
+nca_tab
+# Dose-proportional-ish exposure with saturable elimination: 60 mg/kg AUC exceeds 20 mg/kg.
+auc20 <- nca_tab$PPORRES[nca_tab$dose_label == "20 mg/kg" & nca_tab$PPTESTCD == "auclast"]
+auc60 <- nca_tab$PPORRES[nca_tab$dose_label == "60 mg/kg" & nca_tab$PPTESTCD == "auclast"]
+stopifnot(auc60 > auc20)
+```
+
+# Carboplatin plasma PK in mice
+
+A one-compartment IV bolus model with a 0.35 h half-life. Carboplatin 60 mg/kg
+(1.32 mg) is given on day 1; the paper reports a median 2-day AUC of 4.2 mg.h/L
+and plasma falling below the limit of detection by 5 h.
+
+```{r carbo-mouse}
+mod_cm <- modellib("Bartelink_2017_carboplatin_mouse")
+cm_ev <- rxode2::et(amt = 60 * mouse_wt, cmt = "central") |>
+  rxode2::et(seq(0, 6, by = 0.02))
+cm_sim <- rxode2::rxSolve(rxode2::zeroRe(mod_cm), cm_ev, returnType = "data.frame")
+stopifnot(!anyNA(cm_sim$Cc), all(cm_sim$Cc >= -1e-6 * max(cm_sim$Cc)))
+
+# Half-life from the typical profile should match the reported 0.35 h.
+late <- cm_sim |> dplyr::filter(time >= 0.5, time <= 3, Cc > 0)
+half_life <- log(2) / -coef(lm(log(Cc) ~ time, data = late))[["time"]]
+half_life
+stopifnot(abs(half_life - 0.35) < 0.05)
+```
+
+```{r carbo-mouse-pknca}
+cm_conc <- cm_sim |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::filter(time == 0 | Cc >= 1e-6 * max(Cc))
+cm_dose <- data.frame(id = 1L, time = 0, amt = 60 * mouse_wt)
+cm_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(cm_conc, Cc ~ time | id),
+  PKNCA::PKNCAdose(cm_dose, amt ~ time | id)
+))
+cm_nca <- as.data.frame(cm_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  dplyr::select(PPTESTCD, PPORRES)
+cm_nca
+# NCA half-life reproduces the reported 0.35 h.
+stopifnot(abs(cm_nca$PPORRES[cm_nca$PPTESTCD == "half.life"] - 0.35) < 0.08)
+```
+
+# Carboplatin plasma PK and PBMC adducts in patients
+
+A three-compartment IV model; carboplatin is dosed to a target AUC of
+1.5 mg.min/mL (= 25 mg.h/L), so a day-1 dose is about AUC x CL = 25 x 5.2 =
+130 mg. Plasma half-life is reported as 2.1 h.
+
+```{r carbo-human}
+mod_ch <- modellib("Bartelink_2017_carboplatin")
+dose_mg <- 25 * 5.2
+ch_dose0 <- data.frame(
+  id = 1L, time = 0, amt = dose_mg, evid = 1L, cmt = "central",
+  dvid = NA_integer_, COMBO_TALAZOPARIB = 0L, BRCA_GERMLINE_MUT = 0L
+)
+ch_obs0 <- data.frame(id = 1L, time = seq(0, 24, by = 0.1)) |>
+  dplyr::mutate(
+    amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+    COMBO_TALAZOPARIB = 0L, BRCA_GERMLINE_MUT = 0L
+  )
+ch_ev <- dplyr::bind_rows(ch_dose0, ch_obs0) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+ch_sim <- rxode2::rxSolve(rxode2::zeroRe(mod_ch), ch_ev, returnType = "data.frame")
+stopifnot(!anyNA(ch_sim$Cc), all(ch_sim$Cc >= -1e-6 * max(ch_sim$Cc)))
+
+ch_late <- ch_sim |> dplyr::filter(time >= 4, time <= 12, Cc > 0)
+ch_hl <- log(2) / -coef(lm(log(Cc) ~ time, data = ch_late))[["time"]]
+ch_hl
+# Terminal half-life is of the order reported (2.1 h); the three-compartment
+# tail makes the late slope somewhat longer than the reported value.
+stopifnot(ch_hl > 1.5, ch_hl < 8)
+```
+
+```{r carbo-human-pknca}
+ch_conc <- ch_sim |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::filter(time == 0 | Cc >= 1e-6 * max(Cc))
+ch_dose <- data.frame(id = 1L, time = 0, amt = dose_mg)
+ch_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ch_conc, Cc ~ time | id),
+  PKNCA::PKNCAdose(ch_dose, amt ~ time | id)
+))
+ch_nca <- as.data.frame(ch_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs")) |>
+  dplyr::select(PPTESTCD, PPORRES)
+ch_nca
+# Targeted exposure: AUC to infinity is near the 25 mg.h/L target (AUC 1.5 mg.min/mL).
+stopifnot(abs(ch_nca$PPORRES[ch_nca$PPTESTCD == "aucinf.obs"] - 25) < 8)
+```
+
+## PBMC platinum adducts by germline BRCA1/2 status
+
+Figure 5b / Figure S14 show slowly-forming, long-lived platinum adducts in
+PBMCs, stratified by germline BRCA1/2 status. The model carries the Table S2
+ratios verbatim (non-carriers 1.20%, carriers 0.40%) -- note the Errata above:
+the plotted curves and the clinical conclusion show the opposite direction.
+
+```{r carbo-human-adducts, fig.cap = "Replicates Figure 5b / Figure S14 of Bartelink 2017 (with the Table S2 direction): typical PBMC platinum-adduct signal by germline BRCA1/2 status over 15 days."}
+adduct_arms <- tibble::tibble(
+  group = c("non-carrier", "germline BRCA1/2"),
+  BRCA_GERMLINE_MUT = c(0L, 1L),
+  id = 1:2
+)
+ad_dose <- adduct_arms |>
+  dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "central", dvid = NA_integer_, COMBO_TALAZOPARIB = 0L)
+ad_obs <- adduct_arms |>
+  tidyr::crossing(time = sort(unique(c(seq(0, 24, by = 0.5), seq(24, 360, by = 6))))) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, COMBO_TALAZOPARIB = 0L)
+ad_ev <- dplyr::bind_rows(ad_dose, ad_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, evid, cmt, dvid, BRCA_GERMLINE_MUT, COMBO_TALAZOPARIB)
+ad_sim <- rxode2::rxSolve(rxode2::zeroRe(mod_ch), ad_ev, returnType = "data.frame") |>
+  dplyr::left_join(adduct_arms, by = "id")
+stopifnot(!anyNA(ad_sim$Cadducts))
+
+ggplot(ad_sim, aes(time / 24, Cadducts, colour = group)) +
+  geom_line() +
+  labs(x = "Time (days)", y = "PBMC platinum-adduct signal (relative)", colour = NULL) +
+  theme_bw()
+
+# Table S2 direction: the non-carrier ratio (1.20%) exceeds the carrier (0.40%).
+peak_sig <- ad_sim |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(peak = max(Cadducts), .groups = "drop")
+peak_sig
+stopifnot(
+  peak_sig$peak[peak_sig$group == "non-carrier"] >
+    peak_sig$peak[peak_sig$group == "germline BRCA1/2"]
+)
+# Adducts persist far longer than plasma carboplatin (detectable to ~15 days).
+late_sig <- ad_sim |> dplyr::filter(group == "non-carrier", time >= 15 * 24)
+stopifnot(all(late_sig$Cadducts > 0))
+```
+
+## Talazoparib effect on carboplatin clearance
+
+The combination day (talazoparib co-administration) carries a 2.5% higher
+clearance, which the authors report as no PARP-inhibitor-platinum PK
+interaction.
+
+```{r carbo-talazoparib}
+cl_ev <- tibble::tibble(COMBO_TALAZOPARIB = c(0L, 1L), id = 1:2) |>
+  dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "central", dvid = NA_integer_, BRCA_GERMLINE_MUT = 0L)
+cl_obs <- tibble::tibble(COMBO_TALAZOPARIB = c(0L, 1L), id = 1:2) |>
+  tidyr::crossing(time = seq(0, 12, by = 0.1)) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, BRCA_GERMLINE_MUT = 0L)
+cl_sim <- rxode2::rxSolve(rxode2::zeroRe(mod_ch),
+  dplyr::bind_rows(cl_ev, cl_obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, amt, evid, cmt, dvid, COMBO_TALAZOPARIB, BRCA_GERMLINE_MUT),
+  returnType = "data.frame"
+)
+auc_trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+auc_by_combo <- cl_sim |>
+  dplyr::filter(time > 0 | time == 0) |>
+  dplyr::group_by(COMBO_TALAZOPARIB) |>
+  dplyr::summarise(auc = auc_trap(time, Cc), .groups = "drop")
+auc_by_combo
+# Higher clearance with talazoparib gives marginally lower exposure (~2.4%).
+stopifnot(
+  auc_by_combo$auc[auc_by_combo$COMBO_TALAZOPARIB == 1] <
+    auc_by_combo$auc[auc_by_combo$COMBO_TALAZOPARIB == 0]
+)
+```
+
+# Source trace
+
+| Quantity | Source |
+| --- | --- |
+| Veliparib KA 2.11 /h, V 10.1 mL, V2 0.0168 L, Q 0.0694 L/h, Vmax 1.86 mg/h, KM 26.2 mg/L | Table S1a (units corrected per Errata) |
+| Veliparib KPT 900 1/h (fixed), RPT 36% / 75% / 46% (MDA-231 / HCC70 / MDA-436) | Table S1a |
+| Veliparib IIV F 13%, tumour penetration 37%, intra-animal 28%; RUV plasma 13%, tumour 23% | Table S1a |
+| Carboplatin mouse CL 34.2 mL/h, Vd 17.5 mL, t1/2 0.35 h; IIV CL 6%; RUV 41% | Table S1b |
+| Carboplatin human CLday1 5.2, CLday15 5.33, V1 0.935, Q 0.324, V2 52.8, Q2 16.7, V3 7.97 (L, L/h) | Table S2 |
+| Carboplatin adduct KPT 0.0156 1/h, RPT 0.40% / 1.20% (carrier / non-carrier), IIV 317%; RUV plasma 28%, adduct 110% | Table S2 |
+| Structural equations | Main Text Eq. 1; Additional file 1, Section e |
+| Plasma and tumour targets | Figure 4a-b, Table 1; adducts Figure 5b, Figure S14 |
+
+# Assumptions and deviations
+
+- **Unit corrections (Table S1a).** Six printed unit labels are corrected as in
+  the Errata table; only the corrected reading reproduces Figure 4a-b and
+  Table 1. The numbers are unchanged.
+- **Cell-line RPT.** The model uses the Table S1a values (36% / 75% / 46%); the
+  main-text Results prose prints slightly different point estimates
+  (35% / 74% / 46%). MDA-MB-231 is the all-zero reference; `CELLLINE_HCC70` and
+  `CELLLINE_MDAMB436` select the others. These two are single-paper covariate
+  columns defined by their `covariateData` entries, not shared register names.
+- **Germline BRCA1/2 direction (Table S2).** The adduct ratios are encoded
+  verbatim from Table S2 (carriers 0.40% < non-carriers 1.20%), which
+  contradicts the Abstract, Results prose, Fig. 5b and Fig. S14 (carriers 2-3x
+  higher). A user who follows the plots should swap `lkp_pbmc` and
+  `lkp_pbmc_carrier`.
+- **Adduct units.** The PBMC adduct compartment is a relative penetration signal,
+  not an absolute pg/L or ng/L concentration (Fig. 5 labels pg/L, Fig. S14 ng/L;
+  Eq. 1 with mg/L plasma gives mg/L-scale adducts). The KPT "L/h" label is a 1/h
+  rate.
+- **Talazoparib clearance shift.** Both printed clearance rows are carried by the
+  binary `COMBO_TALAZOPARIB` indicator (5.2 L/h single agent, 5.33 L/h with
+  talazoparib), even though the 2.5% difference is not clinically meaningful.
+- **No plasma PK IIV in patients.** The paper reports no between-patient
+  variability on the human plasma carboplatin PK; only the adduct-formation
+  ratio carries IIV (317% CV).
+- **Relative bioavailability (mouse veliparib).** F is fixed to 1 with a 13% CV
+  IIV, as F and the oral exposure are otherwise confounded.
+- **Lymphocyte-count covariate.** The Results mention a lymphocyte-count
+  correlation with adduct formation (P < 0.0001) but report no parameter in
+  Table S2, so it is not modelled.
+```

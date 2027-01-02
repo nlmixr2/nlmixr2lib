@@ -1,0 +1,25 @@
+names:
+- BRCA_GERMLINE_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of germline BRCA1 or BRCA2 pathogenic-variant carrier
+  status. 1 = germline BRCA1/2 mutation carrier; 0 = non-carrier. Time-fixed per subject.
+  Distinct from somatic tumour-genotype status, which the `TUM_<GENE>_MUT` family
+  records (e.g. `TUM_BRAF_MUT`); germline carrier status and somatic tumour mutation
+  are not interchangeable. The token spells out `GERMLINE` so it cannot be misread
+  as a somatic or an unspecified BRCA indicator.
+reference_category: 0 (non-carrier).
+source_aliases:
+- alias: gBRCA
+  note: '`gBRCA`, `gBRCA 1/2` -- Bartelink 2017 notation for germline BRCA1/2 carriers;
+    the adduct-to-plasma ratio RPT is stratified on carrier versus non-carrier.'
+  from: bullet
+example_models: Bartelink_2017_carboplatin.R
+notes: General scope because germline BRCA1/2 status is a standard stratification
+  factor in breast, ovarian, pancreatic and prostate oncology analyses. Do not conflate
+  with the somatic `TUM_*_MUT` tumour-genotype family, which records what the tumour
+  carries rather than the patient's germline.
+gloss: canonical for germline BRCA1/2 carrier indicator
+section: Oncology

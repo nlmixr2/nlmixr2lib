@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bartelink 2017 veliparib and carboplatin tumour-penetration models (`Bartelink_2017_veliparib_mouse`, `Bartelink_2017_carboplatin_mouse`, `Bartelink_2017_carboplatin`; [doi:10.1186/s13058-017-0896-4](https://doi.org/10.1186/s13058-017-0896-4)) -- triple-negative breast cancer mouse xenografts and phase-1 patients (registers `BRCA_GERMLINE_MUT`, `COMBO_TALAZOPARIB`).
+
 - Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
 
 - Add Ng 2022 dabrafenib, dab-SiR and encorafenib Krogh-cylinder tumor-penetration QSP models ([doi:10.1126/sciadv.abl6339](https://doi.org/10.1126/sciadv.abl6339)) -- mouse BRAF V600E solid tumor xenograft and allograft models.
