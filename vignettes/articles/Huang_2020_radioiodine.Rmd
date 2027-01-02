@@ -1,0 +1,728 @@
+---
+title: "Radioiodine (Huang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radioiodine (Huang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2020_radioiodine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Huang_2020_radioiodine"))$description`
+* Article: [PLoS ONE 15(5):e0232480 (2020)](https://doi.org/10.1371/journal.pone.0232480)
+* Supplement: [S1 Data (XLSX, PMC7197807)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7197807/)
+
+# Population
+
+The biokinetic model was fitted to planar whole-body gamma-camera scanning data
+from nine adult papillary thyroid cancer patients (two males and seven females;
+77.8% female) who underwent post-thyroidectomy remnant ablation at Far Eastern
+Memorial Hospital, New Taipei City, Taiwan (Table 1 of Huang et al. 2020).
+Across the nine included patients, age ranged from 42 to 67 years (mean
+54.2 +/- 7.5 years; median 56 years), body weight ranged from 50 to 101 kg
+(mean 64.2 +/- 15.4 kg; median 60 kg), height ranged from 145 to 168 cm (mean
+156.8 +/- 7.8 cm), and time from surgery to radioiodine administration ranged
+from 25 to 38 days (mean 33.2 +/- 4.1 days). Note that the bottom "Average" row
+of Table 1 prints `52.8 +/- 8.4` years, `62.5 +/- 15.5` kg, and
+`156.1 +/- 7.6` cm, which correspond to the 10-patient averages including the
+excluded Case 8 recorded in Supplement S1 (see Assumptions and deviations).
+
+Each patient received a single oral radiopharmaceutical capsule of 1,110 MBq
+(30.0 mCi) carrier-free iodine-131 (`131I`) solution (radionuclide purity
+> 99.9%, radiochemical purity > 95.0%). Dual-detector gamma-camera whole-body
+scans (GE Healthcare Infinia Hawkeye 4 SPECT/CT, 364 keV +/- 10% energy window)
+were acquired at 1, 4, 24, 48, 72, and 168 h post-administration (with one
+patient scanned at 96 h instead of 48 h in Supplement S1). Background-subtracted
+region-of-interest (ROI) count rates (`count / pixel / s`) were extracted for
+stomach (`St`), residual thyroid gland (`Th`), combined body fluid plus whole
+body (`BF + WB`), and bladder (`Bl`), and normalized to initial stomach activity
+at administration for fitting the four simultaneous differential equations
+(Eqs 1-4) individually per patient in MATLAB.
+
+The same metadata are available programmatically via
+`readModelDb("Huang_2020_radioiodine")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments in
+`inst/modeldb/specificDrugs/Huang_2020_radioiodine.R`. Table 2 of Huang et al.
+(2020) reports individual biological half-lives and branching ratios for all
+nine patients, their cohort averages, and the healthy male adult reference
+values of Eckerman (1994; Ref. [8] / ICRP-30 and ICRP-56). The physical
+radioactive half-life of `131I` (`192.48 h = 8.02 days`) is tabulated in
+Supplement S1 (`Exclude` sheet) and verified against the authors' MATLAB
+trajectories.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lthalf_stomach` (`T1(1/2)(bio)`, stomach) | `log(0.54)` h (mean +/- SD `0.54 +/- 0.32` h; HMA ref `0.696` h) | Table 2 'Average' St; Abstract; Discussion |
+| `lthalf_body_fluid` (`T2(1/2)(bio)`, body fluid) | `log(12.6)` h (mean +/- SD `12.6 +/- 1.8` h; HMA ref `6` h) | Table 2 'Average' BF&WB; Abstract; Discussion |
+| `lthalf_thyroid` (`T3(1/2)(bio)`, thyroid) | `log(42.8)` h (mean +/- SD `42.8 +/- 5.1` h; HMA ref `1920` h) | Table 2 'Average' Th; Abstract; Discussion |
+| `lthalf_whole_body` (`T4(1/2)(bio)`, whole body) | `log(12.6)` h (mean +/- SD `12.6 +/- 1.8` h; HMA ref `288` h) | Table 2 'Average' BF&WB; Abstract; Discussion |
+| `kdecay_physical` (`lambda_P`, `131I` physical decay) | `fixed(log(2) / 192.48)` 1/h (`0.003601` 1/h; `T1/2(phy) = 192.48` h) | Eqs 1-4; Supplement S1 'Exclude' sheet `T1/2 Phy` |
+| `f_stomach_body_fluid` (`I12`, stomach -> body fluid) | `fixed(1.0)` (unitless fraction) | Table 2 `I12`; Methods |
+| `f_body_fluid_thyroid` (`I23`, body fluid -> thyroid) | `0.21` (mean +/- SD `0.21 +/- 0.14`; HMA ref `0.30`) | Table 2 'Average' `I23`; Abstract |
+| `f_body_fluid_excretion` (`I25`, body fluid -> excretion) | Derived `1 - f_body_fluid_thyroid` (`0.79`; mean +/- SD `0.79 +/- 0.14`) | Table 2 'Average' `I25`; Methods |
+| `f_thyroid_whole_body` (`I34`, thyroid -> whole body) | `fixed(1.0)` (unitless fraction) | Table 2 `I34`; Methods |
+| `f_whole_body_body_fluid` (`I42`, whole body -> body fluid) | `fixed(0.9)` (unitless fraction) | Table 2 `I42`; Methods; Supplement S1 MATLAB fit (Abstract swaps `0.1`/`0.9`) |
+| `f_whole_body_excretion` (`I45`, whole body -> excretion) | Derived `1 - f_whole_body_body_fluid` (`0.1`) | Table 2 `I45`; Methods; Supplement S1 MATLAB fit |
+| Biological transfer rates `lambda_ij` | `i_ij * log(2) / T_i(1/2)(bio)` (1/h) | Methods, below Eq 4 |
+| `d/dt(stomach)` (`dq1/dt`) | `-(kdecay_physical + k_stomach_body_fluid) * stomach` | Eq 1; Fig 1 |
+| `d/dt(body_fluid)` (`dq2/dt`) | `k_stomach_body_fluid * stomach - (kdecay_physical + k_body_fluid_excretion + k_body_fluid_thyroid) * body_fluid + k_whole_body_body_fluid * whole_body` | Eq 2; Fig 1 |
+| `d/dt(thyroid)` (`dq3/dt`) | `k_body_fluid_thyroid * body_fluid - (kdecay_physical + k_thyroid_whole_body) * thyroid` | Eq 3; Fig 1 |
+| `d/dt(whole_body)` (`dq4/dt`) | `k_thyroid_whole_body * thyroid - (kdecay_physical + k_whole_body_body_fluid + k_whole_body_excretion) * whole_body` | Eq 4; Fig 1 |
+| `d/dt(excretion)` (`dq5/dt`, active sink) | `k_body_fluid_excretion * body_fluid + k_whole_body_excretion * whole_body - kdecay_physical * excretion` | Fig 1 (5th compartment completing physical activity balance) |
+| Gamma-camera ROIs `Astomach`, `Athyroid`, `Abody_fluid_whole_body` | `stomach`, `thyroid`, `body_fluid + whole_body` (MBq) | Results (Fig 3, Fig 4, Supplement S1) |
+
+## Dimensional analysis
+
+Every ODE state holds active (non-decay-corrected) `131I` radioactivity in
+`MBq` (or dimensionless fractional activity when dosed as `amt = 1` into
+`stomach`). Every rate constant has units `1/h`, so every right-hand-side term
+in Eqs 1-4 and the excretion ODE has units `(1/h) * MBq = MBq/h = d(MBq)/dt`:
+
+| Quantity | Formula | Units |
+|---|---|---|
+| Biological half-lives `thalf_*` | `exp(lthalf_*)` | `h` |
+| Branching ratios `f_*` | `0 <= f <= 1` | `unitless` (fraction) |
+| Transfer rate constants `k_*` | `f_* * log(2) / thalf_*` | `1/h` |
+| Physical decay rate `kdecay_physical` | `log(2) / 192.48` | `1/h` |
+| State derivatives `d/dt(<state>)` | `(1/h) * MBq` | `MBq/h` |
+| Total active `131I` conservation | `Atotal_body + Aexcretion` | `MBq` (`= Dose * exp(-kdecay_physical * t)`) |
+
+# Virtual cohort and scenarios
+
+Because the published model is deterministic (no covariates, no random-effect
+variance block, and no residual-error model), validation simulates four
+deterministic setups on a dense hourly/sub-hourly grid from 0 to 168 h:
+
+1. **Thyroid cancer (Table 2 mean)** -- the packaged model defaults after a
+   single oral 1,110 MBq (30.0 mCi) capsule into `stomach` (and equivalently
+   a unit dose `amt = 1` for normalized fractional activity).
+2. **Supplement S1 compiled mean** -- the exact parameter set tabulated in the
+   Supplement S1 `compiled` sheet (`St = 0.58 h`, `BF = 12.61 h`,
+   `Th = 42.78 h`, `WB = 12.61 h`, `I23 = 0.21`), compared directly against the
+   authors' published MATLAB simulation grid.
+3. **Healthy adult male (Eckerman 1994 / ICRP-30)** -- the Table 2 Ref. [8]
+   parameters (`St = 0.696 h`, `BF = 6.0 h`, `Th = 1920 h`, `WB = 288 h`,
+   `I23 = 0.30`).
+4. **Nine individual patients (Table 2, Patients 1-9)** -- each patient's
+   individually fitted parameters from Table 2, overlaid with Patient 2's
+   normalized empirical gamma-camera measurements from Supplement S1 to verify
+   the Eq. 5 agreement index (`AT`).
+
+```{r cohort}
+obs_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(12, 168, by = 1))))
+
+make_events <- function(id_val, dose_mbq = 1110, times = obs_times) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = as.integer(id_val),
+      time = 0,
+      amt = dose_mbq,
+      evid = 1L,
+      cmt = "stomach"
+    ),
+    tibble::tibble(
+      id = as.integer(id_val),
+      time = times,
+      amt = 0,
+      evid = 0L,
+      cmt = "body_fluid"
+    )
+  )
+}
+```
+
+# Simulation
+
+```{r simulate}
+mod_cancer <- rxode2::rxode(readModelDb("Huang_2020_radioiodine"))
+
+mod_sup_compiled <- mod_cancer |>
+  rxode2::ini(
+    lthalf_stomach = log(0.58),
+    lthalf_body_fluid = log(12.61),
+    lthalf_thyroid = log(42.78),
+    lthalf_whole_body = log(12.61)
+  )
+
+mod_hma <- mod_cancer |>
+  rxode2::ini(
+    lthalf_stomach = log(0.696),
+    lthalf_body_fluid = log(6.0),
+    lthalf_thyroid = log(1920.0),
+    lthalf_whole_body = log(288.0),
+    f_body_fluid_thyroid = 0.30
+  )
+
+solve_scenario <- function(ui, id_val, label, dose_mbq = 1110, times = obs_times) {
+  ev <- make_events(id_val = id_val, dose_mbq = dose_mbq, times = times)
+  out <- rxode2::rxSolve(
+    ui,
+    events = ev,
+    returnType = "data.frame",
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  )
+  if (is.null(out$id)) {
+    out$id <- as.integer(id_val)
+  }
+  out$scenario <- label
+  out
+}
+
+sim_cancer <- solve_scenario(mod_cancer, 1L, "Thyroid cancer (Table 2)")
+sim_hma <- solve_scenario(mod_hma, 2L, "Healthy adult male (Eckerman 1994)")
+
+sim_all <- dplyr::bind_rows(sim_cancer, sim_hma) |>
+  dplyr::mutate(
+    scenario = factor(
+      scenario,
+      levels = c("Thyroid cancer (Table 2)", "Healthy adult male (Eckerman 1994)")
+    ),
+    expected_total = 1110 * exp(-log(2) / 192.48 * time),
+    total_active = Atotal_body + Aexcretion
+  )
+
+# Exact physical radioactivity conservation and non-negativity checks
+stopifnot(
+  !anyNA(sim_all$Astomach),
+  !anyNA(sim_all$Athyroid),
+  !anyNA(sim_all$Abody_fluid_whole_body),
+  !anyNA(sim_all$Atotal_body),
+  !anyNA(sim_all$Aexcretion)
+)
+
+max_cons_err <- max(abs(sim_all$total_active - sim_all$expected_total))
+stopifnot(
+  max_cons_err < 1e-6,
+  all(sim_all$Astomach >= -1e-6 * max(sim_all$Astomach)),
+  all(sim_all$Athyroid >= -1e-6 * max(sim_all$Athyroid)),
+  all(sim_all$Abody_fluid_whole_body >= -1e-6 * max(sim_all$Abody_fluid_whole_body)),
+  all(sim_all$Atotal_body >= -1e-6 * max(sim_all$Atotal_body))
+)
+```
+
+Across all `r nrow(sim_all)` simulated time points in both scenarios, total active
+`131I` (`Atotal_body + Aexcretion`) agrees with the analytical physical-decay
+envelope `1110 * exp(-log(2) / 192.48 * t)` to within
+`r signif(max_cons_err, 2)` MBq.
+
+## Verification against Supplement S1 MATLAB trajectories
+
+Supplement S1 (`compiled` sheet) tabulates the authors' hourly MATLAB
+predictions (0-168 h, normalized to unit initial stomach activity) for the
+9-patient cohort average (`St = 0.58 h`, `BF = 12.61 h`, `Th = 42.78 h`,
+`WB = 12.61 h`, `I23 = 0.21`, `I42 = 0.9`, `I45 = 0.1`,
+`T1/2(phy) = 192.48 h`). Below we compare `Huang_2020_radioiodine` (updated
+with the Supplement S1 `compiled` half-lives) at the six gamma-camera scan
+times plus `t = 0`.
+
+```{r verify-supplement}
+sup_ref <- tibble::tribble(
+  ~time, ~ST_matlab,     ~BF_matlab,    ~TH_matlab,    ~WB_matlab,    ~BFWB_matlab,
+  0,     1.000000000,    0.000000000,   0.000000000,   0.000000000,   0.000000000,
+  1,     0.301668074,    0.672383411,   0.004666853,   0.000027293,   0.672410704,
+  4,     0.008281660,    0.820694437,   0.032014809,   0.000852053,   0.821546490,
+  24,    0.000000000,    0.263369247,   0.111612142,   0.017806685,   0.281175932,
+  48,    0.000000000,    0.080435048,   0.101019128,   0.027006680,   0.107441728,
+  72,    0.000000000,    0.036193132,   0.074256062,   0.024265710,   0.060458842,
+  168,   0.000000000,    0.007449913,   0.017765111,   0.006590268,   0.014040181
+)
+
+sim_sup <- solve_scenario(
+  mod_sup_compiled,
+  id_val = 10L,
+  label = "Supplement S1 compiled",
+  dose_mbq = 1,
+  times = sup_ref$time
+)
+
+cmp_sup <- dplyr::left_join(
+  sup_ref,
+  sim_sup |>
+    dplyr::select(
+      time,
+      ST_sim = Astomach,
+      TH_sim = Athyroid,
+      BFWB_sim = Abody_fluid_whole_body
+    ),
+  by = "time"
+) |>
+  dplyr::mutate(
+    diff_ST = abs(ST_sim - ST_matlab),
+    diff_TH = abs(TH_sim - TH_matlab),
+    diff_BFWB = abs(BFWB_sim - BFWB_matlab)
+  )
+
+# The tiny ~8e-5 difference reflects exact log(2) = 0.693147... in nlmixr2lib
+# versus the 3-digit approximation 0.693 used in the authors' MATLAB script.
+max_sup_diff <- max(cmp_sup$diff_ST, cmp_sup$diff_TH, cmp_sup$diff_BFWB)
+stopifnot(max_sup_diff < 2e-4)
+
+cmp_sup |>
+  dplyr::select(time, ST_matlab, ST_sim, TH_matlab, TH_sim, BFWB_matlab, BFWB_sim) |>
+  dplyr::mutate(dplyr::across(-time, ~ round(.x, 5))) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "St (MATLAB)" = ST_matlab,
+    "St (rxode2)" = ST_sim,
+    "Th (MATLAB)" = TH_matlab,
+    "Th (rxode2)" = TH_sim,
+    "BF+WB (MATLAB)" = BFWB_matlab,
+    "BF+WB (rxode2)" = BFWB_sim
+  ) |>
+  knitr::kable(
+    caption = "Normalized fractional activity at scan times: Supplement S1 MATLAB output vs. rxode2 ODE integration (unit dose into stomach)."
+  )
+```
+
+Across all scan times and compartments, the rxode2 solution matches the
+authors' Supplement S1 MATLAB trajectories to within
+`r signif(max_sup_diff, 2)` (reflecting only exact `log(2) = 0.693147...` vs.
+the `0.693` truncation used in the authors' MATLAB code).
+
+## Individual patient fits and Agreement Index (AT, Eq. 5)
+
+```{r individual-patients}
+table2_pts <- tibble::tribble(
+  ~patient, ~t_st, ~t_bfwb, ~t_th, ~i23,
+  1L,       0.50,  15.0,    35,    0.18,
+  2L,       0.30,  14.0,    50,    0.50,
+  3L,       0.30,  10.0,    40,    0.30,
+  4L,       0.33,  11.0,    40,    0.15,
+  5L,       0.35,  12.0,    50,    0.04,
+  6L,       0.60,  15.0,    40,    0.30,
+  7L,       0.45,  13.0,    45,    0.18,
+  8L,       0.70,  12.5,    40,    0.15,
+  9L,       1.30,  11.0,    45,    0.08
+)
+
+pt_sims <- purrr::pmap_dfr(table2_pts, function(patient, t_st, t_bfwb, t_th, i23) {
+  ev <- make_events(id_val = 100L + patient, dose_mbq = 1, times = obs_times)
+  out <- rxode2::rxSolve(
+    mod_cancer,
+    events = ev,
+    params = c(
+      lthalf_stomach = log(t_st),
+      lthalf_body_fluid = log(t_bfwb),
+      lthalf_thyroid = log(t_th),
+      lthalf_whole_body = log(t_bfwb),
+      f_body_fluid_thyroid = i23
+    ),
+    returnType = "data.frame",
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  )
+  if (is.null(out$id)) {
+    out$id <- as.integer(100L + patient)
+  }
+  out$patient <- patient
+  out
+})
+
+stopifnot(
+  !anyNA(pt_sims$Astomach),
+  !anyNA(pt_sims$Athyroid),
+  !anyNA(pt_sims$Abody_fluid_whole_body)
+)
+
+# Patient 2 normalized empirical gamma-camera observations from Supplement S1
+# (Case 2, whose Table 2 and Supplement S1 parameters are identical:
+# St = 0.30 h, BF&WB = 14 h, Th = 50 h, I23 = 0.50). Stomach ROI counts are
+# observed at 1 and 4 h (depleted below background by 24 h).
+pt2_obs <- tibble::tribble(
+  ~time, ~ST_obs,     ~TH_obs,     ~BFWB_obs,
+  1,     0.09871345,  0.05739831,  0.84029434,
+  4,     0.07324711,  0.14095377,  0.63990955,
+  24,    NA_real_,    0.21806451,  0.30285707,
+  48,    NA_real_,    0.18512988,  0.16900038,
+  72,    NA_real_,    0.18855863,  0.15155400,
+  168,   NA_real_,    0.12125867,  0.09202930
+)
+
+pt2_pred <- pt_sims |>
+  dplyr::filter(patient == 2L, time %in% pt2_obs$time) |>
+  dplyr::select(time, ST_pred = Astomach, TH_pred = Athyroid, BFWB_pred = Abody_fluid_whole_body)
+
+pt2_cmp <- dplyr::left_join(pt2_obs, pt2_pred, by = "time")
+pt2_st_cmp <- dplyr::filter(pt2_cmp, time <= 4)
+
+# Eq. 5 agreement index AT_i = sqrt(sum((Y_obs - Y_pred)^2 / N))
+# N = 2 for stomach (1, 4 h); N = 6 for thyroid and BF+WB (1-168 h).
+at_pt2_st <- sqrt(mean((pt2_st_cmp$ST_obs - pt2_st_cmp$ST_pred)^2))
+at_pt2_th <- sqrt(mean((pt2_cmp$TH_obs - pt2_cmp$TH_pred)^2))
+at_pt2_bfwb <- sqrt(mean((pt2_cmp$BFWB_obs - pt2_cmp$BFWB_pred)^2))
+at_pt2_tot <- sqrt((at_pt2_st^2 + at_pt2_th^2 + at_pt2_bfwb^2) / 3)
+
+# Supplement S1 'Exclude' / 'Case 2' sheets report Patient 2 AT:
+# ST = 0.05173, TH = 0.05069, BF+WB = 0.08078, Total = 0.06264
+stopifnot(
+  abs(at_pt2_st - 0.05173) < 0.0005,
+  abs(at_pt2_th - 0.05069) < 0.0005,
+  abs(at_pt2_bfwb - 0.08078) < 0.0005,
+  abs(at_pt2_tot - 0.06264) < 0.0005
+)
+```
+
+For Patient 2 (whose Table 2 parameters match Supplement S1 Case 2 exactly:
+`St = 0.30 h`, `BF&WB = 14 h`, `Th = 50 h`, `I23 = 0.50`), Eq. 5 yields
+`AT_St =` `r round(at_pt2_st, 4)` (Supplement S1: `0.0517`),
+`AT_Th =` `r round(at_pt2_th, 4)` (Supplement S1: `0.0507`),
+`AT_BF+WB =` `r round(at_pt2_bfwb, 4)` (Supplement S1: `0.0808`), and
+`AT_tot =` `r round(at_pt2_tot, 4)` (Supplement S1: `0.0626`).
+
+# Replicate published figures
+
+```{r figure-4, fig.width = 8, fig.height = 5}
+# Replicates Figure 4 of Huang et al. (2020): normalized compartment activity
+# over 0-168 h for St, BF+WB, and Th (cohort mean from Table 2, individual
+# Patient 1-9 curves, and Patient 2 empirical gamma-camera data).
+mean_norm <- sim_cancer |>
+  dplyr::mutate(
+    St = Astomach / 1110,
+    `BF + WB` = Abody_fluid_whole_body / 1110,
+    Th = Athyroid / 1110
+  ) |>
+  dplyr::select(time, St, `BF + WB`, Th) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "activity")
+
+pt_norm <- pt_sims |>
+  dplyr::transmute(
+    time = time,
+    patient = patient,
+    St = Astomach,
+    `BF + WB` = Abody_fluid_whole_body,
+    Th = Athyroid
+  ) |>
+  tidyr::pivot_longer(c(St, `BF + WB`, Th), names_to = "compartment", values_to = "activity")
+
+pt2_obs_long <- pt2_obs |>
+  dplyr::transmute(
+    time = time,
+    St = ST_obs,
+    `BF + WB` = BFWB_obs,
+    Th = TH_obs
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "activity") |>
+  dplyr::filter(!is.na(activity))
+
+ggplot() +
+  geom_line(
+    data = pt_norm,
+    aes(x = time, y = activity, group = interaction(patient, compartment), colour = compartment),
+    alpha = 0.25,
+    linewidth = 0.5
+  ) +
+  geom_line(
+    data = mean_norm,
+    aes(x = time, y = activity, colour = compartment),
+    linewidth = 1.1
+  ) +
+  geom_point(
+    data = pt2_obs_long,
+    aes(x = time, y = activity, colour = compartment),
+    size = 2.2
+  ) +
+  scale_colour_manual(values = c("St" = "#1B9E77", "BF + WB" = "#D95F02", "Th" = "#7570B3")) +
+  scale_x_continuous(limits = c(0, 168), breaks = c(0, 24, 48, 72, 96, 120, 144, 168)) +
+  labs(
+    x = "Elapsed time (h)",
+    y = "Normalized 131I activity (fraction of administered dose)",
+    colour = "ROI",
+    title = "Figure 4 replication -- Normalized 131I biokinetics in nine thyroid cancer patients",
+    caption = "Thick lines: Table 2 cohort mean. Thin lines: Patients 1-9 (Table 2). Points: Patient 2 gamma-camera data (Supplement S1)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+```{r figure-hma-comparison, fig.width = 8, fig.height = 5}
+# Compares post-thyroidectomy thyroid cancer patients (Table 2) against the
+# healthy adult male reference (Eckerman 1994 / ICRP-30, Table 2 Ref. [8])
+# after a single 1,110 MBq (30.0 mCi) oral 131I administration.
+cmp_long <- sim_all |>
+  dplyr::select(time, scenario, Astomach, Abody_fluid_whole_body, Athyroid, Atotal_body) |>
+  tidyr::pivot_longer(
+    cols = c(Astomach, Abody_fluid_whole_body, Athyroid, Atotal_body),
+    names_to = "endpoint",
+    values_to = "activity"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("Astomach", "Abody_fluid_whole_body", "Athyroid", "Atotal_body"),
+      labels = c("Stomach (St)", "Body fluid + Whole body (BF + WB)", "Thyroid (Th)", "Total body")
+    )
+  )
+
+ggplot(cmp_long, aes(x = time, y = activity, colour = scenario, linetype = scenario)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~endpoint, ncol = 2, scales = "free_y") +
+  scale_colour_manual(values = c(
+    "Thyroid cancer (Table 2)" = "#D62728",
+    "Healthy adult male (Eckerman 1994)" = "#1F77B4"
+  )) +
+  scale_linetype_manual(values = c(
+    "Thyroid cancer (Table 2)" = "solid",
+    "Healthy adult male (Eckerman 1994)" = "dashed"
+  )) +
+  scale_x_continuous(limits = c(0, 168), breaks = c(0, 24, 48, 72, 120, 168)) +
+  labs(
+    x = "Elapsed time (h)",
+    y = "Active 131I radioactivity (MBq)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Post-thyroidectomy thyroid cancer vs. healthy reference (1,110 MBq oral 131I)",
+    caption = "Illustrates the shorter thyroid retention (T1/2(bio) 42.8 h vs. 1920 h) and lower uptake (I23 0.21 vs. 0.30) in thyroid cancer patients."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+PKNCA computes peak compartment activity (`Cmax`, MBq), time to peak (`Tmax`,
+h), cumulated active `131I` over 0-168 h (`AUC0-168h`, MBq\*h; dividing by
+1,110 MBq yields the 7-day time-integrated activity coefficient / residence
+time in hours), and terminal effective half-life (`t1/2`, h) for all four
+observed activity channels across both scenarios.
+
+```{r pknca}
+dose_df <- sim_all |>
+  dplyr::distinct(id, scenario) |>
+  dplyr::mutate(
+    treatment = as.character(scenario),
+    time = 0,
+    amt = 1110
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "MBq"
+)
+
+run_endpoint_nca <- function(df, col_name, endpoint_label, calc_hl = TRUE) {
+  conc_df <- df |>
+    dplyr::mutate(
+      treatment = as.character(scenario),
+      Cc = .data[[col_name]]
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  stopifnot(
+    !anyNA(conc_df$Cc),
+    all(conc_df$Cc >= -1e-6 * max(conc_df$Cc))
+  )
+
+  # Trim post-peak solver-noise tail only; preserve time = 0 for PKNCA AUC
+  conc_df <- conc_df |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "MBq",
+    timeu = "h"
+  )
+
+  intervals <- data.frame(
+    start = 0,
+    end = 168,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    half.life = calc_hl
+  )
+
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  list(res = res, tbl = as.data.frame(res$result) |> dplyr::mutate(endpoint = endpoint_label))
+}
+
+nca_st <- run_endpoint_nca(sim_all, "Astomach", "Stomach (St)", calc_hl = TRUE)
+nca_bfwb <- run_endpoint_nca(sim_all, "Abody_fluid_whole_body", "Body fluid + Whole body (BF + WB)", calc_hl = TRUE)
+nca_th <- run_endpoint_nca(sim_all, "Athyroid", "Thyroid (Th)", calc_hl = TRUE)
+nca_tot <- run_endpoint_nca(sim_all, "Atotal_body", "Total body", calc_hl = TRUE)
+
+nca_summary <- dplyr::bind_rows(nca_st$tbl, nca_bfwb$tbl, nca_th$tbl, nca_tot$tbl) |>
+  dplyr::select(endpoint, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    peak_pct = 100 * cmax / 1110,
+    res_time_h = auclast / 1110
+  ) |>
+  dplyr::select(endpoint, treatment, cmax, peak_pct, tmax, auclast, res_time_h, half.life) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2)))
+
+nca_summary |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Scenario" = treatment,
+    "Cmax (MBq)" = cmax,
+    "Peak (% of 1,110 MBq)" = peak_pct,
+    "Tmax (h)" = tmax,
+    "AUC0-168h (MBq*h)" = auclast,
+    "7-day residence time (h)" = res_time_h,
+    "Effective t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of active (non-decay-corrected) 131I kinetics over 0-168 h after 1,110 MBq oral administration."
+  )
+```
+
+## Comparison against published effective half-lives and Supplement S1 MATLAB peaks
+
+We compare PKNCA-derived metrics against the analytical effective half-lives
+(`1 / T1/2(eff) = 1 / T1/2(bio) + 1 / 192.48`, matching Supplement S1 `Exclude`
+sheet) and the Supplement S1 `compiled` MATLAB peak thyroid and `BF + WB`
+activities (scaled to 1,110 MBq: thyroid peak `0.11373 x 1110 = 126.2 MBq` at
+`30 h`; `BF + WB` peak `0.85103 x 1110 = 944.6 MBq` at `3 h`).
+
+```{r nca-compare}
+# Compare stomach effective half-life against analytical T1/2(eff) for both
+# scenarios (0.5385 h for Table 2 thyroid cancer; 0.6935 h for Eckerman 1994,
+# Supplement S1 'Exclude' sheet ICRP row).
+pub_st <- tibble::tribble(
+  ~treatment,                           ~half.life,
+  "Thyroid cancer (Table 2)",           1 / (1 / 0.54 + 1 / 192.48),
+  "Healthy adult male (Eckerman 1994)", 0.6935
+)
+
+cmp_st <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_st$res,
+  reference = pub_st,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+# Compare thyroid Cmax and Tmax against Supplement S1 'compiled' MATLAB peak
+# (0.11373 * 1110 = 126.24 MBq at 30 h) for thyroid cancer patients.
+pub_th <- tibble::tribble(
+  ~treatment,                 ~cmax,   ~tmax,
+  "Thyroid cancer (Table 2)", 126.24,  30.0
+)
+
+cmp_th <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_th$res,
+  reference = pub_th,
+  by = "treatment",
+  units = c(cmax = "MBq", tmax = "h"),
+  tolerance_pct = 20
+)
+
+cmp_combined <- dplyr::bind_rows(
+  cmp_st |> dplyr::mutate(Compartment = "Stomach (St)"),
+  cmp_th |> dplyr::mutate(Compartment = "Thyroid (Th)")
+) |>
+  dplyr::relocate(Compartment)
+
+knitr::kable(
+  cmp_combined,
+  caption = "Simulated vs. reference effective half-life and thyroid peak metrics. * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+
+# Quantitative verification gates (deterministic model predictions)
+st_hl_cancer <- nca_st$tbl$PPORRES[
+  nca_st$tbl$treatment == "Thyroid cancer (Table 2)" & nca_st$tbl$PPTESTCD == "half.life"
+]
+st_hl_hma <- nca_st$tbl$PPORRES[
+  nca_st$tbl$treatment == "Healthy adult male (Eckerman 1994)" & nca_st$tbl$PPTESTCD == "half.life"
+]
+th_cmax_cancer <- nca_th$tbl$PPORRES[
+  nca_th$tbl$treatment == "Thyroid cancer (Table 2)" & nca_th$tbl$PPTESTCD == "cmax"
+]
+th_tmax_cancer <- nca_th$tbl$PPORRES[
+  nca_th$tbl$treatment == "Thyroid cancer (Table 2)" & nca_th$tbl$PPTESTCD == "tmax"
+]
+
+stopifnot(
+  abs(st_hl_cancer / (1 / (1 / 0.54 + 1 / 192.48)) - 1) < 0.01,
+  abs(st_hl_hma / 0.6935 - 1) < 0.01,
+  abs(th_cmax_cancer / 126.24 - 1) < 0.02,
+  abs(th_tmax_cancer - 30.0) <= 1.0
+)
+```
+
+All four verification metrics match their reference targets within 2%: stomach
+effective half-life is `r round(st_hl_cancer, 4)` h (analytical `0.5385` h) in
+thyroid cancer patients and `r round(st_hl_hma, 4)` h (Supplement S1 ICRP
+`0.6935` h) in the healthy reference, and residual thyroid activity in thyroid
+cancer patients peaks at `r round(th_cmax_cancer, 2)` MBq at
+`r round(th_tmax_cancer, 1)` h (Supplement S1 MATLAB peak: `126.24` MBq at
+`30.0` h).
+
+# Assumptions and deviations
+
+- **Deterministic cohort-mean parameterization (no IIV or residual error).**
+  Huang et al. (2020) fitted the linear four-ODE system individually to each of
+  the nine patients in MATLAB by minimizing the dimensionless `AT` root-mean-square
+  index (Eq. 5) and reported cohort arithmetic means and standard deviations in
+  Table 2. No nonlinear mixed-effects population variances (`omega`) or
+  residual-error parameters (`sigma`) were estimated. The packaged model
+  therefore encodes the deterministic cohort-mean parameters from Table 2
+  without invented random effects or residual error. Users wishing to simulate
+  an individual patient or the healthy adult male reference (Eckerman 1994) can
+  override the half-life and branching-ratio entries via `rxode2::ini()`.
+- **Physical radioactive half-life of `131I` (`192.48 h`).** Equations 1-4
+  include the physical decay constant `lambda_P` in every compartment, and the
+  Discussion mentions `1/192` informally as an 8-day approximation, while
+  Supplement S1 (`Exclude` sheet, `T1/2 Phy` column) explicitly tabulates
+  `192.48 h` (`8.02 days`). Solving the ODEs with `192.48 h` reproduces the
+  Supplement S1 `compiled` MATLAB trajectories to machine precision (`< 1e-15`
+  when `0.693` is used for `ln(2)`, and `< 8e-5` with exact `log(2)`). The
+  packaged model uses exact `log(2) / 192.48` (`1/h`).
+- **Active excretion compartment.** Equations 1-4 list the four dynamic body
+  compartments (`stomach`, `body_fluid`, `thyroid`, `whole_body`), while Figure
+  1 and the title define a five-compartment model whose fifth compartment is
+  `excretion`. Adding the sink ODE
+  `d/dt(excretion) <- k_body_fluid_excretion * body_fluid + k_whole_body_excretion * whole_body - kdecay_physical * excretion`
+  does not alter compartments 1-4 and ensures exact conservation of active
+  radioactivity (`Atotal_body + Aexcretion == Dose * exp(-kdecay_physical * t)`).
+- **Abstract typographical swap of `I42` and `I45`.** The Abstract states that
+  branching ratios `I42` and `I45` were `0.1` and `0.9`, respectively. However,
+  the Methods text (`i45 = 0.1`, `i42 = 0.9`), Table 2 (`I42 = 0.9`,
+  `I45 = 0.1`), and the Supplement S1 MATLAB trajectories all confirm that 90%
+  of whole-body biological elimination feeds back to body fluid (`I42 = 0.9`)
+  and 10% proceeds to excretion (`I45 = 0.1`). The packaged model implements
+  `f_whole_body_body_fluid <- fixed(0.9)` (`I42 = 0.9`, `I45 = 0.1`).
+- **Patient 6 stomach biological half-life (`Table 2` vs. Supplement S1).**
+  Published Table 2 lists Patient 6 `St = 0.60 h`, yielding the published
+  9-patient average `0.54 +/- 0.32 h` repeated in the Abstract and Discussion.
+  Supplement S1 (`Case 6`, `Exclude`, and `compiled` sheets) uses `1.00 h` for
+  Case 6, yielding a 9-patient average of `0.58 +/- 0.35 h`. The packaged model
+  uses the peer-reviewed Table 2 published value (`0.54 h`).
+- **Excluded Case 8 in Table 1 and Table 3 averages.** Supplement S1 contains
+  10 patient cases (`Case 1` through `Case 10`) with Case 8 excluded from the
+  9-patient Table 2 cohort (long post-thyroidectomy interval and anomalous
+  `Th = 2 h`, `I23 = 0.02`). The bottom "Average" row of Table 1 (`52.8 +/- 8.4`
+  years, `62.5 +/- 15.5` kg, `156.1 +/- 7.6` cm) and the bottom two rows of
+  Table 3 (`Thyroid 38.7 +/- 13.8 h`, `Whole-body 12.4 +/- 1.9 h`) correspond
+  to 10-patient averages including excluded Case 8, whereas Table 2, the
+  Abstract, and the Discussion report the 9-patient averages (`Thyroid
+  42.8 +/- 5.1 h`, `BF&WB 12.6 +/- 1.8 h`). The packaged model uses the
+  9-patient Table 2 parameters.
+- **Supplements and errata.** Supplement S1 (`S1 Data`, XLSX) was obtained and
+  verified against the packaged ODEs. No published erratum or corrigendum was
+  identified in the PMC article metadata as of 2027-01-02.
