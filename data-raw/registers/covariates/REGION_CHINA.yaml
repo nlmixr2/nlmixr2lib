@@ -27,6 +27,7 @@ example_models:
 - Wu_2025_belimumab.R
 - Tang_2026_datopotamab_teae_grade3.R
 - Wu_2026_belimumab.R
+- Kristensen_2026_icodec.R
 notes: 'Scope `specific`, matching every other member of the `REGION_*` family. Sibling
   to the single-country `REGION_JAPAN` / `REGION_FRANCE` / `REGION_ITALY` /... entries.
   Provenance caveat for the founding example: the Zhang 2025 *article* anonymises

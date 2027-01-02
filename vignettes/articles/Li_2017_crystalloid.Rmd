@@ -1,0 +1,334 @@
+---
+title: "Crystalloid fluid volume kinetics and vasoactive drugs in septic sheep (Li 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Crystalloid fluid volume kinetics and vasoactive drugs in septic sheep (Li 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2017_crystalloid_sheep"))$reference`
+* Article: [PLoS One 12(2):e0172361 (2017)](https://doi.org/10.1371/journal.pone.0172361)
+* Supplementary File 1 (`Li_2017_PMC5322902_supplement1.xls`): the individual-experiment parameter estimates behind Table 3.
+
+Li and colleagues (2017) studied how vasoactive (adrenergic) drugs alter the
+distribution of an intravenous crystalloid bolus in acute sepsis. Twenty-five
+anaesthetised septic sheep (cecal ligation and puncture plus a lipopolysaccharide
+infusion) received 20 mL/kg Ringer's lactate over 30 min, begun 10 min into a
+constant-rate infusion of one of five treatments: no drug (control),
+norepinephrine, phenylephrine, dopamine, or esmolol. Frequent blood-haemoglobin
+measurements gave the fractional plasma dilution that was fitted to a **two-volume
+volume-kinetic model with micro-constants** (Phoenix NLME, FOCE ELS).
+
+The model is **preclinical (sheep)**. It has an operational central plasma fluid
+space (`central`, $V_c$) exchanging with a single peripheral (interstitial) fluid
+space (`peripheral1`, $V_t$), with urinary elimination (`urine`) leaving from
+`central`. States hold the *excess* fluid volume above baseline, so the baselines
+cancel and $V_t$ itself never appears; the observed fractional plasma dilution is
+`Cc = central / vc`. A coupled $E_{\max}$ sub-model (`delta_sv`) relates that
+dilution to the rise in stroke volume.
+
+This is the septic-sheep series that the later combined re-analysis
+`Hahn_2026_crystalloid_sheep` (a three-volume catenary model) pooled with a
+non-septic series; here the original two-volume analysis is reproduced on its own
+terms.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Li_2017_crystalloid_sheep"))$population
+tibble::tibble(Field = names(pop), Value = unlist(lapply(pop, as.character))) |>
+  knitr::kable(caption = "Study population (from the model's population metadata).")
+```
+
+Each of the five treatment groups (five sheep each) is characterised by the
+$\alpha_1$-, $\beta_1$-, and dopamine-receptor stimulation strength of its drug
+(Table 1), scored on a 0-3 activity-code scale (with $-1$ for the $\beta_1$
+blockade of esmolol). These scores enter the final covariate model as the
+covariate columns `SCORE_ADRENERGIC_ALPHA1` and `SCORE_ADRENERGIC_BETA1`.
+
+```{r scores}
+tibble::tribble(
+  ~`Drug treatment`,  ~SCORE_ADRENERGIC_ALPHA1, ~SCORE_ADRENERGIC_BETA1,
+  "None (control)",    0L, 0L,
+  "Norepinephrine",    3L, 2L,
+  "Phenylephrine",     3L, 0L,
+  "Dopamine",          1L, 1L,
+  "Esmolol",           0L, -1L
+) |>
+  knitr::kable(caption = "Adrenergic-receptor activity codes per group (Table 1). Entered as raw scores with control (0) as the reference.")
+```
+
+# Source trace
+
+States are excess fluid volumes (mL) above baseline (`central` $= v_c - V_c$,
+`peripheral1` $= v_t - V_t$, `urine` $= U$); the observable `Cc = central / vc`
+is the fractional plasma dilution $(v_c - V_c)/V_c$ (Eq 2). Every `ini()` value
+carries a trailing provenance comment in the model file under
+`inst/modeldb/specificDrugs/Li_2017_crystalloid_sheep.R`.
+
+| Parameter or equation | Value | Source location |
+|---|---|---|
+| Two-volume ODEs & `Cc = central / vc` | n/a | Fig. 2; Eq 1-2 |
+| `lvc` ($V_c$) | 1700 mL (1.70 L) | Table 4 `tvVc` |
+| `k12` | 6.4e-3 /min | Table 4 `tvk12` ($6.4\times10^{-3}$) |
+| `k21` | -4.1e-3 /min (negative) | Table 4 `tvk21` ($-4.1\times10^{-3}$) |
+| `kel` | 0.50e-3 /min | Table 4 `tvk10` ($0.50\times10^{-3}$) |
+| `kel_background` | fixed 0 | Eq 1 term; reported in no table |
+| `cov_score_adrenergic_alpha1_k12` | 0.45 | Table 4 `tvk12`, Alpha1 stimulation |
+| `cov_score_adrenergic_alpha1_kel` | 1.93 | Table 4 `tvk10`, Alpha1 stimulation |
+| `cov_score_adrenergic_beta1_vc` | 0.12 | Table 4 `tvVc`, Beta1 stimulation |
+| `cov_score_adrenergic_beta1_k12` | -0.32 | Table 4 `tvk12`, Beta1 stimulation |
+| `cov_score_adrenergic_beta1_kel` | -0.33 | Table 4 `tvk10`, Beta1 stimulation |
+| `e0`, `emax`, `ec50` (Emax $\Delta$SV) | 13, 49, 9 | Table 4 `tvE0`, `tvEmax`, `tvE50`; Eq 3 |
+| `addSd` | fixed 0 | residual SD not tabulated |
+
+# Virtual cohort and simulation
+
+The published model carries no inter-individual variability or residual-error SD
+(see Errata), so the trajectories below are deterministic typical-value
+simulations of the final covariate model. We reproduce the paper's Figure 4
+scenario: 20 mL/kg Ringer's lactate over 30 min in a representative 20 kg septic
+sheep (400 mL infused), for each of the five drug groups.
+
+```{r build-events}
+build_events <- function(alpha1, beta1,
+                         dose_mL = 400, tinf_min = 30,
+                         times = seq(0, 180, by = 1), id = 1L) {
+  doses <- tibble::tibble(
+    id = id, time = 0, evid = 1L, amt = dose_mL, dur = tinf_min,
+    cmt = "central", dvid = NA_integer_,
+    SCORE_ADRENERGIC_ALPHA1 = alpha1, SCORE_ADRENERGIC_BETA1 = beta1
+  )
+  obs <- tibble::tibble(
+    id = id, time = times, evid = 0L, amt = 0, dur = 0,
+    cmt = "central", dvid = 1L,
+    SCORE_ADRENERGIC_ALPHA1 = alpha1, SCORE_ADRENERGIC_BETA1 = beta1
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_typical <- function(events) {
+  mod <- readModelDb("Li_2017_crystalloid_sheep")
+  rxode2::rxSolve(
+    mod, events = events,
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  ) |>
+    as.data.frame()
+}
+
+scenarios <- tibble::tribble(
+  ~scenario,          ~alpha1, ~beta1,
+  "Control",                0,      0,
+  "Norepinephrine",         3,      2,
+  "Phenylephrine",          3,      0,
+  "Dopamine",               1,      1,
+  "Esmolol",                0,     -1
+)
+
+sim_list <- lapply(seq_len(nrow(scenarios)), function(i) {
+  row <- scenarios[i, ]
+  s <- solve_typical(build_events(row$alpha1, row$beta1, id = i))
+  s$scenario <- row$scenario
+  s
+})
+sim_all <- dplyr::bind_rows(sim_list)
+sim_all$scenario <- factor(sim_all$scenario, levels = scenarios$scenario)
+```
+
+```{r mass-balance}
+# Mass balance: because kel_background is held at 0, the excess volume in both fluid spaces
+# plus the cumulative urine must equal the infused volume at every time after the
+# 30-min infusion ends (states track excess fluid in mL, urine tracks what left).
+mass_check <- sim_all |>
+  dplyr::filter(time == 180) |>
+  dplyr::mutate(
+    total_mL = central + peripheral1 + urine,
+    rel_err  = abs(total_mL / 400 - 1)
+  )
+stopifnot(
+  nrow(mass_check) == 5L,
+  all(is.finite(sim_all$Cc)),
+  all(mass_check$rel_err < 1e-5)
+)
+```
+
+## Coupled Emax stroke-volume sub-model
+
+Equation 3 couples the fractional plasma dilution to the change in stroke volume,
+`delta_sv = e0 + emax * Cc / (ec50 + Cc)`. At zero dilution the rise is the
+fluid-alone baseline $E_0 = 13$ mL/beat (the paper's headline "Ringer's lactate
+increased stroke volume by 13 mL/beat"); it increases monotonically with dilution
+toward $E_0 + E_{\max}$.
+
+```{r emax-sv}
+ui <- rxode2::rxode(readModelDb("Li_2017_crystalloid_sheep"))
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+e0 <- th[["e0"]]; emax <- th[["emax"]]; ec50 <- th[["ec50"]]
+dsv <- function(cc) e0 + emax * cc / (ec50 + cc)
+
+stopifnot(
+  # Baseline rise is exactly E0 at zero dilution.
+  abs(dsv(0) - 13) < 1e-8,
+  # Emax term is positive and monotone increasing in dilution.
+  emax > 0,
+  dsv(0.5) > dsv(0.1),
+  dsv(0.1) > dsv(0)
+)
+```
+
+# Replicate published figure
+
+## Figure 4 -- Fluid distribution by drug group
+
+```{r figure-4, fig.height = 4.2}
+# Replicates Figure 4 of Li (2017): expansion of the central fluid space
+# (Vc = central, red), the peripheral fluid space (Vt = peripheral1, green), and
+# the cumulative eliminated urine (blue) during 20 mL/kg Ringer's lactate over
+# 30 min, for each drug group.
+fig4_df <- sim_all |>
+  dplyr::select(scenario, time, central, peripheral1, urine) |>
+  tidyr::pivot_longer(
+    cols = c(central, peripheral1, urine),
+    names_to = "compartment", values_to = "volume_mL"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("central", "peripheral1", "urine"),
+      labels = c("Vc (plasma)", "Vt (interstitial)", "Elimination (urine)")
+    )
+  )
+
+ggplot(fig4_df, aes(x = time, y = volume_mL, colour = compartment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~scenario, nrow = 1) +
+  scale_colour_manual(values = c("#D62728", "#2CA02C", "#1F77B4")) +
+  labs(
+    x = "Time (min)", y = "Volume expansion (mL)", colour = "Fluid space",
+    title = "Figure 4 -- Fluid distribution of 20 mL/kg Ringer's lactate over 30 min",
+    caption = "Replicates Figure 4 of Li (2017), final covariate model with Table 1 scores."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4-gate}
+# Structural gates on the paper's central findings: alpha1-receptor stimulation
+# accelerates distribution AND elimination, so the strong-alpha1 groups clear the
+# plasma (central) faster and excrete more urine than control; elimination is slow
+# throughout (little urine by 180 min, as the paper reports).
+peak <- sim_all |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    peak_vc = max(central),
+    tmax_vc = time[which.max(central)],
+    vc_180  = central[time == 180],
+    urine_180 = urine[time == 180],
+    .groups = "drop"
+  )
+ctl  <- peak[peak$scenario == "Control", ]
+phe  <- peak[peak$scenario == "Phenylephrine", ]  # alpha1 = 3, beta1 = 0
+stopifnot(
+  # Peak plasma expansion is reached at (or just after) the end of the 30-min infusion.
+  all(peak$tmax_vc >= 28 & peak$tmax_vc <= 40),
+  # Slow elimination: control excretes under a tenth of the bolus in 3 h.
+  ctl$urine_180 < 0.10 * 400,
+  # alpha1 stimulation (phenylephrine) speeds elimination: more urine than control.
+  phe$urine_180 > ctl$urine_180,
+  # alpha1 stimulation empties the plasma faster: lower residual central at 180 min.
+  phe$vc_180 < ctl$vc_180
+)
+```
+
+# PKNCA validation
+
+We summarise the fractional plasma dilution (`Cc`, `mL/mL`) with `PKNCA` for the
+control and norepinephrine scenarios over 0-180 min, reporting peak dilution
+($C_{\max}$), $T_{\max}$, and $\text{AUC}_{0\text{-}180}$. These two groups keep a
+non-negative central volume throughout; strong-$\alpha_1$ groups develop a small
+negative late excursion (an artefact of the negative $k_{21}$; see Errata), so
+they are excluded from the NCA.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(scenario %in% c("Control", "Norepinephrine")) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), scenario = as.character(scenario)) |>
+  dplyr::select(scenario, time, Cc)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | scenario, concu = "mL/mL", timeu = "min")
+intervals <- data.frame(start = 0, end = 180, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+as.data.frame(nca_res$result) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Peak dilution Cmax (mL/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-180 (min*mL/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 4, caption = "PKNCA summary of typical-value plasma dilution (Cc).")
+```
+
+Peak plasma dilution is reached around the end of the 30-min infusion in both
+groups, consistent with the modelled $V_c$ expansion curves above.
+
+# Assumptions, deviations, and errata
+
+- **Table 4 final estimates versus the worked display equation (Eq 4).** The
+  packaged covariate coefficients are taken from main-paper **Table 4**, the
+  parameter table with 95% confidence intervals. The worked display equation
+  (Eq 4) prints two values that disagree with Table 4: it gives the $\alpha_1$
+  slope on $k_{12}$ as 1.45 (Table 4: 0.45, 95% CI 0.24-0.65) and swaps the two
+  $\beta_1$ slopes between $k_{12}$ and $k_{10}$ ($-0.33$ and $-0.32$ in Eq 4
+  versus $-0.32$ and $-0.33$ in Table 4). Table 4 is authoritative; Eq 4 is read
+  as a transcription slip in the display.
+- **Negative return rate constant $k_{21}$.** Table 4 reports
+  $tvk_{21} = -4.1\times10^{-3}$ /min, a negative value. The micro-constants are
+  therefore estimated on the linear (non-log) scale rather than the usual log
+  scale; `checkModelConventions()` emits the expected "should be log-transformed"
+  warnings for the bare `kel`, `k12`, `k21`, `kel_background`, which do not apply when a rate
+  constant can be negative. A consequence of the negative $k_{21}$ is that the
+  strong-$\alpha_1$ groups (phenylephrine, esmolol) drive the central excess
+  slightly below zero at late times; the paper's Figure 4 shows $V_c$ hugging
+  zero in those groups.
+- **Background loss constant $k_b$.** Equation 1 carries a background central-loss
+  term $k_b(v_c - V_c)$ in parallel with $k_{10}$, but $k_b$ is reported in no
+  table and is not separately identifiable from $k_{10}$. It is held fixed at 0,
+  which makes $k_{10}$ the sole elimination path and keeps the excess-volume mass
+  balance exact.
+- **Inter-individual variability and residual error not packaged.** The paper's
+  Table 3 gives individual-experiment point estimates but no population random
+  effects, and no residual-error SD is tabulated for the plasma-dilution fit. The
+  model is packaged as typical-value (structural) only, with `addSd` held at 0,
+  following the human Hahn (2024) and sheep Hahn (2026) crystalloid siblings.
+- **Emax $\Delta$SV sub-model.** The stroke-volume $E_{\max}$ model (Eq 3,
+  Table 4) is coupled to the fractional dilution as `delta_sv`. Its $E_{50} = 9$
+  (in dilution units) greatly exceeds the dilutions reached in practice
+  (~0.1-0.3), so $\Delta$SV stays near the baseline $E_0 = 13$ mL/beat, matching
+  the paper's wide confidence interval on $E_{\max}$ ($-6$ to 106).
+- **Dopamine-receptor score.** The dopaminergic activity code (Table 1, non-zero
+  only for dopamine) was carried as a candidate covariate but not retained in the
+  final model; it is documented in `covariatesDataExcluded`.
+- **Representative dose.** Figure 4 uses 20 mL/kg Ringer's lactate over 30 min;
+  simulated here for a 20 kg sheep (the group mean weight, 400 mL) to match the
+  figure's scale.
+- **Errata check.** No published erratum or corrigendum was located for this
+  article as of 2027-01-01.

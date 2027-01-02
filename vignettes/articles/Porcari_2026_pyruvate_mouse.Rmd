@@ -1,0 +1,313 @@
+---
+title: "Hyperpolarized [1-13C]pyruvate to lactate in the mouse brain (Porcari 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hyperpolarized [1-13C]pyruvate to lactate in the mouse brain (Porcari 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+## The paper
+
+Porcari *et al.* (2026), *Magnetic Resonance in Medicine* **95**(4):2254-2265,
+[doi:10.1002/mrm.70175](https://doi.org/10.1002/mrm.70175), infused 300 uL of
+hyperpolarized [1-13C]pyruvate dissolved in D2O into the tail vein of healthy
+mice over 15, 60, 90 or 120 s and followed the brain pyruvate and lactate 13C
+signals by slab-dynamic MR spectroscopy. The longer T1 of pyruvate in D2O makes
+the slow infusions possible; they lower the pyruvate peak, keep the lactate
+peak from 60 s onward, and stretch the lactate/total-carbon ratio into a
+plateau that approaches a pseudo-steady state.
+
+The kinetics were summarised with a simplified one-compartment model (Methods
+2.4.2):
+
+$$\frac{dM_{Lac}(t)}{dt} = k_{PL}\,M_{Pyr}(t) - R_{1eff}\,M_{Lac}(t),$$
+
+with the measured, interpolated pyruvate signal $M_{Pyr}(t)$ as the input and
+the backward rate $k_{LP}$ set to zero. Both signals were normalized to total
+carbon before the fit. A single pooled least-squares fit over all 12 mice gave
+$k_{PL} = 0.047$ s^-1^ (95% CI 0.038, 0.078) and $R_{1eff} = 0.092$ s^-1^
+(95% CI 0.057, 0.11) (Results 3.3, Figure 5 caption).
+
+## Population
+
+Twelve female BALB/cJ mice (12-16 weeks, 21.07-26.17 g; Jackson Laboratories)
+were studied in the slab-dynamic arm, three per infusion time. Six further
+mice were imaged with 2D dynamic EPSI (15 vs 60 s infusion); their voxel-wise
+kPL maps used an $R_{1eff}$ fixed from the acquisition settings rather than
+estimated, and only bar plots of them are printed, so that analysis is not
+packaged. The hyperpolarized scan was acquired with isoflurane switched off.
+Pyruvate concentration in the infusate was about 95 mM at a polarization of
+about 30%.
+
+## Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| ODE `d/dt(lactate)` | `kmet * MAGNETIZATION_PYRUVATE - kdecay * lactate` | Methods 2.4.2 (kinetic model equation) |
+| Backward rate $k_{LP}$ | 0 (omitted) | Methods 2.4.2 ('the backward rate constant, kLP, was set to zero') |
+| Pyruvate input | linearly interpolated forcing function | Methods 2.4.2 ('The continuous pyruvate signal was interpolated') |
+| Normalization | $M = M / (M_{Pyr} + M_{Lac})$ | Methods 2.4.2 |
+| `lkmet_pyruvate_lactate` ($k_{PL}$) | log(0.047) 1/s | Results 3.3; Figure 5 caption |
+| `lkdecay` ($R_{1eff}$) | log(0.092) 1/s | Results 3.3; Figure 5 caption |
+| `addSd` | fixed(0) | not reported (unweighted least squares, Methods 2.4.2) |
+| $R_{1eff}$ initial value | 0.045 1/s | Results 3.3; formula in Methods 2.4.2 |
+
+## Model
+
+```{r model}
+mod <- readModelDb("Porcari_2026_pyruvate_mouse")
+mod_ui <- rxode2::rxode2(mod)
+kPL <- exp(mod_ui$theta[["lkmet_pyruvate_lactate"]])
+R1eff <- exp(mod_ui$theta[["lkdecay"]])
+c(kPL = kPL, R1eff = R1eff)
+```
+
+## Check 1: the initial value of R1eff
+
+The authors initialised $R_{1eff}$ from a lactate T1 of 25 s and the flip-angle
+loss, $R_{1eff} = T_{1}^{-1} - \ln(\cos\theta)\,TR^{-1}$, with the slab-dynamic
+acquisition's 10 degree flip angle and TR = 3.072 s (Methods 2.3, 2.4.2), and
+report that the initial value was 0.045 s^-1^ (Results 3.3). Recomputing it
+from those printed settings confirms the reading of the formula and the time
+unit (seconds):
+
+```{r r1eff-init}
+r1eff_init <- 1 / 25 - log(cos(10 * pi / 180)) / 3.072
+r1eff_init
+stopifnot(abs(r1eff_init - 0.045) < 0.0005)
+```
+
+The fitted 0.092 s^-1^ is about twice that value, which the authors attribute
+to metabolism and transport/export of lactate not captured by relaxation and RF
+loss alone.
+
+## Illustrative pyruvate inputs for the four infusion times
+
+The per-mouse pyruvate curves (Figure 2, Figure 5A) are not tabulated, and the
+model needs them as input. To exercise the model, the maintainers built an
+illustrative brain pyruvate signal for each infusion time: the same total
+amount delivered at a constant rate over 15, 60, 90 or 120 s, and lost at a
+first-order rate made of the printed in-vitro pyruvate T1 (130 s, Results 3.1),
+the flip-angle loss above and conversion to lactate at $k_{PL}$. This is an
+input shape only, not part of the packaged model; the pyruvate signal the
+authors measured also carries blood delivery and washout.
+
+```{r inputs}
+k_pyr <- 1 / 130 - log(cos(10 * pi / 180)) / 3.072 + kPL
+times <- seq(0, 600, by = 1)
+infusions <- c(15, 60, 90, 120)
+
+pyruvate_input <- function(t, t_inf, k) {
+  # Constant-rate delivery of unit total amount over t_inf, first-order loss k.
+  rate <- 1 / t_inf
+  ifelse(
+    t <= t_inf,
+    rate / k * (1 - exp(-k * t)),
+    rate / k * (1 - exp(-k * t_inf)) * exp(-k * (t - t_inf))
+  )
+}
+
+events <- bind_rows(lapply(seq_along(infusions), function(i) {
+  data.frame(
+    id = i,
+    infusion = paste0(infusions[i], " s"),
+    time = times,
+    evid = 0L,
+    cmt = "lactate",
+    MAGNETIZATION_PYRUVATE = pyruvate_input(times, infusions[i], k_pyr)
+  )
+})) |>
+  mutate(infusion = factor(infusion, levels = paste0(infusions, " s")))
+```
+
+## Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("infusion", "MAGNETIZATION_PYRUVATE"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$lactate))
+stopifnot(all(sim$lactate >= -1e-6 * max(sim$lactate)))
+```
+
+```{r fig-timecourse, fig.cap = "Illustrative pyruvate input (dashed) and model lactate (solid) for the four infusion times, over the 4-minute scan. Compare with the shapes in Figure 2 and Figure 5 of Porcari 2026: longer infusions lower and broaden the pyruvate curve while the lactate curve keeps a similar area."}
+sim |>
+  filter(time <= 240) |>
+  select(time, infusion, pyruvate = MAGNETIZATION_PYRUVATE, lactate) |>
+  pivot_longer(c(pyruvate, lactate), names_to = "signal") |>
+  ggplot(aes(time, value, colour = infusion, linetype = signal)) +
+  geom_line() +
+  scale_linetype_manual(values = c(lactate = "solid", pyruvate = "dashed")) +
+  labs(x = "Time (s)", y = "Magnetization (normalized)", colour = "Infusion", linetype = NULL) +
+  theme_bw()
+```
+
+## Check 2: the ODE against its closed form
+
+The lactate solution is also available as the convolution
+$M_{Lac}(t) = k_{PL}\int_0^t M_{Pyr}(\tau)\,e^{-R_{1eff}(t-\tau)}\,d\tau$.
+The model sees the pyruvate signal linearly interpolated between the 1 s rows,
+so the convolution is taken over that same interpolant. Both sides then use the
+same parameters and the same input, the difference is pure numerical error,
+and a tight bound applies.
+
+```{r closed-form}
+closed_form <- function(t, t_inf) {
+  # Linear interpolant of the 1 s input grid, as declared by linear() in the model.
+  input <- approxfun(times, pyruvate_input(times, t_inf, k_pyr))
+  kPL * integrate(
+    function(tau) input(tau) * exp(-R1eff * (t - tau)),
+    lower = 0, upper = t, subdivisions = 2000L
+  )$value
+}
+chk <- sim |>
+  filter(time %in% c(10, 30, 60, 90, 120, 180, 240)) |>
+  rowwise() |>
+  mutate(
+    t_inf = as.numeric(sub(" s", "", as.character(infusion))),
+    lactate_exact = closed_form(time, t_inf)
+  ) |>
+  ungroup()
+stopifnot(max(abs(chk$lactate - chk$lactate_exact) / max(chk$lactate_exact)) < 1e-4)
+```
+
+## Check 3: lactate AUC is set by the pyruvate AUC
+
+Because the model is linear, integrating the ODE over a window in which
+lactate returns to zero gives $AUC_{Lac} = (k_{PL}/R_{1eff})\,AUC_{Pyr}$,
+whatever the input shape. The paper's finding that lactate AUC does not differ
+across infusion times (Figure 3B, Figure 5D) while pyruvate AUC also does not
+(Figure 3A) is the behaviour this identity predicts. The AUCs are computed with
+PKNCA over the full simulated window (600 s), grouped by infusion time.
+
+```{r pknca}
+conc_lac <- sim |> select(id, infusion, time, lactate)
+conc_pyr <- sim |> select(id, infusion, time, pyruvate = MAGNETIZATION_PYRUVATE)
+intervals <- data.frame(start = 0, end = 600, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+
+nca_lac <- pk.nca(PKNCAdata(PKNCAconc(conc_lac, lactate ~ time | infusion + id), intervals = intervals))
+nca_pyr <- pk.nca(PKNCAdata(PKNCAconc(conc_pyr, pyruvate ~ time | infusion + id), intervals = intervals))
+
+nca_tab <- bind_rows(
+  as.data.frame(nca_lac) |> mutate(signal = "lactate"),
+  as.data.frame(nca_pyr) |> mutate(signal = "pyruvate")
+) |>
+  select(signal, infusion, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = c(signal, PPTESTCD), values_from = PPORRES) |>
+  mutate(ratio = lactate_auclast / pyruvate_auclast)
+
+nca_tab |>
+  select(infusion, pyruvate_cmax, pyruvate_auclast, lactate_cmax, lactate_tmax, lactate_auclast, ratio) |>
+  rename(
+    "Infusion" = infusion,
+    "Pyruvate Cmax" = pyruvate_cmax,
+    "Pyruvate AUC0-600" = pyruvate_auclast,
+    "Lactate Cmax" = lactate_cmax,
+    "Lactate Tmax (s)" = lactate_tmax,
+    "Lactate AUC0-600" = lactate_auclast,
+    "AUC ratio Lac/Pyr" = ratio
+  ) |>
+  knitr::kable(digits = 4)
+
+# Trapezoidal AUC on a 1 s grid against the exact identity kPL / R1eff.
+stopifnot(all(abs(nca_tab$ratio / (kPL / R1eff) - 1) < 0.01))
+```
+
+## Check 4: the pseudo-steady-state plateau
+
+With a pyruvate signal held constant, lactate settles at
+$M_{Lac}/M_{Pyr} = k_{PL}/R_{1eff}$ with time constant $1/R_{1eff}$
+(about 11 s). The lactate/total-carbon ratio, the quantity plotted in Figure 4,
+then plateaus at $k_{PL}/(k_{PL} + R_{1eff})$:
+
+```{r plateau}
+plateau_ev <- data.frame(
+  id = 1, time = seq(0, 120, by = 1), evid = 0L, cmt = "lactate",
+  MAGNETIZATION_PYRUVATE = 1
+)
+sim_plateau <- rxode2::rxSolve(mod, events = plateau_ev, returnType = "data.frame")
+stopifnot(!anyNA(sim_plateau$lactate))
+c(
+  simulated_lac_over_pyr = tail(sim_plateau$lactate, 1),
+  expected_lac_over_pyr = kPL / R1eff,
+  lac_over_total_carbon = kPL / (kPL + R1eff)
+)
+stopifnot(abs(tail(sim_plateau$lactate, 1) - kPL / R1eff) < 1e-5)
+```
+
+The longer infusions approach this behaviour: the slower the pyruvate signal
+changes relative to 1/R1eff, the flatter the lactate/total-carbon ratio, which
+is the plateau the authors report for 60-120 s infusions.
+
+```{r fig-ratio, fig.cap = "Model lactate/total-carbon ratio for the illustrative inputs. The dotted line is the constant-input plateau kPL / (kPL + R1eff). Compare with Figure 4 of Porcari 2026."}
+sim |>
+  filter(time <= 240) |>
+  # Both signals are zero at time 0, where the ratio is defined as 0.
+  mutate(ratio = ifelse(time == 0, 0, lactate / (lactate + MAGNETIZATION_PYRUVATE))) |>
+  ggplot(aes(time, ratio, colour = infusion)) +
+  geom_line() +
+  geom_hline(yintercept = kPL / (kPL + R1eff), linetype = "dotted") +
+  labs(x = "Time (s)", y = "Lactate / total carbon", colour = "Infusion") +
+  theme_bw()
+```
+
+## Assumptions and deviations
+
+- **No published figure is replicated numerically.** The paper's figures are
+  plots of the measured curves; the pyruvate input the model needs is not
+  tabulated, so the simulations above use an illustrative input and the checks
+  are analytical (initial value of R1eff, closed-form solution, AUC identity,
+  steady-state plateau).
+- **Illustrative pyruvate input.** Constant-rate delivery over the infusion
+  time with a first-order loss built from the printed in-vitro pyruvate T1
+  (130 s at 1 T), the 10 degree / 3.072 s flip-angle loss and $k_{PL}$. This
+  shape is the maintainers' choice for demonstration and is not part of the
+  packaged model; supply measured pyruvate signals in `MAGNETIZATION_PYRUVATE`
+  for real use.
+- **Normalization.** The authors normalized both signals to total carbon,
+  $M = M/(M_{Pyr} + M_{Lac})$, before the fit (Methods 2.4.2). Figure 5D
+  normalizes each lactate AUC to "the corresponding total carbon value", which
+  reads as one total-carbon scalar per dataset; under a per-dataset scalar the
+  linear model and its two rate constants are unchanged by the normalization.
+  Supply pyruvate and compare lactate on the same scale.
+- **Residual error.** The fit was unweighted least squares and no residual SD
+  is printed, so `addSd` is `fixed(0)`; the model is deterministic, as
+  published. The bootstrap 95% CIs are parameter uncertainty, not
+  between-animal variability, so no IIV is encoded.
+- **Natural-scale estimates, log-scale parameters.** The paper reports $k_{PL}$
+  and $R_{1eff}$ on the natural scale; they are stored as `lkmet_pyruvate_lactate` and `lkdecay`
+  and exponentiated in `model()`.
+- **Canonical names.** $k_{PL}$ is the metabolite-formation constant `kmet_pyruvate_lactate`,
+  $R_{1eff}$ the decay constant `kdecay`, and the lactate state the registered
+  `lactate` compartment; here it holds a normalized hyperpolarized
+  magnetization rather than a concentration. The pyruvate input is the
+  single-paper covariate `MAGNETIZATION_PYRUVATE`: a magnetization is not a
+  concentration, so the `CONC_<analyte>` family does not apply.
+- **2D EPSI arm not packaged.** Its kPL maps fixed $R_{1eff}$ from the
+  acquisition settings (including the number of phase encodes) and report kPL
+  only as bar plots (Figure 6I), with no printed estimates.
+- **Literature check.** No erratum or correction was found for this article
+  (checked 2027-01-01).

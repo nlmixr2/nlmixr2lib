@@ -533,5 +533,9 @@ former_names:
   now: lkprod_macrophage_naive
   models: 1
   step: greek-fused
+- name: lp_ige
+  now: lkprod_ige
+  models: 1
+  step: merged-after-naming
 gloss: canonical production rate
 section: Paper-named mechanistic parameters

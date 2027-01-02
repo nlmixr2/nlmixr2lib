@@ -30,6 +30,7 @@ example_models:
 - Wilson_2015_sunitinib_irinotecan_mouse.R
 - Xia_2024_warfarin.R
 - Baklouti_2026_amoxicillin.R
+- Li_2017_crystalloid_sheep.R
 former_names:
 - name: cb
   now: kel
@@ -327,5 +328,13 @@ former_names:
   now: kel_icb
   models: 1
   step: greek-fused
+- name: k10
+  now: kel
+  models: 1
+  step: merged-after-naming
+- name: kb
+  now: kel_background
+  models: 1
+  step: merged-after-naming
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

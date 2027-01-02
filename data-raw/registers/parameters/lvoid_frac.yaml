@@ -29,6 +29,14 @@ former_names:
   now: void_frac_tumor
   models: 8
   step: short-names
+- name: eps_albumin
+  now: void_frac_albumin
+  models: 3
+  step: merged-after-naming
+- name: eps_unbound
+  now: void_frac_unbound
+  models: 3
+  step: merged-after-naming
 gloss: canonical accessible tumour void fraction for drug distribution, log-transformed
   and bare
 section: Paper-named mechanistic parameters

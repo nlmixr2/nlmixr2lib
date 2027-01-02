@@ -75,5 +75,9 @@ former_names:
   now: lkmet_flurbiprofenaxetil_flurbiprofen
   models: 1
   step: not-absorption
+- name: lkmet
+  now: lkmet_pyruvate_lactate
+  models: 1
+  step: merged-after-naming
 gloss: canonical metabolite-formation rate constant
 section: Paper-named mechanistic parameters

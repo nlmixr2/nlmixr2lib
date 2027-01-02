@@ -1,0 +1,568 @@
+---
+title: "HCV RNA and ALT kinetics under all-oral DAA and telaprevir + pegIFN regimens (Cento 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HCV RNA and ALT kinetics under all-oral DAA and telaprevir + pegIFN regimens (Cento 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cento et al. (2017) modelled the first four weeks of HCV RNA and serum
+alanine aminotransferase (ALT) kinetics in 111 adults with genotype-1
+hepatitis C and cirrhosis treated with all-oral direct-acting antiviral (DAA)
+regimens or with telaprevir + pegylated interferon alfa + ribavirin (TVR+PR),
+and analysed the time to ALT normalisation with Cox regression. The paper
+contributes four packaged models, all documented in this article:
+
+| Model | What it is | Source |
+|---|---|---|
+| `Cento_2017_hcv_viral_kinetics` | Biphasic HCV RNA viral-kinetic ODE model | S1 Supplementary Material, Table 2 |
+| `Cento_2017_hcv_alt` | Monophasic exponential ALT decline | S1 Supplementary Material, Table 2 |
+| `Cento_2017_hcv_alt_normalization_pegifn` | Cox model for achieving normal ALT, interferon version | Table 3, 'Adjusted a' |
+| `Cento_2017_hcv_alt_normalization_ns5a` | Cox model for achieving normal ALT, NS5A-inhibitor version | Table 3, 'Adjusted b' |
+
+* Citation: `r rxode2::rxode(readModelDb("Cento_2017_hcv_viral_kinetics"))$reference`
+* Article: [PLoS One 2017;12(5):e0177352](https://doi.org/10.1371/journal.pone.0177352) (open access; PMID 28545127, PMCID PMC5436665)
+
+The two kinetic models were fitted separately in MONOLIX 4.3.3; the authors
+tested a joint model and did not pursue it because no correlation between
+viral and ALT random effects exceeded 0.4 (S1 and S2 Figs). The packaged
+models are likewise independent.
+
+# Population
+
+`r rxode2::rxode(readModelDb("Cento_2017_hcv_viral_kinetics"))$population$disease_state`.
+Table 1 of the paper lists the five regimens: paritaprevir/ritonavir +
+ombitasvir + dasabuvir (3D, n = 32, all with ribavirin), daclatasvir +
+asunaprevir (n = 9), daclatasvir + sofosbuvir (n = 5), sofosbuvir + simeprevir
+(n = 35) and TVR+PR (n = 30). 79 of 111 patients were men, 68 had genotype 1b,
+and group median ages were 53-65 years. Group median baseline HCV RNA was
+5.5-6.0 log10 IU/mL and group median baseline ALT 74-118 IU/L. The study was
+run at Italian centres.
+
+The regimens enter the models through two time-fixed indicators:
+
+* `TRT_NS5A_INHIBITOR` = 1 for 3D, daclatasvir + asunaprevir and daclatasvir +
+  sofosbuvir (46 patients), 0 for sofosbuvir + simeprevir and TVR+PR.
+* `TRT_PEGINTERFERON_ALFA` = 1 for TVR+PR (30 patients), 0 for all-oral regimens.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Viral-kinetic ODEs `dI/dt = beta*V*T0 - delta*I`, `dV/dt = (1 - eps)*p*I - c*V`, T = T0 | | S1 Supplementary Material |
+| ALT model `ALT(t) = (ALT0 - ALTss)*exp(-lambda*t) + ALTss` | | S1 Supplementary Material |
+| `lrbase` (VL0, genotype 1a) | 5.98 log10 IU/mL | Table 2 |
+| `cov_hcv_gt1b_rbase` | log(5.61 / 5.98) | Table 2 (VL0 genotype 1b 5.61) |
+| `lkel_virus` (c, NS5A-free) | 5.28 /day | Table 2 |
+| `cov_trt_ns5a_inhibitor_kel_virus` | log(7.88 / 5.28) | Table 2 (c NS5A-containing 7.88) |
+| `lkdeath_infected` (delta, NS5A-free) | 0.27 /day | Table 2 (Results text 0.273) |
+| `cov_trt_ns5a_inhibitor_kdeath_infected` | log(0.21 / 0.27) | Table 2 (delta NS5A-containing 0.21) |
+| `llogitefficacy` (eps, all-oral) | log(logit(0.998)) | Table 2; `logitepsilon` in S1/S2 Figs |
+| `cov_trt_peginterferon_alfa_logitefficacy` | log(logit(0.999) / logit(0.998)) | Table 2 (eps TVR+PR 0.999) |
+| IIV SD VL0, c, delta, logit(eps) | 0.099, 0.34, 0.415, 0.16 | Table 2 |
+| `addSd_log10_viral_load` | 0.288 log10 IU/mL | Table 2 |
+| `lrbase_alt` (ALT0) | 103 IU/L | Table 2 |
+| `lrmin_alt` (ALTss, all-oral) | 26.3 IU/L | Table 2 |
+| `cov_trt_peginterferon_alfa_rmin_alt` | log(43.4 / 26.3) | Table 2 (ALTss TVR+PR 43.4) |
+| `lkout_alt` (lambda, NS5A-free) | 0.17 /day | Table 2 |
+| `cov_trt_ns5a_inhibitor_kout_alt` | log(0.27 / 0.17) | Table 2 (lambda NS5A-containing 0.27) |
+| IIV SD ALT0, ALTss, lambda; corr(ALT0, ALTss) | 0.42, 0.48, 0.30; 0.57 | Table 2 |
+| `propSd_alt` | 0.21 | Table 2 |
+| Cox 'Adjusted a' log hazard ratios | log of HR 0.29, 1.32, 0.99, 1.04, 0.76, 1.06 | Table 3 |
+| Cox 'Adjusted b' log hazard ratios | log of HR 3.51, 0.89, 0.99, 1.14, 0.73, 0.71 | Table 3 |
+
+# Viral-kinetic model
+
+## Agreement with the closed-form biphasic solution
+
+With target cells held constant the viral-kinetic model is linear, and the
+pre-treatment steady state has the closed-form solution of Neumann et al.
+(1998), `V(t) = V0 * (A exp(-l1 t) + (1 - A) exp(-l2 t))`. The ODE solve of the
+packaged model at its typical values must match it to numerical precision;
+this pins the initial conditions and the placement of every parameter.
+
+```{r vk-closed-form}
+vk <- readModelDb("Cento_2017_hcv_viral_kinetics")
+
+arms <- data.frame(
+  arm = c("NS5A combos", "SOF+SIM", "TVR+PR"),
+  TRT_NS5A_INHIBITOR = c(1L, 0L, 0L),
+  TRT_PEGINTERFERON_ALFA = c(0L, 0L, 1L)
+)
+groups <- tidyr::crossing(arms, HCV_GT1B = c(0L, 1L)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    GT = ifelse(HCV_GT1B == 1L, "GT-1b", "GT-1a")
+  )
+
+t_typ <- c(0, 0.1, 0.5, 1, 2, 4, 7, 10, 14, 21, 28)
+ev_typ <- tidyr::crossing(groups, time = t_typ) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "virus") |>
+  dplyr::arrange(id, time)
+
+typ_vk <- rxode2::rxSolve(
+  rxode2::zeroRe(vk),
+  events = ev_typ,
+  keep = c("arm", "GT"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(typ_vk$log10_viral_load))
+
+neumann_log10 <- function(t, v0_log10, c, delta, eps) {
+  disc <- sqrt((c - delta)^2 + 4 * (1 - eps) * c * delta)
+  l1 <- (c + delta + disc) / 2
+  l2 <- (c + delta - disc) / 2
+  a <- (eps * c - l2) / (l1 - l2)
+  v0_log10 + log10(a * exp(-l1 * t) + (1 - a) * exp(-l2 * t))
+}
+
+exact <- ev_typ |>
+  dplyr::mutate(
+    exact = neumann_log10(
+      time,
+      v0_log10 = ifelse(HCV_GT1B == 1L, 5.61, 5.98),
+      c = ifelse(TRT_NS5A_INHIBITOR == 1L, 7.88, 5.28),
+      delta = ifelse(TRT_NS5A_INHIBITOR == 1L, 0.21, 0.27),
+      eps = ifelse(TRT_PEGINTERFERON_ALFA == 1L, 0.999, 0.998)
+    )
+  )
+max_err <- max(abs(typ_vk$log10_viral_load - exact$exact))
+max_err
+# Same parameters on both sides: the difference is integration error only.
+stopifnot(max_err < 1e-4)
+```
+
+## Figure 2A: typical viral-load profiles
+
+```{r fig2a}
+t_fine <- seq(0, 28, by = 0.1)
+ev_fine <- tidyr::crossing(groups, time = t_fine) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "virus") |>
+  dplyr::arrange(id, time)
+fine_vk <- rxode2::rxSolve(
+  rxode2::zeroRe(vk),
+  events = ev_fine,
+  keep = c("arm", "GT"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(fine_vk$log10_viral_load))
+
+ggplot(fine_vk, aes(time, log10_viral_load, colour = arm, linetype = GT)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("NS5A combos" = "grey70", "SOF+SIM" = "black", "TVR+PR" = "grey40")) +
+  labs(
+    x = "Time since treatment initiation (days)",
+    y = "Viral load (log10 IU/mL)",
+    colour = "Treatment", linetype = "Genotype",
+    caption = "Replicates Figure 2A of Cento 2017 (typical values)."
+  ) +
+  theme_bw()
+```
+
+The day-28 end points of the six curves of Figure 2A were digitised by the
+maintainers from the published figure (pixel positions against the axis ticks).
+
+```{r fig2a-check}
+fig2a_day28 <- tibble::tribble(
+  ~arm,          ~GT,     ~published,
+  "NS5A combos", "GT-1a",  0.78,
+  "NS5A combos", "GT-1b",  0.42,
+  "SOF+SIM",     "GT-1a",  0.04,
+  "SOF+SIM",     "GT-1b", -0.33,
+  "TVR+PR",      "GT-1a", -0.27,
+  "TVR+PR",      "GT-1b", -0.63
+)
+chk_2a <- typ_vk |>
+  dplyr::filter(time == 28) |>
+  dplyr::select(arm, GT, packaged = log10_viral_load) |>
+  dplyr::inner_join(fig2a_day28, by = c("arm", "GT")) |>
+  dplyr::mutate(difference = packaged - published)
+chk_2a |>
+  dplyr::mutate(dplyr::across(c(packaged, difference), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Treatment" = arm, "Genotype" = GT, "Figure 2A (log10 IU/mL)" = published,
+    "Packaged (log10 IU/mL)" = packaged, "Difference (log10)" = difference
+  ) |>
+  knitr::kable(caption = "Day-28 typical viral load versus Figure 2A.")
+# Digitising error is a few hundredths of a log; a mis-transcribed c, delta
+# or eps moves the day-28 value by several tenths.
+stopifnot(nrow(chk_2a) == 6, max(abs(chk_2a$difference)) < 0.15)
+```
+
+The first-phase decline is faster with an NS5A inhibitor (larger c), the
+second phase slower (smaller delta), and the two meet before day 7; the
+higher effectiveness of TVR+PR shifts its curves down by about 0.3 log10.
+
+# ALT model
+
+## Figure 2B: ALT profiles
+
+Figure 2B shows the median of simulated profiles. The packaged model is
+simulated for 200 virtual patients per treatment group with between-subject
+variability and without residual error, and the median compared with values
+digitised by the maintainers from Figure 2B at days 4.5, 11.7 and 22.
+
+```{r alt-sim}
+alt_mod <- readModelDb("Cento_2017_hcv_alt")
+n_per_arm <- 200L
+rxode2::rxSetSeed(2017)
+
+# Genotype-1b share of each group from Table 1: 36 of 46, 15 of 35, 17 of 30.
+cohort <- arms |>
+  dplyr::mutate(p_gt1b = c(36 / 46, 15 / 35, 17 / 30)) |>
+  dplyr::slice(rep(seq_len(dplyr::n()), each = n_per_arm)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    HCV_GT1B = stats::rbinom(dplyr::n(), 1, p_gt1b)
+  )
+
+t_alt <- sort(unique(c(seq(0, 28, by = 0.5), 4.52, 11.72, 22.0)))
+ev_alt <- tidyr::crossing(cohort, time = t_alt) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+sim_alt <- rxode2::rxSolve(
+  alt_mod,
+  events = ev_alt,
+  keep = "arm",
+  sigma = NA,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_alt$alt), all(sim_alt$alt > 0))
+
+med_alt <- sim_alt |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(median = median(alt), .groups = "drop")
+
+ggplot(med_alt, aes(time, median, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("NS5A combos" = "grey70", "SOF+SIM" = "black", "TVR+PR" = "grey40")) +
+  labs(
+    x = "Time since treatment initiation (days)",
+    y = "ALT concentration (IU/L)",
+    colour = "Treatment",
+    caption = "Replicates Figure 2B of Cento 2017 (median of simulated profiles)."
+  ) +
+  theme_bw()
+```
+
+```{r fig2b-check}
+fig2b <- tibble::tribble(
+  ~arm,          ~time, ~published,
+  "NS5A combos",  4.52,  50.8,
+  "SOF+SIM",      4.52,  62.7,
+  "TVR+PR",       4.52,  73.1,
+  "NS5A combos", 11.72,  31.0,
+  "SOF+SIM",     11.72,  38.2,
+  "TVR+PR",      11.72,  53.5,
+  "NS5A combos", 22.0,   26.7,
+  "SOF+SIM",     22.0,   29.1,
+  "TVR+PR",      22.0,   45.6
+)
+chk_2b <- med_alt |>
+  dplyr::inner_join(fig2b, by = c("arm", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (median / published - 1))
+chk_2b |>
+  dplyr::mutate(median = round(median, 1), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Treatment" = arm, "Day" = time, "Figure 2B (IU/L)" = published,
+    "Simulated median (IU/L)" = median, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Median simulated ALT versus Figure 2B.")
+stopifnot(
+  nrow(chk_2b) == 9,
+  # Structural: a mis-transcribed ALTss or lambda shifts these by 20-50%.
+  abs(median(chk_2b$pct_diff)) < 8,
+  max(abs(chk_2b$pct_diff)) < 15
+)
+```
+
+The NS5A-containing regimens reach the on-treatment set point first; TVR+PR
+levels off near 44 IU/L, well above the all-oral set point of 26 IU/L.
+
+# Figure 3: viral and ALT decline at days 2, 7, 14 and 28
+
+Figure 3 plots individual predicted ALT/ALT0 against the predicted viral-load
+decline from baseline. The same virtual patients are run through the viral
+kinetic model (between-subject variability, no residual error) and joined with
+the ALT simulation by subject; the two models are independent, as in the
+paper.
+
+```{r fig3}
+t3 <- c(0, 2, 7, 14, 28)
+ev_vk <- tidyr::crossing(cohort, time = t3) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "virus") |>
+  dplyr::arrange(id, time)
+sim_vk <- rxode2::rxSolve(
+  vk,
+  events = ev_vk,
+  keep = "arm",
+  sigma = NA,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_vk$log10_viral_load))
+
+vk_decline <- sim_vk |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(decline = log10_viral_load[time == 0] - log10_viral_load) |>
+  dplyr::ungroup() |>
+  dplyr::filter(time %in% t3[-1]) |>
+  dplyr::select(id, arm, time, decline)
+alt_ratio <- sim_alt |>
+  dplyr::filter(time %in% t3) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(ratio = alt / alt[time == 0]) |>
+  dplyr::ungroup() |>
+  dplyr::filter(time %in% t3[-1]) |>
+  dplyr::select(id, time, ratio)
+fig3 <- dplyr::inner_join(vk_decline, alt_ratio, by = c("id", "time")) |>
+  dplyr::mutate(day = factor(paste("Day", time), levels = paste("Day", t3[-1])))
+stopifnot(nrow(fig3) == 4 * nrow(cohort))
+
+ggplot(fig3, aes(decline, ratio, colour = arm)) +
+  geom_point(size = 0.7, alpha = 0.6) +
+  facet_wrap(~day, scales = "free_x") +
+  scale_colour_manual(values = c("NS5A combos" = "black", "SOF+SIM" = "grey45", "TVR+PR" = "grey75")) +
+  labs(
+    x = "Viral load decline from baseline (log10 IU/mL)",
+    y = "ALT/ALT0",
+    colour = "Treatment",
+    caption = "Replicates Figure 3 of Cento 2017 with simulated patients."
+  ) +
+  theme_bw()
+```
+
+```{r fig3-medians}
+fig3_med <- fig3 |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    median_decline = median(decline),
+    median_ratio = median(ratio),
+    .groups = "drop"
+  )
+fig3_med |>
+  dplyr::mutate(dplyr::across(c(median_decline, median_ratio), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Treatment" = arm, "Day" = time,
+    "Median viral decline (log10)" = median_decline, "Median ALT/ALT0" = median_ratio
+  ) |>
+  knitr::kable(caption = "Medians of the simulated Figure 3 clouds.")
+
+d7 <- fig3_med |> dplyr::filter(time == 7)
+r7 <- setNames(d7$median_ratio, d7$arm)
+# Figure 3B: the day-7 clouds sit at about 0.4 (NS5A), 0.5 (SOF+SIM) and 0.6
+# (TVR+PR); the typical values give 0.37, 0.48 and 0.60, gaps of about 0.11,
+# far wider than the sampling error of a 200-patient median.
+stopifnot(
+  abs(r7[["NS5A combos"]] - 0.40) < 0.08,
+  abs(r7[["SOF+SIM"]] - 0.50) < 0.08,
+  abs(r7[["TVR+PR"]] - 0.60) < 0.08
+)
+```
+
+As in the paper, the viral decline overlaps widely between groups while
+ALT/ALT0 separates them, most clearly at day 7: for a given viral decline the
+ALT fall is deeper with an all-oral regimen, and deepest with an NS5A
+inhibitor.
+
+## Proportion with normal ALT
+
+The Results report that 85.0% of all-oral patients had normal ALT at day 14
+and 93.8% at day 28, against 65.5% and 73.3% with TVR+PR (normal: < 55 IU/L
+in men, < 45 IU/L in women). These are observed proportions; the simulation
+below applies the same thresholds to the simulated individual ALT (without
+residual error) with 71% men, as in Table 1. It is a descriptive comparison,
+not a fitted quantity.
+
+```{r normal-alt}
+rxode2::rxSetSeed(2018)
+sex <- data.frame(id = cohort$id, male = stats::rbinom(nrow(cohort), 1, 79 / 111))
+norm_tab <- sim_alt |>
+  dplyr::filter(time %in% c(14, 28)) |>
+  dplyr::inner_join(sex, by = "id") |>
+  dplyr::mutate(
+    group = ifelse(arm == "TVR+PR", "TVR+PR", "All-oral DAA"),
+    normal = alt < ifelse(male == 1L, 55, 45)
+  ) |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(simulated = 100 * mean(normal), .groups = "drop") |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~group,         ~time, ~observed,
+      "All-oral DAA",    14,      85.0,
+      "All-oral DAA",    28,      93.8,
+      "TVR+PR",          14,      65.5,
+      "TVR+PR",          28,      73.3
+    ),
+    by = c("group", "time")
+  )
+norm_tab |>
+  dplyr::mutate(simulated = round(simulated, 1)) |>
+  dplyr::rename(
+    "Group" = group, "Day" = time,
+    "Observed normal ALT (%)" = observed, "Simulated normal ALT (%)" = simulated
+  ) |>
+  knitr::kable(caption = "Proportion of patients with normal ALT.")
+```
+
+The all-oral proportions are close to the observed ones (about 85% at day 14
+and 92% at day 28 in the simulation shown). For TVR+PR the model gives fewer
+patients with normal ALT than were observed (about 50% and 60% against 65.5%
+and 73.3%): the set point of 43.4 IU/L lies just below the female limit of
+45 IU/L, so the simulated proportion is sensitive to the spread of ALTss.
+The observed TVR+PR proportions also rest on few early ALT samples (see the
+paper's Discussion), and the all-oral simulation weights the two all-oral
+groups equally (200 each) whereas the study had 46 NS5A-containing and 35
+sofosbuvir + simeprevir patients. No assertion is placed on this table.
+
+# Cox models for achieving normal ALT
+
+Table 3 reports crude (univariable) hazard ratios and two multivariable fits.
+The interferon and NS5A-inhibitor indicators are collinear, so the authors fit
+them in separate multivariable models ('Adjusted a' with interferon, 'Adjusted
+b' with the NS5A indicator); both include all six variables with univariable
+p < 0.10. The crude hazard ratios are single-variable fits and are not
+packaged. A Cox fit leaves the baseline hazard unspecified and the paper does
+not print it, so the packaged models return the relative hazard `hr` (and its
+log, `lhr`) against a reference patient with every covariate at zero, not a
+time-to-normalisation curve.
+
+```{r cox}
+cox_a <- readModelDb("Cento_2017_hcv_alt_normalization_pegifn")
+cox_b <- readModelDb("Cento_2017_hcv_alt_normalization_ns5a")
+
+# The models have no ODE and no dose: each row of `covs` is one evaluation
+# point, supplied as an observation row with its covariate values.
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L, covs)
+  out <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), !anyNA(out$hr))
+  out$hr
+}
+
+# One-unit contrasts with every other covariate at zero (HCV_VLOAD = 1 IU/mL
+# makes log10(HCV_VLOAD) zero; 10 IU/mL is one log10 step).
+contrasts <- data.frame(
+  TRT = c(1, 0, 0, 0, 0, 0),
+  HCV_GT1B = c(0, 1, 0, 0, 0, 0),
+  ALT = c(0, 0, 1, 0, 0, 0),
+  HCV_VLOAD_DECLINE_WEEK2 = c(0, 0, 0, 1, 0, 0),
+  HCV_VLOAD = c(1, 1, 1, 1, 10, 1),
+  CONMED_RIBAVIRIN = c(0, 0, 0, 0, 0, 1)
+)
+variables <- c(
+  "Regimen indicator", "HCV subtype 1b vs 1a", "Baseline ALT (per IU/L)",
+  "HCV RNA decline to week 2 (per log10)", "Baseline HCV RNA (per log10)",
+  "Ribavirin co-administration"
+)
+t3 <- dplyr::bind_rows(
+  data.frame(
+    model = "Adjusted a (pegIFN)", variable = variables,
+    published = c(0.29, 1.32, 0.99, 1.04, 0.76, 1.06),
+    packaged = hr_eval(cox_a, dplyr::rename(contrasts, TRT_PEGINTERFERON_ALFA = TRT))
+  ),
+  data.frame(
+    model = "Adjusted b (NS5A)", variable = variables,
+    published = c(3.51, 0.89, 0.99, 1.14, 0.73, 0.71),
+    packaged = hr_eval(cox_b, dplyr::rename(contrasts, TRT_NS5A_INHIBITOR = TRT))
+  )
+) |>
+  dplyr::mutate(pct_diff = 100 * (packaged / published - 1))
+t3 |>
+  dplyr::mutate(packaged = signif(packaged, 4), pct_diff = round(pct_diff, 3)) |>
+  dplyr::rename(
+    "Model" = model, "Variable" = variable, "Published HR" = published,
+    "Packaged HR" = packaged, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Hazard ratios of Table 3 versus the packaged models.")
+# Deterministic: the coefficients are the logs of the printed ratios.
+stopifnot(max(abs(t3$pct_diff)) < 1e-6)
+```
+
+For illustration, the NS5A-inhibitor model gives the relative rate of reaching
+normal ALT for two otherwise identical patients (genotype 1b, baseline ALT
+96 IU/L, baseline HCV RNA 10^5.8 IU/mL, a 4-log10 decline by week 2, no
+ribavirin) who differ only in the regimen:
+
+```{r cox-example}
+pair <- data.frame(
+  TRT_NS5A_INHIBITOR = c(1, 0), HCV_GT1B = 1, ALT = 96,
+  HCV_VLOAD_DECLINE_WEEK2 = 4, HCV_VLOAD = 10^5.8, CONMED_RIBAVIRIN = 0
+)
+hr_pair <- hr_eval(cox_b, pair)
+hr_pair[1] / hr_pair[2]
+stopifnot(abs(hr_pair[1] / hr_pair[2] - 3.51) < 1e-6)
+```
+
+# Why there is no NCA
+
+None of the four models has a drug concentration: the regimens enter as
+indicators and act from time zero. The PKNCA section of the usual validation
+is therefore replaced by the closed-form, figure and table checks above.
+
+# Assumptions and deviations
+
+* **Pre-treatment steady state and normalised production.** The S1
+  Supplementary Material gives the ODEs with constant target cells but not the
+  initial conditions. The packaged model starts at the pre-treatment steady
+  state with virion production p normalised to 1, so `infected(0) = c * V0`
+  and `beta * T0 = delta * c`; neither p nor beta * T0 is identifiable from
+  viral load and neither is reported. This is the standard form of the model
+  and reproduces Figure 2A to within 0.03 log10 at day 28.
+* **Effectiveness from time zero.** No pharmacological delay is in the
+  published equations, so the regimen acts fully from time 0.
+* **Distribution of the effectiveness.** Table 2 gives a standard deviation of
+  0.16 for eps without its scale. The random-effect variable is named
+  `logitepsilon` in S1 and S2 Figs, and the maintainers encode MONOLIX's
+  default log-normal law on that parameter: logit(eps) = logit(eps_pop) *
+  exp(eta), eta ~ N(0, 0.16^2). This choice also reproduces the Table 2 RSEs
+  (2% and 4% on logit(0.998) = 6.21 and logit(0.999) = 6.91) and the spread
+  of the day-2 viral decline in Figure 3A (about 2.1 to 3.6 log10 for the
+  NS5A-containing group). Simulating 1000 genotype-1b NS5A-treated patients,
+  the log-normal form gives a 5th-95th percentile day-2 decline of 2.25-3.68
+  log10; an additive normal distribution on the logit scale with SD 0.16
+  gives 2.71-3.03, about a fifth of the observed spread.
+* **Rounding of the effectiveness.** eps is printed as 0.998 and 0.999. Because
+  the logit is steep near 1, the rounding interval of 0.998 (0.9975-0.9985)
+  spans logit 5.99-6.50; the printed values are used as given.
+* **Log-normal baseline viral load.** VL0 is log-normal on the log10 scale
+  (MONOLIX default). The Table 2 SD of 0.099 then gives an SD of about 0.57
+  log10 IU/mL in baseline viral load, consistent with the interquartile ranges
+  of Table 1; an additive SD of 0.099 log10 would not be.
+* **delta for NS5A-free regimens.** Table 2 prints 0.27 /day and the Results
+  text 0.273 /day; the table value is used.
+* **ALT units.** The paper labels ALT in IU/mL throughout, including the
+  normal limits of 45 and 55; these are the conventional IU/L (U/L) values,
+  and the packaged models label them IU/L with the numbers unchanged.
+* **Figure 2B starting value.** Figure 2B starts at about 105 IU/L while the
+  typical ALT0 is 103 IU/L; the figure shows the median of simulated profiles
+  rather than the typical curve, and the simulated medians above match it to
+  within a few per cent.
+* **Cox model composition.** Footnotes a and b of Table 3 list only four
+  adjustment variables, but the table gives adjusted hazard ratios for six and
+  the Methods state that every variable with univariable p < 0.10 entered the
+  multivariable model; the packaged models include all six.
+* **Cox covariate scaling.** The baseline-ALT hazard ratio is printed as 0.99
+  (0.99-0.99) with no unit step; the maintainers read it as per 1 IU/L. Its
+  two-digit rounding (0.985-0.995) makes the effect over a typical baseline
+  range imprecise. The reference level of ribavirin co-administration is not
+  marked and is taken as no ribavirin. How week-2 HCV RNA below the
+  quantification limit entered the 'HCV-RNA decay BL-2 weeks' covariate is
+  not stated.
+* **Virtual cohort.** Each treatment group is simulated with 200 patients, the
+  genotype-1b share of each group taken from Table 1.

@@ -117,5 +117,9 @@ former_names:
   now: lkinfect
   models: 2
   step: greek-fused
+- name: k_inf0
+  now: kinfect
+  models: 1
+  step: merged-after-naming
 gloss: canonical viral infection rate constant
 section: Paper-named mechanistic parameters
