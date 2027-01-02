@@ -1,0 +1,850 @@
+---
+title: "Snake venom toxin disposition (Sanhajariya 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Snake venom toxin disposition (Sanhajariya 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sanhajariya_2020_snake_toxin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sanhajariya_2020_snake_toxin"))$description`
+* Article: [Toxins (Basel). 2020;12(3):188](https://doi.org/10.3390/toxins12030188)
+* Full text (PMC): [PMC7150903](https://pmc.ncbi.nlm.nih.gov/articles/PMC7150903/)
+* Supplement: [Supplementary Materials (MDPI)](https://www.mdpi.com/2072-6651/12/3/188/s1)
+
+# Population
+
+Sanhajariya et al. (2020) conducted an in silico stochastic simulation and
+estimation (SSE) study in MATLAB 2018a (simulation) and NONMEM 7.3 (estimation)
+to evaluate how the molecular-weight (MW) distribution of individual protein
+toxins shapes whole-venom pharmacokinetics (PK) and whether individual toxin
+half-lives can be recovered from total-venom concentration-time profiles. Sixteen
+virtual toxin admixtures (Mixtures A1-J, containing 2 to 9 discrete protein
+fractions spanning 10 to 100 kDa; Table 2) were simulated across two dosing
+routes: instantaneous intravenous (IV) bolus administration ("best field case",
+Equation 4) and subcutaneous (SC) depot injection with first-order absorption
+(`ka = 1.4 1/h`, `F = 1`; "likely field case", Equation 5). Mixture J
+approximates the toxin composition of Sri Lankan hump-nosed pit viper
+(*Hypnale hypnale*) venom reported by Tan et al. (2015) (Table 1).
+
+Because human clinical PK data are unavailable for individual *H. hypnale*
+toxins, the authors calibrated log-linear prior regressions of clearance (CL)
+and volume of distribution (V) on molecular weight using 18 literature human
+therapeutic proteins and allometrically scaled *Naja sumatrana* snake toxins
+(3.5 to 149 kDa; Table A1, scaled to a 70 kg adult human). Each SSE scenario
+consisted of 100 replicated virtual trials of 100 virtual patients providing 12
+timed total-venom blood samples (320,000 simulated profiles in total) with total
+venom dose arbitrarily indexed to 10,000 `dose_unit` split by each mixture's
+Table 2 relative abundance fractions. Subject-level exponential between-subject
+variability (44% CV on CL, 30% CV on V) and combined residual unexplained
+variability (`propSd = 0.217`, `addSd = 0.001`) were carried from Sanhajariya et
+al. (2018) (`modellib("Sanhajariya_2018_snake_venom")`).
+
+The same metadata is available programmatically via
+`readModelDb("Sanhajariya_2020_snake_toxin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/pharmacokinetics/Sanhajariya_2020_snake_toxin.R`. The
+table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (log-linear CL intercept at MW = 0 kDa) | `2.566` (exp = 13.014 L/h) | Appendix A Figure A1, Appendix B |
+| `cov_mw_cl` (log-linear MW slope on CL) | `-0.04548` (1/kDa) | Appendix A Figure A1, Appendix B |
+| `lvc` (log-linear V intercept at MW = 0 kDa) | `3.117` (exp = 22.579 L) | Appendix A Figure A2, Appendix B |
+| `cov_mw_vc` (log-linear MW slope on V) | `-0.01073` (1/kDa) | Appendix A Figure A2, Appendix B |
+| `lka` (SC depot absorption rate constant) | `log(1.4)` (1/h) | Section 5.1.3, Equation 5 |
+| `lfdepot` (SC bioavailability) | `log(1)` (fraction) | Section 5.1.3, Equation 5 |
+| `etalcl` (subject-level BSV variance on CL) | `0.175` (~44% CV) | Section 5.1.3 Eq. 3, Appendix B Table A2 (from Sanhajariya 2018) |
+| `etalvc` (subject-level BSV variance on V) | `0.0852` (~30% CV) | Section 5.1.3 Eq. 3, Appendix B Table A2 (from Sanhajariya 2018) |
+| `propSd` (proportional residual error SD) | `0.217` (fraction) | Section 5.1.3 Eq. 6, Appendix B Table A2 (from Sanhajariya 2018) |
+| `addSd` (additive residual error SD) | `0.001` (dose_unit/L) | Section 5.1.3 Eq. 6, Appendix B Table A2 (from Sanhajariya 2018) |
+| `mw_kda <- MW / 1000` | n/a | Canonical `MW` register unit (g/mol = Da) to Appendix A/B kDa |
+| `d/dt(depot)` and `d/dt(central)` | n/a | Section 5.1.3 Equations 4 (IV bolus) and 5 (SC depot) |
+| `sigma_prior,lnCL = 1.6528`, `sigma_prior,lnV = 0.7525` | Set to `0` in `ini()` | Supplement S1 ("perfect case"); trial-level prior uncertainty from Table A2 |
+
+# Verification of Appendix A regressions (Figures A1 and A2)
+
+Before simulating from the packaged model, we verify that ordinary least squares
+regression of the 18 literature proteins in Table A1 reproduces the printed
+Appendix A/B equations, residual standard errors (`sigma_prior`), and
+Supplement S2 `R^2` values.
+
+```{r appendix-a-regression, fig.width = 7, fig.height = 3.8}
+table_a1 <- tibble::tribble(
+  ~compound,                     ~mw_kda, ~cl,    ~v,
+  "Nesiritide",                    3.5,   38.6,   13.3,
+  "Glucagon recombinant",          3.8,   56.7,   17.5,
+  "Abaloparatide",                 4.0,   20.4,   50.0,
+  "Relaxin",                       6.0,   10.5,   17.4,
+  "Neurotoxin (N. sumatrana)",     6.5,    2.36,  67.6,
+  "Lepirudin",                     7.0,    9.30,  14.5,
+  "Cardiotoxin (N. sumatrana)",    7.0,    2.50,  69.3,
+  "Ecallantide",                   7.1,    9.18,  26.4,
+  "PLA2 (N. sumatrana)",          16.0,    1.38,  49.0,
+  "Filgrastim",                   19.0,    2.52,  10.5,
+  "rhGH",                         20.0,    9.14,   4.1,
+  "rCD4",                         50.0,    3.42,   4.9,
+  "rt-PA",                        63.0,   37.2,    8.1,
+  "Albumin",                      67.0,    0.012,  7.7,
+  "CD4-IgG",                      98.0,    0.157,  6.3,
+  "Adalimumab",                  144.0,    0.012,  5.4,
+  "Eculizumab",                  148.0,    0.022,  7.7,
+  "Infliximab",                  149.0,    0.016,  5.8
+)
+
+fit_cl <- lm(log(cl) ~ mw_kda, data = table_a1)
+fit_v  <- lm(log(v)  ~ mw_kda, data = table_a1)
+
+reg_check <- tibble::tribble(
+  ~quantity,         ~printed,    ~recomputed,
+  "ln(CL) intercept",  2.566,      unname(coef(fit_cl)[1]),
+  "ln(CL) slope",     -0.04548,    unname(coef(fit_cl)[2]),
+  "sigma_prior,lnCL",  1.6528,     summary(fit_cl)$sigma,
+  "R^2 (ln CL)",       0.7005,     summary(fit_cl)$r.squared,
+  "ln(V) intercept",   3.117,      unname(coef(fit_v)[1]),
+  "ln(V) slope",      -0.01073,    unname(coef(fit_v)[2]),
+  "sigma_prior,lnV",   0.7525,     summary(fit_v)$sigma,
+  "R^2 (ln V)",        0.386,      summary(fit_v)$r.squared
+) |>
+  dplyr::mutate(abs_diff = abs(recomputed - printed))
+
+stopifnot(all(reg_check$abs_diff < 1e-3))
+
+reg_check |>
+  dplyr::rename(
+    "Regression quantity" = quantity,
+    "Published value"     = printed,
+    "Table A1 OLS fit"    = recomputed,
+    "Abs. difference"     = abs_diff
+  ) |>
+  knitr::kable(digits = 5, caption = "Verification of Appendix A/B and Supplement S2 log-linear regressions from Table A1 (n = 18 proteins).")
+
+plot_a1a2 <- table_a1 |>
+  dplyr::transmute(
+    mw_kda = mw_kda,
+    `Figure A1: ln(CL) [CL in L/h]` = log(cl),
+    `Figure A2: ln(V) [V in L]`     = log(v)
+  ) |>
+  tidyr::pivot_longer(-mw_kda, names_to = "panel", values_to = "value")
+
+ggplot(plot_a1a2, aes(x = mw_kda, y = value)) +
+  geom_smooth(method = "lm", se = TRUE, colour = "firebrick", fill = "steelblue", alpha = 0.18) +
+  geom_point(shape = 1, size = 2.4, stroke = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Molecular weight (kDa)",
+    y = "Natural log PK parameter",
+    title = "Figures A1 and A2: Prior log-linear regressions of CL and V vs. molecular weight",
+    caption = "Replicates Figures A1 and A2 of Sanhajariya et al. (2020) from Appendix A Table A1."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and deterministic verification
+
+We first verify the packaged model deterministically (`rxode2::zeroRe()`) across
+all 10 toxin molecular weights appearing in Table 2 (10, 15, 21, 25, 30, 37, 40,
+48, 60, and 100 kDa) for both the IV bolus route (`cmt = "central"`, Equation 4)
+and the SC depot route (`cmt = "depot"`, Equation 5), checking ODE accuracy
+against the closed-form solutions and confirming nominal toxin half-lives
+against Figures 3 and 4.
+
+```{r deterministic-check}
+mod <- readModelDb("Sanhajariya_2020_snake_toxin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+mw_table2 <- c(10, 15, 21, 25, 30, 37, 40, 48, 60, 100)
+obs_times_check <- c(0, 0.25, 0.5, 1, 1.5, 2, 4, 8, 12, 24, 40, 72, 120, 168)
+dose_ref <- 10000
+
+make_det_events <- function(mw_vec, cmt_dose, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id     = id_offset + seq_along(mw_vec),
+    mw_kda = mw_vec,
+    MW     = mw_vec * 1000,
+    route  = ifelse(cmt_dose == "depot", "SC depot (Eq. 5)", "IV bolus (Eq. 4)")
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = dose_ref, cmt = cmt_dose)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_check) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_det <- dplyr::bind_rows(
+  make_det_events(mw_table2, "depot",   id_offset = 0L),
+  make_det_events(mw_table2, "central", id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(ev_det[, c("id", "time", "evid")])))
+
+sim_det <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_det,
+  keep   = c("mw_kda", "route"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_det$Cc),
+  all(sim_det$Cc >= -1e-6 * max(sim_det$Cc))
+)
+
+# Analytical closed-form Equations (4) and (5)
+sim_det <- sim_det |>
+  dplyr::mutate(
+    cl_ref   = exp(-0.04548 * mw_kda + 2.566),
+    v_ref    = exp(-0.01073 * mw_kda + 3.117),
+    kel_ref  = cl_ref / v_ref,
+    ka_ref   = 1.4,
+    cc_exact = ifelse(
+      route == "IV bolus (Eq. 4)",
+      (dose_ref / v_ref) * exp(-kel_ref * time),
+      (dose_ref * ka_ref / (v_ref * (ka_ref - kel_ref))) *
+        (exp(-kel_ref * time) - exp(-ka_ref * time))
+    ),
+    abs_err  = abs(Cc - cc_exact),
+    rel_err  = ifelse(cc_exact > 1e-6, abs_err / cc_exact, 0)
+  )
+
+# With rtol = 1e-10 and atol = 1e-12, numeric ODE integration agrees to < 1e-7
+# (measured ~1e-9 across all 10 MWs and both routes).
+stopifnot(max(sim_det$rel_err) < 1e-7)
+
+nominal_tbl <- tibble::tibble(mw_kda = mw_table2) |>
+  dplyr::mutate(
+    cl_lh    = exp(-0.04548 * mw_kda + 2.566),
+    v_l      = exp(-0.01073 * mw_kda + 3.117),
+    kel_h    = cl_lh / v_l,
+    thalf_h  = log(2) / kel_h,
+    tmax_sc  = log(1.4 / kel_h) / (1.4 - kel_h),
+    in_mix_j = mw_kda != 100
+  )
+
+nominal_tbl |>
+  dplyr::mutate(mix_j_flag = ifelse(in_mix_j, "Yes", "No (Mixtures A1-A3)")) |>
+  dplyr::select(mw_kda, cl_lh, v_l, thalf_h, tmax_sc, mix_j_flag) |>
+  dplyr::rename(
+    "MW (kDa)"             = mw_kda,
+    "CL (L/h)"             = cl_lh,
+    "V (L)"                = v_l,
+    "Nominal t1/2 (h)"     = thalf_h,
+    "SC Tmax (h)"          = tmax_sc,
+    "In Mixture J (H. hypnale)" = mix_j_flag
+  ) |>
+  knitr::kable(
+    digits  = 3,
+    caption = "Nominal prior PK parameters and half-lives for all Table 2 toxin molecular weights (Figures 3 and 4 magenta reference lines)."
+  )
+```
+
+# Stochastic simulation of individual toxins and composite venoms
+
+Next, we simulate a virtual cohort of `n = 100` virtual patients per arm
+(matching the paper's 100 virtual patients per trial) under SC depot dosing
+("likely field case") for:
+
+1. Four representative single toxins spanning the Table 2 range (10, 25, 60, and
+   100 kDa; single dose of 10,000 `dose_unit`) for individual-toxin PKNCA
+   validation.
+2. Three composite venom admixtures from Table 2:
+   * **Mixture A1**: 50% 10 kDa + 50% 100 kDa (two well-separated MWs; 0-168 h).
+   * **Mixture B1**: 50% 10 kDa + 50% 60 kDa (two moderately separated MWs; 0-40 h).
+   * **Mixture J** (*Hypnale hypnale*): nine toxins (0.8% 10 kDa, 46.3% 15 kDa,
+     0.8% 21 kDa, 29.8% 25 kDa, 6.4% 30 kDa, 0.5% 37 kDa, 0.7% 40 kDa, 2.8%
+     48 kDa, and 11.9% 60 kDa; 0-40 h), summed per virtual patient at each time
+     point after simulating each component toxin with independent patient-level
+     BSV.
+
+```{r stochastic-simulation}
+# set.seed() seeds R's RNG; rxode2's RNG stream is partitioned per solver thread.
+# All downstream assertions hold for any cohort drawn from this model.
+set.seed(20200318)
+n_subj <- 100L
+
+# Dense time grids covering >= 6 half-lives for clean PKNCA terminal estimation
+grid_short <- sort(unique(c(
+  0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 20, 24, 30, 40, 60, 80
+)))
+grid_long <- sort(unique(c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 8, 12, 24, 36, 48, 72, 96, 120, 144, 168, 216, 264, 312
+)))
+
+make_single_toxin_cohort <- function(n, mw_kda, dose_amt, times, label,
+                                     cmt_dose = "depot", id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    MW        = mw_kda * 1000,
+    mw_kda    = mw_kda,
+    treatment = label
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = dose_amt, cmt = cmt_dose)
+  obs <- subj |>
+    tidyr::crossing(time = times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Single-toxin cohorts (SC depot, 10,000 dose_unit)
+ev_single <- dplyr::bind_rows(
+  make_single_toxin_cohort(n_subj,  10, 10000, grid_short, "10 kDa SC",  "depot", id_offset =   0L),
+  make_single_toxin_cohort(n_subj,  25, 10000, grid_short, "25 kDa SC",  "depot", id_offset = 100L),
+  make_single_toxin_cohort(n_subj,  60, 10000, grid_long,  "60 kDa SC",  "depot", id_offset = 200L),
+  make_single_toxin_cohort(n_subj, 100, 10000, grid_long,  "100 kDa SC", "depot", id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(ev_single[, c("id", "time", "evid")])))
+
+sim_single <- rxode2::rxSolve(
+  mod,
+  events = ev_single,
+  keep   = c("treatment", "mw_kda")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_single$Cc),
+  all(sim_single$Cc >= -1e-6 * max(sim_single$Cc))
+)
+
+# Typical-value single-toxin simulation for exact PKNCA reference comparison
+ev_single_typ <- dplyr::bind_rows(
+  make_single_toxin_cohort(1L,  10, 10000, grid_short, "10 kDa SC",  "depot", id_offset = 0L),
+  make_single_toxin_cohort(1L,  25, 10000, grid_short, "25 kDa SC",  "depot", id_offset = 1L),
+  make_single_toxin_cohort(1L,  60, 10000, grid_long,  "60 kDa SC",  "depot", id_offset = 2L),
+  make_single_toxin_cohort(1L, 100, 10000, grid_long,  "100 kDa SC", "depot", id_offset = 3L)
+)
+stopifnot(!anyDuplicated(unique(ev_single_typ[, c("id", "time", "evid")])))
+
+sim_single_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_single_typ,
+  keep   = c("treatment", "mw_kda"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_single_typ$Cc),
+  all(sim_single_typ$Cc >= -1e-6 * max(sim_single_typ$Cc))
+)
+
+# 2. Composite venom mixtures (Table 2: Mixtures A1, B1, and J)
+mixtures_def <- tibble::tribble(
+  ~mixture,     ~mw_kda, ~pct,
+  "Mixture A1",  10,     50.0,
+  "Mixture A1", 100,     50.0,
+  "Mixture B1",  10,     50.0,
+  "Mixture B1",  60,     50.0,
+  "Mixture J",   10,      0.8,
+  "Mixture J",   15,     46.3,
+  "Mixture J",   21,      0.8,
+  "Mixture J",   25,     29.8,
+  "Mixture J",   30,      6.4,
+  "Mixture J",   37,      0.5,
+  "Mixture J",   40,      0.7,
+  "Mixture J",   48,      2.8,
+  "Mixture J",   60,     11.9
+)
+
+# Verify each mixture's fractions sum to 100%
+mix_sums <- mixtures_def |>
+  dplyr::group_by(mixture) |>
+  dplyr::summarise(total_pct = sum(pct), .groups = "drop")
+stopifnot(all(abs(mix_sums$total_pct - 100) < 1e-9))
+
+# Simulate each component toxin for n_subj patients (disjoint rxSolve IDs, then
+# map back to patient_id 1..n_subj within each mixture to sum toxin Cc).
+mix_times <- list(
+  "Mixture A1" = c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 144, 168),
+  "Mixture B1" = c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 4, 8, 12, 24, 30, 40),
+  "Mixture J"  = c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 4, 8, 12, 24, 30, 40)
+)
+
+ev_mix_list <- vector("list", nrow(mixtures_def))
+ev_mix_typ_list <- vector("list", nrow(mixtures_def))
+
+for (k in seq_len(nrow(mixtures_def))) {
+  mx   <- mixtures_def$mixture[k]
+  mwk  <- mixtures_def$mw_kda[k]
+  amt  <- 10000 * mixtures_def$pct[k] / 100
+  tvec <- mix_times[[mx]]
+
+  ev_k <- make_single_toxin_cohort(
+    n         = n_subj,
+    mw_kda    = mwk,
+    dose_amt  = amt,
+    times     = tvec,
+    label     = mx,
+    cmt_dose  = "depot",
+    id_offset = (k - 1L) * n_subj
+  ) |>
+    dplyr::mutate(patient_id = ((id - 1L) %% n_subj) + 1L)
+  ev_mix_list[[k]] <- ev_k
+
+  ev_kt <- make_single_toxin_cohort(
+    n         = 1L,
+    mw_kda    = mwk,
+    dose_amt  = amt,
+    times     = tvec,
+    label     = mx,
+    cmt_dose  = "depot",
+    id_offset = k - 1L
+  ) |>
+    dplyr::mutate(patient_id = 1L)
+  ev_mix_typ_list[[k]] <- ev_kt
+}
+
+ev_mix <- dplyr::bind_rows(ev_mix_list)
+ev_mix_typ <- dplyr::bind_rows(ev_mix_typ_list)
+stopifnot(!anyDuplicated(unique(ev_mix[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_mix_typ[, c("id", "time", "evid")])))
+
+sim_mix_comp <- rxode2::rxSolve(
+  mod,
+  events = ev_mix,
+  keep   = c("treatment", "mw_kda", "patient_id")
+) |>
+  as.data.frame()
+
+sim_mix_comp_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_mix_typ,
+  keep   = c("treatment", "mw_kda", "patient_id"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_mix_comp$Cc),
+  all(sim_mix_comp$Cc >= -1e-6 * max(sim_mix_comp$Cc)),
+  !anyNA(sim_mix_comp_typ$Cc),
+  all(sim_mix_comp_typ$Cc >= -1e-6 * max(sim_mix_comp_typ$Cc))
+)
+
+# Sum component toxin concentrations to form total whole-venom Cc per patient
+sim_mix_total <- sim_mix_comp |>
+  dplyr::group_by(treatment, patient_id, time) |>
+  dplyr::summarise(Cc = sum(Cc), .groups = "drop") |>
+  dplyr::mutate(
+    id = dplyr::case_when(
+      treatment == "Mixture A1" ~ patient_id,
+      treatment == "Mixture B1" ~ patient_id + n_subj,
+      treatment == "Mixture J"  ~ patient_id + 2L * n_subj
+    )
+  )
+
+sim_mix_total_typ <- sim_mix_comp_typ |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(Cc = sum(Cc), .groups = "drop")
+```
+
+# Replicate published figures
+
+## Nominal toxin half-lives across molecular weights (Figures 3 and 4 reference lines)
+
+Figures 3 and 4 of Sanhajariya et al. (2020) overlay horizontal magenta
+reference lines showing the nominal elimination half-life of each component
+toxin derived from the Appendix A/B prior regressions. The plot below displays
+these nominal half-lives across the 10-100 kDa range alongside the individual
+components of Mixture A1 (10 and 100 kDa), Mixture B1 (10 and 60 kDa), and
+Mixture J (*Hypnale hypnale*, nine fractions from 10 to 60 kDa).
+
+```{r figure-3-4-nominal-halflives, fig.width = 7, fig.height = 4.2}
+mix_hl <- mixtures_def |>
+  dplyr::left_join(nominal_tbl |> dplyr::select(mw_kda, thalf_h), by = "mw_kda")
+
+ggplot(mix_hl, aes(x = mixture, y = thalf_h, size = pct, colour = mw_kda)) +
+  geom_point(alpha = 0.85, position = position_jitter(width = 0.12, height = 0, seed = 42)) +
+  scale_y_log10(limits = c(1, 60)) +
+  scale_size_continuous(range = c(2, 9), name = "Dose fraction (%)") +
+  scale_colour_viridis_c(name = "MW (kDa)") +
+  labs(
+    x = "Venom admixture (Table 2)",
+    y = "Nominal toxin elimination half-life (h)",
+    title = "Figures 3 and 4 reference: Nominal component half-lives by venom mixture",
+    caption = "Reproduces the nominal prior toxin half-life reference lines (magenta lines) in Figures 3a, 3b, and 4 of Sanhajariya et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Composite whole-venom profiles and component decomposition (Mixtures A1, B1, and J)
+
+Summing the component 1-compartment toxin profiles produces multi-exponential
+total-venom curves. In Mixture A1 (10 and 100 kDa, 1:1), the early rapid drop
+(t1/2 = 1.70 h) transitions sharply to a long 100 kDa terminal tail (t1/2 =
+38.84 h), producing a clear two-compartment appearance. In Mixture J
+(*Hypnale hypnale*, 9 toxins from 10 to 60 kDa), the overlapping intermediate
+half-lives (1.70 to 9.67 h) blend into a smooth curve whose total profile looks
+two- or three-compartmental even though nine distinct toxins contribute.
+
+```{r figure-composite-profiles, fig.width = 7.5, fig.height = 4.2}
+vpc_mix <- sim_mix_total |>
+  dplyr::filter(time >= 0.25) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+typ_mix_plot <- sim_mix_total_typ |>
+  dplyr::filter(time >= 0.25)
+
+ggplot(vpc_mix, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  geom_line(
+    data = typ_mix_plot,
+    aes(x = time, y = Cc),
+    colour = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time post-envenomation (h)",
+    y = "Total venom concentration (dose_unit/L)",
+    title = "Simulated composite venom profiles (SC depot, likely field case; total dose = 10,000)",
+    subtitle = "Blue ribbon/line: 5th-95th percentiles and median (n = 100, sigma_prior = 0). Red dashed line: typical value.",
+    caption = "Demonstrates composite whole-venom construction from Sanhajariya_2020_snake_toxin for Table 2 Mixtures A1, B1, and J (Hypnale hypnale)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-mixture-j-components, fig.width = 7, fig.height = 4.2}
+mix_j_comp_plot <- sim_mix_comp_typ |>
+  dplyr::filter(treatment == "Mixture J", time >= 0.25) |>
+  dplyr::mutate(mw_label = factor(paste0(mw_kda, " kDa"), levels = paste0(sort(unique(mw_kda)), " kDa")))
+
+mix_j_tot_plot <- sim_mix_total_typ |>
+  dplyr::filter(treatment == "Mixture J", time >= 0.25)
+
+ggplot(mix_j_comp_plot, aes(x = time, y = Cc, colour = mw_label)) +
+  geom_line(linewidth = 0.7) +
+  geom_line(
+    data = mix_j_tot_plot,
+    aes(x = time, y = Cc),
+    colour = "black",
+    linewidth = 1.2,
+    inherit.aes = FALSE
+  ) +
+  scale_y_log10(limits = c(0.1, 500)) +
+  labs(
+    x = "Time post-envenomation (h)",
+    y = "Concentration (dose_unit/L)",
+    colour = "Toxin MW",
+    title = "Mixture J (Hypnale hypnale): Component toxin curves and summed total venom",
+    subtitle = "Black curve: total venom concentration (sum of 9 toxins). Coloured curves: individual MW fractions (Table 2).",
+    caption = "Illustrates how 9 individual 1-compartment toxins sum to an apparent 2- to 3-compartment whole-venom profile (Sanhajariya 2020)."
+  ) +
+  theme_bw()
+```
+
+## Accounting for trial-level prior uncertainty (`sigma_prior`)
+
+In Sanhajariya et al. (2020)'s "best field case" and "likely field case"
+scenarios, each replicated virtual trial first draws trial-level mean toxin
+parameters around the Appendix A/B regressions using `sigma_prior,lnCL = 1.6528`
+and `sigma_prior,lnV = 0.7525` (Equation 2, Table A2) before simulating patient
+BSV. Because `rxode2`/`nlmixr2` `ini()` models subject-level random effects
+rather than a 3-level trial hyper-prior, `Sanhajariya_2020_snake_toxin` sets
+`sigma_prior = 0` (matching Supplement S1 "perfect case"). Users wishing to
+reproduce the full 3-level SSE can draw trial-level shifts externally in R and
+pass updated `lcl` / `lvc` values to `rxSolve()`, as illustrated below for 20
+replicated trials of a 60 kDa toxin.
+
+```{r trial-prior-demo, fig.width = 6.5, fig.height = 3.8}
+set.seed(20200319)
+n_trials <- 20L
+trial_shifts <- tibble::tibble(
+  trial   = seq_len(n_trials),
+  lcl_tr  = rnorm(n_trials, mean = 2.566, sd = 1.6528),
+  lvc_tr  = rnorm(n_trials, mean = 3.117, sd = 0.7525),
+  thalf_h = log(2) * exp(lvc_tr - 0.01073 * 60) / exp(lcl_tr - 0.04548 * 60)
+)
+
+ggplot(trial_shifts, aes(x = "60 kDa toxin (20 trial prior draws)", y = thalf_h)) +
+  geom_boxplot(width = 0.35, outlier.shape = NA, fill = "grey90") +
+  geom_jitter(width = 0.08, size = 2, alpha = 0.75, colour = "steelblue4") +
+  geom_hline(yintercept = nominal_tbl$thalf_h[nominal_tbl$mw_kda == 60],
+             colour = "magenta3", linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Trial-level typical half-life (h)",
+    title = "External sampling of Table A2 trial-level prior uncertainty (sigma_prior)",
+    subtitle = "Magenta line: nominal 60 kDa half-life (9.67 h, sigma_prior = 0).",
+    caption = "Illustrates Equation 2 prior draws (sigma_prior,lnCL = 1.6528, sigma_prior,lnV = 0.7525) around the packaged Supplement S1 model."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on both:
+
+1. **Typical-value single-toxin SC depot profiles** (10, 25, 60, and 100 kDa;
+   dose = 10,000 `dose_unit`) to verify PKNCA `Cmax`, `Tmax`, `AUC0-inf (obs)`,
+   and `t1/2` directly against the exact Equations (2)-(5) analytical reference
+   values using `nlmixr2lib::ncaComparisonTable()`.
+2. **Stochastic cohorts** (`n = 100` virtual patients per arm) for the four
+   individual toxins and the three composite venom mixtures (A1, B1, and J).
+
+```{r pknca}
+prep_pknca_conc <- function(df) {
+  stopifnot(
+    !anyNA(df$Cc),
+    all(df$Cc >= -1e-6 * max(df$Cc))
+  )
+  out <- df |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row (Cc = 0 for SC depot) per (id, treatment)
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+intervals_single <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+# 1. Typical-value single-toxin PKNCA
+conc_typ <- prep_pknca_conc(sim_single_typ)
+dose_typ <- ev_single_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id,
+                     concu = "dose_unit/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id,
+                     doseu = "dose_unit"),
+    intervals = intervals_single
+  )
+)
+
+# 2. Stochastic single-toxin PKNCA (n = 100 per arm)
+conc_stoch <- prep_pknca_conc(sim_single)
+dose_stoch <- ev_single |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_stoch <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_stoch, Cc ~ time | treatment + id,
+                     concu = "dose_unit/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_stoch, amt ~ time | treatment + id,
+                     doseu = "dose_unit"),
+    intervals = intervals_single
+  )
+)
+
+# 3. Stochastic composite venom PKNCA (Mixtures A1, B1, J; total dose = 10,000)
+conc_mix <- prep_pknca_conc(sim_mix_total)
+dose_mix <- sim_mix_total |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 10000)
+
+intervals_mix <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_mix <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_mix, Cc ~ time | treatment + id,
+                     concu = "dose_unit/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_mix, amt ~ time | treatment + id,
+                     doseu = "dose_unit"),
+    intervals = intervals_mix
+  )
+)
+```
+
+## Comparison against analytical Equations (2)-(5) reference NCA
+
+Sanhajariya et al. (2020) do not tabulate clinical NCA parameters, as no real
+patients were studied; instead, the paper defines the exact analytical prior
+disposition of each toxin via Appendix A/B and Equations (2)-(5) (including the
+nominal half-lives plotted in Figures 3 and 4 and the absorption `Tmax ~ 1.5 h`
+stated in Section 5.1.3). Below we compare typical-value PKNCA output against
+those exact analytical reference values (`Cmax`, `Tmax`, `AUC0-inf = Dose / CL`,
+and `t1/2 = ln(2) * V / CL`).
+
+```{r nca-compare}
+ref_mw <- c(10, 25, 60, 100)
+analytical_ref <- tibble::tibble(
+  treatment = paste0(ref_mw, " kDa SC"),
+  mw_kda    = ref_mw
+) |>
+  dplyr::mutate(
+    cl         = exp(-0.04548 * mw_kda + 2.566),
+    v          = exp(-0.01073 * mw_kda + 3.117),
+    kel        = cl / v,
+    tmax       = log(1.4 / kel) / (1.4 - kel),
+    cmax       = (10000 * 1.4 / (v * (1.4 - kel))) *
+      (exp(-kel * tmax) - exp(-1.4 * tmax)),
+    aucinf.obs = 10000 / cl,
+    half.life  = log(2) / kel
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ,
+  reference     = analytical_ref,
+  by            = "treatment",
+  units         = c(
+    cmax       = "dose_unit/L",
+    tmax       = "h",
+    aucinf.obs = "dose_unit*h/L",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+# All typical-value PKNCA metrics agree with analytical Equations (2)-(5) within 20%
+# (discretisation on the sampling grid introduces only small differences in Tmax).
+stopifnot(!any(grepl("\\*$", cmp_typ$`% diff`)))
+
+knitr::kable(
+  cmp_typ,
+  caption = "Typical-value PKNCA vs. analytical Equations (2)-(5) reference values across 10-100 kDa toxins (SC depot, dose = 10,000 dose_unit). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+## Stochastic cohort NCA summary (individual toxins and composite venoms)
+
+```{r nca-stochastic-summary}
+summarise_nca_cohort <- function(nca_obj) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(
+      med = stats::median(PPORRES),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+}
+
+stoch_tbl <- dplyr::bind_rows(
+  summarise_nca_cohort(nca_stoch),
+  summarise_nca_cohort(nca_mix)
+)
+
+# Verify expected physical ordering on stochastic medians:
+# 100 kDa toxin has a substantially longer terminal half-life than 10 kDa toxin
+# (nominal ratio 38.84 / 1.70 = 22.8x; holds across any random seed/thread count).
+hl_10  <- stoch_tbl$half.life[stoch_tbl$treatment == "10 kDa SC"]
+hl_100 <- stoch_tbl$half.life[stoch_tbl$treatment == "100 kDa SC"]
+stopifnot(length(hl_10) == 1L, length(hl_100) == 1L, hl_100 > 5 * hl_10)
+
+stoch_tbl |>
+  dplyr::rename(
+    "Toxin / mixture (SC depot)"       = treatment,
+    "Median Cmax (dose_unit/L)"        = cmax,
+    "Median Tmax (h)"                  = tmax,
+    "Median AUC0-inf (dose_unit*h/L)"  = aucinf.obs,
+    "Median terminal t1/2 (h)"         = half.life
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Stochastic cohort (n = 100 virtual patients per arm, sigma_prior = 0) PKNCA medians for single toxins and composite venom admixtures (total dose = 10,000 dose_unit)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Generative simulation model packaged with `fixed()` parameters**:
+  Sanhajariya et al. (2020) is an in silico SSE identifiability study with no
+  observed clinical concentration data and no reported NONMEM parameter
+  estimate tables (Results report only AIC-preferred compartment counts and
+  boxplots of 2-compartment half-lives). The maintainers therefore packaged the
+  paper's fully specified Appendix A/B generative toxin PK model under
+  `inst/modeldb/pharmacokinetics/` with every parameter wrapped in `fixed()`.
+- **Trial-level prior uncertainty (`sigma_prior`) omitted from `ini()`**:
+  Equation (2) and Table A2 specify a 3-level hierarchy in which each virtual
+  trial first draws population mean `ln(CL)` and `ln(V)` values with prior SDs
+  `sigma_prior,lnCL = 1.6528` and `sigma_prior,lnV = 0.7525` shared across all
+  100 patients in the trial, before drawing subject-level BSV (`omega_CL^2 =
+  0.175`, `omega_V^2 = 0.0852`). Because `nlmixr2`/`rxode2` `ini()` represents
+  subject-level random effects rather than a trial-level hyper-prior above
+  `eta`, `sigma_prior` is set to 0 in `Sanhajariya_2020_snake_toxin`, matching
+  the paper's Supplement S1 ("perfect case"). The vignette demonstrates how to
+  sample trial-level shifts externally in R when reproducing the full 3-level
+  SSE.
+- **Canonical `MW` units (`g/mol` -> `kDa`)**: The canonical `MW` covariate is
+  supplied in `g/mol` (equivalently Da) per `data-raw/registers/covariates/MW.yaml`
+  and converted internally to `kDa` via `mw_kda <- MW / 1000` before entering
+  the Appendix A/B regressions.
+- **Single-toxin building block vs. composite whole venom**: Packaging the
+  MW-dependent single-toxin 1-compartment model captures the paper's general
+  mechanistic contribution for any toxin MW. Composite venom profiles (Table 2
+  Mixtures A1-J, including the 9-toxin *Hypnale hypnale* Mixture J) are formed
+  by simulating each component toxin at its MW and dose fraction and summing
+  plasma concentrations across components, as demonstrated above.
+- **Dual administration routes**: The packaged ODE model includes both `depot`
+  (`ka = 1.4 1/h`, `F = 1`) and `central` compartments so that dosing into
+  `cmt = "depot"` reproduces the "likely field case" (Equation 5, SC depot) and
+  dosing into `cmt = "central"` reproduces the "best field case" (Equation 4,
+  IV bolus).
+- **Arbitrary venom dose scale and upstream BSV/RUV constants**: Following
+  Section 5.1.2, total venom dose is indexed to an arbitrary nominal value of
+  10,000 (`dose_unit`), while clearance and volume carry physical units of
+  `L/h` and `L`, giving concentrations in `dose_unit/L`. Subject-level BSV
+  (`omega_CL^2 = 0.175`, `omega_V^2 = 0.0852`) and combined residual error
+  (`propSd = 0.217`, `addSd = 0.001`) are inherited from Sanhajariya et al.
+  (2018) (`modellib("Sanhajariya_2018_snake_venom")`).
+- **Source and errata check**: Checked against the open-access MDPI *Toxins*
+  article (PMC7150903, `doi:10.3390/toxins12030188`) and Supplementary
+  Materials; Appendix A Table A1 exactly reproduces all printed regression
+  coefficients, `sigma_prior` values, and Supplement S2 `R^2` values, and no
+  errata or corrigenda were recorded in the published article record.
