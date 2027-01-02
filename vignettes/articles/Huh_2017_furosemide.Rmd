@@ -1,0 +1,473 @@
+---
+title: "Furosemide (Huh 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Furosemide (Huh 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Huh_2017_furosemide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Huh_2017_furosemide"))$description`
+* Article: [Transl Clin Pharmacol 2017;25(1):28-33](https://doi.org/10.12793/tcp.2017.25.1.28)
+* Full text (PMC): [PMC7033539](https://pmc.ncbi.nlm.nih.gov/articles/PMC7033539/)
+
+# Population
+
+Huh et al. (2017) conducted a randomized two-period crossover study in 10 adult
+patients (8 men, 2 women; Table 1) with end-stage renal disease (ESRD,
+creatinine clearance < 10 mL/min/1.73 m^2) prior to their first hemodialysis
+session at Samsung Medical Center (Seoul, South Korea). All patients had severe
+proteinuria (> 1,000 mg/day; Table 1 range 1152-8970 mg/24 h) due to diabetic
+nephropathy (n = 5) or suspected glomerulonephritis (n = 5). Individual Table 1
+demographics span ages 42-68 years (mean 55.1 years), serum creatinine (SCr)
+7.7-17.7 mg/dL (mean 10.82 mg/dL), and creatinine clearance (CLCr)
+1.2-8.1 mL/min/1.73 m^2 (mean 4.88 mL/min/1.73 m^2). All patients maintained
+constant antihypertensive therapy (enalapril n = 7 or nifedipine n = 3), with
+prior diuretics withheld at least 48 h before study entry.
+
+Each crossover period comprised a 24 h baseline urine collection followed by a
+24 h diuretic PK/PD phase, separated by a 24 h washout (48 h between diuretic
+administrations). Patients received 160 mg intravenous furosemide infused over
+30 min (in 100 mL 5% dextrose) alone or coadministered with oral
+hydrochlorothiazide 25 mg every 6 h for four doses (100 mg total). Urine was
+collected over 0-3, 3-6, 6-12, and 12-24 h intervals in both baseline and
+treatment phases. Non-compartmental plasma furosemide PK (Results) showed no
+significant difference between monotherapy and coadministration (in
+parentheses): AUC24 86.7 +/- 49.1 (87.8 +/- 37.9) ug*h/mL, plasma clearance
+39.2 +/- 18.4 (35.3 +/- 13.9) mL/min, half-life 2.47 +/- 0.64 (3.01 +/- 0.60)
+h, and urinary excreted fraction 5.93 +/- 3.87 (6.50 +/- 4.88) %.
+
+The same demographic summary is available programmatically via
+`readModelDb("Huh_2017_furosemide")()$population`.
+
+# Source trace
+
+Every `ini()` entry in `inst/modeldb/specificDrugs/Huh_2017_furosemide.R`
+carries an inline comment pointing to its source in Huh et al. (2017). The
+table below collects all structural parameters, variance terms, and equations
+in one place.
+
+| Model symbol | Value | Source symbol and printed estimate | Source location |
+|---|---|---|---|
+| `lemax` | `log(17.7)` | `theta1` (`Emax`) = 17.7% (SE 3.01, 95% CI 11.68-23.72) | Table 4, Structural |
+| `lec50` | `log(5.28)` | `theta2` (`ER50`) = 5.28 ug/min (SE 3.18, 95% CI 0-11.64) | Table 4, Structural |
+| `le0` | `log(0.693)` | `theta3` (`E0 = theta3 * SCr`) = 0.693 %/(mg/dL) (SE 0.0767, 95% CI 0.54-0.85) | Table 4, Structural |
+| `etalemax` | `0.0359` | `omega1^2` (IIV variance on `Emax`) = 0.0359 (SE 0.0341, 95% CI 0-0.104) | Table 4, Variance |
+| `etalec50` | `0.354` | `omega2^2` (IIV variance on `ER50`) = 0.354 (SE 0.299, 95% CI 0-0.952) | Table 4, Variance |
+| `etale0` | `0.104` | `omega3^2` (IIV variance on `E0`) = 0.104 (SE 0.0508, 95% CI 0.002-0.206) | Table 4, Variance |
+| `etaiov_le0` | `1.06 \| OCC` | `omega4^2 = omega5^2` (additive IOV variance on `E0`) = 1.06 (SE 0.531, 95% CI 0-2.122) | Table 4, Variance & footnote |
+| `propSd` | `sqrt(0.0549)` | `sigma^2` (proportional residual variance) = 0.0549 (SE 0.0133, 95% CI 0.028-0.082); SD = 0.2343 | Table 4, Variance & footnote |
+| `emax` | `exp(lemax + etalemax)` | `Emax = theta1 * exp(eta1)` | Table 4 footnote (Final Model) |
+| `ec50` | `exp(lec50 + etalec50)` | `ER50 = theta2 * exp(eta2)` | Table 4 footnote (Final Model) |
+| `e0` | `exp(le0 + etale0) * CREAT + etaiov_le0` | `E0 = theta3 * SCr * exp(eta3) + IOV`; `IOV = OC1*eta4 + OC2*eta5` | Table 4 footnote (Final Model) |
+| `fena` | `emax * EXCR_RATE_FUROSEMIDE_UGMIN / (ec50 + EXCR_RATE_FUROSEMIDE_UGMIN) + e0` | `E = Emax * FuER / (ER50 + FuER) + E0` | Table 3 Model 3; Table 4 footnote |
+| `fena ~ prop(propSd)` | proportional residual error | `Observed_FeNa = E * (1 + eps)` | Methods; Table 4 footnote |
+
+## Dimensional analysis and mass-balance unit verification
+
+Every term in the structural model carries consistent units for fractional
+excretion of sodium (`fena`, in `%`):
+
+* `emax` (`%`) multiplied by the dimensionless Hill fraction
+  `FuER / (ER50 + FuER)` (`(ug/min) / (ug/min)`), giving `%`.
+* `exp(le0 + etale0)` (`% / (mg/dL)`) multiplied by `CREAT` (`mg/dL`), giving
+  `%`.
+* Additive inter-occasion variability `etaiov_le0` has SD `sqrt(1.06) = 1.03`
+  percentage points of FeNa (`%`), matching the day-to-day baseline FeNa shift
+  of roughly 1-2 percentage points seen between the two crossover baselines in
+  Figure 1.
+
+Although the Figure 1 legend prints `Furosemide Excretion Rate (mg/min)`, the
+mass balance below confirms the plotted values are in **ug/min** (a Symbol-font
+`mu` -> `m` misprint): integrating the Figure 1 monotherapy excretion rates
+across the four urine collection intervals (0-3, 3-6, 6-12, and 12-24 h)
+recovers approximately 6% of the 160 mg IV dose, matching the reported
+excreted fraction of 5.93 +/- 3.87%.
+
+```{r mass-balance}
+# Figure 1 monotherapy mean excretion rates read at interval midpoints
+# (0-3, 3-6, 6-12, 12-24 h -> durations 180, 180, 360, 720 min)
+fig1_intervals <- tibble::tibble(
+  interval_h = c("0-3 h", "3-6 h", "6-12 h", "12-24 h"),
+  midpoint_h = c(1.5, 4.5, 9.0, 18.0),
+  duration_min = c(180, 180, 360, 720),
+  fuer_mono = c(22.0, 14.0, 5.2, 1.7),
+  fuer_combo = c(24.1, 13.2, 6.2, 2.3)
+)
+
+mass_ug_mono <- sum(fig1_intervals$fuer_mono * fig1_intervals$duration_min)
+mass_ug_combo <- sum(fig1_intervals$fuer_combo * fig1_intervals$duration_min)
+fe_pct_mono <- 100 * (mass_ug_mono / 1000) / 160
+fe_pct_combo <- 100 * (mass_ug_combo / 1000) / 160
+
+# Published urinary excreted fractions: 5.93 +/- 3.87% (mono), 6.50 +/- 4.88% (combo)
+stopifnot(
+  abs(fe_pct_mono - 5.93) < 0.5,
+  abs(fe_pct_combo - 6.50) < 0.5
+)
+
+tibble::tibble(
+  regimen = c("Furosemide monotherapy", "Furosemide + hydrochlorothiazide"),
+  integrated_mg = round(c(mass_ug_mono, mass_ug_combo) / 1000, 2),
+  implied_fe_pct = round(c(fe_pct_mono, fe_pct_combo), 2),
+  published_fe_pct = c("5.93 +/- 3.87", "6.50 +/- 4.88")
+) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Integrated 24 h urine recovery (mg, assuming ug/min)" = integrated_mg,
+    "Implied fe (% of 160 mg)" = implied_fe_pct,
+    "Published fe (%)" = published_fe_pct
+  ) |>
+  knitr::kable(
+    caption = "Mass-balance verification confirming Figure 1 excretion rates and ER50 are in ug/min."
+  )
+```
+
+# Virtual cohort and simulation
+
+Individual-level data are not published. We construct a virtual cohort of 200
+ESRD subjects (capped at 200 subjects per cohort), resampling serum creatinine
+from the 10 published Table 1 values (`7.7` to `17.7` mg/dL, mean `10.82`
+mg/dL). Each subject undergoes both crossover occasions (`OCC = 1`: furosemide
+monotherapy; `OCC = 2`: furosemide + hydrochlorothiazide), each consisting of
+four baseline collection intervals (times 1.5, 4.5, 9, 18 h within occasion;
+`EXCR_RATE_FUROSEMIDE_UGMIN = 0`) followed by four post-furosemide collection
+intervals (times 25.5, 28.5, 33, 42 h within occasion) driven by the Figure 1
+mean excretion-rate profile.
+
+```{r cohort}
+set.seed(20170315)
+
+# Table 1 individual serum creatinine values (mg/dL) for the 10 ESRD subjects
+table1_scr <- c(8.2, 17.7, 7.7, 8.1, 11.2, 14.0, 8.1, 10.9, 10.8, 11.5)
+
+n_subj <- 200L
+subj <- tibble::tibble(
+  id = seq_len(n_subj),
+  CREAT = sample(table1_scr, size = n_subj, replace = TRUE)
+)
+
+# Two 48-h crossover occasions per subject (0-24 h baseline, 24-48 h post-dose)
+schedule <- dplyr::bind_rows(
+  tibble::tibble(
+    OCC = 1L,
+    regimen = "Furosemide only",
+    time_in_occ = c(1.5, 4.5, 9.0, 18.0, 25.5, 28.5, 33.0, 42.0),
+    EXCR_RATE_FUROSEMIDE_UGMIN = c(0, 0, 0, 0, 22.0, 14.0, 5.2, 1.7)
+  ),
+  tibble::tibble(
+    OCC = 2L,
+    regimen = "Furosemide + Hydrochlorothiazide",
+    time_in_occ = c(1.5, 4.5, 9.0, 18.0, 25.5, 28.5, 33.0, 42.0),
+    EXCR_RATE_FUROSEMIDE_UGMIN = c(0, 0, 0, 0, 24.1, 13.2, 6.2, 2.3)
+  )
+) |>
+  dplyr::mutate(
+    time = (OCC - 1L) * 48 + time_in_occ,
+    evid = 0L,
+    amt = 0
+  )
+
+events <- tidyr::crossing(subj, schedule) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+```{r simulate}
+mod <- readModelDb("Huh_2017_furosemide")
+
+# Pass covsInterpolation = "locf" explicitly because EXCR_RATE_FUROSEMIDE_UGMIN
+# and OCC vary within subject. OCC is automatically returned by rxode2 because
+# of the `| OCC` nesting in ini(), so it is omitted from `keep`.
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  covsInterpolation = "locf",
+  keep = c("CREAT", "EXCR_RATE_FUROSEMIDE_UGMIN", "time_in_occ", "regimen")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$fena), !anyNA(sim$sim))
+
+# Confirm rxode2 drew independent per-subject-occasion values for etaiov_le0
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_le0", by = "OCC")
+```
+
+# Deterministic verification and exposure-response curve
+
+Because Huh et al. (2017) present a direct pharmacodynamic Emax model with no
+compartmental PK layer (plasma PK was summarized only by non-compartmental
+analysis), PKNCA validation of PK exposure metrics is not applicable. Instead,
+we verify the packaged model through:
+
+1. **Exact algebraic identity** against the Table 4 closed-form equation across
+   a grid of excretion rates and Table 1 SCr levels using `omega = NA, sigma = NA`.
+2. **Inter-occasion variability (IOV) verification** confirming independent
+   draws per subject and occasion with empirical SD matching
+   `sqrt(1.06) = 1.03` percentage points.
+3. **Replication of Figure 1** comparing simulated mean (+/- SD) and 5th-95th
+   percentile FeNa profiles against the published monotherapy and
+   coadministration observations.
+
+```{r deterministic-check}
+er_grid <- seq(0, 50, by = 0.5)
+scr_levels <- c(min(table1_scr), mean(table1_scr), max(table1_scr))
+
+ev_typ <- tidyr::crossing(
+  tibble::tibble(
+    id = seq_along(scr_levels),
+    CREAT = scr_levels,
+    scr_label = sprintf("SCr = %.2f mg/dL", scr_levels)
+  ),
+  tibble::tibble(
+    time = seq_along(er_grid) - 1,
+    EXCR_RATE_FUROSEMIDE_UGMIN = er_grid,
+    OCC = 1L,
+    evid = 0L,
+    amt = 0
+  )
+) |>
+  dplyr::arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(
+  mod,
+  events = ev_typ,
+  omega = NA,
+  sigma = NA,
+  covsInterpolation = "locf",
+  keep = c("CREAT", "EXCR_RATE_FUROSEMIDE_UGMIN", "scr_label")
+) |>
+  as.data.frame()
+
+expected_fena <- 17.7 * sim_typ$EXCR_RATE_FUROSEMIDE_UGMIN /
+  (5.28 + sim_typ$EXCR_RATE_FUROSEMIDE_UGMIN) +
+  0.693 * sim_typ$CREAT
+
+max_abs_err <- max(abs(sim_typ$fena - expected_fena))
+stopifnot(!anyNA(sim_typ$fena), max_abs_err < 1e-10)
+
+# Verify IOV variance and baseline E0 scaling on the stochastic cohort.
+# Bounds are set well outside cross-thread Monte Carlo variation for n = 200.
+iov_draws <- sim |>
+  dplyr::distinct(id, OCC, etaiov_le0)
+
+iov_sd_emp <- sd(iov_draws$etaiov_le0)
+iov_sd_theory <- sqrt(1.06)
+# Theory = 1.030; n = 400 subject-occasion draws -> SE ~= 0.036, +/-35% gives
+# generous cross-thread margin while catching any scale/unit transcription bug.
+stopifnot(abs(iov_sd_emp - iov_sd_theory) / iov_sd_theory < 0.35)
+
+base_fena_mean <- mean(sim$fena[sim$EXCR_RATE_FUROSEMIDE_UGMIN == 0])
+peak_fena_mean <- mean(sim$fena[sim$time_in_occ == 25.5 & sim$OCC == 1L])
+# Typical-value baseline at mean SCr 10.82 is 0.693 * 10.82 = 7.50%;
+# typical-value peak at FuER = 22 ug/min is 7.50 + 17.7*22/(5.28+22) = 21.77%.
+stopifnot(
+  abs(base_fena_mean - 7.50) < 2.0,
+  abs(peak_fena_mean - 21.77) < 3.0
+)
+```
+
+```{r er-curve, fig.width = 7, fig.height = 4.5}
+ggplot(
+  sim_typ,
+  aes(x = EXCR_RATE_FUROSEMIDE_UGMIN, y = fena, color = scr_label)
+) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 5.28, linetype = "dashed", color = "grey40") +
+  annotate(
+    "text",
+    x = 6.5,
+    y = 6,
+    label = "ER50 = 5.28 ug/min",
+    hjust = 0,
+    size = 3.3,
+    color = "grey30"
+  ) +
+  labs(
+    x = "Urinary furosemide excretion rate (ug/min)",
+    y = "Predicted FeNa (%)",
+    color = "Serum creatinine",
+    title = "Direct Emax FeNa response stratified by Table 1 SCr range",
+    caption = "Typical-value predictions from Huh_2017_furosemide (Emax = 17.7%, ER50 = 5.28 ug/min, E0 = 0.693 * SCr)."
+  ) +
+  theme_bw()
+```
+
+# Replicate published Figure 1
+
+Figure 1 of Huh et al. (2017) plots mean (+/- SD) urinary furosemide excretion
+rate and FeNa (%) across the 24 h baseline phase (0-24 h) and the 24 h diuretic
+phase (24-48 h) for furosemide monotherapy (top) and furosemide plus
+hydrochlorothiazide (bottom). Because hydrochlorothiazide was not a significant
+covariate in the final model, both simulated panels share the same PD
+parameters and differ only by the slightly different observed mean excretion
+rate inputs and independent occasion-level `etaiov_le0` draws.
+
+```{r figure-1, fig.width = 7.5, fig.height = 6.5}
+# Published Figure 1 observed mean FeNa (%) digitized visually for overlay
+fig1_obs <- tibble::tibble(
+  regimen = rep(
+    c("Furosemide only", "Furosemide + Hydrochlorothiazide"),
+    each = 8L
+  ),
+  time_in_occ = rep(c(1.5, 4.5, 9.0, 18.0, 25.5, 28.5, 33.0, 42.0), 2L),
+  obs_fena = c(
+    9.2, 9.4, 9.2, 9.5, 21.2, 23.1, 15.8, 10.7,
+    7.6, 7.2, 7.4, 8.4, 19.8, 19.5, 15.5, 12.3
+  )
+)
+
+sim_summary <- sim |>
+  dplyr::group_by(regimen, time_in_occ, EXCR_RATE_FUROSEMIDE_UGMIN) |>
+  dplyr::summarise(
+    ipred_mean = mean(fena),
+    ipred_sd = sd(fena),
+    sim_q05 = quantile(sim, 0.05),
+    sim_q50 = quantile(sim, 0.50),
+    sim_q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(fig1_obs, by = c("regimen", "time_in_occ"))
+
+ggplot(sim_summary, aes(x = time_in_occ)) +
+  geom_ribbon(
+    aes(ymin = sim_q05, ymax = sim_q95),
+    fill = "steelblue",
+    alpha = 0.2
+  ) +
+  geom_line(
+    aes(y = ipred_mean, linetype = "Simulated mean FeNa (%)"),
+    color = "steelblue4",
+    linewidth = 0.9
+  ) +
+  geom_point(
+    aes(y = obs_fena, shape = "Published Fig. 1 mean FeNa (%)"),
+    size = 2.6,
+    fill = "white",
+    color = "black"
+  ) +
+  geom_line(
+    aes(y = EXCR_RATE_FUROSEMIDE_UGMIN, linetype = "Input FuER (ug/min)"),
+    color = "grey30",
+    linewidth = 0.6
+  ) +
+  geom_point(
+    aes(y = EXCR_RATE_FUROSEMIDE_UGMIN, shape = "Input FuER (ug/min)"),
+    size = 2.2,
+    color = "black"
+  ) +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_shape_manual(
+    values = c(
+      "Published Fig. 1 mean FeNa (%)" = 21,
+      "Input FuER (ug/min)" = 16
+    )
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "Simulated mean FeNa (%)" = "solid",
+      "Input FuER (ug/min)" = "dotted"
+    )
+  ) +
+  labs(
+    x = "Time within crossover occasion (h; 0-24 h baseline, 24-48 h post-dose)",
+    y = "FeNa (%) or Furosemide excretion rate (ug/min)",
+    shape = NULL,
+    linetype = NULL,
+    title = "Figure 1 replication -- FeNa and furosemide excretion rate by regimen",
+    caption = "Shaded band: simulated 5th-95th percentile of observed FeNa (including IIV, IOV, and proportional residual error); n = 200 virtual ESRD subjects."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-1-table}
+sim_summary |>
+  dplyr::mutate(
+    phase = dplyr::if_else(time_in_occ < 24, "Baseline", "Post-dose"),
+    sim_mean_sd = sprintf("%.1f +/- %.1f", ipred_mean, ipred_sd),
+    obs_fena_fmt = sprintf("%.1f", obs_fena)
+  ) |>
+  dplyr::select(
+    regimen,
+    phase,
+    time_in_occ,
+    EXCR_RATE_FUROSEMIDE_UGMIN,
+    sim_mean_sd,
+    obs_fena_fmt
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Phase" = phase,
+    "Midpoint (h)" = time_in_occ,
+    "Input FuER (ug/min)" = EXCR_RATE_FUROSEMIDE_UGMIN,
+    "Simulated FeNa mean +/- SD (%)" = sim_mean_sd,
+    "Figure 1 mean FeNa (%)" = obs_fena_fmt
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated FeNa against published Figure 1 mean profiles across baseline and post-dose intervals."
+  )
+```
+
+# Assumptions and deviations
+
+* **Figure 1 unit misprint (`mg/min` vs `ug/min`) and omitted Table 4 units:**
+  The Figure 1 legend prints `Furosemide Excretion Rate (mg/min)`, whereas
+  Table 4 prints `Emax = 17.7`, `ER50 = 5.28`, and `theta3 = 0.693` without
+  explicit units. As verified in the mass-balance check above, a 160 mg IV
+  furosemide dose with 5.93 +/- 3.87% (monotherapy) or 6.50 +/- 4.88%
+  (coadministration) 24 h urinary recovery corresponds to 9.5-10.4 mg total
+  excreted over 24 h, which matches the Figure 1 values (~22-24 at peak,
+  integrating to ~9.6-10.3 mg) only in **ug/min**. The `mg/min` print in
+  Figure 1 is a Symbol-font `mu` -> `m` conversion misprint; the model
+  documents `EXCR_RATE_FUROSEMIDE_UGMIN` and `lec50` (`ER50`) in `ug/min`,
+  `lemax` in `%`, and `le0` (`theta3`) in `%/(mg/dL)`.
+* **Additive inter-occasion variability on `E0`:** In the source XML Table 4
+  footnote (`E0 = theta3 * SCr * exp(eta3) + IOV`, with `IOV = OC1*eta4 +
+  OC2*eta5` and `omega4^2 = omega5^2 = 1.06`), the `+ IOV` term sits outside
+  the exponential `exp(eta3)`. Both the printed equation and the variance
+  magnitude (`SD = sqrt(1.06) = 1.03` percentage points of FeNa, matching the
+  ~1-2 percentage point day-to-day shift between crossover baselines in Figure
+  1) confirm additive IOV on `E0`. It is implemented via nlmixr2's native
+  nesting syntax `etaiov_le0 ~ 1.06 | OCC`.
+* **Table 3 Models 6 and 7 explanation swap:** In Table 3, Model 6's printed
+  equation adds `Thia` to `ER50` (`ER50 = theta2 + Thia * theta3`, MVO
+  534.415) while its Explanation column states "Influence of thiazide addition
+  on Emax", and Model 7's equation adds `Thia` to `Emax` (`Emax = theta1 +
+  theta2 * Thia`, MVO 534.009) while its Explanation states "Influence of
+  thiazide addition on ER50". Because neither model improved MVO over Model 3
+  (MVO 531.174) and hydrochlorothiazide was excluded from the final model, this
+  swap does not affect the packaged model.
+* **Prose vs Table 1 demographic ranges:** Methods states patients were aged
+  "56-67 years", whereas Table 1 lists individual ages ranging from 42 to 68
+  years (patients 3, 4, 5, 6, and 9 are aged 48, 68, 42, 49, and 52 years).
+  Discussion states proteinuria ranged from "1152-7425 mg/day", whereas Table 1
+  patient 4 had 8970 mg/24 h (true range 1152-8970 mg/24 h). Both `population`
+  metadata and the virtual cohort follow Table 1.
+* **Table 4 confidence-interval level:** Results prose states that the
+  "90% C.I. included 0" for `ER50`, whereas the Table 4 header reads "95%
+  Confidence Interval" and lists approximate `estimate +/- 2 * SE` bounds
+  truncated at 0.
+* **Virtual cohort and covariate interpolation:** Individual time-course data
+  were not published; the Figure 1 replication resamples Table 1 SCr values and
+  feeds the Figure 1 interval-mean excretion rates with
+  `covsInterpolation = "locf"` stated explicitly. Minor differences between
+  simulated and published Figure 1 mean FeNa at the 3-6 h post-dose interval
+  (28.5 h) reflect the weak counter-clockwise hysteresis noted by the authors
+  in 3 of 10 patients, which was not retained in the final direct Emax model
+  (Table 3 Model 5, MVO 529.939 vs 531.174).
+* **Errata check:** No published erratum or correction notice is linked to
+  PMC7033539 in its PMC metadata (last updated 2026-03-13; checked 2027-01-02).
