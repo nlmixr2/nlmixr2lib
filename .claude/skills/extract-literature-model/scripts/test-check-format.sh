@@ -59,115 +59,131 @@ x<-1
 unparseable='foo <- function( {
 '
 
-# A repository with an origin/main base. Prints its path, and ONLY its path:
-# every command here is silenced because the hook this suite installs writes to
-# stdout, and a command substitution would otherwise capture that text into the
-# directory name.
+# One root for every fixture, removed on exit so a failed run leaves nothing
+# behind. `mktemp -d` honours TMPDIR, so the root follows whatever the caller
+# set; the fixtures themselves are placed under this root rather than by
+# consulting TMPDIR again, which is what keeps them inside it.
+root=$(mktemp -d) || {
+  echo "cannot create the suite's temporary root" >&2
+  exit 1
+}
+trap 'rm -rf "$root"' EXIT
+
+# Sets $d to a fixture repository with an origin/main base. It assigns a
+# variable rather than printing, so no caller has to capture its output: the
+# hook this suite installs writes to stdout, and a command substitution would
+# fold that text into the path.
 new_repo() {
-  local dir remote
-  dir=$(mktemp -d)
-  remote=$dir/remote.git
+  local remote
+  d=$(mktemp -d -p "$root") || return 1
+  remote=$d/remote.git
   {
     git init -q --bare "$remote"
-    git init -q -b main "$dir/w"
-    git -C "$dir/w" config user.email test@example.invalid
-    git -C "$dir/w" config user.name "check-format test"
-    git -C "$dir/w" remote add origin "$remote"
-    printf 'base <- 1\n' >"$dir/w/base.R"
-    cp "$here/../../../../air.toml" "$dir/w/air.toml" 2>/dev/null || :
-    git -C "$dir/w" add -A
-    git -C "$dir/w" commit -q -m base
+    git init -q -b main "$d/w"
+    git -C "$d/w" config user.email test@example.invalid
+    git -C "$d/w" config user.name "check-format test"
+    git -C "$d/w" remote add origin "$remote"
+    printf 'base <- 1\n' >"$d/w/base.R"
+    cp "$here/../../../../air.toml" "$d/w/air.toml" 2>/dev/null || :
+    git -C "$d/w" add -A
+    git -C "$d/w" commit -q -m base
     # The base push happens before the hook is installed, so the fixture's own
     # setup is never the thing under test.
-    git -C "$dir/w" push -q origin main
-    git -C "$dir/w" config core.hooksPath "$hooks"
+    git -C "$d/w" push -q origin main
+    git -C "$d/w" config core.hooksPath "$hooks"
   } >/dev/null 2>&1
-  printf '%s' "$dir"
 }
 
-# Every fixture goes through this, because the cost of a bad fixture path is
-# not a failed test: the cases below redirect into "$w/..." and run `git add`,
-# so a path that is not a temporary directory writes into whatever repository
-# the suite was launched from. An earlier version of new_repo let the hook's
-# stdout into the captured path and did exactly that -- junk files and a commit
-# in a real worktree. A fixture that is not under a temp directory is a bug in
-# this file, so it stops the run rather than failing one case.
-mk() {
-  local d
-  d=$(new_repo)
-  case $d in
-  /tmp/* | /var/tmp/*) ;;
+# A fixture outside the suite's own root is not a failed case but a bug in this
+# file: the cases below redirect into "$w/..." and run `git add`, so such a path
+# writes into whatever repository the suite was launched from. Returns
+# non-zero; the caller turns that into a stop, which is why `mk` is never
+# called through a command substitution.
+assert_under_root() {
+  case $1 in
+  "$root"/*) return 0 ;;
   *)
-    printf 'fixture path is not under a temp directory: %q\n' "$d" >&2
-    exit 1
+    printf 'fixture path is not under the suite root %s: %q\n' "$root" "$1" >&2
+    return 1
     ;;
   esac
+}
+
+# Sets $d and $w. Called plainly, never as $(mk): `exit` inside a command
+# substitution leaves only the subshell, so the guard below would fail one case
+# while the rest of the run carried on with a bad path.
+mk() {
+  new_repo || {
+    echo "fixture creation failed" >&2
+    exit 1
+  }
+  assert_under_root "$d" || exit 1
   [ -d "$d/w" ] && [ -d "$d/remote.git" ] || {
     printf 'fixture is incomplete: %q\n' "$d" >&2
     exit 1
   }
-  printf '%s' "$d"
+  w=$d/w
 }
 
 echo "check-format.sh"
 
 # 1. A formatted change passes.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 (cd "$w" && bash "$check" >/dev/null 2>&1)
 expect_status "formatted committed file passes" 0 $?
-rm -rf "$d"
+:
 
 # 2. An unformatted change fails.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 (cd "$w" && bash "$check" >/dev/null 2>&1)
 expect_status "unformatted committed file fails" 1 $?
-rm -rf "$d"
+:
 
 # 3. The defect the first version shipped: committed badly, then formatted in
 #    the working tree without committing. The commit is still what gets pushed.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 printf '%s' "$formatted" >"$w/model.R"
 (cd "$w" && bash "$check" >/dev/null 2>&1)
 expect_status "bad commit with a formatted working tree still fails" 1 $?
-rm -rf "$d"
+:
 
 # 4. And the reverse: a clean commit is not condemned by a dirty tree.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 printf '%s' "$unformatted" >"$w/model.R"
 (cd "$w" && bash "$check" >/dev/null 2>&1)
 expect_status "good commit with an unformatted working tree passes" 0 $?
-rm -rf "$d"
+:
 
 # 5. Run from a subdirectory: paths from git diff are root-relative.
-d=$(mk); w=$d/w
+mk
 mkdir -p "$w/sub/deeper"
 printf '%s' "$unformatted" >"$w/sub/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 (cd "$w/sub/deeper" && bash "$check" >/dev/null 2>&1)
 expect_status "still fails when run from a subdirectory" 1 $?
-rm -rf "$d"
+:
 
 # 6. The bad file is in the FIRST of two commits, so a check that looked only
 #    at HEAD~1..HEAD would miss it.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m first
 printf 'notes\n' >"$w/notes.txt"
 git -C "$w" add -A && git -C "$w" commit -q -m second
 (cd "$w" && bash "$check" >/dev/null 2>&1)
 expect_status "bad file in an earlier commit of the range fails" 1 $?
-rm -rf "$d"
+:
 
 # 7. An unformatted file already on the base is not the branch's problem.
-d=$(mktemp -d)
+d=$(mktemp -d -p "$root")
 git init -q -b main "$d/w"
 git -C "$d/w" config user.email test@example.invalid
 git -C "$d/w" config user.name "check-format test"
@@ -178,10 +194,10 @@ printf 'notes\n' >"$d/w/notes.txt"
 git -C "$d/w" add -A && git -C "$d/w" commit -q -m "change no R files"
 (cd "$d/w" && bash "$check" >/dev/null 2>&1)
 expect_status "pre-existing unformatted file on the base is not flagged" 0 $?
-rm -rf "$d"
+:
 
 # 8. Awkward names: a space, and a leading dash that must not be read as a flag.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$unformatted" >"$w/-m.R"
 printf '%s' "$unformatted" >"$w/a file.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -207,29 +223,29 @@ else
   (cd "$w" && bash "$check" >/dev/null 2>&1)
   expect_status "committing the formatting clears the check" 0 $?
 fi
-rm -rf "$d"
+:
 
 # 9. A file air cannot parse is an environment failure, not "unformatted":
 #    telling the author to run `air format` on it sends them in a circle.
-d=$(mk); w=$d/w
+mk
 printf '%s' "$unparseable" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && bash "$check" 2>&1) )
 expect_status "a parse error is an environment failure" 3 $?
 expect_match "the parse-error message says so" "parse error" "$out"
-rm -rf "$d"
+:
 
 # 10. A base ref that does not exist must not read as "nothing to check".
-d=$(mk); w=$d/w
+mk
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && bash "$check" nosuchref 2>&1) )
 expect_status "a bad base ref is an environment failure" 3 $?
 expect_match "the bad-ref message names the ref" "nosuchref" "$out"
-rm -rf "$d"
+:
 
 # 11. A local `main` must not stand in for `origin/main` when a remote exists.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -238,64 +254,87 @@ git -C "$w" merge -q --no-edit task
 git -C "$w" checkout -q task
 (cd "$w" && bash "$check" >/dev/null 2>&1)
 expect_status "compares against origin/main, not a local main that moved" 1 $?
-rm -rf "$d"
+:
 
 # 12. Missing air: an environment failure with a message that names air, since
 #     other refusals also exit 3.
-airless=$(mktemp -d)/bin
+airless=$(mktemp -d -p "$root")/bin
 mkdir -p "$airless"
 for tool in bash sh git tar mktemp rm dirname cat printf; do
   src=$(command -v "$tool" 2>/dev/null) || continue
   ln -sf "$src" "$airless/$tool"
 done
-d=$(mk); w=$d/w
+mk
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && PATH=$airless "$BASH" "$check" 2>&1) )
 expect_status "air missing is an environment failure" 3 $?
 expect_match "the air-missing message names air" "air is not on PATH" "$out"
-rm -rf "$d"
+:
 
 # 13. Outside a repository.
-outside=$(mktemp -d)
+outside=$(mktemp -d -p "$root")
 (cd "$outside" && bash "$check" >/dev/null 2>&1)
 expect_status "outside a git repository is an environment failure" 3 $?
-rm -rf "$outside"
+
+echo "the suite's own fixtures"
+
+# 14. TMPDIR under the home folder is how sessions on this machine are told to
+#     set it, and a guard that only accepted /tmp rejected every fixture there.
+#     Fixtures are placed under the suite root, so TMPDIR at call time is
+#     irrelevant; this asserts that rather than assuming it.
+elsewhere=$(mktemp -d -p "$root")
+(
+  TMPDIR=$elsewhere
+  export TMPDIR
+  mk
+  assert_under_root "$d"
+) >/dev/null 2>&1
+expect_status "a fixture is accepted with TMPDIR pointed elsewhere" 0 $?
+
+# 15. And a path outside the root stops the run rather than failing one case.
+out=$( (assert_under_root /nonexistent/elsewhere && echo REACHED) 2>&1 )
+expect_status "a path outside the root is refused" 1 $?
+expect_match "the refusal names the root" "$root" "$out"
+case $out in
+*REACHED*) bad "a refused path must not continue" ;;
+*) ok "a refused path does not continue" ;;
+esac
 
 echo "hooks/pre-push, driven by a real git push"
 
 # 14. A real push of an unformatted branch is refused.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 git -C "$w" push -q origin task >/dev/null 2>&1
 expect_status "push of an unformatted branch is refused" 1 $?
-rm -rf "$d"
+:
 
 # 15. A real push of a formatted branch succeeds.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 git -C "$w" push -q origin task >/dev/null 2>&1
 expect_status "push of a formatted branch succeeds" 0 $?
-rm -rf "$d"
+:
 
 # 16. Pushing one branch while HEAD sits on another: the pushed ref is what
 #     matters, not HEAD.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 git -C "$w" checkout -q main
 git -C "$w" push -q origin task:other >/dev/null 2>&1
 expect_status "pushing a bad branch from a clean HEAD is refused" 1 $?
-rm -rf "$d"
+:
 
 # 17. Deleting a remote branch is not a code push and must not be refused,
 #     even from a branch that would fail.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -304,21 +343,21 @@ printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m "now unformatted"
 git -C "$w" push -q origin --delete task >/dev/null 2>&1
 expect_status "deleting a remote branch is allowed" 0 $?
-rm -rf "$d"
+:
 
 # 18. A tag push names commits that reached a branch through their own push.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 git -C "$w" tag v1
 git -C "$w" push -q origin v1 >/dev/null 2>&1
 expect_status "a tag push is allowed" 0 $?
-rm -rf "$d"
+:
 
 # 19. Only the commits a push adds are in scope: a branch already on the remote
 #     carrying an old unformatted file is not re-judged.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -327,10 +366,10 @@ printf 'notes\n' >"$w/notes.txt"
 git -C "$w" add -A && git -C "$w" commit -q -m "add notes only"
 git -C "$w" push -q origin task >/dev/null 2>&1
 expect_status "a follow-up push is judged on its own commits" 0 $?
-rm -rf "$d"
+:
 
 # 20. "Could not check" is a refusal, through the hook as well.
-d=$(mk); w=$d/w
+mk
 git -C "$w" checkout -q -b task
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -338,16 +377,16 @@ git -C "$w" add -A && git -C "$w" commit -q -m work
   <<<"refs/heads/task $(git -C "$w" rev-parse HEAD) refs/heads/task 0000000000000000000000000000000000000000" \
   >/dev/null 2>&1)
 expect_status "hook refuses when the check cannot run" 1 $?
-rm -rf "$d"
+:
 
 # 21. A deletion line is skipped even when air is missing, so an unrelated
 #     deletion is never blocked by this gate's environment.
-d=$(mk); w=$d/w
+mk
 (cd "$w" && PATH=$airless "$BASH" "$hooks/pre-push" origin "$d/remote.git" \
   <<<"refs/heads/task 0000000000000000000000000000000000000000 refs/heads/task $(git -C "$w" rev-parse HEAD)" \
   >/dev/null 2>&1)
 expect_status "a deletion line is skipped without air" 0 $?
-rm -rf "$d" "$(dirname "$airless")"
+:
 
 if [ "$fails" -ne 0 ]; then
   printf '\n%d check(s) failed\n' "$fails" >&2
