@@ -1,0 +1,504 @@
+---
+title: "Bevacizumab tumor kinetics and overall survival in platinum-resistant ovarian cancer (Sostelly 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab tumor kinetics and overall survival in platinum-resistant ovarian cancer (Sostelly 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sostelly and Mercier (2019) analysed the phase III AURELIA trial, in which
+patients with platinum-resistant ovarian cancer received the investigator's
+choice of chemotherapy (pegylated liposomal doxorubicin [PLD], weekly
+paclitaxel or topotecan) with or without bevacizumab. The analysis has two
+sequential models, each extracted as its own file:
+
+* `Sostelly_2019_bevacizumab_tgi` -- a simplified Claret tumor-kinetics (TK)
+  model of the sum of longest diameters of target lesions (SLD), Equation (1)
+  with the estimates of Appendix 1 Table A1. Growth rate, shrinkage rate and
+  baseline are shared; the resistance rate lambda is estimated for each of the
+  six treatments. The model returns the paper's individual TK metrics: early
+  tumor shrinkage at week 8 (ETS8), maximum shrinkage (MaxSh) and time to
+  (re-)growth (TTG).
+* `Sostelly_2019_bevacizumab_os` -- a week-8 landmark Cox proportional-hazards
+  model of overall survival (OS), Table 3. It combines baseline disease
+  descriptors (ECOG performance status, serous histology, ascites, FIGO stage)
+  with two TK metrics: the log of the model-predicted baseline SLD and ETS8.
+  Treatment group is not a covariate; the bevacizumab effect reaches survival
+  through ETS8.
+
+The Cox model is semiparametric: the paper prints hazard ratios but not the
+baseline hazard, so the packaged OS model returns the relative hazard (`hr`)
+and its log (`lhr`), not a survival probability.
+
+* Article: <https://doi.org/10.1177/1179554919852071> (open access, PMC6540487)
+
+```{r citations}
+tk <- rxode2::rxode(readModelDb("Sostelly_2019_bevacizumab_tgi"))
+os <- rxode2::rxode(readModelDb("Sostelly_2019_bevacizumab_os"))
+cat(tk$reference)
+```
+
+# Population
+
+AURELIA randomized 361 patients to bevacizumab plus chemotherapy (B + CT,
+n = 179) or chemotherapy alone (CT, n = 182). The chemotherapy choice was evenly
+spread across arms: 126 patients (35%) received PLD, 115 (32%) paclitaxel and
+120 (33%) topotecan. Bevacizumab was given at 10 mg/kg every 2 weeks or
+15 mg/kg every 3 weeks depending on the chemotherapy schedule. Baseline
+characteristics (Sostelly 2019 Table 1, CT vs B + CT): median age 61 and 62
+years, ovarian origin 86% and 93%, serous histology 84% and 87%, ECOG 0 54% and
+60%, median pre-treatment SLD 56.5 mm (range 10-370) and 54 mm (range 10-314).
+
+Tumor size (RECIST 1.0 SLD) was measured at baseline and every 8 to 9 weeks until
+progression. The TK analysis kept the 275 patients (140 CT, 135 B + CT) with a
+pre-treatment and at least one on-treatment assessment, a median of 4
+assessments per patient. 9.5% of values were below the 5 mm detection limit and
+were set to 2.5 mm. The OS analysis kept 272 of these patients (139 CT, 133
+B + CT) who were alive and uncensored at the week-8 landmark.
+
+# Source trace
+
+## Tumor-kinetics model (Equation 1, Table A1)
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Structure | `tumor_size = rbase * exp(kgrow * t - kkill / res * (1 - exp(-res * t)))`, t in days | Equation (1) |
+| IIV | `P_i = P * exp(eta_i)` on krg, ks, Y0, lambda | Equation (3) |
+| `lkgrow` | log(4.98e-4) 1/day | Table A1, krg |
+| `lkkill` | log(6.98e-3) 1/day | Table A1, ks |
+| `lrbase` | log(55.5) mm | Table A1, Y0 |
+| `lres_paclitaxel_bev` | log(3.87e-2) 1/day | Table A1, lambda Paclitaxel + B |
+| `lres_pld_bev` | log(7.25e-3) 1/day | Table A1, lambda PLD + B |
+| `lres_topotecan_bev` | log(3.28e-2) 1/day | Table A1, lambda Topotecan + B |
+| `lres_paclitaxel` | log(7.99e-2) 1/day | Table A1, lambda Paclitaxel |
+| `lres_pld` | log(2.48e-2) 1/day | Table A1, lambda PLD |
+| `lres_topotecan` | log(1.30e-1) 1/day | Table A1, lambda Topotecan |
+| `etalkgrow` | log(1 + 1.385^2) = 1.0710 | Table A1, %IIV krg 138.5% |
+| `etalkkill` | log(1 + 0.856^2) = 0.5497 | Table A1, %IIV ks 85.6% |
+| `etalrbase` | log(1 + 0.828^2) = 0.5221 | Table A1, %IIV Y0 82.8% |
+| `etalres` | log(1 + 1.496^2) = 1.1750 | Table A1, %IIV lambda 149.6% (one value for all six treatments) |
+| `addSd` | 8.41 mm | Table A1, residual error |
+| `rcfb8_sld` (ETS8 / 100) | predicted SLD at day 56 / Y0 - 1 | Methods (TK metrics); Table 2 footnote a |
+| `ttg` (TTG) | time of the predicted nadir, `log(ks / krg) / lambda` | Methods (TK metrics); Table 2 footnote c |
+| `rcfb_min_sld` (MaxSh / 100) | predicted SLD at `ttg` / Y0 - 1 | Methods (TK metrics); Table 2 footnote b |
+
+## Overall-survival model (Table 3)
+
+| Parameter | exp(theta) [95% CI] | Covariate | Source |
+|---|---|---|---|
+| `cov_ecog_ge1_haz` | 1.01 [0.99, 1.02] | `ECOG_GE1` | Table 3, 'ECOG = 1, 2, 3 (ref. = 0)' |
+| `cov_tumtp_ovarian_serous_haz` | 0.77 [0.55, 1.06] | `TUMTP_OVARIAN_SEROUS` | Table 3, 'Serous = Yes (ref. = no)' |
+| `cov_ascites_haz` | 2.36 [1.71, 3.27] | `DIS_ASCITES` | Table 3, 'Presence of ascites (ref. = absence)' |
+| `cov_figo_i_haz` | 1.28 [0.28, 5.76] | `FIGO_I` | Table 3, FIGO stage I |
+| `cov_figo_ii_haz` | 0.77 [0.14, 4.28] | `FIGO_II` | Table 3, FIGO stage II |
+| `cov_figo_iii_haz` | 1.72 [0.42, 7.11] | `FIGO_III` | Table 3, FIGO stage III |
+| `cov_figo_iv_haz` | 2.98 [0.71, 12.6] | `FIGO_IV` | Table 3, FIGO stage IV |
+| `cov_tum_sld_haz` | 1.38 [1.13, 1.68] | `log(TUM_SLD)`, TUM_SLD = predicted Y0 in mm | Table 3, 'log(Y0) (mm)'; Table A2.1 `logPREDBASE` |
+| `cov_rcfb8_haz` | 1.03 [1.02, 1.04] | `100 * RCFB8_SLD` (ETS8, %) | Table 3, 'ETS8 (ref. = 0)' and footnote b |
+
+The covariate coding (separate binary factors for FIGO stages 1-4, the log of
+the predicted baseline, ETS8 entered linearly) follows the R `coxph()` call
+printed in Appendix 2 Table A2.1.
+
+# Check 1: the TK metrics are consistent with the model's own profile
+
+`ttg` is the analytic nadir of Equation (1). On a fine grid the minimum of the
+typical profile must fall at `ttg`, and the fractional change at the grid
+minimum must equal `rcfb_min_sld`. Both sides use the same parameters, so the
+only difference is the grid resolution.
+
+```{r check-nadir}
+arms <- tibble::tribble(
+  ~arm,                   ~TRT_BEVACIZUMAB, ~TRT_PACLITAXEL, ~TRT_PLD, ~TRT_TOPOTECAN, ~group,
+  "Paclitaxel",           0,                1,               0,        0,              "CT",
+  "PLD",                  0,                0,               1,        0,              "CT",
+  "Topotecan",            0,                0,               0,        1,              "CT",
+  "Paclitaxel + B",       1,                1,               0,        0,              "B + CT",
+  "PLD + B",              1,                0,               1,        0,              "B + CT",
+  "Topotecan + B",        1,                0,               0,        1,              "B + CT"
+) |>
+  mutate(id = row_number())
+
+grid <- seq(0, 730, by = 0.05)
+ev_typ <- merge(arms, data.frame(time = grid), by = NULL) |>
+  arrange(id, time) |>
+  mutate(evid = 0, amt = 0)
+
+typ <- rxode2::rxSolve(rxode2::zeroRe(tk), ev_typ, returnType = "data.frame",
+                       keep = c("arm", "group"))
+stopifnot(!anyNA(typ$tumor_size))
+
+nadir <- typ |>
+  group_by(id, arm, group) |>
+  summarise(
+    ttg_model = first(ttg),
+    ttg_grid = time[which.min(tumor_size)],
+    maxsh_model = 100 * first(rcfb_min_sld),
+    maxsh_grid = 100 * (min(tumor_size) / first(tumor_size) - 1),
+    ets8 = 100 * first(rcfb8_sld),
+    ets8_grid = 100 * (tumor_size[which.min(abs(time - 56))] / first(tumor_size) - 1),
+    .groups = "drop"
+  )
+
+# Deterministic: grid step 0.05 day, so the nadir time agrees to one step and
+# the shrinkage at the nadir to far better than 0.01 percentage point.
+stopifnot(
+  all(abs(nadir$ttg_model - nadir$ttg_grid) <= 0.05),
+  all(abs(nadir$maxsh_model - nadir$maxsh_grid) < 0.01),
+  all(abs(nadir$ets8 - nadir$ets8_grid) < 1e-6)
+)
+
+nadir |>
+  transmute(
+    Treatment = arm,
+    `ETS8 (%)` = round(ets8, 1),
+    `MaxSh (%)` = round(maxsh_model, 1),
+    `TTG (weeks)` = round(ttg_model / 7, 1)
+  ) |>
+  knitr::kable(caption = "Typical-patient TK metrics for the six treatments.")
+```
+
+The typical patient on PLD plus bevacizumab keeps shrinking for about a year,
+because its resistance rate (7.25e-3 per day) is the smallest of the six.
+Topotecan alone has the largest resistance rate and the shortest shrinkage.
+
+```{r typical-profiles, fig.cap = "Typical-patient SLD (Y0 = 55.5 mm) over two years for each treatment (Equation 1 with the Table A1 estimates)."}
+ggplot(typ |> filter(time %in% seq(0, 730, by = 1)),
+       aes(time / 7, tumor_size, colour = arm, linetype = group)) +
+  geom_line() +
+  labs(x = "Time from treatment onset (weeks)", y = "SLD (mm)",
+       colour = "Treatment", linetype = "Arm") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The cohort has 100 patients for each of the six treatments: 300 on CT and 300
+on B + CT, close to the even split of chemotherapies in AURELIA. No demographic
+covariate enters the TK model, so the cohort carries only the treatment
+indicators. Tumor size is simulated at baseline and at weeks 8, 16, 24, 32, 40
+and 48, the approximate 8-week assessment schedule.
+
+```{r cohort}
+n_per_arm <- 100
+cohort <- arms[rep(seq_len(nrow(arms)), each = n_per_arm), ] |>
+  mutate(id = row_number())
+
+obs_days <- 7 * c(0, 8, 16, 24, 32, 40, 48)
+ev <- merge(cohort, data.frame(time = obs_days), by = NULL) |>
+  arrange(id, time) |>
+  mutate(evid = 0, amt = 0)
+
+# rxSetSeed() fixes the draw within an rxode2 build but not across builds or
+# solver thread counts; the assertions below test the centre of the
+# distributions, not its extremes.
+rxode2::rxSetSeed(2019)
+sim <- rxode2::rxSolve(tk, ev, returnType = "data.frame", keep = c("arm", "group"))
+stopifnot(!anyNA(sim$tumor_size), !anyNA(sim$rcfb8_sld), !anyNA(sim$ttg))
+```
+
+# Replicating Table 2: TK metrics per treatment group
+
+Table 2 summarises the individual ETS8, MaxSh and TTG by arm. The paper's values
+are computed from the empirical Bayes estimates of the 274 patients, whose
+shrinkage is about 40% on krg, ks and lambda (Table A1), so they are pulled
+towards the typical values, and the treatment mix within each arm of the TK
+analysis is not reported. The simulated metrics below are drawn from the full
+IIV, so the medians are the comparable quantity; the quartiles are shown for
+context only.
+
+```{r table2}
+metrics <- sim |>
+  filter(time == 0) |>
+  transmute(id, group,
+            ets8 = 100 * rcfb8_sld,
+            maxsh = 100 * rcfb_min_sld,
+            ttg_wk = ttg / 7)
+
+fmt <- function(x) {
+  sprintf("%.1f [%.1f, %.1f]", median(x), quantile(x, 0.25), quantile(x, 0.75))
+}
+sim_tab <- metrics |>
+  group_by(group) |>
+  summarise(`ETS8 (%)` = fmt(ets8), `MaxSh (%)` = fmt(maxsh),
+            `TTG (weeks)` = fmt(ttg_wk), .groups = "drop") |>
+  pivot_longer(-group, names_to = "Metric", values_to = "Simulated") |>
+  mutate(group = factor(group, levels = c("CT", "B + CT")))
+
+pub_tab <- tibble::tribble(
+  ~group,   ~Metric,       ~Published,
+  "CT",     "ETS8 (%)",    "-5.0 [-1.3, -21.0]",
+  "CT",     "MaxSh (%)",   "-5.8 [-3.1, -26.7]",
+  "CT",     "TTG (weeks)", "4.3 [2.5, 19.2]",
+  "B + CT", "ETS8 (%)",    "-17.9 [-9.5, -30.2]",
+  "B + CT", "MaxSh (%)",   "-22.0 [-9.9, -50.6]",
+  "B + CT", "TTG (weeks)", "17.5 [8.4, 40.9]"
+) |>
+  mutate(group = factor(group, levels = c("CT", "B + CT")))
+
+left_join(pub_tab, sim_tab, by = c("group", "Metric")) |>
+  arrange(group) |>
+  rename(Arm = group) |>
+  knitr::kable(caption = "Median [Q1, Q3] of the TK metrics: Sostelly 2019 Table 2 (post hoc estimates) vs the simulated cohort (100 patients per treatment).")
+
+med <- metrics |>
+  group_by(group) |>
+  summarise(ets8 = median(ets8), maxsh = median(maxsh), ttg = median(ttg_wk),
+            .groups = "drop")
+med_ct <- med[med$group == "CT", ]
+med_b <- med[med$group == "B + CT", ]
+
+stopifnot(
+  # Structural: a transcription error in ks, krg or any lambda moves these
+  # medians by tens of percentage points or by a factor on TTG. The bands
+  # allow for the post hoc shrinkage of the published values and for the
+  # sampling error of a 300-patient median.
+  abs(med_ct$ets8 - (-5.0)) < 5,
+  abs(med_b$ets8 - (-17.9)) < 8,
+  abs(med_ct$maxsh - (-5.8)) < 5,
+  abs(med_b$maxsh - (-22.0)) < 10,
+  med_ct$ttg > 4.3 / 2, med_ct$ttg < 4.3 * 2,
+  med_b$ttg > 17.5 / 2, med_b$ttg < 17.5 * 2,
+  # Direction reported in the Results: deeper and longer shrinkage with B + CT.
+  med_b$ets8 < med_ct$ets8,
+  med_b$maxsh < med_ct$maxsh,
+  med_b$ttg > med_ct$ttg
+)
+```
+
+The CT medians land within about one percentage point (ETS8 `r sprintf("%.1f", med_ct$ets8)`%
+vs -5.0%, MaxSh `r sprintf("%.1f", med_ct$maxsh)`% vs -5.8%) and about a week
+(TTG `r sprintf("%.1f", med_ct$ttg)` vs 4.3 weeks) of Table 2. The B + CT
+simulated medians are less extreme than the published ones (ETS8
+`r sprintf("%.1f", med_b$ets8)`% vs -17.9%). The published B + CT values are
+empirical Bayes estimates, and the treatment mix of the 134 B + CT patients in
+the TK analysis is not reported. The typical-patient values in the table of
+Check 1 bracket the published B + CT median (-11.5% to -25.4% across the three
+chemotherapies), so the difference does not point to a transcription error.
+
+```{r ets8-hist, fig.cap = "Simulated ETS8 by arm; compare Figure A6 of Sostelly 2019 (the dashed line is the median)."}
+ggplot(metrics, aes(ets8)) +
+  geom_histogram(aes(y = after_stat(100 * 10 * density)),
+                 binwidth = 10, boundary = 0, fill = "grey85", colour = "black") +
+  geom_vline(data = med, aes(xintercept = ets8), linetype = "dashed") +
+  facet_wrap(~ factor(group, levels = c("B + CT", "CT")), ncol = 1) +
+  coord_cartesian(xlim = c(-100, 85)) +
+  labs(x = "ETS8 (%)", y = "Proportion of patients (%)") +
+  theme_bw()
+```
+
+# Replicating Figure A5: observed-scale SLD at baseline and week 8
+
+Figure A5 overlays the distributions of observed and simulated SLD at baseline
+and at the first on-treatment scan (week 8). The simulated SLD below includes
+the additive residual error. With 82.8% IIV on Y0, the simulated baseline has a
+median close to the Table A1 typical value (55.5 mm) and a long right tail; the
+observed pre-treatment median was 56.5 mm (CT) and 54 mm (B + CT) (Table 1).
+
+```{r figA5, fig.cap = "Simulated SLD (with residual error) at baseline and week 8; compare Figure A5 of Sostelly 2019."}
+sld <- sim |>
+  filter(time %in% c(0, 56)) |>
+  mutate(scan = factor(ifelse(time == 0, "Baseline", "Week 8"),
+                       levels = c("Baseline", "Week 8")))
+
+ggplot(sld, aes(sim)) +
+  geom_histogram(binwidth = 10, boundary = 0, fill = "lightblue", colour = "steelblue") +
+  facet_wrap(~scan, ncol = 1) +
+  coord_cartesian(xlim = c(0, 380)) +
+  labs(x = "SLD (mm)", y = "Number of patients") +
+  theme_bw()
+
+base_med <- median(sld$tumor_size[sld$scan == "Baseline"])
+stopifnot(abs(base_med / 55.5 - 1) < 0.15)
+```
+
+# Linking tumor kinetics to overall survival
+
+The OS model takes two TK outputs per patient: `TUM_SLD`, the model-predicted
+baseline (the individual `rbase`, equal to `tumor_size` at t = 0), and
+`RCFB8_SLD`, the predicted fractional change at week 8 (`rcfb8_sld`). In the
+paper both came from the individual post hoc fits; here they come from the
+simulated cohort, in a two-stage simulation.
+
+## Check 2: the relative hazards reproduce Table 3
+
+One reference patient (ECOG 0, non-serous, no ascites, no recorded FIGO stage,
+predicted baseline 1 mm so that log(Y0) = 0, ETS8 = 0) and one patient per
+Table 3 row, each differing from the reference in that row alone. The
+relative hazard of each must equal the printed exp(theta).
+
+```{r check-table3}
+ref <- data.frame(ECOG_GE1 = 0, TUMTP_OVARIAN_SEROUS = 0, DIS_ASCITES = 0,
+                  FIGO_I = 0, FIGO_II = 0, FIGO_III = 0, FIGO_IV = 0,
+                  TUM_SLD = 1, RCFB8_SLD = 0)
+rows <- list(
+  "ECOG = 1, 2, 3"      = list(ECOG_GE1 = 1),
+  "Serous = Yes"        = list(TUMTP_OVARIAN_SEROUS = 1),
+  "Presence of ascites" = list(DIS_ASCITES = 1),
+  "FIGO stage I"        = list(FIGO_I = 1),
+  "FIGO stage II"       = list(FIGO_II = 1),
+  "FIGO stage III"      = list(FIGO_III = 1),
+  "FIGO stage IV"       = list(FIGO_IV = 1),
+  "log(Y0) + 1"         = list(TUM_SLD = exp(1)),
+  "ETS8 + 1 %"          = list(RCFB8_SLD = 0.01)
+)
+pts <- bind_rows(ref, bind_rows(lapply(rows, function(r) {
+  x <- ref
+  x[names(r)] <- r
+  x
+})))
+pts$id <- seq_len(nrow(pts))
+pts$time <- 0
+pts$evid <- 0
+pts$amt <- 0
+
+hr <- rxode2::rxSolve(os, pts, returnType = "data.frame")
+stopifnot(nrow(hr) == nrow(pts), !anyNA(hr$hr))
+
+published <- c(1.01, 0.77, 2.36, 1.28, 0.77, 1.72, 2.98, 1.38, 1.03)
+tab3 <- data.frame(
+  `Table 3 row` = names(rows),
+  `Published exp(theta)` = published,
+  `Model hazard ratio` = signif(hr$hr[-1] / hr$hr[1], 4),
+  check.names = FALSE
+)
+stopifnot(abs(hr$hr[1] - 1) < 1e-12,
+          all(abs(hr$hr[-1] / hr$hr[1] - published) < 1e-10))
+knitr::kable(tab3, caption = "Hazard ratios returned by the packaged OS model vs Sostelly 2019 Table 3.")
+```
+
+## Relative hazard over early tumor shrinkage
+
+Figure 2 of the paper shows predicted survival curves for several levels of
+ETS8 in a patient without ascites, FIGO stage III and Y0 = 70 mm. It uses a
+reduced Cox model (ascites, FIGO stage, Y0 and ETS8 only) whose coefficients and
+baseline hazard are not printed, so the curves cannot be rebuilt. The packaged
+full model gives the relative hazard of death for the same patient profile,
+relative to no change in tumor size at week 8.
+
+```{r hr-ets8, fig.cap = "Relative hazard of death against ETS8 for a patient with Y0 = 70 mm, FIGO stage III, no ascites, ECOG 0 and non-serous histology, relative to ETS8 = 0 (full model, Table 3)."}
+ets_grid <- data.frame(ECOG_GE1 = 0, TUMTP_OVARIAN_SEROUS = 0, DIS_ASCITES = 0,
+                       FIGO_I = 0, FIGO_II = 0, FIGO_III = 1, FIGO_IV = 0,
+                       TUM_SLD = 70, RCFB8_SLD = seq(-0.6, 0.2, by = 0.01))
+ets_grid$id <- seq_len(nrow(ets_grid))
+ets_grid$time <- 0
+ets_grid$evid <- 0
+ets_grid$amt <- 0
+hr_ets <- rxode2::rxSolve(os, ets_grid, returnType = "data.frame")
+stopifnot(!anyNA(hr_ets$hr))
+hr0 <- hr_ets$hr[which.min(abs(ets_grid$RCFB8_SLD))]
+
+ggplot(data.frame(ets8 = 100 * ets_grid$RCFB8_SLD, rel = hr_ets$hr / hr0),
+       aes(ets8, rel)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "ETS8 (%)", y = "Hazard ratio vs ETS8 = 0") +
+  theme_bw()
+```
+
+A 30% shrinkage at week 8 corresponds to a hazard ratio of
+`r signif(1.03^-30, 2)` against no change.
+
+## Arm-level relative hazard through tumor kinetics
+
+With every baseline descriptor held at the reference, the only difference
+between simulated arms in the OS model is through the TK metrics. The ratio of
+geometric-mean relative hazards between B + CT and CT in the simulated cohort
+summarises how much of a survival difference the TK differences imply. It is a
+conditional, covariate-level quantity and is not the trial's marginal hazard
+ratio (0.85, 95% CI 0.66-1.08 in favour of B + CT), so it is shown for
+context and not asserted against it.
+
+```{r arm-hr}
+os_in <- sim |>
+  filter(time == 0) |>
+  transmute(id, group, time = 0, evid = 0, amt = 0,
+            ECOG_GE1 = 0, TUMTP_OVARIAN_SEROUS = 0, DIS_ASCITES = 0,
+            FIGO_I = 0, FIGO_II = 0, FIGO_III = 0, FIGO_IV = 0,
+            TUM_SLD = tumor_size, RCFB8_SLD = rcfb8_sld)
+stopifnot(all(os_in$TUM_SLD > 0))
+os_sim <- rxode2::rxSolve(os, os_in, returnType = "data.frame", keep = "group")
+stopifnot(!anyNA(os_sim$lhr))
+
+gm <- os_sim |>
+  group_by(group) |>
+  summarise(mean_lhr = mean(lhr), .groups = "drop")
+arm_hr <- exp(gm$mean_lhr[gm$group == "B + CT"] - gm$mean_lhr[gm$group == "CT"])
+arm_hr
+# Direction only: B + CT shrinks tumors more, so its relative hazard is lower.
+stopifnot(arm_hr < 1)
+```
+
+In this cohort the ratio is `r sprintf("%.2f", arm_hr)`.
+
+# Why there is no PKNCA section
+
+Neither model has a drug concentration or a dose: treatment enters the TK model
+through arm indicators, and the OS model takes TK metrics as covariates.
+Non-compartmental analysis does not apply. The checks above (nadir
+self-consistency, the Table 2 medians, the baseline distribution and the Table 3
+hazard ratios) take its place.
+
+# Assumptions and deviations
+
+* **Variance scale of the IIV.** Table A1 gives '%IIV' as a percent coefficient
+  of variation of exponential random effects, without the formula. The variances
+  are omega^2 = log(1 + CV^2). The paper prints only an RSE for each IIV, so the
+  alternative reading omega = CV / 100 cannot be ruled out from the tables; it
+  would give variances of 1.918 (krg), 0.733 (ks), 0.686 (Y0) and 2.238
+  (lambda). The medians compared with Table 2 do not depend on the choice.
+* **One IIV for lambda.** Table A1 prints a single %IIV for the resistance rate,
+  on the Paclitaxel + B row; it is applied to all six treatment-specific typical
+  values, as the table layout implies.
+* **Week 8 = day 56.** ETS8 is the predicted SLD at week 8; the model evaluates
+  it at t = 56 days from treatment onset.
+* **MaxSh and TTG are not truncated at the end of treatment.** The paper defines
+  both "during CT +/- B treatment", but individual treatment durations are not
+  available; the model returns the unconstrained nadir of Equation (1). When
+  ks <= krg the tumor grows from t = 0, and TTG and MaxSh are 0.
+* **Chemotherapy indicators.** The model needs exactly one of `TRT_PACLITAXEL`,
+  `TRT_PLD` and `TRT_TOPOTECAN` set to 1 per patient. The three chemotherapy
+  arms in the simulated cohort are equal in size.
+* **FIGO reference.** The R call enters FIGO stages 1-4 as four separate binary
+  factors, all of which have a coefficient in Table 3. The reference of the fit
+  (all four indicators 0) is therefore a patient without a recorded stage.
+* **ECOG coding.** The R column `BECOG` also had a level 99 (missing) in the
+  covariate search of Table A2.1. Table 3 does not print its coefficient; the
+  packaged model has only the ECOG 1-3 vs 0 term.
+* **Predicted baseline and ETS8 in the OS model.** The paper used the individual
+  post hoc Y0 and ETS8 of the fitted patients; a simulation uses the simulated
+  individual values, as in the section above.
+
+# Errata and source observations
+
+* **ECOG hazard ratio.** Table 3 prints exp(theta) = 1.01 [0.99, 1.02] for ECOG
+  1-3 vs 0. A 95% CI this narrow implies a standard error of about 0.008 on the
+  log scale, far smaller than is plausible for a binary covariate in 272
+  patients (the other binary rows, serous histology and ascites, have standard
+  errors of about 0.17 by the same calculation). The stepwise model printed in Table A2.1, which has the
+  same ECOG term, gives exp(coef) = 1.68 (SE 0.152, p = 0.00067). The packaged
+  model keeps the Table 3 value as printed; the discrepancy is recorded as a
+  question for the authors. With 1.68 the ECOG term would raise the relative
+  hazard of ECOG 1-3 patients by a factor of 1.66 over the packaged value.
+* **No baseline hazard.** The Cox model's baseline hazard is not printed, so
+  absolute survival (Figure 2) cannot be reproduced; the model returns relative
+  hazards only.
+* **Figure 2 uses a reduced model.** Its coefficients are not printed.
+* **ETS8 definition.** The Methods call ETS8 the ratio of the week-8 to the
+  baseline predicted tumor size, while Table 2 (footnote a) and Table 3
+  (footnote b) define it as the percentage change. The Table 2 values (median
+  -5.0% and -17.9%) and the Table 3 coefficient (per 1 unit, with reference 0)
+  fit the percentage change, which the model uses.

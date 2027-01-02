@@ -1,0 +1,22 @@
+names:
+- TUMTP_OVARIAN_SEROUS
+type: binary
+scope: general
+units: (binary)
+description: 1 = serous histology within an ovarian-cancer population (serous epithelial
+  ovarian, fallopian-tube or primary peritoneal carcinoma); 0 = any other histological
+  subtype. A within-ovarian-cancer histology sub-indicator, the ovarian analogue of
+  `TUMTP_NSCLC_SQUAM`.
+reference_category: 0 (non-serous histology).
+source_aliases:
+- alias: SEROUS
+  note: '`SEROUS` -- Sostelly 2019 bevacizumab R data column (`as.factor(SEROUS)`,
+    Table A2.1; Table 3 row ''Serous = Yes (ref. = no)'').'
+  from: bullet
+example_models:
+- Sostelly_2019_bevacizumab_os.R
+notes: Member of the auto-approved `TUMTP_<type>` family. Distinct from `TUMTP_OVARIAN`,
+  which separates ovarian cancer from other tumor types; this column splits histology
+  inside an ovarian-cancer population.
+gloss: canonical for serous ovarian-cancer histology indicator
+section: Oncology

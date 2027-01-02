@@ -1,0 +1,27 @@
+names:
+- DIS_ASCITES
+type: binary
+scope: general
+units: (binary)
+description: 1 = ascites present at baseline, 0 = no ascites. Time-fixed per subject.
+  A clinical-finding indicator of peritoneal fluid accumulation, used in oncology
+  (typically ovarian cancer, where it marks peritoneal disease burden) as a prognostic
+  covariate on a survival hazard, and in hepatology as a sign of decompensated liver
+  disease.
+reference_category: 0 (absence of ascites).
+source_aliases:
+- alias: ASCITES
+  note: '`ASCITES` -- Sostelly 2019 bevacizumab R data column (`as.factor(ASCITES)`,
+    Table A2.1), same orientation as the canonical. The name is also carried in the
+    `covariatesDataExcluded` lists of `Wilbaux_2014_ovarianCancer_ca125.R` (binary)
+    and `Jia_2026_rivaroxaban.R` (a three-level severity, which is not this binary
+    indicator).'
+  from: bullet
+example_models:
+- Sostelly_2019_bevacizumab_os.R
+notes: Follows the `DIS_` prefix of the other disease-state and clinical-sign indicators
+  (`DIS_EDEMA`, `DIS_EMD`). A graded ascites severity (none / mild / moderate-severe,
+  as in a Child-Pugh component) is not this binary column; decompose a graded source
+  column into indicators or keep it separate.
+gloss: canonical for presence of ascites indicator
+section: Disease state (cross-population indicators)
