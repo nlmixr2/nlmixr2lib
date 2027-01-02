@@ -1272,6 +1272,8 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
+- Add Suzuki 2026 anti-ARS autoantibody titer model ([doi:10.1002/acr2.90079](https://doi.org/10.1002/acr2.90079)) -- treated Japanese adults with antisynthetase syndrome, isolated vs multiple organ involvement.
+
 - Add Chia 2022 anifrolumab Week-52 BICLA and SRI(4) exposure-response models ([doi:10.1093/rheumatology/keab704](https://doi.org/10.1093/rheumatology/keab704)) -- adults with moderate-to-severe systemic lupus erythematosus (registers `prob_bicla`).
 
 - Add Balevic 2022 hydroxychloroquine and desethylhydroxychloroquine ([doi:10.1136/lupus-2022-000811](https://doi.org/10.1136/lupus-2022-000811)) -- children and adolescents with paediatric systemic lupus erythematosus.
