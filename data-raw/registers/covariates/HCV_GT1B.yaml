@@ -25,6 +25,9 @@ example_models:
 - Garonzik_2016_daptomycin.R
 - Wang_2018_daclatasvir_asunaprevir.R
 - Canini_2018_setrobuvir.R
+- Cento_2017_hcv_viral_kinetics.R
+- Cento_2017_hcv_alt_normalization_ns5a.R
+- Cento_2017_hcv_alt_normalization_pegifn.R
 notes: Specific scope because the discrete serum-percentage levels and the associated
   factive estimates are tied to the Garonzik 2016 daptomycin in-vitro design. An in-vitro
   experimental condition rather than a human pop-PK covariate; HUMAN_SERUM_PCT values
