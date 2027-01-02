@@ -171,7 +171,7 @@ described in Results 'Pharmacokinetic modeling'.
 
 ```{r fig-vpc-pk}
 sim |>
-  dplyr::filter(!is.na(Cc), time <= 168) |>
+  dplyr::filter(!is.na(Cc), time > 0, time <= 168) |>
   dplyr::group_by(time, cohort) |>
   dplyr::summarise(
     Q05 = quantile(Cc, 0.05, na.rm = TRUE),
@@ -225,8 +225,11 @@ groups by `cohort` so per-group medians line up against the Table 2
 rows.
 
 ```{r pknca}
+# Floor tiny negative ODE solver noise in the 4-6 week tail at 0
+# (time grid kept intact).
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, cohort)
 
 # Guarantee a time = 0 row per (id, cohort); pre-dose plasma cipargamin
