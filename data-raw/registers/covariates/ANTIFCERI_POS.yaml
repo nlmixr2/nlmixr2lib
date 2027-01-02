@@ -1,0 +1,25 @@
+names:
+- ANTIFCERI_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = IgG autoantibodies against the high-affinity IgE receptor (FcepsilonRI)
+  present at baseline, as measured by a functional test (for example basophil histamine
+  release); 0 = absent. These autoantibodies define the autoimmune subset of chronic
+  spontaneous (idiopathic) urticaria and can affect the disposition of anti-IgE antibodies.
+  Time-fixed per subject.
+reference_category: 0 (autoantibody negative; missing status imputed as negative in
+  the founding model).
+source_aliases:
+- alias: XFC
+  note: '`XFC` -- FDA review of BLA 103976 supplement 5211 (omalizumab, CIU), covariate
+    equation for CLX; `AATB` (= 1 when positive) in the sponsor NONMEM control stream
+    published as Oh 2023 Text S1.'
+  from: bullet
+example_models: FDA_2014_omalizumab_tmdd.R
+notes: 'Follows the `<MARKER>_POS` serologic-indicator pattern of `ANTICCP_POS`, `PR3_ANCA_POS`
+  and `GADA_POS`. General scope: the autoantibody status is a patient characteristic
+  of chronic urticaria, not tied to one drug. An autoantibody titre or a serum autologous
+  skin test result would each need their own canonical.'
+gloss: canonical for baseline anti-FcepsilonRI autoantibody positive indicator
+section: Cardiometabolic / target biomarkers

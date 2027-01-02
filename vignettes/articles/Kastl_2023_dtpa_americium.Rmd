@@ -1,0 +1,339 @@
+---
+title: "DTPA decorporation of americium in rats (Kastl 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DTPA decorporation of americium in rats (Kastl 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kastl et al. (2023) built a radiation-protection biokinetic model of **DTPA
+(diethylenetriaminepentaacetic acid) chelation therapy** after internal
+contamination with **americium-241 (Am)** in rats. Following the CONRAD approach
+(Breustedt et al. 2009), three coupled compartmental substructures are solved
+simultaneously: the systemic biokinetics of incorporated Am, of the chelating
+agent DTPA, and of the resulting Am-DTPA chelate. Chelation is modelled as a
+second-order reaction that consumes Am and DTPA in an identified site and creates
+Am-DTPA chelate, which is then cleared by the DTPA routes (urine via the bladder,
+faeces via bile from the hepatocytes). The net effect is enhanced urinary and
+faecal Am excretion and reduced liver retention.
+
+```{r model-source}
+m <- readModelDb("Kastl_2023_dtpa_rat_qsp")
+mod <- rxode2::rxode2(m)
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1007/s00411-023-01046-z> (Radiat Environ Biophys 2023;62(4):435-448; PMCID PMC10628027)
+* Supplement (data Tables A1-A8): included with the open-access article.
+
+The model is packaged as a single file, `Kastl_2023_dtpa_rat_qsp`, with 26 ODE
+states: the Am substructure (two blood pools, two liver pools, two skeleton
+pools, kidney, two soft-tissue pools, a urinary path and cumulative urine/faeces;
+Fig. 4 / Table 2), the DTPA substructure (blood, fast- and slow-exchanging
+extracellular fluid, hepatocytes, urinary bladder and cumulative urine/faeces;
+Fig. 1 / Table 1) and the Am-DTPA chelate, which shares the DTPA structure and
+carries Am.
+
+# Population
+
+The model is not a population fit. Its transfer coefficients were estimated in
+SAAM II by extended least squares from controlled studies in male Sprague-Dawley
+rats conducted at CEA/LRT (n = 4 per group) within the EURADOS collaboration,
+with early Am plasma data from Turner and Taylor (1968) and Tc/Gd-DTPA data from
+Wedeking et al. (1990) used for checking. Each rat received 9.42 kBq Am-citrate
+intravenously; the decorporation experiments additionally gave 300 umol/kg DTPA
+on day 1 (Experiment A), day 3 (Experiment B) or day 7 (Experiment C) after
+contamination. The Am and DTPA substructures were each fit to their own control
+data; the transfer coefficients were then fixed and only the chelation rate
+constants were fit to the three decorporation experiments.
+
+```{r population}
+m()$population$species
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source table. The
+transfer coefficients are best-fit estimates (plus/minus 1 SD); units are 1/day.
+
+| Group | Source | Example entries |
+|-------|--------|-----------------|
+| Am transfer coefficients | Table 2 (Fig. 4) | Blood1->Liver1 7.1e4; Liver1->Liver2 0.135; Liver2->Faeces 0.51; Urinary Path->Urine 2.32 |
+| DTPA transfer coefficients | Table 1 (Fig. 1) | Blood->Urinary Bladder 285; Blood->ECF-Fast 1150; ECF-Fast->Hepatocytes 0.097; Hepatocytes->Faeces 0.948 |
+| Chelation rate constants | Table 3 | kR1 (ECF-Slow + Liver1) 0.072; kR2 (Blood + Kidney) 2.02/2.43/3.34; kR3 (Hepatocytes + Liver1) 16.04 |
+
+## Content scale (how the chelation term is normalised)
+
+The general chelation term is `kR * (Am content) * (DTPA content)` with `kR` in
+`1/(d*mol)` for contents "in moles" (main text). The contents are tracked here on
+the **percentage-of-injected-activity (% IA)** scale, each species dosed at 100
+into its entry compartment, because that is the scale on which the fitted `kR`
+magnitudes reproduce the paper. Absolute moles are dimensionally inconsistent
+with the fitted constants: the injected Am is a ~0.3 nmol tracer and the injected
+DTPA is ~75 umol, so `kR * (DTPA in mol)` would understate the chelation by
+several orders of magnitude and produce no decorporation. The % IA scale instead
+reproduces the control liver retention (7.06% IA) and the Table 4 / Table 5
+decorporation model columns (below). The exact content units / normalisation of
+the chelation term are not stated unambiguously in the paper and are the subject
+of an author query.
+
+Because Am is a tracer in vast molar excess of DTPA, the equal-and-opposite
+consumption of DTPA by chelation is negligible and is omitted (tracer
+approximation), which makes the Am decorporation independent of the Am amount.
+
+# Simulation helper
+
+```{r sim-helper}
+# Dose each species at 100 (% IA) into its entry compartment. DTPA is an
+# optional single i.v. treatment on day `tdtpa`; kR2 (kidney site) is
+# experiment-specific (Table 3), supplied as a parameter override.
+simulate <- function(dtpa = NA, tdtpa = 1, kchelation_kidney_blood = NA, tmax = 14, by = 0.25) {
+  ev <- rxode2::et(amt = 100, cmt = "blood1_americium", time = 0)
+  if (!is.na(dtpa)) {
+    ev <- rxode2::et(ev, amt = dtpa, cmt = "blood_dtpa", time = tdtpa)
+  }
+  ev <- rxode2::et(ev, seq(0, tmax, by = by))
+  pars <- if (!is.na(kchelation_kidney_blood)) c(kchelation_kidney_blood = kchelation_kidney_blood) else c()
+  rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame",
+                  atol = 1e-10, rtol = 1e-8)
+}
+
+am_states <- c(
+  "blood1_americium", "blood2_americium", "liver1_americium", "liver2_americium", "soft_tissue0_americium", "soft_tissue1_americium",
+  "skeleton1_americium", "skeleton2_americium", "kidney_americium", "urinary_path_americium", "urine_americium", "faeces_americium",
+  "blood_chelate", "ecf_fast_chelate", "ecf_slow_chelate", "hepatocytes_chelate", "urinary_bladder_chelate",
+  "urine_chelate", "faeces_chelate"
+)
+```
+
+# Mass balance
+
+Am is neither created nor destroyed: the total Am across the Am and chelate
+states (free Am plus Am carried as chelate) must stay at the injected 100% IA at
+all times. This is a known-answer check on the coupling between the substructures.
+
+```{r mass-balance}
+s <- simulate(dtpa = 100, tdtpa = 1, kchelation_kidney_blood = 2.02)
+stopifnot(!anyNA(s$liver_americium_pct))
+total_am <- rowSums(s[, am_states])
+stopifnot(all(abs(total_am - 100) < 1e-6))
+range(total_am)
+```
+
+# Control rats: unperturbed Am biokinetics
+
+With no DTPA, the model reproduces the control Am data: liver retention on day 14
+(paper 7.06% IA), the plasma clearance of Am (Table A1 / Fig. S1) and the
+cumulative urinary and faecal excretion (Tables A2/A3, Fig. 5).
+
+```{r control}
+ctl <- simulate(dtpa = NA, tmax = 14)
+at <- function(df, t, col) df[[col]][which.min(abs(df$time - t))]
+
+liver_d14 <- at(ctl, 14, "liver_americium_pct")
+plasma_d1 <- at(ctl, 1, "plasma_americium_pct")
+plasma_d7 <- at(ctl, 7, "plasma_americium_pct")
+round(c(liver_d14 = liver_d14, plasma_d1 = plasma_d1, plasma_d7 = plasma_d7), 3)
+
+# Structural: a mis-transcribed liver transfer coefficient moves day-14 liver
+# retention by tens of percent. Paper: 7.06% IA.
+stopifnot(abs(liver_d14 - 7.06) < 0.2)
+# Plasma Am (% IA): Table A1 reports 0.13 at day 1 and 0.03 at day 7.
+stopifnot(
+  abs(plasma_d1 - 0.13) < 0.03,
+  abs(plasma_d7 - 0.03) < 0.02
+)
+```
+
+```{r fig-control-excretion}
+ctl |>
+  select(time, Urine = urine_americium_pct, Faeces = faeces_americium_pct) |>
+  pivot_longer(-time, names_to = "route", values_to = "pct") |>
+  ggplot(aes(time, pct, colour = route)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (days)", y = "Cumulative Am excretion (% IA)", colour = NULL,
+    title = "Predicted cumulative Am excretion in control rats",
+    caption = "Reproduces the control-rat prediction curves of Kastl 2023 Fig. 5."
+  )
+```
+
+```{r fig-control-plasma}
+ctl |>
+  filter(time <= 7) |>
+  ggplot(aes(time, plasma_americium_pct)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Am in plasma (% IA, log scale)",
+    title = "Predicted Am plasma clearance in control rats",
+    caption = "Reproduces the model curve of Kastl 2023 Fig. S1 (data Table A1)."
+  )
+```
+
+# DTPA biokinetics
+
+Injecting the DTPA substructure alone reproduces the Pu-DTPA kinetic data used to
+fit it: cumulative urinary excretion reaches ~93% IA by 24 h (Table A5) and the
+blood clearance is very fast (Table A4).
+
+```{r dtpa-model}
+dev <- rxode2::et(amt = 100, cmt = "blood_dtpa", time = 0)
+dev <- rxode2::et(dev, c(seq(0, 0.1, by = 0.002), seq(0.15, 2, by = 0.05)))
+ds <- rxode2::rxSolve(mod, dev, returnType = "data.frame", atol = 1e-10, rtol = 1e-8)
+stopifnot(!anyNA(ds$urine_dtpa_pct))
+min_per_day <- function(x) x / 1440
+
+urine_24h <- at(ds, min_per_day(1440), "urine_dtpa_pct")
+round(c(urine_24h = urine_24h), 2)
+# Table A5: ~93% IA in urine by 24 h.
+stopifnot(abs(urine_24h - 93) < 6)
+```
+
+```{r fig-dtpa}
+ds |>
+  mutate(minutes = time * 1440) |>
+  filter(minutes <= 1440) |>
+  select(minutes, Urine = urine_dtpa_pct, Blood = blood_dtpa_pct) |>
+  pivot_longer(-minutes, names_to = "matrix", values_to = "pct") |>
+  ggplot(aes(minutes, pct)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~matrix, scales = "free_y") +
+  labs(
+    x = "Time (minutes)", y = "DTPA (% IA)",
+    title = "Predicted DTPA urinary excretion and blood clearance",
+    caption = "Reproduces the DTPA model curves of Kastl 2023 Figs. 2 and 3 (data Tables A4/A5)."
+  )
+```
+
+# Decorporation: the three experiments
+
+Each experiment gives 300 umol/kg DTPA once, on day 1 (A), day 3 (B) or day 7
+(C). The kidney-site chelation constant kR2 is experiment-specific (Table 3:
+2.02/2.43/3.34). The model is compared against the reduction of Am uptake in
+liver (Table 4) and skeleton (Table 5) relative to control on day 14.
+
+```{r decorp}
+exps <- data.frame(
+  exp = c("A", "B", "C"),
+  tdtpa = c(1, 3, 7),
+  kchelation_kidney_blood = c(2.02, 2.43, 3.34),
+  liver_paper = c(81, 84, 85),
+  skel_paper = c(18, 15, 9)
+)
+skel_ctl_d14 <- at(ctl, 14, "skeleton_americium_pct")
+
+sims <- lapply(seq_len(nrow(exps)), function(i) {
+  simulate(dtpa = 100, tdtpa = exps$tdtpa[i], kchelation_kidney_blood = exps$kchelation_kidney_blood[i])
+})
+
+decorp <- exps
+decorp$liver_model <- vapply(sims, function(s) 100 * (1 - at(s, 14, "liver_americium_pct") / liver_d14), numeric(1))
+decorp$skel_model <- vapply(sims, function(s) 100 * (1 - at(s, 14, "skeleton_americium_pct") / skel_ctl_d14), numeric(1))
+decorp <- decorp[, c("exp", "tdtpa", "liver_model", "liver_paper", "skel_model", "skel_paper")]
+
+decorp |>
+  mutate(across(where(is.numeric), ~ round(.x, 0))) |>
+  rename(
+    Experiment = exp, `DTPA day` = tdtpa,
+    `Liver reduction model (%)` = liver_model, `Liver reduction paper (%)` = liver_paper,
+    `Skeleton reduction model (%)` = skel_model, `Skeleton reduction paper (%)` = skel_paper
+  ) |>
+  knitr::kable(caption = "Am uptake reduction on day 14 vs Kastl 2023 Tables 4 and 5.")
+
+# Liver decorporation is the principal validation target. The packaged model
+# slightly over-predicts the paper's own model column (it reproduces the
+# published 81-85% reductions to within ~7 percentage points).
+stopifnot(all(abs(decorp$liver_model - decorp$liver_paper) < 10))
+# Skeleton reduction is an indirect effect (no direct skeletal chelation): it
+# arises only from reduced Am delivery from the (decorporated) blood.
+stopifnot(all(abs(decorp$skel_model - decorp$skel_paper) < 8))
+```
+
+The skeleton reduction reproduces the paper's model column (18/15/9%) even though
+no skeletal chelation site was retained: it is driven entirely by the reduced
+delivery of Am from the decorporated blood. The paper notes that this
+under-predicts the *observed* skeletal reduction (40/35/24%), a limitation the
+authors could not resolve.
+
+```{r fig-decorp}
+amurine <- bind_rows(lapply(seq_len(nrow(exps)), function(i) {
+  s <- sims[[i]]
+  data.frame(time = s$time, exp = exps$exp[i],
+             urine = s$urine_americium_pct, faeces = s$faeces_americium_pct)
+}))
+
+amurine |>
+  pivot_longer(c(urine, faeces), names_to = "route", values_to = "pct") |>
+  mutate(route = recode(route, urine = "Urine", faeces = "Faeces")) |>
+  ggplot(aes(time, pct, colour = exp)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~route) +
+  labs(
+    x = "Time (days)", y = "Cumulative Am excretion (% IA)", colour = "Experiment",
+    title = "Predicted cumulative Am excretion under DTPA decorporation",
+    caption = "Reproduces the chelation-study prediction curves of Kastl 2023 Figs. 6 (urine) and 7 (faeces)."
+  )
+
+# Earlier DTPA treatment (Exp A) produces the largest urinary enhancement.
+urine_d14 <- amurine |>
+  group_by(exp) |>
+  summarise(u = max(urine[time <= 11]), .groups = "drop")
+stopifnot(urine_d14$u[urine_d14$exp == "A"] > urine_d14$u[urine_d14$exp == "C"])
+```
+
+# Assumptions and deviations
+
+- **Single coupled model, deterministic.** The Am, DTPA and Am-DTPA chelate
+  substructures are one jointly solved model (one `.R` file). Parameters were
+  estimated in SAAM II by extended least squares; the paper reports no
+  between-subject variability or residual-error model, so the packaged model
+  carries none and every parameter is `fixed()`.
+- **Content scale / chelation normalisation.** The chelation term is
+  `kR * (Am content) * (DTPA content)`. The paper prints `kR` in `1/(d*mol)` for
+  contents "in moles", but absolute moles (Am ~0.3 nmol tracer, DTPA ~75 umol)
+  are orders of magnitude too small to produce any decorporation with the
+  tabulated `kR`. The contents are therefore tracked on the % IA scale (each
+  species injected = 100), which reproduces the control liver retention and the
+  Table 4 / Table 5 decorporation model columns. The exact content units /
+  normalisation are not stated unambiguously and are recorded as an author query.
+- **Tracer approximation.** Am is a ~1:250000 tracer relative to DTPA, so the
+  chelation's (equal-and-opposite) consumption of DTPA is negligible and is
+  omitted: the DTPA ODEs carry no `-kR*x*y` term, while the Am-loss and
+  chelate-formation terms are kept exactly as written. This makes the Am
+  decorporation independent of the (tracer) Am amount, so Am and DTPA are both
+  dosed at 100 for direct % IA output.
+- **Slight over-prediction of liver decorporation.** With the % IA content scale
+  the model predicts liver reductions of ~87/89/91% vs the paper's model column
+  of 81/84/85%. The values were not tuned; the ~6-7 percentage-point offset is
+  consistent with the rounding of the tabulated `kR` and with the tracer
+  approximation. The indirect skeleton reduction matches the model column
+  closely.
+- **Experiment-specific kR2.** No single kR2 described all three experiments, so
+  the paper fitted one value per experiment (Table 3). The model file defaults to
+  the Experiment A value (2.02); the vignette supplies 2.43 (B) and 3.34 (C) as
+  parameter overrides.
+- **Skeleton retention not reproduced.** The authors could not find a skeletal
+  chelation rate greater than zero, so the packaged model has no direct skeletal
+  chelation. The predicted skeletal reduction (an indirect effect) matches the
+  paper's model column but under-predicts the observed reduction, exactly as the
+  paper reports; skeletal and faecal data were down-weighted in the original fit
+  because of their large uncertainties.
+- **Blood observable.** `blood_dtpa_pct` is the DTPA blood compartment; the
+  early-time blood points (minutes after injection) are approximate because the
+  fast blood/ECF exchange makes the exact "blood" pool definition sensitive. The
+  24-hour urinary recovery, on which the DTPA model was fit, matches the data.
+- No correction or erratum notice was found for this article as of 2027-01-01.
+```

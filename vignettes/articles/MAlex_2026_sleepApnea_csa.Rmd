@@ -1,0 +1,402 @@
+---
+title: "Central versus obstructive sleep apnea in heart failure (M Alex 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Central versus obstructive sleep apnea in heart failure (M Alex 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE,
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+M Alex 2026 classifies the sleep apnea of patients with heart failure and
+reduced ejection fraction as predominantly central (CSA) or obstructive (OSA)
+from traits measured on a standard home sleep study. It reports two
+inverse-probability-weighted logistic regressions, each with its full equation
+printed in Supplementary Table S4. They are packaged as two files, tied
+together by this one article.
+
+```{r models}
+mod_mech <- readModelDb("MAlex_2026_sleepApnea_csa_mechanistic")
+mod_final <- readModelDb("MAlex_2026_sleepApnea_csa_final")
+```
+
+* Citation: `r rxode2::rxode(mod_mech)$reference`
+* Article: <https://doi.org/10.1093/sleep/zsag202> (PMCID PMC13855205, open access)
+
+| Model file | Predictors | Threshold for predicted CSA | ROC-AUC (Table S3) |
+|---|---|---|---|
+| `MAlex_2026_sleepApnea_csa_mechanistic` | loop gain, arousal threshold, Vpassive, muscle compensation, ventilatory response to arousal | 0.42 | 0.86 |
+| `MAlex_2026_sleepApnea_csa_final` | the five above plus event-related drive reduction, event cycle-length CV and median flow:drive | 0.48 | 0.88 |
+
+> `r rxode2::rxode(mod_final)$description`
+
+# Population
+
+The analysis set is 122 participants screened for the LOFT-HF trial
+(NCT03745898) with heart failure and LVEF <= 50 % (median 27.5 %), NYHA class
+II-IV, no current sleep apnea treatment, and an apnea-hypopnea index > 15
+events/h on a home sleep study (Table 1). Mean age was 61.7 years (SD 11.1),
+72 % were male, median BMI was 30.5 kg/m^2, and the race/ethnicity split was 30
+Black, 86 White and 6 other. Respiratory events were annotated as central or
+obstructive by trained technologists; 84 patients (68.9 %) had predominant CSA
+(> 50 % central or mixed events) and 38 had OSA. The model files' `population`
+metadata carries the same facts.
+
+# Source trace
+
+| Quantity | Value (mechanistic / final) | Source |
+|---|---|---|
+| `logit_ref` | 5.08 / 2.80 | Supplementary Table S4, intercept |
+| `cov_sleep_loop_gain_csa` | 7.91 / 4.68 | Supplementary Table S4, x LGn |
+| `cov_sleep_muscle_compensation_csa` | 0.0326 / 0.0212 | Supplementary Table S4, x Vcomp |
+| `cov_sleep_ventilation_passive_csa` | -0.0205 / 0.0077 | Supplementary Table S4, x VpassiveT |
+| `cov_sleep_arousal_threshold_csa` | -0.0623 / -0.0539 | Supplementary Table S4, x ArThresT |
+| `cov_sleep_ventilatory_response_arousal_csa` | 0.0098 / 0.0023 | Supplementary Table S4, x VRAT |
+| `cov_sleep_event_drive_reduction_csa` | - / 0.0625 | Supplementary Table S4, x DriveDeltaNadirV |
+| `cov_sleep_event_cycle_length_cv_csa` | - / -7.01 | Supplementary Table S4, x EvtCov |
+| `cov_sleep_flow_drive_ratio_csa` | - / 0.0121 | Supplementary Table S4, x FlowDriveMedian |
+| Compensation clipped to -25..125 % | equation | Supplementary Table S4 footnote |
+| VpassiveT = 100[1 - (1 - x/100)^0.5], x clipped above 100 | equation | Supplementary Table S4 footnote |
+| ArThresT = 100[1 + (x/100 - 1)^0.5], x clipped below 100 | equation | Supplementary Table S4 footnote |
+| VRAT = 100[x/100]^0.5 | equation | Supplementary Table S4 footnote |
+| EvtCov as SD/mean, not percent | units | Supplementary Table S4 footnote |
+| Decision thresholds 0.42 / 0.48 | thresholds | Supplementary Table S4 footnote; Figure 3 caption |
+| `addSd_prob_central_sleep_apnea` | 0.001 (fixed) | not from source; Bernoulli likelihood |
+
+# Checks against the paper
+
+## Transformations reproduce the reported trait scale
+
+Table 1 reports Vpassive, arousal threshold and ventilatory response to arousal
+on the transformed scale the regressions use (Supplementary Table S1 footnote).
+The model files take the untransformed values and apply the transformations in
+`model()`. The Table 1 group medians are back-transformed here, solved through
+each model, and the internal transformed values must equal Table 1 exactly.
+Both sides use the same closed-form equations, so the tolerance is numerical.
+
+```{r profiles}
+inv_vpassive <- function(y) 100 * (1 - (1 - y / 100)^2)
+inv_arthres <- function(y) 100 * (1 + (y / 100 - 1)^2)
+inv_vra <- function(y) 100 * (y / 100)^2
+
+table1 <- tibble::tibble(
+  group = c("All", "CSA", "OSA"),
+  SLEEP_LOOP_GAIN = c(0.57, 0.65, 0.48),
+  SLEEP_MUSCLE_COMPENSATION = c(14.0, 14.5, 12.3),
+  vpassive_t1 = c(77.8, 78.7, 76.0),
+  arthres_t1 = c(143.5, 138.3, 152.1),
+  vra_t1 = c(56.0, 56.0, 57.5),
+  SLEEP_EVENT_DRIVE_REDUCTION = c(41.5, 45.2, 38.2),
+  # Table 1 reports the cycle-length CV as a percentage of the mean;
+  # the model takes SD/mean (Supplementary Table S4 footnote).
+  SLEEP_EVENT_CYCLE_LENGTH_CV = c(23.9, 22.9, 27.4) / 100,
+  SLEEP_FLOW_DRIVE_RATIO = c(59.8, 63.1, 48.2)
+) |>
+  mutate(
+    SLEEP_VENTILATION_PASSIVE = inv_vpassive(vpassive_t1),
+    SLEEP_AROUSAL_THRESHOLD = inv_arthres(arthres_t1),
+    SLEEP_VENTILATORY_RESPONSE_AROUSAL = inv_vra(vra_t1)
+  )
+
+solve_profile <- function(mod, dat) {
+  ev <- dat |>
+    mutate(id = seq_len(n()), time = 0, evid = 0, amt = 0)
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, returnType = "data.frame") |>
+    mutate(group = dat$group)
+}
+
+prof_mech <- solve_profile(mod_mech, table1)
+prof_final <- solve_profile(mod_final, table1)
+
+stopifnot(
+  !anyNA(prof_mech$prob_central_sleep_apnea),
+  !anyNA(prof_final$prob_central_sleep_apnea),
+  max(abs(prof_mech$vpassive_t - table1$vpassive_t1)) < 1e-8,
+  max(abs(prof_mech$arthres_t - table1$arthres_t1)) < 1e-8,
+  max(abs(prof_mech$vra_t - table1$vra_t1)) < 1e-8
+)
+
+table1 |>
+  select(group, SLEEP_VENTILATION_PASSIVE, SLEEP_AROUSAL_THRESHOLD, SLEEP_VENTILATORY_RESPONSE_AROUSAL) |>
+  mutate(across(-group, \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Group" = group,
+    "Vpassive, untransformed (%)" = SLEEP_VENTILATION_PASSIVE,
+    "Arousal threshold, untransformed (%)" = SLEEP_AROUSAL_THRESHOLD,
+    "Response to arousal, untransformed (%)" = SLEEP_VENTILATORY_RESPONSE_AROUSAL
+  ) |>
+  knitr::kable(caption = "Untransformed traits implied by the Table 1 medians.")
+```
+
+## Group-median profiles fall on the correct side of each threshold
+
+A patient whose traits all sit at the CSA-group medians should be classified as
+CSA, and one at the OSA-group medians as OSA. Because the regressions were
+inverse-probability weighted to a 1:1 class balance, the overall-median
+patient should also land near 0.5 rather than near the cohort's 69 % CSA
+prevalence.
+
+```{r profile-probs}
+prof_tab <- tibble::tibble(
+  group = table1$group,
+  mechanistic = prof_mech$prob_central_sleep_apnea,
+  final = prof_final$prob_central_sleep_apnea
+)
+
+stopifnot(
+  prof_tab$mechanistic[prof_tab$group == "CSA"] > 0.42,
+  prof_tab$mechanistic[prof_tab$group == "OSA"] < 0.42,
+  prof_tab$final[prof_tab$group == "CSA"] > 0.48,
+  prof_tab$final[prof_tab$group == "OSA"] < 0.48,
+  abs(prof_tab$mechanistic[prof_tab$group == "All"] - 0.5) < 0.15,
+  abs(prof_tab$final[prof_tab$group == "All"] - 0.5) < 0.15
+)
+
+prof_tab |>
+  mutate(across(-group, \(x) round(x, 3))) |>
+  dplyr::rename(
+    "Trait profile (Table 1 medians)" = group,
+    "Pr(CSA), mechanistic" = mechanistic,
+    "Pr(CSA), final" = final
+  ) |>
+  knitr::kable()
+```
+
+## Coefficients against the odds ratios per SD
+
+Table 3 reports each coefficient as an odds ratio per SD of the trait. Dividing
+the log of each odds ratio by the matching Table S4 coefficient gives the trait
+SD the authors used. The cohort and the trait are the same in both models, so
+the implied SD must agree between the mechanistic and the final model within
+the rounding of the printed odds ratios (one decimal place, so +/- 0.05).
+This checks every shared coefficient's
+magnitude and sign at once. The implied SD is also compared against the Table
+1 IQR / 1.349; that ratio is not 1 for a skewed trait, but a coefficient on the
+wrong unit (percent against fraction, say) would put it off by a factor of 100.
+
+```{r implied-sd}
+or_tab <- tibble::tribble(
+  ~trait, ~model, ~or, ~coef, ~iqr_lo, ~iqr_hi,
+  "Loop gain", "mechanistic", 4.4, 7.91, 0.46, 0.72,
+  "Loop gain", "final", 2.4, 4.68, 0.46, 0.72,
+  "Arousal threshold", "mechanistic", 6.4, -0.0623, 124.7, 167.7,
+  "Arousal threshold", "final", 5.0, -0.0539, 124.7, 167.7,
+  "Vpassive", "mechanistic", 0.6, -0.0205, 68.5, 83.7,
+  "Vpassive", "final", 1.2, 0.0077, 68.5, 83.7,
+  "Compensation", "mechanistic", 2.5, 0.0326, 4.9, 33.4,
+  "Compensation", "final", 1.8, 0.0212, 4.9, 33.4,
+  "Response to arousal", "mechanistic", 1.3, 0.0098, 41.5, 75.1,
+  "Response to arousal", "final", 1.1, 0.0023, 41.5, 75.1,
+  "Event drive reduction", "final", 3.3, 0.0625, 30.9, 53.9,
+  "Event cycle length CV", "final", 1.7, -7.01, 0.196, 0.281,
+  "Median flow:drive", "final", 1.2, 0.0121, 46.5, 70.4
+) |>
+  mutate(
+    # Odds ratios marked '(-)' in Table 3 are per SD decrease; for a
+    # negative coefficient, OR = exp(-coef * SD) > 1.
+    or_up = ifelse(coef < 0 & or > 1, 1 / or, or),
+    sd_mid = log(or_up) / coef,
+    sd_lo = pmin(log(ifelse(coef < 0 & or > 1, 1 / (or + 0.05), or - 0.05)) / coef,
+                 log(ifelse(coef < 0 & or > 1, 1 / (or - 0.05), or + 0.05)) / coef),
+    sd_hi = pmax(log(ifelse(coef < 0 & or > 1, 1 / (or + 0.05), or - 0.05)) / coef,
+                 log(ifelse(coef < 0 & or > 1, 1 / (or - 0.05), or + 0.05)) / coef),
+    sd_iqr = (iqr_hi - iqr_lo) / 1.349,
+    ratio = sd_mid / sd_iqr
+  )
+
+overlap <- or_tab |>
+  group_by(trait) |>
+  filter(n() == 2) |>
+  summarise(lo = max(sd_lo), hi = min(sd_hi), .groups = "drop")
+
+stopifnot(
+  all(or_tab$sd_mid > 0),
+  all(overlap$lo <= overlap$hi),
+  all(or_tab$ratio > 0.5 & or_tab$ratio < 2.5)
+)
+
+or_tab |>
+  transmute(
+    trait, model, or,
+    coef,
+    sd = signif(sd_mid, 3),
+    range = paste0(signif(sd_lo, 3), " - ", signif(sd_hi, 3)),
+    sd_iqr = signif(sd_iqr, 3),
+    ratio = round(ratio, 2)
+  ) |>
+  dplyr::rename(
+    "Trait" = trait, "Model" = model, "OR per SD (Table 3)" = or,
+    "Coefficient (Table S4)" = coef, "Implied SD" = sd,
+    "Implied SD, rounding range" = range,
+    "Table 1 IQR / 1.349" = sd_iqr, "Ratio" = ratio
+  ) |>
+  knitr::kable()
+```
+
+Every shared trait's rounding ranges overlap between the two models, and every
+implied SD is within a factor of about 2 of the IQR-based scale. The largest
+ratio is Vpassive (about 2.2), whose transformed distribution has a long lower
+tail from patients with very collapsible airways.
+
+# Virtual cohort
+
+The paper does not release individual trait values, so this illustration draws
+200 virtual patients per group. Each trait is drawn independently from a
+normal distribution on the scale Table 1 reports, with mean equal to the group
+median and SD equal to the group IQR / 1.349. The draws are then
+back-transformed to the untransformed covariate columns. The traits are
+correlated in the real cohort (|r| 0.41-0.58 between loop gain and most novel
+traits, Table 2), so the spread of the predicted probabilities here is only
+indicative.
+
+```{r cohort}
+set.seed(2026)
+rxode2::rxSetSeed(2026)
+n_per_group <- 200
+
+group_stats <- tibble::tribble(
+  ~group, ~trait, ~med, ~lo, ~hi,
+  "CSA", "SLEEP_LOOP_GAIN", 0.65, 0.48, 0.79,
+  "CSA", "vpassive_t1", 78.7, 69.6, 84.4,
+  "CSA", "arthres_t1", 138.3, 123.5, 163.6,
+  "CSA", "SLEEP_MUSCLE_COMPENSATION", 14.5, 4.9, 43.0,
+  "CSA", "vra_t1", 56.0, 43.3, 71.4,
+  "CSA", "SLEEP_EVENT_DRIVE_REDUCTION", 45.2, 34.4, 55.9,
+  "CSA", "SLEEP_EVENT_CYCLE_LENGTH_CV", 0.229, 0.180, 0.257,
+  "CSA", "SLEEP_FLOW_DRIVE_RATIO", 63.1, 51.5, 71.9,
+  "OSA", "SLEEP_LOOP_GAIN", 0.48, 0.42, 0.57,
+  "OSA", "vpassive_t1", 76.0, 67.2, 82.1,
+  "OSA", "arthres_t1", 152.1, 130.4, 175.8,
+  "OSA", "SLEEP_MUSCLE_COMPENSATION", 12.3, 4.7, 28.6,
+  "OSA", "vra_t1", 57.5, 40.0, 82.4,
+  "OSA", "SLEEP_EVENT_DRIVE_REDUCTION", 38.2, 25.5, 44.6,
+  "OSA", "SLEEP_EVENT_CYCLE_LENGTH_CV", 0.274, 0.234, 0.313,
+  "OSA", "SLEEP_FLOW_DRIVE_RATIO", 48.2, 38.3, 66.1
+)
+
+cohort <- group_stats |>
+  tidyr::crossing(k = seq_len(n_per_group)) |>
+  mutate(value = rnorm(n(), med, (hi - lo) / 1.349)) |>
+  select(group, k, trait, value) |>
+  tidyr::pivot_wider(names_from = trait, values_from = value) |>
+  mutate(
+    # Keep every draw inside the domain of its transformation.
+    vpassive_t1 = pmin(vpassive_t1, 100),
+    arthres_t1 = pmax(arthres_t1, 100),
+    vra_t1 = pmax(vra_t1, 0),
+    SLEEP_EVENT_CYCLE_LENGTH_CV = pmax(SLEEP_EVENT_CYCLE_LENGTH_CV, 0.01),
+    SLEEP_VENTILATION_PASSIVE = inv_vpassive(vpassive_t1),
+    SLEEP_AROUSAL_THRESHOLD = inv_arthres(arthres_t1),
+    SLEEP_VENTILATORY_RESPONSE_AROUSAL = inv_vra(vra_t1),
+    id = seq_len(n()), time = 0, evid = 0, amt = 0
+  )
+
+sim <- bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod_mech), events = cohort, returnType = "data.frame") |>
+    mutate(model = "mechanistic", threshold = 0.42),
+  rxode2::rxSolve(rxode2::zeroRe(mod_final), events = cohort, returnType = "data.frame") |>
+    mutate(model = "final", threshold = 0.48)
+) |>
+  left_join(select(cohort, id, group), by = "id")
+
+stopifnot(!anyNA(sim$prob_central_sleep_apnea))
+```
+
+## Figure 3 analogue
+
+Replicates the layout of Figure 3 of M Alex 2026: the predicted probability of
+CSA by true group, on a logit axis, with each model's decision threshold and
+the 0.25-0.75 region of uncertainty shaded.
+
+```{r fig3, fig.height = 4.5}
+ggplot(sim, aes(group, prob_central_sleep_apnea, colour = group)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.25, ymax = 0.75, alpha = 0.15) +
+  geom_jitter(width = 0.2, height = 0, alpha = 0.5, size = 1) +
+  geom_hline(aes(yintercept = threshold), linetype = "dashed") +
+  facet_wrap(~ factor(model, c("mechanistic", "final"))) +
+  scale_y_continuous(
+    transform = "logit",
+    breaks = c(0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99)
+  ) +
+  scale_colour_manual(values = c(CSA = "darkgreen", OSA = "darkred")) +
+  labs(x = NULL, y = "Pr(CSA)", colour = NULL) +
+  theme_bw()
+```
+
+```{r classification}
+class_tab <- sim |>
+  group_by(model, group) |>
+  summarise(
+    pct_predicted_csa = 100 * mean(prob_central_sleep_apnea > threshold),
+    median_prob = median(prob_central_sleep_apnea),
+    .groups = "drop"
+  )
+
+class_tab |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Model" = model, "True group" = group,
+    "Predicted CSA (%)" = pct_predicted_csa,
+    "Median Pr(CSA)" = median_prob
+  ) |>
+  knitr::kable()
+```
+
+For comparison, Supplementary Table S3 reports, before cross-validation, a
+sensitivity of 0.83 and specificity of 0.79 for the mechanistic model and 0.82
+and 0.84 for the final model. The virtual cohort is not the real one (no trait
+correlations), so these are not asserted.
+
+# PKNCA
+
+Not applicable. The models have no drug, no dose and no time axis; their
+output is a probability for one sleep study per patient, so there is no
+concentration-time profile for non-compartmental analysis.
+
+# Assumptions and deviations
+
+* **Untransformed covariate columns.** The covariate columns carry the trait
+  values before the Supplementary Table S4 clipping and square-root
+  transformations, which are applied in `model()`. A user with transformed
+  values (as Table 1 prints them) must back-transform them first, as this
+  article does.
+* **Trait covariates are defined in the model files, not the register.** The
+  eight polysomnographic traits share a `SLEEP_` prefix (`SLEEP_LOOP_GAIN`,
+  `SLEEP_AROUSAL_THRESHOLD`, ...) so a later sleep-apnea model can find the
+  family. They are single-paper columns, so each is defined by its
+  `covariateData` entry (description, unit, source name) rather than by an
+  entry in the covariate register, and `checkModelConventions()` reports them
+  as unregistered warnings.
+* **Ventilatory response to arousal must be non-negative.** The square-root
+  transformation of VRA is undefined for negative values and the paper does not
+  say how they were handled; the model returns `NaN` for such a record.
+* **Inverse-probability weighting.** The intercepts come from a weighted fit in
+  which CSA and OSA counted equally (Supplementary Methods 3), so the predicted
+  probability describes a 1:1 prevalence. The paper notes the population
+  prevalence is likely close to 1:1; for a different prior prevalence the
+  intercept would shift by the log of the prior odds.
+* **Placeholder residual.** The source likelihood is Bernoulli, so there is no
+  residual error to transcribe. A fixed additive SD of 0.001 on the probability
+  lets rxode2 compile the observation; it is not from the paper.
+* **No parameter uncertainty.** Table S4 prints point estimates only; the
+  confidence intervals in Table 3 are on the odds-ratio-per-SD scale and the
+  trait SDs are not printed, so no standard errors are carried.
+* **Sensitivity analyses not packaged.** Supplementary Tables S5-S10 refit the
+  models under other CSA definitions and trait-estimation choices, but print
+  odds ratios per SD only, with no intercepts, so they cannot be replicated.
+* **Virtual-cohort traits are independent normal draws** on the Table 1 scale,
+  using the group medians and IQRs, and are illustrative only.

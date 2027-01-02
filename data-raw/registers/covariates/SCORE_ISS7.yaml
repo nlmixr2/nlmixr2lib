@@ -1,0 +1,21 @@
+names:
+- SCORE_ISS7
+type: continuous
+scope: general
+units: (score)
+description: 'Baseline weekly itch severity score (ISS7) in chronic spontaneous (idiopathic)
+  urticaria: the sum over 7 days of the once-daily itch (pruritus) severity rating,
+  each 0-3, so the range is 0-21. The itch component of the weekly urticaria activity
+  score UAS7 (itch plus number of hives). Time-fixed per subject.'
+source_aliases:
+- alias: Baseline Itch
+  note: '`Baseline Itch` -- FDA review of BLA 103976 supplement 5211 (omalizumab, CIU),
+    itch-improvement exposure-response equation; `Base_itch` / `BITC` in Oh 2023.'
+  from: bullet
+example_models: FDA_2014_omalizumab_iss7.R
+notes: 'Reference: paper-specific centring value; record it per model (14 in the founding
+  model). Distinct from `SCORE_PPNRS` (0-10 peak-pruritus numeric rating scale) and
+  from `OCULAR_ITCH_BL` (conjunctival allergen challenge score). The on-treatment change
+  in ISS7 is the `iss7cfb` output (see `data-raw/registers/compartments/`).'
+gloss: canonical for baseline weekly itch severity score (ISS7) in chronic urticaria
+section: Disease severity scores

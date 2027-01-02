@@ -23,6 +23,7 @@ source_aliases:
 example_models:
 - Kuroda_2026_betamethasone_horse.R
 - Cloesmeijer_2026_desmopressin.R
+- FDA_2019_glucagon_pkpd.R
 notes: Supplies the route stratum level `intranasal`. The founding cohort of `Cloesmeijer_2026_desmopressin.R`
   had only 40 intranasal patients (3%), which the source names as a limitation. Distinct
   from intranasal direct-to-brain dosing into `depot_brain`, which is a compartment

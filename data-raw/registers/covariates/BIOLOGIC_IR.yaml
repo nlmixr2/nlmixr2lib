@@ -25,6 +25,10 @@ example_models:
 - Mukherjee_2018_tofacitinib_endoimp_ctrough.R
 - Muensterman_2022_upadacitinib_acr50.R
 - Muensterman_2022_upadacitinib_acr70.R
+- FDA_2019_ustekinumab_w8_clinrem_us.R
+- FDA_2019_ustekinumab_w8_endoimp.R
+- FDA_2019_ustekinumab_w44_clinresp.R
+- FDA_2019_ustekinumab_w44_endoimp.R
 notes: 'A treatment-FAILURE stratum, not an exposure stratum: distinct from `PRIOR_BIO`
   (1 = any prior biologic exposure) and `PRIOR_TNF` (1 = any prior anti-TNF exposure).
   A patient who stopped a biologic for cost or convenience is `PRIOR_BIO = 1` but

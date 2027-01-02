@@ -2229,5 +2229,9 @@ former_names:
   now: kon_desensitized_triliganded
   models: 1
   step: incoming-models
+- name: k_bind_target
+  now: kon_target
+  models: 3
+  step: merged-after-naming
 gloss: canonical binding association rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters
