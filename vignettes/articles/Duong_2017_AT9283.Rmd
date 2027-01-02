@@ -246,9 +246,11 @@ is compared against the cohort medians and ranges in Duong 2017 Table 4.
 
 ```{r pknca}
 # IMPORTANT: filter on !is.na(Cc) only -- adding `time > 0` or `Cc > 0`
-# drops the time-zero record PKNCA needs to anchor AUC.
+# drops the time-zero record PKNCA needs to anchor AUC. Floor tiny negative
+# ODE solver noise in the far tail at 0 (time grid kept intact).
 sim_nca <- sim |>
   filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, cohort)
 
 # Guarantee a time = 0 row per (id, cohort); for an IV bolus / infusion
