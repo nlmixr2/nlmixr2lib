@@ -1,0 +1,405 @@
+---
+title: "Serotonin at human 5-HT3A receptors in Xenopus oocytes (Jarvis 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Serotonin at human 5-HT3A receptors in Xenopus oocytes (Jarvis 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jarvis_2019_serotonin_invitro"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jarvis_2019_serotonin_invitro"))$description`
+* Article (open access): [Sci Rep 2019;9:19111](https://doi.org/10.1038/s41598-019-55361-x)
+* PubMed Central: [PMC6910986](https://pmc.ncbi.nlm.nih.gov/articles/PMC6910986/)
+
+This is a static in vitro pharmacodynamic concentration-response model of serotonin (5-HT)-evoked peak inward current magnitude (`-uA` at `-60 mV` holding potential) in *Xenopus laevis* oocytes expressing homomeric human 5-HT3A ligand-gated ion channels. Because 5-HT3A receptors exhibit unitary single-channel conductance (~0.4 pS) and minimal desensitisation in this preparation, the maximal peak current (`Imax`) is proportional to cell-surface receptor density. Across 95 responding oocytes spanning `Imax = 0.050` to `12.1 uA`, Jarvis & Thompson (2019) demonstrated that agonist `pEC50` increases linearly with `Imax` (`pEC50 = 5.53 + 0.047 * Imax`, Pearson r = 0.91), corresponding to a 3.7-fold reduction in `EC50` at high receptor density.
+
+There is no pharmacokinetic compartment, no dosing event, and no time evolution; each observation record supplies an extracellular bath concentration of 5-HT via `CONC_SEROTONIN_M` (`mol/L`) and returns the predicted peak inward current magnitude `effect` (`uA`).
+
+# Population
+
+* **Expression system**: *Xenopus laevis* stage V-VI oocytes (EcoCyte Bioscience, Castrop-Rauxel, Germany) injected with 50 nL of *in vitro*-transcribed human 5-HT3A subunit cRNA (UniProt P46098, cloned into pGEMHE) at concentrations of 3.5 to 500 ng/uL (`0.175-25 ng` cRNA per oocyte) and incubated at 16 C in ND96 buffer (`96 mM NaCl, 2 mM KCl, 1 mM MgCl2, 5 mM HEPES, pH 7.5`) for 5 h to 7 days post-injection.
+* **Primary cohort (`n = 99` recorded; `n = 95` modelled)**: Peak currents recorded by two-electrode voltage clamp (TEVC) at `-60 mV` holding potential under `12 mL/min` ND96 perfusion with 2 min washout between 5-HT applications. Four oocytes recorded early post-injection (`5.2 +/- 0.3 h`) showed no response to 3-10 uM 5-HT. The remaining 95 oocytes yielded full concentration-response curves (`80` oocytes with `7.1 +/- 0.7` recordings, `>= 5` each; `15` oocytes with 14-15 recordings; Table 1 and Supplementary Table 1).
+* **Voltage-independence replication cohort (`n = 18` oocytes)**: Recorded across 13 holding potentials from `-80` to `+40 mV` in `10 mV` steps (Figure 2). Likelihood ratio tests comparing unconstrained voltage-specific (`Full`) and voltage-shared (`Partial`) models confirmed that `pEC50` and `nH` do not depend on holding potential or current amplitude (median `P = 0.83`, IQR `0.20-0.99`; mean voltage gradient `-0.00006` for `pEC50`, `0.0010` for `nH`).
+* **Estimation software**: Individual oocyte 3-parameter logistic (3PL) curves with heteroscedastic power residual variance were fitted by extended least squares (ELS) in Microsoft Excel Solver and NONMEM 7.3.0 with Wings for NONMEM (`0 <= gamma <= 2`).
+
+The same metadata are stored programmatically in `rxode2::rxode(readModelDb("Jarvis_2019_serotonin_invitro"))$population`.
+
+# Source trace
+
+The per-parameter provenance is documented inline beside each `ini()` entry in `inst/modeldb/pharmacodynamics/Jarvis_2019_serotonin_invitro.R`. The table below collects every parameter, equation, and unit for review.
+
+| Symbol / equation | Value in model | Units | Source location (Jarvis & Thompson 2019) |
+|-------------------|----------------|-------|------------------------------------------|
+| `lemax` (`Imax`) | `log(5.26)` (`5.26`) | `uA` (inward magnitude `-uA`) | Table 1 (`Imax` mean `5.26`, SD `3.35`, range `0.050-12.1`, `n = 95`) |
+| `lec50` (`EC50` at `Imax -> 0`) | `log(10^(-5.53))` (`2.951e-6`) | `mol/L` | Figure 1a panel linear regression y-intercept `pEC50 = 5.53 +/- 0.01` (`n = 95`) |
+| `slope_pec50_imax` | `0.047` | `1/uA` (`log10(M)/uA`) | Figure 1a panel linear regression slope `0.047 +/- 0.002` (Pearson r = 0.91, 99% CI 0.84-0.94) |
+| `hill` (`nH`) | `3.94` | `unitless` | Table 1 (`nH` mean `3.94`, SD `0.49`, range `2.74-5.89`, `n = 95`) |
+| `propSd` (`alpha`) | `10^(-1.30)` (`0.05012`) | `uA^(1 - gamma/2)` | Table 1 (`n = 74` unconstrained fits: `log10(alpha) = -1.30 +/- 0.37`; footnote notes `alpha` is log-normally distributed; arithmetic mean `0.072 +/- 0.064`) |
+| `powExp` (`gamma / 2`) | `0.99 / 2` (`0.495`) | `unitless` | Table 1 (`n = 74` unconstrained fits: `gamma = 0.99 +/- 0.28`) and Eq. 2 (`RUV = alpha^2 * I_PRED^gamma`, so `SD = alpha * I_PRED^(gamma/2)`) |
+| `CONC_SEROTONIN_M` (`[A]`) | input covariate | `mol/L` | Materials & Methods Eq. 1 (`[A]`, concentration of 5-HT in `mol/L`) |
+| `ec50 <- ec50_zero * 10^(-slope_pec50_imax * emax)` | algebraic | `mol/L` | Figure 1a: `pEC50 = 5.53 + 0.047 * Imax`, `EC50 = 10^(-pEC50)` |
+| `effect <- emax * CONC_SEROTONIN_M^hill / (ec50^hill + CONC_SEROTONIN_M^hill)` | algebraic | `uA` | Materials & Methods Eq. 1: `I_PRED = Imax / (1 + (10^(-pEC50) / [A])^nH)` |
+| `effect ~ pow(propSd, powExp)` | error model | `uA` | Materials & Methods Eq. 2-3: `RUV_j = alpha^2 * I_PRED_j^gamma` (ELS objective) |
+
+## Dimensional analysis
+
+Every equation in `model()` is algebraically consistent in its declared units:
+
+* `slope_pec50_imax * emax`: `(1/uA) * (uA)` = `unitless` exponent of `10`, so `ec50 = ec50_zero * 10^(-slope_pec50_imax * emax)` has units of `mol/L`.
+* `CONC_SEROTONIN_M^hill / (ec50^hill + CONC_SEROTONIN_M^hill)`: `(mol/L)^nH / (mol/L)^nH` = `unitless` fractional receptor occupancy in `[0, 1]`.
+* `effect = emax * occupancy`: `(uA) * (unitless)` = `uA` (peak inward current magnitude).
+* Residual standard deviation `SD = propSd * effect^powExp`: `uA^(1 - gamma/2) * uA^(gamma/2) = uA`, matching `effect`.
+
+# Receptor-density potency shift (replicates Figure 1a and Table 1)
+
+Because `Jarvis_2019_serotonin_invitro` encodes the Figure 1a receptor-density slope directly, updating `lemax` across the observed `Imax` range (`0.050` to `12.1 uA`) automatically shifts `pEC50` and reproduces the 3.7-fold reduction in agonist `EC50` reported in the Abstract and Results.
+
+```{r receptor-density-validation}
+mod_ui <- rxode2::rxode(readModelDb("Jarvis_2019_serotonin_invitro"))
+
+# Dense log-spaced 5-HT bath concentration grid (0 and 0.01 to 30 uM)
+conc_uM <- c(0, 10^seq(-2, log10(30), length.out = 120))
+conc_M  <- conc_uM * 1e-6
+
+# Evaluate across key Imax levels from Table 1 (min, low, mean, high, max)
+imax_levels <- c(0.050, 1.0, 5.26, 9.41, 12.1)
+
+sim_list <- lapply(imax_levels, function(im) {
+  m_i <- mod_ui |> rxode2::ini(lemax = log(im))
+  ev_i <- data.frame(
+    id = 1L,
+    time = seq_along(conc_M) - 1,
+    evid = 0L,
+    CONC_SEROTONIN_M = conc_M
+  )
+  out <- rxode2::rxSolve(m_i, ev_i, keep = "CONC_SEROTONIN_M") |>
+    as.data.frame()
+  out$imax_target <- im
+  out
+})
+
+sim_density <- dplyr::bind_rows(sim_list)
+stopifnot(!anyNA(sim_density$effect))
+stopifnot(all(sim_density$effect >= 0))
+
+# Exact zero-response and half-maximal identity checks on the typical model
+ev_identity <- data.frame(
+  id = 1L,
+  time = c(0, 1),
+  evid = 0L,
+  CONC_SEROTONIN_M = c(0, 10^(-(5.53 + 0.047 * 5.26)))
+)
+sim_id <- rxode2::rxSolve(mod_ui, ev_identity) |> as.data.frame()
+stopifnot(
+  abs(sim_id$effect[1]) < 1e-12,
+  abs(sim_id$effect[2] - 5.26 / 2) < 1e-10
+)
+
+# Check Table 1 typical pEC50 and Abstract 3.7-fold EC50 reduction
+summary_density <- sim_density |>
+  dplyr::group_by(imax_target) |>
+  dplyr::summarise(
+    pec50 = first(pec50),
+    ec50_uM = first(ec50) * 1e6,
+    max_pred_uA = max(effect),
+    .groups = "drop"
+  )
+
+fold_ec50 <- summary_density$ec50_uM[summary_density$imax_target == 0.050] /
+  summary_density$ec50_uM[summary_density$imax_target == 12.1]
+pec50_typical <- summary_density$pec50[summary_density$imax_target == 5.26]
+
+stopifnot(
+  abs(pec50_typical - 5.78) < 0.005,
+  abs(fold_ec50 - 3.684) < 0.01
+)
+
+summary_density |>
+  dplyr::rename(
+    "Imax (-uA)" = imax_target,
+    "Predicted pEC50" = pec50,
+    "Predicted EC50 (uM)" = ec50_uM,
+    "Predicted I at 30 uM (-uA)" = max_pred_uA
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = paste0(
+      "Model-predicted potency across observed 5-HT3A receptor expression levels ",
+      "(EC50 fold-reduction from 0.050 to 12.1 uA: ", sprintf("%.2f", fold_ec50),
+      "-fold; paper reports 3.7-fold)."
+    )
+  )
+```
+
+```{r figure-1a-replicate}
+# Plot predicted concentration-response curves across Imax levels (normalised
+# on the right-hand facet to make the potency left-shift immediately visible)
+plot_df <- sim_density |>
+  dplyr::filter(CONC_SEROTONIN_M > 0) |>
+  dplyr::mutate(
+    conc_uM = CONC_SEROTONIN_M * 1e6,
+    imax_label = factor(
+      sprintf("Imax = %g uA (pEC50 = %.2f)", imax_target, pec50),
+      levels = sprintf(
+        "Imax = %g uA (pEC50 = %.2f)",
+        summary_density$imax_target,
+        summary_density$pec50
+      )
+    ),
+    norm_effect = effect / emax
+  )
+
+ggplot(plot_df, aes(conc_uM, norm_effect, colour = imax_label)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10(breaks = c(0.01, 0.1, 1, 10)) +
+  labs(
+    x = "[5-HT] (uM, log10 scale)",
+    y = "Fractional response (I_PRED / Imax)",
+    colour = "Expression level",
+    title = "Figure 1a -- Left-shift of 5-HT concentration-response with receptor density",
+    caption = "Packaged model across Imax = 0.050 to 12.1 uA (3.7-fold EC50 reduction)."
+  ) +
+  theme_bw()
+```
+
+# Illustrative individual oocytes and heteroscedastic error (replicates Figure 1b)
+
+Figure 1b of Jarvis & Thompson (2019) contrasts the oocytes with the highest (`#40`: `Imax = 9.408 uA`, `pEC50 = 6.156`, `nH = 4.166`, `alpha = 0.1094`, `gamma = 1.467`) and lowest (`#51`: `Imax = 0.1460 uA`, `pEC50 = 5.439`, `nH = 2.743`, `alpha = 0.04338`, `gamma = 2`) `pEC50` values, displaying `+/- 1 SD` envelopes derived from Eq. 2 (`SD = alpha * I_PRED^(gamma / 2)`). Setting `slope_pec50_imax = 0` lets the packaged model evaluate any individual oocyte parameter vector directly.
+
+```{r figure-1b-replicate}
+oocytes_1b <- tibble::tribble(
+  ~oocyte, ~imax, ~pec50_obs, ~nh, ~alpha, ~gamma,
+  "Oocyte #40 (highest pEC50 = 6.16)", 9.4081875, 6.1564706, 4.1662901, 0.1094076, 1.4671336,
+  "Oocyte #51 (lowest pEC50 = 5.44)",  0.1459642, 5.4392160, 2.7429837, 0.0433772, 2.0000000
+)
+
+grid_1b_uM <- 10^seq(-2, log10(30), length.out = 150)
+
+sim_1b <- lapply(seq_len(nrow(oocytes_1b)), function(i) {
+  row <- oocytes_1b[i, ]
+  m_ooc <- mod_ui |>
+    rxode2::ini(
+      lemax = log(row$imax),
+      lec50 = log(10^(-row$pec50_obs)),
+      slope_pec50_imax = 0,
+      hill = row$nh,
+      propSd = row$alpha,
+      powExp = row$gamma / 2
+    )
+  ev_ooc <- data.frame(
+    id = 1L,
+    time = seq_along(grid_1b_uM) - 1,
+    evid = 0L,
+    CONC_SEROTONIN_M = grid_1b_uM * 1e-6
+  )
+  out <- rxode2::rxSolve(m_ooc, ev_ooc, keep = "CONC_SEROTONIN_M") |>
+    as.data.frame()
+  out$oocyte <- row$oocyte
+  out$sd_pred <- row$alpha * out$effect^(row$gamma / 2)
+  out
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyNA(sim_1b$effect), !anyNA(sim_1b$sd_pred))
+
+ggplot(sim_1b, aes(CONC_SEROTONIN_M * 1e6, effect)) +
+  geom_ribbon(
+    aes(ymin = pmax(effect - sd_pred, 0), ymax = effect + sd_pred),
+    fill = "grey75", alpha = 0.6
+  ) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~oocyte, scales = "free_y") +
+  scale_x_log10(breaks = c(0.01, 0.1, 1, 10)) +
+  labs(
+    x = "[5-HT] (uM, log10 scale)",
+    y = "Peak inward current (-uA)",
+    title = "Figure 1b -- Individual oocytes #40 and #51 with +/- 1 SD error bands",
+    caption = "Replicates Fig. 1b using Supplementary Table 1 ELS estimates and Eq. 2 power RUV."
+  ) +
+  theme_bw()
+```
+
+## Verification of the heteroscedastic power residual error (`Eq. 2`)
+
+We verify numerically that `effect ~ pow(propSd, powExp)` produces simulated observation standard deviations matching Eq. 2 (`SD = alpha * I_PRED^(gamma / 2)`) across concentrations spanning the dynamic range.
+
+```{r ruv-verification}
+set.seed(20261209)
+check_conc_uM <- c(1, 1.67, 3, 10)
+n_rep <- 1000L
+
+ev_ruv <- tidyr::expand_grid(
+  id = seq_len(n_rep),
+  idx = seq_along(check_conc_uM)
+) |>
+  dplyr::mutate(
+    time = idx - 1,
+    evid = 0L,
+    CONC_SEROTONIN_M = check_conc_uM[idx] * 1e-6
+  ) |>
+  dplyr::select(id, time, evid, CONC_SEROTONIN_M)
+
+sim_ruv <- suppressWarnings(
+  rxode2::rxSolve(mod_ui, ev_ruv, keep = "CONC_SEROTONIN_M")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ruv$sim))
+
+ruv_summary <- sim_ruv |>
+  dplyr::group_by(CONC_SEROTONIN_M) |>
+  dplyr::summarise(
+    conc_uM = first(CONC_SEROTONIN_M) * 1e6,
+    ipred_uA = first(effect),
+    expected_sd = 10^(-1.30) * first(effect)^(0.99 / 2),
+    empirical_sd = sd(sim),
+    ratio = empirical_sd / expected_sd,
+    .groups = "drop"
+  ) |>
+  dplyr::select(conc_uM, ipred_uA, expected_sd, empirical_sd, ratio)
+
+# With n = 1000 replicates, the sampling SD of the sample SD ratio is ~0.022;
+# a [0.85, 1.15] bound (>6 SE) holds across solver thread counts while still
+# failing immediately if powExp were encoded as gamma instead of gamma/2.
+stopifnot(all(ruv_summary$ratio > 0.85 & ruv_summary$ratio < 1.15))
+
+ruv_summary |>
+  dplyr::rename(
+    "[5-HT] (uM)" = conc_uM,
+    "I_PRED (-uA)" = ipred_uA,
+    "Expected SD, Eq. 2 (uA)" = expected_sd,
+    "Simulated SD (uA)" = empirical_sd,
+    "Sim / Expected" = ratio
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Verification of pow(propSd, powExp) residual SD against Eq. 2 (n = 1000 replicates per concentration)."
+  )
+```
+
+# Normalisation and naive-pooling bias (replicates Figure 6)
+
+Figure 6 of Jarvis & Thompson (2019) demonstrates that normalising each oocyte's curve to its maximal response and fitting a 3PL curve by ordinary least squares (OLS) to the pooled means biases the apparent Hill coefficient downward whenever `pEC50` varies across oocytes. Below we reproduce both Figure 6a (six idealised curves with `nH = 3.9` and `pEC50 = 6.20, 6.06, 5.92, 5.78, 5.64, 5.50` yielding a pooled OLS estimate of `pEC50 = 5.85`, `nH = 2.26`) and Figure 6b (comparing the packaged typical 3PL curve against the paper's biased naive-pooled OLS curve `pEC50 = 5.77`, `nH = 2.69`).
+
+```{r figure-6-replicate}
+# Figure 6a: six simulated curves (nH = 3.9, Imax = 1, varying pEC50)
+pec50_6a <- c(6.20, 6.06, 5.92, 5.78, 5.64, 5.50)
+conc_6a_uM <- c(0.1, 0.2, 0.3, 0.6, 1, 2, 3, 6, 10, 20, 30)
+
+sim_6a <- lapply(pec50_6a, function(p50) {
+  m_k <- mod_ui |>
+    rxode2::ini(
+      lemax = log(1),
+      lec50 = log(10^(-p50)),
+      slope_pec50_imax = 0,
+      hill = 3.9
+    )
+  ev_k <- data.frame(
+    id = 1L,
+    time = seq_along(conc_6a_uM) - 1,
+    evid = 0L,
+    CONC_SEROTONIN_M = conc_6a_uM * 1e-6
+  )
+  out <- rxode2::rxSolve(m_k, ev_k, keep = "CONC_SEROTONIN_M") |>
+    as.data.frame()
+  out$curve_pec50 <- p50
+  out
+}) |>
+  dplyr::bind_rows()
+
+mean_6a <- sim_6a |>
+  dplyr::group_by(CONC_SEROTONIN_M) |>
+  dplyr::summarise(
+    conc_uM = first(CONC_SEROTONIN_M) * 1e6,
+    mean_resp = mean(effect),
+    sd_resp = sd(effect),
+    .groups = "drop"
+  )
+
+# Fit OLS 3PL (Imax = 1) to pooled means, matching Figure 6a
+fit_6a <- stats::nls(
+  mean_resp ~ 1 / (1 + (10^(-p50) / CONC_SEROTONIN_M)^nh),
+  data = mean_6a,
+  start = list(p50 = 5.85, nh = 2.3)
+)
+est_6a <- stats::coef(fit_6a)
+
+# Paper reports pEC50 = 5.85 +/- 0.007 and nH = 2.26 +/- 0.07 for Figure 6a
+stopifnot(
+  abs(est_6a[["p50"]] - 5.85) < 0.02,
+  abs(est_6a[["nh"]] - 2.26) < 0.10
+)
+
+# Figure 6b comparison: packaged typical curve vs paper's naive-pooled OLS curve
+grid_6b_uM <- 10^seq(-1, log10(30), length.out = 150)
+ev_6b <- data.frame(
+  id = 1L,
+  time = seq_along(grid_6b_uM) - 1,
+  evid = 0L,
+  CONC_SEROTONIN_M = grid_6b_uM * 1e-6
+)
+sim_6b_typ <- rxode2::rxSolve(mod_ui, ev_6b, keep = "CONC_SEROTONIN_M") |>
+  as.data.frame() |>
+  dplyr::mutate(
+    conc_uM = CONC_SEROTONIN_M * 1e6,
+    norm_resp = effect / emax,
+    curve = "Packaged Table 1 / Fig. 1a model (pEC50 = 5.78, nH = 3.94)"
+  ) |>
+  dplyr::select(conc_uM, norm_resp, curve)
+
+sim_6b_pooled <- tibble::tibble(
+  conc_uM = grid_6b_uM,
+  norm_resp = 1 / (1 + (10^(-5.77) / (grid_6b_uM * 1e-6))^2.69),
+  curve = "Paper naive-pooled OLS curve (pEC50 = 5.77, nH = 2.69)"
+)
+
+ggplot(
+  dplyr::bind_rows(sim_6b_typ, sim_6b_pooled),
+  aes(conc_uM, norm_resp, linetype = curve, colour = curve)
+) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10(breaks = c(0.1, 1, 10)) +
+  labs(
+    x = "[5-HT] (uM, log10 scale)",
+    y = "Normalised peak current response",
+    colour = NULL, linetype = NULL,
+    title = "Figure 6b -- Packaged typical 3PL curve vs biased naive-pooled OLS curve",
+    caption = paste0(
+      "Fig. 6a replication OLS fit to 6 simulated curves: pEC50 = ",
+      sprintf("%.2f", est_6a[["p50"]]), ", nH = ", sprintf("%.2f", est_6a[["nh"]]),
+      " (paper: 5.85, 2.26)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Two-stage individual-oocyte estimation (no `eta` / IIV block).** Jarvis & Thompson (2019) fitted each of the 95 responding oocytes individually by extended least squares in NONMEM 7.3.0 / Excel Solver rather than estimating a pooled nonlinear mixed-effects `OMEGA` matrix. Moreover, the wide range of `Imax` (`0.050-12.1 uA`, mean `5.26`, SD `3.35`, kurtosis `-1.09`) was deliberately induced by varying injected cRNA dose (`0.175-25 ng`) and incubation time (`5 h` to `7 days`). Accordingly, no random-effects (`eta*`) variances are invented in `ini()`; receptor-density variability is represented directly by `lemax` coupled to `pEC50` through `slope_pec50_imax`.
+* **Geometric mean used for `propSd` (`alpha`).** Table 1 reports both arithmetic (`0.072 +/- 0.064`, skew `1.77`) and `log10`-scale (`-1.30 +/- 0.37`, skew `-0.15`) summaries of `alpha` across the 74 oocytes with unconstrained `gamma`, explicitly noting in the footnote that `alpha` was log-normally distributed. The model encodes the geometric mean `10^(-1.30) = 0.05012` as `propSd`, paired with `powExp = 0.99 / 2 = 0.495` from the unconstrained mean `gamma = 0.99 +/- 0.28` (`18` oocytes hit the upper bound `gamma = 2` and `3` hit `gamma = 0`).
+* **Hill coefficient held independent of `Imax`.** Figure 1c shows a weak linear trend between `Imax` and `nH` (`slope = 0.041 +/- 0.015`, intercept `3.72 +/- 0.09`, Pearson r = 0.28), and the authors treat `nH` as invariant with receptor density in the Discussion to distinguish their ligand-hopping mechanism from two-subpopulation dimer models. The packaged model therefore keeps `hill = 3.94` (Table 1 mean) independent of `Imax`.
+* **Current sign convention.** 5-HT-evoked currents at `-60 mV` are inward (negative), and Table 1 / Figure 1 report magnitudes as `-uA` (`0.050` to `12.1`). The model outputs positive inward-current magnitudes (`uA`) matching Table 1 and Figure 1a-b.
+* **Holding potential fixed at `-60 mV`.** The independent 18-oocyte current-voltage (`I/V`) study (Figure 2) demonstrated that `pEC50` and `nH` do not depend on holding potential from `-80` to `+40 mV`, so holding potential is not included as a covariate.
+* **Excluded auxiliary analyses.** The paper's linear current run-down sensitivity check (`-0.007 +/- 1.937 %/min`, judged negligible by the authors), theoretical mass-action dimerisation equilibrium (Figure 4, used to critique Clyne et al. 2003), and graphical re-analyses of literature P2X2 (Figure 3) and glycine (Figure 5) receptor datasets are not encoded.
+
+# Errata
+
+* **No errata identified.** No correction or retraction notice is recorded in the PubMed Central JATS XML metadata (`PMC6910986`) as of 2027-01-02 (offline environment; publisher landing page not queried directly).
