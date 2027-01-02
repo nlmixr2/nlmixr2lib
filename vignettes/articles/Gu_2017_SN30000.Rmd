@@ -60,7 +60,7 @@ collects them.
 | Parameter | Value | Source (Suppl. Table 13) |
 |---|---|---|
 | `lka` (SN30000 i.p. absorption) | 60 /h (fixed) | Ka SN30000 |
-| `lkloss` (i.p. first-pass loss) | 67.48 /h | Kloss for i.p. SN30000 |
+| `lkel_depot` (i.p. first-pass loss) | 67.48 /h | Kloss for i.p. SN30000 |
 | `lka_m14` (M14 i.p. absorption) | 4.43 /h | Ka 1-Oxide |
 | `lcl` (SN30000 -> M14, total parent CL) | 11.32 L/h/kg | CL SN30000 to 1-oxide |
 | `lcl_m14` (M14 elimination) | 61.14 L/h/kg | CL 1-Oxide |
@@ -73,7 +73,7 @@ collects them.
 | `lvc`, `lvc_m14`, `lvc_m13`, `lvc_m18`, `lvc_mannitol` | 1.95, 2.2 (fix), 2.2 (fix), 0.43, 0.39 L/kg | V1 SN30000 / 1-Ox / Nor-ox / M18 / Mannitol |
 | `lvp`, `lvp_m14`, `lvp_m13` | 0.64, 3.51, 9.38 L/kg | V2 SN30000 / 1-Ox / Nor-ox |
 | `cov_bodytemp_cfb_cl` (N) | 0.64 | Temp effect: CL SN30000 to 1-oxide |
-| `cov_bodytemp_cfb_kloss` (N) | 2.80 | Temp effect: Kloss |
+| `cov_bodytemp_cfb_kel_depot` (N) | 2.80 | Temp effect: Kloss |
 | `cov_bodytemp_cfb_cl_m14` (N) | 2.48 | Temp effect: CL 1-Oxide |
 | `cov_bodytemp_cfb_cl_m13` (N) | 0.38 | Temp effect: CL Nor-oxide |
 | `cov_bodytemp_cfb_cl_mannitol` (N) | 0.40 | Temp effect: CL Mannitol |
@@ -183,8 +183,8 @@ ggplot(iv, aes(time, Cc, colour = treatment)) +
 # PKNCA on the SN30000 (Cc) output. Observation grid starts at t=0, so no
 # defensive time-zero row is needed; keep the input filter to is.na only.
 iv_nca <- iv |>
-  dplyr::select(id = treatment, time, Cc, treatment) |>
-  dplyr::mutate(id = treatment)
+  dplyr::mutate(id = treatment) |>
+  dplyr::select(id, time, Cc, treatment)
 stopifnot(all(iv_nca$Cc >= -1e-6 * max(iv_nca$Cc)))
 
 conc_obj <- PKNCA::PKNCAconc(iv_nca, Cc ~ time | treatment + id)
@@ -348,13 +348,15 @@ knitr::kable(
 - **Absorption units.** Supplementary Table 13 labels `Ka` and `Kloss` in "L/hr"
   while the clearances are in "L/hr/kg". The maintainers implement them as
   first-order rate constants (the standard dosing-depot parameterisation). The
-  i.p. bioavailability `F = ka/(ka+kloss) = 0.47` at baseline temperature is
+  i.p. bioavailability `F = ka/(ka+kel_depot) = 0.47` at baseline temperature is
   independent of this interpretation, and absorption is fast (SN30000 Cmax within
   five minutes), so the absolute rate magnitude is non-identifying.
-- **First-pass loss canonical.** The i.p. depot's first-pass loss term `kloss`
-  is the route-neutral `lkloss` canonical: a loss competing with absorption out
-  of the dosing depot, `F = ka/(ka+kloss)`. It is the non-oral sibling of the
-  gut-specific `lkgutex`.
+- **First-pass loss canonical.** The paper's i.p. depot first-pass loss term
+  `Kloss` (a first-order loss competing with absorption out of the dosing depot,
+  so `F = ka/(ka+kel_depot)`) is carried as `kel_depot`, the first-order
+  elimination-rate constant from the dosing depot under the `lkel` stem. The same
+  canonical names a pre-systemic loss from the dosing site in the sulfathiazole
+  models (`Vitkova_2021_sulfathiazole_rat`).
 - **Hypothermia driver.** The temperature-drop profiles were digitised by the
   maintainers from Figure 4A (with the initial decline rate from Supplementary
   Figure 3). The model consumes them as the signed covariate `BODYTEMP_CFB`;

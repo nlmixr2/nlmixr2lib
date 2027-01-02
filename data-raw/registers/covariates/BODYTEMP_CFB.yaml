@@ -1,0 +1,28 @@
+names:
+- BODYTEMP_CFB
+type: continuous
+scope: general
+units: degC
+description: Signed change in body temperature from the subject's pre-treatment (or
+  pre-dose) baseline, BODYTEMP_CFB = BODYTEMP(t) - baseline, in degrees Celsius. Zero
+  means no change from baseline; negative values are a temperature drop (drug-induced
+  hypothermia) and positive values a rise (fever). Typically time-varying, carried as
+  a stepwise column from the serial temperature record. The change-from-baseline sibling
+  of the absolute-temperature covariate `BODYTEMP`; use this when the model's effect is
+  parameterised on the deviation from baseline rather than on the absolute reading. The
+  measurement site (core, axillary, oral) and any standardisation are per-model details
+  recorded in `covariateData[[BODYTEMP_CFB]]$notes`.
+example_models:
+- Chan_2023_amodiaquine_hr.R
+- Chan_2023_amodiaquine_PR.R
+- Chan_2023_amodiaquine_QRS.R
+- Gu_2017_SN30000_mouse.R
+notes: 'Used with ''per 1 degC'' linear-deviation forms `(1 + e * BODYTEMP_CFB)` or
+  `exp(e * BODYTEMP_CFB)` (Chan 2023 amodiaquine electrocardiographic effects, axillary
+  readings standardised by +0.5 degC) and with power forms `(1 + max(0, -BODYTEMP_CFB))^(-N)`
+  that suppress clearance/volume in proportion to the magnitude of a drug-induced
+  temperature drop (Gu 2017 SN30000 toxicokinetics, core temperature). Convert from
+  Fahrenheit at data-assembly time, not inside `model()`. Distinct from the absolute
+  `BODYTEMP` and from the binary fever indicator `BODYTEMP_FEBRILE`.'
+gloss: canonical for change in body temperature from baseline
+section: Vital signs

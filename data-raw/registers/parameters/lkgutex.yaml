@@ -18,13 +18,6 @@ notes: Named for the **process**, following the same rule that produced `lkfeces
   `Ai_2024_ractopamine_goat_pbpk.R`) that names the compartment rather than the process
   and must not be used in new models. `Kgut` is also listed as a source alias on `lkfeces`;
   disambiguate by what the rate does -- extraction across the gut wall is `lkgutex`,
-  excretion to faeces is `lkfeces`. `lkgutex` is scoped specifically to first-pass
-  gut-wall extraction out of an ORAL absorption compartment; its route-neutral sibling
-  for non-oral dosing routes (e.g. an intraperitoneal depot) is `lkloss`, which names
-  the same structural role (a loss competing with absorption out of the dosing compartment,
-  F = ka / (ka + k)) without the gut-specific anatomy. This entry is deliberately NOT
-  widened to cover non-oral routes -- operator ruling 2026-12-29 (sidecar oasweep_PMC5554537)
-  -- because broadening it would retroactively change what `kgutex` asserts in every model
-  that already uses it.
+  excretion to faeces is `lkfeces`.
 gloss: canonical log-transformed gut extraction rate constant
 section: Log-transformed structural PK parameters

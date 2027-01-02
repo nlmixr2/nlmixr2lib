@@ -5,8 +5,8 @@ Gu_2017_SN30000_mouse <- function() {
     "SN30000 and its reductive metabolites in female NIH-III nude mice (Gu 2017).",
     "SN30000 is a two-compartment disposition dosed i.v. into the central",
     "compartment or i.p. via a dosing depot with first-order absorption (ka) and",
-    "a competing first-pass loss (kloss) so that i.p. bioavailability is",
-    "ka/(ka+kloss). Clearance of SN30000 occurs ONLY by reduction to the 1-oxide",
+    "a competing first-pass loss (kel_depot) so that i.p. bioavailability is",
+    "ka/(ka+kel_depot). Clearance of SN30000 occurs ONLY by reduction to the 1-oxide",
     "M14 (fm = 1). M14 is itself two-compartment (with its own i.p. dosing depot",
     "for experiments where M14 is dosed directly), eliminates, and forms the",
     "nor-oxide M13 (two-compartment) and the 1-oxide acid M18 (one-compartment)",
@@ -75,14 +75,14 @@ Gu_2017_SN30000_mouse <- function() {
   ini({
     # Structural parameters (Gu 2017 Supplementary Table 13). The model is per-kg:
     # clearances L/h/kg, volumes L/kg, rate constants 1/h. See description for the
-    # units basis. Supplementary Table 13 labels ka/kloss in 'L/hr'; they are
+    # units basis. Supplementary Table 13 labels ka/Kloss in 'L/hr'; they are
     # implemented as first-order rate constants (the standard depot
     # parameterisation) -- see vignette Errata.
 
     # SN30000 absorption and first-pass loss from the i.p. dosing depot.
     lka <- fixed(log(60))
     label("SN30000 i.p. first-order absorption rate constant (1/h)")  # Suppl Table 13 'Ka SN30000' = 60 (Fixed)
-    lkloss <- log(67.48)
+    lkel_depot <- log(67.48)
     label("SN30000 i.p. dosing-depot first-pass loss rate constant (1/h)")  # Suppl Table 13 'Kloss for i.p. SN30000' = 67.48 (SE 19.00%)
     lka_m14 <- log(4.43)
     label("M14 i.p. first-order absorption rate constant (1/h)")  # Suppl Table 13 'Ka 1-Oxide' = 4.43 (SE 18.26%)
@@ -139,7 +139,7 @@ Gu_2017_SN30000_mouse <- function() {
     # BODYTEMP_CFB on their respective parameters.
     cov_bodytemp_cfb_cl <- 0.64
     label("Temperature-suppression exponent N on SN30000->M14 clearance, applied as (1+dT)^(-N) (unitless)")  # Suppl Table 13 temp effect 'CL SN30000 to 1-oxide' N = 0.64 (SE 4.81%)
-    cov_bodytemp_cfb_kloss <- 2.80
+    cov_bodytemp_cfb_kel_depot <- 2.80
     label("Temperature-suppression exponent N on i.p. depot first-pass loss, applied as (1+dT)^(-N) (unitless)")  # Suppl Table 13 temp effect 'Kloss for i.p. SN30000' N = 2.80 (SE 41.98%)
     cov_bodytemp_cfb_cl_m14 <- 2.48
     label("Temperature-suppression exponent N on M14 elimination clearance, applied as (1+dT)^(-N) (unitless)")  # Suppl Table 13 temp effect 'CL 1-Oxide' N = 2.48 (SE 34.98%)
@@ -184,7 +184,7 @@ Gu_2017_SN30000_mouse <- function() {
     # six affected terms (Suppl Table 13 'Temperature effects').
     ka <- exp(lka)
     ka_m14 <- exp(lka_m14)
-    kloss <- exp(lkloss) * (1 + tdrop)^(-cov_bodytemp_cfb_kloss)
+    kel_depot <- exp(lkel_depot) * (1 + tdrop)^(-cov_bodytemp_cfb_kel_depot)
 
     cl <- exp(lcl) * (1 + tdrop)^(-cov_bodytemp_cfb_cl)
     cl_m14 <- exp(lcl_m14) * (1 + tdrop)^(-cov_bodytemp_cfb_cl_m14)
@@ -219,7 +219,7 @@ Gu_2017_SN30000_mouse <- function() {
 
     # 4. ODE system (Gu 2017 Figure 9). SN30000 clears only to M14 (fm=1);
     # M14 eliminates and forms M13 and M18; mannitol is an independent tracer.
-    d/dt(depot) <- -(ka + kloss) * depot
+    d/dt(depot) <- -(ka + kel_depot) * depot
     d/dt(central) <- ka * depot - cl * Cc - q * Cc + q * Cp
     d/dt(peripheral1) <- q * Cc - q * Cp
 
