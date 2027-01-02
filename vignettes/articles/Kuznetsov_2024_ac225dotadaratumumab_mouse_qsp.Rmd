@@ -605,8 +605,8 @@ for (i in seq_len(nrow(dara_arms))) {
 
   # Each arm is solved only over the window it is used for: its plotted
   # follow-up, and day 100 for the 600 nCi blood-decay benchmark. Past the
-  # follow-up a low-dose tumour regrows exponentially without bound, and the
-  # solver's error test starts to fail there (days 77 to 99 at 25 and 50 nCi).
+  # follow-up a low-dose tumour regrows exponentially without bound, which the
+  # solver cannot integrate reliably.
   t_stop <- if (d_nCi == 600) max(t_end, 100) else t_end
 
   # Dose administered on day 1 (day 9 post-inoculation; day 0 = first BLI)

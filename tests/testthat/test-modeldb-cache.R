@@ -192,6 +192,13 @@ test_that("each global signature has its own cache file, and retired ones are pr
   respelled <- paste0(shared, "//", basename(files[[7]]))
   expect_identical(basename(nlmixr2lib:::.modeldbCachePrune(respelled, keep = 6L)), basename(files[[1]]))
   expect_identical(sort(list.files(shared)), sort(c(basename(files[2:7]), "notes.txt")))
+
+  # keep = 1 keeps the cache in use alone.
+  expect_identical(
+    sort(basename(nlmixr2lib:::.modeldbCachePrune(files[[7]], keep = 1L))),
+    basename(files[2:6])
+  )
+  expect_identical(sort(list.files(shared)), sort(c(basename(files[[7]]), "notes.txt")))
 })
 
 test_that(".modeldbConventionSig covers every checker file and register", {

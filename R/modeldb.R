@@ -1372,7 +1372,8 @@ addFileToModelDb <- function(dir, file, modeldb) {
   if (length(files) < keep) {
     return(invisible(character()))
   }
-  old <- files[.collateOrder(file.mtime(files), decreasing = TRUE)][-seq_len(keep - 1L)]
+  newestFirst <- files[.collateOrder(file.mtime(files), decreasing = TRUE)]
+  old <- newestFirst[seq_along(newestFirst) > keep - 1L]
   unlink(old)
   invisible(old)
 }

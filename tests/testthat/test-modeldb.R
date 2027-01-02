@@ -102,8 +102,8 @@ test_that("a build that stops on errors caches the models that loaded cleanly", 
   cachePath <- nlmixr2lib:::.modeldbCachePath(pkg, nlmixr2lib:::.modeldbGlobalSig(pkg))
   # dirname() writes forward slashes on Windows and the fixture path does not.
   expect_identical(
-    normalizePath(dirname(cachePath), winslash = "/", mustWork = FALSE),
-    normalizePath(file.path(pkg, "data-raw"), winslash = "/", mustWork = FALSE)
+    normalizePath(dirname(cachePath), winslash = "/"),
+    normalizePath(file.path(pkg, "data-raw"), winslash = "/")
   )
 
   err <- tryCatch(suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L)), error = identity)
