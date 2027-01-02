@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cento 2017 HCV RNA viral-kinetic, ALT decline and ALT-normalisation Cox models under all-oral DAA and telaprevir + pegIFN regimens (`Cento_2017_hcv_viral_kinetics`, `Cento_2017_hcv_alt`, `Cento_2017_hcv_alt_normalization_pegifn`, `Cento_2017_hcv_alt_normalization_ns5a`; [doi:10.1371/journal.pone.0177352](https://doi.org/10.1371/journal.pone.0177352)) -- adults with genotype-1 HCV and cirrhosis.
+- Add Zmudzki 2017 copper toxicokinetics in the flour beetle *Tribolium castaneum* ([doi:10.1007/s00128-017-2093-7](https://doi.org/10.1007/s00128-017-2093-7)) -- eight two-phase four-stage models across two selection environments and four migration regimes (registers `tkchange`).
 
 - Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 

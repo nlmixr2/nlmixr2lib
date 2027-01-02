@@ -1,0 +1,29 @@
+names:
+- tkchange
+type: paper-named-param
+role: Switch time (time) within the exposure phase of a multi-stage one-compartment
+  toxicokinetic model at which the assimilation and elimination rate constants step
+  from their first-stage values (`lkassim` / `lkel`) to their second-stage values
+  (`lkassim_late` / `lkel_late`), while the external medium concentration is unchanged.
+  Carried on the linear scale. It may be an estimate (Skip 2014 fits it) or a
+  subjectively demarcated breakpoint read from the data (Zmudzki 2017 fixes it at a
+  sampling day); contrast `tdepur`, the design time of transfer to clean medium.
+source_aliases:
+- alias: ts
+  note: '`ts` -- Skip 2014 Table 3 (''switch time within the uptake phase'').'
+  from: bullet
+- alias: t1
+  note: '`t1` -- Zmudzki 2017 Fig. 2 (first subjectively demarcated breakpoint, stage
+    1 accumulation to stage 2 depuration).'
+  from: bullet
+example_models:
+- Skip_2014_nickel.R
+- Zmudzki_2017_copper_nc_nm.R
+notes: Ratified by the maintainers 2027-01-01 with the Zmudzki 2017 extraction
+  (PMC5487540), a second paper using the within-exposure stage switch that Skip 2014
+  introduced. A further within-exposure switch (stage 2 depuration to stage 3
+  stabilization) is `tkchange_stabilization`, covered by this stem. Distinct from
+  `tdepur`, which moves the external concentration to the clean-medium value at the
+  end of the exposure phase.
+gloss: canonical switch time between rate-constant stages within the exposure phase
+section: Paper-named mechanistic parameters
