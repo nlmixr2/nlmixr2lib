@@ -1,0 +1,700 @@
+---
+title: "Nivolumab (Hurkmans 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab (Hurkmans 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hurkmans_2019_nivolumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hurkmans_2019_nivolumab"))$description`
+* Article: [J Immunother Cancer 2019;7:192](https://doi.org/10.1186/s40425-019-0669-y)
+* Open-access full text: [PMC6642527](https://pmc.ncbi.nlm.nih.gov/articles/PMC6642527/)
+
+# Population
+
+Hurkmans et al. (2019) prospectively enrolled 221 adult patients with metastatic
+cancer receiving intravenous nivolumab monotherapy (3 mg/kg Q2W; average dose
+240 mg, IQR 200-280 mg; average 12 cycles) between April 2016 and October 2018
+at two Dutch centers (Erasmus MC Cancer Institute, Rotterdam; Amphia Hospital,
+Breda; MULTOMAB study, Dutch Trial Register NTR7015/NL6828). Tumor types were
+non-small cell lung cancer (NSCLC; n = 158, 71.5%), melanoma (n = 48, 21.7%),
+renal cell cancer (RCC; n = 14, 6.3%), and mesothelioma (n = 1, 0.5%).
+
+Baseline demographics (Table 1) were: 138 males (62.4%) and 83 females (37.6%);
+race 88.2% Caucasian, 2.3% Other, and 9.5% Unknown; median age 65 years
+(IQR 59-71 years); median body weight 78.5 kg (IQR 70-88 kg, n = 220); median
+body surface area (BSA, Mosteller equation) 1.95 m^2 (IQR 1.81-2.09 m^2,
+n = 205); and median baseline serum albumin 42 g/L (n = 174). A total of 1,715
+serum samples (average 8 per patient) were analyzed by an in-house ELISA,
+comprising pre-dose trough samples every 2 weeks during the first 12 weeks and
+every 12 weeks thereafter, plus intensive sampling (2 h, 2 days, and 1 week
+after the first dose) in 3 patients. Median follow-up was 338 days (IQR
+145-487 days).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hurkmans_2019_nivolumab")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hurkmans_2019_nivolumab.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | `log(0.211)` L/day | Table 2 (`Clearance (CL) = 0.211 L/day`, RSE 3.5%, bootstrap 0.196-0.226); Additional file 1 Appendix 1 (`TVCL = THETA(1)`) |
+| `lvc` (V1) | `log(3.46)` L | Table 2 (`Central volume of distribution (V1) = 3.46 L`, RSE 5.8%, bootstrap 3.09-3.83); Appendix 1 (`V1 = THETA(2)`) |
+| `vp <- vc` (V2 = V1) | `3.46` L (shared) | Methods ("assumed that the central volume (V1) equals the peripheral volume of distribution (V2)"); Table 2 (`V2 = 3.46 L`, RSE 5.8%); Appendix 1 (`V2 = THETA(2)`) |
+| `lq` (Q, fixed) | `fixed(log(0.48))` L/day | Table 2 (`Q = 0.48 L/day`, RSE <0.1%, bootstrap 0.48-0.48); Appendix 1 (`$THETA 0.02 FIX; Q` in L/h, `0.02 * 24 = 0.48 L/day`) |
+| `cov_sexf_cl` | `-0.17` (unitless) | Table 2 (`Female gender on CL = -0.17`, RSE 29.1%, bootstrap -0.27 to -0.06); Eq. 4 & Appendix 1 (`IF(SEX.EQ.1) CLSEX = 1 + THETA(4)`) |
+| `cov_bsa_cl` | `0.97` (unitless) | Table 2 (`BSA effect on CL = 0.97`, RSE 24.1%, bootstrap 0.48 to 1.45); Eq. 5 & Appendix 1 (`CLBSA = (BSA/1.9)**THETA(5)`) |
+| `cov_alb_cl` | `-1.34` (unitless) | Table 2 (`Albumin effect on CL = -1.34`, RSE 19.8%, bootstrap -1.83 to -0.86); Eq. 5 & Appendix 1 (`CLALB = (ALB/42)**THETA(6)`) |
+| `etalcl` (IIV on CL) | `0.0900683` (variance; 30.7% CV) | Table 2 (`Clearance (CL) = 30.7% CV`, RSE 9%, shrinkage 9.2%, bootstrap 24.8-35.6%); Eq. 1 (`omega^2 = log(1 + 0.307^2)`) |
+| `propSd` | `0.318` (fraction; 31.8% CV) | Table 2 (`Proportional error = 31.8% CV`, RSE 8%, shrinkage 4%, bootstrap 29.1-34.2%); Eq. 2 & Appendix 1 (`Y = IPRED*(1+ERR(1))`) |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment IV | Methods ("two-compartment PPK model"); Additional file 1 Figure S1 and Appendix 1 (`$SUBROUTINES ADVAN3 TRANS4`) |
+| `Cc` | `central / vc` (mg/L) | Appendix 1 (`S1 = V1`; `$DATA ... ;concentration mg/L`); Fig. 1 (`mg/L`) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The simulations below use:
+
+1. Deterministic typical-subject profiles (reference male: `SEXF = 0`,
+   `BSA = 1.9 m^2`, `ALB = 42 g/L`; reference female: `SEXF = 1`,
+   `BSA = 1.9 m^2`, `ALB = 42 g/L`) to verify structural properties (half-life,
+   steady-state attainment, and exact covariate effects).
+2. A virtual oncology cohort (`n = 200` total: 125 males [62.5%] and 75 females
+   [37.5%], matching Table 1's 62.4% / 37.6% split) with sex-specific BSA
+   distributions centered around Table 1's median (`1.95 m^2`, IQR
+   `1.81-2.09 m^2`) and baseline serum albumin centered at `42 g/L` (SD
+   `4.5 g/L`, truncated to `[25, 55]` g/L), dosed with 240 mg IV over 60 min
+   (`1/24` day) either as a single dose or Q2W for 12 cycles (168 days,
+   matching the cohort's average dose of 240 mg and average 12 cycles).
+
+```{r cohort}
+set.seed(20190719)
+
+inf_dur <- 1 / 24 # 60-minute IV infusion in days
+
+# Build a virtual cohort with disjoint subject IDs via id_offset
+make_cohort <- function(n_male, n_female, regimen = c("single", "q2w"),
+                        id_offset = 0L) {
+  regimen <- match.arg(regimen)
+  n <- n_male + n_female
+
+  # Sex-stratified BSA matching overall Table 1 median ~1.95 m^2 (IQR 1.81-2.09)
+  # and Table S3 quartile trend (higher BSA in males than females)
+  sexf <- c(rep(0L, n_male), rep(1L, n_female))
+  bsa <- ifelse(
+    sexf == 0L,
+    rnorm(n, mean = 2.02, sd = 0.18),
+    rnorm(n, mean = 1.81, sd = 0.17)
+  )
+  bsa <- pmin(pmax(bsa, 1.35), 2.65)
+
+  # Baseline serum albumin centered on Table 1 median 42 g/L
+  alb <- pmin(pmax(rnorm(n, mean = 42.0, sd = 4.5), 25.0), 55.0)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    SEXF = sexf,
+    BSA = bsa,
+    ALB = alb,
+    sex_label = ifelse(sexf == 1L, "Female", "Male"),
+    treatment = ifelse(regimen == "single", "240 mg IV SD", "240 mg IV Q2W")
+  )
+
+  if (regimen == "single") {
+    doses <- subj |>
+      dplyr::mutate(
+        time = 0,
+        evid = 1L,
+        amt = 240,
+        dur = inf_dur,
+        cmt = "central"
+      )
+    obs_times <- sort(unique(c(
+      0, inf_dur, 2 / 24, 6 / 24, 0.5, 1, 2, 4, 7,
+      seq(14, 168, by = 7)
+    )))
+  } else {
+    # 12 Q2W cycles (days 0, 14, ..., 154) followed by washout through day 224
+    dose_times <- seq(0, 154, by = 14)
+    doses <- subj |>
+      tidyr::crossing(time = dose_times) |>
+      dplyr::mutate(
+        evid = 1L,
+        amt = 240,
+        dur = inf_dur,
+        cmt = "central"
+      )
+    # Dense sampling in Cycle 1 (0-14 d), Cycle 12 (154-168 d), troughs, and washout
+    c1_grid <- c(0, inf_dur, 0.5, 1, 2, 4, 7, 10, 14)
+    c12_grid <- 154 + c(0, inf_dur, 0.5, 1, 2, 4, 7, 10, 14)
+    trough_grid <- seq(14, 168, by = 14)
+    washout_grid <- seq(175, 224, by = 7)
+    obs_times <- sort(unique(c(c1_grid, trough_grid, c12_grid, washout_grid)))
+  }
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, evid)
+}
+
+events_sd <- make_cohort(n_male = 125L, n_female = 75L, regimen = "single", id_offset = 0L)
+events_md <- make_cohort(n_male = 125L, n_female = 75L, regimen = "q2w", id_offset = 200L)
+
+# Verify disjoint subject IDs across combined arms
+events_all <- dplyr::bind_rows(events_sd, events_md)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hurkmans_2019_nivolumab")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# 1. Deterministic typical male and female subjects (single-dose and Q2W)
+typ_subj <- tibble::tibble(
+  id = c(1L, 2L),
+  SEXF = c(0L, 1L),
+  BSA = c(1.9, 1.9),
+  ALB = c(42.0, 42.0),
+  sex_label = c("Typical male", "Typical female")
+)
+
+typ_sd_doses <- typ_subj |>
+  dplyr::mutate(time = 0, evid = 1L, amt = 240, dur = inf_dur, cmt = "central")
+typ_sd_times <- sort(unique(c(
+  0, inf_dur, 2 / 24, 6 / 24, 0.5, 1, 2, 4, 7, seq(14, 196, by = 7)
+)))
+typ_sd_obs <- typ_subj |>
+  tidyr::crossing(time = typ_sd_times) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central")
+events_typ_sd <- dplyr::bind_rows(typ_sd_doses, typ_sd_obs) |>
+  dplyr::arrange(id, time, evid)
+
+sim_typ_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ_sd,
+  keep = c("sex_label", "SEXF", "BSA", "ALB"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+stopifnot(!anyNA(sim_typ_sd$Cc), all(sim_typ_sd$Cc >= -1e-6 * max(sim_typ_sd$Cc)))
+
+# Typical male Q2W over 30 weeks (15 cycles) + 8-week washout to verify steady-state timing
+typ_q2w_subj <- typ_subj |>
+  dplyr::mutate(id = id + 10L)
+typ_q2w_doses <- typ_q2w_subj |>
+  tidyr::crossing(time = seq(0, 196, by = 14)) |>
+  dplyr::mutate(evid = 1L, amt = 240, dur = inf_dur, cmt = "central")
+typ_q2w_times <- sort(unique(c(
+  seq(0, 266, by = 1),
+  seq(0, 196, by = 14) + inf_dur
+)))
+typ_q2w_obs <- typ_q2w_subj |>
+  tidyr::crossing(time = typ_q2w_times) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central")
+events_typ_q2w <- dplyr::bind_rows(typ_q2w_doses, typ_q2w_obs) |>
+  dplyr::arrange(id, time, evid)
+
+sim_typ_q2w <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ_q2w,
+  keep = c("sex_label", "SEXF", "BSA", "ALB"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+stopifnot(!anyNA(sim_typ_q2w$Cc), all(sim_typ_q2w$Cc >= -1e-6 * max(sim_typ_q2w$Cc)))
+
+# 2. Population simulations with IIV (omega on CL, no residual error for PK summaries)
+mod_iiv <- mod |> rxode2::zeroRe(which = "sigma")
+
+sim_sd <- rxode2::rxSolve(
+  mod_iiv,
+  events = events_sd,
+  keep = c("treatment", "sex_label", "SEXF", "BSA", "ALB")
+) |> as.data.frame()
+stopifnot(!anyNA(sim_sd$Cc), all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+
+sim_md <- rxode2::rxSolve(
+  mod_iiv,
+  events = events_md,
+  keep = c("treatment", "sex_label", "SEXF", "BSA", "ALB")
+) |> as.data.frame()
+stopifnot(!anyNA(sim_md$Cc), all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 1 -- Concentration-time profile, steady-state attainment, and washout half-life
+
+Figure 1 of Hurkmans et al. (2019) illustrates individual nivolumab serum
+concentration-time profiles over 2-weekly dosing (panel b, demonstrating time
+to steady-state trough concentrations of approximately 20 weeks) and washout
+after dose delays (panel a, consistent with an approximate terminal half-life
+of 25 days). The plot below displays the simulated population median and
+5th-95th percentile prediction band for 240 mg IV Q2W across 12 cycles (days
+0-154) followed by washout through week 32, overlaid with the typical-male
+reference curve.
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 features of Hurkmans 2019: steady-state attainment (~20 wk)
+# and terminal washout (~25-day half-life).
+pop_q2w_summary <- sim_md |>
+  dplyr::mutate(week = time / 7) |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+typ_male_curve <- sim_typ_q2w |>
+  dplyr::filter(sex_label == "Typical male", time <= 224) |>
+  dplyr::mutate(week = time / 7)
+
+# Deterministic check of steady-state attainment at week 20 (day 140) vs
+# asymptotic analytical trough (and week 28 / day 196 trough)
+troughs_male <- sim_typ_q2w |>
+  dplyr::filter(sex_label == "Typical male", time %in% seq(14, 196, by = 14)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Ctrough = min(Cc), .groups = "drop")
+
+ctrough_wk20 <- troughs_male$Ctrough[troughs_male$time == 140]
+ctrough_wk28 <- troughs_male$Ctrough[troughs_male$time == 196]
+ss_frac_wk20 <- ctrough_wk20 / ctrough_wk28
+# Deterministic check: by week 20 (~5.5 terminal half-lives), trough exceeds 95% of week-28 trough
+stopifnot(ss_frac_wk20 > 0.95, ss_frac_wk20 < 1.0)
+
+ggplot(pop_q2w_summary, aes(x = week, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3b82f6", alpha = 0.20) +
+  geom_line(color = "#1d4ed8", linewidth = 0.9) +
+  geom_line(
+    data = typ_male_curve,
+    aes(x = week, y = Cc),
+    color = "#dc2626",
+    linetype = "dashed",
+    linewidth = 0.7
+  ) +
+  geom_vline(xintercept = 20, linetype = "dotted", color = "grey40") +
+  annotate("text", x = 20.5, y = max(pop_q2w_summary$Q95) * 0.92,
+           label = "Week 20\n(~steady state)", hjust = 0, size = 3) +
+  labs(
+    x = "Time (weeks)",
+    y = "Nivolumab serum concentration (mg/L)",
+    title = "Figure 1 (replicated) -- 240 mg IV Q2W for 12 cycles followed by washout",
+    subtitle = "Blue line and ribbon: virtual cohort median and 5th-95th percentiles (n = 200); red dashed: typical male",
+    caption = "Replicates steady-state attainment (~20 weeks) and washout profile (~25-day half-life) of Hurkmans 2019 Fig. 1."
+  ) +
+  theme_minimal()
+```
+
+For the typical male patient (`SEXF = 0`, `BSA = 1.9 m^2`, `ALB = 42 g/L`),
+the two-compartment terminal half-life is `25.5 days`, matching the
+approximately 25-day half-life reported in Figure 1a, and the week-20 trough
+reaches `r sprintf("%.1f%%", 100 * ss_frac_wk20)` of the week-28 trough,
+confirming steady-state attainment by approximately 20 weeks (Figure 1b).
+
+## Figure 2 -- Effect of baseline serum albumin and BSA on nivolumab clearance
+
+Figure 2 of Hurkmans et al. (2019) plots individual and model-predicted
+nivolumab clearance against baseline serum albumin (panel a) and baseline BSA
+(panel b), marking the covariate thresholds (`ALB < 37.5 g/L` and
+`BSA > 2.2 m^2`) associated with a >20% increase in clearance above the cohort
+reference mean.
+
+```{r figure-2, fig.width = 7.5, fig.height = 4.2}
+# Extract individual realized CL values from the virtual population simulation
+indiv_cl <- sim_sd |>
+  dplyr::group_by(id, sex_label, SEXF, BSA, ALB) |>
+  dplyr::summarise(CL = dplyr::first(cl), .groups = "drop")
+
+# Cohort typical mean CL (62.4% male, 37.6% female, median BSA 1.95 m^2, ALB 42 g/L)
+cl_cohort_ref <- 0.211 * (0.624 * 1 + 0.376 * (1 - 0.17)) * (1.95 / 1.9)^0.97
+cl_plus20 <- 1.20 * cl_cohort_ref
+
+# Deterministic curves (typical male, SEXF = 0, other covariate at reference)
+alb_grid <- tibble::tibble(
+  panel = "Baseline serum albumin (g/L)",
+  x = seq(25, 55, length.out = 100),
+  CL_pred = 0.211 * (x / 42)^(-1.34),
+  thresh = 37.5
+)
+bsa_grid <- tibble::tibble(
+  panel = "Baseline BSA (m^2)",
+  x = seq(1.4, 2.6, length.out = 100),
+  CL_pred = 0.211 * (x / 1.9)^0.97,
+  thresh = 2.2
+)
+curve_df <- dplyr::bind_rows(alb_grid, bsa_grid)
+
+pts_df <- dplyr::bind_rows(
+  indiv_cl |> dplyr::transmute(panel = "Baseline serum albumin (g/L)", x = ALB, CL = CL),
+  indiv_cl |> dplyr::transmute(panel = "Baseline BSA (m^2)", x = BSA, CL = CL)
+)
+
+# Deterministic verification of published threshold values against cohort reference
+cl_at_alb375 <- 0.211 * (37.5 / 42)^(-1.34)
+cl_at_bsa22  <- 0.211 * (2.2 / 1.9)^0.97
+stopifnot(
+  abs(cl_at_alb375 / cl_cohort_ref - 1.20) < 0.03,
+  abs(cl_at_bsa22  / cl_cohort_ref - 1.20) < 0.03
+)
+
+ggplot(pts_df, aes(x = x, y = CL)) +
+  geom_point(shape = 1, alpha = 0.45, color = "grey30") +
+  geom_line(data = curve_df, aes(x = x, y = CL_pred), color = "#dc2626", linewidth = 1.0) +
+  geom_hline(yintercept = cl_cohort_ref, color = "black", linewidth = 0.6) +
+  geom_hline(yintercept = cl_plus20, linetype = "dotted", color = "black", linewidth = 0.7) +
+  geom_vline(
+    data = curve_df |> dplyr::distinct(panel, thresh),
+    aes(xintercept = thresh),
+    linetype = "dotted",
+    color = "black",
+    linewidth = 0.7
+  ) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = NULL,
+    y = "Nivolumab clearance (L/day)",
+    title = "Figure 2 (replicated) -- Effect of serum albumin and BSA on clearance",
+    subtitle = "Solid horizontal line: cohort typical mean CL; dotted lines: +20% CL and published thresholds (ALB 37.5 g/L, BSA 2.2 m^2)",
+    caption = "Replicates Figure 2 of Hurkmans 2019."
+  ) +
+  theme_minimal()
+```
+
+# PKNCA validation
+
+## Single-dose typical-subject NCA and analytical verification
+
+We compute PKNCA parameters (`Cmax`, `AUC0-inf (obs)`, `CL`, `Vss (IV)`, and
+`t1/2`) on the deterministic single-dose 240 mg IV infusion profiles for the
+reference male (`SEXF = 0`, `BSA = 1.9 m^2`, `ALB = 42 g/L`) and reference
+female (`SEXF = 1`, `BSA = 1.9 m^2`, `ALB = 42 g/L`), and compare against
+Hurkmans et al. (2019) Table 2 and Figure 1 values using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-typical}
+stopifnot(
+  !anyNA(sim_typ_sd$Cc),
+  all(sim_typ_sd$Cc >= -1e-6 * max(sim_typ_sd$Cc))
+)
+
+sim_typ_nca <- sim_typ_sd |>
+  dplyr::select(id, time, Cc, sex_label) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, sex_label) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Pre-dose time = 0 has Cc = 0 for a 60-minute IV infusion
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |> dplyr::distinct(id, sex_label) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, sex_label, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, sex_label, time)
+
+dose_typ_df <- events_typ_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, sex_label)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | sex_label + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_df,
+  amt ~ time | sex_label + id,
+  route = "intravascular",
+  duration = "dur",
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs = TRUE,
+  vss.iv.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_sd)
+)
+
+# Analytical / published targets from Table 2 (CL = 0.211 L/day, V1 = V2 = 3.46 L -> Vss = 6.92 L,
+# Q = 0.48 L/day, female effect = -0.17 -> female CL = 0.17513 L/day) and Fig. 1a (t1/2 ~ 25 days)
+cl_m_ref <- 0.211
+cl_f_ref <- 0.211 * (1 - 0.17)
+published_typ <- tibble::tribble(
+  ~sex_label,       ~aucinf.obs,        ~cl.obs,   ~vss.iv.obs, ~half.life,
+  "Typical male",   240 / cl_m_ref,     cl_m_ref,  6.92,        25.0,
+  "Typical female", 240 / cl_f_ref,     cl_f_ref,  6.92,        30.1
+)
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = published_typ,
+  by = "sex_label",
+  units = c(
+    aucinf.obs = "mg*day/L",
+    cl.obs = "L/day",
+    vss.iv.obs = "L",
+    half.life = "day"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_typ,
+  caption = "Simulated typical-subject single-dose (240 mg IV) NCA vs. published/analytical targets from Hurkmans 2019 Table 2 and Figure 1a. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic NCA identity checks (all within 5% of analytical values)
+typ_tbl <- as.data.frame(nca_typ_res$result)
+male_cl_nca <- typ_tbl$PPORRES[typ_tbl$sex_label == "Typical male" & typ_tbl$PPTESTCD == "cl.obs"]
+male_hl_nca <- typ_tbl$PPORRES[typ_tbl$sex_label == "Typical male" & typ_tbl$PPTESTCD == "half.life"]
+male_vss_nca <- typ_tbl$PPORRES[typ_tbl$sex_label == "Typical male" & typ_tbl$PPTESTCD == "vss.iv.obs"]
+female_cl_nca <- typ_tbl$PPORRES[typ_tbl$sex_label == "Typical female" & typ_tbl$PPTESTCD == "cl.obs"]
+stopifnot(
+  length(male_cl_nca) == 1L,
+  abs(male_cl_nca / cl_m_ref - 1) < 0.02,
+  abs(female_cl_nca / cl_f_ref - 1) < 0.02,
+  abs(male_vss_nca / 6.92 - 1) < 0.05,
+  abs(male_hl_nca / 25.50 - 1) < 0.02
+)
+```
+
+## Virtual population NCA by sex and steady-state Q2W exposure
+
+Hurkmans et al. (2019) Results report a 22% lower mean clearance in females
+(`0.185 L/day`) than in males (`0.237 L/day`), reflecting both the direct
+`-17%` covariate effect of female sex (`cov_sexf_cl = -0.17`) and smaller mean
+BSA in females. Below we run PKNCA on the 200-subject single-dose virtual
+cohort stratified by sex and compare simulated median clearance against the
+published sex-stratified values, followed by steady-state (Cycle 12, days
+154-168) NCA summaries for 240 mg IV Q2W.
+
+```{r pknca-population}
+# 1. Single-dose population NCA stratified by sex
+sim_sd_nca <- sim_sd |>
+  dplyr::select(id, time, Cc, sex_label) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, sex_label) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, sex_label) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, sex_label, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, sex_label, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, sex_label)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | sex_label + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | sex_label + id,
+  route = "intravascular",
+  duration = "dur",
+  doseu = "mg"
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+published_sex <- tibble::tribble(
+  ~sex_label, ~cl.obs, ~half.life,
+  "Male",     0.237,   25.0,
+  "Female",   0.185,   30.1
+)
+
+cmp_sex <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published_sex,
+  by = "sex_label",
+  units = c(cl.obs = "L/day", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sex,
+  caption = "Virtual cohort (n = 200) single-dose PKNCA median clearance and terminal half-life by sex vs. published values in Hurkmans 2019 Results and Figure 1a. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Thread-count-robust population checks (Pattern 12): compare simulated arithmetic
+# means against Hurkmans 2019 reported means (0.237 L/day male, 0.185 L/day female;
+# ncaComparisonTable above summarizes cohort medians, which sit ~7-10% below the
+# log-normal arithmetic mean). Bounds allow >4x Monte Carlo SE headroom across thread counts.
+sd_cl_by_sex <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::group_by(sex_label) |>
+  dplyr::summarise(mean_cl = mean(PPORRES), med_cl = median(PPORRES), .groups = "drop")
+cl_m_mean <- sd_cl_by_sex$mean_cl[sd_cl_by_sex$sex_label == "Male"]
+cl_f_mean <- sd_cl_by_sex$mean_cl[sd_cl_by_sex$sex_label == "Female"]
+stopifnot(
+  length(cl_m_mean) == 1L,
+  length(cl_f_mean) == 1L,
+  cl_f_mean / cl_m_mean < 0.90,
+  cl_f_mean / cl_m_mean > 0.60,
+  abs(cl_m_mean / 0.237 - 1) < 0.20,
+  abs(cl_f_mean / 0.185 - 1) < 0.20
+)
+
+# 2. Multiple-dose Cycle 1 (days 0-14) vs Cycle 12 steady-state (days 154-168) NCA
+sim_md_nca <- sim_md |>
+  dplyr::select(id, time, Cc, sex_label) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::distinct(id, sex_label, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, sex_label, time)
+
+dose_md_df <- events_md |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, sex_label)
+
+conc_md_obj <- PKNCA::PKNCAconc(
+  sim_md_nca,
+  Cc ~ time | sex_label + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md_df,
+  amt ~ time | sex_label + id,
+  route = "intravascular",
+  duration = "dur",
+  doseu = "mg"
+)
+
+intervals_md <- data.frame(
+  start = c(0, 154),
+  end = c(14, 168),
+  cmax = TRUE,
+  auclast = TRUE,
+  cav = TRUE,
+  clast.obs = TRUE
+)
+
+nca_md_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md_obj, dose_md_obj, intervals = intervals_md)
+)
+
+md_summary <- as.data.frame(nca_md_res$result) |>
+  dplyr::mutate(
+    Cycle = ifelse(start == 0, "Cycle 1 (Days 0-14)", "Cycle 12 SS (Days 154-168)")
+  ) |>
+  dplyr::group_by(sex_label, Cycle, PPTESTCD) |>
+  dplyr::summarise(
+    med = sprintf("%.1f (%.1f-%.1f)", median(PPORRES), quantile(PPORRES, 0.05), quantile(PPORRES, 0.95)),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(sex_label, Cycle, cmax, clast.obs, cav, auclast) |>
+  dplyr::rename(
+    "Sex" = sex_label,
+    "Interval" = Cycle,
+    "Cmax (mg/L)" = cmax,
+    "Ctrough (mg/L)" = clast.obs,
+    "Cavg (mg/L)" = cav,
+    "AUC0-14 (mg*day/L)" = auclast
+  )
+
+knitr::kable(
+  md_summary,
+  caption = "Virtual cohort (n = 200) Cycle 1 and Cycle 12 (steady-state) exposure metrics for 240 mg IV Q2W (median and 5th-95th percentiles)."
+)
+```
+
+# Assumptions and deviations
+
+- **Time units (days vs. hours):** Table 2 of Hurkmans et al. (2019) reports
+  the final parameter estimates in days (`CL = 0.211 L/day`, `Q = 0.48 L/day`),
+  whereas the NONMEM control stream in Additional file 1 Appendix 1 was coded
+  in hours (initial `CL = 0.0085 L/h`, `Q = 0.02 FIX L/h`; `0.02 * 24 = 0.48`
+  L/day). The packaged model uses `time = "day"` so all structural estimates
+  match Table 2 directly without conversion rounding.
+- **Fixed intercompartmental clearance (`Q`):** `lq` is encoded as
+  `fixed(log(0.48))` based on Appendix 1 (`$THETA 0.02 FIX; Q`), consistent
+  with Table 2 reporting `RSE < 0.1%` and bootstrap 95% CI `0.48 to 0.48`.
+- **Shared central and peripheral volume (`V2 = V1`):** Both Methods and
+  Appendix 1 (`V1 = THETA(2); V2 = THETA(2)`) constrain `V2` equal to `V1`, so
+  only `lvc` is placed in `ini()` and `vp <- vc` is assigned in `model()`.
+- **BSA reference value (code vs. Table 1):** Methods Eq. 5 states that
+  continuous covariates are normalized by their population median, and Table 1
+  lists a cohort median BSA of `1.95 m^2`. However, the published NONMEM code
+  in Additional file 1 Appendix 1 uses `1.9` (`CLBSA = (BSA/1.9)**THETA(5)`).
+  Following the published code that produced the parameter estimates, `1.9 m^2`
+  is used (and reproduces the Figure 2 +20% clearance threshold at
+  `BSA = 2.2 m^2`).
+- **Missing-covariate sentinel values:** In Appendix 1, missing `BSA` and `ALB`
+  values were coded as `999` and assigned a covariate multiplier of `1`. The
+  packaged model expects valid numeric `BSA` (m^2) and `ALB` (g/L); users with
+  missing values can impute them to the reference values (`1.9 m^2` and
+  `42 g/L`).
+- **`$ERROR` numerical floor:** Appendix 1 includes `IF(F.LT.0.001) TY=0.001`
+  as a NONMEM numerical safeguard for `IWRES = IRES/IPRED` at zero predictions.
+  This guard does not alter predicted concentrations `Cc` and is omitted in the
+  nlmixr2 implementation.
+- **Bioanalytical matrix wording:** The Abstract mentions "1,715 plasma
+  samples", whereas Methods (Pharmacokinetic measurements) repeatedly specifies
+  serum samples assayed by ELISA; `compartmentData` records
+  `specimen = "serum"`.
+- **Minor Table 1 print anomalies:** Table 1 prints baseline albumin IQR as
+  `42 (42-45)` g/L (lower quartile identical to median, whereas Table S3 shows
+  lower quartiles of 34-41 g/L across clearance quartiles) and 3D tumor burden
+  IQR as `18.6 (66-98)` cm^3 (identical to the creatinine IQR on the next row).
+  Neither figure enters the PK model.
+- **Infusion duration in simulations:** Methods does not report the IV infusion
+  duration; simulations in this article use a standard 60-minute (`1/24` day)
+  IV infusion for nivolumab.
+- **Virtual cohort sex-BSA correlation:** Table 1 reports overall BSA median
+  and IQR without sex stratification. To reproduce the observed sex-stratified
+  mean clearances (`0.237` L/day in males vs. `0.185` L/day in females; 22%
+  difference versus the `-17%` covariate-adjusted effect), the virtual cohort
+  simulates realistic sex-specific BSA means (`2.02` m^2 in males, `1.81` m^2
+  in females) matching the overall Table 1 distribution.
+- **Corrections check:** No correction notice or erratum is attached to the PMC
+  record (`PMC6642527`) as of 2027-01-02.
