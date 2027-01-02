@@ -103,7 +103,11 @@ esac
 
 {
   printf '\ncheck-format: the R files listed above are not formatted, so this push is refused.\n'
-  printf 'Format them, then commit the change:\n\n    air format'
+  # `--` in the suggestion too, not only in the check above: without it a file
+  # named `-m.R` is read as an option and the pasted command silently formats
+  # nothing. %q alone does not help, because the problem is option parsing
+  # rather than word splitting.
+  printf 'Format them, then commit the change:\n\n    air format --'
   printf ' %q' "${changed[@]}"
   printf '\n\nThe format-check CI job fails on exactly this, so pushing would only move\nthe failure to CI.\n'
 } >&2

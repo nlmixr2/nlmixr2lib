@@ -4,18 +4,26 @@
 # Stacked PRs (based on another PR's branch) skip CI; a PR runs once it
 # targets main, including when it is retargeted there (edited, base
 # changed).  Other PR edits start a run whose jobs are all skipped.
+# format-check.yaml and air.toml are listed because check-format.sh's test
+# depends on both: the air version is pinned in two places, and air.toml
+# decides which files air would reformat. A bump to either without running
+# this job is how the two pins drift apart unnoticed.
 on:
   push:
     branches: [main, master]
     paths:
       - ".claude/skills/**"
       - ".github/workflows/skill-scripts.yaml"
+      - ".github/workflows/format-check.yaml"
+      - "air.toml"
   pull_request:
     branches: [main, master]
     types: [opened, synchronize, reopened, edited]
     paths:
       - ".claude/skills/**"
       - ".github/workflows/skill-scripts.yaml"
+      - ".github/workflows/format-check.yaml"
+      - "air.toml"
 
 name: skill-scripts.yaml
 
@@ -66,14 +74,18 @@ jobs:
       - name: Test lookup-canonical.R
         run: Rscript .claude/skills/extract-literature-model/scripts/test-lookup-canonical.R
 
-      # check-format.sh shells out to air, and its test asserts the formatted
-      # and unformatted verdicts, so the version here is the one format-check
-      # pins. Without air the test silently drops to the two cases that do not
-      # need it, which would leave the gate's real behaviour unexercised.
+      # check-format.sh shells out to air, and its test refuses to run without
+      # it, so this installs the version format-check pins. `shell: bash` gives
+      # the step pipefail: a plain `curl | sh` reports the shell's status, so a
+      # failed download would leave the step green and the next one would fail
+      # for a reason that looks unrelated. `air --version` proves the binary is
+      # on PATH rather than merely installed somewhere.
       - name: Install air
+        shell: bash
         run: |
           curl -LsSf https://github.com/posit-dev/air/releases/download/0.11.0/air-installer.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/air" --version
 
       - name: Test check-format.sh
         run: bash .claude/skills/extract-literature-model/scripts/test-check-format.sh

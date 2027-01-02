@@ -59,29 +59,60 @@ x<-1
 unparseable='foo <- function( {
 '
 
-# A repository with an origin/main base. Prints its path.
+# A repository with an origin/main base. Prints its path, and ONLY its path:
+# every command here is silenced because the hook this suite installs writes to
+# stdout, and a command substitution would otherwise capture that text into the
+# directory name.
 new_repo() {
   local dir remote
   dir=$(mktemp -d)
   remote=$dir/remote.git
-  git init -q --bare "$remote"
-  git init -q -b main "$dir/w"
-  git -C "$dir/w" config user.email test@example.invalid
-  git -C "$dir/w" config user.name "check-format test"
-  git -C "$dir/w" config core.hooksPath "$hooks"
-  git -C "$dir/w" remote add origin "$remote"
-  printf 'base <- 1\n' >"$dir/w/base.R"
-  cp "$here/../../../../air.toml" "$dir/w/air.toml" 2>/dev/null || :
-  git -C "$dir/w" add -A
-  git -C "$dir/w" commit -q -m base
-  git -C "$dir/w" push -q origin main
+  {
+    git init -q --bare "$remote"
+    git init -q -b main "$dir/w"
+    git -C "$dir/w" config user.email test@example.invalid
+    git -C "$dir/w" config user.name "check-format test"
+    git -C "$dir/w" remote add origin "$remote"
+    printf 'base <- 1\n' >"$dir/w/base.R"
+    cp "$here/../../../../air.toml" "$dir/w/air.toml" 2>/dev/null || :
+    git -C "$dir/w" add -A
+    git -C "$dir/w" commit -q -m base
+    # The base push happens before the hook is installed, so the fixture's own
+    # setup is never the thing under test.
+    git -C "$dir/w" push -q origin main
+    git -C "$dir/w" config core.hooksPath "$hooks"
+  } >/dev/null 2>&1
   printf '%s' "$dir"
+}
+
+# Every fixture goes through this, because the cost of a bad fixture path is
+# not a failed test: the cases below redirect into "$w/..." and run `git add`,
+# so a path that is not a temporary directory writes into whatever repository
+# the suite was launched from. An earlier version of new_repo let the hook's
+# stdout into the captured path and did exactly that -- junk files and a commit
+# in a real worktree. A fixture that is not under a temp directory is a bug in
+# this file, so it stops the run rather than failing one case.
+mk() {
+  local d
+  d=$(new_repo)
+  case $d in
+  /tmp/* | /var/tmp/*) ;;
+  *)
+    printf 'fixture path is not under a temp directory: %q\n' "$d" >&2
+    exit 1
+    ;;
+  esac
+  [ -d "$d/w" ] && [ -d "$d/remote.git" ] || {
+    printf 'fixture is incomplete: %q\n' "$d" >&2
+    exit 1
+  }
+  printf '%s' "$d"
 }
 
 echo "check-format.sh"
 
 # 1. A formatted change passes.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 (cd "$w" && bash "$check" >/dev/null 2>&1)
@@ -89,7 +120,7 @@ expect_status "formatted committed file passes" 0 $?
 rm -rf "$d"
 
 # 2. An unformatted change fails.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 (cd "$w" && bash "$check" >/dev/null 2>&1)
@@ -98,7 +129,7 @@ rm -rf "$d"
 
 # 3. The defect the first version shipped: committed badly, then formatted in
 #    the working tree without committing. The commit is still what gets pushed.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 printf '%s' "$formatted" >"$w/model.R"
@@ -107,7 +138,7 @@ expect_status "bad commit with a formatted working tree still fails" 1 $?
 rm -rf "$d"
 
 # 4. And the reverse: a clean commit is not condemned by a dirty tree.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 printf '%s' "$unformatted" >"$w/model.R"
@@ -116,7 +147,7 @@ expect_status "good commit with an unformatted working tree passes" 0 $?
 rm -rf "$d"
 
 # 5. Run from a subdirectory: paths from git diff are root-relative.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 mkdir -p "$w/sub/deeper"
 printf '%s' "$unformatted" >"$w/sub/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -126,7 +157,7 @@ rm -rf "$d"
 
 # 6. The bad file is in the FIRST of two commits, so a check that looked only
 #    at HEAD~1..HEAD would miss it.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m first
 printf 'notes\n' >"$w/notes.txt"
@@ -150,18 +181,37 @@ expect_status "pre-existing unformatted file on the base is not flagged" 0 $?
 rm -rf "$d"
 
 # 8. Awkward names: a space, and a leading dash that must not be read as a flag.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$unformatted" >"$w/-m.R"
 printf '%s' "$unformatted" >"$w/a file.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && bash "$check" 2>&1) )
 expect_status "a leading dash and a space in names still fail" 1 $?
-expect_match "the suggested command quotes awkward names" "'a file.R'" "$out"
+# Assert the property rather than the spelling: run the command the message
+# tells the author to run, and require that it actually formats both files.
+# `%q` escaping alone is not enough -- without a `--` separator air reads
+# `-m.R` as an option and the pasted command formats nothing, exiting 2.
+suggestion=$(printf '%s\n' "$out" | sed -n 's/^ *\(air format .*\)$/\1/p' | head -1)
+if [ -z "$suggestion" ]; then
+  bad "the message prints a fix command"
+else
+  ok "the message prints a fix command"
+  (cd "$w" && eval "$suggestion" >/dev/null 2>&1)
+  expect_status "the printed fix command runs cleanly on awkward names" 0 $?
+  # Formatting alone must NOT clear the check -- the commit is what gets
+  # pushed. This pins the message's wording ("then commit the change") to the
+  # gate's actual semantics.
+  (cd "$w" && bash "$check" >/dev/null 2>&1)
+  expect_status "formatting without committing still fails" 1 $?
+  git -C "$w" commit -qam "format" >/dev/null 2>&1
+  (cd "$w" && bash "$check" >/dev/null 2>&1)
+  expect_status "committing the formatting clears the check" 0 $?
+fi
 rm -rf "$d"
 
 # 9. A file air cannot parse is an environment failure, not "unformatted":
 #    telling the author to run `air format` on it sends them in a circle.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$unparseable" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && bash "$check" 2>&1) )
@@ -170,7 +220,7 @@ expect_match "the parse-error message says so" "parse error" "$out"
 rm -rf "$d"
 
 # 10. A base ref that does not exist must not read as "nothing to check".
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && bash "$check" nosuchref 2>&1) )
@@ -179,7 +229,7 @@ expect_match "the bad-ref message names the ref" "nosuchref" "$out"
 rm -rf "$d"
 
 # 11. A local `main` must not stand in for `origin/main` when a remote exists.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -198,7 +248,7 @@ for tool in bash sh git tar mktemp rm dirname cat printf; do
   src=$(command -v "$tool" 2>/dev/null) || continue
   ln -sf "$src" "$airless/$tool"
 done
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
 out=$( (cd "$w" && PATH=$airless "$BASH" "$check" 2>&1) )
@@ -215,7 +265,7 @@ rm -rf "$outside"
 echo "hooks/pre-push, driven by a real git push"
 
 # 14. A real push of an unformatted branch is refused.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -224,7 +274,7 @@ expect_status "push of an unformatted branch is refused" 1 $?
 rm -rf "$d"
 
 # 15. A real push of a formatted branch succeeds.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -234,7 +284,7 @@ rm -rf "$d"
 
 # 16. Pushing one branch while HEAD sits on another: the pushed ref is what
 #     matters, not HEAD.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -245,7 +295,7 @@ rm -rf "$d"
 
 # 17. Deleting a remote branch is not a code push and must not be refused,
 #     even from a branch that would fail.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -257,7 +307,7 @@ expect_status "deleting a remote branch is allowed" 0 $?
 rm -rf "$d"
 
 # 18. A tag push names commits that reached a branch through their own push.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -268,7 +318,7 @@ rm -rf "$d"
 
 # 19. Only the commits a push adds are in scope: a branch already on the remote
 #     carrying an old unformatted file is not re-judged.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$unformatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -280,7 +330,7 @@ expect_status "a follow-up push is judged on its own commits" 0 $?
 rm -rf "$d"
 
 # 20. "Could not check" is a refusal, through the hook as well.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 git -C "$w" checkout -q -b task
 printf '%s' "$formatted" >"$w/model.R"
 git -C "$w" add -A && git -C "$w" commit -q -m work
@@ -292,7 +342,7 @@ rm -rf "$d"
 
 # 21. A deletion line is skipped even when air is missing, so an unrelated
 #     deletion is never blocked by this gate's environment.
-d=$(new_repo); w=$d/w
+d=$(mk); w=$d/w
 (cd "$w" && PATH=$airless "$BASH" "$hooks/pre-push" origin "$d/remote.git" \
   <<<"refs/heads/task 0000000000000000000000000000000000000000 refs/heads/task $(git -C "$w" rev-parse HEAD)" \
   >/dev/null 2>&1)
