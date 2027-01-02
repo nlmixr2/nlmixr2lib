@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krishna 2016 omarigliptin DPP-4 inhibition and concentration-QTcF models (`Krishna_2016_omarigliptin_dpp4`, `Krishna_2016_omarigliptin_QTcF`; [doi:10.1002/jcph.773](https://doi.org/10.1002/jcph.773)) -- healthy men after single oral doses.
+- Add Jayakumar 2016 rifapentine exposure-response model for the sputum Xpert MTB/RIF cycle threshold ([doi:10.1128/JCM.01313-16](https://doi.org/10.1128/JCM.01313-16)) -- adults with smear-positive pulmonary tuberculosis (TBTC Study 29X).
 
 - Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 
