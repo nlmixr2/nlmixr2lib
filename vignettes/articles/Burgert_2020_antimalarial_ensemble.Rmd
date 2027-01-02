@@ -1,0 +1,266 @@
+---
+title: "Preclinical antimalarial parasite-host ensemble (Burgert 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Preclinical antimalarial parasite-host ensemble (Burgert 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Burgert et al. (2020) built a non-weighted *ensemble* of within-host parasite
+growth and antimalarial drug-action models for two preclinical malaria systems:
+*Plasmodium berghei* in NMRI mice and the human parasite *P. falciparum* in
+humanised SCID mice. Four antimalarials with different modes of action were
+studied (ACT-451840, chloroquine, MMV390048 and OZ439 / artefenomel).
+
+* Citation: `r rxode2::rxode(readModelDb("Burgert_2020_chloroquine_berghei_base"))$reference`
+* Article: [Sci Rep 10:4410](https://doi.org/10.1038/s41598-020-61304-8)
+
+This package ships the **tractable linear-PK subset** of the ensemble: the eight
+*P. berghei* couplings (chloroquine and artefenomel, each with growth models
+a / b / c / e) and the three *P. falciparum* exponential-growth (model i)
+couplings (ACT-451840, chloroquine, artefenomel). The models whose published
+equations could not be reproduced from the supplement are **intentionally
+omitted** (see *Assumptions and deviations* below).
+
+```{r models}
+berghei <- list(
+  base         = readModelDb("Burgert_2020_chloroquine_berghei_base"),
+  bystander    = readModelDb("Burgert_2020_chloroquine_berghei_bystander"),
+  comperythro  = readModelDb("Burgert_2020_chloroquine_berghei_comperythro"),
+  reticulocyte = readModelDb("Burgert_2020_chloroquine_berghei_reticulocyte")
+)
+falciparum_i <- list(
+  act451840   = readModelDb("Burgert_2020_act451840_falciparum_exponential"),
+  chloroquine = readModelDb("Burgert_2020_chloroquine_falciparum_exponential"),
+  artefenomel = readModelDb("Burgert_2020_artefenomel_falciparum_exponential")
+)
+```
+
+# Population
+
+`r rxode2::rxode(readModelDb("Burgert_2020_chloroquine_berghei_base"))$population$disease_state`
+
+*P. berghei* growth parameters were pooled across 43 undisturbed-growth
+experiments (215 NMRI mice, Swiss TPH); *P. falciparum* exponential-growth
+parameters across 32 SCID experiments (132 mice; GSK, Swiss TPH, TAD). Data were
+pooled per experiment, so no individual (per-mouse) estimation was done and no
+inter-individual variability was estimated.
+
+# Source trace
+
+Every equation and parameter value is traced in-file (the `ini()` comments) and
+summarised here.
+
+```{r source-trace, echo = FALSE}
+st <- tibble::tribble(
+  ~Component, ~Source,
+  "Within-host growth ODEs (models a, b, c, e, i)", "Supplementary Table S3",
+  "Fixed physiological constants (nu, mu, alpha, delta, tau_R, tau_YR, n, V, R0, Xm0)", "Supplementary Tables S4, S5",
+  "Estimated growth parameters (r, omega, beta, gamma_max, k_gamma50, epsilon, pgr, P0)", "Supplementary Table S8 + Figure 2",
+  "Structural PK models (1-/2-compartment, first-order absorption)", "Supplementary Table S6",
+  "PK parameter estimates (ka, CL, Vc, Q1, Vp1)", "Supplementary Table S9",
+  "Drug-action structures (Effect, Turnover, Clearance)", "Supplementary Table S7",
+  "Drug-action estimates (EC50, Emax, gamma, ke, kR, ClY)", "Supplementary Table S10",
+  "Untreated growth validation targets (Pmax, time, anaemia)", "Figures 1c and 3a",
+  "Treated-decline validation target", "Figure 5"
+)
+knitr::kable(st)
+```
+
+# Assumptions and deviations
+
+The published supplement contains several equation, unit and reporting defects.
+The packaged models follow the operator-ratified resolutions below; each prints
+the source value beside the correction in the model `ini()` comments.
+
+* **Merozoite death rate delta.** Table S4 prints `delta = 0.5 /h`, but the
+  primary reference it cites (Hetzel & Anderson 1996) gives `48/day = 2.0 /h`.
+  With the printed `0.5 /h` the base model reaches 99% parasitaemia, failing
+  Figures 1c and 3a; with `2.0 /h` it reproduces them (see below). The models
+  use **`delta = 2.0 /h`**.
+* **Infectivity beta.** Table S8 reports `beta` only as a range across
+  experiments. The models use the **Figure 2 median** (e.g. `1.1e-10` for
+  model a), documented with the printed range.
+* **Exponential growth rate pgr (model i).** Table S8 prints
+  `pgr = 0.16-0.30 /h`, a factor of ten above the main text (`0.016-0.035 /h`,
+  Figure 2c). The models use the **main-text / Figure 2c median** `0.025 /h`.
+* **Mouse body weight.** Doses are reported in mg/kg but the PK amounts are in
+  ng with per-mouse volumes; mouse body weight is not reported. A **20 g mouse**
+  is assumed, so `amt_ng = dose_mgkg * 0.020 * 1e6`.
+* **Clearance drug-action pooling.** Table S7 writes the clearance model for a
+  single lumped infected pool `Y`. In the age-structured models the drug kill is
+  applied per stage and the damaged parasites accumulate in one
+  `parasite_damaged` compartment (cleared at `ClY`), counted in parasitaemia
+  until cleared.
+* **Omitted models (not reproducible from on-disk sources).** Three
+  Michaelis-Menten PK models (ACT-451840 and MMV390048 in NMRI, MMV390048 in
+  SCID) have dimensionally inconsistent `vmax` / `Vmax,50` units; growth model d
+  (impaired maturation) has a corrupted denominator; and SCID growth models f-h
+  require an `inputRBC` human-RBC injection schedule that is never tabulated.
+  These are excluded from the package. No IQRtools / Monolix model code was
+  published.
+* **Residual error.** The *P. berghei* couplings carry the Table S8 growth-model
+  residual (`prop`, `add`); model i reports none, so its residual is `fixed(0)`.
+  No IIV was estimated in the source, so all models are deterministic
+  (typical-value) here.
+
+# Untreated *P. berghei* growth (Figures 1c and 3a)
+
+The four *P. berghei* growth structures are solved with no drug (the inoculum of
+`2e7` infected RBCs is set by the model initial conditions). This reproduces the
+representative Figure 3a experiment and the Figure 1c index numbers.
+
+```{r untreated, fig.cap = "Untreated P. berghei parasitaemia for the four growth structures (reproduces Fig 3a / 1c)."}
+t_grid <- seq(0, 180, by = 1)
+ev_untreated <- et(t_grid)
+
+untreated <- lapply(names(berghei), function(nm) {
+  s <- rxSolve(berghei[[nm]], ev_untreated)
+  tibble(model = nm, time = s$time, parasitemia = s$parasites)
+}) |> bind_rows()
+
+ggplot(untreated, aes(time, parasitemia, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time since inoculation (h)", y = "Parasitaemia (%)", colour = "Growth model") +
+  theme_bw()
+```
+
+Figure 1c index numbers (maximum parasitaemia and its timing):
+
+```{r index-table, echo = FALSE}
+idx <- untreated |>
+  group_by(model) |>
+  summarise(
+    `P(72 h) (%)` = round(parasitemia[which.min(abs(time - 72))], 1),
+    `Pmax (%)` = round(max(parasitemia), 1),
+    `time of Pmax (h)` = time[which.max(parasitemia)],
+    .groups = "drop"
+  )
+knitr::kable(idx)
+```
+
+The base and compensatory-erythropoiesis models reach ~93% maximum parasitaemia
+at ~115 h with ~29% parasitaemia at 72 h, matching Figure 3a (steep rise ~3 days
+post-inoculation) and the Figure 1c maximum-parasitaemia range of 79-97%. The
+bystander and reticulocyte models peak lower and later, as the paper reports.
+
+```{r untreated-assert}
+base_row <- idx[idx$model == "base", ]
+stopifnot(
+  # Structural: a mis-transcribed delta, dose or inoculum moves these targets by
+  # tens of percent. These are deterministic typical-value solves (no IIV), so
+  # tight bounds are appropriate.
+  base_row$`P(72 h) (%)` > 25, base_row$`P(72 h) (%)` < 33,
+  base_row$`Pmax (%)` > 90, base_row$`Pmax (%)` < 96,
+  base_row$`time of Pmax (h)` > 105, base_row$`time of Pmax (h)` < 125,
+  # All four structures reach a high peak within the paper's stated range.
+  all(idx$`Pmax (%)` > 70), all(idx$`Pmax (%)` < 97)
+)
+```
+
+# Drug pharmacokinetics
+
+The coupled models use simple compartmental PK (amounts in ng). Chloroquine
+(*P. berghei* NMRI, two-compartment) and artefenomel (*P. falciparum* SCID,
+two-compartment) concentration-time profiles after a single oral dose:
+
+```{r pk, fig.cap = "Single-dose PK: chloroquine 50 mg/kg (P. berghei NMRI) and artefenomel 30 mg/kg (P. falciparum SCID)."}
+mg_to_ng <- 0.020 * 1e6 # 20 g mouse
+
+cq_berghei <- berghei$base
+ev_cq <- et(amt = 50 * mg_to_ng, cmt = "depot") |> et(seq(0, 72, by = 0.5))
+pk_cq <- rxSolve(cq_berghei, ev_cq)
+
+oz_scid <- falciparum_i$artefenomel
+ev_oz <- et(amt = 30 * mg_to_ng, cmt = "depot") |> et(seq(0, 72, by = 0.5))
+pk_oz <- rxSolve(oz_scid, ev_oz)
+
+pk <- bind_rows(
+  tibble(drug = "chloroquine (NMRI)", time = pk_cq$time, Cc = pk_cq$Cc),
+  tibble(drug = "artefenomel (SCID)", time = pk_oz$time, Cc = pk_oz$Cc)
+)
+ggplot(pk, aes(time, Cc, colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)", colour = NULL) +
+  theme_bw()
+
+stopifnot(!anyNA(pk$Cc), all(pk$Cc >= -1e-6 * max(pk$Cc)))
+```
+
+# Treated *P. falciparum* in SCID mice (Figure 5)
+
+Figure 5 shows SCID mice treated from 72 h post-infection (the start of the
+empirical exponential-growth model i) in 24-hour dosing intervals. The packaged
+model-i couplings reproduce the initial parasite decline under treatment and the
+subsequent recrudescence of surviving parasites.
+
+```{r treated, fig.cap = "Treated P. falciparum parasitaemia (model i): decline then recrudescence (reproduces Fig 5 behaviour)."}
+# Fig 5 regimens (treatment start = t0 of model i), q24h
+regimens <- list(
+  act451840   = list(dose = 30, times = c(0, 24, 48, 72)),   # 4 x 30 mg/kg
+  chloroquine = list(dose = 50, times = c(0, 24, 48, 72)),   # 4 x 50 mg/kg
+  artefenomel = list(dose = 10, times = c(0, 24))            # 2 x 10 mg/kg
+)
+t_treat <- seq(0, 600, by = 2)
+
+treated <- lapply(names(falciparum_i), function(nm) {
+  rg <- regimens[[nm]]
+  ev <- et(amt = rg$dose * mg_to_ng, time = rg$times, cmt = "depot") |> et(t_treat)
+  s <- rxSolve(falciparum_i[[nm]], ev)
+  tibble(drug = nm, time = s$time, parasitemia = s$parasites)
+}) |> bind_rows()
+
+ggplot(treated, aes(time, pmax(parasitemia, 1e-6), colour = drug)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.01, linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Time since treatment start (h)", y = "Parasitaemia (%, log scale)",
+       colour = "Drug", caption = "Dashed line: 0.01% microscopic limit of detection") +
+  theme_bw()
+```
+
+```{r treated-assert}
+treated_summary <- treated |>
+  group_by(drug) |>
+  summarise(
+    P0 = parasitemia[time == 0],
+    nadir = min(parasitemia),
+    recrudescence = max(parasitemia[time > 200]),
+    .groups = "drop"
+  )
+knitr::kable(treated_summary |>
+  mutate(across(c(P0, nadir, recrudescence), ~ signif(.x, 3))))
+
+stopifnot(
+  !anyNA(treated$parasitemia),
+  all(treated$parasitemia >= -1e-6 * max(treated$parasitemia)),
+  # Every regimen starts at the shared P0 = 0.053% and drives parasitaemia well
+  # below the 0.01% detection limit (non-curative: parasites then recrudesce).
+  all(abs(treated_summary$P0 - 0.053) < 1e-6),
+  all(treated_summary$nadir < 0.01)
+)
+```
+
+# Reproducibility of the untreated solve
+
+With no drug the parasite dynamics are a closed system; solving twice returns an
+identical trajectory (deterministic, no IIV):
+
+```{r repro}
+s1 <- rxSolve(berghei$base, ev_untreated)$parasites
+s2 <- rxSolve(berghei$base, ev_untreated)$parasites
+cat(sprintf("max |difference| over two identical solves: %.2e\n", max(abs(s1 - s2))))
+stopifnot(max(abs(s1 - s2)) < 1e-8)
+```
