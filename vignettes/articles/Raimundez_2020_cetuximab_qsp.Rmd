@@ -1,0 +1,492 @@
+---
+title: "Cetuximab response and resistance in gastric cancer cell lines (Raimundez 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cetuximab response and resistance in gastric cancer cell lines (Raimundez 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Raimundez_2020_cetuximab_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Raimundez_2020_cetuximab_qsp"))$description`
+* Article: [PLoS Comput Biol 2020;16(3):e1007147](https://doi.org/10.1371/journal.pcbi.1007147)
+* Model code and data: [Zenodo doi:10.5281/zenodo.2908234](https://doi.org/10.5281/zenodo.2908234) (CC-BY 4.0)
+
+Raimundez and colleagues built a mass-action model of EGFR, mutant-MET
+(MMET), RAS-ERK and PI3K-AKT signalling in two gastric cancer cell lines:
+MKN1, which responds to cetuximab and carries the PI3K p.E545K mutation,
+and Hs746T, which does not respond and carries an amplified, constitutively
+active MET exon-14 deletion mutant. The two lines were fitted together;
+eight candidate models differing in which modules may differ between the
+lines were compared by AIC, and model M5, in which only receptor turnover
+(endocytosis, recycling, endosomal and membrane degradation) and EGFR
+synthesis differ, was selected and used for every prediction in the paper.
+This is that model.
+
+The paper prints the reactions (S1 Text, Section 3) but no parameter
+values. The values come from the authors' Data2Dynamics deposit: the model
+definitions `model_NoCrossTalk_ALL.def` (fitted) and
+`model_NoCrossTalk_METinhib.def` (the same plus two MET-inhibitor reactions,
+used for Fig 5C), and the best M5 parameter vector that every prediction
+script of the deposit loads.
+
+# Population
+
+```{r population}
+str(rxode2::rxode(readModelDb("Raimundez_2020_cetuximab_qsp"))$population)
+```
+
+The model describes cultured cells, not a patient population. It was
+calibrated to 303 (MKN1) and 312 (Hs746T) quantitative immunoblot data
+points: time and dose responses of EGFR, pEGFR, pERK and pAKT (and MMET in
+Hs746T) after cetuximab (0.05 to 50 ug/mL) and/or EGF (5 to 100 ng/mL), in
+full and in starvation medium (Fig 1C-D).
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Item, ~Source,
+  "Reactions R1-R67 (fluxes v1-v69)", "S1 Text Section 3; deposit model_NoCrossTalk_METinhib.def REACTIONS (mass action, in file order)",
+  "ODE right-hand sides", "Net stoichiometry of the REACTIONS block; checked against the deposit SBML (model_l2v4.xml) reactant/product lists",
+  "EGF and cetuximab unit conversions (0.161 nM per ng/mL, 6.86 nM per ug/mL)", "Deposit INPUTS block: EGF = 0.161*EGF_level, CET = 6.86*CET_level",
+  "Cell-line and medium effects, theta * exp(effect * indicator)", "Methods Eq 2 (theta_Hs746T = exp(xi) theta_MKN1); deposit INPUTS block",
+  "MMET only in Hs746T, wild-type PI3K only in Hs746T, mutant PI3K only in MKN1", "S1 Text Section 3; deposit INPUTS block (HS746T / MKN1 factors)",
+  "All kinetic, abundance and effect values", "Deposit CombinedModel/Results/20180916T022822_..._NEW_1 (best M5 fit, chi2 717.16), ar.p",
+  "kd_metinh_mmet = 100 nM", "Deposit VisualizationCode/plotValidation_MMET_inhibition.m (sets KD_METinh = 10^2 before simulating Fig 5C)",
+  "AREG as EGF with 60-fold higher KD", "Deposit VisualizationCode/plotPredictionAREG.m (KD_EGFR_EGF * 60; paper text: about 50-fold)",
+  "Initial condition = unstimulated steady state", "Methods (x(0) = x0(theta)); S1 Text Section 5; deposit arSteadyState pre-equilibration",
+  "Observables EGFR_abs, pEGFR_abs, pMAPK_abs, pAKT_abs, MMET_abs, pMMET_abs", "Deposit DERIVED blocks"
+)
+knitr::kable(trace)
+```
+
+Every `ini()` line carries its deposit label and log10 value in a trailing
+comment. Parameter names map onto the deposit as follows (the cell-line
+suffix `__MKN1` marks the reference line): `kbin_*` -> `kon_*`, `KD_*` ->
+`kd_*`, `kpho_*` -> `kphos_*`, `kimp_*` -> `kint_*`, `kexp_*` -> `krec_*`,
+`ka_*` -> `kact_*`, `ki_*` -> `kinact_*`, `MAPK` -> `erk`, `d_<p>__MKN1_2_HS746T`
+-> `cov_hs746t_<p>`, `d_<p>__fm_2_hm` -> `cov_medium_starvation_<p>`.
+
+# Simulating a condition
+
+The initial condition is the unstimulated steady state of the cell line and
+medium. The helper below holds EGF, cetuximab and the inhibitor at 0 for a
+pre-equilibration period, switches them on at `t_eq`, and returns the
+solution on the post-stimulus clock. The record at the switch time is
+required: a covariate takes effect from the record that carries it, so
+without one the stimulus would start at the first observation time.
+
+```{r helper}
+mod <- rxode2::rxode(readModelDb("Raimundez_2020_cetuximab_qsp"))
+
+# Longest turnover time constant is about 1 / (kdeg_membrane * exp(cov)) =
+# 800 min (Hs746T); 50,000 min is more than 60 of them.
+t_eq <- 50000
+
+sim_condition <- function(times, egf = 0, cet = 0, inh = 0, hs746t = 0,
+                          starvation = 0, frac_egfr = 1, frac_mmet = 1,
+                          params = NULL) {
+  pre <- data.frame(
+    time = c(0, t_eq / 2),
+    CONC_EGF_NGML = 0, CONC_CETUXIMAB_UGML = 0, CONC_KRC00715_NM = 0
+  )
+  post <- data.frame(
+    time = t_eq + sort(unique(c(0, times))),
+    CONC_EGF_NGML = egf, CONC_CETUXIMAB_UGML = cet, CONC_KRC00715_NM = inh
+  )
+  ev <- rbind(pre, post)
+  ev$id <- 1L
+  ev$evid <- 0L
+  ev$CELLLINE_HS746T <- hs746t
+  ev$MEDIUM_STARVATION <- starvation
+  ev$SYNTH_FRAC_EGFR <- frac_egfr
+  ev$SYNTH_FRAC_MMET <- frac_mmet
+  out <- as.data.frame(rxode2::rxSolve(
+    mod,
+    events = ev, params = params, atol = 1e-10, rtol = 1e-9,
+    maxsteps = 1e6, covsInterpolation = "locf"
+  ))
+  out <- out[out$time >= t_eq, ]
+  out$time <- out$time - t_eq
+  stopifnot(!anyNA(out[, c("egfr_total", "pegfr_total", "perk", "pakt", "pmmet_total")]))
+  out
+}
+```
+
+# Steady state
+
+For MKN1 (no MMET) in full medium, free EGFR at rest is synthesis over
+membrane turnover, `1 / 10^-2.6459 = 442.44`. The unstimulated solution must
+also not drift after the pre-equilibration.
+
+```{r steady-state}
+ss_mkn1 <- sim_condition(c(0, 1000))
+ss_hs <- sim_condition(c(0, 1000), hs746t = 1)
+ss_hs_starved <- sim_condition(c(0, 1000), hs746t = 1, starvation = 1)
+
+stopifnot(abs(ss_mkn1$egfr[1] / (1 / 10^(-2.645855523)) - 1) < 1e-6)
+drift <- function(s) {
+  v <- c("egfr_total", "pegfr_total", "perk", "pakt", "mmet_total")
+  max(abs(unlist(s[2, v]) - unlist(s[1, v])) / pmax(abs(unlist(s[1, v])), 1e-8))
+}
+stopifnot(drift(ss_mkn1) < 1e-6, drift(ss_hs) < 1e-6, drift(ss_hs_starved) < 1e-6)
+```
+
+# Reproducing the authors' simulations
+
+The deposit keeps the Data2Dynamics solutions behind Fig 5C and Fig 5D.
+The values below are taken from them: the MKN1 long-term response to
+5 ng/mL EGF with and without 1 ug/mL cetuximab (full medium), the Hs746T
+resting state in both media, and Hs746T under 200 nM MET inhibitor. The
+inhibitor run was saved with the fitted-vector value of the inhibitor KD
+(10^-1.3774 nM; the Fig 5C plot then resets it to 100 nM), so that value is
+used here.
+
+```{r d2d-reference}
+d2d <- tibble::tribble(
+  ~cond, ~hs746t, ~starvation, ~egf, ~cet, ~inh, ~time, ~output, ~value,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 0, "egfr_total", 442.4411609,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 0, "perk", 0.2315595989,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 0, "pakt", 0.6420427996,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 5, "egfr_total", 411.6814023,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 5, "pegfr_total", 268.1874036,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 5, "perk", 0.7110730037,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 5, "pakt", 0.9296282998,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 29.69899666, "egfr_total", 261.3859148,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 29.69899666, "pegfr_total", 164.1291211,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 29.69899666, "perk", 0.6769465163,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 29.69899666, "pakt", 0.947401382,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 240, "egfr_total", 60.38343308,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 240, "pegfr_total", 30.79613922,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 240, "perk", 0.382568059,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 240, "pakt", 0.9427476859,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 4752, "egfr_total", 58.01710307,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 4752, "pegfr_total", 29.34051495,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 4752, "perk", 0.3763718669,
+  "MKN1 EGF", 0, 0, 5, 0, 0, 4752, "pakt", 0.9421580197,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 5, "egfr_total", 426.6627229,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 5, "pegfr_total", 101.8689873,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 5, "perk", 0.5705539499,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 5, "pakt", 0.9009688202,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 29.69899666, "egfr_total", 385.1307595,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 29.69899666, "pegfr_total", 48.34555608,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 29.69899666, "perk", 0.4472441175,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 29.69899666, "pakt", 0.9388167818,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 240, "egfr_total", 244.7306067,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 240, "pegfr_total", 24.91183683,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 240, "perk", 0.3587695146,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 240, "pakt", 0.9415422006,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 4752, "egfr_total", 200.6831434,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 4752, "pegfr_total", 18.45177115,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 4752, "perk", 0.3294986175,
+  "MKN1 EGF + CET", 0, 0, 5, 1, 0, 4752, "pakt", 0.9385201282,
+  "Hs746T full medium", 1, 0, 0, 0, 0, 0, "egfr_total", 45.03760911,
+  "Hs746T full medium", 1, 0, 0, 0, 0, 0, "pegfr_total", 25.39985069,
+  "Hs746T full medium", 1, 0, 0, 0, 0, 0, "perk", 0.3025135432,
+  "Hs746T full medium", 1, 0, 0, 0, 0, 0, "pakt", 0.3271533915,
+  "Hs746T full medium", 1, 0, 0, 0, 0, 0, "pmmet_total", 25.40317449,
+  "Hs746T starvation", 1, 1, 0, 0, 0, 0, "egfr_total", 39.43879188,
+  "Hs746T starvation", 1, 1, 0, 0, 0, 0, "pegfr_total", 15.03870629,
+  "Hs746T starvation", 1, 1, 0, 0, 0, 0, "perk", 0.2782611869,
+  "Hs746T starvation", 1, 1, 0, 0, 0, 0, "pakt", 0.4288809182,
+  "Hs746T starvation", 1, 1, 0, 0, 0, 0, "pmmet_total", 15.03945794,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 15, "pmmet_total", 25.05454161,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 15, "perk", 0.3018462513,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 15, "pakt", 0.3240839264,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 180, "pmmet_total", 21.16572148,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 180, "perk", 0.2917980893,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 180, "pakt", 0.2876250684,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 1440, "pmmet_total", 5.869779207,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 1440, "perk", 0.2492714142,
+  "Hs746T MET inhibitor 200 nM", 1, 0, 0, 0, 200, 1440, "pakt", 0.1048010789
+)
+
+kd_fitted <- c(kd_metinh_mmet = 10^(-1.3774036636169473))
+cmp <- d2d |>
+  group_by(cond) |>
+  group_modify(function(d, key) {
+    s <- sim_condition(
+      unique(d$time),
+      egf = d$egf[1], cet = d$cet[1], inh = d$inh[1],
+      hs746t = d$hs746t[1], starvation = d$starvation[1],
+      params = if (d$inh[1] > 0) kd_fitted else NULL
+    )
+    d$packaged <- mapply(function(t, o) s[[o]][match(round(t, 6), round(s$time, 6))], d$time, d$output)
+    d
+  }) |>
+  ungroup() |>
+  mutate(rel_diff = (packaged - value) / value)
+stopifnot(!anyNA(cmp$packaged))
+
+cmp |>
+  select(cond, time, output, value, packaged, rel_diff) |>
+  mutate(rel_diff = formatC(rel_diff, format = "e", digits = 1)) |>
+  rename(
+    "Condition" = cond, "Time (min)" = time, "Output" = output,
+    "Data2Dynamics" = value, "nlmixr2lib" = packaged, "Relative difference" = rel_diff
+  ) |>
+  knitr::kable(digits = 6)
+```
+
+The two solvers differ by their integration error only (the deposit used
+relative and absolute tolerances of 1e-8). A transcription error in any
+rate, stoichiometric coefficient, cell-line effect or unit conversion moves
+these values by far more than the bound below.
+
+```{r d2d-assert}
+max(abs(cmp$rel_diff))
+stopifnot(max(abs(cmp$rel_diff)) < 1e-4)
+```
+
+# Replicating Figure 5D: long-term response in MKN1
+
+Fig 5D (left) shows the model prediction of EGFR, pEGFR and pERK in MKN1
+cells over 80 h of 5 ng/mL EGF with or without 1 ug/mL cetuximab, each
+normalised to its maximum.
+
+```{r fig5d, fig.cap = "Replicates Figure 5D (left) of Raimundez 2020: MKN1, full medium, 5 ng/mL EGF with or without 1 ug/mL cetuximab; each output normalised to its maximum over both arms."}
+t_long <- c(0, 1, 2, 5, 10, 20, 30, 60, 120, 240, 480, 960, 1440, 2880, 4752)
+long <- bind_rows(
+  sim_condition(t_long, egf = 5) |> mutate(arm = "EGF"),
+  sim_condition(t_long, egf = 5, cet = 1) |> mutate(arm = "EGF + cetuximab")
+) |>
+  select(time, arm, EGFR = egfr_total, pEGFR = pegfr_total, pERK = perk) |>
+  pivot_longer(c(EGFR, pEGFR, pERK), names_to = "output") |>
+  group_by(output) |>
+  mutate(norm = value / max(value)) |>
+  ungroup()
+
+ggplot(long, aes(time / 60, norm, colour = arm)) +
+  geom_line() +
+  facet_wrap(~output) +
+  labs(x = "Time (h)", y = "Signal (normalised to maximum)", colour = NULL) +
+  theme_bw()
+```
+
+Cetuximab blunts the pEGFR and pERK peaks and slows EGFR loss, and the
+cetuximab arm keeps more EGFR at 80 h (as in the paper's Western blots).
+
+```{r fig5d-assert}
+at <- function(arm_, out_, t_) long$value[long$arm == arm_ & long$output == out_ & long$time == t_]
+stopifnot(
+  at("EGF + cetuximab", "pEGFR", 5) < 0.5 * at("EGF", "pEGFR", 5),
+  at("EGF + cetuximab", "pERK", 5) < at("EGF", "pERK", 5),
+  at("EGF + cetuximab", "EGFR", 4752) > 2 * at("EGF", "EGFR", 4752)
+)
+```
+
+# Replicating Figure 5C: MET inhibitor in Hs746T
+
+Fig 5C compares the predicted effect of the MET inhibitor KRC-00715 on
+unstimulated Hs746T cells in full medium with the immunoblots of Park 2016.
+The authors' plot uses an inhibitor KD of 100 nM (the packaged default) and
+reads the last simulated time of the dose-response condition, 1440 min; the
+experiment itself was 3 h, so both times are shown. The Park 2016 pMET
+values are the authors' densitometry, normalised to the untreated lane
+(deposit `quantification_Park/Results_MET.csv`).
+
+```{r fig5c}
+doses <- c(0, 8, 40, 200, 1000)
+park_pmet <- c(1, 1.00157284166121, 0.970061459015201, 0.236785402574733, 0.047048876281912)
+inh <- bind_rows(lapply(doses, function(d) {
+  s <- sim_condition(c(180, 1440), inh = d, hs746t = 1)
+  s[s$time > 0, c("time", "pmmet_total", "perk", "pakt")] |> mutate(dose = d)
+})) |>
+  group_by(time) |>
+  mutate(across(c(pmmet_total, perk, pakt), ~ .x / .x[dose == 0])) |>
+  ungroup()
+
+inh |>
+  pivot_wider(names_from = time, values_from = c(pmmet_total, perk, pakt)) |>
+  mutate(park = park_pmet[match(dose, doses)]) |>
+  rename(
+    "KRC-00715 (nM)" = dose,
+    "pMMET 180 min" = pmmet_total_180, "pMMET 1440 min" = pmmet_total_1440,
+    "pERK 180 min" = perk_180, "pERK 1440 min" = perk_1440,
+    "pAKT 180 min" = pakt_180, "pAKT 1440 min" = pakt_1440,
+    "Park 2016 pMET" = park
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+The paper states that the model "qualitatively predicts the reduction of
+pMMET and pAKT levels". The prediction falls with dose at both times, and
+is strongest at 1440 min, the time the published figure uses. The measured
+pMET falls more steeply (to 5% at 1000 nM) than the prediction.
+
+```{r fig5c-assert}
+late <- inh[inh$time == 1440, ]
+stopifnot(
+  all(diff(late$pmmet_total) < 0), all(diff(late$pakt) < 0),
+  late$pmmet_total[late$dose == 1000] < 0.5,
+  late$pakt[late$dose == 1000] < 0.5
+)
+```
+
+# Replicating Figure 6B and 6D: siRNA knockdown screens
+
+For the silencing predictions the synthesis rate of the silenced receptor
+is multiplied by the fraction remaining, which also sets the pre-treatment
+steady state. Fig 6B screens MMET silencing in Hs746T at 3 min and Fig 6D
+EGFR silencing in MKN1 at 5 min, each unstimulated, with 5 ng/mL EGF and
+with EGF plus 1 ug/mL cetuximab, normalised to the maximum of each output.
+
+```{r fig6bd, fig.cap = "Replicates Figures 6B (Hs746T, MMET silencing, 3 min) and 6D (MKN1, EGFR silencing, 5 min) of Raimundez 2020. Each output is normalised to its maximum within the cell line."}
+fracs <- seq(0.1, 1, by = 0.1)
+treatments <- list(
+  "no stimulation" = c(egf = 0, cet = 0),
+  "EGF" = c(egf = 5, cet = 0),
+  "EGF + cetuximab" = c(egf = 5, cet = 1)
+)
+screen <- bind_rows(lapply(names(treatments), function(tr) {
+  bind_rows(lapply(fracs, function(f) {
+    tx <- treatments[[tr]]
+    hs <- sim_condition(3, egf = tx[["egf"]], cet = tx[["cet"]], hs746t = 1, frac_mmet = f)
+    mk <- sim_condition(5, egf = tx[["egf"]], cet = tx[["cet"]], frac_egfr = f)
+    bind_rows(
+      hs[hs$time == 3, c("pegfr_total", "perk", "pakt")] |> mutate(cell = "Hs746T: MMET silencing"),
+      mk[mk$time == 5, c("pegfr_total", "perk", "pakt")] |> mutate(cell = "MKN1: EGFR silencing")
+    ) |> mutate(frac = f, treatment = tr)
+  }))
+})) |>
+  pivot_longer(c(pegfr_total, perk, pakt), names_to = "output") |>
+  group_by(cell, output) |>
+  mutate(norm = value / max(value)) |>
+  ungroup()
+
+ggplot(screen, aes(frac, norm, colour = treatment)) +
+  geom_line() +
+  facet_grid(cell ~ output) +
+  labs(x = "Synthesis remaining after siRNA (fraction of control)", y = "Signal (normalised)", colour = NULL) +
+  theme_bw()
+```
+
+Silencing mutant MET lowers pERK and pAKT in Hs746T under every treatment.
+Silencing EGFR in MKN1 lowers pEGFR steeply but pAKT much less, the
+"relatively small" downstream effect the paper reports.
+
+```{r fig6bd-assert}
+pick <- function(cell_, out_, tr_, f_) screen$value[screen$cell == cell_ & screen$output == out_ & screen$treatment == tr_ & abs(screen$frac - f_) < 1e-9]
+for (tr in names(treatments)) {
+  stopifnot(
+    pick("Hs746T: MMET silencing", "perk", tr, 0.2) < pick("Hs746T: MMET silencing", "perk", tr, 1),
+    pick("Hs746T: MMET silencing", "pakt", tr, 0.2) < pick("Hs746T: MMET silencing", "pakt", tr, 1)
+  )
+}
+egfr_drop <- 1 - pick("MKN1: EGFR silencing", "pegfr_total", "EGF", 0.2) / pick("MKN1: EGFR silencing", "pegfr_total", "EGF", 1)
+akt_drop <- 1 - pick("MKN1: EGFR silencing", "pakt", "EGF", 0.2) / pick("MKN1: EGFR silencing", "pakt", "EGF", 1)
+stopifnot(egfr_drop > 0.5, akt_drop < 0.5 * egfr_drop)
+```
+
+# Replicating Figure 6F: amphiregulin versus EGF in MKN1
+
+AREG was simulated as EGF with a lower EGFR affinity. The authors' plotting
+script multiplies the EGF KD by 60 and applies 100 ng/mL; the comparison is
+5 ng/mL EGF, each with and without 1 ug/mL cetuximab.
+
+```{r fig6f, fig.cap = "Replicates Figure 6F of Raimundez 2020: MKN1 cells stimulated with 100 ng/mL AREG (EGF KD x 60) or 5 ng/mL EGF, without (left) and with (right) 1 ug/mL cetuximab; each output normalised to its maximum within ligand and treatment."}
+kd_egf <- 10^(-0.4922580119)
+t6 <- c(0, 1, 2, 3, 5, 7.5, 10, 15, 30, 60, 120, 240)
+ligands <- bind_rows(
+  sim_condition(t6, egf = 5) |> mutate(ligand = "5 ng/mL EGF", cetuximab = "no cetuximab"),
+  sim_condition(t6, egf = 5, cet = 1) |> mutate(ligand = "5 ng/mL EGF", cetuximab = "cetuximab"),
+  sim_condition(t6, egf = 100, params = c(kd_egf_egfr = 60 * kd_egf)) |> mutate(ligand = "100 ng/mL AREG", cetuximab = "no cetuximab"),
+  sim_condition(t6, egf = 100, cet = 1, params = c(kd_egf_egfr = 60 * kd_egf)) |> mutate(ligand = "100 ng/mL AREG", cetuximab = "cetuximab")
+) |>
+  select(time, ligand, cetuximab, EGFR = egfr_total, pEGFR = pegfr_total, pERK = perk, pAKT = pakt)
+
+ligands |>
+  pivot_longer(c(EGFR, pEGFR, pERK, pAKT), names_to = "output") |>
+  group_by(ligand, cetuximab, output) |>
+  mutate(norm = value / max(value)) |>
+  ungroup() |>
+  filter(time > 0) |>
+  ggplot(aes(time, norm, colour = ligand)) +
+  geom_line() +
+  scale_x_log10() +
+  facet_grid(output ~ cetuximab) +
+  labs(x = "Time (min)", y = "Signal (normalised)", colour = NULL) +
+  theme_bw()
+```
+
+The paper's finding is that cetuximab reduces EGFR and ERK phosphorylation
+more under AREG than under EGF, while pAKT is insensitive in MKN1 (mutant
+PI3K). The ratio of the cetuximab arm to the no-cetuximab arm at 30 min:
+
+```{r fig6f-assert}
+ratio <- ligands |>
+  filter(time == 30) |>
+  pivot_longer(c(pEGFR, pERK, pAKT), names_to = "output") |>
+  select(ligand, cetuximab, output, value) |>
+  pivot_wider(names_from = cetuximab, values_from = value) |>
+  mutate(ratio = cetuximab / `no cetuximab`) |>
+  select(ligand, output, ratio)
+knitr::kable(ratio |> rename("Ligand" = ligand, "Output" = output, "Cetuximab / no cetuximab at 30 min" = ratio), digits = 3)
+
+r <- function(l, o) ratio$ratio[ratio$ligand == l & ratio$output == o]
+stopifnot(
+  r("100 ng/mL AREG", "pEGFR") < r("5 ng/mL EGF", "pEGFR"),
+  r("100 ng/mL AREG", "pERK") < r("5 ng/mL EGF", "pERK"),
+  r("100 ng/mL AREG", "pAKT") > 0.9, r("5 ng/mL EGF", "pAKT") > 0.9
+)
+```
+
+# Assumptions and deviations
+
+* **Parameter values from the code deposit.** The paper prints no values.
+  All of them come from the best M5 fit in the authors' Zenodo deposit, the
+  vector every prediction script loads with `arLoadPars(...,
+  'fixAssigned')`. That run holds the best of 50 multi-starts (chi2 717.16);
+  the paper's Methods mention 100 starts for model selection. The kinetic
+  values are identical in the deposit's saved long-term validation run.
+* **Model definition.** The packaged network is
+  `model_NoCrossTalk_METinhib.def`, the fitted `model_NoCrossTalk_ALL.def`
+  plus two reactions (inhibitor binding to the EGFR:MMET heterodimer and
+  degradation of the EGFR:MMET:inhibitor complex). Without inhibitor both
+  are zero and the system is the fitted one. The deposit SBML carries
+  placeholder parameter values (0.1, 1, -1), not estimates.
+* **MET-inhibitor KD.** The fitted vector holds `KD_METinh` = 10^-1.377 nM,
+  fitted to no data (no calibration condition had an inhibitor). The Fig 5C
+  plot resets it to 10^2 = 100 nM, and the supplement says the KD was taken
+  from Park 2016; the packaged default is therefore 100 nM.
+* **AREG.** The paper text says AREG's EGFR affinity is "about 50 times
+  lower" than EGF's; the authors' plotting script uses 60. The article
+  follows the script. AREG-induced EGFR recycling is neglected, as in the
+  paper.
+* **Cell-line effects fixed at zero.** M5 allows cell-line differences only
+  in receptor turnover; the RAS-MAPK and PI3K-AKT differences
+  (`d_ka_RAS__basal`, `d_ka_RAS__pEGFR_EGF_2`, `d_ki_RAS`, `d_ka_MAPK`,
+  `d_ka_AKT`, `d_ki_AKT`, `d_ki_PI3K`) are 0 in the deposit and are left
+  out. The Hs746T effects on the RAS, ERK and AKT totals are estimated but
+  near zero (1e-7 to 1e-6) and are kept. `cov_hs746t_ksyn_egfr` = -3 sits on
+  the lower optimisation bound.
+* **Relative units.** States are relative abundances (S1 Text Section 5),
+  anchored by EGFR synthesis = 1 in MKN1 full medium and the conserved
+  totals = 1 at their reference line and medium, so second-order rates
+  between proteins carry units of 1/min. EGF, cetuximab and the inhibitor
+  enter in nM after the authors' conversions.
+* **Observation model not packaged.** Each immunoblot was mapped onto the
+  model by its own scaling factor (80 of them) with the standard deviation
+  taken from replicate pre-processing (S1 Text Section 1). These describe
+  the blots, not the biology, and are not part of the model, so there is
+  no residual error.
+* **Pre-equilibration.** The steady state is reached numerically by
+  holding the stimuli at 0 for 50,000 min, as the authors' `arSteadyState`
+  does; the model starts free EGFR and MMET at synthesis over membrane
+  turnover to shorten it.
+* **Not replicated.** S2 Fig (wild-type PI3K restoring pAKT sensitivity in
+  MKN1) swaps the PI3K variant in the authors' code and is not reproduced
+  here; the packaged model carries both variants, with the cell-line
+  indicator choosing between them.
