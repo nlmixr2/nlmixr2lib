@@ -7,9 +7,13 @@ source_aliases:
 - alias: V2
   note: '`V2` -- Liu 2026 Table II (''theta V2, L'' = 0.02, fixed).'
   from: bullet
-example_models: Liu_2026_vancomycin.R
+example_models:
+- Liu_2026_vancomycin.R
+- Ekstrand_2019_dexamethasone_horse.R
 notes: Member of the `lv_<compartment>` family (`lv_elf`, `lv_vitreous`). Ratified
-  2026-12-23 with the Liu 2026 extraction.
+  2026-12-23 with the Liu 2026 extraction. Ekstrand 2019 writes it `Vsyn` (Table 2 and
+  Eq. 3, 0.2 mL/kg per kg body weight); that spelling is kept out of `source_aliases`
+  because it folds onto the unrelated synthesis rate `vsyn` of `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`.
 former_names:
 - name: lvsf
   now: lv_synovial

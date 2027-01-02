@@ -20,12 +20,17 @@ source_aliases:
     2 (B = blood, L1 / L2 = first and second liver sub-compartments, K = kidney, S
     = spleen, P = pancreas).'
   from: bullet
+- alias: kpa
+  note: '`kpa` / `kap` -- Ekstrand 2019 Eqs. 1 and 4 and Table 2 (plasma to synovial
+    fluid and synovial fluid to plasma; `lk_central_synovial` / `lk_synovial_central`).'
+  from: bullet
 example_models:
 - Comin_2025_glibenclamide.R
 - Cosson_2021_linvencorvir.R
 - Sarathy_2019_moxifloxacin_rabbit.R
 - Sarathy_2019_gatifloxacin_rabbit.R
 - Sarathy_2019_levofloxacin_rabbit.R
+- Ekstrand_2019_dexamethasone_horse.R
 notes: 'Well-formed members of the `k_<from>_<to>` directional-transfer family (`k_central_elf`
   / `k_elf_central`, `k_lung_central`, `k_central_brain`), whose note directs the
   family be used whenever a transfer connects `central` to a named non-numbered compartment;

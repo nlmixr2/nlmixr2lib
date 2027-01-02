@@ -1,0 +1,480 @@
+---
+title: "Intra-articular dexamethasone in horses with LPS synovitis (Ekstrand 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intra-articular dexamethasone in horses with LPS synovitis (Ekstrand 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Ekstrand_2019_dexamethasone_horse")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Acta Vet Scand 2019;61:28](https://doi.org/10.1186/s13028-019-0464-2)
+* Open-access full text: [PMC6585085](https://pmc.ncbi.nlm.nih.gov/articles/PMC6585085/)
+
+# Population
+
+Six Standardbred horses (three mares and three geldings, 3-9 years,
+429-550 kg) had synovitis induced in a radiocarpal joint by 2 ng of
+*E. coli* O55:B5 lipopolysaccharide (LPS) injected intra-articularly at time 0.
+Two hours later either saline or dexamethasone (as dexamethasone 21-phosphate
+disodium, 2 mL) was injected into the same joint, in a randomised, blinded
+two-period crossover with the contralateral joint as control (Table 1). Each
+horse received one dexamethasone dose: 0.01 (horse F), 0.03 (C), 0.1 (B),
+0.3 (A), 1 (D) or 3 mg (E). Synovial fluid and plasma were sampled up to 74 h
+after the second injection, and forelimb impact lameness was measured with an
+inertial-sensor gait system as the change from baseline in HDmin, the
+difference between the two minima of head height in each stride (mm).
+
+The pharmacokinetic model was fitted jointly to these data and to the plasma
+data of six further Standardbred horses (four mares, two geldings, 6-20 years,
+430-584 kg) given an IV bolus plus 3-h infusion of dexamethasone at three dose
+levels (Ekstrand 2016). The lameness model was then fitted sequentially with
+each horse's post hoc PK parameters fixed (Phoenix NLME 8.0).
+
+The same metadata are stored on the model object
+(`rxode2::rxode(readModelDb("Ekstrand_2019_dexamethasone_horse"))$population`).
+
+# Source trace
+
+Every `ini()` value carries a trailing comment naming its source in
+`inst/modeldb/specificDrugs/Ekstrand_2019_dexamethasone_horse.R`.
+
+| Element | Value | Source |
+|---|---|---|
+| Synovial-fluid mass balance | `d/dt(synovial) = kpa*central - kap*synovial - kel*synovial` | Eq. 1, Fig. 1a |
+| Synovial-fluid concentration | `Csyn = Amt_syn / Vsyn` | Eq. 2 |
+| Individual synovial volume | `Vsyn * exp(eta)` | Eq. 3 |
+| Central mass balance | `-Cl*Cp - Cld*(Cp - Ct) - (kpa*central - kap*synovial)` | Eq. 4 |
+| Peripheral mass balance | `Cld*(Cp - Ct)` (printed as `Amt_t = ...`, a rate) | Eq. 6 |
+| Concentrations | `Cp = Amt_p / Vc`, `Ct = Amt_t / Vt` | Eqs. 7-8 |
+| Between-horse variability | exponential, `theta * exp(eta)` | Eqs. 9-10 |
+| LPS challenge | `[A1*k1*t*exp(-k1*t)]^g1 + [A2*k2*t*exp(-k2*t)]^g2` | Eq. 17 |
+| Drug inhibition | `I = 1 - Imax*Csyn/(IC50 + Csyn)` | Eq. 19 |
+| Lameness response | `dR/dt = S_LPS * I - kout*R` | Eq. 20 |
+| Residual error | proportional for dexamethasone and lameness | Methods |
+| Vsyn | 0.2 mL/kg (fixed) | Table 2, Eq. 3 |
+| kap / kpa / kel | 0.6 / 0.15 / 0.010 1/h | Table 2 |
+| Vc / Vt | 338 / 1123 mL/kg | Table 2 |
+| Cl / Cld | 246 / 495 mL/kg/h | Table 2 |
+| IC50 / Imax / kout | 4.0 ng/mL / 0.84 / 0.44 1/h | Table 3 |
+| ALPS1 / ALPS2 | 3.5 / 48.4 R/h | Table 3 |
+| kLPS1 / kLPS2 | 0.04 / 0.65 1/h | Table 3 |
+| gamma1 / gamma2 | 3.9 / 0.8 | Table 3 |
+| Individual horses A-F | post hoc PK and PD values | Tables 2 and 3 |
+
+# Simulation set-up
+
+Model time is the time since the LPS injection, because the challenge
+function of Eq. 17 is written in that time; dexamethasone goes into the
+`synovial` compartment at 2 h. The volumes and clearances are per kg, so the
+model scales them with `WT`. The individual weights were not reported; the
+simulations use 490 kg, the middle of the 429-550 kg range.
+
+The paper reports no between-horse variances and no residual-error magnitudes,
+so every omega and residual SD is zero and the model gives typical-value
+predictions only. rxode2 warns that a multi-subject solve has no omega; that
+one warning is muffled below.
+
+```{r helpers}
+wt_horse <- 490
+doses_mg <- c(F = 0.01, C = 0.03, B = 0.1, A = 0.3, D = 1, E = 3)
+
+mod <- rxode2::zeroRe(mod_ui)
+
+solve_quiet <- function(model, events, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(model, events, returnType = "data.frame", ...)),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+# One subject per dose arm: a synovial dose at `t_dose` (omitted for the
+# saline arm) and observation rows on the `lameness_cfb` state, which
+# returns Cc, Csynovial and lameness_cfb on every row.
+make_events <- function(dose, t_dose, times) {
+  do.call(rbind, lapply(seq_along(dose), function(i) {
+    obs <- data.frame(id = i, time = times, amt = 0, evid = 0L, cmt = "lameness_cfb")
+    if (dose[i] > 0) {
+      obs <- rbind(data.frame(id = i, time = t_dose, amt = dose[i], evid = 1L, cmt = "synovial"), obs)
+    }
+    obs
+  })) |>
+    mutate(WT = wt_horse) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Pharmacokinetics
+
+## Typical-value concentration-time courses (Figure 2)
+
+Figure 2 of the paper shows the observed synovial-fluid and plasma
+concentrations of each horse against the time since the dexamethasone
+injection. The points below were read by the maintainers from that figure
+(synovial fluid; the plasma profiles of the 0.3 and 1 mg horses overlap too
+closely to separate and are not digitised). The lines are typical-value
+predictions.
+
+```{r pk-sim}
+t_pk <- sort(unique(c(seq(0, 72, by = 0.05), 5 / 60, 20 / 60, 40 / 60)))
+ev_pk <- make_events(unname(doses_mg), t_dose = 0, times = t_pk)
+sim_pk <- solve_quiet(mod, ev_pk) |>
+  mutate(dose_mg = unname(doses_mg)[id], treatment = paste(dose_mg, "mg IA"))
+stopifnot(!anyNA(sim_pk$Cc), !anyNA(sim_pk$Csynovial))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+fig2_syn <- tibble::tribble(
+  ~dose_mg, ~time, ~Csynovial,
+  0.01, 2, 17, 0.01, 4, 4.2, 0.01, 8, 0.97,
+  0.03, 2, 105, 0.03, 4, 30, 0.03, 8, 4.9,
+  0.1, 2, 410, 0.1, 4, 60, 0.1, 8, 7.2,
+  0.3, 2, 1300, 0.3, 4, 245, 0.3, 8, 26,
+  1, 2, 1450, 1, 4, 280, 1, 8, 65, 1, 22, 3.5, 1, 26, 1.2, 1, 30, 0.67,
+  3, 2, 5000, 3, 4, 1800, 3, 8, 480, 3, 26, 9.4, 3, 30, 2.0
+) |>
+  mutate(treatment = paste(dose_mg, "mg IA"))
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Ekstrand 2019: typical-value synovial-fluid (solid) and plasma (dashed) dexamethasone after each intra-articular dose; points are the synovial-fluid observations read from the figure."}
+sim_pk |>
+  filter(time <= 32) |>
+  select(time, treatment, Synovial = Csynovial, Plasma = Cc) |>
+  pivot_longer(c(Synovial, Plasma), names_to = "matrix", values_to = "conc") |>
+  filter(conc >= 0.01) |>
+  ggplot(aes(time, conc, colour = treatment)) +
+  geom_line(aes(linetype = matrix)) +
+  geom_point(data = fig2_syn, aes(y = Csynovial)) +
+  scale_y_log10() +
+  labs(x = "Time after dexamethasone (h)", y = "Dexamethasone (ng/mL)", colour = NULL, linetype = NULL)
+```
+
+The typical values reproduce the 0.03-0.3 mg horses well and over-predict the
+late synovial-fluid concentrations of the two highest doses. Those two horses
+(D and E) have the largest post hoc `kap` in Table 2 (1.06 and 1.91 1/h against
+a typical 0.6 1/h), which is how the fitted model accounts for them; the check
+below uses those individual values.
+
+## Individual post hoc parameters (Table 2)
+
+Table 2 prints each horse's post hoc PK parameters. Simulating each horse with
+its own values is a direct test of the transcribed structure: the predictions
+should follow that horse's observations, as the individual-prediction panel of
+Figure 3 shows.
+
+```{r pk-individual}
+ind <- tibble::tribble(
+  ~horse, ~dose_mg, ~vsyn, ~kap, ~kpa, ~kel, ~vc, ~vt, ~cl, ~cld,
+  "F", 0.01, 0.49, 0.61, 0.15, 0.010, 279, 1135, 247, 491,
+  "C", 0.03, 0.27, 0.61, 0.14, 0.011, 148, 1114, 253, 690,
+  "B", 0.1, 0.26, 0.65, 0.14, 0.013, 126, 1018, 266, 778,
+  "A", 0.3, 0.18, 0.74, 0.15, 0.009, 85, 997, 417, 598,
+  "D", 1, 0.20, 1.06, 0.15, 0.010, 308, 1133, 446, 637,
+  "E", 3, 0.03, 1.91, 0.15, 0.010, 230, 1263, 470, 763
+)
+# Table 2 is in mL/kg and mL/kg/h; the model takes L/kg and L/h/kg.
+prm_pk <- ind |>
+  transmute(
+    id = seq_len(n()),
+    lv_synovial = log(vsyn / 1000), lk_synovial_central = log(kap),
+    lk_central_synovial = log(kpa), lkel_synovial = log(kel),
+    lvc = log(vc / 1000), lvp = log(vt / 1000), lcl = log(cl / 1000), lq = log(cld / 1000)
+  )
+sim_ind <- solve_quiet(mod, make_events(ind$dose_mg, 0, t_pk), params = prm_pk) |>
+  mutate(horse = ind$horse[id], dose_mg = ind$dose_mg[id])
+stopifnot(!anyNA(sim_ind$Csynovial))
+
+cmp_ind <- fig2_syn |>
+  inner_join(sim_ind |> select(dose_mg, time, pred = Csynovial), by = c("dose_mg", "time")) |>
+  mutate(ratio = pred / Csynovial)
+knitr::kable(
+  cmp_ind |>
+    select("Dose (mg)" = dose_mg, "Time after dose (h)" = time,
+           "Figure 2 (ng/mL)" = Csynovial, "Individual prediction (ng/mL)" = pred,
+           "Ratio" = ratio),
+  digits = c(2, 0, 2, 2, 2),
+  caption = "Synovial-fluid dexamethasone: Figure 2 observations against each horse's Table 2 post hoc prediction."
+)
+stopifnot(
+  nrow(cmp_ind) == nrow(fig2_syn),
+  # Centre of the agreement: a misplaced unit or a swapped kap/kpa moves
+  # every ratio by an order of magnitude.
+  median(cmp_ind$ratio) > 0.5, median(cmp_ind$ratio) < 1.5,
+  quantile(abs(log(cmp_ind$ratio)), 0.9) < log(3)
+)
+```
+
+The median ratio is `r signif(median(cmp_ind$ratio), 2)`. The residual
+spread reflects the two-significant-figure rounding of Table 2, the shrinkage
+the authors report for `kap`, `kpa`, `kel`, `Vsyn` and `Cl`, the unknown
+individual weights, and the reading of a log-scaled figure.
+
+## Fraction eliminated directly from the joint
+
+The paper states that 0.5-2.1% of the dose was eliminated directly from the
+joint without reaching plasma during the first 48 h. The model gives that
+quantity as the integral of `kel * Amt_syn` divided by the dose.
+
+```{r joint-fraction}
+frac_joint <- function(sim) {
+  sim |>
+    filter(time <= 48) |>
+    group_by(id) |>
+    summarise(frac = sum(diff(time) * head(kel_synovial * synovial, -1)) / first(dose_mg), .groups = "drop")
+}
+fj_ind <- frac_joint(sim_ind) |> mutate(horse = ind$horse[id])
+fj_tv <- frac_joint(sim_pk)
+knitr::kable(
+  fj_ind |> transmute(Horse = horse, "Eliminated from the joint, 0-48 h (%)" = 100 * frac),
+  digits = 2,
+  caption = "Fraction of the intra-articular dose eliminated directly from the joint, per horse (Table 2 parameters)."
+)
+stopifnot(
+  # Paper: 0.5-2.1% across the six horses. The quantity is deterministic
+  # given the parameters; the tolerance covers the rounding of Table 2.
+  min(fj_ind$frac) > 0.004, min(fj_ind$frac) < 0.007,
+  max(fj_ind$frac) > 0.019, max(fj_ind$frac) < 0.023,
+  # The typical value is dose-independent (linear model).
+  diff(range(fj_tv$frac)) < 1e-6
+)
+```
+
+The six horses span `r sprintf("%.1f-%.1f", 100 * min(fj_ind$frac), 100 * max(fj_ind$frac))`%,
+matching the reported 0.5-2.1%. The typical-value fraction is
+`r sprintf("%.1f", 100 * fj_tv$frac[1])`%, close to `kel / (kap + kel)`,
+because return from plasma to the joint is small.
+
+## PKNCA of the typical-value profiles
+
+```{r pknca}
+nca_in <- sim_pk |>
+  select(id, time, treatment, Cc, Csynovial) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+stopifnot(!anyNA(nca_in$Cc), any(nca_in$time == 0))
+dose_df <- sim_pk |>
+  distinct(id, treatment, dose_mg) |>
+  mutate(time = 0)
+
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+
+nca_plasma <- pk.nca(PKNCAdata(
+  PKNCAconc(nca_in, Cc ~ time | treatment + id),
+  PKNCAdose(dose_df, dose_mg ~ time | treatment + id),
+  intervals = intervals
+))
+nca_syn <- pk.nca(PKNCAdata(
+  PKNCAconc(nca_in, Csynovial ~ time | treatment + id),
+  PKNCAdose(dose_df, dose_mg ~ time | treatment + id),
+  intervals = intervals
+))
+
+nca_tbl <- bind_rows(
+  as.data.frame(nca_plasma) |> mutate(matrix = "Plasma"),
+  as.data.frame(nca_syn) |> mutate(matrix = "Synovial fluid")
+) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(matrix, treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  arrange(matrix, as.numeric(sub(" mg IA", "", treatment)))
+knitr::kable(
+  nca_tbl |>
+    rename("Matrix" = matrix, "Treatment" = treatment, "Cmax (ng/mL)" = cmax,
+           "Tmax (h)" = tmax, "AUC0-inf (ng*h/mL)" = aucinf.obs, "t1/2 (h)" = half.life),
+  digits = 3,
+  caption = "NCA of the typical-value profiles (490 kg horse)."
+)
+```
+
+The paper reports no NCA. It does report two model-derived plasma half-lives,
+t1/2alpha = 0.6 h and t1/2beta = 4.3 h (Results, from Eqs. 13-16).
+
+```{r half-life-compare}
+p <- mod_ui$theta
+k10 <- exp(p[["lcl"]]) / exp(p[["lvc"]])
+k12 <- exp(p[["lq"]]) / exp(p[["lvc"]])
+k21 <- exp(p[["lq"]]) / exp(p[["lvp"]])
+s <- k10 + k12 + k21
+beta <- 0.5 * (s - sqrt(s^2 - 4 * k21 * k10)) # Eq. 13
+alpha <- k21 * k10 / beta # Eq. 14
+
+sim_hl <- as.data.frame(nca_plasma) |>
+  filter(PPTESTCD == "half.life", treatment == "3 mg IA") |>
+  transmute(treatment = "plasma, 3 mg IA", PPTESTCD, PPORRES)
+ref_hl <- data.frame(treatment = "plasma, 3 mg IA", half.life = 4.3)
+cmp <- ncaComparisonTable(sim_hl, ref_hl, by = "treatment", units = c(half.life = "h"))
+knitr::kable(cmp, caption = "Plasma terminal half-life: NCA of the typical-value profile against the paper's t1/2beta.")
+```
+
+Eqs. 13-16 applied to the Table 2 typical values give t1/2alpha =
+`r sprintf("%.2f", log(2) / alpha)` h and t1/2beta =
+`r sprintf("%.1f", log(2) / beta)` h, and the NCA terminal half-life of the
+typical plasma profile (which also carries the small synovial recirculation) is
+close to the latter. Neither matches the paper's 0.6 h and 4.3 h, and the
+individual Table 2 sets give t1/2beta of 2.9-5.3 h. The paper does not say
+which parameter set its half-lives were computed from; see Assumptions and
+deviations.
+
+# Pharmacodynamics: LPS-induced lameness
+
+## Typical-value predictions (Figures 6 and 7)
+
+The population-prediction axes of Figures 6 and 7 show the typical lameness
+response reaching about 15 mm in the saline arm and about 10 mm in the
+dexamethasone arm. The simulation below gives the typical course for the
+saline arm and each dose, on the time scale of the paper (LPS at 0 h,
+dexamethasone at 2 h).
+
+```{r pd-sim}
+t_pd <- sort(unique(c(seq(0, 80, by = 0.05))))
+ev_pd <- make_events(c(0, unname(doses_mg)), t_dose = 2, times = t_pd)
+arms <- c("Saline", paste(unname(doses_mg), "mg"))
+sim_pd <- solve_quiet(mod, ev_pd) |>
+  mutate(arm = factor(arms[id], levels = arms))
+stopifnot(!anyNA(sim_pd$lameness_cfb))
+
+pk_ctl <- sim_pd |> filter(arm == "Saline")
+peak_ctl <- pk_ctl$lameness_cfb[which.max(pk_ctl$lameness_cfb)]
+t_peak_ctl <- pk_ctl$time[which.max(pk_ctl$lameness_cfb)]
+dex_after <- sim_pd |> filter(arm != "Saline", time > 2.5, time <= 24)
+ctl_after <- pk_ctl |> filter(time > 2.5, time <= 24)
+peak_dex_after <- max(dex_after$lameness_cfb)
+stopifnot(
+  # Saline-arm typical peak: about 15 mm shortly after 4 h (Figure 7).
+  peak_ctl > 13, peak_ctl < 17, t_peak_ctl > 3, t_peak_ctl < 5,
+  # After dexamethasone the response sits below the saline arm.
+  all(dex_after |> group_by(arm) |> summarise(ok = all(lameness_cfb <= ctl_after$lameness_cfb + 1e-8)) |> pull(ok)),
+  # Figure 7: the highest dexamethasone-arm prediction is about 10 mm.
+  max(sim_pd$lameness_cfb[sim_pd$arm != "Saline"]) < 12.5
+)
+```
+
+```{r fig-pd, fig.cap = "Typical-value lameness response (change from baseline in HDmin) for the saline arm and each intra-articular dexamethasone dose given 2 h after LPS; compare the population predictions of Figures 6 and 7 of Ekstrand 2019."}
+ggplot(sim_pd |> filter(time <= 56), aes(time, lameness_cfb, colour = arm)) +
+  geom_line() +
+  geom_vline(xintercept = 2, linetype = "dotted") +
+  labs(x = "Time after LPS (h)", y = "Change in HDmin (mm)", colour = NULL)
+```
+
+The saline-arm typical course peaks at `r sprintf("%.1f", peak_ctl)` mm at
+`r sprintf("%.1f", t_peak_ctl)` h. The observed mean peak in Figure 5a is
+near 90 mm: the observed response varied widely between horses (median peak
+96 mm, range 12-196 mm), and the population-prediction panel of Figure 6 shows
+the same offset between the typical course and the observations. The
+typical-value curve is not the mean of the horses.
+
+The dexamethasone curves fall together within two hours of the dose: the
+synovial concentrations of even the 0.01 mg dose exceed IC50 (4.0 ng/mL) for
+several hours, so the inhibition is close to its maximum for every dose, and
+the doses differ mainly in how long it lasts. The second rise of the response
+after 20 h comes from the slow term of the challenge function (kLPS1 =
+0.04 1/h) once the drug has washed out.
+
+## Individual post hoc parameters (Table 3)
+
+```{r pd-individual}
+ind_pd <- tibble::tribble(
+  ~horse, ~ic50, ~imax, ~kout, ~a1, ~a2, ~k1, ~k2, ~g1, ~g2,
+  "F", 3.4, 0.85, 0.39, 3.4, 41.2, 0.07, 0.68, 2.2, 0.6,
+  "C", 2.9, 0.85, 0.59, 3.4, 43.3, 0.06, 0.68, 1.6, 0.6,
+  "B", 3.4, 0.86, 0.35, 3.4, 40.9, 0.05, 0.68, 4.9, 0.5,
+  "A", 3.1, 0.85, 0.39, 3.4, 47.5, 0.007, 0.69, 12.8, 1.5,
+  "D", 3.4, 0.84, 0.33, 3.4, 41.7, 0.08, 0.67, 4.0, 0.6,
+  "E", 3.9, 0.85, 0.39, 3.4, 41.2, 0.07, 0.68, 2.1, 0.6
+)
+stopifnot(identical(ind_pd$horse, ind$horse))
+prm_pd <- prm_pk |>
+  bind_cols(ind_pd |> transmute(
+    lic50 = log(ic50), limax = log(imax), lkout = log(kout),
+    la_lipopolysaccharide1 = log(a1), la_lipopolysaccharide2 = log(a2),
+    lk_lipopolysaccharide1 = log(k1), lk_lipopolysaccharide2 = log(k2),
+    lpow_lipopolysaccharide1 = log(g1), lpow_lipopolysaccharide2 = log(g2)
+  ))
+sim_ctl_ind <- solve_quiet(mod, make_events(rep(0, 6), 2, t_pd), params = prm_pd)
+sim_dex_ind <- solve_quiet(mod, make_events(ind$dose_mg, 2, t_pd), params = prm_pd)
+stopifnot(!anyNA(sim_ctl_ind$lameness_cfb), !anyNA(sim_dex_ind$lameness_cfb))
+
+pd_ind_tbl <- sim_ctl_ind |>
+  group_by(id) |>
+  summarise(peak_ctl = max(lameness_cfb), .groups = "drop") |>
+  left_join(
+    sim_dex_ind |> filter(time > 2.5) |> group_by(id) |>
+      summarise(peak_dex = max(lameness_cfb), .groups = "drop"),
+    by = "id"
+  ) |>
+  mutate(horse = ind$horse[id], dose_mg = ind$dose_mg[id])
+knitr::kable(
+  pd_ind_tbl |>
+    select("Horse" = horse, "Dose (mg)" = dose_mg,
+           "Peak, saline arm (mm)" = peak_ctl, "Peak after dexamethasone (mm)" = peak_dex),
+  digits = c(0, 2, 1, 1),
+  caption = "Individual lameness peaks from the Table 3 post hoc PD parameters (with each horse's Table 2 PK)."
+)
+```
+
+With its own parameters, horse A (gamma2 = 1.5) reaches about 100 mm in the
+saline arm, in the range of the individual predictions in Figure 6; the other
+five horses peak near 10 mm. Figure 6 shows several more individual
+predictions between 30 and 80 mm than these values produce. The lameness peak
+depends steeply on gamma2 (printed to one decimal place) and on ALPS2, both
+of which the authors report as strongly shrunk, so the rounded Table 3 values
+reproduce the individual fits only in part.
+
+# Assumptions and deviations
+
+* **Time origin.** Eq. 17 is a function of time since the LPS injection
+  (Figure 7 places the observations at 2-76 h, with the dexamethasone
+  injection at 2 h). The model uses `t` directly, so a simulation must start
+  at the LPS injection; a dose of dexamethasone without an LPS challenge at
+  time 0 is outside the model.
+* **Weight scaling.** The paper reports volumes in mL/kg and clearances in
+  mL/kg/h with doses in mg per joint. The model converts them to litres and
+  multiplies by `WT`; individual weights were not reported, and 490 kg (the
+  middle of the 429-550 kg range) is used here.
+* **Eq. 6.** The printed equation reads `Amt_t = Cld * (Cp - Ct)`; it is the
+  rate of change of the peripheral amount (the mass balance of the Cld term of
+  Eq. 4) and is encoded as an ODE.
+* **Between-horse variability and residual error.** Eq. 9 places exponential
+  variability on every parameter and the Methods specify proportional residual
+  error, but no omega or residual SD is printed (only the post hoc values of
+  each horse). All are fixed to zero, so the model gives typical-value
+  predictions; no visual predictive check is possible.
+* **IV study.** For the plasma data of the IV study (Ekstrand 2016), the
+  synovial exchange term is absent (Eq. 5) and clearance depends on dose level
+  (Eq. 12, `Cl = tvCl * (1 + theta1 * dose_level)`). The paper gives
+  clearances of 426 and 428 mL/kg/h for the intermediate and high IV doses but
+  neither theta1 nor the coding of `dose_level`, and the two values cannot be
+  reconciled with a linear term under either an ordinal or a per-kg dose
+  coding. The packaged model is the intra-articular model of Table 2 (Cl =
+  246 mL/kg/h); an IV dose into `central` follows the same equations with the
+  synovial exchange included.
+* **Half-lives.** The reported t1/2alpha = 0.6 h and t1/2beta = 4.3 h are not
+  reproduced by Eqs. 13-16 from the Table 2 typical values (0.28 h and 5.4 h)
+  or from the individual Table 2 sets. The paper does not state which
+  parameters they came from; the model keeps the tabulated values.
+* **Lameness state.** The response R of Eqs. 18 and 20 is modelled as the
+  change from baseline in HDmin (R(0) = 0), so the state is named
+  `lameness_cfb`.
+* **Parameter names.** The challenge-function exponents gamma1 and gamma2 are
+  named `pow_lipopolysaccharide1` / `pow_lipopolysaccharide2` for what they
+  are (exponents), and the subscripts 1 and 2 index the two terms of Eq. 17.

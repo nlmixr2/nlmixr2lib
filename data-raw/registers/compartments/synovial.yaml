@@ -14,7 +14,13 @@ source_aliases:
     an unregistered paper-specific `joint` (and `joint_inflamed1..3`), already observed
     there as `Csynovial` / `propSd_Csynovial`.'
   from: bullet
-example_models: Liu_2026_vancomycin.R
+- alias: Amt_syn
+  note: '`Amt_syn` / `C_syn` / `V_syn` -- Ekstrand 2019 Eqs. 1-3 and Figure 1a
+    (synovial-fluid compartment of the radiocarpal joint).'
+  from: bullet
+example_models:
+- Liu_2026_vancomycin.R
+- Ekstrand_2019_dexamethasone_horse.R
 notes: Registered alongside the other bare fluid-matrix compartments (`csf`, `isf`,
   `ecf`, `elf`, `saliva`, `milk`, `vitreous`). The single word `synovial` keeps the
   pairing with the shipped `Csynovial` observation name; the two-word specimen label

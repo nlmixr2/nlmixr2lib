@@ -1,0 +1,23 @@
+names:
+- lkel_synovial
+- kel_synovial
+type: paper-named-param
+role: 'First-order rate constant (1 / time) for IRREVERSIBLE loss of drug directly
+  out of the `synovial` compartment -- local breakdown in the joint or removal with
+  aspirated synovial fluid -- rather than return to plasma: `d/dt(synovial) <- k_central_synovial
+  * central - k_synovial_central * synovial - kel_synovial * synovial`. `lkel_synovial`
+  is the log-transformed `ini()` primary and `kel_synovial` the bare form used inside
+  `model()`.'
+example_models:
+- Ekstrand_2019_dexamethasone_horse.R
+notes: 'A compartment-suffixed member of the `kel_<compartment>` pattern documented
+  under `lkel_saliva`. The suffix is needed because Ekstrand 2019 writes this term as
+  `kel` (Eq. 1, Figure 1a, Table 2: ''rate constant ... for direct elimination from the
+  joint'', 0.010 1/h), the same word as the canonical central elimination rate constant,
+  which is why that spelling is not listed as a source alias. Not interchangeable
+  with `k_synovial_central` (from the `lk_<organ>_central` family): that constant returns
+  drug to plasma, whereas `kel_synovial` removes it from the system, so the fraction
+  of an intra-articular dose that never reaches plasma is close to `kel_synovial /
+  (k_synovial_central + kel_synovial)`.'
+gloss: canonical irreversible elimination rate constant from synovial fluid
+section: Paper-named mechanistic parameters
