@@ -1,38 +1,81 @@
 #!/usr/bin/env bash
-# Refuse a push whose changed R files are not air-formatted.
+# Refuse a push that would put unformatted R files on a branch.
 #
-# Enabled by pointing core.hooksPath at this directory; the ingestion queue's
-# setup_worktree.sh does that for every task worktree, and a developer can do
-# it by hand:
+# git feeds a pre-push hook one line per ref on stdin:
 #
-#   git config core.hooksPath .claude/skills/extract-literature-model/scripts/hooks
+#   <local_ref> <local_sha> <remote_ref> <remote_sha>
 #
-# core.hooksPath lives in the shared config, so one setting covers every
-# worktree of the repository.
+# Each line is checked on its own, so the hook examines what is actually being
+# pushed rather than whatever HEAD or the working tree happens to hold. That
+# distinction is the whole point: `git push origin task:other` and a push made
+# after formatting but before committing both send commits the working tree
+# does not describe.
 #
-# A hook cannot be the only gate -- `--no-verify` skips it and CI still has the
-# final say -- but it turns "the task forgot" from something a reviewer finds
-# into something the task is told at the moment it pushes.
+# Enable by pointing core.hooksPath at this directory, either for the whole
+# repository or, to leave the primary checkout's pushes alone, per worktree:
+#
+#   git config extensions.worktreeConfig true          # once per repository
+#   git config --worktree core.hooksPath "$PWD/.claude/skills/extract-literature-model/scripts/hooks"
+#
+# Give core.hooksPath an absolute path. A relative one resolves against each
+# worktree, so a worktree on a branch without this directory silently gets no
+# hook at all.
+#
+# `--no-verify` skips this hook and CI still has the final say; it moves the
+# failure to the moment of the push rather than replacing the CI job.
 set -uo pipefail
 
 hook_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 check=$hook_dir/../check-format.sh
 
-if [ ! -x "$check" ] && [ ! -f "$check" ]; then
-  # A missing check is reported, never treated as a pass: a gate that vanishes
-  # silently is worse than no gate, because the branch looks checked.
+# A missing check is reported, never treated as a pass: a gate that vanishes
+# silently is worse than none, because the branch then looks checked.
+[ -f "$check" ] || {
   echo "pre-push: cannot find check-format.sh next to this hook; refusing" >&2
   exit 1
-fi
+}
 
-bash "$check"
-status=$?
+zero_re='^0+$'
+status=0
 
-if [ "$status" -eq 3 ]; then
-  # Environment problem (no air on PATH, not a repository). Refuse rather than
-  # wave it through: "could not check" is not "clean".
-  echo "pre-push: the format check could not run; refusing the push" >&2
-  exit 1
-fi
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "${local_ref:-}" ] || continue
+
+  # An all-zero local sha is a deletion: there are no commits to inspect, and
+  # refusing it would block `git push --delete` for unrelated reasons.
+  [[ $local_sha =~ $zero_re ]] && continue
+
+  # Only branches carry the model and vignette sources this gate is about. A
+  # tag push names commits that reached a branch through their own push.
+  case $local_ref in
+  refs/heads/*) ;;
+  *) continue ;;
+  esac
+
+  # An all-zero remote sha means the branch is new on the remote, so there is
+  # no remote state to diff against and the repository's base branch is the
+  # comparison. Otherwise only the commits this push adds are in scope.
+  if [[ $remote_sha =~ $zero_re ]]; then
+    from=""
+  else
+    from=$remote_sha
+  fi
+
+  if [ -n "$from" ]; then
+    bash "$check" "$from" "$local_sha"
+  else
+    bash "$check" "" "$local_sha"
+  fi
+  rc=$?
+
+  if [ "$rc" -eq 3 ]; then
+    # "Could not check" is not "clean".
+    printf 'pre-push: the format check could not run for %s; refusing the push\n' \
+      "$local_ref" >&2
+    status=1
+  elif [ "$rc" -ne 0 ]; then
+    status=$rc
+  fi
+done
 
 exit "$status"
