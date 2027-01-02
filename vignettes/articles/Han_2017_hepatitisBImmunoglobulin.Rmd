@@ -1,0 +1,421 @@
+---
+title: "Hepatitis B immunoglobulin (Han 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatitis B immunoglobulin (Han 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Han_2017_hepatitisBImmunoglobulin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Han_2017_hepatitisBImmunoglobulin"))$description`
+* Article: [Drug Des Devel Ther 2017;11:2099-2107](https://doi.org/10.2147/DDDT.S134711) (open access)
+
+Han et al. fitted a one-compartment model with linear elimination to the
+anti-HBs titer of intravenous hepatitis B immunoglobulin (HBIG; Hepabig,
+Green Cross) in liver-transplant recipients with hepatitis B during the first
+six months after transplantation. Clearance is highest right after
+transplantation and falls with time from the first dose as the sum of two
+exponential arms. The HBV DNA titer lowers the fraction of each dose that is
+detected in plasma (antigen-antibody binding), entered as a relative
+bioavailability. The final model was fitted with NONMEM 7.3 (FOCE-I) to the
+titers measured by the chemiluminescent microparticle immunoassay (CMIA),
+which gave the lowest objective function of the four assays compared.
+
+# Population
+
+Twenty adults (18 men, 2 women) positive for HBsAg who received a liver
+transplant at The Catholic University of Korea Seoul St Mary's Hospital were
+enrolled (NCT02125071); 18 completed the 6-month protocol. Age was
+53.6 +/- 9.48 years and weight 72.51 +/- 9.94 kg (mean +/- SD). Nineteen (95%)
+received a living-donor graft, 10 (50%) had hepatocellular carcinoma, and
+before transplantation 25% were HBeAg positive, 70% HBV DNA positive and 20%
+carried an HBV resistance mutation (Han 2017 Table 1). Every patient received
+10,000 IU HBIG as a 1-h infusion: the first dose intraoperatively within
+30 min of removal of the infected liver, then daily to post-operative day
+(POD) 7, weekly to POD 28 and monthly thereafter, together with nucleos(t)ide
+antivirals. Peak and trough samples on PODs 1, 7, 28, 84 and 168 gave 208
+concentrations for the analysis.
+
+The same information is available programmatically via
+`readModelDb("Han_2017_hepatitisBImmunoglobulin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Han_2017_hepatitisBImmunoglobulin.R`. The table
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One compartment, linear elimination | n/a | Methods, 'PK analysis' ('The dispositional structure was fixed to be one compartment with linear elimination') |
+| `cl = RC exp(-kRC t) + (SC - DC (1 - exp(-kDC t)))` | n/a | Table 2 equation, with the `1 -` restored (see Assumptions and deviations) |
+| `F = 1 - DNA^gamma / (DT50^gamma + DNA^gamma)` | n/a | Results equation; Table 2 |
+| `lcl_exp_component` (RC) | log(0.440) L/h | Table 2, theta1 |
+| `lcl` (SC) | log(0.0350) L/h | Table 2, theta2 |
+| `lcl_exp_component_slow` (DC) | log(0.0286) L/h | Table 2, theta3 |
+| `lcl_exp_kdes` (kRC) | log(0.0350) 1/h | Table 2, theta4; Results 'half-life of 19.8 h' |
+| `lcl_exp_kdes_slow` (kDC) | log(0.00402) 1/h | Table 2, theta5 |
+| `lvc` (Vd) | log(3.20) L | Table 2, theta6 |
+| `lvload50_fcentral` (DT50) | log(1050) copies/mL | Table 2 (printed as a second theta6); Results equation |
+| `hill` (gamma) | 0.445 | Table 2, theta7; Results equation |
+| `etalcl_exp_component` | 0.560580 | Table 2, BSV of RC 86.7% CV; log(0.867^2 + 1) |
+| `etalcl_exp_kdes` | 0.629193 | Table 2, BSV of kRC 93.6% CV; log(0.936^2 + 1) |
+| covariance RC-kRC | 0.388408 | Table 2, rho13 = 0.654; 0.654 x sqrt(0.560580 x 0.629193) |
+| `etalcl` (SC) | 0.0018905 | Table 2, BSV of SC 4.35% CV |
+| `etalvc` | 0.019410 | Table 2, BSV of Vd 14.0% CV |
+| `propSd_Cc_early` | 0.563 | Table 2, sigma_pe^2 = 0.317 (observations until POD 2) |
+| `addSd_Cc_late` | 18.8 IU/L | Table 2, sigma_al^2 = 354 (after POD 2) |
+| `propSd_Cc_late` | 0.257 | Table 2, sigma_pl^2 = 0.0660 (after POD 2) |
+
+Derived checks quoted in the Results text: the final clearance
+SC - DC = 0.0350 - 0.0286 = 0.0064 L/h, the rapid-arm half-life
+log(2) / 0.0350 = 19.8 h, and the maintenance terminal half-life
+log(2) x 3.20 / 0.0064 = 346.6 h (paper: 346.5 h).
+
+# The printed clearance equation
+
+Table 2 prints the clearance as `RC exp(-kRC TIME) + (SC - DC exp(-kDC TIME))`.
+Read literally, the slow arm *rises* from SC - DC = 0.0064 L/h to SC = 0.035 L/h.
+That contradicts the table's own definitions (SC is the *initial* value of the
+slowly decreasing clearance; DC the discrepancy between SC and the *final*
+clearance), the Results ('the second exponential component decreased
+asymptotically to the final value for CL (0.0064 L/h)'; terminal half-life
+346.5 h), and both published simulations. The packaged model uses
+`SC - DC (1 - exp(-kDC t))`, the only form consistent with all of them.
+The chunk below shows the two typical-value clearance curves and the
+maintenance trough each implies.
+
+```{r cl-forms}
+th <- list(rc = 0.440, krc = 0.0350, sc = 0.0350, dc = 0.0286, kdc = 0.00402, v = 3.20)
+cl_t <- tibble(time = seq(0, 24 * 168, by = 6)) |>
+  mutate(
+    `Packaged (SC - DC (1 - exp))` = th$rc * exp(-th$krc * time) +
+      th$sc - th$dc * (1 - exp(-th$kdc * time)),
+    `As printed (SC - DC exp)` = th$rc * exp(-th$krc * time) +
+      th$sc - th$dc * exp(-th$kdc * time)
+  ) |>
+  pivot_longer(-time, names_to = "form", values_to = "cl")
+
+ggplot(cl_t, aes(time / 24, cl, colour = form)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after the first dose (day)", y = "Typical clearance (L/h)", colour = NULL) +
+  theme(legend.position = "bottom")
+
+# Trough 28 days after a 10,000 IU monthly dose at steady state, typical values
+trough_ss <- function(cl, v = th$v, dose = 10000, tau = 672) {
+  k <- cl / v
+  dose / v * exp(-k * (tau - 1)) / (1 - exp(-k * tau))
+}
+late <- tibble(
+  form = c("Packaged", "As printed"),
+  `Late clearance (L/h)` = c(th$sc - th$dc, th$sc),
+  `Typical monthly trough (IU/L)` = signif(trough_ss(c(th$sc - th$dc, th$sc)), 3)
+)
+knitr::kable(late, caption = "Late-period typical clearance and monthly trough after 10,000 IU (bolus approximation for the 1-h infusion). Figure 2 shows month-3 and month-6 median troughs near 1,000 IU/L and Figure 3 fifth-percentile troughs above 500 IU/L after 10,000 IU.")
+```
+
+# Virtual cohort
+
+Observed data are not public. The cohort below follows the trial protocol:
+10,000 IU over 1 h at PODs 0-7, 14, 21, 28 and every 28 days thereafter.
+HBV DNA enters through the value on each dose record. The first (intraoperative)
+dose carries a pre-transplant titer drawn log-normally around the reported
+median of 1,711 copies/mL and truncated to the reported range 17 to 515,898
+copies/mL. Doses from POD 1 to POD 28 carry a titer drawn log-normally around
+20 copies/mL (the paper: median below 20 copies/mL from POD 1), and monthly
+doses from POD 56 an undetectable titer (0; 'HBV DNA was undetectable in most
+patients' in the maintenance period).
+
+```{r cohort}
+set.seed(2017)
+n_sub <- 200
+
+dose_days <- c(0:7, 14, 21, 28, seq(56, 336, by = 28))
+
+make_cohort <- function(n, maint_dose = 10000, id_offset = 0L,
+                        obs_times, last_day = 336) {
+  days <- dose_days[dose_days <= last_day]
+  dna0 <- pmin(pmax(exp(rnorm(n, log(1711), 1.7)), 17), 515898)
+  doses <- expand.grid(id = id_offset + seq_len(n), day = days) |>
+    as_tibble() |>
+    mutate(
+      time = day * 24,
+      amt = ifelse(day >= 56, maint_dose, 10000),
+      rate = amt, # 1-h infusion
+      evid = 1L,
+      HBV_VLOAD = case_when(
+        day == 0 ~ dna0[id - id_offset],
+        day <= 28 ~ exp(rnorm(n(), log(20), 1.5)),
+        TRUE ~ 0
+      )
+    ) |>
+    select(-day)
+  obs <- expand.grid(id = id_offset + seq_len(n), time = obs_times) |>
+    as_tibble() |>
+    mutate(amt = 0, rate = 0, evid = 0L, HBV_VLOAD = NA_real_)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", maint_dose = maint_dose) |>
+    # doses sort before a same-time observation; each record carries the
+    # titer of the dose that opened its interval
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    fill(HBV_VLOAD) |>
+    ungroup()
+}
+
+# Figure 2 windows: 24 h either side of the dose at each visit
+visits <- tibble(
+  visit = factor(c("Day 1", "Week 1", "Month 1", "Month 3", "Month 6"),
+                 levels = c("Day 1", "Week 1", "Month 1", "Month 3", "Month 6")),
+  tdose = c(1, 7, 28, 84, 168) * 24
+)
+vpc_times <- sort(unique(unlist(lapply(visits$tdose, function(t0) t0 + seq(-24, 24, by = 0.5)))))
+events_vpc <- make_cohort(n_sub, obs_times = vpc_times, last_day = 168)
+stopifnot(!anyDuplicated(events_vpc[events_vpc$evid == 1, c("id", "time")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Han_2017_hepatitisBImmunoglobulin")
+sim_vpc <- rxode2::rxSolve(mod, events = events_vpc, returnType = "data.frame") |>
+  filter(time %in% vpc_times)
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$sim))
+```
+
+# Replicate published figures
+
+## Figure 2: visual predictive check by visit
+
+```{r figure-2}
+# Replicates Figure 2 of Han 2017: median and 90% prediction interval of the
+# observed titer around the dose at each visit (with residual error).
+vpc <- lapply(seq_len(nrow(visits)), function(i) {
+  sim_vpc |>
+    filter(abs(time - visits$tdose[i]) <= 24) |>
+    mutate(visit = visits$visit[i], tad = time - visits$tdose[i])
+}) |>
+  bind_rows() |>
+  group_by(visit, tad) |>
+  summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad, Q50)) +
+  geom_line(colour = "red") +
+  geom_line(aes(y = Q05), linetype = "dashed", colour = "blue") +
+  geom_line(aes(y = Q95), linetype = "dashed", colour = "blue") +
+  facet_wrap(~visit, nrow = 1) +
+  coord_cartesian(ylim = c(0, 15000)) +
+  labs(x = "Time after dose at each observation visit (h)",
+       y = "Plasma concentration (IU/L)",
+       caption = "Replicates Figure 2 of Han 2017. Solid: median; dashed: 90% prediction interval.")
+```
+
+```{r figure-2-table}
+vpc_pt <- vpc |>
+  filter(tad %in% c(-0.5, 1)) |>
+  mutate(point = ifelse(tad < 0, "Trough (pre-dose)", "Peak (end of infusion)")) |>
+  select(visit, point, Q05, Q50, Q95) |>
+  mutate(across(c(Q05, Q50, Q95), \(x) signif(x, 3)))
+knitr::kable(vpc_pt, caption = "Simulated trough and peak percentiles (IU/L) at each visit. Figure 2 medians read by eye: Day 1 about 200 / 2,300; Week 1 about 7,000 / 8,000; Month 1 about 3,800 / 6,000; Months 3 and 6 about 1,100 / 4,000.")
+```
+
+The simulated medians at Months 3 and 6, when HBV DNA is undetectable and the
+rapid clearance arm has vanished, agree with the published VPC (troughs near
+1,100 IU/L, peaks near 4,000 IU/L). The Day 1 to Month 1 panels also depend on
+the titers assumed for the early doses (see Assumptions and deviations).
+
+## Figure 3: maintenance troughs at 48 weeks
+
+Figure 3 shows the 28-day profile after the 48-week post-transplant dose for
+monthly maintenance doses of 10,000, 8,000, 6,000 and 4,000 IU, with the
+trough attained by 90%, 95% and 99% of patients (the 10th, 5th and 1st
+percentiles). Here the maintenance dose replaces the 10,000 IU dose from
+POD 56 on; the daily and weekly loading doses are as in the protocol.
+
+```{r figure-3-sim}
+t48 <- 336 * 24
+f3_times <- t48 + seq(0, 672, by = 6)
+f3_times <- sort(unique(c(f3_times, t48 + 1)))
+maint <- c(10000, 8000, 6000, 4000)
+events_f3 <- bind_rows(lapply(seq_along(maint), function(i) {
+  make_cohort(n_sub, maint_dose = maint[i], id_offset = (i - 1L) * n_sub,
+              obs_times = f3_times)
+}))
+stopifnot(!anyDuplicated(events_f3[events_f3$evid == 1, c("id", "time")]))
+sim_f3 <- rxode2::rxSolve(mod, events = events_f3, keep = "maint_dose",
+                          returnType = "data.frame")
+stopifnot(!anyNA(sim_f3$Cc))
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Han 2017: 10th, 5th and 1st percentile profiles
+f3 <- sim_f3 |>
+  filter(time >= t48) |>
+  group_by(maint_dose, time) |>
+  summarise(
+    `90%` = quantile(Cc, 0.10),
+    `95%` = quantile(Cc, 0.05),
+    `99%` = quantile(Cc, 0.01),
+    .groups = "drop"
+  ) |>
+  pivot_longer(c(`90%`, `95%`, `99%`), names_to = "attain", values_to = "Cc") |>
+  mutate(dose_lab = factor(paste0("Dose = ", format(maint_dose, big.mark = ","), " IU"),
+                           levels = paste0("Dose = ", format(maint, big.mark = ","), " IU")))
+
+ggplot(f3, aes((time - t48) / 24, Cc, linetype = attain)) +
+  geom_line() +
+  facet_wrap(~dose_lab, nrow = 1) +
+  labs(x = "Time after 48-week post-transplant dose (day)",
+       y = "Anti-HBs concentration (IU/L)", linetype = "Attainment",
+       caption = "Replicates Figure 3 of Han 2017 (individual predictions, no residual error).")
+```
+
+```{r figure-3-table}
+published_f3 <- tribble(
+  ~maint_dose, ~`90%`, ~`95%`, ~`99%`,
+  10000, 616.77, 519.03, 371.52,
+  8000, 492.46, 413.71, 294.85,
+  6000, 367.66, 307.70, 271.47,
+  4000, 242.11, 201.75, 139.69
+) |>
+  pivot_longer(-maint_dose, names_to = "attain", values_to = "published")
+
+trough_cmp <- f3 |>
+  filter(time == max(time)) |>
+  select(maint_dose, attain, simulated = Cc) |>
+  left_join(published_f3, by = c("maint_dose", "attain")) |>
+  mutate(
+    simulated = signif(simulated, 3),
+    `dose / trough (sim)` = round(maint_dose / simulated, 1),
+    `dose / trough (pub)` = round(maint_dose / published, 1)
+  ) |>
+  rename(`Maintenance dose (IU)` = maint_dose, Attainment = attain,
+         `Simulated trough (IU/L)` = simulated, `Published trough (IU/L)` = published)
+knitr::kable(trough_cmp, caption = "Trough 28 days after the 48-week dose. The paper's dose/trough multipliers are 16.3, 19.5 and 27.5 for 90%, 95% and 99% attainment (Results).")
+```
+
+At every dose the simulated 10th and 5th percentile troughs lie within about
+20% of the values printed in Figure 3, and the dose/trough multipliers match
+the paper's 16.3 (90%) and 19.5 (95%). The 1st percentile rests on two of the
+200 subjects per dose and scatters more around the paper's multiplier of 27.5.
+
+# PKNCA validation
+
+Non-compartmental analysis of the 28-day interval after the 48-week dose, by
+maintenance dose, using the individual predictions.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_f3$Cc),
+  all(sim_f3$Cc >= -1e-6 * max(sim_f3$Cc))
+)
+sim_nca <- sim_f3 |>
+  filter(time >= t48) |>
+  mutate(treatment = paste(maint_dose, "IU")) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_f3 |>
+  filter(evid == 1, time == t48) |>
+  mutate(treatment = paste(maint_dose, "IU")) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular",
+                             duration = 1)
+
+intervals <- data.frame(
+  start = t48, end = t48 + 672,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+## Comparison against published values
+
+The paper reports one NCA-type quantity for the maintenance period, the
+typical terminal half-life of 346.5 h (Results), which does not depend on
+dose.
+
+```{r nca-compare}
+published <- tibble::tibble(
+  treatment = paste(maint, "IU"),
+  half.life = 346.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median) vs. published maintenance half-life. * differs from reference by >20%.")
+```
+
+# Assumptions and deviations
+
+- **Clearance equation.** Table 2 prints the slow arm as `SC - DC exp(-kDC TIME)`.
+  The packaged model uses `SC - DC (1 - exp(-kDC TIME))`: the printed form makes
+  the slow arm rise from 0.0064 to 0.035 L/h, contradicting the table's
+  parameter definitions, the reported final clearance (0.0064 L/h) and terminal
+  half-life (346.5 h), and the troughs in Figures 2 and 3 (see "The printed
+  clearance equation" above). No correction notice for the article was found
+  (checked 2027-01-02).
+- **Table 2 numbering.** DT50 and the shape factor are printed as theta6 and
+  theta7, with theta6 already used for Vd; the values are unambiguous and are
+  used as printed. The bootstrap interval printed for kRC duplicates that of DC
+  and was not used.
+- **IIV scale.** Table 2 reports the between-subject variability as CV%; the
+  variances are `log(CV^2 + 1)` for the exponential random effects. The
+  RC-kRC covariance uses the reported correlation 0.654.
+- **Time origin.** `t` is the time from the first HBIG administration (the
+  paper's TIME). Both the clearance and the residual-error switch depend on it,
+  so an event table must start at the first dose at time 0.
+- **Residual error switch.** The paper separates observations 'until POD2' and
+  'after POD2' without an exact cut-off; the model switches at 48 h after the
+  first dose. The sampled times (POD 1 and POD 7 onward) fall on the same side
+  for any cut-off between them. After POD 2 the additive and proportional
+  variances add (NONMEM two-epsilon form).
+- **F is not a true bioavailability.** The HBV DNA effect is the fraction of
+  each dose that escapes immediate antigen binding and is detected in plasma;
+  HBIG is given intravenously. `f(central)` applies it to each dose using the
+  titer on that dose's record. An undetectable titer should be coded as 0
+  (F = 1); how the authors coded undetectable titers is not stated. Even low
+  titers matter: F is 0.89 at 10 copies/mL and 0.85 at 20 copies/mL.
+- **Virtual-cohort HBV DNA.** Pre-transplant titer log-normal (median 1,711
+  copies/mL, log-SD 1.7, truncated to the reported range) on the first dose;
+  log-normal around 20 copies/mL (log-SD 1.5, drawn per dose) on the doses of
+  PODs 1 to 28; 0 on the monthly doses from POD 56. The paper reports only
+  medians and ranges of the 130 covariate sets, so the Day-1, Week-1 and
+  Month-1 panels depend on this assumption; the Month-3 and Month-6 panels
+  and Figure 3 do not.
+- **Monthly dosing** is simulated every 28 days after POD 28, matching the
+  POD 84 and POD 168 sampling visits.
+- **Figure 3 scenario.** The maintenance dose replaces the 10,000 IU dose from
+  POD 56 onward; the paper says only that the original data set was replicated
+  'with different dose levels'. Percentiles are from 200 subjects per dose and
+  the 1st percentile rests on two subjects, so it is noisy.
+- **Assay.** The model describes CMIA (Architect anti-HBs) titers. The paper
+  reports relative scaling factors for ELISA, ECLIA and RIA (Table 3) but no full
+  parameter sets for them, so only the CMIA model is provided.
+- **Negative clearance.** With SC's 4.35% CV, an individual SC below DC (which
+  would make the late clearance negative) needs a random effect more than four
+  standard deviations below zero; the model does not guard against it.

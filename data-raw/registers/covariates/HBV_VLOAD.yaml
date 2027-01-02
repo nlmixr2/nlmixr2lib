@@ -5,8 +5,9 @@ scope: general
 scope_qualifier: baseline plasma HBV DNA is the standard disease-burden covariate
   of chronic hepatitis B antiviral PK/PD and exposure-response analyses.
 units: copies/mL
-description: 'Baseline (pre-treatment) plasma hepatitis B virus DNA concentration,
-  measured by a quantitative nucleic-acid assay. Carried as the CONTINUOUS concentration
+description: 'Plasma hepatitis B virus DNA concentration, measured by a quantitative
+  nucleic-acid assay: a subject-level baseline (pre-treatment) value or a time-varying
+  record value. Carried as the CONTINUOUS concentration
   on the LINEAR scale even when a model consumes it log-transformed, so that the
   transform stays visible in `model()` rather than being baked into the dataset. The
   HBV member of the `<VIRUS>_VLOAD` family (`HIV_VLOAD`, `HCV_VLOAD`, `HEV_VLOAD`).
@@ -22,12 +23,17 @@ source_aliases:
   from: bullet
 example_models:
 - FDA_2014_entecavir_pd.R
+- Han_2017_hepatitisBImmunoglobulin.R
 notes: 'Reference: a subject-level baseline concentration. In the founding model it
   enters as the uncentred ratio `(log10(HBV_VLOAD) / ALT)^exponent` on the maximal
   HBV DNA decline. Mean baselines in the founding review were 8.7 log10 copies/mL
   (treatment-naive children) and 8.1 log10 copies/mL (treatment-naive adults). As
   for the rest of the family, never carry a log10 value in this column; `SARS_VLOAD`
   is the one member carried on the log10 scale. Distinct from `HBSAG_BL_LOG10`, the
-  baseline hepatitis B surface antigen (a protein marker, not viral DNA).'
+  baseline hepatitis B surface antigen (a protein marker, not viral DNA). Han 2017
+  carries it as a time-varying record value (the titer at each visit, measured before
+  and after liver transplantation): the value on each HBIG dose record sets the fraction
+  of that dose detected in plasma, `1 - HBV_VLOAD^hill / (vload50_fcentral^hill + HBV_VLOAD^hill)`,
+  with an undetectable titer coded 0.'
 gloss: canonical for baseline plasma hepatitis B virus DNA
 section: Infectious disease
