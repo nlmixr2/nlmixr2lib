@@ -237,6 +237,7 @@ typical_sim_nca <- dplyr::bind_rows(
   typical_t0,
   sim_typical |>
     dplyr::filter(!is.na(Cc), time > 0) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
     dplyr::select(id, time, Cc, cohort)
 ) |>
   dplyr::arrange(id, time)
@@ -271,10 +272,12 @@ knitr::kable(nca_typical_df,
 ```{r pknca-stochastic}
 sim_t0 <- subjects |>
   dplyr::transmute(id, time = 0, Cc = 0, cohort)
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca <- dplyr::bind_rows(
   sim_t0,
   sim |>
     dplyr::filter(!is.na(Cc), time > 0) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
     dplyr::select(id, time, Cc, cohort)
 ) |>
   dplyr::arrange(id, time)
