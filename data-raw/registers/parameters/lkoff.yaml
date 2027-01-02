@@ -2119,5 +2119,9 @@ former_names:
   now: koff_desensitized_triliganded_mbcd
   models: 1
   step: incoming-models
+- name: k_off_target
+  now: koff_target
+  models: 3
+  step: merged-after-naming
 gloss: canonical binding dissociation rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

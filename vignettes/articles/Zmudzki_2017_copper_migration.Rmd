@@ -1,0 +1,310 @@
+---
+title: "Copper toxicokinetics in migrating flour beetle lines (Zmudzki 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Copper toxicokinetics in migrating flour beetle lines (Zmudzki 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zmudzki, Hamda and Gibas-Tybur (2017) studied how migration between inbred
+lines of the flour beetle *Tribolium castaneum* affects copper (Cu)
+toxicokinetics. Beetles were selected for 25 generations in either a
+non-contaminated or a Cu-contaminated environment, then assigned to one of four
+migration regimes: no migrants (NM), 50% internal migrants from the same
+environment (IM50), or 20% / 50% external migrants from the other environment
+(EM20 / EM50). The eight resulting treatments (two selection environments x
+four migration regimes) were each followed through a 28-day intoxication phase
+on Cu-spiked medium (nominal 2000 mg/kg) and a 12-day elimination phase on
+control medium (4.95 mg/kg).
+
+The classic two-phase uptake/elimination model did not fit the data, so the
+authors proposed a **two-phase, four-stage** model. The intoxication phase is
+split into three stages -- stage 1 accumulation, stage 2 depuration and stage 3
+stabilization -- each with its own assimilation (`kA`) and elimination (`kE`)
+rate constant, separated by two subjectively demarcated breakpoints. The
+elimination phase is stage 4. Each stage follows the one-compartment equation of
+Atkins (1969):
+
+`d/dt(central) = kassim * cfood - kel * central`  (Eq. 1)
+
+whose closed form (Eq. 2) is
+`Ci(t) = Ci,tc * exp(-kE (t - tc)) + cfood * kA/kE * (1 - exp(-kE (t - tc)))`,
+with `Ci,tc` the concentration carried over from the previous stage and `tc`
+the breakpoint. `central` is the whole-body Cu concentration (mg/kg); there is
+no dose, and exposure enters through the fixed medium concentration `cfood`,
+which drops to the control value at the transfer on day 28.
+
+The eight treatments are packaged as eight model files sharing this structure:
+
+```{r model-list}
+models <- c(
+  "Zmudzki_2017_copper_nc_nm", "Zmudzki_2017_copper_nc_im50",
+  "Zmudzki_2017_copper_nc_em20", "Zmudzki_2017_copper_nc_em50",
+  "Zmudzki_2017_copper_cu_nm", "Zmudzki_2017_copper_cu_im50",
+  "Zmudzki_2017_copper_cu_em20", "Zmudzki_2017_copper_cu_em50"
+)
+env <- c(rep("Non-contaminated", 4), rep("Cu-contaminated", 4))
+mig <- rep(c("NM", "IM50", "EM20", "EM50"), 2)
+labels <- paste(env, mig)
+names(labels) <- models
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Zmudzki_2017_copper_nc_nm"))$reference`
+* Article: <https://doi.org/10.1007/s00128-017-2093-7> (open access)
+
+# Population
+
+`r rxode2::rxode(readModelDb("Zmudzki_2017_copper_nc_nm"))$description`
+
+Per treatment, 105 males were sampled in the pupa stage and followed through the
+two phases, three individuals per time point (gut voided 24 h before analysis).
+The medium Cu concentrations were measured as 2055.19 +/- 4.89 mg/kg (nominal
+2000) and 4.95 +/- 0.11 mg/kg (control). The models were fitted by least squares
+to the geometric-mean concentration at each sampling time in MATLAB R2012b. No
+between-animal variability or residual error was reported, so each model carries
+`addSd = fixed(0)` and has no random effects.
+
+# Source trace
+
+Eight models share one structure; only the eight rate constants, the two
+breakpoints and the initial concentration differ between them. The table below
+traces the shared quantities and the per-treatment values; the packaged values
+are the **used** values after the unit correction and transposition fix
+described in the Errata.
+
+| Quantity | Model / name | Value | Source |
+|---|---|---|---|
+| ODE, four stages | all | `kA*cfood - kE*CI`; constants step at t1, t2, day 28; cfood steps at day 28 | Eqs. 1-2 |
+| `cfood_uptake` (CE) | all | 2000 mg/kg (nominal) | Methods (measured 2055.19) |
+| `cfood_depur` (CE) | all | 4.95 mg/kg | Methods |
+| `tdepur` | all | 28 day | Methods (28-day intoxication phase) |
+| `tkchange` (t1), `tkchange_stabilization` (t2) | each | Fig. 2 dashed lines (sampling days) | Figure 2 |
+| `lc0` (C0) | each | Fig. 2 t0 point (22 mg/kg non-contaminated, 43 mg/kg Cu-contaminated) | Figure 2 |
+| `lkassim`..`lkel_depur` (kA1..kE4) | nc_* | as printed, kA x1000 | Table 1 |
+| `lkassim`..`lkel_depur` (kA1..kE4) | cu_* | as printed, kA x1000 | Table 2 |
+
+# Simulation
+
+There is no virtual cohort: the published fits are typical-value curves with no
+between-animal variability, so each model is solved once, deterministically. The
+observation grid includes every breakpoint and day 28 exactly, so the solver
+restarts at each step change.
+
+```{r solve}
+times <- sort(unique(c(seq(0, 40, by = 0.1), 2, 4, 6, 8, 12, 28)))
+
+solve_one <- function(nm) {
+  mod <- rxode2::rxode2(readModelDb(nm))
+  ev <- rxode2::et(time = times, cmt = "central")
+  sim <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  data.frame(time = sim$time, Cc = sim$Cc, model = nm, label = labels[[nm]])
+}
+
+sim <- do.call(rbind, lapply(models, solve_one))
+# no failed solves
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+## Figure 2 (copper kinetics in all eight treatments)
+
+```{r fig2, fig.width = 7, fig.height = 8}
+sim$label <- factor(sim$label, levels = labels[models])
+breaks <- data.frame(
+  label = factor(labels[models], levels = labels[models]),
+  t1 = c(4, 4, 2, 4, 2, 4, 2, 2),
+  t2 = c(8, 8, 8, 12, 8, 12, 6, 12)
+)
+ggplot(sim, aes(time, Cc)) +
+  geom_line() +
+  geom_vline(data = breaks, aes(xintercept = t1), linetype = "dashed") +
+  geom_vline(data = breaks, aes(xintercept = t2), linetype = "dashed") +
+  geom_vline(xintercept = 28, linewidth = 0.3) +
+  facet_wrap(~label, ncol = 2) +
+  labs(
+    x = "Exposure time (days)", y = "Cu concentration (mg/kg)",
+    caption = "Replicates Figure 2 of Zmudzki 2017 (model curves only; observed data not tabulated)."
+  )
+```
+
+# Validation
+
+PKNCA does not apply: there is no dose, and the quantity of interest is a body
+concentration driven by a medium concentration. The checks below follow the
+closed-form and figure-feature patterns used for the related Skip 2014 metal
+toxicokinetics models.
+
+## Agreement with the paper's exact solution (Eq. 2)
+
+Eq. 2 is the integrated solution of Eq. 1. The function below is written
+straight from Eq. 2 and evaluated with the same parameters as each packaged ODE
+solve, so any difference is numerical error and a tight bound applies. The
+parameter values are written here independently of the model files (kA already
+x1000; nc_im50 stage 1 transposition fixed).
+
+```{r closed-form}
+# Eq. 2, applied stage by stage. ka/ke are length-4 (stages 1-4); cfood is
+# 2000 during stages 1-3 and 4.95 during stage 4 (t > 28).
+ci_four_stage <- function(t, c0, t1, t2, ka, ke, ceu = 2000, ced = 4.95, td = 28) {
+  step <- function(ci0, cee, kA, kE, dt) {
+    ci0 * exp(-kE * dt) + cee * kA / kE * (1 - exp(-kE * dt))
+  }
+  ci_t1 <- step(c0, ceu, ka[1], ke[1], t1)
+  ci_t2 <- step(ci_t1, ceu, ka[2], ke[2], t2 - t1)
+  ci_td <- step(ci_t2, ceu, ka[3], ke[3], td - t2)
+  vapply(t, function(tt) {
+    if (tt <= t1) step(c0, ceu, ka[1], ke[1], tt)
+    else if (tt <= t2) step(ci_t1, ceu, ka[2], ke[2], tt - t1)
+    else if (tt <= td) step(ci_t2, ceu, ka[3], ke[3], tt - t2)
+    else step(ci_td, ced, ka[4], ke[4], tt - td)
+  }, numeric(1))
+}
+
+# Used values (kA x1000; nc_im50 stage-1 ka1/ke1 swapped). One row per model.
+pars <- list(
+  Zmudzki_2017_copper_nc_nm = list(c0 = 22, t1 = 4, t2 = 8,
+    ka = c(1.439e-5, 5.792e-6, 1.343e-5, 8.157e-4) * 1000, ke = c(1.146e-5, 0.297, 0.309, 0.122)),
+  Zmudzki_2017_copper_nc_im50 = list(c0 = 22, t1 = 4, t2 = 8,
+    ka = c(1.093e-5, 15.78e-6, 2.189e-6, 3.102e-7) * 1000, ke = c(13.14e-5, 0.589, 4.094e-2, 0.072)),
+  Zmudzki_2017_copper_nc_em20 = list(c0 = 22, t1 = 2, t2 = 8,
+    ka = c(1.612e-5, 2.239e-6, 8.425e-4, 9.908e-4) * 1000, ke = c(0.467e-5, 0.160, 21.61, 0.113)),
+  Zmudzki_2017_copper_nc_em50 = list(c0 = 22, t1 = 4, t2 = 12,
+    ka = c(1.562e-5, 6.308e-6, 6.042e-6, 8.116e-4) * 1000, ke = c(0.191, 0.214, 0.13, 0.118)),
+  Zmudzki_2017_copper_cu_nm = list(c0 = 43, t1 = 2, t2 = 8,
+    ka = c(2.752e-5, 2.024e-7, 1.468e-5, 2.467e-3) * 1000, ke = c(4.814e-6, 0.055, 0.263, 0.177)),
+  Zmudzki_2017_copper_cu_im50 = list(c0 = 43, t1 = 4, t2 = 12,
+    ka = c(1.261e-5, 2.024e-6, 1.041e-5, 5.038e-8) * 1000, ke = c(9.142e-2, 0.104, 0.214, 0.043)),
+  Zmudzki_2017_copper_cu_em20 = list(c0 = 43, t1 = 2, t2 = 6,
+    ka = c(1.846e-5, 1.874e-5, 9.098e-6, 5.298e-8) * 1000, ke = c(1.208e-5, 0.578, 0.206, 0.030)),
+  Zmudzki_2017_copper_cu_em50 = list(c0 = 43, t1 = 2, t2 = 12,
+    ka = c(1.325e-5, 1.483e-4, 8.577e-6, 4.175e-3) * 1000, ke = c(5.547e-6, 3.321, 0.181, 0.298))
+)
+
+cf_check <- do.call(rbind, lapply(models, function(nm) {
+  s <- sim[sim$model == nm, ]
+  p <- pars[[nm]]
+  ref <- ci_four_stage(s$time, p$c0, p$t1, p$t2, p$ka, p$ke)
+  data.frame(
+    model = labels[[nm]],
+    max_rel_error = max(abs(s$Cc - ref) / pmax(abs(ref), 1e-3))
+  )
+}))
+knitr::kable(cf_check, digits = 8)
+
+stopifnot(all(cf_check$max_rel_error < 1e-4))
+```
+
+## Features read from Figure 2
+
+The paper tabulates neither the observed data nor the curve features. The
+stage-3 stabilization plateau (read near day 26) and the day-36 elimination-phase
+value were read by eye from Figure 2 and are approximate. The stage-3 plateau is
+the clearest structural signature -- it is set by `cfood * kA3 / kE3` and a
+mis-transcribed rate constant would move it far more than the reading error.
+
+```{r figure-features}
+at_time <- function(nm, t) {
+  s <- sim[sim$model == nm, ]
+  s$Cc[which.min(abs(s$time - t))]
+}
+
+fig_plateau <- c(88, 85, 80, 88, 112, 96, 88, 95)
+fig_d36 <- c(55, 52, 62, 58, 80, 70, 68, 68)
+
+feat <- data.frame(
+  Treatment = labels[models],
+  stage3_sim = vapply(models, at_time, numeric(1), t = 26),
+  stage3_fig = fig_plateau,
+  d36_sim = vapply(models, at_time, numeric(1), t = 36),
+  d36_fig = fig_d36
+) |>
+  mutate(
+    stage3_pct = 100 * (stage3_sim - stage3_fig) / stage3_fig,
+    d36_pct = 100 * (d36_sim - d36_fig) / d36_fig
+  )
+
+feat |>
+  rename(
+    "Stage 3 (sim)" = stage3_sim, "Stage 3 (fig)" = stage3_fig,
+    "Day 36 (sim)" = d36_sim, "Day 36 (fig)" = d36_fig,
+    "Stage 3 % diff" = stage3_pct, "Day 36 % diff" = d36_pct
+  ) |>
+  knitr::kable(digits = 1)
+
+# The stage-3 plateau and day-36 value match across all eight treatments; both
+# depend on the rate constants and breakpoints actually encoded.
+stopifnot(all(abs(feat$stage3_pct) < 8))
+stopifnot(all(abs(feat$d36_pct) < 12))
+```
+
+# Assumptions and deviations / Errata
+
+The published Tables 1-2 and Figure 2 contain several internal inconsistencies.
+Following the standing maintainer ruling for this extraction, the models
+reproduce the authors' **reported parameters** with two corrections that are
+forced by the paper's own equation and figure; every change is listed here with
+the printed value, the value used, and the evidence.
+
+* **Assimilation-constant unit correction (all 32 kA values, x1000).** As
+  printed, every `ka` in Tables 1-2 is of order 1e-5 to 1e-6 /day. With Eq. 1 in
+  mg/kg and `cfood = 2000`, those values give essentially no uptake (stage-3
+  plateau `cfood * kA3 / kE3` of order 0.08 mg/kg instead of the 78-112 mg/kg
+  plateaus in Figure 2). Multiplying every `ka` by exactly 1000 -- equivalent to
+  the MATLAB fit having used `cfood` in ug/kg (2e6 and 4950) -- reproduces all
+  eight Figure 2 stage-3 plateaus to within ~2 mg/kg. *Printed:* e.g. nc_nm
+  kA3 = 1.343e-5. *Used:* 1.343e-2. *Evidence:* Figure 2 plateaus; the closed-form
+  and figure-feature checks above.
+* **nc_im50 stage 1: kA1 and kE1 transposed (Table 1).** Table 1 prints
+  nc_im50 kA1 = 13.14e-5 (CI 0-0.199) and kE1 = 1.093e-5
+  (CI 5.331e-6 - 1.654e-5). The confidence-interval shapes are swapped relative
+  to every other stage-1 entry (the 0-0.199 interval matches the other kE1
+  entries, the 5e-6 - 1.6e-5 interval matches the other kA1 entries), and as
+  printed (after x1000) stage 1 shoots to ~1070 mg/kg against Figure 2's ~108.
+  *Printed:* kA1 = 13.14e-5, kE1 = 1.093e-5. *Used:* kA1 = 1.093e-5 x1000 =
+  0.01093, kE1 = 13.14e-5 = 1.314e-4. *Evidence:* the swapped pair reproduces
+  Figure 2 (nc_im50) across all four stages to < 1 mg/kg.
+* **C0 and breakpoints are figure-only.** Neither the initial concentration C0
+  nor the breakpoints t1, t2 are tabulated. The breakpoints were read from the
+  vertical dashed lines in Figure 2 (they fall on exact sampling days: t1/t2 =
+  4/8, 4/8, 2/8, 4/12 for nc NM/IM50/EM20/EM50 and 2/8, 4/12, 2/6, 2/12 for cu;
+  four stage-2 durations are confirmed in the Results text). C0 was taken as the
+  selection-environment baseline body burden read from the Figure 2 t0 points
+  (~22 mg/kg for the non-contaminated lines, ~43 mg/kg for the Cu-contaminated
+  lines).
+* **Residual Figure 2 discrepancies left as the authors reported (not tuned).**
+  Three treatments show a gap between the reported parameters and Figure 2 that
+  the corrections above do not resolve; the reported parameters are kept and the
+  gap is documented rather than fitted away:
+  * *nc_nm:* the Figure 2 NM panel is a pixel duplicate of the IM50 panel, so
+    nc_nm's own fitted curve is not shown. The packaged nc_nm parameters (Table 1
+    NM) give a stage-1 peak of ~137 mg/kg, which cannot be checked against the
+    figure. Its stage-3 plateau and elimination phase match Figure 2.
+  * *nc_em20:* with Table 1 EM20 kA1 = 1.612e-5 (x1000) and C0 = 22, stage 1
+    reaches ~86 mg/kg against Figure 2's ~102; stage 2 onward (from the breakpoint
+    value) matches.
+  * *cu_nm:* the stage-1 peak reaches ~153 mg/kg against Figure 2's ~165, a
+    consequence of the figure-read C0; the stage-3 plateau and elimination match.
+* **No residual error or between-animal variability.** The paper fits
+  geometric-mean concentrations by least squares and reports neither. The very
+  wide 95% confidence intervals of the stage-1 and stage-3 constants (Tables 1-2)
+  are not encoded.
+* **Breakpoints are step changes in continuous time.** The paper's closed forms
+  switch exactly at t1, t2 and day 28; the models do the same with `if`
+  statements on `t`, and the closed-form check above confirms the two agree.
+  `tkchange`, `tkchange_stabilization` and `tdepur` are figure/design values, so
+  all three are `fixed()`.
+* **Observed data not reproduced.** Figure 2 shows the observed geometric means,
+  but the paper does not tabulate them, and they were not digitised. The figure
+  above reproduces only the model curves.

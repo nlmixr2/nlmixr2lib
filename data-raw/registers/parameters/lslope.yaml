@@ -1005,5 +1005,45 @@ former_names:
   now: slope_kdeath_arrested_carboplatin
   models: 1
   step: incoming-models
+- name: beta1_dancing
+  now: slope_dancing
+  models: 1
+  step: merged-after-naming
+- name: beta1_exercise
+  now: slope_exercise
+  models: 2
+  step: merged-after-naming
+- name: beta1_multicomponent
+  now: slope_multicomponent
+  models: 1
+  step: merged-after-naming
+- name: beta1_taichi
+  now: slope_taichi
+  models: 1
+  step: merged-after-naming
+- name: beta1_walking
+  now: slope_walking
+  models: 1
+  step: merged-after-naming
+- name: beta1_yoga
+  now: slope_yoga
+  models: 1
+  step: merged-after-naming
+- name: fapHslope
+  now: slope_ph_fa
+  models: 1
+  step: merged-after-naming
+- name: sigma_long
+  now: slope_crossreactivity_long
+  models: 1
+  step: merged-after-naming
+- name: sigma_short
+  now: slope_crossreactivity_short
+  models: 1
+  step: merged-after-naming
+- name: tau_imprint
+  now: slope_imprint
+  models: 1
+  step: merged-after-naming
 gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
 section: Paper-named mechanistic parameters

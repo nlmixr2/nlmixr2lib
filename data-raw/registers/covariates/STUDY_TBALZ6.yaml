@@ -1,0 +1,24 @@
+names:
+- STUDY_TBALZ6
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant enrolled in TRAILBLAZER-ALZ 6 (NCT05738486), the phase
+  3 donanemab study randomising early symptomatic Alzheimer's disease participants
+  1:1:1:1 to the standard dosing regimen or one of three alternative titrations (modified,
+  dose skipping, Cmax); 0 = participant of any other donanemab study pooled in the
+  same analysis (phase 1b, TRAILBLAZER-ALZ, TRAILBLAZER-EXT, TRAILBLAZER-ALZ 2). Time-fixed
+  per subject.
+reference_category: 0 (other donanemab studies).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the study covariate of Gueorguieva 2026 (Methods lists study among
+    the pre-defined covariates; Table 3 row ''TRAILBLAZER-ALZ 6 amyloid baseline'').'
+  from: bullet
+example_models: Gueorguieva_2026_donanemab_amyloid.R
+notes: In the founding model the indicator selects a separate typical baseline amyloid
+  plaque (83.6 Centiloids vs 94.4 in the other studies), so `tbalz6` is also the stratum
+  level of `lrbase_tbalz6`. Named with the `TBALZ` token for the TRAILBLAZER-ALZ programme
+  so that the trial number cannot collide with another sponsor's study 6.
+gloss: canonical for TRAILBLAZER-ALZ 6 donanemab study indicator
+section: Formulation / assay / study

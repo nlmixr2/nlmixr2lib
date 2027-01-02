@@ -17,5 +17,9 @@ former_names:
   now: target_total
   models: 1
   step: incoming-models
+- name: total_target
+  now: target_total
+  models: 1
+  step: merged-after-naming
 gloss: canonical total target compartment
 section: Standard drug-disposition compartments

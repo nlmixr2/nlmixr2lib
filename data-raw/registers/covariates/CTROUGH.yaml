@@ -203,6 +203,16 @@ example_models:
 - Franz_2018_everolimus_seizure_frequency.R
 - Franz_2018_everolimus_stomatitis.R
 - Franz_2018_everolimus_infection.R
+- FDA_2014_omalizumab_iss7.R
+- FDA_2014_omalizumab_uas7.R
+- FDA_2019_ustekinumab_w8_clinrem_us.R
+- FDA_2019_ustekinumab_w8_clinresp.R
+- FDA_2019_ustekinumab_w8_endoimp.R
+- FDA_2019_ustekinumab_w44_clinrem_us.R
+- FDA_2019_ustekinumab_w44_clinrem_global.R
+- FDA_2019_ustekinumab_w44_clinrem_fda.R
+- FDA_2019_ustekinumab_w44_clinresp.R
+- FDA_2019_ustekinumab_w44_endoimp.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and

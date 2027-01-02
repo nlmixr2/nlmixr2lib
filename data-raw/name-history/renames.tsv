@@ -24132,3 +24132,145 @@ greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvl_drug	reflection_vascul
 greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvl_sbcma	reflection_vascular_large_pore_sbcma	Large-pore vascular reflection coefficient (shed BCMA)
 greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvs_drug	reflection_vascular_small_pore_drug	Small-pore vascular reflection coefficient (antibody drug)
 greek-fused		Yoneyama_2022_PF06863135_qsp	parameter	sigvs_sbcma	reflection_vascular_small_pore_sbcma	Small-pore vascular reflection coefficient (shed BCMA)
+merged-after-naming		FDA_2014_omalizumab_tmdd	parameter	lp_ige	lkprod_ige	zero-order IgE production rate; Hayashi_2007_omalizumab names it lkprod_ige
+merged-after-naming		FDA_2014_omalizumab_tmdd	parameter	lkd0	lkd_omalizumab_ige_ref	kd <- kd0 * (xt/et)^alpha: the omalizumab-IgE dissociation constant at the reference ratio, as in Hayashi_2007_omalizumab
+merged-after-naming		FDA_2014_omalizumab_tmdd	parameter	alpha_kd	pow_kd_omalizumab_ige_ratio	kd <- kd0 * (xt/et)^alpha: exponent of the omalizumab:IgE ratio on Kd, as in Hayashi_2007_omalizumab
+merged-after-naming		FDA_2014_omalizumab_tmdd	state	total_target	target_total	binding state in full and last
+merged-after-naming		FDA_2014_omalizumab_tmdd	output	totalIgE	IgE_total	binding state in full and last
+merged-after-naming		FDA_2014_omalizumab_tmdd	output	freeIgE	IgE_unbound	binding state in full and last; unbound, not free
+merged-after-naming		Gueorguieva_2026_donanemab_cdrsb	parameter	lshape	lshape_richards	d/dt(cdrsb) <- kprog*cdrsb*(1-(cdrsb/max)^shape): the Richards shape, as in Conrado_2014_alzheimer and Bhagunde_2026_lecanemab_cdrsb
+merged-after-naming		Gueorguieva_2026_donanemab_cdrsb	parameter	ltau	lprecision_cdrsb	Beta(p*tau, (1-p)*tau): precision of the beta distribution of CDR-SB/18, as in Bhagunde_2026_lecanemab_cdrsb
+merged-after-naming		Cheng_2026_exercise_bdnf_mbma	parameter	beta1_exercise	slope_exercise	smd <- beta1*dose + beta2*dose^2: linear coefficient of the dose-response
+merged-after-naming		Cheng_2026_exercise_bdnf_mbma	parameter	beta2_exercise	slope2_exercise	smd <- beta1*dose + beta2*dose^2: quadratic coefficient, as slope2_<x> elsewhere
+merged-after-naming		Cheng_2026_exercise_depression_mbma	parameter	beta1_exercise	slope_exercise	smd <- beta1*dose + beta2*dose^2: linear coefficient of the dose-response
+merged-after-naming		Cheng_2026_exercise_depression_mbma	parameter	beta2_exercise	slope2_exercise	smd <- beta1*dose + beta2*dose^2: quadratic coefficient, as slope2_<x> elsewhere
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_dancing	slope_dancing	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_dancing	slope2_dancing	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_multicomponent	slope_multicomponent	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_multicomponent	slope2_multicomponent	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_taichi	slope_taichi	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_taichi	slope2_taichi	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_walking	slope_walking	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_walking	slope2_walking	quadratic coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta1_yoga	slope_yoga	linear coefficient of that modality's dose-response
+merged-after-naming		Cheng_2026_exercise_depression_modality_mbma	parameter	beta2_yoga	slope2_yoga	quadratic coefficient of that modality's dose-response
+merged-after-naming		OReilly_2026_norovirus	parameter	mu_long	boost_long	f(ab_long) <- s_k*mu_long*d_long: long-term antibody boost per infection
+merged-after-naming		OReilly_2026_norovirus	parameter	mu_short	boost_short	f(ab_short) <- s_k*mu_short*d_short: short-term antibody boost per infection
+merged-after-naming		OReilly_2026_norovirus	parameter	sigma_long	slope_crossreactivity_long	d_long <- exp(-sigma_long*distance): decline of the log boost per unit of antigenic distance
+merged-after-naming		OReilly_2026_norovirus	parameter	sigma_short	slope_crossreactivity_short	d_short <- exp(-sigma_short*distance): decline of the log boost per unit of antigenic distance
+merged-after-naming		OReilly_2026_norovirus	parameter	tau_imprint	slope_imprint	s_k <- max(0, 1 - tau*n_prior): proportional decrease of the boost per earlier infection; not a time
+merged-after-naming		OReilly_2026_norovirus	state	ab_long	antibody_long	antibody spelled out, as the antibody states elsewhere
+merged-after-naming		OReilly_2026_norovirus	state	ab_short	antibody_short	antibody spelled out, as the antibody states elsewhere
+merged-after-naming		Shen_2026_ad5ncov_ba1	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_ba1	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Shen_2026_ad5ncov_ba45	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_ba45	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Shen_2026_ad5ncov_delta	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_delta	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Shen_2026_ad5ncov_prototype	parameter	bint	rbase	log10 titer at t = 0 with all covariates 0: the baseline response
+merged-after-naming		Shen_2026_ad5ncov_prototype	parameter	bslope	pow_time	slope of log10 titer on log10(t + offset): the power-law exponent of time
+merged-after-naming		Knopp_2026_nicotine	parameter	fa0	fa_min	fa <- fa0 + faspan/(1+exp(-slope*(pH-pH50))): lower asymptote of the fraction absorbed
+merged-after-naming		Knopp_2026_nicotine	parameter	faspan	fa_span	span of the fraction absorbed between its asymptotes
+merged-after-naming		Knopp_2026_nicotine	parameter	fapHslope	slope_ph_fa	logistic slope of the fraction absorbed on buccal pH
+merged-after-naming		Knopp_2026_nicotine	parameter	fapH50	ph50_fa	buccal pH at the half-maximal fraction absorbed
+merged-after-naming		Porcari_2026_pyruvate_mouse	parameter	lkmet	lkmet_pyruvate_lactate	d/dt(lactate) <- kmet*pyruvate: conversion constants are kmet_<from>_<to>
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_blood1	blood1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_blood2	blood2_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_liver1	liver1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_liver2	liver2_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_st0	soft_tissue0_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_st1	soft_tissue1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_skeleton1	skeleton1_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_skeleton2	skeleton2_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_kidney	kidney_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_upath	urinary_path_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_urine	urine_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	am_faeces	faeces_americium	place then species; americium spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_blood	blood_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_blood	blood_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_ecf_fast	ecf_fast_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_ecf_fast	ecf_fast_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_ecf_slow	ecf_slow_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_ecf_slow	ecf_slow_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_hep	hepatocytes_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_hep	hepatocytes_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_ubladder	urinary_bladder_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_ubladder	urinary_bladder_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_urine	urine_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_urine	urine_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	dtpa_faeces	faeces_dtpa	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	state	chel_faeces	faeces_chelate	place then species; chelate spelled out
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_liv1	k_blood1_liver1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_b2	k_blood1_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_st0	k_blood1_soft_tissue0_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_sk1	k_blood1_skeleton1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_kidney	k_blood1_kidney_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b1_up	k_blood1_urinary_path_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_b1	k_blood2_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_liv1	k_blood2_liver1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_st0	k_blood2_soft_tissue0_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_sk1	k_blood2_skeleton1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_b2_up	k_blood2_urinary_path_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_liv1_b1	k_liver1_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_liv1_liv2	k_liver1_liver2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_liv2_fae	k_liver2_faeces_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st0_b1	k_soft_tissue0_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st0_b2	k_soft_tissue0_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st0_st1	k_soft_tissue0_soft_tissue1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_st1_b2	k_soft_tissue1_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_sk1_b1	k_skeleton1_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_sk1_sk2	k_skeleton1_skeleton2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_kidney_b1	k_kidney_blood1_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_kidney_b2	k_kidney_blood2_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_am_up_ur	k_urinary_path_urine_americium	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_bl_ub	k_blood_urinary_bladder_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_bl_eff	k_blood_ecf_fast_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_eff_bl	k_ecf_fast_blood_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_eff_esl	k_ecf_fast_ecf_slow_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_eff_hepatic	k_ecf_fast_hepatocytes_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_esl_bl	k_ecf_slow_blood_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_hepatic_fae	k_hepatocytes_faeces_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	k_dtpa_ub_ur	k_urinary_bladder_urine_dtpa	transfer constant from-then-to, then species; compartments spelled as the states
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	kr1	kchelation_liver1_ecf_slow	chel1 <- kr1*am_liver1*dtpa_ecf_slow: chelation of liver-1 americium by slow-ECF DTPA
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	kr2	kchelation_kidney_blood	chel2 <- kr2*am_kidney*dtpa_blood: chelation of kidney americium by blood DTPA
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	parameter	kr3	kchelation_liver1_hepatocytes	chel3 <- kr3*am_liver1*dtpa_hep: chelation of liver-1 americium by hepatocyte DTPA
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_plasma_pct	plasma_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_liver_pct	liver_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_skeleton_pct	skeleton_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_kidney_pct	kidney_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_urine_pct	urine_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	am_faeces_pct	faeces_americium_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	dtpa_urine_pct	urine_dtpa_pct	place then species
+merged-after-naming		Kastl_2023_dtpa_rat_qsp	model variable	dtpa_blood_pct	blood_dtpa_pct	place then species
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	eps_unbound	void_frac_unbound	tumour interstitial void fraction for unbound drug, as void_frac elsewhere
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	eps_albumin	void_frac_albumin	tumour interstitial void fraction for albumin-bound drug
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	d_unbound	diffusivity_unbound	interstitial diffusivity, as diffusivity_<x> elsewhere; a bare d_ says nothing
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	d_albumin	diffusivity_albumin	interstitial diffusivity of albumin-bound drug
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	p_unbound	permeability_unbound	vascular permeability, as permeability_<x> elsewhere; p_ reads as the registered p
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	p_albumin	permeability_albumin	vascular permeability of albumin-bound drug
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	r_cap	r_capillary	capillary radius, as the other Krogh-cylinder models name it
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	k_bind_target	kon_target	second-order drug-target association constant: the kon_ family
+merged-after-naming		Ng_2022_dabrafenib_mouse_qsp	parameter	k_off_target	koff_target	drug-target dissociation constant: the koff_ family
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	eps_unbound	void_frac_unbound	tumour interstitial void fraction for unbound drug, as void_frac elsewhere
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	eps_albumin	void_frac_albumin	tumour interstitial void fraction for albumin-bound drug
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	d_unbound	diffusivity_unbound	interstitial diffusivity, as diffusivity_<x> elsewhere; a bare d_ says nothing
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	d_albumin	diffusivity_albumin	interstitial diffusivity of albumin-bound drug
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	p_unbound	permeability_unbound	vascular permeability, as permeability_<x> elsewhere; p_ reads as the registered p
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	p_albumin	permeability_albumin	vascular permeability of albumin-bound drug
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	r_cap	r_capillary	capillary radius, as the other Krogh-cylinder models name it
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	k_bind_target	kon_target	second-order drug-target association constant: the kon_ family
+merged-after-naming		Ng_2022_dabSiR_mouse_qsp	parameter	k_off_target	koff_target	drug-target dissociation constant: the koff_ family
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	eps_unbound	void_frac_unbound	tumour interstitial void fraction for unbound drug, as void_frac elsewhere
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	eps_albumin	void_frac_albumin	tumour interstitial void fraction for albumin-bound drug
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	d_unbound	diffusivity_unbound	interstitial diffusivity, as diffusivity_<x> elsewhere; a bare d_ says nothing
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	d_albumin	diffusivity_albumin	interstitial diffusivity of albumin-bound drug
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	p_unbound	permeability_unbound	vascular permeability, as permeability_<x> elsewhere; p_ reads as the registered p
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	p_albumin	permeability_albumin	vascular permeability of albumin-bound drug
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	r_cap	r_capillary	capillary radius, as the other Krogh-cylinder models name it
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	k_bind_target	kon_target	second-order drug-target association constant: the kon_ family
+merged-after-naming		Ng_2022_encorafenib_mouse_qsp	parameter	k_off_target	koff_target	drug-target dissociation constant: the koff_ family
+merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	ldelta	lkdeath_infected	d/dt(infected) <- ... - delta*infected: death rate of infected cells
+merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	rho_recomb	f_recombination_site	rl <- rho*l: crossovers per nucleotide position, as in the Arora 2009 models (same value)
+merged-after-naming		Suryavanshi_2007_hiv_recombination_qsp	parameter	k_inf0	kinfect	phi <- k0*target*virus: second-order infection rate constant
+merged-after-naming		Li_2017_crystalloid_sheep	parameter	k10	kel	d/dt(central) <- ... - k10*central: the elimination rate constant from the central compartment, which the library names kel
+merged-after-naming		Li_2017_crystalloid_sheep	parameter	kb	kel_background	background first-order loss from the central compartment, in parallel with kel; a bare kb has meant bile, bone and elimination constants elsewhere

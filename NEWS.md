@@ -4,6 +4,62 @@
 
 - Add Pedder 2019 time-course model-based network meta-analysis of WOMAC pain for 28 osteoarthritis treatments (`Pedder_2019_osteoarthritis_womacpain_mbma`, [doi:10.1002/jrsm.1351](https://doi.org/10.1002/jrsm.1351)) -- study arms of 23 placebo-controlled osteoarthritis trials.
 
+- Add Suryavanshi & Dixit 2007 (`Suryavanshi_2007_hiv_recombination_qsp`, doi:10.1371/journal.pcbi.0030205) in vitro HIV-1 multiple-infection and recombination QSP model encoded via `rxode2` 1D method-of-lines PDE `grid()` on the transformed CD4 down-modulation age coordinate (requires an `rxode2` release with PDE support).
+
+- Add Ng 2022 dabrafenib, dab-SiR and encorafenib Krogh-cylinder tumor-penetration QSP models ([doi:10.1126/sciadv.abl6339](https://doi.org/10.1126/sciadv.abl6339)) -- mouse BRAF V600E solid tumor xenograft and allograft models.
+
+- Add FDA 2014 (BLA 103976 SUPPL-5211) omalizumab target-mediated PK/PD model and week-12 itch-score and complete-UAS7-response exposure-response models, all fitted by the sponsor (`FDA_2014_omalizumab_tmdd`, `FDA_2014_omalizumab_iss7`, `FDA_2014_omalizumab_uas7`; [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2014/103976Orig1s5211.pdf); PK/PD model also in [doi:10.1002/psp4.12953](https://doi.org/10.1002/psp4.12953)) -- adolescents and adults with chronic idiopathic urticaria (registers `ANTIFCERI_POS`, `SCORE_ISS7`, `iss7cfb`, `prob_uas7_complete`).
+
+- Add FDA 2019 ustekinumab population PK (the sponsor's model) and Week-8 and Week-44 exposure-response models for clinical remission, clinical response and endoscopic healing (seven fitted by the sponsor, one by the FDA reviewer), from the [Multidisciplinary Review of BLA 761044 SUPPL-3](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2021/761044Orig1s003.pdf) -- adults with moderately to severely active ulcerative colitis (UNIFI).
+
+- Add FDA 2019 nasal glucagon (BAQSIMI) sponsor population PK / glucose indirect-response PD model (`FDA_2019_glucagon_pkpd`) and adult dose-response Emax model (`FDA_2019_glucagon_dr`), from the [NDA 210134 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/480_210134%20glucagon%20clinpharm%20prea.pdf) -- paediatric and adult patients with type 1 / type 2 diabetes (registers `GLU_BL`, `kout_exp_famp`, `kout_exp_thalf`, `glucosecfb`).
+
+- Add Kastl 2023 DTPA decorporation of americium ([doi:10.1007/s00411-023-01046-z](https://doi.org/10.1007/s00411-023-01046-z)) -- radiation-protection biokinetic QSP model in male Sprague-Dawley rats.
+
+- Add Shen 2026 Ad5-nCoV and CoronaVac booster neutralizing-antibody waning, power-law models for the prototype, Delta, Omicron BA.1 and BA.4/5 titers ([doi:10.1080/21645515.2026.2614833](https://doi.org/10.1080/21645515.2026.2614833)) -- adults in China primed with two doses of CoronaVac.
+
+- Add Porcari 2026 hyperpolarized [1-13C]pyruvate to lactate kinetics ([doi:10.1002/mrm.70175](https://doi.org/10.1002/mrm.70175)) -- healthy female BALB/cJ mouse brain, 15-120 s IV infusions.
+
+- Add Luo 2026 hepatitis B vaccine anti-HBs decline after a single 60 ug booster ([doi:10.3390/vaccines14040345](https://doi.org/10.3390/vaccines14040345)) -- Chinese university students seronegative for all five HBV markers.
+
+- Add Suzuki 2026 anti-ARS autoantibody titer model ([doi:10.1002/acr2.90079](https://doi.org/10.1002/acr2.90079)) -- treated Japanese adults with antisynthetase syndrome, isolated vs multiple organ involvement.
+
+- Add Knopp 2026 nicotine ([doi:10.1038/s41598-026-53537-w](https://doi.org/10.1038/s41598-026-53537-w)) -- healthy adult exclusive cigarette smokers using oral nicotine pouches; an in vitro-to-clinical buccal absorption predictor driven by in vitro dissolution and saliva pH.
+
+- `checkModelConventions()` now accepts a single algebraic observation output
+  that the model declares in `paper_specific_compartments` (or matches with
+  `paper_specific_compartment_pattern`), as it already did for ODE states.
+
+- Add Cheng 2026 exercise-dose MBMA of BDNF and depressive symptoms (`Cheng_2026_exercise_bdnf_mbma`, `Cheng_2026_exercise_depression_mbma`, `Cheng_2026_exercise_depression_modality_mbma`; [doi:10.1371/journal.pone.0358178](https://doi.org/10.1371/journal.pone.0358178)) -- adults aged 50 years or older with mild cognitive impairment.
+
+- Add Sbarra 2026 tetanus antitoxin IgG waning model ([doi:10.1093/infdis/jiag255](https://doi.org/10.1093/infdis/jiag255)) -- Ugandan children aged 6 months to 10 years, with faster antibody decay in the high-malaria-transmission district.
+
+- Add O'Reilly 2026 norovirus GII.4 multi-variant antibody kinetics ([doi:10.1371/journal.ppat.1014059](https://doi.org/10.1371/journal.ppat.1014059)) -- English children aged 8 months to 7 years, cross-sectional serology 2007-2012.
+
+- Add Gueorguieva 2026 donanemab PK, amyloid-plaque exposure-response and CDR-SB disease-progression models ([doi:10.1002/alz.72066](https://doi.org/10.1002/alz.72066)) -- adults with early symptomatic Alzheimer's disease (registers `STUDY_TBALZ6`).
+
+- Add M Alex 2026 central vs obstructive sleep apnea classifier (`MAlex_2026_sleepApnea_csa_mechanistic` and `MAlex_2026_sleepApnea_csa_final`, [doi:10.1093/sleep/zsag202](https://doi.org/10.1093/sleep/zsag202)) -- adults with heart failure with reduced ejection fraction and sleep apnea (registers `prob_central_sleep_apnea`; eight `SLEEP_`-prefixed polysomnographic trait covariates).
+
+- Add Kristensen 2026 insulin icodec ([doi:10.1007/s40262-026-01710-9](https://doi.org/10.1007/s40262-026-01710-9)) -- adults with type 1 or type 2 diabetes on once-weekly icodec in the phase II and ONWARDS 2, 3, 4 and 6 trials.
+
+- Add Frazee 2014 vancomycin steady-state trough regressions on creatinine, cystatin C and eGFR ([doi:10.1186/cc13899](https://doi.org/10.1186/cc13899)) -- hospitalized adults on scheduled intravenous vancomycin.
+
+- Add Krishna 2016 omarigliptin DPP-4 inhibition and concentration-QTcF models (`Krishna_2016_omarigliptin_dpp4`, `Krishna_2016_omarigliptin_QTcF`; [doi:10.1002/jcph.773](https://doi.org/10.1002/jcph.773)) -- healthy men after single oral doses.
+
+- Add Jayakumar 2016 rifapentine exposure-response model for the sputum Xpert MTB/RIF cycle threshold ([doi:10.1128/JCM.01313-16](https://doi.org/10.1128/JCM.01313-16)) -- adults with smear-positive pulmonary tuberculosis (TBTC Study 29X).
+
+- Add Wu 2016 GSK2647544 population PK and Lp-PLA2 inhibition PK/PD model (`Wu_2016_GSK2647544`, [doi:10.5414/CP202565](https://doi.org/10.5414/CP202565)) -- healthy male volunteers.
+
+- Add Li 2017 two-volume crystalloid fluid volume-kinetic model in septic sheep (`Li_2017_crystalloid_sheep`, [PLoS One 12(2):e0172361](https://doi.org/10.1371/journal.pone.0172361)) -- 25 anaesthetised septic sheep given 20 mL/kg Ringer's lactate over 30 min with one of five vasoactive drugs, with graded adrenergic alpha1-/beta1-receptor-stimulation scores (`SCORE_ADRENERGIC_ALPHA1`, `SCORE_ADRENERGIC_BETA1`, now general scope) as covariates on the micro-rate constants and a coupled Emax stroke-volume sub-model (registers bare parameters `k10` and `kb`).
+
+- Add Mollard 2017 bevacizumab + paclitaxel tumor growth models in mice with constant (schedule-dependent) and dynamic quality of the vasculature (`Mollard_2017_bevacizumab_paclitaxel_staticq_mouse`, `Mollard_2017_bevacizumab_paclitaxel_dynamicq_mouse`, [doi:10.18632/oncotarget.15484](https://doi.org/10.18632/oncotarget.15484)).
+
+- Add Cento 2017 HCV RNA viral-kinetic, ALT decline and ALT-normalisation Cox models under all-oral DAA and telaprevir + pegIFN regimens (`Cento_2017_hcv_viral_kinetics`, `Cento_2017_hcv_alt`, `Cento_2017_hcv_alt_normalization_pegifn`, `Cento_2017_hcv_alt_normalization_ns5a`; [doi:10.1371/journal.pone.0177352](https://doi.org/10.1371/journal.pone.0177352)) -- adults with genotype-1 HCV and cirrhosis.
+
+- Add Zmudzki 2017 copper toxicokinetics in the flour beetle *Tribolium castaneum* ([doi:10.1007/s00128-017-2093-7](https://doi.org/10.1007/s00128-017-2093-7)) -- eight two-phase four-stage models across two selection environments and four migration regimes (registers `tkchange`).
+
+- Add Yeung 2025 indomethacin popPK re-estimates and exposure-response models for IVH, PDA and urine output ([doi:10.1111/cts.70251](https://doi.org/10.1111/cts.70251)) -- preterm neonates in two US neonatal intensive care units.
+
 - Add FDA 2015 rufinamide steady-state population PK model fitted by the sponsor (`FDA_2015_rufinamide`, [sNDA 201367 Supplement 003 Clinical Pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201367%20rufinamide%20clinpharm%20bpca.pdf); also [doi:10.1016/j.ejpn.2015.12.015](https://doi.org/10.1016/j.ejpn.2015.12.015)) -- patients aged 1-35 years with Lennox-Gastaut syndrome.
 
 - Add FDA 2003 omalizumab-IgE binding population PK/PD model fitted by the sponsor (`FDA_2003_omalizumab`, BLA 103976/S-5149 [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/103976s5149_Omalizumab_ClinPharm_PREA.pdf)) -- children 6 to under 12 years, adolescents and adults with allergic asthma, and healthy atopic adults.
