@@ -1,0 +1,23 @@
+names:
+- pyroglu
+role: The form of a therapeutic IgG whose heavy-chain N-terminal glutamate or glutamine
+  has cyclized to pyroglutamate. The cyclization is a non-enzymatic first-order reaction
+  in vivo, so the unmodified form converts to the pyroglutamate form in every compartment,
+  and the administered drug product already carries a batch-specific pyroglutamate
+  fraction. Carries `central_pyroglu`, `peripheral1_pyroglu`, the formation rate constant
+  `kmet_pyroglu`, the dose fraction `fdose_pyroglu`, `Cc_pyroglu` and the relative
+  level `pct_pyroglu` (percent of total antibody).
+source_aliases:
+- alias: PyroE
+  note: '`PyroE`, `CPyroE`, `PPyroE` -- Xu 2019 Results, ''Modeling the subject exposure
+    to the MAB1 PQAs in the single-dose study''.'
+  from: bullet
+example_models:
+- Xu_2019_MAB1_single_dose_cyno.R
+- Xu_2019_MAB1_multiple_dose_cyno.R
+notes: The modification does not change clearance in the founding models, so the pyroglutamate
+  form shares the disposition of the total antibody. Distinct from [[deamid]], which
+  is an asparagine side-chain modification, and from [[man5]], which is a glycoform
+  present only in the dosed material and not formed in vivo.
+gloss: canonical N-terminal pyroglutamate antibody variant suffix
+section: Therapeutic-antibody quality-attribute (post-translational variant) suffixes

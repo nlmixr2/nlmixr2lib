@@ -1,0 +1,635 @@
+---
+title: "MAB1 post-translational modifications in cynomolgus monkeys (Xu 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{MAB1 post-translational modifications in cynomolgus monkeys (Xu 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xu et al. (2019) recovered MAB1, a non-disclosed human IgG4 antibody
+(Regeneron), from cynomolgus monkey serum by immunocapture, measured its
+post-translational modifications by LC-MS peptide mapping, and modelled how
+each modification accumulates in circulation after single and repeated IV
+doses. The total antibody follows a biexponential (two-compartment)
+disposition, `C(t) = A exp(-alpha t) + B exp(-beta t)` (Equation 3), and the
+modified fraction of each attribute follows first-order kinetics from a
+drug-product starting level `P0`, `P(t) = 1 - (1 - P0) exp(-k t)`
+(Equation 4). The modified-form concentration is `C(t) P(t)` (Equation 5),
+and repeated doses are superposed (Equations 6-17).
+
+The paper fits the biexponential separately to the two studies (Table 2),
+so the library carries two models that share this article:
+
+* `Xu_2019_MAB1_single_dose_cyno` -- PK from the 10 mg/kg single-dose study.
+* `Xu_2019_MAB1_multiple_dose_cyno` -- PK from the first dosing interval of
+  the 3 mg/kg every-2-week study.
+
+Both use the modification kinetics of Table 1 (fitted in the single-dose
+study) for four attributes: deamidation at Fc asparagine sites 1, 2 and 3,
+and heavy-chain N-terminal pyroglutamate.
+
+* Citation: `r rxode2::rxode(readModelDb("Xu_2019_MAB1_single_dose_cyno"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0223899>
+
+```{r models}
+mod_sd <- readModelDb("Xu_2019_MAB1_single_dose_cyno")
+mod_md <- readModelDb("Xu_2019_MAB1_multiple_dose_cyno")
+```
+
+## From the closed form to ODEs
+
+The models write the paper's closed form as linear ODEs so that they can be
+dosed on any schedule. The biexponential maps exactly onto a two-compartment
+model through the standard identities (`vc = Dref / (A + B)`,
+`k21 = (A beta + B alpha) / (A + B)`, `kel = alpha beta / k21`,
+`k12 = alpha + beta - k21 - kel`, with `Dref` the study dose). Each modified
+form is its own pair of states that shares the total antibody's disposition
+and is formed first-order from the unmodified remainder in both
+compartments. After one dose that gives exactly `C(t) P(t)`; after repeated
+doses it gives the superposition of Equations 10-11.
+
+Each dose is entered once into `central` and once into each modified
+central state, every record carrying the full dose amount. The
+bioavailability `f(central_<attribute>) <- fdose_<attribute>` scales the
+second set to the starting level `P0` of the drug product.
+
+```{r helpers}
+attr_cmts <- c(
+  "central_deamid_asn1", "central_deamid_asn2",
+  "central_deamid_asn3", "central_pyroglu"
+)
+
+make_events <- function(dose, dose_times, obs_times) {
+  doses <- expand.grid(time = dose_times, cmt = c("central", attr_cmts),
+                       stringsAsFactors = FALSE)
+  doses$amt <- dose
+  doses$evid <- 1L
+  obs <- data.frame(time = sort(unique(obs_times)), cmt = "central",
+                    amt = 0, evid = 0L)
+  ev <- rbind(doses[, names(obs)], obs)
+  ev$id <- 1L
+  ev[order(ev$time, -ev$evid), ]
+}
+
+# The Asn site 1 modified amount is about 1e-3 of the total, so the solver
+# needs tolerances tighter than the defaults to resolve it over many doses.
+solve_mab1 <- function(mod, ev, params = NULL) {
+  as.data.frame(rxode2::rxSolve(mod, ev, params = params,
+                                atol = 1e-12, rtol = 1e-10))
+}
+```
+
+# Population
+
+Cynomolgus monkeys of China origin received MAB1 intravenously, either a
+single 10 mg/kg dose with serum sampled to day 56, or 3 mg/kg every 14 days
+with serum sampled through the first interval and before and after each
+later dose to day 56 (Methods, "Preclinical sample information"). The
+number of animals and their demographics are not reported. Total MAB1 was
+measured by ELISA and the modification levels by LC-MS. All fits are
+nonlinear regressions in JMP; the standard errors printed in Tables 1 and 2
+are the precision of the estimates, not between-animal variability.
+
+The same information is available programmatically via
+`readModelDb("Xu_2019_MAB1_single_dose_cyno")()$population`.
+
+# Source trace
+
+| Equation / parameter | Single-dose model | Multiple-dose model | Source location |
+|----------------------|-------------------|---------------------|-----------------|
+| `lmacro_a` (fast-phase intercept, ug/mL) | log(139.0925) | log(25.3133) | Table 2 (multiple-dose column labels it B) |
+| `lalpha` (fast exponent, 1/day) | log(1.1227) | log(0.9286) | Table 2 (multiple-dose column labels it beta) |
+| `lmacro_b` (terminal intercept, ug/mL) | log(180.8075) | log(57.8676) | Table 2 (multiple-dose column labels it A) |
+| `lbeta` (terminal exponent, 1/day) | log(0.0389) | log(0.0413) | Table 2 (multiple-dose column labels it alpha) |
+| `dref` (reference dose, mg/kg) | 10 | 3 | Methods, "Preclinical sample information" |
+| `lkmet_deamid_asn1` (1/day) | log(3.523e-5) | same | Table 1, Asn site 1: 0.003523% /day |
+| `lkmet_deamid_asn2` (1/day) | log(0.005394) | same | Table 1, Asn site 2: 0.5394% /day; Results `exp(-0.005394 t)` |
+| `lkmet_deamid_asn3` (1/day) | log(0.001546) | same | Table 1, Asn site 3: 0.1546% /day; Results `exp(-0.001546 t)` |
+| `lkmet_pyroglu` (1/day) | log(0.002201) | same | Table 1, N-terminal pyroglutamate: 0.2201% /day |
+| `fdose_deamid_asn1` | 0.001918 | same | Table 1, Asn site 1 P0 = 0.1918% |
+| `fdose_deamid_asn2` | 0.01143 | same | Table 1, Asn site 2 P0 = 1.143% |
+| `fdose_deamid_asn3` | 0.008848 | same | Table 1, Asn site 3 P0 = 0.8848% |
+| `fdose_pyroglu` | 0.006868 | same | Table 1, pyroglutamate P0 = 0.6868% |
+| Biexponential disposition | Eq. 3 | Eq. 3 | Methods |
+| First-order modification | Eq. 4 | Eq. 4 | Methods; Figure 3 legend |
+| Modified-form concentration | Eq. 5 | Eqs. 10-11 (superposition) | Methods |
+
+# Single-dose study
+
+## Figure 4: total and modified MAB1
+
+```{r sd-sim}
+grid_sd <- sort(unique(c(0, 5 / 1440, seq(0, 56, by = 0.05))))
+sim_sd <- solve_mab1(mod_sd, make_events(10, 0, grid_sd))
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  abs(sim_sd$Cc[1] - (139.0925 + 180.8075)) < 1e-6
+)
+```
+
+The concentration at time zero equals `A + B` = 319.9 ug/mL, the intercept of
+the Table 2 fit.
+
+```{r figure-4, fig.width = 7, fig.height = 6}
+# Replicates Figure 4 of Xu 2019.
+fig4 <- sim_sd |>
+  dplyr::select(time, Cc, Cc_deamid_asn2, Cc_deamid_asn3, Cc_pyroglu) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    panel = ifelse(analyte == "Cc", "A) Total MAB1", "B) Modified MAB1"),
+    analyte = dplyr::recode(analyte,
+      Cc = "Total MAB1",
+      Cc_deamid_asn2 = "Deamidation at Asn site 2",
+      Cc_deamid_asn3 = "Deamidation at Asn site 3",
+      Cc_pyroglu = "N-terminal pyroglutamate"
+    )
+  )
+ggplot(fig4, aes(time, conc, linetype = analyte)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (day)", y = "Concentration (ug/mL)", linetype = NULL,
+    caption = "Replicates Figure 4 of Xu 2019 (10 mg/kg single IV dose)."
+  )
+```
+
+As in Figure 4B, the Asn site 2 deamidated form rises from about 3.7 ug/mL
+to a broad maximum near 9.4 ug/mL around day 22, while the Asn site 3 and
+pyroglutamate forms dip over the first two days (the total falls faster
+than the modified fraction grows) before a maximum near day 20 (Asn site 3,
+3.2 ug/mL) and day 22 (pyroglutamate, 4.1 ug/mL).
+
+## Figure 3A and S10 Fig: relative level over time
+
+```{r figure-3a, fig.width = 7, fig.height = 4}
+# Replicates the fitted curves of Figure 3A and S10 Fig A of Xu 2019.
+fig3 <- sim_sd |>
+  dplyr::select(time, dplyr::starts_with("pct_")) |>
+  tidyr::pivot_longer(-time, names_to = "attribute", values_to = "pct")
+ggplot(fig3, aes(time, pct, colour = attribute)) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Relative abundance (%)", colour = NULL,
+    caption = "Replicates Figure 3A and S10 Fig A of Xu 2019."
+  )
+
+day56 <- sim_sd[which.min(abs(sim_sd$time - 56)), ]
+levels56 <- tibble::tribble(
+  ~attribute, ~reported_pct, ~source,
+  "pct_deamid_asn1", 0.2, "Results: 'nearly unchanged at a low level of ~0.2%'",
+  "pct_deamid_asn2", 25.5, "Results: 'increased ... to 25.5%'",
+  "pct_deamid_asn3", 9.1, "Results: 'increased ... to ... 9.1%'",
+  "pct_pyroglu", 11.7, "Results: 'increased from 0.7% to 11.7%'"
+) |>
+  dplyr::mutate(model_pct = unlist(day56[attribute], use.names = FALSE))
+levels56 |>
+  dplyr::select(attribute, reported_pct, model_pct, source) |>
+  dplyr::rename(
+    "Attribute" = attribute,
+    "Reported day 56 (%)" = reported_pct,
+    "Model day 56 (%)" = model_pct,
+    "Source" = source
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The reported day-56 levels are measurements, so agreement is within the fit
+residual: Asn site 3 matches to the printed digit, and Asn site 2 and
+pyroglutamate sit 1.4 and 0.5 points above the last observation. Asn site 1
+is reported only as "~0.2%" throughout; its fitted rate gives 0.39% at day 56.
+
+## PKNCA: exposure to each form
+
+Figure 4 and the Results report the 0-56 day AUC of total MAB1 and of each
+modified form, and each modified AUC as a fraction of the total.
+
+```{r sd-nca}
+nca_sd_input <- sim_sd |>
+  dplyr::select(time, Cc, Cc_deamid_asn2, Cc_deamid_asn3, Cc_pyroglu) |>
+  tidyr::pivot_longer(-time, names_to = "treatment", values_to = "Cc") |>
+  dplyr::mutate(id = as.integer(factor(treatment)))
+stopifnot(
+  !anyNA(nca_sd_input$Cc),
+  all(tapply(nca_sd_input$time, nca_sd_input$id, min) == 0)
+)
+
+o_conc <- PKNCA::PKNCAconc(nca_sd_input, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(
+  nca_sd_input |> dplyr::distinct(treatment, id) |> dplyr::mutate(time = 0, amt = 10),
+  amt ~ time | treatment + id
+)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 56, auclast = TRUE)
+)
+nca_sd <- PKNCA::pk.nca(o_data)
+
+published_sd <- tibble::tribble(
+  ~treatment, ~auclast,
+  "Cc", 4302.0,
+  "Cc_deamid_asn2", 426.7,
+  "Cc_deamid_asn3", 152.5,
+  "Cc_pyroglu", 191.5
+)
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_sd,
+  by = "treatment",
+  units = c(auclast = "day*ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sd,
+  caption = "AUC(0-56 day), single dose: Xu 2019 Figure 4 vs. simulated. * differs by >20%.",
+  digits = 1
+)
+
+auc_sd <- as.data.frame(nca_sd) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, auc_sim = PPORRES) |>
+  dplyr::inner_join(published_sd, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (auc_sim / auclast - 1))
+auc_sd
+
+# Typical-value solve against the paper's typical-value curve: a tight
+# bound on every row is appropriate. The total is 1.3% low because the
+# paper's AUC of the fitted curve was computed in JMP by an unstated method;
+# the exact integral of the Table 2 biexponential is 4245.5.
+stopifnot(
+  nrow(auc_sd) == 4,
+  all(abs(auc_sd$pct_diff) < 2)
+)
+```
+
+```{r sd-fraction}
+frac_sd <- auc_sd |>
+  dplyr::filter(treatment != "Cc") |>
+  dplyr::mutate(
+    fraction_model = 100 * auc_sim / auc_sd$auc_sim[auc_sd$treatment == "Cc"],
+    fraction_paper = c(9.9, 3.5, 4.5)
+  )
+frac_sd |>
+  dplyr::select(treatment, fraction_paper, fraction_model) |>
+  dplyr::rename(
+    "Form" = treatment,
+    "Paper: % of total AUC" = fraction_paper,
+    "Model: % of total AUC" = fraction_model
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(frac_sd$fraction_model - frac_sd$fraction_paper) < 0.2))
+```
+
+## Figure 7A: a hypothetical CDR deamidation
+
+The paper illustrates a CDR deamidation with an in vivo rate of 2.5% per day
+and drug-product starting levels of 0%, 10% and 20%. Any attribute slot of
+the model can carry it by overriding its rate and starting level; the Asn
+site 2 slot is used here.
+
+```{r figure-7a, fig.width = 7, fig.height = 4}
+cdr_levels <- c(0, 0.1, 0.2)
+sim_cdr_sd <- dplyr::bind_rows(lapply(cdr_levels, function(p0) {
+  solve_mab1(mod_sd, make_events(10, 0, grid_sd),
+    params = c(lkmet_deamid_asn2 = log(0.025), fdose_deamid_asn2 = p0)
+  ) |>
+    dplyr::mutate(p0 = p0)
+}))
+stopifnot(!anyNA(sim_cdr_sd$Cc_deamid_asn2))
+
+ggplot(sim_cdr_sd, aes(time, Cc_deamid_asn2, linetype = factor(100 * p0))) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Concentration (ug/mL)",
+    linetype = "Initial CDR deamidation (%)",
+    caption = "Replicates Figure 7A of Xu 2019."
+  )
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_total_sd <- trap(sim_sd$time, sim_sd$Cc)
+cdr_sd <- sim_cdr_sd |>
+  dplyr::group_by(p0) |>
+  dplyr::summarise(auc_model = trap(time, Cc_deamid_asn2), .groups = "drop") |>
+  dplyr::mutate(
+    auc_paper = c(1385, 1653, 1921),
+    fraction_model = 100 * auc_model / auc_total_sd,
+    fraction_paper = c(32.5, 38.8, 45.1),
+    pct_diff = 100 * (auc_model / auc_paper - 1)
+  )
+cdr_sd |>
+  dplyr::rename(
+    "Initial level" = p0,
+    "Model AUC (day*ug/mL)" = auc_model,
+    "Paper AUC (day*ug/mL)" = auc_paper,
+    "Model % of total" = fraction_model,
+    "Paper % of total" = fraction_paper,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(cdr_sd$pct_diff) < 3))
+```
+
+# Multiple-dose study
+
+## Figure 5 and Figure 6: saw-tooth accumulation
+
+```{r md-sim}
+tau <- 14
+dose_times <- seq(0, 30 * tau, by = tau)
+pre_times <- dose_times[-1] - 1e-3
+post_times <- dose_times + 1e-3
+grid_md <- sort(unique(c(seq(0, 420, by = 0.25), pre_times, post_times)))
+sim_md <- solve_mab1(mod_md, make_events(3, dose_times, grid_md))
+stopifnot(!anyNA(sim_md$Cc), all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)))
+
+at <- function(sim, t, col) sim[[col]][which.min(abs(sim$time - t))]
+prepost <- tibble::tibble(dose = seq_along(dose_times)[-1], time = dose_times[-1]) |>
+  dplyr::mutate(
+    Cc_pre = vapply(time, function(t) at(sim_md, t - 1e-3, "Cc"), 0),
+    Cc_post = vapply(time, function(t) at(sim_md, t + 1e-3, "Cc"), 0)
+  )
+```
+
+```{r figure-5a, fig.width = 7, fig.height = 4}
+# Replicates the total-MAB1 track of Figure 5A of Xu 2019 (model curve, with
+# the pre-dose and post-dose points the paper plots), for the 12 doses shown.
+ggplot(dplyr::filter(sim_md, time <= 168), aes(time, Cc)) +
+  geom_line(colour = "grey50") +
+  geom_point(
+    data = dplyr::filter(prepost, time <= 168) |>
+      tidyr::pivot_longer(c(Cc_pre, Cc_post), values_to = "Cc"),
+    shape = 1
+  ) +
+  labs(
+    x = "Time (day)", y = "Total MAB1 (ug/mL)",
+    caption = "Replicates Figure 5A (total MAB1) of Xu 2019; Table 2 multiple-dose parameters."
+  )
+```
+
+```{r figure-5b, fig.width = 7, fig.height = 4}
+# Replicates Figure 5B and S10 Fig B / Figure 6B of Xu 2019.
+sim_md |>
+  dplyr::filter(time <= 168) |>
+  dplyr::select(time, pct_deamid_asn2, pct_deamid_asn3, pct_pyroglu) |>
+  tidyr::pivot_longer(-time, names_to = "attribute", values_to = "pct") |>
+  ggplot(aes(time, pct, colour = attribute)) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Relative abundance (%)", colour = NULL,
+    caption = "Replicates Figure 5B and Figure 6B of Xu 2019."
+  )
+```
+
+## The ODEs implement the paper's steady-state equations
+
+Equations 8, 9, 16 and 17 give the steady-state pre-dose and post-dose
+levels in closed form. Evaluated with the same Table 2 and Table 1 values,
+they must equal the ODE solution after 30 doses (the terminal half-life is
+about 17 days, so 30 intervals is steady state to many digits).
+
+```{r md-closed-form}
+a <- 25.3133; al <- 0.9286; b <- 57.8676; be <- 0.0413
+ss_pre <- a / (exp(al * tau) - 1) + b / (exp(be * tau) - 1)          # Eq. 8
+ss_post <- a * exp(al * tau) / (exp(al * tau) - 1) +
+  b * exp(be * tau) / (exp(be * tau) - 1)                              # Eq. 9
+p_ss_pre <- function(p0, k) {                                          # Eq. 16
+  (a * (1 / (exp(al * tau) - 1) - (1 - p0) / (exp((al + k) * tau) - 1)) +
+     b * (1 / (exp(be * tau) - 1) - (1 - p0) / (exp((be + k) * tau) - 1))) / ss_pre
+}
+p_ss_post <- function(p0, k) (p_ss_pre(p0, k) * ss_pre + p0 * (a + b)) / ss_post  # Eq. 17
+
+t_last <- dose_times[length(dose_times)]
+closed <- tibble::tribble(
+  ~quantity, ~closed_form, ~ode,
+  "Total, pre-dose (ug/mL)", ss_pre, at(sim_md, t_last - 1e-3, "Cc"),
+  "Total, post-dose (ug/mL)", ss_post, at(sim_md, t_last + 1e-3, "Cc"),
+  "Asn site 2, pre-dose (%)", 100 * p_ss_pre(0.01143, 0.005394), at(sim_md, t_last - 1e-3, "pct_deamid_asn2"),
+  "Asn site 2, post-dose (%)", 100 * p_ss_post(0.01143, 0.005394), at(sim_md, t_last + 1e-3, "pct_deamid_asn2"),
+  "Asn site 3, pre-dose (%)", 100 * p_ss_pre(0.008848, 0.001546), at(sim_md, t_last - 1e-3, "pct_deamid_asn3"),
+  "Asn site 3, post-dose (%)", 100 * p_ss_post(0.008848, 0.001546), at(sim_md, t_last + 1e-3, "pct_deamid_asn3"),
+  "Pyroglutamate, pre-dose (%)", 100 * p_ss_pre(0.006868, 0.002201), at(sim_md, t_last - 1e-3, "pct_pyroglu"),
+  "Pyroglutamate, post-dose (%)", 100 * p_ss_post(0.006868, 0.002201), at(sim_md, t_last + 1e-3, "pct_pyroglu")
+) |>
+  dplyr::mutate(rel_diff = ode / closed_form - 1)
+closed |>
+  dplyr::select(-rel_diff) |>
+  dplyr::rename("Quantity" = quantity, "Eqs 8, 9, 16, 17" = closed_form, "ODE after 30 doses" = ode) |>
+  knitr::kable(digits = 3)
+
+# Same parameters on both sides and no random draws: the only difference is
+# ODE error, the 30-dose truncation and the 1e-3 day offset of the pre/post
+# samples, so a tight bound is correct here.
+stopifnot(all(abs(closed$rel_diff) < 1e-3))
+```
+
+## Comparison with the reported multiple-dose predictions
+
+The Results report predicted and observed values at the 5th dose (day 56),
+the 10th and 12th doses, and steady state.
+
+```{r md-compare}
+pct_at <- function(t, col) at(sim_md, t, col)
+md_cmp <- tibble::tribble(
+  ~quantity, ~paper_pred, ~observed, ~model,
+  "Total, pre-dose, 5th dose (ug/mL)", 70.6, 65.5, pct_at(56 - 1e-3, "Cc"),
+  "Total, post-dose, 5th dose (ug/mL)", 156.4, 156.0, pct_at(56 + 1e-3, "Cc"),
+  "Total, pre-dose, 10th dose (ug/mL)", 80.5, NA, pct_at(126 - 1e-3, "Cc"),
+  "Total, post-dose, 10th dose (ug/mL)", 166.3, NA, pct_at(126 + 1e-3, "Cc"),
+  "Total, steady-state pre-dose (ug/mL)", 81.4, NA, ss_pre,
+  "Total, steady-state post-dose (ug/mL)", 167.2, NA, ss_post,
+  "Asn site 2, pre-dose, 5th dose (%)", 14.2, 15.0, pct_at(56 - 1e-3, "pct_deamid_asn2"),
+  "Asn site 2, post-dose, 5th dose (%)", 7.9, 7.9, pct_at(56 + 1e-3, "pct_deamid_asn2"),
+  "Asn site 2, steady-state pre-dose (%)", 17.9, NA, 100 * p_ss_pre(0.01143, 0.005394),
+  "Asn site 2, steady-state post-dose (%)", 9.7, NA, 100 * p_ss_post(0.01143, 0.005394),
+  "Asn site 2, steady-state pre-dose (ug/mL)", 14.6, NA, pct_at(t_last - 1e-3, "Cc_deamid_asn2"),
+  "Asn site 3, steady-state pre-dose (%)", 8.4, NA, 100 * p_ss_pre(0.008848, 0.001546),
+  "Asn site 3, steady-state post-dose (%)", 4.6, NA, 100 * p_ss_post(0.008848, 0.001546),
+  "Pyroglutamate, pre-dose, 5th dose (%)", NA, 7.6, pct_at(56 - 1e-3, "pct_pyroglu"),
+  "Pyroglutamate, post-dose, 5th dose (%)", NA, 4.2, pct_at(56 + 1e-3, "pct_pyroglu"),
+  "Pyroglutamate, steady-state pre-dose (%)", 8.1, NA, 100 * p_ss_pre(0.006868, 0.002201),
+  "Pyroglutamate, steady-state post-dose (%)", 4.5, NA, 100 * p_ss_post(0.006868, 0.002201)
+) |>
+  dplyr::mutate(diff_vs_paper_pct = 100 * (model / paper_pred - 1))
+md_cmp |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Paper prediction" = paper_pred,
+    "Observed" = observed,
+    "Model (Table 2)" = model,
+    "Model vs paper prediction (%)" = diff_vs_paper_pct
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(!anyNA(md_cmp$model))
+```
+
+The model, with the printed Table 2 parameters, runs below the paper's own
+multiple-dose predictions: 6% below at the 5th dose trough and 9% below at
+steady state for the total, with larger gaps for the modified fractions.
+This is not an implementation difference. The previous section shows the
+ODEs reproduce the paper's Equations 8, 9, 16 and 17 to 0.1% when those are
+evaluated with Table 2, and the paper's S15 Fig plots predicted troughs of
+about 50, 60, 66, 70 and 72 ug/mL, which are the Table 2 values. The Figure
+5 and 6 predictions and the numbers in the Results were evidently computed
+from parameters that are not printed (see Assumptions and deviations). The
+observed 5th-dose trough, 65.5 ug/mL, lies closer to the Table 2 prediction
+(`r round(md_cmp$model[1], 1)` ug/mL) than to the paper's 70.6 ug/mL.
+
+## Exposure over five doses and Figure 7B
+
+The Discussion states that the multiple-dose AUCs were computed from the
+pre-dose and post-dose values only after the first dose, treating the
+decline within each later interval as linear. Both that method and the
+exact AUC of the model curve are shown. For total MAB1 the paper's method
+overstates the exposure (by about 13% here), because the decline within an
+interval is convex; for the modified forms, whose concentration changes
+little within an interval, it is close to the exact value.
+
+```{r md-auc}
+md_56 <- dplyr::filter(sim_md, time <= 56)
+first <- dplyr::filter(md_56, time <= 14 - 1e-3)
+paper_method <- function(col) {
+  later <- vapply(1:3, function(i) {
+    t0 <- 14 * i
+    (at(sim_md, t0 + 1e-3, col) + at(sim_md, t0 + 14 - 1e-3, col)) / 2 * 14
+  }, 0)
+  trap(first$time, first[[col]]) + sum(later)
+}
+cols <- c("Cc", "Cc_deamid_asn2", "Cc_deamid_asn3", "Cc_pyroglu")
+md_auc <- tibble::tibble(
+  form = cols,
+  paper_pred = c(5013, 381.5, 172.8, 218.5),
+  paper_obs = c(4789, 352.6, 158.8, 231.8),
+  model_paper_method = vapply(cols, paper_method, 0),
+  model_exact = vapply(cols, function(cc) trap(md_56$time, md_56[[cc]]), 0)
+) |>
+  dplyr::mutate(
+    fraction_paper_pred = 100 * paper_pred / paper_pred[1],
+    fraction_model = 100 * model_paper_method / model_paper_method[1]
+  )
+md_auc |>
+  dplyr::rename(
+    "Form" = form,
+    "Paper predicted AUC" = paper_pred,
+    "Paper observed AUC" = paper_obs,
+    "Model, paper's method" = model_paper_method,
+    "Model, exact" = model_exact,
+    "Paper predicted % of total" = fraction_paper_pred,
+    "Model % of total" = fraction_model
+  ) |>
+  knitr::kable(digits = 1, caption = "AUC(0-56 day), day*ug/mL, 3 mg/kg every 14 days.")
+stopifnot(!anyNA(md_auc$model_exact), !anyNA(md_auc$model_paper_method))
+```
+
+With the same method, the model's exposure fractions (about 6.7%, 2.6% and
+3.1% for Asn site 2, Asn site 3 and pyroglutamate) are 0.3 to 1.2
+percentage points below the fractions the Results report (7.0%, 3.4% and
+4.3%), in the same direction as the gaps in the modified levels above; the
+absolute AUCs inherit the same gap. For Asn site 2 the reported 7.0% does
+not follow from the paper's own AUCs either (381.5 / 5013 = 7.6%, shown in
+the table).
+
+```{r figure-7b, fig.width = 7, fig.height = 4}
+sim_cdr_md <- dplyr::bind_rows(lapply(cdr_levels, function(p0) {
+  solve_mab1(mod_md, make_events(3, seq(0, 56, by = 14), sort(unique(c(seq(0, 56, by = 0.05), post_times[post_times < 56])))),
+    params = c(lkmet_deamid_asn2 = log(0.025), fdose_deamid_asn2 = p0)
+  ) |>
+    dplyr::mutate(p0 = p0)
+}))
+stopifnot(!anyNA(sim_cdr_md$Cc_deamid_asn2))
+ggplot(sim_cdr_md, aes(time, Cc_deamid_asn2, linetype = factor(100 * p0))) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Concentration (ug/mL)",
+    linetype = "Initial CDR deamidation (%)",
+    caption = "Replicates Figure 7B of Xu 2019 (model curve)."
+  )
+
+cdr_md <- sim_cdr_md |>
+  dplyr::group_by(p0) |>
+  dplyr::summarise(
+    fraction_model = 100 * trap(time, Cc_deamid_asn2) / trap(time, Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(fraction_paper = c(21.7, 29.5, 37.3))
+cdr_md |>
+  dplyr::rename(
+    "Initial level" = p0,
+    "Model % of total AUC" = fraction_model,
+    "Paper % of total AUC" = fraction_paper
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+Here the fractions use the exact AUC of the model curve, and they run 3.3
+to 4.1 percentage points above the paper's. Most of that is the AUC method:
+the paper's pre-dose / post-dose trapezoid inflates the total-MAB1
+denominator (by about 13% in the previous table) much more than the slowly
+changing modified form. As in Figure 7B, a 10-point change in the starting
+level moves the exposure fraction by about 7-8 points.
+
+# Assumptions and deviations
+
+- **Two PK fits, one set of modification kinetics.** The paper fits the
+  biexponential separately to the single-dose study and to the first interval
+  of the multiple-dose study (Table 2) and uses the Table 1 modification
+  kinetics, fitted in the single-dose study, in both. The two model files
+  mirror that. The derived clearances agree closely (2.10 mL/day/kg in both
+  fits).
+- **Phase labels in Table 2.** The multiple-dose column of Table 2 labels the
+  slow exponent alpha (0.0413 /day) and the fast one beta (0.9286 /day), the
+  reverse of the single-dose column. The model follows the usual convention
+  (alpha fast) and pairs each exponent with its printed intercept, which S15
+  Fig confirms (the day-14 trough is `57.8676 exp(-0.0413 x 14)` = 32.5
+  ug/mL).
+- **Units of Table 1.** Table 1 prints the rate constants with a percent
+  sign ("0.5394% day-1"); the Results write the fitted equations with the
+  fraction (`exp(-0.005394 t)`), which the models use.
+- **Multiple-dose predictions not reproduced.** The Table 2 multiple-dose
+  parameters reproduce S15 Fig but not the predictions in Figures 5 and 6
+  and the Results text, which are 6-10% higher for the total antibody and
+  imply a constant post-dose increment of 85.8 ug/mL instead of
+  `A + B` = 83.2 ug/mL. The models keep the printed Table 2 values; the
+  parameters behind Figures 5 and 6 are not reported. The question has been
+  recorded for the authors.
+- **Single-dose total AUC.** The paper reports 4302.0 day*ug/mL for the
+  fitted curve; the exact integral of the Table 2 biexponential over 0-56
+  days is 4245.5 (1.3% lower), while the three modified-form AUCs agree to
+  0.2%. The paper does not say how JMP computed the AUC.
+- **Each modification tracked on its own.** Each attribute has its own
+  modified-form states, all computed from the same total. The paper notes
+  that the approach predicts single attributes and not combinations of
+  them; the model outputs should be read the same way (the four fractions
+  are not exclusive and are not additive).
+- **Same clearance for modified and unmodified forms.** The paper's
+  `C(t) P(t)` product assumes the modification does not change disposition;
+  the models encode that by giving every modified form the total's
+  micro-constants.
+- **Attributes not modelled.** Methionine oxidation did not change in vivo
+  and C-terminal lysine was removed within a day (S9 and S11 Figs), so the
+  paper fitted no kinetics for them. The Discussion describes a
+  "third-order kinetic" model of Mannose 5 clearance (S14 Fig) without
+  printing its equation or parameters, so it is not included; this has
+  been recorded for the authors.
+- **No variability.** The standard errors in Tables 1 and 2 are estimate
+  precision from nonlinear regression in JMP, and no residual model is
+  reported, so both models are typical-value models.
+- **Target-mediated disposition.** The Discussion notes nonlinearity beyond
+  72 days in the single-dose study (S15 Fig), probably from target-mediated
+  disposition. The models are linear, as the paper's are.
+- **Solver tolerances.** The Asn site 1 modified amount is about 0.1% of the
+  total; the simulations here use `atol = 1e-12` and `rtol = 1e-10` so that
+  it is resolved over 30 doses.
