@@ -1,0 +1,468 @@
+---
+title: "Moxifloxacin and levofloxacin intracellular and extracellular M. tuberculosis pharmacodynamics (Donnellan 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxifloxacin and levofloxacin intracellular and extracellular M. tuberculosis pharmacodynamics (Donnellan 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Donnellan, Aljayyoussi et al. (2019; issue dated January 2020) extended the
+intracellular macrophage pharmacodynamic (PDi) framework of Aljayyoussi et al.
+(2017) to fluoroquinolones against *Mycobacterium tuberculosis* (H37Rv). Six
+fluoroquinolones were screened for intracellular potency (`EC50`) in
+THP-1 macrophages using live fluorimetry (Varioskan), Operetta high-content
+imaging was used to determine the fluoroquinolone-class intracellular maximal
+kill rate (`Emax`) against moxifloxacin (MXF) relative to rifampicin (RIF),
+and an extracellular (planktonic) liquid-culture time-kill assay was performed
+for moxifloxacin.
+
+Each packaged model uses the capacity-saturated (logistic) growth and `Emax`
+kill ODE from the Aljayyoussi (2017) / Donnellan (2019) PDi framework:
+
+$$\frac{\mathrm{d}\,\mathrm{Mtb}}{\mathrm{d}t} = \mathrm{Mtb}\cdot K_{g,\max}\left(1 - \frac{\mathrm{Mtb}}{\mathrm{POPMAX}}\right) - \mathrm{Mtb}\cdot E_{\max}\frac{\mathrm{conc}}{\mathrm{EC}_{50} + \mathrm{conc}}$$
+
+The three *in vitro* PD models newly parameterised in Donnellan et al. (2019)
+are packaged as separate model files, all linked to this article:
+
+| Model file | System | Drug | Kgmax (1/h) | Emax (1/h) | EC50 (mg/L) | POPMAX |
+|---|---|---|---|---|---|---|
+| `Donnellan_2019_moxifloxacin_intracellular` | Intracellular (THP-1 macrophage) | moxifloxacin | 0.033 | 0.055 | 0.238 | 15 (relative) |
+| `Donnellan_2019_levofloxacin_intracellular` | Intracellular (THP-1 macrophage) | levofloxacin | 0.033 | 0.055 | 0.382 | 15 (relative) |
+| `Donnellan_2019_moxifloxacin_extracellular` | Extracellular (7H9 planktonic broth) | moxifloxacin | 0.053 | 0.230 | 0.356 | 2.5e8 (CFU/mL) |
+
+For completeness, the six-drug Varioskan intracellular potency screen
+(Supplementary Table 1; Figure 2) ranked intracellular `EC50` as:
+sparfloxacin (`0.051 mg/L`; eliminated for cytotoxicity), moxifloxacin
+(`0.238 mg/L`), ciprofloxacin (`0.259 mg/L`; 10-fold lower epithelial lining
+fluid exposure than moxifloxacin), levofloxacin (`0.382 mg/L`), ofloxacin
+(`1.41 mg/L`), and norfloxacin (`1.71 mg/L`). Only moxifloxacin and
+levofloxacin were carried forward into Supplementary Table 5 PDi
+parameterisation; the four first-line partner drugs in Supplementary Table 5
+(rifampicin, ethambutol, isoniazid, pyrazinamide) were inherited verbatim from
+Aljayyoussi et al. (2017) and are already packaged in `nlmixr2lib` as
+`Aljayyoussi_2017_*_intracellular`.
+
+* Citation: `r rxode2::rxode(readModelDb("Donnellan_2019_moxifloxacin_intracellular"))$reference`
+* Article: <https://doi.org/10.1128/AAC.00989-19>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7187570/>
+
+```{r models}
+model_specs <- tibble::tribble(
+  ~label, ~file, ~compartment_type, ~cov, ~kgrow, ~popmax, ~emax, ~ec50_mgl, ~b0,
+  "Moxifloxacin (intracellular)", "Donnellan_2019_moxifloxacin_intracellular", "Intracellular",
+  "CONC_MOXIFLOXACIN_MGL", 0.033, 15.0, 0.055, 0.238, 1.0,
+  "Levofloxacin (intracellular)", "Donnellan_2019_levofloxacin_intracellular", "Intracellular",
+  "CONC_LEVOFLOXACIN_MGL", 0.033, 15.0, 0.055, 0.382, 1.0,
+  "Moxifloxacin (extracellular)", "Donnellan_2019_moxifloxacin_extracellular", "Extracellular",
+  "CONC_MOXIFLOXACIN_MGL", 0.053, 2.5e8, 0.230, 0.356, 1e7
+)
+mods <- lapply(model_specs$file, function(f) rxode2::rxode2(readModelDb(f)))
+names(mods) <- model_specs$label
+```
+
+# Population
+
+The experimental units are *in vitro* assay cultures rather than human
+subjects:
+
+* **Intracellular macrophage assay (`Donnellan_2019_moxifloxacin_intracellular`,
+  `Donnellan_2019_levofloxacin_intracellular`).** THP-1 monocytes were seeded at
+  `5 x 10^5` cells per well in 96-well plates, differentiated for 72 h with
+  `100 ng/mL` PMA, and infected with *M. tuberculosis* H37Rv expressing the
+  far-red reporter mCherry (MOI 1:5) for 24 h. After washing, infected
+  macrophages were exposed to static fluoroquinolone concentrations spanning
+  `0.01 to 100 mg/L` (`0.05 to 100 mg/L` for MXF and LVX in Figure 1a, 1d) for
+  up to 144-168 h. Live fluorescence was measured every 24 h on a Varioskan
+  reader (`Z'-factor = 0.57`, `n >= 3` independent experiments in triplicate,
+  `n = 12-18` per compound in Supplementary Table 1) to estimate `EC50`. To
+  overcome fluorescence plateauing at low bacillary burden, fixed plates were
+  imaged on an Operetta high-content system (Figure 3) at `100 mg/L` MXF vs
+  `25 mg/L` RIF to determine the maximal intracellular kill rate (`~1.82x`
+  untreated control growth rate, giving `Emax = 0.055 /h` when normalised to
+  the standard intracellular doubling time of `21.0 h`, `Kgmax = 0.033 /h`).
+* **Extracellular planktonic assay
+  (`Donnellan_2019_moxifloxacin_extracellular`).** Mid-log-phase *M. tuberculosis*
+  H37Rv cultured aerobically at 37 C in supplemented Middlebrook 7H9 broth
+  (initial inoculum `~1e7 CFU/mL`) was incubated with two-fold static dilutions
+  of moxifloxacin from `30 to 15360 ng/mL` (`0.03 to 15.36 mg/L`) for 168 h,
+  with Miles-Misra CFU/mL plating on Middlebrook 7H11 agar at 0, 24, 48, 72,
+  96, and 168 h (Materials and Methods; Supplementary Figure 1).
+
+The same metadata are stored programmatically in each model's `$population`
+list (`rxode2::rxode(readModelDb("<model>"))$population`).
+
+# Source trace
+
+Every `ini()` parameter carries an in-file trailing provenance comment in
+`inst/modeldb/therapeuticArea/Donnellan_2019_*.R`. The table below summarises
+all structural equations and parameters across the three models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All three | Growth-and-kill ODE `d/dt(bacteria)` | Logistic growth minus `Emax` kill | Methods (Eq. 2; Monte Carlo simulations citing Aljayyoussi 2017 ref 22; `POPMAX` confirmed in Supplementary Table 3) |
+| Intracellular (MXF, LVX) | `lkgrow` (`Kgmax`) | `0.033 /h` (DT `21.0 h`) | Supplementary Table 5 (Control row) and Methods (Modeling parameters) |
+| Intracellular (MXF, LVX) | `lpopmax` (`POPMAX`) | `15.0` (relative units) | Not printed; digitised by the maintainers from Figure 1a and 1d untreated control plateaus (`~12-15` normalised fluorescence units at 144-168 h) |
+| Intracellular (MXF) | `lkkill` (`Emax`) | `0.055 /h` | Supplementary Table 5 (Moxifloxacin row), Results text (`0.055 h^-1` intracellular), Operetta Figure 3c |
+| Intracellular (MXF) | `lkc50` (`EC50`) | `0.238 mg/L` (`238.0 ng/mL`) | Supplementary Table 1 (`0.238 mg/L`), Supplementary Table 5 (`238.0 ng/mL`), Figure 2a (`0.238 ug/mL`), Results text |
+| Intracellular (LVX) | `lkkill` (`Emax`) | `0.055 /h` | Supplementary Table 5 (Levofloxacin row; fluoroquinolone-class `Emax` from Operetta Figure 3c, comparable plateau in Figure 2g) |
+| Intracellular (LVX) | `lkc50` (`EC50`) | `0.382 mg/L` (`382 ng/mL`) | Supplementary Table 1 (`0.382 mg/L`), Supplementary Table 5 (`382 ng/mL`), Figure 2d (`0.382 ug/mL`), Results text |
+| Extracellular (MXF) | `lkgrow` (`Kgmax`) | `0.053 /h` (DT `~13 h`) | Not printed; estimated by the maintainers from Supplementary Figure 1a log-phase untreated control (`1e7` CFU/mL at 24 h to `~1.3e8` CFU/mL at 72 h: `ln(13)/48`) |
+| Extracellular (MXF) | `lpopmax` (`POPMAX`) | `2.5e8 CFU/mL` | Not printed; digitised by the maintainers from Supplementary Figure 1a untreated control plateau (`~2.5e8 CFU/mL` at 96-168 h) |
+| Extracellular (MXF) | `lkkill` (`Emax`) | `0.23 /h` | Results text (`0.23 h^-1`), Methods (`0.23 h^-1`), Supplementary Figure 1b (`Emax = 0.23 h^-1`) |
+| Extracellular (MXF) | `lkc50` (`EC50`) | `0.356 mg/L` (`356 ng/mL`) | Methods (`356 ng/ml`), Supplementary Figure 1b (`EC50 = 356 ng/mL`) |
+| Extracellular (MXF) | `bacteria(0)` | `1e7 CFU/mL` | Supplementary Figure 1a initial inoculum at `t = 0 h` |
+| All three | `addSd` | `0` (fixed) | No residual-error or IIV model reported for the *in vitro* fits |
+
+## Dimensional analysis
+
+| Term | Intracellular units | Extracellular units | Check |
+|---|---|---|---|
+| `bacteria` | relative (dimensionless) | `CFU/mL` | State unit `[B]` |
+| `kgrow` | `1/h` | `1/h` | Rate constant |
+| `1 - bacteria / popmax` | `1 - [relative]/[relative]` = unitless | `1 - [CFU/mL]/[CFU/mL]` = unitless | Dimensionless |
+| `conc / (kc50 + conc)` | `(mg/L) / (mg/L)` = unitless | `(mg/L) / (mg/L)` = unitless | Dimensionless |
+| `kill = kkill * conc / (kc50 + conc)` | `1/h` | `1/h` | Kill rate |
+| `d/dt(bacteria)` | `relative / h` | `CFU/mL / h` | `[B] / h` consistent |
+
+# Concentration-kill-rate relationship (Figure 2 and Supplementary Figure 1b)
+
+The primary, `POPMAX`- and `Kgmax`-independent validation is the `Emax`
+concentration-kill-rate relationship (`kill = Emax * conc / (EC50 + conc)`).
+Each model exposes `kill` directly, so solving across a concentration grid
+recovers the exact published `Emax` and `EC50` values: `kill` must equal `0` at
+`conc = 0`, `Emax / 2` at `conc = EC50`, and saturate at `Emax` at high
+concentration.
+
+```{r conc-kill, fig.width = 7.5, fig.height = 4.5}
+conc_grid_mgl <- 10^seq(log10(0.01), log10(100), length.out = 60)
+
+eval_kill_curve <- function(i) {
+  mod <- mods[[model_specs$label[i]]]
+  do.call(rbind, lapply(conc_grid_mgl, function(cc) {
+    ev <- data.frame(
+      id = 1L, time = 0, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L
+    )
+    ev[[model_specs$cov[i]]] <- cc
+    s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+    data.frame(
+      model = model_specs$label[i],
+      compartment_type = model_specs$compartment_type[i],
+      conc_mgl = cc,
+      kill = s$kill[1]
+    )
+  }))
+}
+
+kc <- do.call(rbind, lapply(seq_len(nrow(model_specs)), eval_kill_curve))
+stopifnot(!anyNA(kc$kill))
+
+ggplot(kc, aes(conc_mgl, kill, colour = model)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10() +
+  facet_wrap(~compartment_type, scales = "free_y") +
+  labs(
+    x = "Static fluoroquinolone concentration (mg/L, log10 scale)",
+    y = "Kill rate (1/h)",
+    colour = NULL,
+    title = "Concentration-kill-rate curves (intracellular vs extracellular)",
+    caption = paste(
+      "Replicates the Emax concentration-kill-rate relationships of Donnellan",
+      "2019 (Table S5 / Fig 2a, 2d intracellular; Supplementary Fig 1b",
+      "extracellular)."
+    )
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r conc-kill-check}
+check_tbl <- do.call(rbind, lapply(seq_len(nrow(model_specs)), function(i) {
+  mod <- mods[[model_specs$label[i]]]
+  solve_at <- function(cc) {
+    ev <- data.frame(
+      id = 1L, time = 0, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L
+    )
+    ev[[model_specs$cov[i]]] <- cc
+    rxode2::rxSolve(mod, ev, returnType = "data.frame")$kill[1]
+  }
+  data.frame(
+    model = model_specs$label[i],
+    emax_source = model_specs$emax[i],
+    ec50_mgl_source = model_specs$ec50_mgl[i],
+    kill_at_zero = solve_at(0),
+    kill_at_ec50 = solve_at(model_specs$ec50_mgl[i]),
+    kill_saturating = solve_at(1e4)
+  )
+}))
+
+check_tbl |>
+  dplyr::rename(
+    "Model" = model,
+    "Source Emax (1/h)" = emax_source,
+    "Source EC50 (mg/L)" = ec50_mgl_source,
+    "Simulated kill at 0 (1/h)" = kill_at_zero,
+    "Simulated kill at EC50 (1/h)" = kill_at_ec50,
+    "Simulated kill at 1e4 mg/L (1/h)" = kill_saturating
+  ) |>
+  knitr::kable(digits = 5)
+
+stopifnot(
+  # Zero drug concentration yields zero kill.
+  all(abs(check_tbl$kill_at_zero) < 1e-12),
+  # Saturating kill rate reproduces published Emax within 0.5%.
+  all(abs(check_tbl$kill_saturating - check_tbl$emax_source) / check_tbl$emax_source < 5e-3),
+  # Half-maximal kill at conc = EC50.
+  all(abs(check_tbl$kill_at_ec50 - check_tbl$emax_source / 2) / check_tbl$emax_source < 5e-3),
+  # Extracellular MXF Emax (0.23 /h) is ~4.18x faster than intracellular MXF (0.055 /h).
+  abs(check_tbl$kill_saturating[3] / check_tbl$kill_saturating[1] - (0.23 / 0.055)) < 0.05
+)
+```
+
+# Time-kill profiles (Figure 1, Figure 3c, and Supplementary Figure 1a)
+
+## Intracellular time-kill (moxifloxacin and levofloxacin)
+
+Simulating static exposures matching Figure 1a (MXF) and Figure 1d (LVX) over
+`0 to 168 h` reproduces the untreated control growth toward the carrying
+capacity and concentration-dependent bacillary killing, with moxifloxacin
+showing greater killing at intermediate concentrations (`0.5 mg/L`) owing to
+its lower `EC50` (`0.238` vs `0.382 mg/L`).
+
+```{r fig1-intracellular, fig.width = 7.5, fig.height = 4.5}
+times_intra <- seq(0, 168, by = 2)
+conc_intra_mgl <- c(0, 0.05, 0.1, 0.5, 1.0, 5.0, 25.0, 100.0)
+
+sim_intra <- do.call(rbind, lapply(1:2, function(i) {
+  mod <- mods[[model_specs$label[i]]]
+  do.call(rbind, lapply(conc_intra_mgl, function(cc) {
+    ev <- data.frame(
+      id = 1L, time = times_intra, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L
+    )
+    ev[[model_specs$cov[i]]] <- cc
+    s <- rxode2::rxSolve(mod, ev, covsInterpolation = "locf", returnType = "data.frame")
+    data.frame(
+      model = model_specs$label[i],
+      conc_mgl = cc,
+      time = s$time,
+      bacteria = s$bacteria
+    )
+  }))
+}))
+
+stopifnot(
+  !anyNA(sim_intra$bacteria),
+  all(sim_intra$bacteria >= -1e-6 * max(sim_intra$bacteria))
+)
+
+ggplot(sim_intra, aes(time, bacteria, colour = factor(conc_mgl))) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  facet_wrap(~model) +
+  labs(
+    x = "Time (h)",
+    y = "Relative intracellular Mtb load (log10 scale)",
+    colour = "Conc (mg/L)",
+    title = "Intracellular macrophage time-kill profiles (MXF and LVX)",
+    caption = paste(
+      "Replicates Figure 1a (MXF), Figure 1d (LVX), and Figure 3c (MXF",
+      "100 mg/L vs control) of Donnellan 2019."
+    )
+  )
+```
+
+## Extracellular planktonic time-kill (moxifloxacin)
+
+Simulating the static Middlebrook 7H9 broth dilution series of Supplementary
+Figure 1a (`0` to `15.36 mg/L` over `168 h`, starting from `1e7 CFU/mL`)
+reproduces the rapid initial planktonic killing (`> 1.5 log10` CFU/mL drop
+within `24 h` at saturating concentrations) and control growth to `~2.5e8 CFU/mL`.
+
+```{r sfig1a-extracellular, fig.width = 6.5, fig.height = 4.5}
+times_extra <- seq(0, 168, by = 2)
+conc_extra_mgl <- c(0, 0.03, 0.12, 0.48, 1.92, 7.68, 15.36)
+
+mod_extra <- mods[["Moxifloxacin (extracellular)"]]
+sim_extra <- do.call(rbind, lapply(conc_extra_mgl, function(cc) {
+  ev <- data.frame(
+    id = 1L, time = times_extra, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L
+  )
+  ev[["CONC_MOXIFLOXACIN_MGL"]] <- cc
+  s <- rxode2::rxSolve(mod_extra, ev, covsInterpolation = "locf", returnType = "data.frame")
+  data.frame(
+    conc_ngml = cc * 1e3,
+    conc_mgl = cc,
+    time = s$time,
+    bacteria = s$bacteria
+  )
+}))
+
+stopifnot(
+  !anyNA(sim_extra$bacteria),
+  all(sim_extra$bacteria >= -1e-6 * max(sim_extra$bacteria))
+)
+
+ggplot(sim_extra, aes(time, pmax(bacteria, 1), colour = factor(conc_ngml))) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1, 1e9)) +
+  labs(
+    x = "Time (h)",
+    y = "Planktonic Mtb burden (CFU/mL, log10 scale)",
+    colour = "MXF (ng/mL)",
+    title = "Extracellular (planktonic) Mtb time-kill with moxifloxacin",
+    caption = "Replicates Supplementary Figure 1a of Donnellan 2019 (floored at 1 CFU/mL for log10 display)."
+  )
+```
+
+# Steady-state carrying capacity and dynamic checks
+
+Because these are logistic growth-and-kill models without drug PK, we verify:
+(1) steady-state carrying-capacity invariance when initialised at `bacteria = POPMAX`
+with `conc = 0` (`d/dt(bacteria) = 0`), (2) untreated control growth from `b0`
+toward `POPMAX`, (3) potency ordering between intracellular MXF and LVX at
+`0.5 mg/L`, and (4) rapid 24 h planktonic bactericidal activity at `15.36 mg/L`.
+
+```{r dynamic-checks}
+# 1. Carrying-capacity steady-state hold (conc = 0, bacteria(0) = POPMAX).
+ss_drift <- vapply(seq_len(nrow(model_specs)), function(i) {
+  mod <- mods[[model_specs$label[i]]]
+  ev <- data.frame(
+    id = 1L, time = seq(0, 168, by = 12), evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L
+  )
+  ev[[model_specs$cov[i]]] <- 0
+  s <- rxode2::rxSolve(
+    mod, ev,
+    inits = c(bacteria = model_specs$popmax[i]),
+    rtol = 1e-10, atol = 1e-12,
+    returnType = "data.frame"
+  )
+  max(abs(s$bacteria / model_specs$popmax[i] - 1))
+}, numeric(1))
+
+# 2. Untreated control endpoints and drug-kill landmarks.
+ctrl_intra_168 <- sim_intra$bacteria[
+  sim_intra$model == "Moxifloxacin (intracellular)" &
+    sim_intra$conc_mgl == 0 & sim_intra$time == 168
+]
+mxf_intra_100_144 <- sim_intra$bacteria[
+  sim_intra$model == "Moxifloxacin (intracellular)" &
+    sim_intra$conc_mgl == 100 & sim_intra$time == 144
+]
+mxf_intra_05_144 <- sim_intra$bacteria[
+  sim_intra$model == "Moxifloxacin (intracellular)" &
+    sim_intra$conc_mgl == 0.5 & sim_intra$time == 144
+]
+lvx_intra_05_144 <- sim_intra$bacteria[
+  sim_intra$model == "Levofloxacin (intracellular)" &
+    sim_intra$conc_mgl == 0.5 & sim_intra$time == 144
+]
+ctrl_extra_168 <- sim_extra$bacteria[sim_extra$conc_mgl == 0 & sim_extra$time == 168]
+mxf_extra_hi_24 <- sim_extra$bacteria[sim_extra$conc_mgl == 15.36 & sim_extra$time == 24]
+
+stopifnot(
+  # Carrying-capacity equilibrium holds numerically.
+  all(ss_drift < 1e-7),
+  # Intracellular control starts at 1 and approaches POPMAX = 15 by 168 h.
+  ctrl_intra_168 > 13 && ctrl_intra_168 < 15,
+  # High-dose intracellular MXF (100 mg/L) reduces load well below 1 by 144 h.
+  mxf_intra_100_144 < 0.1,
+  # At 0.5 mg/L, MXF (EC50 0.238) kills more effectively than LVX (EC50 0.382).
+  mxf_intra_05_144 < lvx_intra_05_144,
+  # Extracellular control reaches ~2.5e8 CFU/mL by 168 h.
+  ctrl_extra_168 > 2.2e8 && ctrl_extra_168 < 2.6e8,
+  # High-dose extracellular MXF (15.36 mg/L) causes >1.5 log10 kill by 24 h (matches S. Fig 1a ~1e5 CFU/mL).
+  log10(1e7 / mxf_extra_hi_24) > 1.5 && log10(1e7 / mxf_extra_hi_24) < 2.2
+)
+```
+
+# Validation summary
+
+PKNCA does not apply because these are *in vitro* bacterial growth-and-kill PD
+models with no drug pharmacokinetics (drug enters as a static medium
+concentration covariate). The primary quantitative check is the
+`POPMAX`-independent concentration-kill-rate relationship, which reproduces
+every published `Emax` and `EC50` in Supplementary Table 1, Supplementary
+Table 5, Figure 2, and Supplementary Figure 1b to within `0.5%`. Carrying-capacity
+steady-state invariance, dimensional consistency, and directional time-kill
+profiles across both intracellular and extracellular systems all pass.
+
+# Assumptions and deviations
+
+* **Intracellular `POPMAX` not printed.** `POPMAX` appears in the sensitivity
+  analysis (Supplementary Table 3, negligible sensitivity `L1-norm = 0.0039`)
+  but its numerical value is not printed in the paper or supplement. The
+  maintainers digitised `popmax = 15.0` relative fluorescence units from the
+  Figure 1a and 1d untreated control plateaus (`~12-15` at 144-168 h; starting
+  from `1.0` at `t = 0`). Because bacterial load stays well below carrying
+  capacity during active drug killing, `POPMAX` shapes only the untreated
+  control plateau and does not affect the `Emax` kill-rate curve.
+* **Extracellular `Kgmax` and `POPMAX` not printed.** Donnellan et al. (2019)
+  print `Emax = 0.23 /h` and `EC50 = 356 ng/mL` for planktonic moxifloxacin
+  (Methods, Results, Supplementary Figure 1b) but do not print the planktonic
+  control growth rate `Kgmax` or carrying capacity `POPMAX`. The maintainers
+  estimated `kgrow = 0.053 /h` (doubling time `~13 h`) from the log-phase
+  portion of the Supplementary Figure 1a untreated control (`1e7 CFU/mL` at
+  24 h to `~1.3e8 CFU/mL` at 72 h) and `popmax = 2.5e8 CFU/mL` from the
+  96-168 h control plateau. The single-population logistic ODE captures the
+  rapid initial planktonic kill (`1e7` to `~1.6e5 CFU/mL` at 24 h at
+  `15.36 mg/L`) but does not reproduce the slower late tail (`48-168 h`,
+  persister/biphasic plateau in Supplementary Figure 1a), which is outside the
+  single-population Emax kill equation fitted by the authors.
+* **Published source misprints noted.**
+  * Equation 1 in Materials and Methods prints
+    `M. tuberculosis count = initial M. tuberculosis count * [1 - exp(-K * x)]`,
+    which evaluates to zero at `x = 0`; the exponential growth/kill relation
+    used to fit `K` is `initial * exp(K * x)`.
+  * Materials and Methods cites `Fig. S5` for extracellular moxifloxacin
+    parameters (actually Supplementary Figure 1) and `Fig. S3` for
+    biexponential CFU reduction (actually Supplementary Figure 4).
+  * Supplementary Table 1 lists `EC50` in `mg/L` alongside 95% confidence
+    intervals in `ng/mL` without noting the unit change (e.g., moxifloxacin
+    `0.238 (124-455)`).
+  * Supplementary Table 1 reports ciprofloxacin `EC50 = 0.259 mg/L` whereas
+    Figure 2b prints `0.258 ug/mL`; Results text reports ofloxacin and
+    norfloxacin `EC50` as `1.414` and `1.705 mg/L` vs `1.41` and `1.71 mg/L`
+    in Supplementary Table 1.
+* **Other four screened fluoroquinolones not packaged.** Ciprofloxacin,
+  sparfloxacin, ofloxacin, and norfloxacin were evaluated only in the Varioskan
+  fluorometer `EC50` screen (Supplementary Table 1; Figure 2). Materials and
+  Methods explicitly note that true maximal kill rates cannot be estimated from
+  the fluorometer due to fluorescence plateauing at low bacterial load, and
+  none of these four drugs were carried into Operetta imaging or Supplementary
+  Table 5 PDi parameterisation.
+* **First-line partner drugs not duplicated.** Rifampicin, ethambutol,
+  isoniazid, and pyrazinamide in Supplementary Table 5 were taken unchanged
+  from Aljayyoussi et al. (2017) and are already packaged in `nlmixr2lib`
+  (`Aljayyoussi_2017_*_intracellular`).
+* **Clinical Monte Carlo simulations not packaged.** Figures 4-6 and
+  Supplementary Figures 4-5 combine these *in vitro* PD parameters with human
+  1-compartment PK parameters taken from external literature sources (Boeree
+  2017, Nijland 2007, Peloquin 2008, Rodvold 2011) alongside absorption rate
+  constants (`Ka`), inter-individual variability distributions for 1,000
+  virtual patients, and body-weight distributions that are not reported in
+  Donnellan et al. (2019) or its supplement. Consistent with
+  `Aljayyoussi_2017_intracellular_tuberculosis`, only the *in vitro* PD models
+  fitted in this study are packaged.
+* **No variability model.** No inter-individual or residual variability was
+  reported for the *in vitro* fits, so `addSd` is fixed to `0` and all
+  simulations are deterministic typical-value predictions.
+* **Units and covariate naming.** `EC50` values reported in `ng/mL`
+  (Supplementary Table 5; Supplementary Figure 1b) are converted to `mg/L` so
+  concentrations use the `CONC_<analyte>` family (`CONC_MOXIFLOXACIN_MGL`,
+  `CONC_LEVOFLOXACIN_MGL`). Because `conc / (EC50 + conc)` is dimensionless,
+  predictions are invariant to this unit conversion.
+* **Covariate interpolation.** Time-kill event tables use constant static
+  medium concentrations with `covsInterpolation = "locf"` passed explicitly.
+* **Erratum check.** The PMC full-text XML (`PMC7187570.1`, acquired
+  2026-12-09) contains no retraction or correction notice; live web search for
+  post-publication errata was not available in the offline build environment.
