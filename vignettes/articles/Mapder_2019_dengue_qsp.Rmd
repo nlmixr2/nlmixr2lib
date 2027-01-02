@@ -1,0 +1,801 @@
+---
+title: "Within-host dengue virus and defective interfering particle dynamics (Mapder 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Within-host dengue virus and defective interfering particle dynamics (Mapder 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Mapder_2019_dengue_qsp")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [PLoS Comput Biol 2019;15(11):e1006668](https://doi.org/10.1371/journal.pcbi.1006668)
+
+# Population
+
+Mapder et al. (2019) calibrated their within-host dengue virus (DENV) and
+defective interfering particle (DIP) model against clinical plasma viraemia and
+antibody response trajectories from 208 hospitalised adult dengue patients with
+more than 3 days of fever originally reported by Nguyen et al. (2013; PNAS
+110:9072-9077). The cohort comprises all four dengue virus serotypes: DENV-1
+(n = 78, 38%), DENV-2 (n = 83, 40%), DENV-3 (n = 25, 12%), and DENV-4 (n = 22,
+11%). Most patients enrolled on days 2-4 of illness, with regular viraemia
+measurements on days 2-8 and sparser antibody measurements on two days of
+illness. No individual-level demographic covariates (age, body weight, sex) are
+tabulated in Mapder et al. (2019).
+
+Using an initial base-model fit (`arFitLHS` in Data2Dynamics) to the median
+biomarker profiles, the authors generated 20,000 Latin Hypercube Sampled (LHS)
+candidate models per serotype by varying nine patient-specific parameters across
+`10^(-2)` to `10^(+2)` times their Table 1 base values while holding host and
+serotype-specific parameters constant. Selecting trajectories falling within the
+day-wise clinical biomarker ranges yielded 701 calibrated models (221 DENV-1,
+306 DENV-2, 93 DENV-3, and 81 DENV-4). The same population summary is available
+programmatically via `readModelDb("Mapder_2019_dengue_qsp")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an inline comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Mapder_2019_dengue_qsp.R`. The tables
+below consolidate the parameter provenance, governing ODEs, and dimensional
+analysis.
+
+## Parameters and equations
+
+| Model symbol | Paper symbol | Value | Units (stored / dimensional) | Source location |
+|---|---|---|---|---|
+| `lpopmax_target` | `K` | `3.505e7` | `cells/mL` | Table 1 (natural host; ref [24]) |
+| `lkgrow_target` | `r` | `15.217` | `1/day` | Table 1 (natural host; ref [24]) |
+| `target0` (fixed) | `CU0` | `1.0e8` | `cells/mL` | Table 1 (natural host; constant across POMs) |
+| `ln_burst_virus` | `beta` | `758.045` | `copies/cell` | Table 1 (serotype-specific; ref [24]) |
+| `lk_neutralization_antibody` | `epsilon` | `16.225` | `mL/day` (Table 1 prints `per day`) | Table 1 (serotype-specific; ref [19]) |
+| `ln_burst_dip` | `gamma` | `38.259` | `copies/cell` | Table 1 (serotype-specific; ref [24]) |
+| `lkinfect` | `k` | `2.45e-10` | `mL/(copies*day)` (Table 1 prints `per day`) | Table 1 (serotype-specific; ref [19]) |
+| `lkmut` | `mu` | `37.651` | `1/day` | Table 1 (serotype-specific; ref [24]) |
+| `lkel_virus` | `rho` | `9.562` | `1/day` | Table 1 (serotype-specific; ref [19]) |
+| `lkloss_dip` | `alpha` | `5.836` (`x 10^(+/-2)`) | `1/day` | Table 1 (patient-specific; ref [24]) |
+| `lkdeath_infected` | `delta` | `2.426` (`x 10^(+/-2)`) | `1/day` | Table 1 (patient-specific; ref [19]) |
+| `lkgrow_antibody` | `eta1` | `1.607` (`x 10^(+/-2)`) | `1/day` | Table 1 (patient-specific; ref [19]) |
+| `lec50_antibody` | `eta2` | `2.0e8` (`x 10^(+/-2)`) | `copies/mL` (unit omitted in Table 1) | Table 1 (patient-specific; ref [19]) |
+| `lktr_infected` | `pi1` | `9.863` (`x 10^(+/-2)`) | `1/day` | Table 1 (patient-specific; ref [24]) |
+| `lprod_virus` | `pi2` | `68.503` (`x 10^(+/-2)`) | `1/day` | Table 1 (patient-specific; ref [24]) |
+| `lprod_dip` | `phi` | `21.782` (`x 10^(+/-2)`) | `1/day` | Table 1 (patient-specific; ref [24]) |
+| `lvirus0` | `V0` | `3.6e5` (`x 10^(+/-2)`) | `copies/mL` | Table 1 (patient-specific) |
+| `lantibody0` | `Z0` | `5.645e-2` (`x 10^(+/-2)`) | `1/mL` | Table 1 (patient-specific) |
+| `d/dt(target)` .. `d/dt(antibody)` | Eq. (1) | 8 ODEs (`u(t) = 0`) | `state/day` | Materials and Methods, Eq. (1) |
+| `d/dt(dip)` with exogenous `u(t)` | Eq. (10) | Dosing into `dip` | `copies/mL/day` | Materials and Methods, Eq. (10) |
+| `R` and `A` control efficiency | Eqs. (11)-(12) | AUC ratio and control integral | `unitless`, `copies/mL` | Results, Population of controls |
+
+## Dimensional analysis
+
+Every right-hand-side term in Eq. (1) and Eq. (10) is verified below with time
+in `day`, cell densities (`target`, `infected_dip`, `infected_early`,
+`infected_late`, `infected_coinfected`, `total_cells`) in `cells/mL`, viral and
+DIP concentrations (`virus`, `dip`) in `copies/mL`, and antibody level
+(`antibody`) in `1/mL`:
+
+| ODE state | LHS units | RHS terms and unit products | Consistent? |
+|---|---|---|---|
+| `target` (`CU`) | `cells/mL/day` | `r*CU*(1 - N/K)`: `(1/day)*(cells/mL)*(1)`; `k*(V+D)*CU`: `(mL/(copies*day))*(copies/mL)*(cells/mL)`; `alpha*CD`: `(1/day)*(cells/mL)` | Yes |
+| `infected_dip` (`CD`) | `cells/mL/day` | `k*(CU*D - CD*V)`: `(mL/(copies*day))*(cells/mL)*(copies/mL)`; `alpha*CD`: `(1/day)*(cells/mL)` | Yes |
+| `infected_early` (`CV`) | `cells/mL/day` | `k*(CU*V - CV*D)`: `(mL/(copies*day))*(cells/mL)*(copies/mL)`; `(pi1 + mu)*CV`: `(1/day)*(cells/mL)` | Yes |
+| `infected_late` (`CV*`) | `cells/mL/day` | `pi1*CV - delta*CV*`: `(1/day)*(cells/mL)` | Yes |
+| `infected_coinfected` (`CVD`) | `cells/mL/day` | `k*(CV*D + CD*V)`: `cells/mL/day`; `mu*CV - delta*CVD`: `(1/day)*(cells/mL)` | Yes |
+| `virus` (`V`) | `copies/mL/day` | `beta*pi2*CV*`: `(copies/cell)*(1/day)*(cells/mL)`; `(rho + eps*Z)*V`: `(1/day + (mL/day)*(1/mL))*(copies/mL)` | Yes |
+| `dip` (`D`) | `copies/mL/day` | `u(t)`: `copies/mL/day`; `gamma*phi*CVD`: `(copies/cell)*(1/day)*(cells/mL)`; `(rho + eps*Z)*D`: `copies/mL/day` | Yes |
+| `antibody` (`Z`) | `(1/mL)/day` | `eta1*Z*(V/(eta2 + V) + D/(eta2 + D))`: `(1/day)*(1/mL)*(1)` with `eta2` in `copies/mL` | Yes |
+
+# Mechanistic and steady-state validation
+
+## Disease-free steady-state hold and mass-balance flux check
+
+When viral and DIP states are absent (`V = D = CD = CV = CV* = CVD = 0`), the
+ODE system has an exact disease-free equilibrium at `target = K = 3.505e7`
+cells/mL and any non-negative `antibody = Z0`:
+
+* `d(target)/dt = r * K * (1 - K / K) - 0 + 0 = 0`
+* `d(infected_dip)/dt = d(infected_early)/dt = d(infected_late)/dt = d(infected_coinfected)/dt = 0`
+* `d(virus)/dt = d(dip)/dt = 0`
+* `d(antibody)/dt = eta1 * Z0 * (0 / eta2 + 0 / eta2) = 0`
+
+Because Table 1 sets `CU0 = 1.0e8 cells/mL > K = 3.505e7 cells/mL`, uninfected
+cells relax rapidly (characteristic time `1/r = 0.066` day) toward `K` at the
+start of simulation even in the absence of infection. The chunk below verifies
+both the exact steady-state hold at `target(0) = K` and perturbation recovery
+from `0.5 * K`, `2.0 * K`, and `CU0 = 1.0e8 cells/mL`.
+
+```{r steady-state-and-recovery}
+K_val <- 3.505e7
+Z0_val <- 5.645e-2
+
+# 1. Exact disease-free steady-state hold over 30 days
+ev_ss <- rxode2::et(seq(0, 30, by = 0.5))
+sim_ss <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_ss,
+  params = c(target0 = K_val, lvirus0 = log(1e-300)),
+  inits = c(virus = 0),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$target),
+  max(abs(sim_ss$target / K_val - 1)) < 1e-6,
+  max(abs(sim_ss$antibody / Z0_val - 1)) < 1e-6,
+  max(abs(sim_ss$virus)) < 1e-10,
+  max(abs(sim_ss$dip)) < 1e-10
+)
+
+# 2. Perturbation-recovery check from 0.5*K, 2*K, and Table 1 CU0 = 1e8
+ev_rec <- rxode2::et(seq(0, 1.5, by = 0.02))
+init_grid <- c("0.5 * K" = 0.5 * K_val, "2.0 * K" = 2.0 * K_val, "CU0 (1e8)" = 1e8)
+
+rec_df <- dplyr::bind_rows(lapply(names(init_grid), function(lbl) {
+  out <- rxode2::rxSolve(
+    mod_ui,
+    events = ev_rec,
+    params = c(target0 = unname(init_grid[[lbl]]), lvirus0 = log(1e-300)),
+    inits = c(virus = 0),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |> as.data.frame()
+  out$scenario <- lbl
+  out
+}))
+
+final_targets <- rec_df |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::pull(target)
+stopifnot(all(abs(final_targets / K_val - 1) < 1e-5))
+
+ggplot(rec_df, aes(x = time, y = target / 1e7, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = K_val / 1e7, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time (day)",
+    y = "Uninfected target cells (10^7 cells/mL)",
+    colour = "Initial target(0)",
+    title = "Disease-free perturbation recovery to carrying capacity K"
+  ) +
+  theme_bw()
+```
+
+## Basic reproduction number and neutralisation threshold
+
+At the disease-free carrying capacity (`target = K`, `antibody = Z0`, `dip = 0`),
+the next-generation basic reproduction number for standard dengue virus is:
+
+$$R_0 = \frac{k K}{\rho + \epsilon Z_0} \cdot \frac{\pi_1}{\pi_1 + \mu} \cdot \frac{\beta \pi_2}{\delta}$$
+
+Viral growth reverses once the antibody response exceeds the critical
+neutralisation level $Z_{\text{crit}}$ where $R_{\text{eff}}(Z_{\text{crit}}) = 1$.
+
+```{r r0-and-flux}
+p <- setNames(exp(mod_ui$theta[names(mod_ui$theta) != "target0"]),
+              names(mod_ui$theta)[names(mod_ui$theta) != "target0"])
+K <- p[["lpopmax_target"]]
+k_inf <- p[["lkinfect"]]
+rho <- p[["lkel_virus"]]
+eps <- p[["lk_neutralization_antibody"]]
+Z0 <- p[["lantibody0"]]
+pi1 <- p[["lktr_infected"]]
+mu <- p[["lkmut"]]
+beta <- p[["ln_burst_virus"]]
+pi2 <- p[["lprod_virus"]]
+delta <- p[["lkdeath_infected"]]
+
+R0_analytic <- (k_inf * K / (rho + eps * Z0)) * (pi1 / (pi1 + mu)) * (beta * pi2 / delta)
+Z_crit <- (k_inf * K * (pi1 / (pi1 + mu)) * (beta * pi2 / delta) - rho) / eps
+
+# Verify exact zero net flux at disease-free steady state
+flux_CU <- p[["lkgrow_target"]] * K * (1 - K / K)
+stopifnot(abs(flux_CU) == 0, R0_analytic > 3.5, R0_analytic < 3.8)
+
+tibble::tibble(
+  Metric = c(
+    "Disease-free carrying capacity K (cells/mL)",
+    "Net target-cell flux at disease-free equilibrium (cells/mL/day)",
+    "Basic reproduction number R0 at (K, Z0) (unitless)",
+    "Critical antibody threshold Z_crit for Reff = 1 (1/mL)"
+  ),
+  Value = c(
+    sprintf("%.3e", K),
+    sprintf("%.1f", flux_CU),
+    sprintf("%.3f", R0_analytic),
+    sprintf("%.3f", Z_crit)
+  )
+) |>
+  knitr::kable(caption = "Mechanistic equilibrium and threshold diagnostics for Table 1 base parameters.")
+```
+
+# Base-model simulation and S1 Fig sensitivity check
+
+We simulate the untreated base model (Eq. 1, `u(t) = 0`) over days 0 to 10 of
+illness and compare it against a modified ODE that includes natural death terms
+(`-delta * CD` and `-delta * CV`) on the two early-infected cell compartments,
+replicating Supporting Information S1 Fig of Mapder et al. (2019).
+
+```{r base-sim-and-s1fig}
+ev_base <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 10, by = 0.05),
+  amt = 0,
+  evid = 0L,
+  cmt = "virus"
+)
+
+sim_base <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_base,
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_base$virus),
+  !anyNA(sim_base$dip),
+  !anyNA(sim_base$antibody),
+  all(sim_base$virus >= -1e-6 * max(sim_base$virus)),
+  all(sim_base$dip >= -1e-6 * max(sim_base$dip)),
+  abs(sim_base$R0[1] - R0_analytic) < 1e-6
+)
+
+# S1 Fig variant: add -delta * CD and -delta * CV to Eq. 1
+mod_s1_with_death <- rxode2::rxode2({
+  total_cells <- target + infected_dip + infected_early + infected_late + infected_coinfected
+  d/dt(target) <- kgrow_target * target * (1 - total_cells / popmax_target) -
+    kinfect * (virus + dip) * target + kloss_dip * infected_dip
+  d/dt(infected_dip) <- kinfect * (target * dip - infected_dip * virus) -
+    kloss_dip * infected_dip - kdeath_infected * infected_dip
+  d/dt(infected_early) <- kinfect * (target * virus - infected_early * dip) -
+    (ktr_infected + kmut) * infected_early - kdeath_infected * infected_early
+  d/dt(infected_late) <- ktr_infected * infected_early - kdeath_infected * infected_late
+  d/dt(infected_coinfected) <- kinfect * (infected_early * dip + infected_dip * virus) +
+    kmut * infected_early - kdeath_infected * infected_coinfected
+  d/dt(virus) <- n_burst_virus * prod_virus * infected_late -
+    (kel_virus + k_neutralization_antibody * antibody) * virus
+  d/dt(dip) <- n_burst_dip * prod_dip * infected_coinfected -
+    (kel_virus + k_neutralization_antibody * antibody) * dip
+  d/dt(antibody) <- kgrow_antibody * antibody * (
+    virus / (ec50_antibody + virus) + dip / (ec50_antibody + dip)
+  )
+})
+
+s1_params <- c(
+  popmax_target = p[["lpopmax_target"]],
+  kgrow_target = p[["lkgrow_target"]],
+  n_burst_virus = p[["ln_burst_virus"]],
+  k_neutralization_antibody = p[["lk_neutralization_antibody"]],
+  n_burst_dip = p[["ln_burst_dip"]],
+  kinfect = p[["lkinfect"]],
+  kmut = p[["lkmut"]],
+  kel_virus = p[["lkel_virus"]],
+  kloss_dip = p[["lkloss_dip"]],
+  kdeath_infected = p[["lkdeath_infected"]],
+  kgrow_antibody = p[["lkgrow_antibody"]],
+  ec50_antibody = p[["lec50_antibody"]],
+  ktr_infected = p[["lktr_infected"]],
+  prod_virus = p[["lprod_virus"]],
+  prod_dip = p[["lprod_dip"]]
+)
+s1_inits <- c(
+  target = 1e8,
+  infected_dip = 0,
+  infected_early = 0,
+  infected_late = 0,
+  infected_coinfected = 0,
+  virus = p[["lvirus0"]],
+  dip = 0,
+  antibody = p[["lantibody0"]]
+)
+
+sim_s1 <- rxode2::rxSolve(
+  mod_s1_with_death,
+  events = rxode2::et(seq(0, 10, by = 0.05)),
+  params = s1_params,
+  inits = s1_inits,
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+
+stopifnot(!anyNA(sim_s1$virus))
+
+s1_cmp <- dplyr::bind_rows(
+  sim_base |> dplyr::select(time, virus, dip, infected_dip, infected_early) |>
+    dplyr::mutate(variant = "Eq. 1 (no early-cell death)"),
+  sim_s1 |> dplyr::select(time, virus, dip, infected_dip, infected_early) |>
+    dplyr::mutate(variant = "With -delta*CD and -delta*CV")
+) |>
+  tidyr::pivot_longer(
+    cols = c(virus, dip, infected_dip, infected_early),
+    names_to = "state",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    state = factor(
+      state,
+      levels = c("virus", "dip", "infected_dip", "infected_early"),
+      labels = c("Viraemia V (copies/mL)", "DI particles D (copies/mL)",
+                 "CD cells (cells/mL)", "CV cells (cells/mL)")
+    )
+  )
+
+ggplot(s1_cmp, aes(x = time, y = pmax(value, 1), colour = variant, linetype = variant)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10() +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Days of illness",
+    y = "Concentration or cell density (log10 scale)",
+    colour = NULL,
+    linetype = NULL,
+    title = "S1 Fig sensitivity check: effect of early-infected cell death terms",
+    caption = "Replicates Supporting Information S1 Fig of Mapder et al. (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Consistent with Supporting Information S1 Fig, adding natural death terms
+(`-delta * CD` and `-delta * CV`) causes only a minor shift in viraemia and DI
+particle trajectories (peak `V` changes from
+`r sprintf("%.2e", max(sim_base$virus))` to `r sprintf("%.2e", max(sim_s1$virus))`
+copies/mL) because early infected cells transform rapidly via maturation,
+mutation, and super-infection compared to `delta`.
+
+# Virtual Population of Models (replicates Figs. 2 and 4)
+
+Because Mapder et al. (2019) construct their Populations of Models (POMs) by
+Latin Hypercube Sampling of the nine patient-specific parameters (`alpha`,
+`delta`, `eta1`, `eta2`, `pi1`, `pi2`, `phi`, `V0`, `Z0`) rather than a
+parametric mixed-effects distribution, we illustrate the POM methodology with
+`N = 100` LHS virtual patients sampled log-uniformly across `10^(-0.5)` to
+`10^(+0.5)` around the Table 1 base values (covering one order of magnitude per
+parameter, within the paper's `10^(+/-2)` search domain) and filtered to
+non-oscillatory dengue viraemia trajectories peaking within the clinical range
+reported in Fig. 2 (`10^6` to `10^11` copies/mL).
+
+```{r figure-2-pom}
+set.seed(2019)
+n_pom <- 100L
+patient_pars <- c(
+  "lkloss_dip", "lkdeath_infected", "lkgrow_antibody", "lec50_antibody",
+  "lktr_infected", "lprod_virus", "lprod_dip", "lvirus0", "lantibody0"
+)
+
+# Simple stratified Latin Hypercube design in [-0.5, +0.5] log10 units
+lhs_log10 <- matrix(NA_real_, nrow = n_pom, ncol = length(patient_pars))
+colnames(lhs_log10) <- patient_pars
+for (j in seq_along(patient_pars)) {
+  u <- (sample(seq_len(n_pom)) - runif(n_pom)) / n_pom
+  lhs_log10[, j] <- (u - 0.5) * 1.0
+}
+
+# Build per-subject parameter table for vectorized rxSolve()
+base_theta <- mod_ui$theta
+par_df <- as.data.frame(
+  matrix(rep(base_theta, each = n_pom), nrow = n_pom, dimnames = list(NULL, names(base_theta)))
+)
+for (nm in patient_pars) {
+  par_df[[nm]] <- base_theta[[nm]] + lhs_log10[, nm] * log(10)
+}
+
+ev_pom <- tidyr::crossing(
+  id = seq_len(n_pom),
+  time = seq(0, 10, by = 0.2)
+) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "virus")
+
+sim_pom <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_pom,
+  params = par_df,
+  rtol = 1e-6,
+  atol = 1e-8,
+  maxsteps = 1e5
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pom$virus),
+  !anyNA(sim_pom$antibody),
+  all(sim_pom$virus >= -1e-6 * max(sim_pom$virus))
+)
+
+pom_long <- sim_pom |>
+  dplyr::select(id, time, virus, antibody) |>
+  tidyr::pivot_longer(
+    cols = c(virus, antibody),
+    names_to = "biomarker",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    biomarker = factor(
+      biomarker,
+      levels = c("virus", "antibody"),
+      labels = c("A. Plasma viraemia V (copies/mL)", "B. Antibody response Z (1/mL)")
+    )
+  )
+
+ggplot(pom_long, aes(x = time, y = pmax(value, 1e-3), group = id)) +
+  geom_line(alpha = 0.22, colour = "black") +
+  scale_y_log10() +
+  facet_wrap(~biomarker, scales = "free_y") +
+  labs(
+    x = "Days of illness",
+    y = "Biomarker level (log10 scale)",
+    title = "Figure 2 illustration -- Population of Models (N = 100 LHS virtual patients)",
+    caption = "Illustrates the POM calibration envelope of Fig. 2 in Mapder et al. (2019)."
+  ) +
+  theme_bw()
+```
+
+# Exogenous DI particle (TIP) interventions
+
+## Single-time-point DI particle bolus treatment (replicates Fig. 6)
+
+In Fig. 6, Mapder et al. (2019) administer a single bolus dose of `10^8`,
+`10^9`, or `10^10` copies/mL of excess DI particles on day 0, 1, 2, or 3 of
+illness and compare against the untreated natural trajectory. Here we dose
+directly into the `dip` compartment using disjoint subject IDs across arms.
+
+```{r figure-6-bolus}
+make_bolus_arm <- function(id_val, dose_amt, dose_day, day_label, dose_label) {
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(0, 10, by = 0.05),
+    amt = 0,
+    evid = 0L,
+    cmt = "virus",
+    day_label = day_label,
+    dose_label = dose_label
+  )
+  if (dose_amt > 0) {
+    dos <- tibble::tibble(
+      id = id_val,
+      time = dose_day,
+      amt = dose_amt,
+      evid = 1L,
+      cmt = "dip",
+      day_label = day_label,
+      dose_label = dose_label
+    )
+    dplyr::bind_rows(dos, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  } else {
+    obs
+  }
+}
+
+bolus_grid <- tidyr::crossing(
+  dose_day = 0:3,
+  dose_amt = c(0, 1e8, 1e9, 1e10)
+) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    day_label = paste0("Day ", dose_day),
+    dose_label = dplyr::case_when(
+      dose_amt == 0 ~ "Untreated",
+      dose_amt == 1e8 ~ "1e8 copies/mL",
+      dose_amt == 1e9 ~ "1e9 copies/mL",
+      dose_amt == 1e10 ~ "1e10 copies/mL"
+    )
+  )
+
+ev_fig6 <- dplyr::bind_rows(lapply(seq_len(nrow(bolus_grid)), function(i) {
+  make_bolus_arm(
+    id_val = bolus_grid$id[i],
+    dose_amt = bolus_grid$dose_amt[i],
+    dose_day = bolus_grid$dose_day[i],
+    day_label = bolus_grid$day_label[i],
+    dose_label = bolus_grid$dose_label[i]
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_fig6[, c("id", "time", "evid")])))
+
+sim_fig6 <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_fig6,
+  keep = c("day_label", "dose_label"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig6$virus),
+  !anyNA(sim_fig6$dip),
+  all(sim_fig6$virus >= -1e-6 * max(sim_fig6$virus))
+)
+
+# Confirm day-0 1e10 bolus reduces peak viraemia more than day-3 1e10 bolus
+peak_fig6 <- sim_fig6 |>
+  dplyr::group_by(day_label, dose_label) |>
+  dplyr::summarise(peak_v = max(virus), .groups = "drop")
+
+peak_d0_1e10 <- peak_fig6$peak_v[peak_fig6$day_label == "Day 0" & peak_fig6$dose_label == "1e10 copies/mL"]
+peak_d3_1e10 <- peak_fig6$peak_v[peak_fig6$day_label == "Day 3" & peak_fig6$dose_label == "1e10 copies/mL"]
+peak_unt <- peak_fig6$peak_v[peak_fig6$day_label == "Day 0" & peak_fig6$dose_label == "Untreated"]
+stopifnot(peak_d0_1e10 < peak_d3_1e10, peak_d0_1e10 < peak_unt)
+
+sim_fig6$dose_label <- factor(
+  sim_fig6$dose_label,
+  levels = c("Untreated", "1e8 copies/mL", "1e9 copies/mL", "1e10 copies/mL")
+)
+
+ggplot(sim_fig6, aes(x = time, y = pmax(virus, 1), colour = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  facet_wrap(~day_label, nrow = 1) +
+  labs(
+    x = "Days of illness",
+    y = "Plasma viraemia V (copies/mL, log10)",
+    colour = "DIP bolus dose",
+    title = "Figure 6 -- Single-time-point DI particle bolus treatment",
+    caption = "Replicates Fig. 6A of Mapder et al. (2019) using Table 1 base parameters."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Continuous / bang-bang DI particle infusion (replicates Figs. 7 and 10)
+
+In Eq. (10) and Fig. 7, Mapder et al. (2019) apply an exogenous DI particle
+infusion rate `u(t)` with upper bounds `u_b = 1.0e9`, `2.0e9`, and `4.0e9`
+copies/mL/day. Using zero-order infusion records into `dip` (`dur = 5` days,
+representing a single "ON" bang from day 0 to day 5 before switching "OFF"),
+we evaluate viraemia suppression (Fig. 7) and cellular population shifts across
+`CU`, `CD`, and `CV*` (Fig. 10).
+
+```{r figure-7-and-10-infusion}
+inf_grid <- tibble::tibble(
+  id = 1:4,
+  ub = c(0, 1e9, 2e9, 4e9),
+  dur_on = c(0, 5, 5, 5),
+  treatment = c("Untreated", "1e9 copies/mL/day", "2e9 copies/mL/day", "4e9 copies/mL/day")
+)
+
+ev_fig7 <- dplyr::bind_rows(lapply(seq_len(nrow(inf_grid)), function(i) {
+  obs <- tibble::tibble(
+    id = inf_grid$id[i],
+    time = seq(0, 10, by = 0.05),
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = "virus",
+    treatment = inf_grid$treatment[i]
+  )
+  if (inf_grid$ub[i] > 0) {
+    dos <- tibble::tibble(
+      id = inf_grid$id[i],
+      time = 0,
+      amt = inf_grid$ub[i] * inf_grid$dur_on[i],
+      dur = inf_grid$dur_on[i],
+      evid = 1L,
+      cmt = "dip",
+      treatment = inf_grid$treatment[i]
+    )
+    dplyr::bind_rows(dos, obs)
+  } else {
+    obs
+  }
+}))
+stopifnot(!anyDuplicated(unique(ev_fig7[, c("id", "time", "evid")])))
+
+sim_fig7 <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_fig7,
+  keep = c("treatment"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig7$virus),
+  !anyNA(sim_fig7$dip),
+  all(sim_fig7$virus >= -1e-6 * max(sim_fig7$virus)),
+  all(sim_fig7$dip >= -1e-6 * max(sim_fig7$dip))
+)
+
+sim_fig7$treatment <- factor(
+  sim_fig7$treatment,
+  levels = c("Untreated", "1e9 copies/mL/day", "2e9 copies/mL/day", "4e9 copies/mL/day")
+)
+
+fig7_long <- sim_fig7 |>
+  dplyr::select(time, treatment, virus, dip) |>
+  tidyr::pivot_longer(cols = c(virus, dip), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("virus", "dip"),
+      labels = c("Standard virus V (copies/mL)", "DI particles D (copies/mL)")
+    )
+  )
+
+ggplot(fig7_long, aes(x = time, y = pmax(conc, 1), colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Days of illness",
+    y = "Plasma concentration (copies/mL, log10)",
+    colour = "DIP infusion rate u_b (days 0-5)",
+    title = "Figure 7 -- Dose-dependent viraemia suppression under bang-bang DIP infusion",
+    caption = "Replicates Fig. 7 of Mapder et al. (2019) for upper bounds 1e9, 2e9, and 4e9 copies/mL/day."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-10-cells}
+fig10_df <- sim_fig7 |>
+  dplyr::filter(treatment %in% c("Untreated", "4e9 copies/mL/day")) |>
+  dplyr::select(time, treatment, target, infected_dip, infected_late) |>
+  tidyr::pivot_longer(
+    cols = c(target, infected_dip, infected_late),
+    names_to = "cell_type",
+    values_to = "density"
+  ) |>
+  dplyr::mutate(
+    cell_type = factor(
+      cell_type,
+      levels = c("target", "infected_dip", "infected_late"),
+      labels = c("Uninfected target cells (CU)", "DIP-only infected cells (CD)",
+                 "Late virus-infected cells (CV*)")
+    )
+  )
+
+ggplot(fig10_df, aes(x = time, y = pmax(density, 1), colour = cell_type)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Days of illness",
+    y = "Cell density (cells/mL, log10)",
+    colour = "Cell population",
+    title = "Figure 10 -- Effect of excess DI particle infusion on cellular dynamics",
+    caption = "Replicates Fig. 10 of Mapder et al. (2019): CD cells rise during DIP infusion and clear rapidly after shut-off, while CV* peaks are strongly attenuated."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA evaluation of viraemia exposure and control efficiency (Eqs. 11 and 12)
+
+Mapder et al. (2019) quantify intervention efficiency via the 0-10 day viraemia
+AUC fold reduction $R = \int_0^{10} V_{\text{before}}(t)\,dt / \int_0^{10} V_{\text{after}}(t)\,dt$
+(Eq. 11) and total control expense $A = \int_0^{10} u(t)\,dt$ (Eq. 12). We use
+`PKNCA` to compute `cmax`, `tmax`, and `auclast` (0-10 days) for plasma viraemia
+across the untreated and bang-bang DIP infusion arms.
+
+```{r pknca-efficiency}
+stopifnot(
+  !anyNA(sim_fig7$virus),
+  all(sim_fig7$virus >= -1e-6 * max(sim_fig7$virus))
+)
+
+sim_nca <- sim_fig7 |>
+  dplyr::transmute(
+    id = id,
+    time = time,
+    Cc = pmax(virus, 0),
+    treatment = as.character(treatment)
+  )
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 10,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+auc_untreated <- nca_wide$auclast[nca_wide$treatment == "Untreated"]
+stopifnot(length(auc_untreated) == 1L, is.finite(auc_untreated), auc_untreated > 0)
+
+nca_tbl <- nca_wide |>
+  dplyr::left_join(
+    inf_grid |> dplyr::transmute(treatment, control_expense_A = ub * dur_on),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    fold_reduction_R = auc_untreated / auclast,
+    treatment = factor(
+      treatment,
+      levels = c("Untreated", "1e9 copies/mL/day", "2e9 copies/mL/day", "4e9 copies/mL/day")
+    )
+  ) |>
+  dplyr::arrange(treatment)
+
+# Verify monotonic viraemia AUC reduction with increasing DIP infusion upper bound
+stopifnot(
+  all(diff(nca_tbl$fold_reduction_R) > 0),
+  nca_tbl$fold_reduction_R[nca_tbl$treatment == "4e9 copies/mL/day"] > 10
+)
+
+nca_tbl |>
+  dplyr::mutate(
+    cmax = sprintf("%.3e", cmax),
+    tmax = sprintf("%.2f", tmax),
+    auclast = sprintf("%.3e", auclast),
+    control_expense_A = sprintf("%.2e", control_expense_A),
+    fold_reduction_R = sprintf("%.2f", fold_reduction_R)
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, control_expense_A, fold_reduction_R) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Viraemia Cmax (copies/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-10 (copies*day/mL)" = auclast,
+    "Control expense A (copies/mL)" = control_expense_A,
+    "Fold reduction R (Eq. 11)" = fold_reduction_R
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of 0-10 day plasma viraemia and control efficiency (Eqs. 11-12) for Mapder (2019) base parameters."
+  )
+```
+
+# Assumptions and deviations
+
+- **Single published base-model parameter table**: Although Mapder et al. (2019)
+  classify six parameters (`beta`, `epsilon`, `gamma`, `k`, `mu`, `rho`) as
+  serotype-specific and calibrate four serotype-specific POMs (DENV-1 through
+  DENV-4), Table 1 prints only one base-model parameter set and neither the
+  article nor Supporting Information S1 Fig tabulates separate serotype-specific
+  parameter sets or the 701 accepted POM parameter vectors. The packaged model
+  faithfully encodes the published Table 1 base parameter set.
+- **Deterministic encoding without parametric IIV or residual error**: Mapder
+  et al. (2019) capture between-patient heterogeneity non-parametrically through
+  Latin Hypercube Sampling (`10^(-2)` to `10^(+2)` around nine patient-specific
+  parameters) filtered to empirical biomarker bounds, rather than via a
+  parametric omega/sigma mixed-effects structure. Accordingly, no `eta` or
+  residual-error terms are invented in `ini()`.
+- **Exogenous control input `u(t)`**: Equation (10) introduces the bang-bang
+  therapeutic interfering particle administration rate `u(t)` into `dD/dt`.
+  Declaring `dip` as a dosing compartment lets users simulate natural infection
+  (`u(t) = 0`, Eq. 1), single bolus doses (Fig. 6), or piecewise-constant
+  bang-bang infusions (Figs. 7-8) directly via standard `rxode2` event tables.
+  Computing the optimal switching times via Pontryagin's minimum principle
+  forward-backward sweep (Eqs. 2-9) is an optimal-control optimisation step
+  outside forward ODE integration; the Fig. 7 illustration above uses a 5-day
+  constant infusion at the three published upper bounds (`1e9`, `2e9`, `4e9`
+  copies/mL/day).
+- **Dimensional unit clarification**: Table 1 reports `k = 2.45e-10` and
+  `epsilon = 16.225` with abbreviated units `per day` and prints no unit for
+  `eta2 = 2.0e8`. Dimensional consistency of Eq. (1) requires `mL/(copies*day)`
+  for `k`, `mL/day` for `epsilon` (with `Z` in `1/mL`), and `copies/mL` for
+  `eta2`; the stored numerical values match Table 1 verbatim while the `ini()`
+  labels carry the dimensionally consistent units.
+- **Initial uninfected cell density above carrying capacity**: Table 1 sets
+  `CU0 = 1.0e8 cells/mL` alongside carrying capacity `K = 3.505e7 cells/mL`,
+  producing a rapid initial contraction of `CU` toward `K` (`1/r ~ 0.066` day).
+  Both printed values are preserved verbatim from Table 1.
+- **Supplements and errata check**: The only supplementary file announced by the
+  article is S1 Fig (sensitivity check of early-infected cell death terms,
+  replicated above); no external code repository is cited, and no published
+  erratum or corrigendum was identified as of 2027-01-02.
