@@ -247,11 +247,14 @@ vpc_long <- dplyr::bind_rows(
   vpc_df |>
     dplyr::transmute(time, species = "Dihydroartemisinin (DHA)",
                      Q05 = Q05_dihydroart, Q50 = Q50_dihydroart, Q95 = Q95_dihydroart)
-)
+) |>
+  # Exclude far-tail rows where tiny negative ODE solver noise makes Q05 <= 0
+  # before the log10 y-axis transform.
+  dplyr::filter(Q05 > 0)
 
 ggplot(vpc_long, aes(time, Q50)) +
   geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
-  geom_line(colour = "steelblue4", size = 0.7) +
+  geom_line(colour = "steelblue4", linewidth = 0.7) +
   facet_wrap(~ species, nrow = 1, scales = "free_y") +
   scale_y_log10() +
   labs(
@@ -356,7 +359,7 @@ auc_hgb <- sim_hgb |>
                    .groups = "drop")
 
 ggplot(auc_hgb, aes(HGB, AUC_DHA)) +
-  geom_line(colour = "steelblue4", size = 0.7) +
+  geom_line(colour = "steelblue4", linewidth = 0.7) +
   geom_point(size = 2.5, colour = "steelblue4") +
   labs(
     x = "Hemoglobin (g/dL)",
@@ -373,9 +376,19 @@ weight band (the source paper's primary stratification) so results can be
 compared against the per-band Cmax / AUC structure implied by Figure 3.
 
 ```{r pknca-ars}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact)
+# and anchor pre-dose time = 0 at Cc = 0 for the 0-12 h AUC interval.
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, Cc = Cc_ng_per_mL, band)
+  dplyr::transmute(id, time, Cc = pmax(Cc_ng_per_mL, 0), band)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca |>
+    dplyr::distinct(id, band) |>
+    dplyr::mutate(time = 0, Cc = 0),
+  sim_nca
+) |>
+  dplyr::arrange(id, band, time)
 
 dose_df <- events |>
   dplyr::filter(evid == 1L) |>
@@ -408,7 +421,15 @@ knitr::kable(
 ```{r pknca-dha}
 sim_nca_dihydroart <- sim |>
   dplyr::filter(!is.na(Cc_dihydroart)) |>
-  dplyr::select(id, time, Cc_dihydroart = Cc_dha_ng_per_mL, band)
+  dplyr::transmute(id, time, Cc_dihydroart = pmax(Cc_dha_ng_per_mL, 0), band)
+
+sim_nca_dihydroart <- dplyr::bind_rows(
+  sim_nca_dihydroart |>
+    dplyr::distinct(id, band) |>
+    dplyr::mutate(time = 0, Cc_dihydroart = 0),
+  sim_nca_dihydroart
+) |>
+  dplyr::arrange(id, band, time)
 
 conc_obj_dihydroart <- PKNCA::PKNCAconc(sim_nca_dihydroart, Cc_dihydroart ~ time | band + id,
                                  concu = "ng/mL", timeu = "h")
