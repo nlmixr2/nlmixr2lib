@@ -2,27 +2,44 @@ FDA_2009_olanzapine <- function() {
   description <- paste(
     "One-compartment population PK model for oral olanzapine with first-order",
     "absorption in adolescents (13-17 years) with schizophrenia or bipolar I",
-    "disorder (FDA NDA 020592 SUPPL-40 Pediatric Clinical Pharmacology Review;",
-    "Eli Lilly sponsor final model verified by FDA). Apparent oral clearance",
+    "disorder (FDA NDA 020592 review of Study F1D-MC-HGMF, posted as both",
+    "S-035 and SUPPL-40; Eli Lilly sponsor final model verified by FDA, and",
+    "published as Lobo et al. 2010). Apparent oral clearance",
     "scales exponentially with body weight around the 70.1 kg median and is",
     "28.8% higher in males than in females; the absorption rate constant is",
     "fixed to the prior adult population value (0.543 1/h), with correlated",
     "between-subject variability on CL/F and V/F."
   )
-  reference <- paste(
-    "U.S. Food and Drug Administration, Center for Drug Evaluation and Research",
-    "(CDER). Office of Clinical Pharmacology and Biopharmaceutics /",
-    "Pharmacometrics Review: NDA 020592, SUPPL-40 (SE5/040, 041), Zyprexa",
-    "(olanzapine), Pediatric Clinical Pharmacology Review (review dated",
-    "2007-03-27; approval decision date 2009-12-04).",
-    "https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020592s040_olanzapine_Zyprexa_ClinPharm_PREA.pdf.",
-    "Final population PK model equations and parameter estimates: Equations 1,",
-    "4, 6, and 7 (pp. 14-15) and Table HGMF.7.4 (p. 23).",
-    "Same adolescent population PK model later published in:",
-    "Lobo et al. (2010) Oral olanzapine disposition in adolescents with",
-    "schizophrenia or bipolar I disorder: a population pharmacokinetic model.",
-    "doi:10.2165/11532580-000000000-00000.",
-    sep = " "
+  # One review document, signed 2007-03-27, posted twice under Drugs@FDA: as
+  # NDA 020592/S-035 and again as SUPPL-40 with the pediatric reviews. Both
+  # postings are cited because each is a distinct Drugs@FDA entry point to the
+  # same analysis.
+  reference <- c(
+    paste(
+      "U.S. Food and Drug Administration, Center for Drug Evaluation and",
+      "Research (CDER). Office of Clinical Pharmacology and Biopharmaceutics /",
+      "Pharmacometrics Review of the sponsor's population pharmacokinetic report",
+      "for Study F1D-MC-HGMF (adolescents), NDA 020592, Zyprexa (olanzapine",
+      "tablets), Eli Lilly and Company; reviewer Andre Jackson, team leader",
+      "Raman Baweja, signed 2007-03-27. Posted under Drugs@FDA both as",
+      "NDA 020592/S-035 (action-package decision date 2006-02-23),",
+      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2006/020592Orig1s035.pdf,",
+      "and as NDA 020592 SUPPL-40 (SE5/040, 041), Pediatric Clinical",
+      "Pharmacology Review (approval decision date 2009-12-04),",
+      "https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020592s040_olanzapine_Zyprexa_ClinPharm_PREA.pdf.",
+      "Final population PK model equations and parameter estimates: Equations 1,",
+      "4, 6 and 7 (pp. 14-15) and Table HGMF.7.4 (p. 23); demographics",
+      "Table HGMF.7.1 (p. 18); simulated steady-state exposures",
+      "Table HGMF.7.5 (p. 26).",
+      sep = " "
+    ),
+    paste(
+      "Lobo ED, Robertson-Plouch C, Quinlan T, Hong Q, Bergstrom RF. Oral",
+      "olanzapine disposition in adolescents with schizophrenia or bipolar I",
+      "disorder: a population pharmacokinetic model. Pediatr Drugs.",
+      "2010;12(3):201-211. doi:10.2165/11532580-000000000-00000.",
+      sep = " "
+    )
   )
   vignette <- "FDA_2009_olanzapine"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")

@@ -24,9 +24,9 @@ mod <- readModelDb("FDA_2009_olanzapine")
 ui <- rxode2::rxode(mod)
 ```
 
-* Citation: `r ui$reference`
+* Citation: `r paste0("\n", paste0("    - ", ui$reference, collapse = "\n"))`
 * Description: `r ui$description`
-* Regulatory review: [FDA NDA 020592 SUPPL-40 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020592s040_olanzapine_Zyprexa_ClinPharm_PREA.pdf)
+* Regulatory review: one review signed 27 March 2007, posted under Drugs@FDA both as [NDA 020592/S-035](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2006/020592Orig1s035.pdf) and as [NDA 020592 SUPPL-40, Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020592s040_olanzapine_Zyprexa_ClinPharm_PREA.pdf)
 * Companion publication: [Lobo et al. (2010)](https://doi.org/10.2165/11532580-000000000-00000)
 
 The packaged model is the **sponsor's (Eli Lilly) final adolescent population PK model** reported in Table HGMF.7.4 (p. 23) of the FDA Office of Clinical Pharmacology and Biopharmaceutics / Pharmacometrics Review (NDA 20-592-SE5/040, 041; review dated 27 March 2007; pediatric supplement approval decision date 4 December 2009). The **FDA reviewer (Andre Jackson)** independently verified both the base and final models on the same pooled adolescent dataset excluding Study LOAY (FDA Results, pp. 30-32): the FDA verification reproduced all structural estimates (`Ka = 0.543 1/h` fixed, `CL/F = 13.66` vs `13.6 L/h`, gender effect `0.288`, weight slope `0.00585 1/kg`, `V/F = 899 L`, proportional error `27%`), but its final-model covariance step produced inflated `%SEE` values (401-1291%) and a rounded off-diagonal covariance (`0.27`) that is not positive definite with its reported IIVs (`38%` and `60%`, since `0.38 * 0.60 = 0.228 < 0.27`). Accordingly, the sponsor's verified final estimates from Table HGMF.7.4 are implemented here.
@@ -370,11 +370,58 @@ Across all four dose levels (5, 10, 15, and 20 mg QD), simulated `Cmin,ss` agree
 
 The single starred discrepancy (`*`) in the comparison table is `tmax,ss`: the exact one-compartment steady-state peak time is `4.5 h` (`ln((Ka * (1 - exp(-ke * 24))) / (ke * (1 - exp(-Ka * 24)))) / (Ka - ke) = 4.50 h` at typical parameters, matching the peak location in Figures HGMF.7.6 and HGMF.7.7), whereas Table HGMF.7.5 reports `6.55 h` (5th-95th percentiles `5.79-7.37 h`). Evaluating the single-dose formula `ln(Ka / ke) / (Ka - ke)` on the same virtual cohort yields a geometric mean of `6.51 h` (5th-95th percentiles `5.78-7.27 h`), indicating that Table HGMF.7.5 tabulated the single-dose `tmax` formula rather than the steady-state `tmax,ss` formula.
 
+# The variability convention, pinned by the spread of tmax
+
+The review prints IIV as percentages (40.5% on `CL/F`, 65.4% on `V/F`) beside a
+covariance of 0.232, which can mean either the exact log-normal CV
+(`omega^2 = log(1 + CV^2)`, giving 0.152 and 0.356) or `sqrt(omega^2)` (giving
+0.164 and 0.428). The base-model reconciliation below settles it from the
+printed numbers; the first-dose time of peak settles it independently, from a
+variance rather than a mean.
+
+Because `Ka` is fixed, the first-dose `tmax = ln(Ka / k) / (Ka - k)` depends
+only on `k = CL/V`, so its spread measures `var(eta_CL - eta_V)` directly — the
+quantity the two readings disagree about.
+
+```{r tmax-cv}
+gcv <- function(x) 100 * sqrt(exp(stats::var(log(x))) - 1)
+
+indiv <- sim_ss |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::mutate(ka = 0.543, k = cl / vc, tmax_sd = log(ka / k) / (ka - k))
+
+knitr::kable(
+  data.frame(
+    Statistic = c("Geometric mean (h)", "Geometric CV (%)",
+                  "5th percentile (h)", "50th percentile (h)", "95th percentile (h)"),
+    Simulated = signif(c(
+      exp(mean(log(indiv$tmax_sd))), gcv(indiv$tmax_sd),
+      stats::quantile(indiv$tmax_sd, c(0.05, 0.5, 0.95))
+    ), 3),
+    `Table HGMF.7.5` = c(6.55, 7.38, 5.79, 6.56, 7.37),
+    check.names = FALSE
+  ),
+  caption = "First-dose time of peak from the individual CL/F and V/F."
+)
+
+# Under omega^2 = CV^2 the same simulation gives a tmax geometric CV near
+# 10.4%, outside the printed 7.38%; the packaged log(1 + CV^2) block lands on it.
+stopifnot(
+  abs(stats::median(indiv$tmax_sd) / 6.56 - 1) < 0.05,
+  gcv(indiv$tmax_sd) > 5,
+  gcv(indiv$tmax_sd) < 9
+)
+```
+
+The geometric CV of the first-dose `tmax` reproduces the review's 7.38%, as do
+its percentiles. The alternative reading gives about 10.4%, so the packaged
+omega block uses `omega^2 = log(1 + CV^2)`.
+
 # Assumptions and deviations
 
 - **Sponsor vs. FDA verification estimates:** The packaged model uses the sponsor's final estimates in Table HGMF.7.4 (p. 23). The FDA reviewer's verification table (p. 32) reproduced the fixed effects (`CL/F = 13.66 L/h`, gender `0.288`, weight `0.00585 1/kg`, `V/F = 899 L`, proportional error `27%`), but its covariance step yielded extreme `%SEE` values and a rounded covariance (`0.27`) that violates positive definiteness with its reported IIVs (`38%` and `60%`).
 - **Sex indicator orientation:** Table HGMF.7.4 defines females as the reference (`CL/F = 13.6 L/h`) and applies `+0.288` to males (`CL_male = 17.5 L/h`). Using the canonical `SEXF` column (1 = female, 0 = male) with `(1 + cov_sexf_cl * (1 - SEXF))` preserves both the canonical covariate coding and the verbatim source parameter estimates.
-- **IIV variance conversion:** Table HGMF.7.4 reports interpatient variability as CV% (`40.5%` on `CL/F`, `65.4%` on `V/F`) together with the off-diagonal covariance (`0.232`). Converting CV% via `omega^2 = log(CV^2 + 1)` gives `0.151884` and `0.356076` (implied correlation correlation 0.9976, strictly positive definite), which also reconciles the base-model CV% differences between the sponsor (`45.9%`, `68.8%`) and FDA (`43.7% = sqrt(0.191)`, `62.2% = sqrt(0.387)`).
+- **IIV variance conversion:** Table HGMF.7.4 reports interpatient variability as CV% (`40.5%` on `CL/F`, `65.4%` on `V/F`) together with the off-diagonal covariance (`0.232`). Converting CV% via `omega^2 = log(CV^2 + 1)` gives `0.151884` and `0.356076` (implied correlation 0.9976, strictly positive definite), which also reconciles the base-model CV% differences between the sponsor (`45.9%`, `68.8%`) and FDA (`43.7% = sqrt(0.191)`, `62.2% = sqrt(0.387)`). The spread of the first-dose `tmax` confirms it independently, above.
 - **Virtual cohort assumptions:** Body weight was simulated as a truncated log-normal distribution centered at the reported 70.1 kg median (`41.1-147.7 kg`) with sex drawn independently at the observed 42.2% female proportion (`49 / 116`); joint weight-by-sex correlation was not reported in Table HGMF.7.1.
 - **Figure HGMF.7.6 centering discrepancy:** As documented above, Figure HGMF.7.6 (p. 25) plots curves shifted downward by `exp(0.00585 * 70.1) = 1.507`, consistent with an uncentered `exp(0.00585 * WT)` plotting script, whereas Table HGMF.7.4 footnotes c-d, Figure HGMF.7.7 (PPC), and Table HGMF.7.5 all use the centered `(WT - 70.1)` equation.
 - **Table HGMF.7.5 `tmax,ss` formula:** Table HGMF.7.5 reports `tmax,ss = 6.55 h` (5th-95th `5.79-7.37 h`), matching the single-dose formula `ln(Ka / ke) / (Ka - ke)` rather than the 24 h steady-state peak time (`4.50 h`). No parameters were tuned to force agreement.
